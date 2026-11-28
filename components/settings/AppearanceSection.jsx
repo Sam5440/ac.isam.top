@@ -2,7 +2,7 @@
 
 /**
  * 设置页外观相关块（v1.8 拆分）：
- *  - <ThemeGallery />        主题库网格（内置 3 + 模板 4 + 自定义）+ 从模板新建 / 编辑 / 删除（实时预览）
+ *  - <ThemeGallery />        主题库（Kimi UI 5 + Deepseek UI 7 + 自定义）+ 从模板新建 / 编辑 / 删除（实时预览）
  *  - <CustomCssBlock />      全局自定义 CSS
  *  - <IdeThemeBindingRow />  代码编辑器主题是否跟随网页外观
  */
@@ -20,6 +20,26 @@ const KIND_LABEL = { builtin: '内置', template: '模板', custom: '自定义' 
 export function ThemeGallery() {
   const { settings, setSettings, customThemes, reloadCustomThemes } = useSettings();
   const themes = allThemes(customThemes);
+  const groups = [
+    {
+      id: 'kimi',
+      title: 'Kimi UI',
+      desc: '5 套新设计，每套均带同名 IDE 配色：拟态玻璃、两套亮色与两套暗色。',
+      themes: themes.filter((t) => t.family === 'kimi'),
+    },
+    {
+      id: 'deepseek',
+      title: 'Deepseek UI',
+      desc: '保留原有的内置与模板主题，主题 id 和已保存的选择不变。',
+      themes: themes.filter((t) => t.family === 'deepseek'),
+    },
+    {
+      id: 'custom',
+      title: '自定义',
+      desc: '你从模板复制并保存的本机主题。',
+      themes: themes.filter((t) => t.kind === 'custom'),
+    },
+  ].filter((group) => group.themes.length > 0);
   const [tplId, setTplId] = useState(TEMPLATE_THEMES[0].id);
   // 编辑态：{ id, name, base, css }；id 存在且在 customThemes 中 = 编辑，否则新建
   const [editing, setEditing] = useState(null);
@@ -92,58 +112,76 @@ export function ThemeGallery() {
   return (
     <>
       <Pad>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-          {themes.map((t) => {
-            const active = settings.theme === t.id;
-            const sw = swatchOf(t);
-            return (
-              <div
-                key={t.id}
-                className={`group relative overflow-hidden rounded-lg border transition-all ${
-                  active ? 'border-primary ring-2 ring-primary/40' : 'hover:border-primary/50'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setSettings({ theme: t.id })}
-                  aria-pressed={active}
-                  className="block w-full text-left"
-                >
-                  <span className="flex h-9">
-                    {sw.slice(0, 4).map((c, i) => (
-                      <span key={i} className="flex-1" style={{ background: c }} />
-                    ))}
-                  </span>
-                  <span className="flex items-center justify-between gap-1 px-2.5 py-1.5">
-                    <span className="truncate text-xs font-medium">{t.label}</span>
-                    <span className="text-muted-foreground shrink-0 rounded border px-1 text-[9px]">
-                      {KIND_LABEL[t.kind] || t.kind}
-                    </span>
-                  </span>
-                </button>
-                {t.kind === 'custom' && (
-                  <span className="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(t)}
-                      aria-label={`编辑 ${t.name}`}
-                      className="bg-background/90 rounded border p-1 shadow"
-                    >
-                      <Pencil className="size-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => remove(t)}
-                      aria-label={`删除 ${t.name}`}
-                      className="bg-background/90 rounded border p-1 shadow"
-                    >
-                      <Trash2 className="size-3" />
-                    </button>
-                  </span>
-                )}
+        <div className="space-y-5">
+          {groups.map((group) => (
+            <section key={group.id} aria-labelledby={`theme-family-${group.id}`} className="space-y-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-0.5">
+                <h3 id={`theme-family-${group.id}`} className="text-xs font-semibold tracking-wide">
+                  {group.title}
+                  <span className="text-muted-foreground ml-1.5 font-normal">{group.themes.length}</span>
+                </h3>
+                <p className="text-muted-foreground text-[10px] leading-relaxed">{group.desc}</p>
               </div>
-            );
-          })}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {group.themes.map((t) => {
+                  const active = settings.theme === t.id;
+                  const sw = swatchOf(t);
+                  return (
+                    <div
+                      key={t.id}
+                      className={`group relative overflow-hidden rounded-lg border transition-all ${
+                        active ? 'border-primary ring-2 ring-primary/40' : 'hover:border-primary/50'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSettings({ theme: t.id })}
+                        aria-pressed={active}
+                        className="block w-full text-left"
+                      >
+                        <span className="flex h-9">
+                          {sw.slice(0, 4).map((c, i) => (
+                            <span key={i} className="flex-1" style={{ background: c }} />
+                          ))}
+                        </span>
+                        <span className="block px-2.5 py-1.5">
+                          <span className="flex items-center justify-between gap-1">
+                            <span className="truncate text-xs font-medium">{t.label}</span>
+                            <span className="text-muted-foreground shrink-0 rounded border px-1 text-[9px]">
+                              {KIND_LABEL[t.kind] || t.kind}
+                            </span>
+                          </span>
+                          {t.description && (
+                            <span className="text-muted-foreground mt-0.5 block truncate text-[9px]">{t.description}</span>
+                          )}
+                        </span>
+                      </button>
+                      {t.kind === 'custom' && (
+                        <span className="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(t)}
+                            aria-label={`编辑 ${t.name}`}
+                            className="bg-background/90 rounded border p-1 shadow"
+                          >
+                            <Pencil className="size-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => remove(t)}
+                            aria-label={`删除 ${t.name}`}
+                            className="bg-background/90 rounded border p-1 shadow"
+                          >
+                            <Trash2 className="size-3" />
+                          </button>
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
         <p className="text-muted-foreground/70 text-[11px] leading-relaxed">
           点击即应用；顶栏的外观按钮可在全部主题间快速循环。
@@ -157,10 +195,14 @@ export function ThemeGallery() {
           aria-label="选择模板"
           className={`${inputCls} w-auto py-1 text-xs`}
         >
-          {TEMPLATE_THEMES.map((t) => (
-            <option key={t.id} value={t.id}>
-              模板：{t.label}
-            </option>
+          {['kimi', 'deepseek'].map((family) => (
+            <optgroup key={family} label={family === 'kimi' ? 'Kimi UI' : 'Deepseek UI'}>
+              {TEMPLATE_THEMES.filter((t) => t.family === family).map((t) => (
+                <option key={t.id} value={t.id}>
+                  模板：{t.label}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <SmallButton onClick={startNew} disabled={!!editing}>
