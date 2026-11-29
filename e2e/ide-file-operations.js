@@ -104,7 +104,7 @@ try {
   await selectRows(files, [fileA, fileB]);
   await files.getByRole('button', { name: '剪切所选项目' }).click();
   await files.locator(`[data-path="${folder}"]`).click({ button: 'right' });
-  await files.getByRole('menuitem', { name: /粘贴 2 项/ }).click();
+  await page.getByRole('menuitem', { name: /粘贴 2 项/ }).click();
   await page.waitForTimeout(500);
   records = await recordsInWorkspace();
   paths = records.map((record) => record.path);

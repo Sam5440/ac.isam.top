@@ -352,10 +352,8 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
   文件树行高是 `min-h-[22px]` 而不是固定 `h-[22px]`——长文件夹名会换行，固定行高
   会让第二行文字压到下一项上；改回固定高度时 `e2e/ide-workspace-v3.js` 的
   「换行文件名不压住下一行」会失败。
-- **右侧模块**除样例/题面/对话/设置外还有 `details`（详情）与 `outline`（结构）：
-  详情显示路径、类型、创建/最后编辑时间、大小、行数（`folders` 允许传路径数组或
-  IndexedDB 记录，`DetailsPanel` 内部统一）；结构来自 `lib/ide-outline.mjs`
-  （C++/Python/Markdown 大纲，纯函数 + 单测），点击跳到对应行。
+- **侧栏模块与详情/设置（2026-11-29 调整）**：`useWorkbenchLayout` 的 `MODULES` 顺序为 `files / statement / outline / tabs / samples / chat / settings`（`layoutSchema: 2` 自动一次性迁移旧偏好）。「结构」（`outline`，`lib/ide-outline.mjs`）默认在左侧，右侧紧邻「活动标签」（`tabs`，竖排展示全部已打开标签，与编辑器顶部横排标签栏常驻并存）；「详情」不再单独占侧栏标签，已合并到「设置」（`IdeSettingsPanel`）顶部。右键菜单（`components/ide/vsc.jsx` 的 `ContextMenu`）经 `createPortal` 挂到 `document.fullscreenElement || document.body`（带 `.vsc` 类以继承配色变量），规避 `.compiler-box` 的 `transform` 与玻璃主题 `backdrop-filter` 造成的 `position: fixed` 偏移，并用 `lib/ide-context-menu.mjs` 按实测尺寸紧贴鼠标定位。底部状态栏的字符统计、编码与语言版本由 `ysc-cp-settings-v1` 的 `statusShowCharStats` / `statusShowEncoding` / `statusShowLangVersion` 控制，默认全部 `false`（隐藏）。
+- **分级数据清理与版本更新弹窗（2026-11-29 新增）**：设置页 `#data` 与 IDE 设置内置三个清理子界面（`lib/data-cleanup.js`、`components/settings/DataCleanupSection.jsx`）：清除全部缓存 UI（确保更新版本，保留设置/IDE 文件/编译器运行时）、清除全部 IDE 内文件（只清 `ac-ide` 的 `files` 与 IDE 标签/样例/界面状态，保留 `view-history` 与站点设置）、一键清除全部本机数据。全局 `<VersionUpdateModal />`（`app/layout.jsx`，纯逻辑在 `lib/version-update.mjs`，设备本地键 `ac-seen-version-v1` 已入 `lib/settings-io.js` 忽略名单）在发现本机已看版本落后于 `APP_VERSION` 或 `/ac-version.json` 线上版本更新时弹窗列出旧版到最新版之间的全部 `CHANGELOG` 变更。
 
 ### 3.6c AI 对话 / Agent 模式
 

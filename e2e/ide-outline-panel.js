@@ -28,13 +28,13 @@ try {
   await page.waitForSelector("#compiler-panel .monaco-editor", { timeout: 90_000 });
   await page.waitForTimeout(2500);
 
-  const right = page.locator('aside[aria-label="右侧栏"]');
-  if (!(await right.count())) {
-    await page.getByTitle(/切换右侧栏/).first().click();
+  const left = page.locator('aside[aria-label="左侧栏"]');
+  if (!(await left.count())) {
+    await page.getByTitle(/切换左侧栏/).first().click();
     await page.waitForTimeout(600);
   }
-  const outlineTab = page.locator('aside[aria-label="右侧栏"] [role="tab"]', { hasText: "结构" }).first();
-  check("右侧存在「结构」标签", (await outlineTab.count()) === 1);
+  const outlineTab = page.locator('aside[aria-label="左侧栏"] [role="tab"]', { hasText: "结构" }).first();
+  check("左侧存在「结构」标签", (await outlineTab.count()) === 1);
   await outlineTab.click();
   await page.waitForTimeout(800);
 

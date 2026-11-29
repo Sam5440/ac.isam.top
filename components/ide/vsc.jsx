@@ -5,8 +5,10 @@
  * 文件图标、工具栏图标按钮、视图标题、可折叠分节标题、徽标。
  */
 
-import { useEffect as useEffectCm, useRef as useRefCm } from "react";
+import { useEffect as useEffectCm, useLayoutEffect as useLayoutEffectCm, useRef as useRefCm, useState as useStateCm } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { placeContextMenu } from "@/lib/ide-context-menu.mjs";
 
 /** 文件图标（仿 Seti：C++ 蓝色 / Python 黄色 / Markdown 蓝色字形）。 */
 export function FileIcon({ lang, name = "", className = "" }) {
@@ -108,9 +110,14 @@ export function Badge({ children, className = "", tone = "default" }) {
   );
 }
 
-/** 右键菜单（VS Code 式：圆角浮层、24px 行、分隔线），items: [{label, onClick, keybinding, danger} | 'sep']。 */
+/** 右键菜单（VS Code 式：圆角浮层、24px 行、分隔线），items: [{label, onClick, keybinding, danger} | 'sep']。
+ *  统一经 Portal 挂到视口根（fullscreenElement 或 document.body），规避 .compiler-box
+ *  的 transform 与玻璃主题 backdrop-filter 建立的新 containing block 导致的偏移；
+ *  渲染后按真实宽高紧贴鼠标指针定位。 */
 export function ContextMenu({ x, y, items, onClose }) {
   const ref = useRefCm(null);
+  const [pos, setPos] = useStateCm(() => ({ left: Math.round(x), top: Math.round(y) }));
+
   useEffectCm(() => {
     const onDown = (e) => {
       if (!ref.current?.contains(e.target)) onClose();
@@ -125,14 +132,39 @@ export function ContextMenu({ x, y, items, onClose }) {
       window.removeEventListener("blur", onClose);
     };
   }, [onClose]);
-  const left = Math.min(x, (typeof window !== "undefined" ? window.innerWidth : 1e4) - 230);
-  const top = Math.min(y, (typeof window !== "undefined" ? window.innerHeight : 1e4) - items.length * 26 - 16);
-  return (
+
+  useLayoutEffectCm(() => {
+    const el = ref.current;
+    if (!el || typeof window === "undefined") return;
+    const rect = el.getBoundingClientRect();
+    const fsEl = document.fullscreenElement;
+    const fsRect = fsEl ? fsEl.getBoundingClientRect() : null;
+    const next = placeContextMenu({
+      x,
+      y,
+      width: rect.width,
+      height: rect.height,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      offsetX: fsRect ? fsRect.left : 0,
+      offsetY: fsRect ? fsRect.top : 0,
+      margin: 4,
+    });
+    setPos((prev) => (prev.left === next.left && prev.top === next.top ? prev : next));
+  }, [x, y, items.length]);
+
+  const menuEl = (
     <div
       ref={ref}
       role="menu"
-      className="fixed z-[80] min-w-[220px] rounded-[5px] border p-1 shadow-[0_2px_8px_rgba(0,0,0,0.36)]"
-      style={{ left, top, background: "var(--vsc-widget)", borderColor: "var(--vsc-widget-border)" }}
+      className="vsc fixed z-[90] min-w-[180px] rounded-[5px] border p-1 shadow-[0_2px_10px_rgba(0,0,0,0.36)]"
+      style={{
+        left: pos.left,
+        top: pos.top,
+        background: "var(--vsc-widget)",
+        borderColor: "var(--vsc-widget-border)",
+        color: "var(--vsc-fg)",
+      }}
     >
       {items.map((it, i) =>
         it === "sep" ? (
@@ -143,17 +175,23 @@ export function ContextMenu({ x, y, items, onClose }) {
             type="button"
             role="menuitem"
             disabled={it.disabled}
-            className="flex h-6 w-full items-center justify-between gap-6 rounded-[3px] px-3 text-left text-[13px] hover:bg-[color:var(--vsc-accent)] hover:text-[color:var(--vsc-accent-fg)] disabled:pointer-events-none disabled:opacity-40"
+            className={`flex h-6 w-full items-center justify-between gap-5 rounded-[3px] px-2.5 text-left text-[13px] hover:bg-[color:var(--vsc-accent)] hover:text-[color:var(--vsc-accent-fg)] disabled:pointer-events-none disabled:opacity-40 ${
+              it.danger ? "text-[color:var(--vsc-error)]" : ""
+            }`}
             onClick={() => {
               onClose();
               it.onClick?.();
             }}
           >
-            <span>{it.label}</span>
+            <span className="whitespace-nowrap">{it.label}</span>
             {it.keybinding && <span className="text-[12px] opacity-70">{it.keybinding}</span>}
           </button>
         ),
       )}
     </div>
   );
+
+  if (typeof document === "undefined") return menuEl;
+  const host = document.fullscreenElement || document.body;
+  return createPortal(menuEl, host);
 }

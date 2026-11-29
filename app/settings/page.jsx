@@ -27,6 +27,7 @@ import { ModuleAssignments, ProviderList, SettingsIO } from '@/components/settin
 import TranslationSection from '@/components/settings/TranslationSection';
 import ChatSection from '@/components/settings/ChatSection';
 import AboutSection, { ClearZhCacheRow } from '@/components/settings/AboutSection';
+import DataCleanupSection from '@/components/settings/DataCleanupSection';
 import { Group } from '@/components/settings/controls';
 import CompilerSettingsSection from '@/components/compiler/CompilerSettingsSection';
 import AiCompletionSettingsSection from '@/components/compiler/AiCompletionSettingsSection';
@@ -70,6 +71,7 @@ const HASH_COMPAT = {
   compiler: 'coding',
   offline: 'data',
   about: 'data',
+  cleanup: 'data',
 };
 
 const resolveHash = (raw) => {
@@ -115,6 +117,7 @@ function SectionBody({ id }) {
     case 'data':
       return (
         <div className="space-y-6">
+          <DataCleanupSection />
           <Group title="离线缓存（PWA）" desc="断网也能看题、跑代码。">
             <div className="px-4 py-3">
               <OfflineCacheSection />

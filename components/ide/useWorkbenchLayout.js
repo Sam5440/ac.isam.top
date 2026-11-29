@@ -14,24 +14,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const STORAGE_KEY = "ysc-vec-mdppy-i6";
+const LAYOUT_SCHEMA = 2;
 
 export const MODULES = [
-  { id: "samples", label: "样例" },
-  { id: "statement", label: "题面" },
   { id: "files", label: "文件" },
-  { id: "details", label: "详情" },
+  { id: "statement", label: "题面" },
   { id: "outline", label: "结构" },
+  { id: "tabs", label: "活动标签" },
+  { id: "samples", label: "样例" },
   { id: "chat", label: "AI 对话" },
   { id: "settings", label: "设置" },
 ];
 
 export const LAYOUT_DEFAULTS = {
+  layoutSchema: LAYOUT_SCHEMA,
   assign: {
-    samples: "right",
-    statement: "left",
     files: "left",
-    details: "right",
-    outline: "right",
+    statement: "left",
+    outline: "left",
+    tabs: "left",
+    samples: "right",
     chat: "right",
     settings: "right",
   },
@@ -48,15 +50,26 @@ export const LAYOUT_DEFAULTS = {
 };
 const LIMITS = { leftW: [220, 600], rightW: [220, 640], termH: [90, 900] };
 
-/** 旧默认布局（样例在左、文件在右）一次性换位：文件管理放左、样例测试放右。
-    只交换「正好是旧默认配对」的布局，用户自定义过的排列不动；幂等。 */
-function migrateAssign(out) {
-  if (out.assign.files === "right" && out.assign.samples === "left") {
+/** 旧默认布局一次性迁移（幂等）：
+ *  - v1: 旧默认配对（样例左 / 文件右）换位为 文件左 / 样例右；
+ *  - v2: 详情合并到设置顶部；结构栏移到左侧，并在其右侧新增「活动标签」栏。 */
+function migrateAssign(out, sourceSchema, compact) {
+  if (!compact && out.assign.files === "right" && out.assign.samples === "left") {
     out.assign.files = "left";
     out.assign.samples = "right";
     if (out.leftTab === "samples") out.leftTab = "files";
     if (out.rightTab === "files") out.rightTab = "samples";
   }
+  if (sourceSchema < LAYOUT_SCHEMA) {
+    out.assign.outline = "left";
+    out.assign.tabs = "left";
+  }
+  out.layoutSchema = LAYOUT_SCHEMA;
+  const firstOn = (s) => MODULES.find((m) => out.assign[m.id] === s)?.id ?? null;
+  if (out.leftTab === "details") out.leftTab = out.assign.settings === "left" ? "settings" : firstOn("left");
+  if (out.rightTab === "details") out.rightTab = out.assign.settings === "right" ? "settings" : firstOn("right");
+  if (out.assign[out.leftTab] !== "left") out.leftTab = firstOn("left");
+  if (out.assign[out.rightTab] !== "right") out.rightTab = firstOn("right");
   return out;
 }
 
@@ -67,6 +80,7 @@ function load(compact = false) {
     // 嵌入题目页的布局单独存 root.compact，避免半屏几何污染完整 /ide 布局
     const compactRaw = root.compact && typeof root.compact === "object" ? root.compact : null;
     const source = compact ? compactRaw ?? root : root;
+    const sourceSchema = Number(source.layoutSchema) || 1;
     const out = { ...LAYOUT_DEFAULTS, assign: { ...LAYOUT_DEFAULTS.assign } };
     for (const k of Object.keys(LAYOUT_DEFAULTS)) {
       if (k === "assign") continue;
@@ -77,8 +91,7 @@ function load(compact = false) {
         if (source.assign[m.id] === "left" || source.assign[m.id] === "right") out.assign[m.id] = source.assign[m.id];
       }
     }
-    // 旧默认配对换位只针对完整 IDE；compact 的布局是用户自己的，别动
-    return { layout: compact ? out : migrateAssign(out), saved: compact ? Boolean(compactRaw) : true };
+    return { layout: migrateAssign(out, sourceSchema, compact), saved: compact ? Boolean(compactRaw) : true };
   } catch {
     return { layout: { ...LAYOUT_DEFAULTS, assign: { ...LAYOUT_DEFAULTS.assign } }, saved: false };
   }
@@ -111,9 +124,9 @@ export function useWorkbenchLayout({ compact = false } = {}) {
           ? loaded.saved
             ? {}
             : {
-                // 题目页半屏 IDE 的首次默认：文件管理在左（收起）、样例测试在右
+                // 题目页半屏 IDE 的首次默认：文件管理/结构/活动标签在左（收起）、样例测试在右
                 // 且展开到最小宽度；之后用户怎么调就怎么记（root.compact）。
-                assign: { ...loaded.layout.assign, files: "left", samples: "right" },
+                assign: { ...loaded.layout.assign, files: "left", outline: "left", tabs: "left", samples: "right" },
                 leftOpen: false,
                 leftTab: "files",
                 rightOpen: true,
@@ -175,6 +188,18 @@ export function useWorkbenchLayout({ compact = false } = {}) {
     [patch],
   );
 
+  /** 切换某个模块：若该模块当前已展开并处于激活态则收起所在侧栏，否则展开并切到该模块。 */
+  const toggleModule = useCallback(
+    (id) =>
+      patch((prev) => {
+        if (prev.assign[id] === "left") {
+          return prev.leftOpen && prev.leftTab === id ? { leftOpen: false } : { leftOpen: true, leftTab: id };
+        }
+        return prev.rightOpen && prev.rightTab === id ? { rightOpen: false } : { rightOpen: true, rightTab: id };
+      }),
+    [patch],
+  );
+
   const showTerm = useCallback(
     (tab, toggle = false) =>
       patch((prev) => (toggle && prev.termOpen && prev.termTab === tab ? { termOpen: false } : { termTab: tab, termOpen: true })),
@@ -212,5 +237,5 @@ export function useWorkbenchLayout({ compact = false } = {}) {
     setDragging(mode);
   };
 
-  return { layout, patch, assignModule, showModule, showTerm, isMobile, dragging, startDrag, rootRef, bodyRef };
+  return { layout, patch, assignModule, showModule, toggleModule, showTerm, isMobile, dragging, startDrag, rootRef, bodyRef };
 }

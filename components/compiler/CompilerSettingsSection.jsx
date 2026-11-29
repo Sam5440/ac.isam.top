@@ -311,6 +311,27 @@ export default function CompilerSettingsSection() {
         </Row>
       </Group>
 
+      <Group title="IDE 状态栏" desc="控制 IDE 底部状态栏的辅助信息展示（默认隐藏，保持界面简洁）。">
+        <SwitchRow
+          label="显示字符统计"
+          hint="在状态栏展示光标行列、选中字数、当前文件总字符数与缩进。"
+          checked={!!cp.statusShowCharStats}
+          onChange={(v) => patch({ statusShowCharStats: v })}
+        />
+        <SwitchRow
+          label="显示文件编码"
+          hint="在状态栏展示当前文件编码（UTF-8）。"
+          checked={!!cp.statusShowEncoding}
+          onChange={(v) => patch({ statusShowEncoding: v })}
+        />
+        <SwitchRow
+          label="显示语言与版本"
+          hint="在状态栏展示当前语言模式（C++ / Python / Markdown）与编译器/运行时版本。"
+          checked={!!cp.statusShowLangVersion}
+          onChange={(v) => patch({ statusShowLangVersion: v })}
+        />
+      </Group>
+
       <Group title="手机端">
         <Row label="编译器布局">
           <select className={selCls} aria-label="手机端编译器布局" value={cp.mobileLayout} onChange={(e) => patch({ mobileLayout: e.target.value })}>

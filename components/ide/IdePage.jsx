@@ -54,7 +54,7 @@ import EditorPane from "@/components/ide/EditorPane";
 import FileManager from "@/components/ide/FileManager";
 import TerminalPane from "@/components/ide/TerminalPane";
 import SamplesPanel from "@/components/ide/SamplesPanel";
-import { DetailsPanel, IdeSettingsPanel, OutlinePanel, StatementPanel } from "@/components/ide/IdeSidePanels";
+import { ActiveTabsPanel, IdeSettingsPanel, OutlinePanel, StatementPanel } from "@/components/ide/IdeSidePanels";
 import ChatPanel from "@/components/chat/ChatPanel";
 import { ActionButton } from "@/components/ide/vsc";
 import { PanelHeader, ProblemsList, QuickOpen, StatusBar, StatusItem } from "@/components/ide/Workbench";
@@ -380,17 +380,34 @@ export default function IdePage({
     saveIdeTabs({ openPaths, activePath, pinnedPath, seeded: [...seededRef.current] });
   }, [mounted, openPaths, activePath, pinnedPath]);
 
-  // 全局设置变化（主题联动 / 设置页修改编译器或 AI 补全）→ 同步
+  // 全局设置变化（主题联动 / 设置页修改编译器或 AI 补全 / 清除 IDE 文件）→ 同步
   useEffect(() => {
     const reload = () => {
       setCp(loadCpSettings());
       setAi(loadAiSettings());
     };
+    const onCleared = () => {
+      setFiles([]);
+      setFolders([]);
+      setFolderRecords([]);
+      setSelection(null);
+      setOpenPaths([]);
+      setActivePath(null);
+      setPinnedPath(null);
+      setSavedSnapshot({});
+      setSamplesMap({});
+      setResultsMap({});
+      setRecent([]);
+      seededRef.current = new Set();
+      bindingsWriteRef.current = "";
+    };
     window.addEventListener("ysc-cp-settings-changed", reload);
     window.addEventListener("storage", reload);
+    window.addEventListener("ysc-ide-files-cleared", onCleared);
     return () => {
       window.removeEventListener("ysc-cp-settings-changed", reload);
       window.removeEventListener("storage", reload);
+      window.removeEventListener("ysc-ide-files-cleared", onCleared);
     };
   }, []);
 
@@ -1477,20 +1494,28 @@ export default function IdePage({
             onRefresh={refreshFiles}
             onSelectDetail={(node) => {
               setSelection(node);
-              // 选中文件/文件夹时把右侧切到「详情」，用户不用自己找
-              if (node) wb.showModule("details");
             }}
             sort={fileSort}
             onSort={setFileSort}
             wrapNames
           />
         );
-      case "details":
+      case "tabs":
         return (
-          <DetailsPanel
-            selection={selection}
+          <ActiveTabsPanel
+            openPaths={openPaths}
             files={files}
-            folders={folderRecords}
+            activePath={activePath}
+            pinnedPath={pinnedPath}
+            isDirty={dirty}
+            onSelect={(p) => {
+              setActivePath(p);
+              if (wb.isMobile) wb.patch({ leftOpen: false, rightOpen: false });
+            }}
+            onClose={closeTab}
+            onCloseMany={closeTabs}
+            onTogglePin={togglePin}
+            onOpenFiles={() => wb.showModule("files")}
           />
         );
       case "outline":
@@ -1524,6 +1549,10 @@ export default function IdePage({
             onCp={patchCp}
             ai={ai}
             onAi={patchAi}
+            selection={selection}
+            activeFile={activeFile}
+            files={files}
+            folders={folderRecords}
           />
         );
       default:
@@ -1574,6 +1603,9 @@ export default function IdePage({
                 {m.label}
                 {m.id === "samples" && sampleSet.cases.length > 0 && (
                   <span className="ml-1 text-[10px] tabular-nums opacity-70">{sampleSet.cases.length}</span>
+                )}
+                {m.id === "tabs" && openPaths.length > 0 && (
+                  <span className="ml-1 text-[10px] tabular-nums opacity-70">{openPaths.length}</span>
                 )}
                 {on && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[color:var(--vsc-accent)]" />}
               </button>
@@ -1651,8 +1683,11 @@ export default function IdePage({
                 onCloseTab={closeTab}
                 onCloseMany={closeTabs}
                 onTogglePin={togglePin}
-                verticalTabs={Boolean(cp.verticalTabs)}
-                onToggleVerticalTabs={() => patchCp({ verticalTabs: !cp.verticalTabs })}
+                tabsPanelOpen={
+                  (L.assign.tabs === "left" && L.leftOpen && L.leftTab === "tabs") ||
+                  (L.assign.tabs === "right" && L.rightOpen && L.rightTab === "tabs")
+                }
+                onToggleTabsPanel={() => wb.toggleModule("tabs")}
                 wordWrap={cp.wordWrap !== false}
                 onToggleWordWrap={() => patchCp({ wordWrap: cp.wordWrap === false })}
                 code={code}
@@ -1782,19 +1817,30 @@ export default function IdePage({
                       <Sparkles className="size-3.5" strokeWidth={1.5} /> AI 出错
                     </StatusItem>
                   )}
-                  <StatusItem title="光标位置" onClick={() => window.__ysMonaco?.editor?.focus()}>
-                    行 {cursor.line}，列 {cursor.col}
-                    {cursor.sel ? `（已选择 ${cursor.sel}）` : ""}
-                  </StatusItem>
-                  <StatusItem title="缩进" className="hidden lg:flex">空格: 4</StatusItem>
-                  <StatusItem title="编码" className="hidden lg:flex">UTF-8</StatusItem>
-                  <StatusItem title="语言模式">
-                    <Braces className="size-3.5" strokeWidth={1.5} /> {langLabel}
-                  </StatusItem>
-                  {runnable && (
-                    <StatusItem title="编译器 / 运行时（在 IDE 设置中切换）" onClick={() => wb.showModule("settings")} className="hidden sm:flex">
-                      {stdLabel}
-                    </StatusItem>
+                  {cp.statusShowCharStats && (
+                    <>
+                      <StatusItem title="光标位置与字符统计" onClick={() => window.__ysMonaco?.editor?.focus()}>
+                        行 {cursor.line}，列 {cursor.col}
+                        {cursor.sel ? `（已选择 ${cursor.sel}）` : ""}
+                        {` · ${code.length} 字符`}
+                      </StatusItem>
+                      <StatusItem title="缩进" className="hidden lg:flex">空格: 4</StatusItem>
+                    </>
+                  )}
+                  {cp.statusShowEncoding && (
+                    <StatusItem title="编码">UTF-8</StatusItem>
+                  )}
+                  {cp.statusShowLangVersion && (
+                    <>
+                      <StatusItem title="语言模式">
+                        <Braces className="size-3.5" strokeWidth={1.5} /> {langLabel}
+                      </StatusItem>
+                      {runnable && (
+                        <StatusItem title="编译器 / 运行时（在 IDE 设置中切换）" onClick={() => wb.showModule("settings")}>
+                          {stdLabel}
+                        </StatusItem>
+                      )}
+                    </>
                   )}
                   <StatusItem title={ai?.enabled ? "AI 补全已开启" : "AI 补全未开启"} onClick={() => wb.showModule("settings")} className="hidden sm:flex">
                     <Sparkles className="size-3.5" strokeWidth={1.5} style={{ opacity: ai?.enabled ? 1 : 0.45 }} />

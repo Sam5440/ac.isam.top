@@ -384,6 +384,7 @@ export default function FileManager({
             onFocus={() => setSelected({ path: n.path, type: "dir" })}
             onContextMenu={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               setSelected({ path: n.path, type: "dir" });
               if (!multi.includes(n.path)) setMulti([n.path]);
               onSelectDetail?.(n);
@@ -415,6 +416,7 @@ export default function FileManager({
           onFocus={() => setSelected({ path: n.path, type: "file" })}
           onContextMenu={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             setSelected({ path: n.path, type: "file" });
             if (!multi.includes(n.path)) setMulti([n.path]);
             onSelectDetail?.(n);

@@ -11,7 +11,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { Braces, ChevronRight, Expand, Maximize, Minimize, PanelLeft, Play, Save, Shrink, Square, X } from "lucide-react";
+import { Braces, ChevronRight, Expand, ListTree, Maximize, Minimize, Play, Save, Shrink, Square, X } from "lucide-react";
 import { ActionButton, FileIcon } from "@/components/ide/vsc";
 import TabList from "@/components/ide/TabList";
 
@@ -74,8 +74,8 @@ export default function EditorPane({
   onCloseMany,
   pinnedPath = null,
   onTogglePin,
-  verticalTabs = false,
-  onToggleVerticalTabs,
+  tabsPanelOpen = false,
+  onToggleTabsPanel,
   code,
   lang,
   onChange,
@@ -104,101 +104,72 @@ export default function EditorPane({
 
   return (
     <section aria-label="代码编辑器" className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" style={{ background: "var(--vsc-editor)" }}>
-      {/* 标签栏 */}
-      {!verticalTabs && (
-        <div className="flex h-[35px] shrink-0" style={{ background: "var(--vsc-tabs)" }}>
-          <TabList
-            openPaths={openPaths}
-            files={files}
-            activePath={activePath}
-            pinnedPath={pinnedPath}
-            onSelect={onSelectTab}
-            onClose={onCloseTab}
-            onCloseMany={onCloseMany}
-            onTogglePin={onTogglePin}
-            isDirty={isDirty}
-          />
-          {/* 只负责把标签栏底部边框延伸到操作按钮前：固定 16px，不能与
-              上面的 TabList 同时 flex-1，否则两者各分一半剩余宽度，标签区
-              会被压窄、右侧留出一条空挡（看起来像遮挡条）。 */}
-          <span className="w-4 shrink-0 border-b" style={{ borderColor: "var(--vsc-border)" }} />
-          {/* 编辑器标题动作 */}
-          <div className="flex shrink-0 items-center gap-0.5 border-b px-2" style={{ borderColor: "var(--vsc-border)" }}>
-            {onToggleVerticalTabs && (
-              <ActionButton
-                icon={PanelLeft}
-                title={verticalTabs ? "标签栏改为顶部横排" : "标签栏改为左侧竖排"}
-                onClick={onToggleVerticalTabs}
-                active={verticalTabs}
-              />
-            )}
-            {showRun &&
-              (running ? (
-                <ActionButton icon={Square} title="停止运行" onClick={onStop} className="text-[color:var(--vsc-error)]" />
-              ) : (
-                <ActionButton icon={Play} title="运行当前文件 (F5)" onClick={onRun} disabled={!activePath} className="text-[color:var(--vsc-success)]" />
-              ))}
-            <ActionButton icon={Save} title={`保存 (${MOD}S)`} onClick={onSave} disabled={!activePath} />
-            {onToggleWordWrap && (
-              <ActionButton
-                icon={Braces}
-                title={wordWrap ? "关闭自动换行" : "开启自动换行"}
-                onClick={onToggleWordWrap}
-                active={wordWrap}
-              />
-            )}
-            {onTogglePageFullscreen && (
-              <ActionButton
-                icon={pageFullscreen ? Shrink : Expand}
-                title={pageFullscreen ? "退出页面内全屏 (Esc)" : "页面内全屏（铺满浏览器窗口）"}
-                onClick={onTogglePageFullscreen}
-                active={!!pageFullscreen}
-              />
-            )}
-            {onToggleFullscreen && (
-              <ActionButton
-                icon={fullscreen ? Minimize : Maximize}
-                title={fullscreen ? "退出全屏 (Esc / F11)" : "全屏（整个屏幕，F11）"}
-                onClick={onToggleFullscreen}
-                active={!!fullscreen}
-              />
-            )}
-            {onClose && (
-              <ActionButton icon={X} title="关闭 IDE 面板" onClick={onClose} />
-            )}
-          </div>
+      {/* 顶部横排标签栏：始终显示，与左侧「活动标签」栏并存 */}
+      <div className="flex h-[35px] shrink-0" style={{ background: "var(--vsc-tabs)" }}>
+        <TabList
+          openPaths={openPaths}
+          files={files}
+          activePath={activePath}
+          pinnedPath={pinnedPath}
+          onSelect={onSelectTab}
+          onClose={onCloseTab}
+          onCloseMany={onCloseMany}
+          onTogglePin={onTogglePin}
+          isDirty={isDirty}
+        />
+        {/* 只负责把标签栏底部边框延伸到操作按钮前：固定 16px，不能与
+            上面的 TabList 同时 flex-1，否则两者各分一半剩余宽度，标签区
+            会被压窄、右侧留出一条空挡（看起来像遮挡条）。 */}
+        <span className="w-4 shrink-0 border-b" style={{ borderColor: "var(--vsc-border)" }} />
+        {/* 编辑器标题动作 */}
+        <div className="flex shrink-0 items-center gap-0.5 border-b px-2" style={{ borderColor: "var(--vsc-border)" }}>
+          {onToggleTabsPanel && (
+            <ActionButton
+              icon={ListTree}
+              title={tabsPanelOpen ? "收起活动标签页栏" : "打开活动标签页栏（快速查看全部标签）"}
+              onClick={onToggleTabsPanel}
+              active={tabsPanelOpen}
+            />
+          )}
+          {showRun &&
+            (running ? (
+              <ActionButton icon={Square} title="停止运行" onClick={onStop} className="text-[color:var(--vsc-error)]" />
+            ) : (
+              <ActionButton icon={Play} title="运行当前文件 (F5)" onClick={onRun} disabled={!activePath} className="text-[color:var(--vsc-success)]" />
+            ))}
+          <ActionButton icon={Save} title={`保存 (${MOD}S)`} onClick={onSave} disabled={!activePath} />
+          {onToggleWordWrap && (
+            <ActionButton
+              icon={Braces}
+              title={wordWrap ? "关闭自动换行" : "开启自动换行"}
+              onClick={onToggleWordWrap}
+              active={wordWrap}
+            />
+          )}
+          {onTogglePageFullscreen && (
+            <ActionButton
+              icon={pageFullscreen ? Shrink : Expand}
+              title={pageFullscreen ? "退出页面内全屏 (Esc)" : "页面内全屏（铺满浏览器窗口）"}
+              onClick={onTogglePageFullscreen}
+              active={!!pageFullscreen}
+            />
+          )}
+          {onToggleFullscreen && (
+            <ActionButton
+              icon={fullscreen ? Minimize : Maximize}
+              title={fullscreen ? "退出全屏 (Esc / F11)" : "全屏（整个屏幕，F11）"}
+              onClick={onToggleFullscreen}
+              active={!!fullscreen}
+            />
+          )}
+          {onClose && (
+            <ActionButton icon={X} title="关闭 IDE 面板" onClick={onClose} />
+          )}
         </div>
-      )}
+      </div>
 
       {activePath ? (
-        <div className={verticalTabs ? "flex min-h-0 flex-1" : "contents"}>
-          {verticalTabs && (
-            <div
-              className="flex w-[190px] shrink-0 flex-col border-r"
-              style={{ background: "var(--vsc-tabs)", borderColor: "var(--vsc-border)" }}
-            >
-              <div className="flex h-[26px] shrink-0 items-center justify-between px-2 text-[11px] tracking-wide uppercase opacity-70">
-                <span>已打开的编辑器</span>
-                {onToggleVerticalTabs && (
-                  <ActionButton icon={PanelLeft} title="标签栏改为顶部横排" onClick={onToggleVerticalTabs} active />
-                )}
-              </div>
-              <TabList
-                openPaths={openPaths}
-                files={files}
-                activePath={activePath}
-                pinnedPath={pinnedPath}
-                onSelect={onSelectTab}
-                onClose={onCloseTab}
-                onCloseMany={onCloseMany}
-                onTogglePin={onTogglePin}
-                isDirty={isDirty}
-                orientation="vertical"
-                className="min-h-0 flex-1"
-              />
-            </div>
-          )}
-          <div className="flex min-w-0 min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {/* 面包屑：单行显示，长路径只截断目录段，文件名优先保留 */}
           <nav aria-label="面包屑" className="flex h-[22px] shrink-0 items-center gap-0.5 overflow-hidden px-3 text-[13px] opacity-80" style={{ background: "var(--vsc-editor)" }}>
             <span className="shrink-0">工作区</span>
@@ -257,7 +228,6 @@ export default function EditorPane({
                 }}
               />
             )}
-          </div>
           </div>
         </div>
       ) : (

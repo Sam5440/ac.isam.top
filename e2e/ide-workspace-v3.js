@@ -66,20 +66,22 @@ try {
   });
   check("一场比赛只有一个目录", contestDirs.filter((d) => /^1582/.test(d)).length === 1, JSON.stringify(contestDirs));
 
-  // 2. 竖排标签 + 右键菜单
-  const verticalBtn = page.getByTitle(/标签栏改为左侧竖排/).first();
-  if (await verticalBtn.count()) {
-    await verticalBtn.click();
+  // 2. 左侧活动标签页栏与顶部横排标签栏并存 + 右键菜单
+  const tabsBtn = page.getByTitle(/活动标签页栏/).first();
+  if (await tabsBtn.count()) {
+    await tabsBtn.click();
     await page.waitForTimeout(500);
-    const orientation = await page
-      .locator('[aria-label="代码编辑器"] [role="tablist"]')
-      .first()
-      .getAttribute("aria-orientation");
-    check("标签栏可切换为竖排", orientation === "vertical", `orientation=${orientation}`);
-    await page.getByTitle(/标签栏改为顶部横排/).first().click();
-    await page.waitForTimeout(400);
+    const leftTabs = page.locator('section[aria-label="活动标签页"] [role="tablist"]').first();
+    const topTabs = page.locator('[aria-label="代码编辑器"] [role="tablist"]').first();
+    const orientation = await leftTabs.getAttribute("aria-orientation");
+    const topOrientation = await topTabs.getAttribute("aria-orientation");
+    check(
+      "左侧活动标签页栏与顶部横排标签栏并存",
+      orientation === "vertical" && topOrientation === "horizontal",
+      `left=${orientation} top=${topOrientation}`,
+    );
   } else {
-    check("标签栏可切换为竖排", false, "找不到竖排按钮");
+    check("左侧活动标签页栏与顶部横排标签栏并存", false, "找不到活动标签页栏按钮");
   }
 
   await page.locator('[aria-label="代码编辑器"] [role="tab"]').first().click({ button: "right" });
@@ -143,9 +145,14 @@ try {
   for (let i = 1; i < rowBoxes.length; i += 1) if (rowBoxes[i].top < rowBoxes[i - 1].bottom - 1) overlap += 1;
   check("换行文件名不压住下一行", overlap === 0, `rows=${rowBoxes.length} overlap=${overlap}`);
 
-  // 4. 详情面板
+  // 4. 详情已合并到设置顶部
+  const settingsTab = page.locator('aside[aria-label="右侧栏"] [role="tab"]', { hasText: "设置" }).first();
+  if (await settingsTab.count()) {
+    await settingsTab.click();
+    await page.waitForTimeout(400);
+  }
   const detail = await page.locator('aside[aria-label="右侧栏"]').innerText().catch(() => "");
-  check("详情显示时间/大小/行数", /创建时间/.test(detail) && /最后编辑/.test(detail) && /大小/.test(detail) && /行数/.test(detail));
+  check("详情合并到设置顶部并显示时间/大小/行数", /创建时间/.test(detail) && /最后编辑/.test(detail) && /大小/.test(detail) && /行数/.test(detail));
 
   // 5. 代码默认自动换行
   const wrap = await page.evaluate(() => {

@@ -10,18 +10,21 @@
  */
 
 import Link from "next/link";
-import { useMemo } from "react";
-import { ExternalLink, Settings as SettingsIcon } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ExternalLink, FolderOpen, HardDrive, RefreshCw, Settings as SettingsIcon, Trash2 } from "lucide-react";
 import StatementBody from "@/components/StatementBody";
 import { ThemeToggleButton, useSettings } from "@/components/settings";
 import { pairSegments } from "@/lib/statement-segments";
 import { allThemes } from "@/lib/themes";
 import { CPP_VERSION } from "@/lib/compiler/runtimes";
 import { MODULES } from "@/components/ide/useWorkbenchLayout";
-import { ViewHeader } from "@/components/ide/vsc";
+import { ActionButton, ViewHeader } from "@/components/ide/vsc";
+import TabList from "@/components/ide/TabList";
 import { Spinner } from "@/components/ui/LoadingOverlay";
 import { fileStats, folderOfPath } from "@/lib/ide-bindings.mjs";
 import { OUTLINE_KINDS, outlineOf } from "@/lib/ide-outline.mjs";
+import { clearAllIdeFiles, clearAllSiteData, clearUiCaches } from "@/lib/data-cleanup";
+import { toast } from "@/lib/toast";
 
 /* ---------------- 结构（大纲） ---------------- */
 
@@ -84,9 +87,67 @@ export function OutlinePanel({ path, lang, code, onJump }) {
   );
 }
 
-/* ---------------- 详情 ---------------- */
+/* ---------------- 活动标签页 ---------------- */
 
-/* ---------------- 详情 ---------------- */
+/**
+ * 「活动标签」视图（默认在左侧「结构」栏右侧）：
+ * 竖排快速查看与切换全部已打开的标签页，与顶部横排标签栏并存。
+ */
+export function ActiveTabsPanel({
+  openPaths = [],
+  files = [],
+  activePath = null,
+  pinnedPath = null,
+  isDirty,
+  onSelect,
+  onClose,
+  onCloseMany,
+  onTogglePin,
+  onOpenFiles,
+}) {
+  return (
+    <section aria-label="活动标签页" className="flex h-full min-w-0 flex-col overflow-hidden">
+      <ViewHeader
+        title="活动标签页"
+        actions={
+          openPaths.length > 0 ? (
+            <ActionButton
+              icon={Trash2}
+              title="关闭全部标签"
+              onClick={() => onCloseMany?.(activePath ?? openPaths[0], "all")}
+            />
+          ) : null
+        }
+      />
+      {openPaths.length === 0 ? (
+        <div className="px-4 py-2 text-[12px] leading-5 opacity-75">
+          <p>当前没有打开的活动标签页。</p>
+          {onOpenFiles && (
+            <button type="button" onClick={onOpenFiles} className="mt-1 text-[color:var(--vsc-info)] hover:underline">
+              前往文件管理打开文件
+            </button>
+          )}
+        </div>
+      ) : (
+        <TabList
+          openPaths={openPaths}
+          files={files}
+          activePath={activePath}
+          pinnedPath={pinnedPath}
+          onSelect={onSelect}
+          onClose={onClose}
+          onCloseMany={onCloseMany}
+          onTogglePin={onTogglePin}
+          isDirty={isDirty}
+          orientation="vertical"
+          className="min-h-0 flex-1 pb-6"
+        />
+      )}
+    </section>
+  );
+}
+
+/* ---------------- 详情（合并至设置顶部） ---------------- */
 
 function fmtTime(ms) {
   const n = Number(ms);
@@ -103,30 +164,25 @@ function fmtBytes(n) {
   return `${(v / 1024 / 1024).toFixed(2)} MB`;
 }
 
-/**
- * 选中文件 / 文件夹的详细信息：创建时间、最后编辑时间、大小、行数。
- * 数据来自 IndexedDB 记录（lib/ide-workspace 的 createdAt/updatedAt）。
- */
-export function DetailsPanel({ selection, files = [], folders = [] }) {
-  if (!selection) {
+/** 选中文件 / 文件夹（或当前打开文件）的详细信息内容块。 */
+export function DetailsContent({ selection, activeFile = null, files = [], folders = [] }) {
+  const target = selection || (activeFile ? { path: activeFile.path, type: "file" } : null);
+  if (!target) {
     return (
-      <section aria-label="详情" className="flex h-full min-w-0 flex-col overflow-hidden">
-        <ViewHeader title="详情" />
-        <p className="px-4 py-2 text-[12px] leading-5 opacity-70">
-          在文件管理里选中一个文件或文件夹，这里会显示它的创建时间、最后编辑时间、大小与行数。
-        </p>
-      </section>
+      <p className="text-[12px] leading-5 opacity-70">
+        在文件管理里选中一个文件或文件夹，或打开一个文件，这里会显示它的创建时间、最后编辑时间、大小与行数。
+      </p>
     );
   }
-  const isDir = selection.type === "dir";
+  const isDir = target.type === "dir";
   // folders 允许传路径数组或 IndexedDB 记录（{path, createdAt, updatedAt}），统一成记录再查。
   const folderRecs = folders.map((f) => (typeof f === "string" ? { path: f } : f)).filter((f) => f && f.path);
-  const dir = isDir ? selection.path : folderOfPath(selection.path);
+  const dir = isDir ? target.path : folderOfPath(target.path);
   const under = isDir
-    ? files.filter((f) => f.path === selection.path || f.path.startsWith(`${selection.path}/`))
-    : files.filter((f) => f.path === selection.path);
+    ? files.filter((f) => f.path === target.path || f.path.startsWith(`${target.path}/`))
+    : files.filter((f) => f.path === target.path);
   const subFolders = isDir
-    ? folderRecs.filter((r) => r.path === selection.path || r.path.startsWith(`${selection.path}/`))
+    ? folderRecs.filter((r) => r.path === target.path || r.path.startsWith(`${target.path}/`))
     : [];
   const stats = under.reduce(
     (acc, f) => {
@@ -137,10 +193,10 @@ export function DetailsPanel({ selection, files = [], folders = [] }) {
   );
   const createdAt = under.reduce((min, f) => (f.createdAt && (!min || f.createdAt < min) ? f.createdAt : min), 0);
   const updatedAt = under.reduce((max, f) => Math.max(max, Number(f.updatedAt) || 0), 0);
-  const folderRec = isDir ? folderRecs.find((r) => r.path === selection.path) : null;
+  const folderRec = isDir ? folderRecs.find((r) => r.path === target.path) : null;
 
   const rows = [
-    ["路径", selection.path],
+    ["路径", target.path],
     ["类型", isDir ? "文件夹" : under[0]?.lang ? `文件 · ${under[0].lang}` : "文件"],
     ["创建时间", fmtTime(folderRec?.createdAt ?? createdAt)],
     ["最后编辑", fmtTime(folderRec?.updatedAt ?? updatedAt)],
@@ -155,18 +211,26 @@ export function DetailsPanel({ selection, files = [], folders = [] }) {
   ];
 
   return (
+    <div aria-label="详情">
+      <h4 className="mb-1.5 text-[13px] font-semibold break-words">{target.path.split("/").pop()}</h4>
+      <dl className="space-y-1 text-[12px]">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex gap-2">
+            <dt className="w-[4.5rem] shrink-0 opacity-60">{k}</dt>
+            <dd className="min-w-0 flex-1 break-all tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function DetailsPanel({ selection, activeFile = null, files = [], folders = [] }) {
+  return (
     <section aria-label="详情" className="flex h-full min-w-0 flex-col overflow-hidden">
       <ViewHeader title="详情" />
       <div className="min-h-0 flex-1 overflow-auto px-4 pb-6">
-        <h3 className="mb-2 text-[13px] font-semibold break-words">{selection.path.split("/").pop()}</h3>
-        <dl className="space-y-1.5 text-[12px]">
-          {rows.map(([k, v]) => (
-            <div key={k} className="flex gap-2">
-              <dt className="w-[4.5rem] shrink-0 opacity-60">{k}</dt>
-              <dd className="min-w-0 flex-1 break-all tabular-nums">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <DetailsContent selection={selection} activeFile={activeFile} files={files} folders={folders} />
       </div>
     </section>
   );
@@ -310,16 +374,79 @@ function Group({ title, children }) {
   );
 }
 
-export function IdeSettingsPanel({ layout, onAssign, onPatch, cp, onCp, ai, onAi }) {
+const IDE_CLEANUP_TABS = [
+  { id: "ui", label: "缓存 UI", icon: RefreshCw },
+  { id: "ide", label: "IDE 文件", icon: FolderOpen },
+  { id: "all", label: "全部数据", icon: HardDrive },
+];
+
+export function IdeSettingsPanel({
+  layout,
+  onAssign,
+  onPatch,
+  cp,
+  onCp,
+  ai,
+  onAi,
+  selection = null,
+  activeFile = null,
+  files = [],
+  folders = [],
+}) {
   const { settings, customThemes } = useSettings();
+  const [cleanupTab, setCleanupTab] = useState("ui");
+  const [cleaning, setCleaning] = useState(false);
   const theme = allThemes(customThemes).find((t) => t.id === settings.theme);
   const leftCount = MODULES.filter((m) => layout.assign[m.id] === "left").length;
   const rightCount = MODULES.length - leftCount;
+
+  const runCleanup = async (kind) => {
+    if (cleaning) return;
+    if (kind === "ui") {
+      if (!window.confirm("清除全部页面与静态资源缓存 UI，并重新加载最新版本？（保留设置、IDE 文件与编译器运行时）")) return;
+      setCleaning(true);
+      try {
+        await clearUiCaches();
+        toast.success("已清除缓存 UI，正在加载最新版本…");
+        window.location.reload();
+      } catch (e) {
+        toast.error(`清除失败：${e.message}`);
+        setCleaning(false);
+      }
+      return;
+    }
+    if (kind === "ide") {
+      if (!window.confirm(`确定清除全部 IDE 内文件（当前 ${files.length} 个文件）及标签/样例绑定？此操作不可撤销。`)) return;
+      setCleaning(true);
+      try {
+        await clearAllIdeFiles();
+        toast.success("已清除全部 IDE 内文件");
+      } catch (e) {
+        toast.error(`清除失败：${e.message}`);
+      } finally {
+        setCleaning(false);
+      }
+      return;
+    }
+    if (!window.confirm("确定一键清除本站全部本机数据（含所有设置、AI Key、IDE 文件、对话记录与离线缓存）？此操作不可撤销。")) return;
+    setCleaning(true);
+    try {
+      await clearAllSiteData();
+      window.location.reload();
+    } catch (e) {
+      toast.error(`清除失败：${e.message}`);
+      setCleaning(false);
+    }
+  };
 
   return (
     <section aria-label="IDE 设置" className="flex h-full min-w-0 flex-col overflow-hidden">
       <ViewHeader title="设置" />
       <div className="min-h-0 flex-1 overflow-auto pb-6">
+        <Group title="详情">
+          <DetailsContent selection={selection} activeFile={activeFile} files={files} folders={folders} />
+        </Group>
+
         <Group title="外观">
           <Row label="界面主题" hint={`当前：${theme?.label ?? settings.theme} · 与全站外观设置同步`}>
             <span className="flex items-center gap-1.5">
@@ -331,11 +458,35 @@ export function IdeSettingsPanel({ layout, onAssign, onPatch, cp, onCp, ai, onAi
           </Row>
         </Group>
 
+        <Group title="状态栏">
+          <p className="mb-1 text-[11px] leading-4 opacity-60">控制底部状态栏展示项（默认隐藏，保持界面简洁）。</p>
+          <Row label="字符统计" hint="显示当前光标行列、选中字数、总字符数与缩进">
+            <Switch
+              checked={!!cp.statusShowCharStats}
+              onChange={(v) => onCp({ statusShowCharStats: v })}
+              label="显示字符统计"
+            />
+          </Row>
+          <Row label="文件编码" hint="显示当前文件编码（UTF-8）">
+            <Switch
+              checked={!!cp.statusShowEncoding}
+              onChange={(v) => onCp({ statusShowEncoding: v })}
+              label="显示文件编码"
+            />
+          </Row>
+          <Row label="语言与版本" hint="显示当前语言模式与 C++ 标准 / Python 版本">
+            <Switch
+              checked={!!cp.statusShowLangVersion}
+              onChange={(v) => onCp({ statusShowLangVersion: v })}
+              label="显示语言与版本"
+            />
+          </Row>
+        </Group>
+
         <Group title="功能块摆放">
           <p className="mb-1 text-[11px] leading-4 opacity-60">每个功能块放在左侧栏还是右侧栏；同侧多个功能块以标签切换。</p>
           {MODULES.map((m) => {
             const side = layout.assign[m.id];
-            // 不允许把某侧唯一的功能块挪走后让另一侧承载全部 —— 允许，但至少保留「设置」可达
             return (
               <Row key={m.id} label={m.label}>
                 <Seg
@@ -389,9 +540,70 @@ export function IdeSettingsPanel({ layout, onAssign, onPatch, cp, onCp, ai, onAi
           </Row>
         </Group>
 
+        <Group title="数据清理">
+          <div className="mb-2 flex gap-1" role="tablist" aria-label="IDE 数据清理子界面">
+            {IDE_CLEANUP_TABS.map((t) => {
+              const Icon = t.icon;
+              const on = cleanupTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setCleanupTab(t.id)}
+                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-[4px] border px-1.5 py-1 text-[11px]"
+                  style={
+                    on
+                      ? { background: "var(--vsc-accent)", color: "var(--vsc-accent-fg)", borderColor: "transparent", fontWeight: 600 }
+                      : { background: "transparent", color: "var(--vsc-fg-muted)", borderColor: "var(--vsc-input-border)" }
+                  }
+                >
+                  <Icon className="size-3 shrink-0" strokeWidth={1.6} />
+                  <span className="truncate">{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          {cleanupTab === "ui" && (
+            <div className="space-y-2 text-[11.5px] leading-4">
+              <p className="opacity-75">清除页面、应用壳与静态资源缓存并刷新 Service Worker，确保加载最新界面版本（保留设置、IDE 文件与编译器运行时）。</p>
+              <button type="button" disabled={cleaning} onClick={() => runCleanup("ui")} className="vsc-btn w-full">
+                一键清除全部缓存 UI
+              </button>
+            </div>
+          )}
+          {cleanupTab === "ide" && (
+            <div className="space-y-2 text-[11.5px] leading-4">
+              <p className="opacity-75">清空 IDE 工作区全部文件（当前 {files.length} 个）、文件夹、样例绑定与打开标签，不影响全站设置与 AI Key。</p>
+              <button
+                type="button"
+                disabled={cleaning}
+                onClick={() => runCleanup("ide")}
+                className="vsc-btn vsc-btn-secondary w-full !border-red-500/40 !text-[color:var(--vsc-error)]"
+              >
+                清除全部 IDE 内文件
+              </button>
+            </div>
+          )}
+          {cleanupTab === "all" && (
+            <div className="space-y-2 text-[11.5px] leading-4">
+              <p className="opacity-75">清空本站全部本机数据（所有设置、AI 配置、IDE 文件、对话、模拟赛、历史记录与离线缓存）并恢复初始状态。</p>
+              <button
+                type="button"
+                disabled={cleaning}
+                onClick={() => runCleanup("all")}
+                className="vsc-btn vsc-btn-secondary w-full !border-red-500/40 !text-[color:var(--vsc-error)]"
+              >
+                一键清除全部数据
+              </button>
+            </div>
+          )}
+        </Group>
+
         <div className="px-4 py-3">
-          <Link href="/settings" className="vsc-btn vsc-btn-secondary w-full">
-            <SettingsIcon className="size-3.5" /> 打开全局设置（主题 / AI / 编译器）
+          <Link href="/settings#data" className="vsc-btn vsc-btn-secondary w-full">
+            <SettingsIcon className="size-3.5" /> 打开全局设置（数据清理 / 主题 / AI）
           </Link>
         </div>
       </div>

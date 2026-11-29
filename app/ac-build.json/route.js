@@ -1,4 +1,5 @@
 import { BUILD_ID } from '@/lib/build-id.mjs';
+import { APP_VERSION } from '@/lib/changelog';
 
 export const dynamic = 'force-static';
 
@@ -10,7 +11,7 @@ export const dynamic = 'force-static';
  */
 export async function GET() {
   return Response.json(
-    { build: BUILD_ID },
+    { build: BUILD_ID, version: APP_VERSION },
     { headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' } },
   );
 }

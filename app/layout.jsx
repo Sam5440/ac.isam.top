@@ -8,6 +8,7 @@ import LanguageSidebar from '@/components/language-sidebar';
 import NavigationProgress from '@/components/NavigationProgress';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import PwaRegister from '@/components/PwaRegister';
+import VersionUpdateModal from '@/components/VersionUpdateModal';
 import ToastHost from '@/components/ui/ToastHost';
 import { SettingsProvider } from '@/components/settings';
 import GithubMark from '@/components/GithubMark';
@@ -70,6 +71,8 @@ export const viewport = {
 const TEMPLATE_CSS = JSON.stringify(Object.fromEntries(TEMPLATE_THEMES.map((t) => [t.id, t.css])));
 const TEMPLATE_BASE = JSON.stringify(Object.fromEntries(TEMPLATE_THEMES.map((t) => [t.id, t.base])));
 const THEME_BOOTSTRAP = `(function(){try{
+var pk=['stmt-settings-v1','ysc-cp-settings-v1','ysc-vec-mdppy-i6','ysc-tbs-kqmwjz-r9','ac-simulator-contests-v1'];
+window.__AC_HAD_PRIOR_DATA__=pk.some(function(k){return localStorage.getItem(k)!==null;});
 var s=JSON.parse(localStorage.getItem('stmt-settings-v1')||'{}');
 var t=s.theme||'dark';
 var TPL=${TEMPLATE_CSS},BASE=${TEMPLATE_BASE};
@@ -156,6 +159,7 @@ export default function RootLayout({ children }) {
           <OfflineIndicator />
           <ToastHost />
           <PwaRegister />
+          <VersionUpdateModal />
         </SettingsProvider>
         <Analytics />
         <SpeedInsights />

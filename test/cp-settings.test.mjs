@@ -39,3 +39,26 @@ test('cp-settings: 保存题目页 IDE 偏好不会动其他字段', () => {
   assert.equal(s.problemIdeOpen, false);
   assert.equal(s.problemIdeWidth, 600);
 });
+
+test('cp-settings: 状态栏字符统计/编码/语言版本默认隐藏并校验布尔类型', () => {
+  const store = memStore();
+  const base = loadCpSettings(store);
+  assert.equal(base.statusShowCharStats, false);
+  assert.equal(base.statusShowEncoding, false);
+  assert.equal(base.statusShowLangVersion, false);
+
+  saveCpSettings({ statusShowCharStats: true, statusShowEncoding: true, statusShowLangVersion: true }, store);
+  const enabled = loadCpSettings(store);
+  assert.equal(enabled.statusShowCharStats, true);
+  assert.equal(enabled.statusShowEncoding, true);
+  assert.equal(enabled.statusShowLangVersion, true);
+
+  store.setItem(
+    CP_SETTINGS_KEY,
+    JSON.stringify({ statusShowCharStats: 'yes', statusShowEncoding: 1, statusShowLangVersion: null }),
+  );
+  const dirty = loadCpSettings(store);
+  assert.equal(dirty.statusShowCharStats, false);
+  assert.equal(dirty.statusShowEncoding, false);
+  assert.equal(dirty.statusShowLangVersion, false);
+});

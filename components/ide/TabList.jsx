@@ -84,6 +84,7 @@ export default function TabList({
         const pinned = path === pinnedPath;
         const dirty = f && isDirty?.(f);
         const name = f ? f.name : path.split("/").pop();
+        const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
         return (
           <div
             key={path}
@@ -95,6 +96,7 @@ export default function TabList({
             onAuxClick={(e) => e.button === 1 && onClose(path)}
             onContextMenu={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               setMenu({ x: e.clientX, y: e.clientY, path });
             }}
             title={path}
@@ -127,7 +129,10 @@ export default function TabList({
               }
               style={vertical ? undefined : { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
             >
-              {name}
+              <span>{name}</span>
+              {vertical && dir && (
+                <span className="mt-0.5 block truncate text-[10.5px] leading-3.5 opacity-55">{dir}</span>
+              )}
             </span>
             <button
               type="button"
