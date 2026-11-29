@@ -8,14 +8,25 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Pencil, Plus, RotateCcw, Star, Trash2, X } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { allThemes, deleteCustomTheme, mappedIdeTheme, saveCustomTheme, swatchOf, TEMPLATE_THEMES } from '@/lib/themes';
+import {
+  allThemes,
+  DEFAULT_THEME_CANDIDATES,
+  DEFAULT_THEME_ID,
+  deleteCustomTheme,
+  findTheme,
+  mappedIdeTheme,
+  normalizeThemeCandidates,
+  saveCustomTheme,
+  swatchOf,
+  TEMPLATE_THEMES,
+} from '@/lib/themes';
 import { EDITOR_THEMES } from '@/lib/compiler/themes';
 import { Field, inputCls, Pad, Row, SegButtons, SubBlock, textareaCls } from './controls';
 
@@ -132,14 +143,86 @@ export function ThemeGallery() {
   const remove = (t) => {
     if (!window.confirm(`删除自定义主题「${t.name}」？`)) return;
     const next = deleteCustomTheme(t.id);
-    if (settings.theme === t.id) setSettings({ theme: 'dark' });
+    const nextCandidates = normalizeThemeCandidates(
+      (settings.themeCandidates || DEFAULT_THEME_CANDIDATES).filter((id) => id !== t.id),
+      next,
+    );
+    const patch = { themeCandidates: nextCandidates };
+    if (settings.theme === t.id) patch.theme = DEFAULT_THEME_ID;
+    setSettings(patch);
     reloadCustomThemes();
     if (editing?.id === t.id) setEditing(null);
     return next;
   };
 
+  const candidates = normalizeThemeCandidates(settings.themeCandidates, customThemes);
+  const candidateSet = new Set(candidates);
+  const isDefaultCandidates =
+    candidates.length === DEFAULT_THEME_CANDIDATES.length &&
+    candidates.every((id, idx) => id === DEFAULT_THEME_CANDIDATES[idx]);
+
+  const toggleCandidate = (id) => {
+    if (candidateSet.has(id)) {
+      if (candidates.length <= 1) return; // 至少保留 1 个候选主题
+      setSettings({ themeCandidates: candidates.filter((x) => x !== id) });
+    } else {
+      setSettings({ themeCandidates: [...candidates, id] });
+    }
+  };
+
   return (
     <>
+      <Row
+        stack
+        label="右上角切换候选列表"
+        hint="只有加入候选列表的主题才会在顶部右上角按钮中循环切换；默认包含 One Dark 暗色（默认主题）、One Dark 亮色与墨水屏。点击下方任意主题卡片右上角的星标可加入或移出。"
+      >
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="顶栏切换候选列表">
+          {candidates.map((id) => {
+            const item = findTheme(id, customThemes);
+            if (!item) return null;
+            const sw = swatchOf(item);
+            return (
+              <Badge
+                key={id}
+                variant={settings.theme === id ? 'default' : 'secondary'}
+                className="h-6 gap-1.5 rounded-md px-2 text-[11px] font-normal"
+              >
+                <span
+                  aria-hidden
+                  className="inline-block size-2.5 shrink-0 rounded-full border border-black/15"
+                  style={{ background: `linear-gradient(135deg, ${sw[0]} 50%, ${sw[2]} 50%)` }}
+                />
+                <span>{item.label}</span>
+                {candidates.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => toggleCandidate(id)}
+                    aria-label={`从候选列表移出 ${item.label}`}
+                    title={`移出 ${item.label}`}
+                    className="hover:opacity-75"
+                  >
+                    <X className="size-3" />
+                  </button>
+                )}
+              </Badge>
+            );
+          })}
+          {!isDefaultCandidates && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-6 gap-1 px-2 text-[11px]"
+              onClick={() => setSettings({ themeCandidates: [...DEFAULT_THEME_CANDIDATES] })}
+            >
+              <RotateCcw className="size-3" />
+              恢复默认候选
+            </Button>
+          )}
+        </div>
+      </Row>
+
       <Pad>
         <div className="space-y-5">
           {groups.map((group) => (
@@ -188,30 +271,55 @@ export function ThemeGallery() {
                           )}
                         </span>
                       </button>
-                      {t.kind === 'custom' && (
-                        <span className="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            onClick={() => startEdit(t)}
-                            aria-label={`编辑 ${t.name}`}
-                            className="bg-background/90 size-6 rounded shadow"
-                          >
-                            <Pencil className="size-3" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            onClick={() => remove(t)}
-                            aria-label={`删除 ${t.name}`}
-                            className="bg-background/90 size-6 rounded shadow"
-                          >
-                            <Trash2 className="size-3" />
-                          </Button>
-                        </span>
-                      )}
+                      <span className="absolute right-1 top-1 flex gap-0.5">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          onClick={() => toggleCandidate(t.id)}
+                          aria-pressed={candidateSet.has(t.id)}
+                          aria-label={candidateSet.has(t.id) ? `从候选列表移出 ${t.label}` : `加入候选列表 ${t.label}`}
+                          title={
+                            candidateSet.has(t.id)
+                              ? candidates.length <= 1
+                                ? '候选列表至少保留 1 个主题'
+                                : '已在右上角切换候选列表中（点击移出）'
+                              : '加入右上角切换候选列表'
+                          }
+                          disabled={candidateSet.has(t.id) && candidates.length <= 1}
+                          className={`bg-background/90 size-6 rounded shadow transition-opacity ${
+                            candidateSet.has(t.id)
+                              ? 'text-primary opacity-100'
+                              : 'text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+                          }`}
+                        >
+                          <Star className={`size-3 ${candidateSet.has(t.id) ? 'fill-current' : ''}`} />
+                        </Button>
+                        {t.kind === 'custom' && (
+                          <span className="flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              onClick={() => startEdit(t)}
+                              aria-label={`编辑 ${t.name}`}
+                              className="bg-background/90 size-6 rounded shadow"
+                            >
+                              <Pencil className="size-3" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              onClick={() => remove(t)}
+                              aria-label={`删除 ${t.name}`}
+                              className="bg-background/90 size-6 rounded shadow"
+                            >
+                              <Trash2 className="size-3" />
+                            </Button>
+                          </span>
+                        )}
+                      </span>
                     </Card>
                   );
                 })}
@@ -220,7 +328,7 @@ export function ThemeGallery() {
           ))}
         </div>
         <p className="text-muted-foreground/70 text-[11px] leading-relaxed">
-          点击即应用；顶栏的外观按钮可在全部主题间快速循环。
+          点击卡片即应用；点卡片右上角星标可将其加入或移出右上角快捷切换候选列表。
         </p>
       </Pad>
 

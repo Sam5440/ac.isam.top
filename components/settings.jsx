@@ -11,7 +11,15 @@ import {
   normalizeAssign,
   normalizeProviders,
 } from '@/lib/ai-providers';
-import { allThemes, findTheme, loadCustomThemes, mappedIdeTheme } from '@/lib/themes';
+import {
+  DEFAULT_THEME_CANDIDATES,
+  DEFAULT_THEME_ID,
+  findTheme,
+  loadCustomThemes,
+  mappedIdeTheme,
+  nextCandidateTheme,
+  normalizeThemeCandidates,
+} from '@/lib/themes';
 import { CONTEST_TYPES } from '@/lib/contest-type';
 import { DEFAULT_HOME_LAYOUT } from '@/lib/home-presets.mjs';
 import { DEFAULT_HOME_WEATHER, normalizeCfHandle, normalizeHomeWeather } from '@/lib/home-layout.mjs';
@@ -98,8 +106,10 @@ export const DEFAULT_SETTINGS = {
   homeWidgets: DEFAULT_WIDGETS,
   homeCfHandle: '',
   homeWeather: DEFAULT_HOME_WEATHER,
-  // 界面外观：内置 dark/light/eink，或模板/自定义主题 id（lib/themes.js）
-  theme: 'dark',
+  // 界面外观：默认暗色 One Dark；也可切内置 dark/light/eink 或其他模板/自定义主题 id（lib/themes.js）
+  theme: DEFAULT_THEME_ID,
+  // 顶栏右上角快速切换候选列表：默认含暗色 One Dark、亮色 One Dark 与墨水屏
+  themeCandidates: DEFAULT_THEME_CANDIDATES,
   // IDE（Monaco）编辑器主题与网页外观的绑定：'auto' = 跟随网页主题映射，
   // 'manual' = 在编译器设置 / /ide 编辑器设置中自选，切换网页主题不再联动
   ideThemeBinding: 'auto',
@@ -178,6 +188,7 @@ function loadSettings() {
         homeCfHandle: normalizeCfHandle(v.homeCfHandle),
         homeWeather: normalizeHomeWeather(v.homeWeather),
         calendarSites: Array.isArray(v.calendarSites) ? v.calendarSites : DEFAULT_CALENDAR_SITES,
+        themeCandidates: normalizeThemeCandidates(v.themeCandidates),
       };
       const saved = (Array.isArray(merged.zhPriority) ? merged.zhPriority : []).filter(
         (id) => ARCHIVED_CHANNELS.includes(id) || id === 'ai',
@@ -264,7 +275,7 @@ export function SettingsProvider({ children }) {
   // 注入 <style id="ac-theme-css">。base 类始终保留（dark: 变体 / eink 特例）。
   // 绑定为 auto 时同步联动 IDE（Monaco）主题（含程序化换肤，如保存自定义主题即应用）。
   useEffect(() => {
-    const t = findTheme(settings.theme, customThemes) || findTheme('dark', customThemes);
+    const t = findTheme(settings.theme, customThemes) || findTheme(DEFAULT_THEME_ID, customThemes);
     const root = document.documentElement;
     root.classList.toggle('dark', t.base === 'dark');
     root.classList.toggle('eink', t.base === 'eink');
@@ -364,7 +375,13 @@ export function SettingsGearButton() {
 
 /* ---------------- theme quick toggle (top-right, in SiteHeader) ---------------- */
 
-const THEME_ICONS = { dark: MoonIcon, light: SunIcon, eink: EinkIcon };
+const THEME_ICONS = {
+  'onedark-dark': MoonIcon,
+  'onedark-light': SunIcon,
+  dark: MoonIcon,
+  light: SunIcon,
+  eink: EinkIcon,
+};
 
 function PaletteIcon({ className }) {
   return (
@@ -378,23 +395,23 @@ function PaletteIcon({ className }) {
   );
 }
 
-/** 外观快捷切换：在全部主题（内置 3 + 模板 + 自定义）间循环，图标反映当前外观。
+/** 外观快捷切换：仅在候选列表内循环切换，图标反映当前外观。
     绑定为 auto 时切换后同步联动 IDE（Monaco）主题（Provider 的 effect 兜底程序化换肤）。 */
 export function ThemeToggleButton() {
   const { settings, setSettings, customThemes } = useSettings();
-  const list = allThemes(customThemes);
-  const i = list.findIndex((t) => t.id === settings.theme);
-  const cur = i >= 0 ? list[i] : list[0];
+  const candidates = normalizeThemeCandidates(settings.themeCandidates, customThemes);
+  const cur = findTheme(settings.theme, customThemes) || findTheme(DEFAULT_THEME_ID, customThemes);
   const Icon = THEME_ICONS[cur.id] || PaletteIcon;
   return (
     <button
       type="button"
       onClick={() => {
-        const j = i >= 0 ? (i + 1) % list.length : 0;
-        setSettings({ theme: list[j].id });
-        if ((settings.ideThemeBinding || 'auto') === 'auto') syncIdeTheme(list[j].id, customThemes);
+        const next = nextCandidateTheme(settings.theme, candidates, customThemes);
+        if (!next) return;
+        setSettings({ theme: next.id });
+        if ((settings.ideThemeBinding || 'auto') === 'auto') syncIdeTheme(next.id, customThemes);
       }}
-      title={`外观：${cur.label}（点击切换下一个主题，完整主题库见设置）`}
+      title={`外观：${cur.label}（点击在 ${candidates.length} 个候选主题间切换，管理候选列表见设置）`}
       aria-label={`界面外观：${cur.label}，点击切换`}
       className="text-muted-foreground hover:text-foreground inline-flex size-8 items-center justify-center rounded-md border bg-card transition-colors"
     >

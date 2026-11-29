@@ -15,7 +15,7 @@ import GithubMark from '@/components/GithubMark';
 import { BUILD_ID } from '@/lib/build-id.mjs';
 import { BAIDU_HM_SRC } from '@/lib/baidu-analytics.mjs';
 import { getIndex } from '@/lib/data';
-import { TEMPLATE_THEMES } from '@/lib/themes';
+import { DEFAULT_THEME_ID, TEMPLATE_THEMES } from '@/lib/themes';
 import { formatDateTime } from '@/lib/utils';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -70,11 +70,12 @@ export const viewport = {
     默认（无记录/读不到）保持 SSR 的 dark，避免闪白。脚本由服务端用模板数据生成。 */
 const TEMPLATE_CSS = JSON.stringify(Object.fromEntries(TEMPLATE_THEMES.map((t) => [t.id, t.css])));
 const TEMPLATE_BASE = JSON.stringify(Object.fromEntries(TEMPLATE_THEMES.map((t) => [t.id, t.base])));
+const DEFAULT_THEME_JSON = JSON.stringify(DEFAULT_THEME_ID);
 const THEME_BOOTSTRAP = `(function(){try{
 var pk=['stmt-settings-v1','ysc-cp-settings-v1','ysc-vec-mdppy-i6','ysc-tbs-kqmwjz-r9','ac-simulator-contests-v1'];
 window.__AC_HAD_PRIOR_DATA__=pk.some(function(k){return localStorage.getItem(k)!==null;});
 var s=JSON.parse(localStorage.getItem('stmt-settings-v1')||'{}');
-var t=s.theme||'dark';
+var t=s.theme||${DEFAULT_THEME_JSON};
 var TPL=${TEMPLATE_CSS},BASE=${TEMPLATE_BASE};
 var root=document.documentElement;
 function style(id,css){var el=document.getElementById(id);if(!css){if(el)el.remove();return;}if(!el){el=document.createElement('style');el.id=id;document.head.appendChild(el);}el.textContent=css;}

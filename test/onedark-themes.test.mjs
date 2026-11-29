@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allThemes, mappedIdeTheme, ONE_DARK_THEMES, TEMPLATE_THEMES } from '../lib/themes.js';
+import {
+  allThemes,
+  DEFAULT_THEME_CANDIDATES,
+  DEFAULT_THEME_ID,
+  mappedIdeTheme,
+  nextCandidateTheme,
+  normalizeThemeCandidates,
+  ONE_DARK_THEMES,
+  TEMPLATE_THEMES,
+} from '../lib/themes.js';
 import { EDITOR_THEMES, editorThemeDef } from '../lib/compiler/themes.js';
 
 const ONE_DARK_IDS = [
@@ -69,4 +78,22 @@ test('One Dark 系列: 主题与编辑器分组完整且无重名', () => {
     ['onedark-light', 'onedark-dark'],
   );
   assert.equal(new Set(themes.map((t) => t.id)).size, themes.length);
+});
+
+test('默认主题与顶栏候选列表: 默认暗色 One Dark，候选列表默认含暗色/亮色 One Dark 与墨水屏', () => {
+  assert.equal(DEFAULT_THEME_ID, 'onedark-dark');
+  assert.deepEqual(DEFAULT_THEME_CANDIDATES, ['onedark-dark', 'onedark-light', 'eink']);
+  assert.deepEqual(normalizeThemeCandidates(undefined, []), ['onedark-dark', 'onedark-light', 'eink']);
+  assert.deepEqual(normalizeThemeCandidates([], []), ['onedark-dark', 'onedark-light', 'eink']);
+  assert.deepEqual(
+    normalizeThemeCandidates(['onedark-dark', 'bad-id', 'eink', 'onedark-dark'], []),
+    ['onedark-dark', 'eink'],
+  );
+
+  // 仅在候选列表中循环
+  assert.equal(nextCandidateTheme('onedark-dark', DEFAULT_THEME_CANDIDATES, []).id, 'onedark-light');
+  assert.equal(nextCandidateTheme('onedark-light', DEFAULT_THEME_CANDIDATES, []).id, 'eink');
+  assert.equal(nextCandidateTheme('eink', DEFAULT_THEME_CANDIDATES, []).id, 'onedark-dark');
+  // 当前主题不在候选列表时，切换到候选列表第一项
+  assert.equal(nextCandidateTheme('nord', DEFAULT_THEME_CANDIDATES, []).id, 'onedark-dark');
 });
