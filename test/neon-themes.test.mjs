@@ -32,3 +32,13 @@ test('Neon 系列: 主题与编辑器分组完整', () => {
   assert.deepEqual(EDITOR_THEMES.filter((t) => t.family === 'neon').map((t) => t.id), NEON_IDS);
   assert.equal(new Set(themes.map((t) => t.id)).size, themes.length);
 });
+
+test('模板主题: 顶栏样式只作用到 .site-shell > header，不误伤页面内 <header>', () => {
+  for (const theme of TEMPLATE_THEMES) {
+    assert.doesNotMatch(theme.css, /html\[data-theme="[^"]+"\]\s+header\b/);
+  }
+  for (const id of ['kimi-glass', 'claude-light', 'claude-dark', 'neon-light', 'neon-dark']) {
+    const theme = TEMPLATE_THEMES.find((t) => t.id === id);
+    assert.match(theme.css, new RegExp(`html\\[data-theme="${id}"\\] \\.site-shell > header\\s*\\{`));
+  }
+});
