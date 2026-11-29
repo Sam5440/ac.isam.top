@@ -2,7 +2,7 @@
 
 /**
  * 设置页外观相关块（v1.8 拆分）：
- *  - <ThemeGallery />        主题库（Neon 系列 2 + Claude UI 2 + Kimi UI 5 + Deepseek UI 7 + 自定义）+ 从模板新建 / 编辑 / 删除（实时预览）
+ *  - <ThemeGallery />        主题库（One Dark 8 + Neon 系列 2 + Claude UI 2 + Kimi UI 5 + Deepseek UI 7 + 自定义）+ 从模板新建 / 编辑 / 删除（实时预览）
  *  - <CustomCssBlock />      全局自定义 CSS
  *  - <IdeThemeBindingRow />  代码编辑器主题是否跟随网页外观
  */
@@ -11,17 +11,33 @@ import { useEffect, useState } from 'react';
 import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { allThemes, deleteCustomTheme, mappedIdeTheme, saveCustomTheme, swatchOf, TEMPLATE_THEMES } from '@/lib/themes';
 import { EDITOR_THEMES } from '@/lib/compiler/themes';
-import { Field, inputCls, Pad, Row, SegButtons, SmallButton, SubBlock, textareaCls } from './controls';
+import { Field, inputCls, Pad, Row, SegButtons, SubBlock, textareaCls } from './controls';
 
 const KIND_LABEL = { builtin: '内置', template: '模板', custom: '自定义' };
-const THEME_FAMILIES = [['neon', 'Neon 系列'], ['claude', 'Claude UI'], ['kimi', 'Kimi UI'], ['deepseek', 'Deepseek UI']];
+const THEME_FAMILIES = [
+  ['onedark', 'One Dark'],
+  ['neon', 'Neon 系列'],
+  ['claude', 'Claude UI'],
+  ['kimi', 'Kimi UI'],
+  ['deepseek', 'Deepseek UI'],
+];
 
 export function ThemeGallery() {
   const { settings, setSettings, customThemes, reloadCustomThemes } = useSettings();
   const themes = allThemes(customThemes);
   const groups = [
+    {
+      id: 'onedark',
+      title: 'One Dark',
+      desc: 'Atom One Dark / One Light 经典色板：亮暗质感、原 UI 普通扁平、新拟态与液态玻璃共 8 套，配套 One Dark 亮/暗 IDE 配色。',
+      themes: themes.filter((t) => t.family === 'onedark'),
+    },
     {
       id: 'neon',
       title: 'Neon 系列',
@@ -129,9 +145,11 @@ export function ThemeGallery() {
           {groups.map((group) => (
             <section key={group.id} aria-labelledby={`theme-family-${group.id}`} className="space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-0.5">
-                <h3 id={`theme-family-${group.id}`} className="text-xs font-semibold tracking-wide">
+                <h3 id={`theme-family-${group.id}`} className="flex items-center gap-1.5 text-xs font-semibold tracking-wide">
                   {group.title}
-                  <span className="text-muted-foreground ml-1.5 font-normal">{group.themes.length}</span>
+                  <Badge variant="secondary" className="h-4 rounded px-1.5 py-0 text-[10px] font-normal">
+                    {group.themes.length}
+                  </Badge>
                 </h3>
                 <p className="text-muted-foreground text-[10px] leading-relaxed">{group.desc}</p>
               </div>
@@ -140,9 +158,9 @@ export function ThemeGallery() {
                   const active = settings.theme === t.id;
                   const sw = swatchOf(t);
                   return (
-                    <div
+                    <Card
                       key={t.id}
-                      className={`group relative overflow-hidden rounded-lg border transition-all ${
+                      className={`group relative overflow-hidden rounded-lg shadow-none transition-all ${
                         active ? 'border-primary ring-2 ring-primary/40' : 'hover:border-primary/50'
                       }`}
                     >
@@ -150,6 +168,7 @@ export function ThemeGallery() {
                         type="button"
                         onClick={() => setSettings({ theme: t.id })}
                         aria-pressed={active}
+                        title={t.label}
                         className="block w-full text-left"
                       >
                         <span className="flex h-9">
@@ -159,10 +178,10 @@ export function ThemeGallery() {
                         </span>
                         <span className="block px-2.5 py-1.5">
                           <span className="flex items-center justify-between gap-1">
-                            <span className="truncate text-xs font-medium">{t.label}</span>
-                            <span className="text-muted-foreground shrink-0 rounded border px-1 text-[9px]">
-                              {KIND_LABEL[t.kind] || t.kind}
-                            </span>
+                            <span className="truncate text-xs font-medium">{t.shortLabel || t.label}</span>
+                            <Badge variant="outline" className="text-muted-foreground h-4 shrink-0 rounded px-1 py-0 text-[9px] font-normal">
+                              {t.styleTag || KIND_LABEL[t.kind] || t.kind}
+                            </Badge>
                           </span>
                           {t.description && (
                             <span className="text-muted-foreground mt-0.5 block truncate text-[9px]">{t.description}</span>
@@ -171,25 +190,29 @@ export function ThemeGallery() {
                       </button>
                       {t.kind === 'custom' && (
                         <span className="absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="icon"
                             onClick={() => startEdit(t)}
                             aria-label={`编辑 ${t.name}`}
-                            className="bg-background/90 rounded border p-1 shadow"
+                            className="bg-background/90 size-6 rounded shadow"
                           >
                             <Pencil className="size-3" />
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="icon"
                             onClick={() => remove(t)}
                             aria-label={`删除 ${t.name}`}
-                            className="bg-background/90 rounded border p-1 shadow"
+                            className="bg-background/90 size-6 rounded shadow"
                           >
                             <Trash2 className="size-3" />
-                          </button>
+                          </Button>
                         </span>
                       )}
-                    </div>
+                    </Card>
                   );
                 })}
               </div>
@@ -218,10 +241,10 @@ export function ThemeGallery() {
             </optgroup>
           ))}
         </select>
-        <SmallButton onClick={startNew} disabled={!!editing}>
+        <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 px-2.5 text-xs" onClick={startNew} disabled={!!editing}>
           <Plus className="size-3.5" />
           新建
-        </SmallButton>
+        </Button>
       </Row>
 
       {editing && (
@@ -231,17 +254,18 @@ export function ThemeGallery() {
             hint={'CSS 须以 html[data-theme="主题id"] 为选择器覆盖标准变量；保存前界面即为实时预览。'}
             right={
               <div className="flex shrink-0 items-center gap-1.5">
-                <SmallButton onClick={cancel}>取消</SmallButton>
-                <SmallButton tone="primary" onClick={save}>
+                <Button type="button" variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={cancel}>
+                  取消
+                </Button>
+                <Button type="button" size="sm" className="h-7 px-2.5 text-xs" onClick={save}>
                   保存并应用
-                </SmallButton>
+                </Button>
               </div>
             }
           >
             <div className="grid gap-2 sm:grid-cols-2">
               <Field label="主题名称">
-                <input
-                  className={inputCls}
+                <Input
                   value={editing.name}
                   onChange={(e) => setEditing((p) => ({ ...p, name: e.target.value }))}
                   placeholder="我的主题"
@@ -320,10 +344,10 @@ export function CustomCssBlock() {
         onChange={(e) => setSettings({ customCss: e.target.value })}
       />
       {!empty && (
-        <SmallButton onClick={() => setSettings({ customCss: '' })}>
+        <Button type="button" variant="outline" size="sm" className="h-7 gap-1.5 px-2.5 text-xs" onClick={() => setSettings({ customCss: '' })}>
           <RotateCcw className="size-3" />
           清空
-        </SmallButton>
+        </Button>
       )}
     </Row>
   );
