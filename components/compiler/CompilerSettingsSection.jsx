@@ -260,7 +260,7 @@ export default function CompilerSettingsSection() {
           hint={
             ideAuto
               ? "当前跟随网页外观自动联动；要自选请把上方「编辑器配色跟随网页外观」改为手动。"
-              : "只作用于代码编辑区；Kimi UI 与 Deepseek UI 分组提供完整语法配色。"
+              : "只作用于代码编辑区；Claude UI、Kimi UI 与 Deepseek UI 分组提供完整语法配色。"
           }
         >
           <select
@@ -270,8 +270,8 @@ export default function CompilerSettingsSection() {
             disabled={ideAuto}
             onChange={(e) => patch({ editorTheme: e.target.value })}
           >
-            {["kimi", "deepseek"].map((family) => (
-              <optgroup key={family} label={family === "kimi" ? "Kimi UI" : "Deepseek UI"}>
+            {[["claude", "Claude UI"], ["kimi", "Kimi UI"], ["deepseek", "Deepseek UI"]].map(([family, familyLabel]) => (
+              <optgroup key={family} label={familyLabel}>
                 {EDITOR_THEMES.filter((t) => t.family === family).map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.label}

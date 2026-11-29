@@ -2,7 +2,7 @@
 
 /**
  * 设置页外观相关块（v1.8 拆分）：
- *  - <ThemeGallery />        主题库（Kimi UI 5 + Deepseek UI 7 + 自定义）+ 从模板新建 / 编辑 / 删除（实时预览）
+ *  - <ThemeGallery />        主题库（Claude UI 2 + Kimi UI 5 + Deepseek UI 7 + 自定义）+ 从模板新建 / 编辑 / 删除（实时预览）
  *  - <CustomCssBlock />      全局自定义 CSS
  *  - <IdeThemeBindingRow />  代码编辑器主题是否跟随网页外观
  */
@@ -16,11 +16,18 @@ import { EDITOR_THEMES } from '@/lib/compiler/themes';
 import { Field, inputCls, Pad, Row, SegButtons, SmallButton, SubBlock, textareaCls } from './controls';
 
 const KIND_LABEL = { builtin: '内置', template: '模板', custom: '自定义' };
+const THEME_FAMILIES = [['claude', 'Claude UI'], ['kimi', 'Kimi UI'], ['deepseek', 'Deepseek UI']];
 
 export function ThemeGallery() {
   const { settings, setSettings, customThemes, reloadCustomThemes } = useSettings();
   const themes = allThemes(customThemes);
   const groups = [
+    {
+      id: 'claude',
+      title: 'Claude UI',
+      desc: '参考 Claude 的象牙纸感与陶土橙，亮色 + 暗色两套，均带同名 IDE 配色。',
+      themes: themes.filter((t) => t.family === 'claude'),
+    },
     {
       id: 'kimi',
       title: 'Kimi UI',
@@ -195,8 +202,8 @@ export function ThemeGallery() {
           aria-label="选择模板"
           className={`${inputCls} w-auto py-1 text-xs`}
         >
-          {['kimi', 'deepseek'].map((family) => (
-            <optgroup key={family} label={family === 'kimi' ? 'Kimi UI' : 'Deepseek UI'}>
+          {THEME_FAMILIES.map(([family, familyLabel]) => (
+            <optgroup key={family} label={familyLabel}>
               {TEMPLATE_THEMES.filter((t) => t.family === family).map((t) => (
                 <option key={t.id} value={t.id}>
                   模板：{t.label}
