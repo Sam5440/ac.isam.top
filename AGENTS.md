@@ -4,7 +4,7 @@
 > 心智模型、避开已知陷阱、用与仓库一致的风格完成修改。改完代码后如果学到新东西，
 > **请回写更新本文件**。
 >
-> **【强制规范】功能变更同步更新使用教程**：每次新增功能、调整页面交互、修改设置项或改变 UI 布局后，**必须同步更新 [`docs/GUIDE.md`](docs/GUIDE.md)**；如涉及界面或交互变化，需启动本地服务并运行 `node scripts/capture-guide.mjs` 重新截取最新细节图至 `docs/images/guide/`。
+> **【强制规范】功能变更同步更新使用教程**：每次新增功能、调整页面交互、修改设置项或改变 UI 布局后，**必须同步更新 [`docs/GUIDE.md`](docs/GUIDE.md) 与站内教程数据 [`lib/guide-docs.js`](lib/guide-docs.js)**（对应 `/guide` 与 `/guide/[slug]`）；如涉及界面或交互变化，需启动本地服务并运行 `node scripts/capture-guide.mjs` 重新截取最新细节图至 `docs/images/guide/` 与 `public/images/guide/`。
 
 ## 1. 项目速览
 
@@ -89,7 +89,8 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 | `/simulator` | 静态壳 + 客户端题目核验 | 本地比赛列表、搜索分页、新建编辑和批量导入导出 | `components/simulator/Simulator.jsx`、`lib/sim-contest.mjs` |
 | `/api/simulator/problems` | 动态 | 核验模拟赛题单并读取题面的抓取、翻译和评级状态 | `lib/data.js`、`lib/sim-contest.mjs` |
 | `/ide` | 静态 | IDE 工作台 | `IdePage` → `IdeShell`/`Workbench` |
-| `/settings` | 静态 | 设置（5 分区单页切换） | `settings/` 各分区 |
+| `/guide`、`/guide/[slug]` | 静态 / SSG | 站内分级图文使用教程中心 | `GuideHub`、`lib/guide-docs.js` |
+| `/settings` | 静态 | 设置（6 分区单页切换） | `settings/` 各分区 |
 | `/api/mt/[channel]` | 动态 | 浏览器 MT 转发（deepl/youdao/caiyun/iflyrec） | `lib/mt-protect.js` 防滥用 |
 | `/api/ai/proxy` | 动态 | AI 接口转发（混合内容降级 + 域名白名单） | `lib/ai-proxy.mjs`、`AI_PROXY_ALLOWED_HOSTS` |
 | `/api/img` | 动态 | 题面图片同源代理（PDF canvas；HTTPS + 图床域名白名单） | `lib/image-proxy.mjs`、`lib/secure-proxy.mjs` |

@@ -11,7 +11,9 @@ import { chromium } from 'playwright';
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const OUT_DIR = path.resolve('docs/images/guide');
+const PUBLIC_DIR = path.resolve('public/images/guide');
 fs.mkdirSync(OUT_DIR, { recursive: true });
+fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 
@@ -19,6 +21,7 @@ async function shot(page, name, opts = {}) {
   const filePath = path.join(OUT_DIR, name);
   await page.waitForTimeout(opts.wait ?? 600);
   await page.screenshot({ path: filePath, fullPage: opts.fullPage ?? false });
+  fs.copyFileSync(filePath, path.join(PUBLIC_DIR, name));
   console.log('Captured:', name);
 }
 

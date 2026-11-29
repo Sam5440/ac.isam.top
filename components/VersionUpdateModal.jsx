@@ -10,7 +10,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, RefreshCw, Sparkles, X } from 'lucide-react';
+import { ArrowRight, BookOpen, RefreshCw, Sparkles, X } from 'lucide-react';
 
 import { APP_VERSION, CHANGELOG } from '@/lib/changelog';
 import { clearUiCaches } from '@/lib/data-cleanup';
@@ -228,11 +228,40 @@ export default function VersionUpdateModal() {
               版本已升级至 v{notice.toVersion}，可前往设置页查看完整更新日志。
             </p>
           )}
+
+          <Link
+            href="/guide"
+            onClick={dismiss}
+            className="border-primary/30 bg-primary/10 hover:bg-primary/15 flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 transition-colors"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="bg-primary/15 text-primary grid size-7 shrink-0 place-items-center rounded-md">
+                <BookOpen className="size-3.5" />
+              </span>
+              <div className="min-w-0">
+                <div className="text-foreground text-xs font-medium">
+                  前往分级图文教程学习新功能
+                </div>
+                <div className="text-muted-foreground truncate text-[11px]">
+                  涵盖入门上手、编译对拍、AI 助手、模拟赛与高级定制
+                </div>
+              </div>
+            </div>
+            <ArrowRight className="text-primary size-4 shrink-0" />
+          </Link>
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t px-5 py-3">
           {isAvailable ? (
             <>
+              <Link
+                href="/guide"
+                onClick={dismiss}
+                className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors"
+              >
+                <BookOpen className="size-3.5" />
+                <span>查看教程</span>
+              </Link>
               <button
                 type="button"
                 onClick={dismiss}
@@ -257,12 +286,20 @@ export default function VersionUpdateModal() {
                 onClick={dismiss}
                 className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md border px-3 py-1.5 text-xs transition-colors"
               >
-                查看全部更新日志
+                全部更新日志
+              </Link>
+              <Link
+                href="/guide"
+                onClick={dismiss}
+                className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-90"
+              >
+                <BookOpen className="size-3.5" />
+                <span>前往教程学习</span>
               </Link>
               <button
                 type="button"
                 onClick={dismiss}
-                className="bg-primary text-primary-foreground rounded-md px-3.5 py-1.5 text-xs font-medium transition-opacity hover:opacity-90"
+                className="text-muted-foreground hover:bg-accent hover:text-foreground rounded-md border px-3 py-1.5 text-xs transition-colors"
               >
                 我知道了
               </button>
