@@ -31,6 +31,7 @@ import { loadIdeUi, patchIdeUi } from "@/lib/ide-ui";
 import { buildZip } from "@/lib/ide-zip";
 import { pathHue, sortEntries } from "@/lib/ide-bindings.mjs";
 import { ActionButton, ContextMenu, FileIcon, ViewHeader } from "@/components/ide/vsc";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const INDENT = 10;
 
@@ -501,17 +502,20 @@ export default function FileManager({
           <>
             {onSort && (
               <span className="flex items-center gap-0.5">
-                <select
-                  value={sort.by}
-                  onChange={(e) => onSort({ ...sort, by: e.target.value })}
-                  aria-label="排序依据"
-                  title="排序依据"
-                  className="vsc-input !h-[22px] !w-auto !text-[11px]"
-                >
-                  <option value="name">名称</option>
-                  <option value="created">创建时间</option>
-                  <option value="updated">最后编辑</option>
-                </select>
+                <Select value={sort.by} onValueChange={(by) => onSort({ ...sort, by })}>
+                  <SelectTrigger
+                    aria-label="排序依据"
+                    title="排序依据"
+                    className="h-[22px] gap-1 px-1.5 text-[11px] shadow-none"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="name">名称</SelectItem>
+                    <SelectItem value="created">创建时间</SelectItem>
+                    <SelectItem value="updated">最后编辑</SelectItem>
+                  </SelectContent>
+                </Select>
                 <ActionButton
                   title={sort.dir === "asc" ? "升序（点击改为降序）" : "降序（点击改为升序）"}
                   onClick={() => onSort({ ...sort, dir: sort.dir === "asc" ? "desc" : "asc" })}

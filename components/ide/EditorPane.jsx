@@ -104,25 +104,23 @@ export default function EditorPane({
 
   return (
     <section aria-label="代码编辑器" className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" style={{ background: "var(--vsc-editor)" }}>
-      {/* 顶部横排标签栏：始终显示，与左侧「活动标签」栏并存 */}
-      <div className="flex h-[35px] shrink-0" style={{ background: "var(--vsc-tabs)" }}>
-        <TabList
-          openPaths={openPaths}
-          files={files}
-          activePath={activePath}
-          pinnedPath={pinnedPath}
-          onSelect={onSelectTab}
-          onClose={onCloseTab}
-          onCloseMany={onCloseMany}
-          onTogglePin={onTogglePin}
-          isDirty={isDirty}
-        />
-        {/* 只负责把标签栏底部边框延伸到操作按钮前：固定 16px，不能与
-            上面的 TabList 同时 flex-1，否则两者各分一半剩余宽度，标签区
-            会被压窄、右侧留出一条空挡（看起来像遮挡条）。 */}
-        <span className="w-4 shrink-0 border-b" style={{ borderColor: "var(--vsc-border)" }} />
+      {/* 顶部横排标签栏：始终显示，与左侧「活动标签」栏并存；窄宽下动作区自动换行完整显示 */}
+      <div className="flex min-h-[35px] shrink-0 flex-wrap items-stretch border-b" style={{ background: "var(--vsc-tabs)", borderColor: "var(--vsc-border)" }}>
+        <div className="flex h-[35px] min-w-[120px] flex-1 items-stretch overflow-hidden">
+          <TabList
+            openPaths={openPaths}
+            files={files}
+            activePath={activePath}
+            pinnedPath={pinnedPath}
+            onSelect={onSelectTab}
+            onClose={onCloseTab}
+            onCloseMany={onCloseMany}
+            onTogglePin={onTogglePin}
+            isDirty={isDirty}
+          />
+        </div>
         {/* 编辑器标题动作 */}
-        <div className="flex shrink-0 items-center gap-0.5 border-b px-2" style={{ borderColor: "var(--vsc-border)" }}>
+        <div className="ml-auto flex min-h-[35px] max-w-full flex-wrap items-center justify-end gap-0.5 px-2 py-1">
           {onToggleTabsPanel && (
             <ActionButton
               icon={ListTree}

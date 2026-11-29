@@ -131,8 +131,15 @@ try {
   } else {
     check("文件支持多选", false, `rows=${await rows.count()}`);
   }
-  const sort = aside.locator('select[aria-label="排序依据"]');
-  check("文件可按名称/创建/编辑排序", (await sort.count()) === 1 && (await sort.locator("option").count()) === 3);
+  const sort = aside.locator('[role="combobox"][aria-label="排序依据"]');
+  let sortOptions = 0;
+  if (await sort.count()) {
+    await sort.click();
+    await page.waitForTimeout(150);
+    sortOptions = await page.locator('[role="listbox"] [role="option"]').count();
+    await page.keyboard.press("Escape");
+  }
+  check("文件可按名称/创建/编辑排序", (await sort.count()) === 1 && sortOptions === 3);
 
   // 长文件夹名换行后行高要跟着长，不能压到下一行
   const rowBoxes = await aside.locator('[role="treeitem"] > div').evaluateAll((els) =>

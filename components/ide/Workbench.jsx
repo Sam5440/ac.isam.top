@@ -13,8 +13,8 @@ import { ActionButton, Badge, FileIcon } from "@/components/ide/vsc";
 
 export function PanelHeader({ tabs, active, onTab, actions, onClose }) {
   return (
-    <div className="flex h-[35px] shrink-0 items-center pr-2 pl-2">
-      <div role="tablist" className="flex h-full min-w-0 items-center overflow-x-auto">
+    <div className="flex min-h-[35px] shrink-0 flex-wrap items-center gap-y-1 px-2 py-0.5">
+      <div role="tablist" className="flex min-w-0 flex-wrap items-center">
         {tabs.map((t) => {
           const on = t.id === active;
           return (
@@ -24,17 +24,17 @@ export function PanelHeader({ tabs, active, onTab, actions, onClose }) {
               role="tab"
               aria-selected={on}
               onClick={() => onTab(t.id)}
-              className="relative mx-[2px] flex h-full shrink-0 items-center gap-1.5 px-2 text-[11px] tracking-[0.02em] uppercase"
+              className="relative mx-[2px] flex h-[30px] shrink-0 items-center gap-1.5 px-2 text-[11px] tracking-[0.02em] uppercase"
               style={{ color: on ? "var(--vsc-fg-strong)" : "var(--vsc-fg-muted)" }}
             >
               {t.label}
               {t.badge ? <Badge>{t.badge}</Badge> : null}
-              {on && <span className="absolute inset-x-2 bottom-[4px] h-px bg-[color:var(--vsc-accent)]" />}
+              {on && <span className="absolute inset-x-2 bottom-[2px] h-px bg-[color:var(--vsc-accent)]" />}
             </button>
           );
         })}
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-0.5 pl-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-0.5 pl-2">
         {actions}
         <span className="mx-1 h-4 w-px" style={{ background: "var(--vsc-border)" }} />
         <ActionButton icon={X} title="隐藏终端 (⌘J)" onClick={onClose} />
@@ -102,15 +102,15 @@ export function StatusItem({ children, title, onClick, className = "" }) {
 export function StatusBar({ left, right, running }) {
   return (
     <footer
-      className="flex h-[22px] shrink-0 items-center justify-between overflow-hidden border-t text-[12px] select-none"
+      className="flex min-h-[22px] shrink-0 flex-wrap items-center justify-between gap-y-0.5 border-t py-0.5 text-[12px] select-none"
       style={{
         background: running ? "var(--vsc-accent)" : "var(--vsc-statusbar)",
         color: running ? "var(--vsc-accent-fg)" : "var(--vsc-statusbar-fg)",
         borderColor: running ? "transparent" : "var(--vsc-border)",
       }}
     >
-      <div className="flex h-full min-w-0 items-center overflow-hidden">{left}</div>
-      <div className="flex h-full shrink-0 items-center pr-1">
+      <div className="flex min-w-0 flex-wrap items-center">{left}</div>
+      <div className="ml-auto flex flex-wrap items-center justify-end pr-1">
         {right}
       </div>
     </footer>

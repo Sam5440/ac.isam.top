@@ -58,12 +58,12 @@ export function ActionButton({ icon: Icon, title, onClick, disabled, active, cla
   );
 }
 
-/** 侧栏视图工具条（标题由侧栏标签条显示，这里仅留读屏标题 + 右对齐动作）。 */
+/** 侧栏视图工具条（标题由侧栏标签条显示，这里仅留读屏标题 + 右对齐动作；窄栏自动折行完整显示）。 */
 export function ViewHeader({ title, actions }) {
   return (
-    <div className="group/vh flex h-[30px] shrink-0 items-center justify-end px-2">
+    <div className="group/vh flex min-h-[30px] shrink-0 items-center justify-end px-2 py-1">
       <h2 className="sr-only">{title}</h2>
-      <div className="flex items-center gap-0.5">{actions}</div>
+      <div className="flex flex-wrap items-center justify-end gap-0.5">{actions}</div>
     </div>
   );
 }

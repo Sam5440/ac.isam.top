@@ -9,6 +9,7 @@ import NavigationProgress from '@/components/NavigationProgress';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import PwaRegister from '@/components/PwaRegister';
 import VersionUpdateModal from '@/components/VersionUpdateModal';
+import { ProblemIdeHost } from '@/components/ide/ProblemIde';
 import ToastHost from '@/components/ui/ToastHost';
 import { SettingsProvider } from '@/components/settings';
 import GithubMark from '@/components/GithubMark';
@@ -160,6 +161,7 @@ export default function RootLayout({ children }) {
           <OfflineIndicator />
           <ToastHost />
           <PwaRegister />
+          <ProblemIdeHost />
           <VersionUpdateModal />
         </SettingsProvider>
         <Analytics />

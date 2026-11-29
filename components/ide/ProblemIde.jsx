@@ -22,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Braces, ChevronLeft, X } from "lucide-react";
 import { loadCpSettings, saveCpSettings } from "@/lib/compiler/cp-settings";
+import { problemIdeStore } from "@/lib/problem-ide-store.mjs";
 
 const IdePage = dynamic(() => import("@/components/ide/IdePage"), {
   ssr: false,
@@ -33,10 +34,50 @@ const IdePage = dynamic(() => import("@/components/ide/IdePage"), {
 const MOBILE_QUERY = "(max-width: 767.98px), (max-width: 920px) and (max-height: 500px)";
 
 /**
- * `problemData`：题面在服务端不存在的平台（私有化）由调用方直接传已解密的
- * 题目对象，IdePage 用它代替 /api/problems 请求。
+ * 题目页内嵌 IDE 宿主（挂在根布局 app/layout.jsx，跨题目路由常驻）。
+ * 只要当前仍在题目页，切题时只更新 contest/problem/problemData，
+ * 不卸载组件、不收回分栏、不重建 Monaco 编辑器。
+ */
+export function ProblemIdeHost() {
+  const [active, setActive] = useState(() => problemIdeStore.get());
+
+  useEffect(() => {
+    setActive(problemIdeStore.get());
+    return problemIdeStore.subscribe(setActive);
+  }, []);
+
+  if (!active) return null;
+  return (
+    <ProblemIdeView
+      contest={active.contest}
+      problem={active.problem}
+      problemData={active.problemData}
+    />
+  );
+}
+
+/**
+ * 题目页声明式挂载点（对外 props 不变）：
+ * 仅向常驻 ProblemIdeHost 注册/更新当前题目上下文，卸载时延迟释放，
+ * 避免切换题目时右侧 IDE 关闭再重新滑出。
  */
 export default function ProblemIde({ contest = null, problem = null, problemData = null }) {
+  const tokenRef = useRef(null);
+  if (!tokenRef.current) tokenRef.current = Symbol("problem-ide");
+
+  useEffect(() => {
+    problemIdeStore.register(tokenRef.current, { contest, problem, problemData });
+  }, [contest, problem, problemData]);
+
+  useEffect(() => {
+    const token = tokenRef.current;
+    return () => problemIdeStore.release(token);
+  }, []);
+
+  return null;
+}
+
+function ProblemIdeView({ contest = null, problem = null, problemData = null }) {
   const [portalRoot, setPortalRoot] = useState(null);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);

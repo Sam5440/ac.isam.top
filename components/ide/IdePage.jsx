@@ -1585,7 +1585,7 @@ export default function IdePage({
       >
         <div
           role="tablist"
-          className="flex h-[35px] shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b"
+          className="flex min-h-[35px] shrink-0 flex-wrap items-center border-b"
           style={{ borderColor: "var(--vsc-border)" }}
         >
           {mods.map((m) => {
@@ -1597,7 +1597,7 @@ export default function IdePage({
                 role="tab"
                 aria-selected={on}
                 onClick={() => wb.patch({ [tabKey]: m.id })}
-                className="relative shrink-0 px-2.5 text-[12px] whitespace-nowrap"
+                className="relative h-[34px] shrink-0 px-2.5 text-[12px] whitespace-nowrap"
                 style={{ color: on ? "var(--vsc-fg-strong)" : "var(--vsc-fg-muted)" }}
               >
                 {m.label}
@@ -1611,13 +1611,12 @@ export default function IdePage({
               </button>
             );
           })}
-          <span className="flex-1" />
           <button
             type="button"
             title={`收起${side === "left" ? "左" : "右"}侧栏`}
             aria-label={`收起${side === "left" ? "左" : "右"}侧栏`}
             onClick={() => wb.patch({ [side === "left" ? "leftOpen" : "rightOpen"]: false })}
-            className="grid w-8 place-items-center opacity-60 hover:opacity-100"
+            className="ml-auto grid h-[34px] w-8 shrink-0 place-items-center opacity-60 hover:opacity-100"
           >
             <X className="size-3.5" strokeWidth={1.5} />
           </button>
