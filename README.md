@@ -3,6 +3,8 @@
 **AtCoder / Codeforces / Codeforces Gyms / 牛客竞赛的自动抓取中文题库**：完整题面、样例数据、难度分级，AI 翻译为简体中文，随 GitHub Actions 持续更新，部署于 Vercel。
 
 > 当前收录 **16,000+ 道题目 / 4,800+ 场比赛**（四平台合计，随 CI 每小时增长）。UI 与工程结构参考 [ys_problem_web](https://github.com/Sam5440/ys_problem_web)（[ysdaily.isam.top](https://ysdaily.isam.top/)）。
+>
+> 📖 **新手必看**：查看带有完整图文细节的 **[完整使用教程（docs/GUIDE.md）](docs/GUIDE.md)**，3 分钟快速上手读题、编译对拍、AI 助手、模拟赛与离线使用。
 
 **技术栈**：Next.js 15（App Router）· React 19 · Tailwind CSS 4 · Monaco Editor · KaTeX · highlight.js · Node 22 · Vercel。无后端数据库——数据全部以 JSON 提交进仓库，构建期读取。
 

@@ -3,6 +3,8 @@
 > 本文件面向在此仓库工作的 AI Agent（与人）。目标是让任何 Agent 在 5 分钟内建立正确的
 > 心智模型、避开已知陷阱、用与仓库一致的风格完成修改。改完代码后如果学到新东西，
 > **请回写更新本文件**。
+>
+> **【强制规范】功能变更同步更新使用教程**：每次新增功能、调整页面交互、修改设置项或改变 UI 布局后，**必须同步更新 [`docs/GUIDE.md`](docs/GUIDE.md)**；如涉及界面或交互变化，需启动本地服务并运行 `node scripts/capture-guide.mjs` 重新截取最新细节图至 `docs/images/guide/`。
 
 ## 1. 项目速览
 
@@ -813,6 +815,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 
 ## 8. 相关文档
 
+- [`docs/GUIDE.md`](docs/GUIDE.md)：**面向用户的完整图文使用教程**（含 22 张核心功能与设置细节截图，由 `scripts/capture-guide.mjs` 生成至 `docs/images/guide/`）。**硬性要求：以后每次功能变更、新增页面/设置项或修改交互流程时，都必须同步更新 `docs/GUIDE.md` 及对应截图。**
 - `README.md`：面向使用者的功能/部署/数据来源说明。
 - `FIX-REPORT.md` / `OPTIMIZATION-REPORT-2026-11-10.md` / `PLAN-2026-11-11.md` /
   `TEST-REPORT*.md`：历史审查与优化记录——陷阱清单（§6）多半出自这里，改相关模块前
