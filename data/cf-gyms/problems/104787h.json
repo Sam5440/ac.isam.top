@@ -4,7 +4,7 @@
   "contestId": 104787,
   "index": "H",
   "title": "Quake and Rebuild",
-  "titleZh": null,
+  "titleZh": "地震与重建",
   "url": "https://codeforces.com/gym/104787/problem/H",
   "difficulty": null,
   "tags": [],
@@ -14,7 +14,7 @@
   "language": "en",
   "fetchedAt": "2026-11-30T14:55:48.210Z",
   "statementMd": "The Kingdom of Calamita was a small nation constantly plagued by natural disasters. The people built their villages and towns in the shades of the great Banyan tree that stood at the kingdom's center. Its massive roots provided stability to the land and the villagers always looked to it for guidance and protection.\n\nThe great tree is a rooted tree whose root is node $1$. For other node $i\\ (i \\gt 1)$, its parent in the tree is $fa[i](1\\le fa[i] \\lt i)$ and there is an edge in between. There were two types of events that took place in the Kingdom of Calamita — **quake and rebuild**.\n\n1. **Quake**: When a tremor hit the range $[l, r]$ with a magnitude of $d$, it caused the parent node of every node in that range to shift down by d. In other words, $\\forall i \\in [l, r],\\ fa'[i] = max(1, fa[i]-d). $ The tree structure shifts after that.\n\n2. **Rebuild**: During the rebuilding after some disasters, the villagers were seeking for economic recovery. To boost the economy, they set a list of nodes $[b_1, b_2,..., b_k]$ to become the new trade centers and decided to build some temporary transportation hubs to connect all of the new trade centers. Two trade centers are connected if and only if every node on the simple path between these two centers has been built with a temporary transportation hub on it. Obviously, the villagers were only interested in the minimal number of temporary transportation hubs to achieve the goal.\n\nOver time there were $m$ such events — some quakes shook up the root system, and some rebuilding aimed at economic recovery.\n\nFor each rebuild plan, you need to help the villagers figure out the minimal number of temporary transportation hubs to make all trade centers connected.\n\nNote that Two rebuild events are $\\textbf{independent}$, i.e., the temporary transportation hubs will shut down after the previous rebuilding event, and if you want to use it again, you need to rebuild it.\n\n## Input\n\nThe first line contains two integers $n,m\\ (2\\le n,m\\le 2\\times 10^5)$ respectively representing the number of nodes in the tree and the number of events.\n\nThe second line contains an integer $n-1$ integers, the $i$-th integer $fa[i+1]$ denotes the parent of node $i+1$.\n\nThe following $m$ lines describe the events.\n\nFor the quake, you are given four positive integers $1,l,r,d\\ (2\\le l\\le r\\le n, d\\le n)$.\n\nFor the rebuilding, you are firstly given two positive integers $2$ and $k$, then following $k$ positive integers representing $b_1, b_2,...,b_k$. The list of node's indexes may coincide, you can just ignore the duplication and keep only one of the same indexes.\n\nIt's guaranteed that $\\sum k \\le 6\\times 10^5$ across all rebuilding events.\n\n## Output\n\nFor each rebuild event, you should output one line consisting one positive integer representing the minimal number of the temporary transportation hubs to make the trade centers connected.",
-  "statementZhMd": null,
+  "statementZhMd": "Calamita 王国是一个饱受自然灾害侵袭的小国。人们在王国中央一棵巨大的榕树树荫下建起了村庄和城镇。榕树庞大的根系稳固着这片土地，村民们始终仰赖它的指引与庇护。\n\n这棵大树是一棵以节点 $1$ 为根的有根树。对于其他节点 $i\\ (i \\gt 1)$，它在树中的父节点为 $fa[i](1\\le fa[i] \\lt i)$，两者之间有一条边。Calamita 王国中会发生两类事件——**地震与重建**。\n\n1. **地震**：当一次震级为 $d$ 的地震波及区间 $[l, r]$ 时，该区间内每个节点的父节点编号都会减小 d。换言之，$\\forall i \\in [l, r],\\ fa'[i] = max(1, fa[i]-d). $ 此后，树的结构也随之改变。\n\n2. **重建**：在一些灾难后的重建过程中，村民们希望恢复经济。为了促进经济发展，他们选定了一组节点 $[b_1, b_2,..., b_k]$ 作为新的贸易中心，并决定修建一些临时交通枢纽，将所有新的贸易中心连通。两个贸易中心连通，当且仅当这两个中心之间的简单路径上的每个节点都建有临时交通枢纽。显然，村民们只关心达成这一目标所需的临时交通枢纽的最少数量。\n\n随着时间推移，一共发生了 $m$ 次这样的事件——有些地震改变了根系的结构，有些重建则旨在恢复经济。\n\n对于每个重建计划，你需要帮助村民们求出使所有贸易中心连通所需的临时交通枢纽的最少数量。\n\n注意，任意两次重建事件都是 $\\textbf{independent}$ 的，即上一次重建事件中修建的临时交通枢纽会在该事件结束后关闭，如果想再次使用，就需要重新修建。\n\n## 输入格式\n\n第一行包含两个整数 $n,m\\ (2\\le n,m\\le 2\\times 10^5)$，分别表示树的节点数和事件数。\n\n第二行包含 $n-1$ 个整数，其中第 $i$ 个整数 $fa[i+1]$ 表示节点 $i+1$ 的父节点。\n\n接下来的 $m$ 行描述各个事件。\n\n对于地震事件，给出四个正整数 $1,l,r,d\\ (2\\le l\\le r\\le n, d\\le n)$。\n\n对于重建事件，首先给出两个正整数 $2$ 和 $k$，随后给出 $k$ 个正整数，表示 $b_1, b_2,...,b_k$。节点编号列表中可能有重复，你可以忽略重复项，相同编号只保留一个。\n\n保证所有重建事件的 $\\sum k \\le 6\\times 10^5$。\n\n## 输出格式\n\n对于每次重建事件，输出一行，包含一个正整数，表示使所有贸易中心连通所需的临时交通枢纽的最少数量。",
   "samples": [
     {
       "input": "4 5\n1 2 2\n2 2 1 4\n1 2 3 1\n2 3 2 3 4\n1 4 4 1\n2 2 3 4\n",
@@ -24,5 +24,7 @@
       "input": "10 10\n1 2 3 3 4 5 7 7 9\n1 2 10 3\n2 9 9 5 3 10 7 2 4 6 8\n1 6 10 3\n1 2 7 3\n1 7 10 3\n2 2 4 3\n2 3 7 4 4\n1 3 9 3\n1 3 9 3\n1 10 10 3\n",
       "output": "10\n3\n3\n"
     }
-  ]
+  ],
+  "translatedAt": "2026-11-30T23:32:45.397+08:00",
+  "translateModel": "auto/gpt-6.1-sol"
 }
