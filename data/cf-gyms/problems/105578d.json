@@ -1,0 +1,24 @@
+{
+  "id": "105578d",
+  "platform": "cf-gyms",
+  "contestId": 105578,
+  "index": "D",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/105578/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "statementZhMd": null,
+  "language": "en",
+  "fetchedAt": "2026-11-30T15:26:47.938Z",
+  "title": "Dot Product Game",
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "A permutation of $1$ to $n$ in this problem is a $1$-based sequence of $n$ integers in which every integer from $1$ to $n$ appears exactly once. Alice and Bob are playing a game on $A = [a_1, a_2, \\ldots, a_n]$ and $B = [b_1, b_2, \\ldots, b_n]$, two permutations of $1$ to $n$. They take turns to perform operations, with Alice going first, and the one with no possible operation loses.\n\nIn each turn, Alice can only operate on the permutation $A$, while Bob can only operate on the permutation $B$. A valid operation consists of choosing two indices $i$ and $j$ on the operable permutation ($1 \\leq i, j \\leq n$) and swapping their corresponding elements, under the constraint that $\\sum_{i=1}^{n}{a_i b_i} = a_1 b_1 + a_2 b_2 + \\cdots + a_n b_n$, the dot product of these two permutations, must strictly increase after the swap. Namely, a player loses if he or she cannot perform any swap to increase the dot product, and the other player wins the game.\n\nAs Alice and Bob are both clever enough to adopt the best strategy, the winner of such a game can be determined from the start. Therefore, they decide to play the game $n$ times with modifications to make it less boring. Please help them to predict the winners of these $n$ games.\n\nMore specifically, two initial permutations $A = [a_1, a_2, \\ldots, a_n]$, $B = [b_1, b_2, \\ldots, b_n]$, and $(n - 1)$ modifications $[(t_1, l_1, r_1, d_1), (t_2, l_2, r_2, d_2), \\ldots, (t_{n - 1}, l_{n - 1}, r_{n - 1}, d_{n - 1})]$ will be given. The first game will start from the given permutations $A$ and $B$, and for $k = 1, 2, \\ldots, n - 1$, the $(k + 1)$-th game will start from the permutations for the $k$-th game after shifting the interval between indices $l_k$ and $r_k$ of the permutation $t_k$ left $d_k$ times.\n\nPlease note that shifting an interval $[p_l, p_{l + 1}, \\ldots, p_r]$ left once will give $[p_{l + 1}, p_{l + 2}, \\ldots, p_r, p_l]$. For instance, shifting the interval $[2, 4]$ of $[1, 2, 3, 4, 5]$ left once will give $[1, 3, 4, 2, 5]$, and twice will give $[1, 4, 2, 3, 5]$. Besides, shifting the interval $[1, 5]$ of $[3, 1, 4, 5, 2]$ left $4$ times will give $[2, 3, 1, 4, 5]$.\n\n## Input\n\nThe first line of the input contains an integer $T$ ($1 \\leq T \\leq 10^5$), indicating the number of test cases. For each test case:\n\nThe first line contains an integer $n$ ($1 \\leq n \\leq 5 \\times 10^5$), indicating the length of the permutations.\n\nThe second line contains $n$ distinct integers $a_1, a_2, \\ldots, a_n$ ($1 \\leq a_i \\leq n$), indicating the permutation $A$.\n\nThe third line contains $n$ distinct integers $b_1, b_2, \\ldots, b_n$ ($1 \\leq b_i \\leq n$), indicating the permutation $B$.\n\nIn the next $(n - 1)$ lines, the $i$-th line contains a character $t_i$ ($t_i \\in \\{\\texttt{A}, \\texttt{B}\\}$), and three integers $l_i$, $r_i$ ($1 \\leq l_i \\leq r_i \\leq n$), and $d_i$ ($1 \\leq d_i \\leq n$).\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $5 \\times 10^5$.\n\n## Output\n\nFor each test case, output a string of length $n$ in one line, where the $i$-th character of the string is `A` if Alice wins the $i$-th game, or `B` otherwise (i.e., Bob wins the $i$-th game).\n\n## Note\n\nFor the third test case of the sample case:\n\n- The first game starts with $A = [1, 2, 3]$, $B = [2, 1, 3]$;\n- The second game starts with $A = [2, 3, 1]$, $B = [2, 1, 3]$;\n- The third game starts with $A = [2, 3, 1]$, $B = [1, 2, 3]$.",
+  "samples": [
+    {
+      "input": "5\n3\n1 2 3\n1 2 3\nA 1 1 1\nB 1 1 1\n3\n1 2 3\n2 1 3\nA 1 2 1\nB 2 2 1\n3\n1 2 3\n2 1 3\nA 1 3 1\nB 1 2 1\n3\n1 2 3\n3 2 1\nA 2 2 1\nB 2 3 1\n10\n1 2 3 4 5 6 7 8 9 10\n4 2 3 9 6 1 5 8 7 10\nA 2 9 10\nB 2 7 9\nA 1 10 8\nB 4 6 7\nB 3 10 6\nA 2 5 5\nA 8 9 4\nB 3 9 3\nA 2 7 2\n",
+      "output": "BBB\nABB\nAAB\nAAB\nAABBBBAAAA\n"
+    }
+  ]
+}
