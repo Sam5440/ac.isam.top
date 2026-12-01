@@ -626,6 +626,7 @@ function registerAiProvider(monaco, getAi, onAiStatus) {
  *   inputmode="none" 阻止系统软键盘（移动端用站内编程键盘输入；EditContext 的
  *   焦点元素是 div 压不住系统键盘，见 watchSoftKeyboardSuppression）
  * @param {boolean} [props.wordWrap] true 时自动换行（Markdown 原文面板用；代码默认横向滚动）
+ * @param {number} [props.fontSize] 编辑器字号（默认 13；IDE 的 ⌥⌘= / ⌥⌘- 会改它）
  */
 export default function CodeEditor({
   language,
@@ -641,6 +642,7 @@ export default function CodeEditor({
   onFocused,
   suppressSoftKeyboard,
   wordWrap = false,
+  fontSize = 13,
 }) {
   const hostRef = useRef(null);
   const editorRef = useRef(null);
@@ -677,6 +679,7 @@ export default function CodeEditor({
     onFocused,
     suppressSoftKeyboard,
     wordWrap,
+    fontSize,
   };
 
   /** 按当前 suppressSoftKeyboard 重接系统键盘抑制：切 textarea 输入路径 +
@@ -723,8 +726,8 @@ export default function CodeEditor({
         language: monacoLanguage(language),
         theme: editorThemeDef(stateRef.current.theme).id,
         automaticLayout: true,
-        fontSize: 13,
-        lineHeight: 20,
+        fontSize: stateRef.current.fontSize ?? 13,
+        lineHeight: Math.round((stateRef.current.fontSize ?? 13) * 1.54),
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         tabSize: 4,
@@ -874,6 +877,13 @@ export default function CodeEditor({
     const editor = editorRef.current;
     if (editor) editor.updateOptions({ wordWrap: wordWrap ? "on" : "off" });
   }, [wordWrap]);
+
+  // 字号（IDE 快捷键 ⌥⌘= / ⌥⌘- / ⌥⌘0 调整）：行高跟着缩放，否则大字号会挤在一起
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.updateOptions({ fontSize, lineHeight: Math.round(fontSize * 1.54) });
+  }, [fontSize]);
 
   // 诊断标记
   useEffect(() => {

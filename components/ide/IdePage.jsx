@@ -59,6 +59,8 @@ import ChatPanel from "@/components/chat/ChatPanel";
 import { ActionButton } from "@/components/ide/vsc";
 import { PanelHeader, ProblemsList, QuickOpen, StatusBar, StatusItem } from "@/components/ide/Workbench";
 import { LAYOUT_DEFAULTS, modulesOn, useWorkbenchLayout } from "@/components/ide/useWorkbenchLayout";
+import { detectPlatform, useIdeShortcuts } from "@/components/ide/useIdeShortcuts";
+import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
 import {
   listFiles,
   listFolders,
@@ -253,6 +255,8 @@ export default function IdePage({
   const router = useRouter();
   const wb = useWorkbenchLayout({ compact: embedded });
   const [quickOpen, setQuickOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false); // 快捷键一览（⇧⌘/）
+  const fileMgrRef = useRef(null); // 文件管理的命令式入口（新建/上传），给快捷键用
   const [recent, setRecent] = useState([]);
   const [cursor, setCursor] = useState({ line: 1, col: 1, sel: 0 });
   const [fullscreen, setFullscreen] = useState(false);
@@ -729,18 +733,8 @@ export default function IdePage({
     toast.success("已保存到工作区");
   }, [persist]);
 
-  useEffect(() => {
-    if (!mounted) return;
-    const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && (e.key ?? "").toLowerCase() === "s") {
-        e.preventDefault();
-        e.stopPropagation();
-        saveNow();
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [mounted, saveNow]);
+  // ⌘/Ctrl+S 由 lib/ide-keymap.mjs 的 save 条目统一接管（见下方「快捷键」段），
+  // 这里不再单独挂一个 capture 监听——两份监听会让同一次按键保存两次。
 
   useEffect(() => () => clearTimeout(saveTimerRef.current), []);
 
@@ -1317,34 +1311,95 @@ export default function IdePage({
   }, [lang, appendConsole]);
 
 
-  /* ---------- 快捷键 ---------- */
-  // ⌘B 左侧栏 · ⌥⌘B 右侧栏 · ⌘J 终端 · ⌘P 快速打开 · F5 运行 · ⌘Enter 运行全部样例 · F11 全屏
-  const keyRef = useRef({});
-  keyRef.current = { wb, cases: sampleSet.cases, runInTerminal, runAllSamples, runState };
-  useEffect(() => {
-    if (!mounted) return;
-    const onKey = (e) => {
-      const k = keyRef.current;
-      const mod = e.metaKey || e.ctrlKey;
-      const key = (e.key ?? "").toLowerCase();
-      const hit = (fn) => {
-        e.preventDefault();
-        e.stopPropagation();
-        fn();
-      };
-      if (mod && e.altKey && (key === "b" || e.code === "KeyB")) hit(() => k.wb.patch((p) => ({ rightOpen: !p.rightOpen })));
-      else if (mod && !e.shiftKey && key === "b") hit(() => k.wb.patch((p) => ({ leftOpen: !p.leftOpen })));
-      else if (mod && !e.shiftKey && key === "j") hit(() => k.wb.patch((p) => ({ termOpen: !p.termOpen })));
-      else if (mod && key === "`") hit(() => k.wb.showTerm("terminal", true));
-      else if (mod && !e.shiftKey && key === "p") hit(() => setQuickOpen(true));
-      else if (e.key === "F11") hit(() => toggleFullscreenRef.current());
-      else if (e.key === "F5") hit(() => k.runState === "idle" && (k.wb.showTerm("terminal"), k.runInTerminal()));
-      else if (mod && e.key === "Enter" && k.cases.length)
-        hit(() => k.runState === "idle" && (k.wb.showModule("samples"), k.runAllSamples(k.cases)));
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [mounted]);
+  /* ---------- 快捷键 ----------
+     注册表与作用域规则在 lib/ide-keymap.mjs，这里只提供「动作」。
+     三个入口（/ide、题目页内嵌、模拟赛分栏）共用同一份注册表，避免漂移。
+     关闭开关（设置 → 编程 → 快捷键）后整段接管失效，浏览器默认行为回归。 */
+  const downloadActive = useCallback(() => {
+    const path = activeRef.current;
+    if (!path) return;
+    const content = contentRef.current[path] ?? "";
+    try {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = path.split("/").pop() || "code.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (exn) {
+      toast.error(`下载失败：${exn.message}`);
+    }
+  }, []);
+
+  /** 切到相邻标签（Alt/Ctrl+Alt+←/→）。 */
+  const cycleTab = useCallback(
+    (delta) => {
+      if (!openPaths.length) return;
+      const i = Math.max(0, openPaths.indexOf(activePath));
+      const next = openPaths[(i + delta + openPaths.length) % openPaths.length];
+      if (next) openFile(next);
+    },
+    [openPaths, activePath, openFile],
+  );
+
+  // 侧栏原本显示别的模块时文件管理还没挂载，ref 是 null —— 等它挂上再执行
+  const withFileManager = (fn) => setTimeout(() => fn(fileMgrRef.current), 0);
+
+  const ideHandlers = {
+    save: () => saveNow(),
+    saveAs: downloadActive,
+    newFile: () => {
+      wb.showModule("files");
+      withFileManager((mgr) => mgr?.newFile());
+    },
+    newFolder: () => {
+      wb.showModule("files");
+      withFileManager((mgr) => mgr?.newFolder());
+    },
+    openFile: () => {
+      wb.showModule("files");
+      withFileManager((mgr) => mgr?.upload());
+    },
+    closeTab: () => activeRef.current && closeTab(activeRef.current),
+    closeOthers: () => activeRef.current && closeTabs(activeRef.current, "others"),
+    nextTab: () => cycleTab(1),
+    prevTab: () => cycleTab(-1),
+    pinTab: () => activeRef.current && togglePin(activeRef.current),
+    leftBar: () => wb.patch((p) => ({ leftOpen: !p.leftOpen })),
+    rightBar: () => wb.patch((p) => ({ rightOpen: !p.rightOpen })),
+    terminal: () => (wb.layout.termOpen ? wb.patch({ termOpen: false }) : wb.showTerm("terminal", true)),
+    focusFiles: () => wb.showModule("files"),
+    samples: () => wb.showModule("samples"),
+    outline: () => wb.showModule("outline"),
+    ideSettings: () => wb.showModule("settings"),
+    toggleWrap: () => patchCp({ wordWrap: cp?.wordWrap === false }),
+    zoomIn: () => patchCp({ editorFontSize: (cp?.editorFontSize ?? 13) + 1 }),
+    zoomOut: () => patchCp({ editorFontSize: (cp?.editorFontSize ?? 13) - 1 }),
+    zoomReset: () => patchCp({ editorFontSize: 13 }),
+    fullscreen: () => toggleFullscreenRef.current?.(),
+    run: () => {
+      if (runState !== "idle") return;
+      wb.showTerm("terminal");
+      runInTerminal();
+    },
+    stop: () => stopRun(),
+    runAllSamples: () => {
+      if (runState !== "idle" || !sampleSet.cases.length) return;
+      wb.showModule("samples");
+      runAllSamples(sampleSet.cases);
+    },
+    quickOpen: () => setQuickOpen(true),
+    help: () => setHelpOpen(true),
+  };
+
+  useIdeShortcuts({
+    enabled: mounted && cp?.keymap !== false && !helpOpen,
+    handlers: ideHandlers,
+    scopeRef: ideRef,
+    // /ide 页面本身就是工作台：整个文档都算 IDE；内嵌模式只认 IDE 容器内
+    routeLevel: !embedded,
+  });
 
   /* ---------- 全屏（仅 IDE 元素） ---------- */
   useEffect(() => {
@@ -1478,6 +1533,7 @@ export default function IdePage({
       case "files":
         return (
           <FileManager
+            ref={fileMgrRef}
             files={files}
             folders={folders}
             activePath={activePath}
@@ -1693,6 +1749,7 @@ export default function IdePage({
                 onToggleTabsPanel={() => wb.toggleModule("tabs")}
                 wordWrap={cp.wordWrap !== false}
                 onToggleWordWrap={() => patchCp({ wordWrap: cp.wordWrap === false })}
+                fontSize={cp.editorFontSize ?? 13}
                 code={code}
                 lang={lang}
                 onChange={handleEditorChange}
@@ -1862,6 +1919,12 @@ export default function IdePage({
         {quickOpen && (
           <QuickOpen files={files} recent={recent} onPick={openFile} onCreate={createFile} onClose={() => setQuickOpen(false)} />
         )}
+        <ShortcutsHelp
+          open={helpOpen}
+          onClose={() => setHelpOpen(false)}
+          platform={detectPlatform()}
+          enabled={cp?.keymap !== false}
+        />
       </div>
     </div>
   );

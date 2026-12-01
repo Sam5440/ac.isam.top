@@ -73,6 +73,8 @@ import { useSettings } from "@/components/settings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { detectPlatform, useIdeShortcuts } from "@/components/ide/useIdeShortcuts";
+import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
 
 const CodeEditor = dynamic(() => import("./CodeEditor"), {
   ssr: false,
@@ -113,6 +115,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const [mounted, setMounted] = useState(false);
   const [cp, setCp] = useState(null); // 编译器偏好
   const [open, setOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false); // 快捷键一览（⇧⌘/）
   const [lang, setLang] = useState("cpp");
   // 默认选中当前浏览的题目（找不到时回落到第一题）
   const [probIdx, setProbIdx] = useState(() =>
@@ -1184,6 +1187,24 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     appendConsole("\n（已手动终止）\n");
   };
 
+  // 面板收起时顺手关掉一览（它 portal 到 body，不受 aside 的 inert 约束）
+  useEffect(() => {
+    if (!open) setHelpOpen(false);
+  }, [open]);
+
+  /* 模拟赛分栏的快捷键（与 /ide、题目页内嵌共用同一份注册表）。
+     只声明本面板真正拥有的动作；保存仍走上面的 cp.ctrlS 专用逻辑。 */
+  useIdeShortcuts({
+    enabled: mounted && open && cp?.keymap !== false && !helpOpen,
+    scopeRef: panelRef,
+    handlers: {
+      run: () => runState === "idle" && doRun(),
+      stop: () => stopRun(),
+      runAllSamples: () => runState === "idle" && runSamples(),
+      help: () => setHelpOpen(true),
+    },
+  });
+
   const sendInput = () => {
     const line = inputLine;
     setInputLine("");
@@ -1373,6 +1394,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               }}
               onFocused={() => setKbHidden(false)}
               suppressSoftKeyboard={kbVisible && !sysKb}
+              fontSize={cp.editorFontSize ?? 13}
             />
           </div>
 
@@ -1773,6 +1795,12 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               onHide={hideKb}
             />
           )}
+          <ShortcutsHelp
+            open={helpOpen}
+            onClose={() => setHelpOpen(false)}
+            platform={detectPlatform()}
+            enabled={cp?.keymap !== false}
+          />
         </aside>,
         portalRoot,
       )}

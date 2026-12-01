@@ -365,6 +365,22 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 - **侧栏模块与详情/设置（2026-11-29 调整）**：`useWorkbenchLayout` 的 `MODULES` 顺序为 `files / statement / outline / tabs / samples / chat / settings`（`layoutSchema: 2` 自动一次性迁移旧偏好）。「结构」（`outline`，`lib/ide-outline.mjs`）默认在左侧，右侧紧邻「活动标签」（`tabs`，竖排展示全部已打开标签，与编辑器顶部横排标签栏常驻并存）；「详情」不再单独占侧栏标签，已合并到「设置」（`IdeSettingsPanel`）顶部。右键菜单（`components/ide/vsc.jsx` 的 `ContextMenu`）经 `createPortal` 挂到 `document.fullscreenElement || document.body`（带 `.vsc` 类以继承配色变量），规避 `.compiler-box` 的 `transform` 与玻璃主题 `backdrop-filter` 造成的 `position: fixed` 偏移，并用 `lib/ide-context-menu.mjs` 按实测尺寸紧贴鼠标定位。底部状态栏的字符统计、编码与语言版本由 `ysc-cp-settings-v1` 的 `statusShowCharStats` / `statusShowEncoding` / `statusShowLangVersion` 控制，默认全部 `false`（隐藏）。
 - **分级数据清理与版本更新弹窗（2026-11-29 新增）**：设置页 `#data` 与 IDE 设置内置三个清理子界面（`lib/data-cleanup.js`、`components/settings/DataCleanupSection.jsx`）：清除全部缓存 UI（确保更新版本，保留设置/IDE 文件/编译器运行时）、清除全部 IDE 内文件（只清 `ac-ide` 的 `files` 与 IDE 标签/样例/界面状态，保留 `view-history` 与站点设置）、一键清除全部本机数据。全局 `<VersionUpdateModal />`（`app/layout.jsx`，纯逻辑在 `lib/version-update.mjs`，设备本地键 `ac-seen-version-v1` 已入 `lib/settings-io.js` 忽略名单）在发现本机已看版本落后于 `APP_VERSION` 或 `/ac-version.json` 线上版本更新时弹窗列出旧版到最新版之间的全部 `CHANGELOG` 变更。
 
+- **页面级快捷键统一走注册表（2026-12-01 新增，改前必读）**：`lib/ide-keymap.mjs`
+  是唯一的快捷键定义（`save/quickOpen/newFile/closeTab/leftBar/terminal/run/zoomIn/help…`），
+  `components/ide/useIdeShortcuts.js` 是唯一的键盘入口（document **capture** 阶段，
+  命中后 `preventDefault + stopPropagation`）。三个入口共用同一份注册表：`/ide`
+  （`routeLevel: !embedded`，整文档生效）、题目页内嵌 IDE（`scopeRef: ideRef`）、模拟赛
+  `CompilerDock`（`scopeRef: panelRef`）。**不要再在组件里挂第二份 keydown 处理同一个键**
+  ——旧的 `IdePage` ⌘S 监听已删除，改成注册表的 `save`，双监听会让一次按键保存两次。
+  作用域由 `focusScope()` 归类：`editor`（Monaco）、`input`（聊天/样例/重命名）、`terminal`、
+  `ide`；输入框与终端**只放行** `save`/`help`（终端里 Ctrl+C 必须是 SIGINT）。总开关是
+  `ysc-cp-settings-v1` 的 `keymap`（默认 true，设置 → 编程 → 快捷键 可关），关掉后浏览器
+  默认行为回归、Monaco 编辑键与 `ctrlS` 三档不受影响。浏览器进程保留键（⌘W/⌘N/⌘T/⌃Tab/
+  ⌘1–9/⌘=/F5）**网页拦不住**，注册表为它们另配安全键并在 `BLOCKED_SHORTCUTS`（帮助面板
+  底部）标注——别把它们写进注册表指望生效。`ShortcutsHelp` 经 `createPortal` 挂到
+  `document.fullscreenElement || document.body`，因为 `.compiler-box` 的 transform /
+  backdrop-filter 会让 `fixed` 相对面板定位（半屏浮层）。帮助/调试快捷键时按 ⇧⌘/。
+
 ### 3.6c AI 对话 / Agent 模式
 
 **引擎跑在 Web Worker 里（2026-12-01 起）**：`lib/chat-worker.js`（入口）+

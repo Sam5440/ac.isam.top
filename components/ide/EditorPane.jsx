@@ -30,13 +30,14 @@ const MOD = isMac ? "⌘" : "Ctrl+";
 
 function Watermark({ onNewFile }) {
   const rows = [
-    ["新建文件", "在文件管理中"],
+    ["新建文件", "Alt+N"],
     ["保存", `${MOD}S`],
     ["运行当前文件", "F5"],
     ["运行全部测试", `${MOD}Enter`],
     ["切换终端", `${MOD}J`],
     ["切换左 / 右侧栏", `${MOD}B / ${MOD}⌥B`],
-    ["全屏 IDE", "F11"],
+    ["关闭当前标签", isMac ? "⌃W" : "Alt+W"],
+    ["全部快捷键", `${MOD}⇧/`],
   ];
   return (
     <div className="grid h-full place-items-center select-none" style={{ background: "var(--vsc-editor)" }}>
@@ -93,6 +94,7 @@ export default function EditorPane({
   onClose,
   wordWrap = true,
   onToggleWordWrap,
+  fontSize = 13,
   showRun = true,
   fullscreen,
   pageFullscreen,
@@ -208,6 +210,7 @@ export default function EditorPane({
                 value={code}
                 onChange={onChange}
                 wordWrap={wordWrap}
+                fontSize={fontSize}
                 diagnostics={diagnostics}
                 theme={theme}
                 getAi={getAi}

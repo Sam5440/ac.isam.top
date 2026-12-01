@@ -8,7 +8,7 @@
  *  - 上传文件 / 上传文件夹（保留目录结构）、单文件下载、全部 ZIP。
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronRight,
@@ -109,7 +109,7 @@ function InlineInput({ initial = "", isDir, depth, onSubmit, onCancel }) {
   );
 }
 
-export default function FileManager({
+const FileManager = forwardRef(function FileManager({
   files,
   folders = [],
   activePath,
@@ -129,7 +129,7 @@ export default function FileManager({
   sort = { by: "name", dir: "asc" },
   onSort,
   wrapNames = true,
-}) {
+}, ref) {
   const { root } = useMemo(() => buildTree(files, folders, sort), [files, folders, sort.by, sort.dir]);
   const [expanded, setExpanded] = useState(() => new Set());
   const [selected, setSelected] = useState(null); // {path, type}
@@ -270,6 +270,19 @@ export default function FileManager({
     uploadTarget.current = dir;
     (dirMode ? uploadDirRef : uploadRef).current?.click();
   };
+
+  // 供 IDE 快捷键（Alt+N / Alt+Shift+N / Alt+O）调用的命令式入口：
+  // 与工具栏按钮走完全相同的代码路径（行内输入框 / 隐藏 file input）。
+  useImperativeHandle(
+    ref,
+    () => ({
+      newFile: () => startCreate("file"),
+      newFolder: () => startCreate("dir"),
+      upload: () => upload(false),
+    }),
+    // startCreate / upload 读的是渲染期闭包里的 selected，依赖闭包值
+    [selected, expanded, root],
+  );
 
   const move = async (src, destDir) => {
     const selection = Array.isArray(src) ? src : [src];
@@ -642,7 +655,9 @@ export default function FileManager({
       ] : menuItems(menu.node)} />}
     </section>
   );
-}
+});
+
+export default FileManager;
 
 function rootNodeType(root, path) {
   return findRootNode(root, path)?.type ?? null;

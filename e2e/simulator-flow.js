@@ -5,7 +5,20 @@ import { readFile } from 'node:fs/promises';
 const base = process.env.BASE_URL || 'http://127.0.0.1:3096';
 const storeKey = 'ac-simulator-contests-v1';
 const browser = await chromium.launch({ headless: true });
+const skipVersionModal = (ctx) =>
+  ctx.addInitScript(() => {
+    try {
+      localStorage.setItem('ac-seen-version-v1', '99.99.99');
+    } catch {}
+  });
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+// 关掉「版本更新」弹窗：它会盖住整页（z-[100]）并拦截点击，
+// 而每次发布新版本后这里都会因为「有历史痕迹但没看过该版本」而弹出。
+await context.addInitScript(() => {
+  try {
+    localStorage.setItem('ac-seen-version-v1', '99.99.99');
+  } catch {}
+});
 const page = await context.newPage();
 const issues = [];
 page.on('pageerror', (error) => issues.push(error.message));
@@ -84,6 +97,7 @@ try {
   await page.getByRole('button', { name: '复制当场链接' }).click();
   const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
   const recipient = await browser.newContext();
+  await skipVersionModal(recipient);
   const sharedPage = await recipient.newPage();
   await sharedPage.goto(shareUrl);
   await sharedPage.getByText('自定义模拟赛', { exact: true }).waitFor();
@@ -101,6 +115,7 @@ try {
   assert.equal(Buffer.from(compatPayload, 'base64url').toString('utf8').includes('道路是曲折的'), true);
   assert.equal(JSON.parse(Buffer.from(compatPayload, 'base64url').toString('utf8')).problems.length, 15);
   const compatRecipient = await browser.newContext();
+  await skipVersionModal(compatRecipient);
   const compatPage = await compatRecipient.newPage();
   await compatPage.goto(compatUrl);
   await compatPage.getByText('自定义模拟赛', { exact: true }).waitFor();
@@ -169,7 +184,9 @@ try {
   await page.waitForURL(/\/problems\/3#/);
   await page.getByLabel('选择题目').waitFor();
   assert.equal(await page.getByLabel('选择题目').inputValue(), '2');
-  await page.getByLabel('题号切换').getByRole('link', { name: '2', exact: true }).click();
+  // 竖条标号是「位置编号 + Excel 列名」（1A、2B、3C…）；当前在第 3 项（3C），
+  // 点第 2 项（2B）应回到 /problems/2。
+  await page.getByLabel('题号切换').getByRole('link', { name: '2B', exact: true }).click();
   await page.waitForURL(/\/problems\/2#/);
   await page.getByRole('button', { name: '开始比赛' }).click();
   await page.getByRole('button', { name: '开始本题' }).click();
@@ -209,6 +226,7 @@ try {
   }
 
   const legacyContext = await browser.newContext();
+  await skipVersionModal(legacyContext);
   const legacyPage = await legacyContext.newPage();
   const shareData = new URL(shareUrl).hash.slice(1);
   await legacyPage.goto(`${base}/simulator#${shareData}`);
@@ -225,13 +243,20 @@ try {
   await legacyContext.close();
 
   const listContext = await browser.newContext();
+  await skipVersionModal(listContext);
   const listPage = await listContext.newPage();
   const listFixture = Array.from({ length: 51 }, (_, index) => ({
     ...edited,
     id: `pagination-${index}`,
     name: `分页比赛 ${String(index).padStart(2, '0')}`,
   }));
-  await listPage.addInitScript(({ key, contests }) => localStorage.setItem(key, JSON.stringify(contests)), { key: storeKey, contests: listFixture });
+  await listPage.addInitScript(
+    ({ key, contests }) => {
+      localStorage.setItem(key, JSON.stringify(contests));
+      localStorage.setItem('ac-seen-version-v1', '99.99.99'); // 别让版本弹窗挡住分页按钮
+    },
+    { key: storeKey, contests: listFixture },
+  );
   await listPage.goto(`${base}/simulator`);
   await listPage.getByText('51 场', { exact: true }).waitFor();
   assert.equal(await listPage.locator('a.contest-row').count(), 50);

@@ -28,6 +28,8 @@ import {
   DEFAULT_CPP_TEMPLATE,
   DEFAULT_PY_TEMPLATE,
 } from "@/lib/compiler/cp-settings";
+import { detectPlatform } from "@/components/ide/useIdeShortcuts";
+import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
 
 const inputCls =
   "w-full rounded-md border bg-background px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground/60 focus:border-primary/60";
@@ -41,6 +43,7 @@ export default function CompilerSettingsSection() {
   const ideAuto = (settings.ideThemeBinding || "auto") === "auto";
   const [cp, setCp] = useState(null);
   const [pyVersionId, setPyVersionId] = useState(null); // 设置里选中的 Pyodide 版本
+  const [helpOpen, setHelpOpen] = useState(false); // 快捷键一览浮层
   const [cpp, setCpp] = useState({
     state: "checking",
     progress: null,
@@ -311,6 +314,39 @@ export default function CompilerSettingsSection() {
         </Row>
       </Group>
 
+      <Group
+        title="快捷键"
+        desc="焦点在 IDE 内时接管 VS Code 风格的按键；关闭后浏览器默认行为回归（编辑器自身的撤销/查找等不受影响）。"
+      >
+        <SwitchRow
+          label="接管 IDE 快捷键"
+          hint="⌘/Ctrl+S 保存、⌘/Ctrl+P 快速打开、⌘/Ctrl+B 侧栏、⌘/Ctrl+` 终端、F5 运行、⇧⌘E 文件树、⌥⌘= 字号等。输入框与终端内只保留保存与帮助。"
+          checked={cp.keymap !== false}
+          onChange={(v) => patch({ keymap: v })}
+        />
+        <Row label="快捷键一览" hint="打开分组列表，可搜索；浏览器保留的按键会标注替代方案。">
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className="rounded-md border px-2.5 py-1 text-sm transition-colors hover:bg-accent"
+          >
+            查看全部快捷键
+          </button>
+        </Row>
+        <Row label="编辑器字号" hint="也可用快捷键调整（10–24 px）。">
+          <input
+            className={`${inputCls} w-20`}
+            type="number"
+            min="10"
+            max="24"
+            aria-label="编辑器字号"
+            value={cp.editorFontSize ?? 13}
+            onChange={(e) => patch({ editorFontSize: Math.min(24, Math.max(10, Number(e.target.value) || 13)) })}
+          />
+          <span className="text-xs text-muted-foreground">px</span>
+        </Row>
+      </Group>
+
       <Group title="IDE 状态栏" desc="控制 IDE 底部状态栏的辅助信息展示（默认隐藏，保持界面简洁）。">
         <SwitchRow
           label="显示字符统计"
@@ -375,6 +411,12 @@ export default function CompilerSettingsSection() {
           </div>
         )}
       </Advanced>
+      <ShortcutsHelp
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        platform={detectPlatform()}
+        enabled={cp.keymap !== false}
+      />
     </div>
   );
 }

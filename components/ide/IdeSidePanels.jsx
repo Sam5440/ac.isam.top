@@ -458,6 +458,30 @@ export function IdeSettingsPanel({
           </Row>
         </Group>
 
+        <Group title="快捷键">
+          <p className="mb-1 text-[11px] leading-4 opacity-60">
+            焦点在 IDE 内时接管 VS Code 风格按键；关闭后浏览器默认行为回归（编辑器自身的撤销 / 查找不受影响）。
+          </p>
+          <Row label="接管 IDE 快捷键" hint="⌘/Ctrl+S、⌘/Ctrl+P、⌘/Ctrl+B、⌘/Ctrl+`、⇧⌘E、⌥⌘= 等；完整列表按 ⇧⌘/ 查看">
+            <Switch
+              checked={cp.keymap !== false}
+              onChange={(v) => onCp({ keymap: v })}
+              label="接管 IDE 快捷键"
+            />
+          </Row>
+          <Row label="编辑器字号" hint="也可用 ⌥⌘= / ⌥⌘- / ⌥⌘0 调整（10–24 px）">
+            <input
+              type="number"
+              min="10"
+              max="24"
+              aria-label="编辑器字号"
+              value={cp.editorFontSize ?? 13}
+              onChange={(e) => onCp({ editorFontSize: Math.min(24, Math.max(10, Number(e.target.value) || 13)) })}
+              className="vsc-input w-16 text-[12px]"
+            />
+          </Row>
+        </Group>
+
         <Group title="状态栏">
           <p className="mb-1 text-[11px] leading-4 opacity-60">控制底部状态栏展示项（默认隐藏，保持界面简洁）。</p>
           <Row label="字符统计" hint="显示当前光标行列、选中字数、总字符数与缩进">
