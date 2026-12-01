@@ -73,7 +73,7 @@ STATEMENT_SYSTEM = """你是顶级算法竞赛选手兼技术翻译，负责把�
 1. 输出必须是严格的 JSON 对象：{"titleZh": "<中文题名>", "bodyZh": "<翻译后的完整 Markdown 题面>"}，不要输出任何 JSON 之外的文字。
 2. 数学公式一律原样保留：$...$ 与 $$...$$ 中的内容一个字符都不能改（包括空格、反斜杠、下标上标）。
 3. 代码块（``` 围栏）与行内代码（`...`）原样保留，不翻译其中的内容。
-4. 保持 Markdown 结构与段落顺序：标题层级、列表、表格、图片链接均保持不变。
+4. 保持 Markdown 结构与段落顺序：标题层级、列表、表格、图片链接均保持不变。正文若包含 `<svg>...</svg>` 矢量配图块，必须原样完整保留标签、属性与所在位置（可按需仅翻译 `<text>`/`<tspan>` 内的英文说明文字，切勿删除、简化或放进代码块）。
 5. 小节标题按此对照翻译：Problem Statement→题目描述；Constraints→约束条件；Input→输入格式；Output→输出格式；Note→说明；Scoring→评分；Interaction→交互；Examples→样例。其它标题酌情翻译。
 6. 变量名、算法名（如 DP、DFS）、化学/物理符号保留原文；术语采用国内 OJ 惯用译法（如 subsequence→子序列，vertex→顶点，edge→边）。
 7. 语句要符合中文表达习惯，不要逐词直译，也不要遗漏或添加内容。输入格式说明中的占位变量（如 N M、A_1 A_2 ... A_N）保持原样。
@@ -659,6 +659,8 @@ class App:
                     "translated": translated,
                     "translateModel": p.get("translateModel"),
                     "translatedAt": p.get("translatedAt"),
+                    "statementFormat": p.get("statementFormat"),
+                    "pdfFormattedAt": p.get("pdfFormattedAt"),
                     "notesTotal": notes_total,
                     "notesMissing": notes_missing,
                 })
@@ -683,11 +685,13 @@ class App:
         for p in self.problems:
             by_platform[p["platform"]] = by_platform.get(p["platform"], 0) + 1
         pending_notes = [p for p in items if p.get("notesMissing")]
-        self.log("scan", "全量 {} 题（未翻译 {}，样例说明待补 {} 题 / {} 条），耗时 {:.1f}s".format(
-            len(items), len(self.problems), len(pending_notes),
+        pending_pdf = [p for p in items if (p.get("statementFormat") == "pdf") and not p.get("pdfFormattedAt")]
+        self.log("scan", "全量 {} 题（未翻译 {}，PDF 待整理 {}，样例说明待补 {} 题 / {} 条），耗时 {:.1f}s".format(
+            len(items), len(self.problems), len(pending_pdf), len(pending_notes),
             sum(p.get("notesMissing") or 0 for p in pending_notes), time.time() - t0))
         return {"untranslated": len(self.problems), "total": len(items),
                 "translated": len(items) - len(self.problems), "byPlatform": by_platform,
+                "pdfFormatPending": len(pending_pdf),
                 "notesPendingProblems": len(pending_notes),
                 "notesPending": sum(p.get("notesMissing") or 0 for p in pending_notes)}
 
@@ -1441,9 +1445,12 @@ class App:
             "node": node_v(),
             "chromium": chromium(),
             "pdftotext": bool(shutil.which("pdftotext")),
+            "pdftoppm": bool(shutil.which("pdftoppm")),
+            "pdfinfo": bool(shutil.which("pdfinfo")),
             "scripts": {
                 "fetch": os.path.exists(os.path.join(self.root, "scripts", "fetch.mjs")),
                 "gym": os.path.exists(os.path.join(self.root, "scripts", "fetch-cf-gyms.mjs")),
+                "formatPdf": os.path.exists(os.path.join(self.root, "scripts", "format-pdf-statements.mjs")),
             },
         }
 
@@ -2444,7 +2451,7 @@ async function loadEnvCheck(){
   const items=[];
   items.push(j.node?'<span class="badge success">node '+esc(j.node)+'</span>':'<span class="badge destr">node 缺失</span>');
   items.push(j.chromium?'<span class="badge success">Chromium ✓</span>':'<span class="badge warn">Chromium 未装（CF 抓取需要，npx playwright install chromium）</span>');
-  items.push(j.pdftotext?'<span class="badge success">pdftotext ✓</span>':'<span class="badge warn">pdftotext 缺失（gym PDF 题面需要，brew install poppler）</span>');
+  items.push(j.pdftotext&&j.pdftoppm?'<span class="badge success">poppler (pdftotext + pdftoppm) ✓</span>':'<span class="badge warn">poppler 缺失（gym PDF 提字与截图需要，brew install poppler）</span>');
   const ok=j.scripts&&j.scripts.fetch&&j.scripts.gym;
   items.push(ok?'<span class="badge success">管线脚本 ✓</span>':'<span class="badge destr">管线脚本缺失</span>');
   $("#fetchEnv").innerHTML=items.join(" ");
@@ -2793,6 +2800,37 @@ def run_notes_cli(app, args):
     return 0 if failed == 0 else 1
 
 
+def run_format_pdf_cli(app, args):
+    """委托 scripts/format-pdf-statements.mjs 整理 PDF 题面，并透传面板模型配置。"""
+    cmd = ["node", os.path.join(app.root, "scripts", "format-pdf-statements.mjs")]
+    if args.platform:
+        cmd += ["--platform", args.platform]
+    if args.problems:
+        cmd += ["--only", args.problems]
+    if args.limit:
+        cmd += ["--limit", str(args.limit)]
+    if args.dry_run:
+        cmd.append("--dry-run")
+    if args.retranslate:
+        cmd.append("--force")
+    if getattr(args, "pdf_file", ""):
+        cmd += ["--pdf-file", args.pdf_file]
+    if not args.dry_run:
+        cmd.append("--translate")
+    env = os.environ.copy()
+    models = app.cfg.get("models") or []
+    first_m = models[0] if models else {}
+    mcfg = app.model_cfg(first_m)
+    if mcfg.get("baseUrl") and not env.get("TRANSLATE_BASE_URL"):
+        env["TRANSLATE_BASE_URL"] = mcfg["baseUrl"]
+    if mcfg.get("apiKey") and not env.get("TRANSLATE_API_KEY"):
+        env["TRANSLATE_API_KEY"] = mcfg["apiKey"]
+    if first_m.get("model") and not env.get("TRANSLATE_MODEL"):
+        env["TRANSLATE_MODEL"] = first_m["model"]
+    r = subprocess.run(cmd, cwd=app.root, env=env)
+    return r.returncode
+
+
 def main():
     global APP
     ap = argparse.ArgumentParser()
@@ -2801,18 +2839,24 @@ def main():
     ap.add_argument("--root", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     ap.add_argument("--notes", action="store_true",
                     help="只补样例说明（samples[].note → noteZh），一次性执行、不启动 Web 控制台")
+    ap.add_argument("--format-pdf", action="store_true",
+                    help="将 PDF 题面多模态整理为 CF 标准格式与 SVG 配图（委托 format-pdf-statements.mjs）")
+    ap.add_argument("--pdf-file", default="",
+                    help="--format-pdf 时可选指定本地 PDF 文件路径")
     ap.add_argument("--platform", default="",
-                    help="--notes 时限定平台（atcoder / codeforces / nowcoder；默认全部）")
+                    help="--notes / --format-pdf 时限定平台（atcoder / codeforces / nowcoder / cf-gyms）")
     ap.add_argument("--problems", default="",
-                    help="--notes 时限定题号，逗号分隔（如 abc484_b,abc480_a）")
+                    help="--notes / --format-pdf 时限定题号，逗号分隔（如 abc484_b,cf-gyms/104076m）")
     ap.add_argument("--limit", type=int, default=0,
-                    help="--notes 时本次最多处理多少题（0 = 全部待补）")
+                    help="--notes / --format-pdf 时本次最多处理多少题（0 = 全部待补）")
     ap.add_argument("--dry-run", action="store_true",
-                    help="--notes 时只列出待补题目，不发请求、不写盘")
+                    help="--notes / --format-pdf 时只预览，不写盘")
     ap.add_argument("--retranslate", action="store_true",
-                    help="--notes 时重译已有说明（覆盖 noteZh，用于提示词升级后重刷质量）")
+                    help="--notes / --format-pdf 时强制重跑已处理条目")
     args = ap.parse_args()
     APP = App(args.root)
+    if args.format_pdf:
+        return run_format_pdf_cli(APP, args)
     if args.notes:
         return run_notes_cli(APP, args)
     APP.scan()

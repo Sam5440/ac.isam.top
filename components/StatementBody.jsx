@@ -18,9 +18,12 @@ import { Spinner } from '@/components/ui/LoadingOverlay';
 import { resolveTranslationCfg } from '@/lib/ai-providers';
 import { channelLabel, useProblemLang, useSettings, DEFAULT_PRIORITY } from '@/components/settings';
 import { hydrateSegments, useZhSegment } from '@/lib/zh-store';
-import { extractImgSrcs } from '@/lib/img-dedup';
+import { extractVisualKeys } from '@/lib/img-dedup';
 import { renderRich } from '@/lib/render';
 import { translationChannels } from '@/lib/translation-plan.mjs';
+
+const VISUAL_ONLY_RE = /^(?:\s*(?:!\[[^\]]*\]\([^)]*\)|<svg\b[\s\S]*?<\/svg>)\s*)+$/i;
+const isVisualOnly = (md) => VISUAL_ONLY_RE.test(String(md ?? '').trim());
 
 /** 行内加载提示：签名与全局 SpinnerNote 不同（children + 行内 span，译文行内嵌），故保留本地形态、内部复用统一 Spinner。 */
 function SpinnerNote({ children }) {
@@ -214,7 +217,7 @@ export default function StatementBody({ code, segments, title, titleZh, zhModel,
     ...segments.map((s, i) => ({
       key: `${code}|p|${i}`,
       text: s.en,
-      archived: Boolean(s.zh),
+      archived: Boolean(s.zh) || isVisualOnly(s.en),
     })),
   ].map((segment) => ({
     ...segment,
@@ -230,19 +233,23 @@ export default function StatementBody({ code, segments, title, titleZh, zhModel,
 
   const segKeyOf = (i) => `${code}|p|${i}`;
 
-  // 对照模式：EN 段一次性渲染并收集图片 src（渲染结果直接复用于展示，不二次
-  // 渲染），三个 ZH 渲染出口据此剔除 EN 已出现的同 src 图片；zh 单独模式
+  // 对照模式：EN 段一次性渲染并收集图片/SVG 视觉键（渲染结果直接复用于展示，不二次
+  // 渲染），三个 ZH 渲染出口据此剔除 EN 已出现的同 src 图片与同指纹 SVG；zh 单独模式
   // 不做去重（本实现视其为无 EN 参照，与计划边界一致）。
   const enRender = useMemo(() => {
     const htmls = segments.map((s) => renderRich(s.en));
     return {
       htmls,
-      enSrcs: mode === 'both' ? extractImgSrcs(htmls.join('')) : null,
+      enSrcs: mode === 'both' ? extractVisualKeys(htmls.join('')) : null,
     };
   }, [segments, mode]);
 
   const zhLineFor = (seg, i, note) => {
     const segKey = segKeyOf(i);
+    if (isVisualOnly(seg.en) && !seg.zh) {
+      if (mode === 'both') return null;
+      return <div className="md-body" dangerouslySetInnerHTML={{ __html: enRender.htmls[i] }} />;
+    }
     if (offlineOnly) {
       // 只认载荷里自带的中文，绝不发起 MT / AI 请求
       if (seg.zh) {
@@ -256,8 +263,8 @@ export default function StatementBody({ code, segments, title, titleZh, zhModel,
           />
         );
       }
-      // 纯图片段没有「译文」可言：中文侧同图在抓取时被去重，直接复用原文
-      if (/^(?:\s*!\[[^\]]*\]\([^)]*\)\s*)+$/.test(seg.en.trim())) {
+      // 纯图片/SVG 段没有「译文」可言：中文侧同图在抓取时被去重，直接复用原文
+      if (isVisualOnly(seg.en)) {
         return <div dangerouslySetInnerHTML={{ __html: renderRich(seg.en) }} />;
       }
       return (

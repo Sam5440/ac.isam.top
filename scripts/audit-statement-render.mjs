@@ -38,6 +38,7 @@ const allowFail = args.includes('--allow');
 /** 渲染结果里「用户肉眼能看到」的文本：丢掉标签，公式 token 换成占位符（公式本身不算缺陷）。 */
 function visibleText(html) {
   return html
+    .replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, ' ')
     .replace(/<code class="zs-math"[^>]*>[\s\S]*?<\/code>/g, '\u220e')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&lt;/g, '<')

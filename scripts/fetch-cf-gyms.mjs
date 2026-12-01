@@ -47,6 +47,12 @@ import { execFileSync } from 'node:child_process';
 
 import { loadHtml } from './lib/html2md.mjs';
 import { parseCfProblemsPage } from './lib/cf.mjs';
+import { formatPdfStatement, pdfFormatLlmConfig } from './lib/llm.mjs';
+import {
+  applyFormattedPdfToProblem,
+  downloadPdfWithPage,
+  extractAndRenderPdfBuffer,
+} from './lib/pdf-statement.mjs';
 import { sanitizeProblemId } from '../lib/problem-id.mjs';
 import { parseCfDate, resolveGymApiStartTime } from '../lib/cf-gym-time.mjs';
 import { saveContests, loadContests, loadProblem, saveProblem, problemComplete } from './lib/store.mjs';
@@ -777,43 +783,25 @@ async function sweepIds(sweepLimit) {
 /* ---------------- 阶段 3：题面抓取 ---------------- */
 
 /**
- * PDF 题面：仓库只存提取出的文字（statementMd），PDF 原件不入库。
- * 下载仅用于取字——落到系统临时目录，pdftotext 后立即删除；
+ * PDF 题面：仓库只存提取/整理后的文字（statementMd）与矢量 SVG，PDF 原件不入库。
+ * 下载仅用于取字与截图——落到系统临时目录，pdftotext + pdftoppm 后立即删除；
  * statementPdf 记录远端原站地址，前端直接 iframe 内嵌。
+ * 若配置了 PDF_FORMAT_* / TRANSLATE_* 多模态模型且未传 --no-pdf-format，
+ * 抓取阶段直接将原始文本 + 页面截图整理为 CF 标准格式（含 SVG 配图与 samples）。
  */
-async function savePdfProblem({ gymId, index, url, link, wid = 0 }) {
+async function savePdfProblem({ gymId, index, url, link, wid = 0, contestTitle = '' }) {
   const pid = problemId(gymId, index);
-  const tmpDir = path.join(os.tmpdir(), 'cf-gyms-pdf');
-  fs.mkdirSync(tmpDir, { recursive: true });
-  const abs = path.join(tmpDir, `${pid}.pdf`);
-  // 用页面内 fetch（真实浏览器指纹 + cf_clearance cookie）下载；
-  // ctx.request 的默认 UA 会被 Cloudflare 直接 403（实测）。
   const page = pages[Math.min(wid, pages.length - 1)];
   if (!page) throw new Error('no page for pdf download');
-  const b64 = await page.evaluate(async (u) => {
-    const r = await fetch(u, { credentials: 'include' });
-    if (!r.ok) throw new Error(`http ${r.status}`);
-    const buf = new Uint8Array(await r.arrayBuffer());
-    let s = '';
-    const CH = 0x8000;
-    for (let i = 0; i < buf.length; i += CH) s += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
-    return btoa(s);
-  }, url);
-  const buf = Buffer.from(b64, 'base64');
-  if (!buf || buf.length < 1000 || buf.slice(0, 5).toString() !== '%PDF-') {
-    throw new Error(`not a pdf (${buf ? buf.length : 0}B)`);
-  }
-  let text = '';
-  try {
-    fs.writeFileSync(abs, buf);
-    text = execFileSync('pdftotext', ['-layout', abs, '-'], { maxBuffer: 64 * 1024 * 1024 }).toString('utf8');
-  } catch (e) {
-    log('cf-gyms', `pdftotext failed (${pid}): ${String(e).slice(0, 90)}`);
-  } finally {
-    try { fs.unlinkSync(abs); } catch {}
-  }
-  text = text.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{4,}/g, '\n\n\n').trim();
-  saveProblem(PLATFORM, {
+  const buf = await downloadPdfWithPage(page, url, { contestId: gymId, index });
+  const { rawText, scopedText, pageImages } = extractAndRenderPdfBuffer(buf, {
+    pid,
+    index,
+    title: sanitizeRowTitle(link.title) ?? '',
+    maxPages: 6,
+  });
+
+  let record = {
     id: pid,
     platform: PLATFORM,
     contestId: gymId,
@@ -826,16 +814,43 @@ async function savePdfProblem({ gymId, index, url, link, wid = 0 }) {
     points: null,
     timeLimitMs: null,
     memoryLimitMb: null,
-    statementMd: text || null,
+    statementMd: rawText || null,
     statementZhMd: null,
+    pdfRawStatementMd: rawText || null,
     // 远端原站地址（前端内嵌用），不落地任何 PDF 文件
     statementPdf: url,
     statementFormat: 'pdf',
     samples: [],
     language: 'en',
     fetchedAt: new Date().toISOString(),
-  });
-  return { bytes: buf.length, textLen: text.length };
+  };
+
+  let formattedOk = false;
+  const pdfCfg = !args.noPdfFormat ? pdfFormatLlmConfig() : null;
+  if (pdfCfg && (scopedText || pageImages.length)) {
+    try {
+      const formatted = await formatPdfStatement(pdfCfg, {
+        title: record.title || '',
+        index,
+        contestTitle,
+        rawText: scopedText || rawText,
+        pageImages,
+        prevStatementMd: rawText,
+      });
+      record = applyFormattedPdfToProblem(record, formatted, {
+        rawText,
+        model: pdfCfg.model,
+        imageCount: pageImages.length,
+        resetTranslation: false,
+      });
+      formattedOk = true;
+    } catch (e) {
+      log('cf-gyms', `pdf-format fallback (${pid}): ${String(e).slice(0, 120)}`);
+    }
+  }
+
+  saveProblem(PLATFORM, record);
+  return { bytes: buf.length, textLen: rawText.length, formattedOk, images: pageImages.length };
 }
 
 /* ---------------- 拉取准入（两条业务规则） ----------------
@@ -1144,8 +1159,18 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
       fetchedPages++;
       if (pr.status === 'pdf') {
         try {
-          const { bytes, textLen } = await savePdfProblem({ gymId: id, index: link.index, url, link, wid });
-          log('cf-gyms', `pdf ${pid}: ${(bytes / 1024).toFixed(0)}KB, text=${textLen} chars`);
+          const { bytes, textLen, formattedOk, images } = await savePdfProblem({
+            gymId: id,
+            index: link.index,
+            url,
+            link,
+            wid,
+            contestTitle: c.title ?? g.title ?? '',
+          });
+          log(
+            'cf-gyms',
+            `pdf ${pid}: ${(bytes / 1024).toFixed(0)}KB, text=${textLen} chars${formattedOk ? `, formatted(${images}p)` : ''}`,
+          );
           succeed(key);
           state.stats.problemsFetched++;
           fetched++;

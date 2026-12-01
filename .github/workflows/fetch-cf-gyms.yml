@@ -51,6 +51,13 @@ jobs:
         env:
           # CI 出口 IP 更容易被 Cloudflare 质询：有头浏览器 + Xvfb 通过率更高
           CF_HEADLESS: "0"
+          # PDF 题面抓到后同时整理为 CF 标准格式与 SVG 配图（未配置则自动跳过留待后续）
+          TRANSLATE_BASE_URL: ${{ secrets.TRANSLATE_BASE_URL }}
+          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+          TRANSLATE_MODEL: ${{ secrets.TRANSLATE_MODEL }}
+          PDF_FORMAT_BASE_URL: ${{ secrets.PDF_FORMAT_BASE_URL }}
+          PDF_FORMAT_API_KEY: ${{ secrets.PDF_FORMAT_API_KEY }}
+          PDF_FORMAT_MODEL: ${{ secrets.PDF_FORMAT_MODEL }}
           # 可选：受限 gym 兜底登录（Settings → Secrets 配置；不配置则以未登录口径跑）
           CF_HANDLE: ${{ secrets.CF_HANDLE }}
           CF_PASSWORD: ${{ secrets.CF_PASSWORD }}

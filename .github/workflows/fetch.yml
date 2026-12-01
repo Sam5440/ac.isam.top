@@ -25,6 +25,9 @@ on:
       gym_translate_limit:
         description: "cf-gyms 尾阶段（三平台全部完成之后）最多翻译 gym 题数"
         default: "40"
+      pdf_format_limit:
+        description: "每轮最多整理多少道 PDF 题面（0=关闭，负数不限）"
+        default: "20"
 
 permissions:
   contents: write
@@ -61,6 +64,9 @@ jobs:
           TRANSLATE_BASE_URL: ${{ secrets.TRANSLATE_BASE_URL }}
           TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
           TRANSLATE_MODEL: ${{ secrets.TRANSLATE_MODEL }}
+          PDF_FORMAT_BASE_URL: ${{ secrets.PDF_FORMAT_BASE_URL }}
+          PDF_FORMAT_API_KEY: ${{ secrets.PDF_FORMAT_API_KEY }}
+          PDF_FORMAT_MODEL: ${{ secrets.PDF_FORMAT_MODEL }}
           TRANSLATE_CONCURRENCY: "4"
           # 比赛日历快照：只在 CI 访问 Clist，线上 API 不再消耗上游配额
           CLIST_API_KEY: ${{ secrets.CLIST_API_KEY }}
@@ -77,6 +83,7 @@ jobs:
             --nc "${{ github.event.inputs.nc_scan || '2' }}" \
             --backfill "${{ github.event.inputs.backfill || '10' }}" \
             --translate-limit "${{ github.event.inputs.translate_limit || '120' }}" \
+            --pdf-format-limit "${{ github.event.inputs.pdf_format_limit || '20' }}" \
             --gym-pages "60" --gym-minutes "10" --gym-sweep "0" \
             --gym-translate-limit "${{ github.event.inputs.gym_translate_limit || '40' }}"
 

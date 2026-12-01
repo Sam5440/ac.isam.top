@@ -51,12 +51,21 @@ import {
   parseCfProblemsPage,
 } from './lib/cf.mjs';
 import {
+  formatPdfStatement,
   llmConfig,
+  pdfFormatLlmConfig,
   pingLLM,
   translateSampleNotes,
   translateStatement,
   translateTitles,
 } from './lib/llm.mjs';
+import {
+  applyFormattedPdfToProblem,
+  downloadPdfDirect,
+  downloadPdfWithPage,
+  extractAndRenderPdfBuffer,
+} from './lib/pdf-statement.mjs';
+import { needsPdfFormat } from '../lib/pdf-format.mjs';
 import {
   applyNoteTranslations,
   meaningfulNote,
@@ -86,6 +95,8 @@ const BACKFILL = args.backfill ?? Number(process.env.BACKFILL ?? 10);
 const TRANSLATE_LIMIT = args.translateLimit ?? Number(process.env.TRANSLATE_LIMIT ?? 0);
 const TRANSLATE_ONLY = Boolean(args.translateOnly);
 const NO_TRANSLATE = Boolean(args.noTranslate);
+const NO_PDF_FORMAT = Boolean(args.noPdfFormat);
+const PDF_FORMAT_LIMIT = args.pdfFormatLimit ?? Number(process.env.PDF_FORMAT_LIMIT ?? 20);
 // cf-gyms 尾阶段预算（三平台拉取+翻译全部完成之后执行；见 runGymPhase）
 const GYM_PAGES = args.gymPages ?? Number(process.env.GYM_PAGES ?? 60);
 const GYM_MINUTES = args.gymMinutes ?? Number(process.env.GYM_MINUTES ?? 10);
@@ -112,6 +123,9 @@ const summary = {
   nowcoder: { contests: 0, problems: 0, backfilled: 0, errors: [] },
   'cf-gyms': { contests: 0, problems: 0, backfilled: 0, errors: [] },
   translated: 0,
+  pdfFormatQueue: 0,
+  pdfFormatAttempted: 0,
+  pdfFormatted: 0,
   notesTranslated: 0,
   notesQueue: 0,
   notesAttempted: 0,
@@ -611,26 +625,37 @@ function collectProblems(platforms = ['atcoder', 'codeforces', 'nowcoder']) {
  * AI 翻译阶段。platforms/translateLimit 可参数化：主管道默认三平台；
  * cf-gyms 尾阶段用 { platforms: ['cf-gyms'], translateLimit: GYM_TRANSLATE_LIMIT }
  * 单独调用（2026-11-15 起 gym 题默认走 CI 翻译）。reuseOf 存根没有 statementMd，
- * 天然不进队列；PDF 题面的 pdftotext 提取文本同样可译。
+ * 天然不进队列。
+ *
+ * 新增阶段 0（2026-12-01 起）：在翻译题面之前，先对未整理的 PDF 题面调用多模态 AI
+ * 结合 PDF 截图与提取文本整理为标准 CF 格式（含 SVG 配图与 samples），再送入阶段 1 翻译。
  */
 async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'], translateLimit = TRANSLATE_LIMIT } = {}) {
   const cfg = llmConfig();
-  if (!cfg) {
+  const pdfCfg = !NO_PDF_FORMAT && PDF_FORMAT_LIMIT !== 0 ? pdfFormatLlmConfig() : null;
+  if (!cfg && !pdfCfg) {
     log('translate', '⚠ 未配置 TRANSLATE_BASE_URL / TRANSLATE_API_KEY，跳过翻译');
     return;
   }
-  log('translate', `模型 ${cfg.model}，并发 ${process.env.TRANSLATE_CONCURRENCY ?? 4}`);
-  cfg.onUsage = (call) => {
-    runRecord.aiCalls.push(call);
-    log('ai-usage', JSON.stringify(call));
-  };
 
-  // 鉴权探活（2026-10-31~11-03 三轮 CI 教训：key 失效时并发池把整批题逐一
-  // 打满 401——每轮几百次无效请求、几十分钟白跑）。批量前先 1 次最小请求
-  // 探活：401/403 立即中止整轮翻译并给出轮换指引；其余错误（网络抖动等）
-  // 视为临时故障只告警，逐题路径自带重试。
+  let authAborted = false;
+  const attachUsage = (targetCfg) => {
+    if (!targetCfg) return null;
+    return {
+      ...targetCfg,
+      onUsage: (call) => {
+        runRecord.aiCalls.push(call);
+        log('ai-usage', JSON.stringify(call));
+      },
+    };
+  };
+  const activeTranslateCfg = attachUsage(cfg);
+  const activePdfCfg = attachUsage(pdfCfg);
+
+  const probeCfg = activeTranslateCfg || activePdfCfg;
+  log('translate', `模型 ${probeCfg.model}，并发 ${process.env.TRANSLATE_CONCURRENCY ?? 4}`);
   try {
-    await pingLLM({ ...cfg, task: '探活', target: platforms.join(',') });
+    await pingLLM({ ...probeCfg, task: '探活', target: platforms.join(',') });
   } catch (e) {
     if (/HTTP 40[13]/.test(e.message)) {
       throw new Error(
@@ -640,13 +665,125 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'],
     log('translate', `⚠ 探活未通过（${e.message.slice(0, 140)}），按临时故障继续逐题翻译`);
   }
 
-  // 逐题路径的鉴权中止标志：任一 worker 收到 401/403 即置位，并发池剩余
-  // 任务直接跳过，不再向失效端点发请求（探活通过但 key 中途被撤销的场景）。
-  let authAborted = false;
+  const limit = pLimit(Number(process.env.TRANSLATE_CONCURRENCY ?? 4));
+
+  // 0) PDF 题面多模态整理（文本 + 页面截图 → 标准 CF 格式 + SVG 配图 + 样例）
+  const pendingPdf = collectProblems(platforms)
+    .filter(needsPdfFormat)
+    .sort((a, b) => String(b.contestId).localeCompare(String(a.contestId), undefined, { numeric: true }));
+  const limitedPdf = PDF_FORMAT_LIMIT > 0 ? pendingPdf.slice(0, PDF_FORMAT_LIMIT) : pendingPdf;
+  if (activePdfCfg && limitedPdf.length) {
+    summary.pdfFormatQueue = (summary.pdfFormatQueue ?? 0) + pendingPdf.length;
+    summary.pdfFormatAttempted = (summary.pdfFormatAttempted ?? 0) + limitedPdf.length;
+    log('pdf-format', `待整理 PDF 题面 ${limitedPdf.length}（共缺 ${pendingPdf.length}，模型 ${activePdfCfg.model}）`);
+
+    const contestTitleMap = new Map();
+    for (const pl of platforms) {
+      for (const c of loadContestsList(pl)) {
+        contestTitleMap.set(`${pl}:${c.id}`, c.title || '');
+      }
+    }
+
+    let pdfPageSession = null;
+    let pdfBrowserChain = Promise.resolve();
+    const fetchPdfBuffer = async (p) => {
+      if (!p.statementPdf) return null;
+      const direct = await downloadPdfDirect(p.statementPdf);
+      if (direct) return direct;
+      // 串行借助 Playwright 页面下载（防止多并发在同一 page 上导航冲突）
+      const task = pdfBrowserChain.then(async () => {
+        try {
+          if (!pdfPageSession) pdfPageSession = await getCfPage();
+          return await downloadPdfWithPage(pdfPageSession.page, p.statementPdf, {
+            contestId: p.contestId,
+            index: p.index,
+          });
+        } catch (err) {
+          log('pdf-format', `⚠ ${p.id} 下载 PDF 失败（降级纯文本整理）：${String(err?.message || err).slice(0, 90)}`);
+          return null;
+        }
+      });
+      pdfBrowserChain = task.catch(() => null);
+      return task;
+    };
+
+    let pdfDone = 0;
+    try {
+      await Promise.all(
+        limitedPdf.map((p) =>
+          limit(async () => {
+            if (authAborted) return;
+            try {
+              const rawText = p.pdfRawStatementMd || p.statementMd || '';
+              let scopedText = rawText;
+              let pageImages = [];
+              const buf = await fetchPdfBuffer(p);
+              if (buf) {
+                try {
+                  const extracted = extractAndRenderPdfBuffer(buf, {
+                    pid: p.id,
+                    index: p.index,
+                    title: p.title || '',
+                    maxPages: 6,
+                  });
+                  if (extracted.scopedText) scopedText = extracted.scopedText;
+                  pageImages = extracted.pageImages;
+                } catch (err) {
+                  log('pdf-format', `⚠ ${p.id} PDF 渲染失败（降级纯文本）：${String(err?.message || err).slice(0, 90)}`);
+                }
+              }
+              if (!scopedText && !pageImages.length) {
+                throw new Error('no pdf text or images available');
+              }
+              const formatted = await formatPdfStatement(
+                { ...activePdfCfg, task: 'PDF整理', target: `${p.platform}/${p.id}` },
+                {
+                  title: p.title || '',
+                  index: p.index || '',
+                  contestTitle: contestTitleMap.get(`${p.platform}:${p.contestId}`) || '',
+                  rawText: scopedText,
+                  pageImages,
+                  prevStatementMd: rawText,
+                },
+              );
+              const updated = applyFormattedPdfToProblem(p, formatted, {
+                rawText,
+                model: activePdfCfg.model,
+                imageCount: pageImages.length,
+                resetTranslation: true,
+              });
+              saveProblem(p.platform, updated);
+              pdfDone++;
+              summary.pdfFormatted = (summary.pdfFormatted ?? 0) + 1;
+              log('pdf-format', `✓ ${p.id} 整理完成（图片=${pageImages.length}页，样例=${updated.samples?.length ?? 0}，SVG=${formatted.hasFigures ? 'yes' : 'no'}）`);
+            } catch (e) {
+              summary.translateErrors.push(`${p.id} (pdf-format): ${e.message}`);
+              log('pdf-format', `✗ ${p.id} — ${e.message}`);
+              if (/HTTP 40[13]/.test(e.message)) {
+                authAborted = true;
+                log('pdf-format', '✗ 鉴权失败（401/403），中止剩余 PDF 整理与翻译');
+              }
+            }
+          }),
+        ),
+      );
+    } finally {
+      if (pdfPageSession) {
+        await pdfPageSession.ctx.close().catch(() => {});
+        pdfPageSession = null;
+      }
+    }
+    if (pdfDone) log('pdf-format', `本轮 PDF 整理完成 ${pdfDone}/${limitedPdf.length}`);
+  }
+
+  if (!activeTranslateCfg) return;
 
   // 1) 题面：新→旧（contestId 数字/字符串统一比较）
+  //    启用 PDF 整理时，尚未整理的 PDF 题面暂不进翻译队列，避免把脏 pdftotext 原文浪费额度翻一遍；
+  //    刚在阶段 0 整理好的 PDF 题面（已置 statementZhMd=null）会立刻进入此队列完成翻译。
+  const skipUnformattedPdf = !NO_PDF_FORMAT && PDF_FORMAT_LIMIT !== 0 && Boolean(activePdfCfg);
   const pending = collectProblems(platforms)
-    .filter((p) => p.statementMd && !p.statementZhMd)
+    .filter((p) => p.statementMd && !p.statementZhMd && (!skipUnformattedPdf || !needsPdfFormat(p)))
     .sort((a, b) => String(b.contestId).localeCompare(String(a.contestId), undefined, { numeric: true }));
   const limited = translateLimit > 0 ? pending.slice(0, translateLimit) : pending;
   if (limited.length) log('translate', `待翻译题面 ${limited.length}（共缺 ${pending.length}）`);
@@ -655,7 +792,6 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'],
   summary.translateQueue = (summary.translateQueue ?? 0) + pending.length;
   summary.translateAttempted = (summary.translateAttempted ?? 0) + limited.length;
 
-  const limit = pLimit(Number(process.env.TRANSLATE_CONCURRENCY ?? 4));
   let done = 0;
   await Promise.all(
     limited.map((p) =>
@@ -665,7 +801,7 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'],
           return;
         }
         try {
-          const { titleZh, bodyZh } = await translateStatement({ ...cfg, task: '题面', target: `${p.platform}/${p.id}` }, {
+          const { titleZh, bodyZh } = await translateStatement({ ...activeTranslateCfg, task: '题面', target: `${p.platform}/${p.id}` }, {
             title: p.title,
             statementMd: p.statementMd,
           });
@@ -674,7 +810,7 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'],
             titleZh,
             statementZhMd: bodyZh,
             translatedAt: nowIso(),
-            translateModel: cfg.model,
+            translateModel: activeTranslateCfg.model,
           });
           recordFetch(p.platform, p.id, titleZh || p.title, 'translated');
           done++;
@@ -710,7 +846,7 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'],
       }
       const batch = todoTitles.slice(i, i + 20);
       try {
-        const zh = await translateTitles({ ...cfg, task: '比赛名', target: batch.map((x) => `${x.platform}/${x.c.id}`).join(', ') }, batch.map((x) => x.c.title));
+        const zh = await translateTitles({ ...activeTranslateCfg, task: '比赛名', target: batch.map((x) => `${x.platform}/${x.c.id}`).join(', ') }, batch.map((x) => x.c.title));
         batch.forEach((x, j) => {
           if (zh[j]) upsertContest(x.platform, { ...x.c, titleZh: zh[j] });
         });
@@ -747,7 +883,7 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'],
           const indices = pendingNoteIndices(p.samples);
           if (!indices.length) return;
           try {
-            const zh = await translateSampleNotes({ ...cfg, task: '样例说明', target: `${p.platform}/${p.id}` }, {
+            const zh = await translateSampleNotes({ ...activeTranslateCfg, task: '样例说明', target: `${p.platform}/${p.id}` }, {
               title: p.title,
               notes: indices.map((i) => meaningfulNote(p.samples[i].note)),
             });
@@ -755,7 +891,7 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'],
               ...p,
               samples: applyNoteTranslations(p.samples, indices, zh),
               noteTranslatedAt: nowIso(),
-              noteTranslateModel: cfg.model,
+              noteTranslateModel: activeTranslateCfg.model,
             });
             summary.notesTranslated = (summary.notesTranslated ?? 0) + indices.length;
             notesDone++;

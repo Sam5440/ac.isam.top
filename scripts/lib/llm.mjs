@@ -1,16 +1,27 @@
 import { log, sleep } from './util.mjs';
 import { normalizeUsage } from '../../lib/ci-usage.mjs';
+import { buildPdfFormatMessages, validateFormattedPdfResult } from '../../lib/pdf-format.mjs';
 
 /**
- * OpenAI 兼容翻译客户端。
+ * OpenAI 兼容翻译与 PDF 整理客户端。
  * 端点/密钥/模型来自环境变量（本地 .env.local，CI 为 GitHub Secrets）：
  *   TRANSLATE_BASE_URL / TRANSLATE_API_KEY / TRANSLATE_MODEL
+ *   可选 PDF 专用（未设时回落到 TRANSLATE_*）：
+ *   PDF_FORMAT_BASE_URL / PDF_FORMAT_API_KEY / PDF_FORMAT_MODEL
  */
 
 export function llmConfig() {
   const baseUrl = process.env.TRANSLATE_BASE_URL;
   const apiKey = process.env.TRANSLATE_API_KEY;
   const model = process.env.TRANSLATE_MODEL || 'gpt-6.1-sol';
+  if (!baseUrl || !apiKey) return null;
+  return { baseUrl: baseUrl.replace(/\/$/, ''), apiKey, model };
+}
+
+export function pdfFormatLlmConfig() {
+  const baseUrl = process.env.PDF_FORMAT_BASE_URL || process.env.TRANSLATE_BASE_URL;
+  const apiKey = process.env.PDF_FORMAT_API_KEY || process.env.TRANSLATE_API_KEY;
+  const model = process.env.PDF_FORMAT_MODEL || process.env.TRANSLATE_MODEL || 'gpt-6.1-sol';
   if (!baseUrl || !apiKey) return null;
   return { baseUrl: baseUrl.replace(/\/$/, ''), apiKey, model };
 }
@@ -125,7 +136,7 @@ const STATEMENT_SYSTEM = `你是顶级算法竞赛选手兼技术翻译，负责
 1. 输出必须是严格的 JSON 对象：{"titleZh": "<中文题名>", "bodyZh": "<翻译后的完整 Markdown 题面>"}，不要输出任何 JSON 之外的文字。
 2. 数学公式一律原样保留：$...$ 与 $$...$$ 中的内容一个字符都不能改（包括空格、反斜杠、下标上标）。
 3. 代码块（\`\`\` 围栏）与行内代码（\`...\`）原样保留，不翻译其中的内容。
-4. 保持 Markdown 结构与段落顺序：标题层级、列表、表格、图片链接均保持不变。
+4. 保持 Markdown 结构与段落顺序：标题层级、列表、表格、图片链接均保持不变。正文若包含 \`<svg>...</svg>\` 矢量配图块，必须原样完整保留标签、属性与所在位置（可按需仅翻译 \`<text>\`/\`<tspan>\` 内的英文说明文字，切勿删除、简化或放进代码块）。
 5. 小节标题按此对照翻译：Problem Statement→题目描述；Constraints→约束条件；Input→输入格式；Output→输出格式；Note→说明；Scoring→评分；Interaction→交互；Examples→样例。其它标题酌情翻译。
 6. 变量名、算法名（如 DP、DFS）、化学/物理符号保留原文；术语采用国内 OJ 惯用译法（如 subsequence→子序列，vertex→顶点，edge→边）。
 7. 语句要符合中文表达习惯，不要逐词直译，也不要遗漏或添加内容。输入格式说明中的占位变量（如 N M、A_1 A_2 ... A_N）保持原样。
@@ -205,4 +216,18 @@ export async function translateTitles(cfg, titles) {
     const v = parsed[`t${i}`] ?? parsed[String(i)] ?? parsed[i];
     return typeof v === 'string' && v.trim() ? v.trim() : null;
   });
+}
+
+/**
+ * 将 PDF 原始文本 + 页面截图通过多模态 AI 整理为标准 Codeforces 题面（含 SVG 配图与 samples）。
+ */
+export async function formatPdfStatement(
+  cfg,
+  { title = '', index = '', contestTitle = '', rawText = '', pageImages = [], prevStatementMd = '' },
+) {
+  const messages = buildPdfFormatMessages({ title, index, contestTitle, rawText, pageImages });
+  const content = await chatWithRetry(cfg, messages, { temperature: 0.15, timeout: 480000 });
+  const parsed = extractJson(content);
+  if (!parsed) throw new Error('pdf format response unparsable');
+  return validateFormattedPdfResult(parsed, { fallbackTitle: title, prevStatementMd });
 }

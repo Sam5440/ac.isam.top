@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { useSettings } from '@/components/settings';
 import { Button } from '@/components/ui/button';
-import { imgDedup } from '@/lib/img-dedup';
+import { dedupVisuals } from '@/lib/img-dedup';
 import { renderRich } from '@/lib/render';
 import { translationAppearance } from '@/lib/translation-style.mjs';
 import { cn } from '@/lib/utils';
@@ -17,7 +17,7 @@ export default function TranslationBlock({
   const appearance = useMemo(() => translationAppearance(settings.zhStyle), [settings.zhStyle]);
   const { html, hasProse } = useMemo(() => {
     const rendered = renderRich(markdown, { translation: !original });
-    const deduped = seenSrcs ? imgDedup(rendered, seenSrcs) : rendered;
+    const deduped = seenSrcs ? dedupVisuals(rendered, seenSrcs) : rendered;
     const withChip = /<\/p>\s*$/.test(deduped)
       ? deduped.replace(/<\/p>(\s*)$/, (_, trailing) => `${sourceChip}</p>${trailing}`)
       : deduped + sourceChip;

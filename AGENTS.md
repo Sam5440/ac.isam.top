@@ -281,7 +281,12 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 **XSS 最后兜底**：所有 HTML 出口——包括 MT/AI 译文这类绕过正常管线的入口——最终
 都过 `lib/render.js` 的 `sanitizeRichHtml`（parse5 白名单重建，URL 解码后校验协议）。
-新增任何「用户/外部内容进 DOM」的入口时，确认它也被这条链覆盖。
+新增任何「用户/外部内容进 DOM」的入口时，确认它也被这条链覆盖。PDF 题面经
+AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹为 `<figure class="stmt-svg">`，
+同样必须经过 `sanitizeRichHtml`（放行静态几何/渐变/marker/text 元素与安全颜色/坐标属性，
+拦截 `<script>`/`<foreignObject>`/`<image>`/动画标签、`on*` 事件与外链 `url(...)`）；
+`splitBlocks` 追踪 `inSvg` 防止多行 `<svg>` 被空行拆段，`lib/img-dedup.js` 的
+`extractVisualKeys` / `dedupVisuals` 负责对照模式下的同图与同指纹 SVG 去重。
 
 ### 3.6 编译器与 IDE
 
@@ -537,6 +542,15 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   --translate-limit 120 --gym-pages 60 --gym-minutes 10 --gym-translate-limit 40`。
   平台阶段互相隔离（单平台失败不阻断）；翻译阶段先 `pingLLM` 探活，401/403 中止
   整轮（Key 失效时别打满无效请求），并发池收到 401/403 置 `authAborted` 跳过余量。
+  **PDF 题面多模态整理（2026-12-01 起）**：`runTranslate()` 阶段 0 先对未整理的 PDF
+  题面（`needsPdfFormat`，纯逻辑在 `lib/pdf-format.mjs`）用 `scripts/lib/pdf-statement.mjs`
+  拉取 PDF 并经 `pdftotext` + `pdftoppm` 渲染截图，调用 `formatPdfStatement()`（可用
+  `PDF_FORMAT_BASE_URL/API_KEY/MODEL` 单独指定多模态模型，缺省回落 `TRANSLATE_*`；
+  `--pdf-format-limit` 默认 20、`--no-pdf-format` 关闭）整理为标准 Codeforces Markdown
+  （补全公式、提取 `samples`、把插图绘制为自适应亮暗主题的静态 `<svg>`）并置空译文，
+  随后由阶段 1 紧接着翻成中文；抓取阶段的 `fetch-cf-gyms.mjs` 在 `savePdfProblem` 时也会
+  尝试同步整理。补跑历史存量用 `node scripts/format-pdf-statements.mjs`（`npm run format-pdf`，
+  支持 `--stats` / `--only` / `--pdf-file` / `--pages` / `--translate`）或 `scripts/translate-web.py --format-pdf`。
   **样例说明翻译（2026-11-17 起）**：题面阶段之后单独一段 `samples[].note →
   noteZh`（默认只 atcoder，`--notes-limit`/`NOTES_TRANSLATE_LIMIT` 默认 60 题/轮，
   0 关闭、负数不限）；与题面分开计预算，AtCoder 存量约 2800 题待补。

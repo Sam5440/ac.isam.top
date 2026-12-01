@@ -214,6 +214,8 @@ export default async function ProblemPage({ params }) {
                   hasPdf={Boolean(prob.statementPdf)}
                   hasText={Boolean(prob.statementMd)}
                   pdfUrl={prob.statementPdf}
+                  pdfFormatted={Boolean(prob.pdfFormattedAt)}
+                  pdfFormatModel={prob.pdfFormatModel ?? null}
                 />
               ) : (
                 <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
@@ -277,7 +279,10 @@ export default async function ProblemPage({ params }) {
 
       <p className="text-muted-foreground px-1 text-[11px] leading-5">
         题面与样例版权归 {p?.label} 及出题人所有；中文翻译由 AI 生成（
-        {prob.translateModel || 'CI 管线'}），如有出入请以原文为准。
+        {prob.translateModel || 'CI 管线'}），
+        {prob.statementPdf
+          ? '原始 PDF 题面经 AI 识别整理与翻译，识别结果不一定准确，请以原题 PDF 题面为准。'
+          : '如有出入请以原文为准。'}
       </p>
     </ProblemViewShell>
   );
