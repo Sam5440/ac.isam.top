@@ -13,41 +13,50 @@ const SAMPLE_SVG =
   '</svg>';
 
 try {
-  // 1) 真实 PDF 题目页面（未整理态）亮色 & 暗色验证
+  // 1) 真实已整理 PDF 题目页面（104076m 与 104076d）亮色 & 暗色双主题验证
   for (const theme of ['light', 'dark']) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
-    await context.addInitScript(({ t, origin }) => {
-      if (window.location.origin !== origin) return;
-      localStorage.setItem('ac-seen-version-v1', '999.0.0');
-      localStorage.setItem('stmt-settings-v1', JSON.stringify({ theme: t, langMode: 'both' }));
-    }, { t: theme, origin: new URL(base).origin });
-    const page = await context.newPage();
-    const issues = [];
-    page.on('pageerror', (e) => issues.push(e.message));
+    for (const pid of ['104076m', '104076d']) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+      await context.addInitScript(({ t, origin }) => {
+        if (window.location.origin !== origin) return;
+        localStorage.setItem('ac-seen-version-v1', '999.0.0');
+        localStorage.setItem('stmt-settings-v1', JSON.stringify({ theme: t, langMode: 'both' }));
+      }, { t: theme, origin: new URL(base).origin });
+      const page = await context.newPage();
+      const issues = [];
+      page.on('pageerror', (e) => issues.push(e.message));
 
-    await page.goto(`${base}/problems/cf-gyms/104076m`, { waitUntil: 'domcontentloaded' });
-    const alert = page.locator('[data-pdf-disclaimer]');
-    await alert.waitFor({ state: 'visible', timeout: 10000 });
-    const alertText = await alert.innerText();
-    assert.match(alertText, /以原题 PDF 题面为准/);
-    assert.match(alertText, /PDF/);
+      await page.goto(`${base}/problems/cf-gyms/${pid}`, { waitUntil: 'domcontentloaded' });
+      const alert = page.locator('[data-pdf-disclaimer]');
+      await alert.waitFor({ state: 'visible', timeout: 10000 });
+      const alertText = await alert.innerText();
+      assert.match(alertText, /识别与翻译不一定准确，请务必以原题 PDF 题面为准/);
+      assert.match(await page.content(), /AI 整理/);
 
-    // 未整理时默认展开 PDF iframe，且支持点击收起/重新查看
-    assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 1);
-    await page.getByRole('button', { name: '收起 PDF 原件' }).click();
-    assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 0);
-    await page.getByRole('button', { name: '查看 PDF 原件' }).click();
-    assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 1);
+      // 已整理 PDF 题默认收起 iframe，点击可展开并再次收起
+      assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 0);
+      await page.getByRole('button', { name: '查看 PDF 原件' }).click();
+      assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 1);
+      await page.getByRole('button', { name: '收起 PDF 原件' }).click();
+      assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 0);
 
-    const isDark = await page.locator('html').evaluate((el) => el.classList.contains('dark'));
-    assert.equal(isDark, theme === 'dark');
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    assert.ok(overflow <= 1, `${theme} 104076m horizontal overflow ${overflow}px`);
-    assert.deepEqual(issues, []);
-    await context.close();
+      // SVG 配图渲染可见：104076m 译文把图注 carry 译为「进位」，中英各保留 1 张；104076d 纯符号图指纹相同，自动去重为 1 张
+      const expectedSvgs = pid === '104076m' ? 2 : 1;
+      const svgCount = await page.locator('.stmt-svg svg').count();
+      assert.equal(svgCount, expectedSvgs, `${theme} ${pid} expected ${expectedSvgs} .stmt-svg svg, got ${svgCount}`);
+      const box = await page.locator('.stmt-svg svg').first().boundingBox();
+      assert.ok(box && box.width > 100 && box.height > 30, `${theme} ${pid} SVG bounding box should be visible`);
+
+      const isDark = await page.locator('html').evaluate((el) => el.classList.contains('dark'));
+      assert.equal(isDark, theme === 'dark');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(overflow <= 1, `${theme} ${pid} horizontal overflow ${overflow}px`);
+      assert.deepEqual(issues, []);
+      await context.close();
+    }
   }
 
-  // 2) 通过模拟赛题目页 + 拦截单题 API 验证「AI 已整理 PDF + SVG 配图」亮暗主题与对照去重
+  // 2) 模拟赛题目页（同指纹 SVG 对照去重 + 未整理态回退检查）
   const simPayload = {
     id: 'e2e-pdf-svg-sim',
     name: 'PDF SVG 测试赛',
@@ -100,20 +109,10 @@ try {
     const alert = page.locator('[data-pdf-disclaimer]');
     await alert.waitFor({ state: 'visible', timeout: 10000 });
     assert.match(await alert.innerText(), /识别与翻译不一定准确，请务必以原题 PDF 题面为准/);
-    assert.match(await page.content(), /AI 整理/);
 
-    // 已整理的 PDF 题默认收起 iframe
-    assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 0);
-    await page.getByRole('button', { name: '查看 PDF 原件' }).click();
-    assert.equal(await page.locator('iframe[title="PDF 题面"]').count(), 1);
-
-    // SVG 渲染可见且在对照模式下只保留 1 份（自动去重）
+    // 相同指纹 SVG 在对照模式下自动去重只保留 1 份
     const svgCount = await page.locator('.stmt-svg svg').count();
     assert.equal(svgCount, 1, `expected deduplicated SVG count=1, got ${svgCount}`);
-    const box = await page.locator('.stmt-svg svg').first().boundingBox();
-    assert.ok(box && box.width > 100 && box.height > 30, 'SVG bounding box should be visible');
-
-    // 样例卡片正确展示
     assert.match(await page.locator('body').innerText(), /9 99 999/);
     assert.deepEqual(issues, []);
     await context.close();

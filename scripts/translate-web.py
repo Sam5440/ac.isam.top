@@ -2821,11 +2821,11 @@ def run_format_pdf_cli(app, args):
     models = app.cfg.get("models") or []
     first_m = models[0] if models else {}
     mcfg = app.model_cfg(first_m)
-    if mcfg.get("baseUrl") and not env.get("TRANSLATE_BASE_URL"):
+    if mcfg.get("baseUrl"):
         env["TRANSLATE_BASE_URL"] = mcfg["baseUrl"]
-    if mcfg.get("apiKey") and not env.get("TRANSLATE_API_KEY"):
-        env["TRANSLATE_API_KEY"] = mcfg["apiKey"]
-    if first_m.get("model") and not env.get("TRANSLATE_MODEL"):
+        # 显式写入空串以阻止子进程 loadEnv() 回落到 .env.local 的远端/旧密钥
+        env["TRANSLATE_API_KEY"] = mcfg.get("apiKey") or ""
+    if first_m.get("model"):
         env["TRANSLATE_MODEL"] = first_m["model"]
     r = subprocess.run(cmd, cwd=app.root, env=env)
     return r.returncode

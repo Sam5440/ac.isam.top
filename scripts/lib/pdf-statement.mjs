@@ -215,20 +215,25 @@ export async function downloadPdfWithPage(page, url, { contestId = '', index = '
     candidates.push(`https://codeforces.com/gym/${contestId}/problem/${index}`);
   }
   if (direct?.ok && !direct.isPdf && direct.html) {
-    const hrefs = [...direct.html.matchAll(/href=["']([^"']+\.pdf[^"']*)["']/gi)].map((m) => m[1]);
-    hrefs.sort((a, b) => {
-      const score = (u) => {
+    const anchors = [
+      ...direct.html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi),
+    ]
+      .map((m) => ({ href: m[1], text: m[2].replace(/<[^>]+>/g, ' ').trim() }))
+      .filter((item) => /\.pdf(?:[?#]|$)/i.test(item.href) || /\/attachments\/download\//i.test(item.href));
+    anchors.sort((a, b) => {
+      const score = (item) => {
+        const u = `${item.href} ${item.text}`;
         let s = 0;
-        if (/statement|problem/i.test(u)) s -= 10;
+        if (/statement|problem|contest/i.test(u)) s -= 10;
         if (/\ben\b|english/i.test(u)) s -= 5;
         if (/tutorial|editorial|solution/i.test(u)) s += 20;
         return s;
       };
       return score(a) - score(b);
     });
-    for (const h of hrefs) {
+    for (const item of anchors) {
       try {
-        candidates.push(new URL(h, url).href);
+        candidates.push(new URL(item.href, url).href);
       } catch {}
     }
   }

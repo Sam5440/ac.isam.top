@@ -10,19 +10,32 @@ import { buildPdfFormatMessages, validateFormattedPdfResult } from '../../lib/pd
  *   PDF_FORMAT_BASE_URL / PDF_FORMAT_API_KEY / PDF_FORMAT_MODEL
  */
 
+function isLocalBaseUrl(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  } catch {
+    return false;
+  }
+}
+
 export function llmConfig() {
   const baseUrl = process.env.TRANSLATE_BASE_URL;
-  const apiKey = process.env.TRANSLATE_API_KEY;
+  const apiKey = process.env.TRANSLATE_API_KEY || '';
   const model = process.env.TRANSLATE_MODEL || 'gpt-6.1-sol';
-  if (!baseUrl || !apiKey) return null;
+  if (!baseUrl || (!apiKey && !isLocalBaseUrl(baseUrl))) return null;
   return { baseUrl: baseUrl.replace(/\/$/, ''), apiKey, model };
 }
 
 export function pdfFormatLlmConfig() {
   const baseUrl = process.env.PDF_FORMAT_BASE_URL || process.env.TRANSLATE_BASE_URL;
-  const apiKey = process.env.PDF_FORMAT_API_KEY || process.env.TRANSLATE_API_KEY;
+  const apiKey =
+    (process.env.PDF_FORMAT_BASE_URL ? process.env.PDF_FORMAT_API_KEY : null) ??
+    process.env.PDF_FORMAT_API_KEY ??
+    process.env.TRANSLATE_API_KEY ??
+    '';
   const model = process.env.PDF_FORMAT_MODEL || process.env.TRANSLATE_MODEL || 'gpt-6.1-sol';
-  if (!baseUrl || !apiKey) return null;
+  if (!baseUrl || (!apiKey && !isLocalBaseUrl(baseUrl))) return null;
   return { baseUrl: baseUrl.replace(/\/$/, ''), apiKey, model };
 }
 
@@ -33,12 +46,11 @@ async function chatOnce(cfg, messages, { temperature = 0.2, timeout = 420000, at
   let usage, httpStatus;
   let responseOk = false;
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
     const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${cfg.apiKey}`,
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify({ model: cfg.model, messages, temperature }),
       signal: ctl.signal,
     });

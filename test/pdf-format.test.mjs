@@ -10,6 +10,7 @@ import {
   PDF_FORMAT_SYSTEM,
   validateFormattedPdfResult,
 } from '../lib/pdf-format.mjs';
+import { llmConfig, pdfFormatLlmConfig } from '../scripts/lib/llm.mjs';
 
 test('isPdfProblem 与 needsPdfFormat 准确识别 PDF 题目状态', () => {
   assert.equal(isPdfProblem({ statementFormat: 'pdf' }), true);
@@ -124,4 +125,32 @@ test('validateFormattedPdfResult 校验结构、SVG 闭合及样例规范化', (
       }),
     /unbalanced <svg>/,
   );
+});
+
+test('llmConfig 与 pdfFormatLlmConfig 允许本机端点免密访问且远端必须提供密钥', () => {
+  const saved = { ...process.env };
+  try {
+    process.env.TRANSLATE_BASE_URL = 'http://127.0.0.1:3425/v1';
+    process.env.TRANSLATE_API_KEY = '';
+    process.env.TRANSLATE_MODEL = 'auto/gpt-6.1-sol';
+    delete process.env.PDF_FORMAT_BASE_URL;
+    delete process.env.PDF_FORMAT_API_KEY;
+
+    assert.deepEqual(llmConfig(), {
+      baseUrl: 'http://127.0.0.1:3425/v1',
+      apiKey: '',
+      model: 'auto/gpt-6.1-sol',
+    });
+    assert.deepEqual(pdfFormatLlmConfig(), {
+      baseUrl: 'http://127.0.0.1:3425/v1',
+      apiKey: '',
+      model: 'auto/gpt-6.1-sol',
+    });
+
+    process.env.TRANSLATE_BASE_URL = 'https://api.example.com/v1';
+    assert.equal(llmConfig(), null);
+    assert.equal(pdfFormatLlmConfig(), null);
+  } finally {
+    process.env = saved;
+  }
 });
