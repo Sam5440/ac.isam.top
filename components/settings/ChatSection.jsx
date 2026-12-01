@@ -9,6 +9,7 @@ import { Trash2 } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
 import { clearAllChats } from '@/lib/chat-store';
+import { chatClient } from '@/lib/chat-worker-client';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
 import { Group, Row, SegButtons, SmallButton, SwitchRow } from './controls';
 
@@ -23,6 +24,8 @@ export default function ChatSection() {
 
   const clearAll = () => {
     const n = clearAllChats();
+    // 同步清掉引擎内存态，否则已打开的对话面板会继续显示旧会话
+    chatClient.reset();
     window.alert(n ? `已清空 ${n} 个会话记录。` : '没有可清空的对话记录。');
   };
 

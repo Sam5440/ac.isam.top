@@ -36,41 +36,16 @@ import {
 } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
-import { chatReady, resolveChatCfg, sendChat } from '@/lib/chat';
+import { chatClient } from '@/lib/chat-worker-client';
 import { downloadChatMarkdown } from '@/lib/chat-export';
-import {
-  createSession,
-  deleteSession,
-  loadActiveMessages,
-  loadSessions,
-  renameSession,
-  saveSessions,
-} from '@/lib/chat-store';
-import { getCurrentCode } from '@/lib/editor-bridge';
-import { on as onIdeBus } from '@/lib/ide-bus';
-import { toast } from '@/lib/toast';
 import { Spinner } from '@/components/ui/LoadingOverlay';
 import { renderRich } from '@/lib/render';
 import { normalizeProviders } from '@/lib/ai-providers';
-import {
-  AGENT_MAX_ROUNDS,
-  agentRoundExceeded,
-  agentSystemPrompt,
-  extractRunRequest,
-  formatRunReport,
-  normalizeAgentState,
-  stripRunBlocks,
-} from '@/lib/ai-agent.mjs';
-import { runAgentSandbox, stopAgentSandbox } from '@/lib/ai-agent-runner';
+import { AGENT_MAX_ROUNDS, agentRoundExceeded, normalizeAgentState } from '@/lib/ai-agent.mjs';
 
-const STATEMENT_CAP = 8000;
-const CODE_CAP = 6000;
-const RUNRESULT_CAP = 2000;
-const TITLE_FROM_MSG = 12;
 const FLOAT_KEY = 'stmt-chat-float-v1';
 const FLOAT_DEFAULT = { x: null, y: null, w: 560, h: 640 };
 const FLOAT_MIN = { w: 380, h: 320 };
-const MAX_HISTORY = 20; // 发送给模型的最近消息数
 
 /* ---------- 浮窗几何 ---------- */
 
@@ -94,58 +69,6 @@ function saveFloatGeometry(geo) {
   try {
     window.localStorage.setItem(FLOAT_KEY, JSON.stringify(geo));
   } catch {}
-}
-
-/* ---------- 上下文构建 ---------- */
-
-function buildSystemPrompt(problem, { includeStatement, includeCode, includeSamples, runResult }) {
-  const parts = [
-    '你是一位算法竞赛教练与编程助手，用简体中文回答。解答要具体、直接：先给思路与复杂度分析，再给代码（默认 C++20，除非用户要求其他语言）。数学公式用 $...$，代码用 markdown 代码块。',
-  ];
-  if (problem && includeStatement) {
-    const seg = [];
-    seg.push(`# 当前题目：${problem.index ? `${problem.index}. ` : ''}${problem.titleZh || problem.title}`);
-    if (problem.titleZh && problem.title && problem.titleZh !== problem.title) {
-      seg.push(`（原题名：${problem.title}）`);
-    }
-    if (problem.timeLimitMs) {
-      seg.push(
-        `时限 ${(problem.timeLimitMs / 1000).toFixed(problem.timeLimitMs % 1000 ? 1 : 0)}s${
-          problem.memoryLimitMb ? `，内存 ${problem.memoryLimitMb}MB` : ''
-        }`,
-      );
-    }
-    const md = String(problem.statementMd || '').slice(0, STATEMENT_CAP);
-    if (md) seg.push(`## 题面\n\n${md}`);
-    if (includeSamples !== false) {
-      const samples = (problem.samples || [])
-        .slice(0, 3)
-        .map((s, i) => `### 样例 ${i + 1}\n\n输入：\n\`\`\`\n${s.input}\n\`\`\`\n\n输出：\n\`\`\`\n${s.output}\n\`\`\``)
-        .join('\n\n');
-      if (samples) seg.push(samples);
-    }
-    if (seg.length) parts.push(`## 题目上下文\n\n${seg.join('\n\n')}`);
-  }
-  if (includeCode) {
-    const code = getCurrentCode().slice(0, CODE_CAP);
-    if (code.trim()) parts.push(`## 当前编辑器代码\n\n\`\`\`\n${code}\n\`\`\``);
-  }
-  if (runResult) {
-    const seg = [];
-    if (runResult.compileError) {
-      seg.push(`编译失败：\n\n\`\`\`\n${runResult.compileError.slice(0, RUNRESULT_CAP)}\n\`\`\``);
-    } else if (runResult.cases?.length) {
-      const verdictZh = { AC: '通过', WA: '答案错误', RE: '运行时错误', TE: '超时' };
-      const lines = runResult.cases
-        .map((c) => `- 样例 ${c.index + 1}：${verdictZh[c.verdict] || c.verdict}${c.elapsedMs != null ? `（${c.elapsedMs}ms）` : ''}`)
-        .join('\n');
-      seg.push(lines);
-    }
-    if (seg.length) {
-      parts.push(`## 最近一次运行\n\n（编译器面板最近一次对拍结果，${runResult.problemKey || '当前题目'}）\n\n${seg.join('\n\n')}`.slice(0, RUNRESULT_CAP));
-    }
-  }
-  return parts.join('\n\n');
 }
 
 /* ---------- 消息子组件 ---------- */
@@ -297,24 +220,14 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
   const chatCfg = settings.chat || {};
   // scope = 题目 id 或 'global'（非题目页预留）
   const scope = problem?.id ? String(problem.id) : 'global';
-  const problemKey = problem?.platform ? `${problem.platform}:${problem.id}` : null;
 
-  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [streaming, setStreaming] = useState(false);
   const [notice, setNotice] = useState('');
-  const abortRef = useRef(null);
   const scrollRef = useRef(null);
   const lastUserRef = useRef('');
-  const runResultRef = useRef(null);
 
-  // 多会话状态：{activeId, sessions}；listOpen = 会话列表抽屉/popover
-  const [sessionsState, setSessionsState] = useState({ activeId: null, sessions: [] });
+  // 会话历史列表抽屉/popover
   const [listOpen, setListOpen] = useState(false);
-  // 消息/会话状态的镜像 ref：落盘与流式更新基于 ref 计算，避免在
-  // setState updater 内做副作用（StrictMode 双调用也不重复写库）
-  const messagesRef = useRef([]);
-  const sessionsRef = useRef({ activeId: null, sessions: [] });
 
   // 浮窗几何（float 模式）；isMobile = <768px 全屏 sheet
   const [geo, setGeo] = useState(FLOAT_DEFAULT);
@@ -322,15 +235,29 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
   const panelRef = useRef(null);
   const dragRef = useRef(null); // {mode:'move'|'resize', startX, startY, base}
 
+  // 引擎视图：消息 / 会话 / 流式状态都由 Web Worker 持有并广播，组件只是
+  // 订阅者。切页卸载本组件不会中断在途生成（lib/chat-worker-client.js）。
+  const [view, setView] = useState(() => chatClient.viewOf(scope));
+  useEffect(() => {
+    if (!open) return undefined;
+    chatClient.attach(scope);
+    setView(chatClient.viewOf(scope));
+    return chatClient.subscribe(scope, setView);
+  }, [open, scope]);
+
+  const scoped = view.scope === scope ? view : chatClient.viewOf(scope);
+  const sessionsState = scoped.state || { activeId: null, sessions: [] };
   const activeSession = sessionsState.sessions.find((s) => s.id === sessionsState.activeId) || null;
   const activeId = activeSession?.id || null;
+  const messages = activeSession?.messages || [];
+  const streaming = Boolean(scoped.running);
+  const agentRound = scoped.round || 0;
+  const agentStage = scoped.stage || '';
 
   /* ---------- 对话 / Agent 模式 + 模型选择 ---------- */
   // 模式跟随会话记录（sessions 里没有该字段时用全局默认），切换即持久化。
   const agentState = normalizeAgentState(activeSession?.agent ?? { mode: chatCfg.mode });
   const mode = agentState.mode;
-  const [agentRound, setAgentRound] = useState(0);
-  const [agentStage, setAgentStage] = useState('');
   const [modelMenu, setModelMenu] = useState(false);
 
   // 当前 chat 模块绑定的服务商及其模型列表（设置 → AI 服务商里可增删/编辑）
@@ -343,20 +270,7 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
 
   const setMode = (next) => {
     const target = next === 'agent' ? 'agent' : 'chat';
-    setAgentRound(0);
-    setAgentStage('');
-    const prev = sessionsRef.current;
-    if (!prev.activeId) {
-      patchChat({ mode: target });
-      return;
-    }
-    const state = {
-      activeId: prev.activeId,
-      sessions: prev.sessions.map((s) => (s.id === prev.activeId ? { ...s, agent: { ...(s.agent || {}), mode: target } } : s)),
-    };
-    sessionsRef.current = state;
-    saveSessions(scope, state);
-    setSessionsState(state);
+    if (activeId) chatClient.session(scope, 'mode', { id: activeId, mode: target });
     patchChat({ mode: target });
   };
 
@@ -370,36 +284,6 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
     }));
     setModelMenu(false);
   };
-
-  /* ---------- ide-bus：最近一次运行结果 ---------- */
-  useEffect(() => {
-    const off = onIdeBus('run-finished', (payload) => {
-      if (payload?.problemKey && (!problemKey || payload.problemKey === problemKey)) {
-        runResultRef.current = payload;
-      }
-    });
-    return off;
-  }, [problemKey]);
-
-  /* ---------- 会话载入 ---------- */
-  // 打开时载入本 scope 的多会话（含旧数据迁移）；无会话则建第一个
-  useEffect(() => {
-    if (!open) return;
-    let state = loadSessions(scope);
-    if (!state || !state.sessions.length) {
-      state = createSession(scope, problem ? '默认会话' : '全局会话');
-    }
-    sessionsRef.current = state;
-    setSessionsState(state);
-    const msgs = loadActiveMessages(scope);
-    messagesRef.current = msgs;
-    setMessages(msgs);
-    setNotice('');
-  }, [open, scope, problem]);
-
-  // 组件卸载时中止在途流式请求（AI-17）：题目页切换会卸载 AiFab/ChatPanel,
-  // 不中止则请求继续消耗 token,且卸载后 setState 被丢弃、已生成部分不落盘
-  useEffect(() => () => abortRef.current?.abort(), []);
 
   // 新消息 / 流式增长时贴底
   useEffect(() => {
@@ -469,92 +353,26 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
     dragRef.current = null;
   };
 
-  /* ---------- 会话操作 ---------- */
-  const persistState = (state) => {
-    sessionsRef.current = state;
-    saveSessions(scope, state);
-    // 同标签页不会收到 storage 事件：发个自定义事件让 IDE 把对话镜像进
-    // 文件夹的 workspace.json（lib/ide-bindings.mjs）。
-    try {
-      window.dispatchEvent(new CustomEvent('ysc-chat-saved', { detail: { scope } }));
-    } catch {}
-    setSessionsState(state);
-  };
+  /* ---------- 会话操作（全部交给引擎，UI 只发指令） ---------- */
+  const patchChat = (p) => setSettings((prev) => ({ ...prev, chat: { ...(prev.chat || {}), ...p } }));
 
   const switchSession = (id) => {
-    const state = { ...sessionsRef.current, activeId: id };
-    persistState(state);
-    const msgs = state.sessions.find((s) => s.id === id)?.messages || [];
-    messagesRef.current = msgs;
-    setMessages(msgs);
+    chatClient.session(scope, 'switch', { id });
     setListOpen(false);
   };
 
   const newSession = () => {
-    persistState(createSession(scope));
-    messagesRef.current = [];
-    setMessages([]);
+    chatClient.session(scope, 'create');
     setListOpen(false);
   };
 
-  const renameCurrent = (id, title) => {
-    const next = renameSession(scope, id, title);
-    if (next) persistState(next);
-  };
+  const renameCurrent = (id, title) => chatClient.session(scope, 'rename', { id, title });
 
-  const removeSession = (id) => {
-    const next = deleteSession(scope, id);
-    if (!next) return;
-    if (!next.activeId) {
-      // 全部删完：直接补一个空会话，面板始终可用
-      const state = createSession(scope);
-      persistState(state);
-      messagesRef.current = [];
-      setMessages([]);
-      return;
-    }
-    persistState(next);
-    // active 被删回落到别的会话时，同步消息区
-    const msgs = next.sessions.find((s) => s.id === next.activeId)?.messages || [];
-    if (next.activeId !== activeId || msgs !== messagesRef.current) {
-      messagesRef.current = msgs;
-      setMessages(msgs);
-    }
-  };
+  const removeSession = (id) => chatClient.session(scope, 'delete', { id });
 
-  // 把消息写回 active 会话（含自动标题：首条用户消息前 12 字，未手动改名时）。
-  // 基于 sessionsRef 计算（不在 setState updater 内做 IO），再一次性同步 state。
-  const saveActiveMessages = (msgs) => {
-    messagesRef.current = msgs;
-    const prev = sessionsRef.current;
-    const sessions = prev.sessions.map((s) =>
-      s.id === prev.activeId
-        ? {
-            ...s,
-            messages: msgs,
-            updatedAt: Date.now(),
-            title:
-              !s.renamed && !s.messages.length && msgs[0]?.role === 'user'
-                ? msgs[0].content.slice(0, TITLE_FROM_MSG)
-                : s.title,
-          }
-        : s,
-    );
-    const state = { activeId: prev.activeId, sessions };
-    sessionsRef.current = state;
-    saveSessions(scope, state);
-    try {
-      window.dispatchEvent(new CustomEvent('ysc-chat-saved', { detail: { scope } }));
-    } catch {}
-    setSessionsState(state);
-  };
+  const clearCurrent = () => chatClient.session(scope, 'clear', { id: activeId });
 
-  const patchChat = (p) => setSettings((prev) => ({ ...prev, chat: { ...(prev.chat || {}), ...p } }));
-
-  const stop = () => {
-    abortRef.current?.abort();
-    stopAgentSandbox();
-  };
+  const stop = () => chatClient.stop(scope);
 
   // 导出整段会话为 Markdown 文档（跳过报错中间态）
   const exportChat = () => {
@@ -565,149 +383,32 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
     });
   };
 
-  const updateLast = (fn) => {
-    const next = [...messagesRef.current];
-    for (let i = next.length - 1; i >= 0; i--) {
-      if (next[i].role === 'assistant') {
-        next[i] = fn(next[i]);
-        break;
-      }
-    }
-    messagesRef.current = next;
-    setMessages(next);
-  };
-
-  const persist = (updater) => {
-    const next = typeof updater === 'function' ? updater(messagesRef.current) : updater;
-    saveActiveMessages(next);
-    setMessages(next);
-  };
-
-  const doSend = async (rawText) => {
+  /**
+   * 发送：system 提示词（含题面 / 样例 / 当前代码 / 最近运行结果）在主线程
+   * 构建，随后只把消息投递给引擎；流式过程与落盘都在 worker 里完成，
+   * 所以本组件卸载（切到别的题目）不会打断生成。
+   */
+  const doSend = (rawText) => {
     const text = String(rawText || '').trim();
     if (!text || streaming) return;
-    const cfg = resolveChatCfg(settings);
-    if (!chatReady(cfg)) {
-      setNotice('尚未配置 AI 接口：请在设置 →「AI 助手」中添加服务商（Base URL 与 API Key）。');
-      return;
-    }
     if (mode === 'agent' && agentRoundExceeded(agentRound)) {
       setNotice(`Agent 模式单轮最多自动验证 ${AGENT_MAX_ROUNDS} 次，请新建会话或切回对话模式继续。`);
       return;
     }
+    const res = chatClient.send({ scope, problem, settings, text, mode });
+    if (!res?.ok) {
+      if (res?.reason === 'not-configured') {
+        setNotice('尚未配置 AI 接口：请在设置 →「AI 助手」中添加服务商（Base URL 与 API Key）。');
+      }
+      return;
+    }
     setNotice('');
     lastUserRef.current = text;
-
-    const systemBase = buildSystemPrompt(problem, {
-      includeStatement: chatCfg.includeStatement !== false,
-      includeCode: chatCfg.includeCode !== false,
-      includeSamples: chatCfg.includeSamples !== false,
-      runResult: chatCfg.includeRunErrors !== false ? runResultRef.current : null,
-    });
-    const samples = chatCfg.includeSamples !== false ? (problem?.samples || []).slice(0, 3) : [];
-    const system =
-      mode === 'agent' ? `${systemBase}\n\n${agentSystemPrompt({ hasSamples: samples.length > 0 })}` : systemBase;
-    const history = messages
-      .filter((m) => !m.error && m.content)
-      .slice(-MAX_HISTORY)
-      .map(({ role, content }) => ({ role, content }));
-
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-    setStreaming(true);
-    persist((prev) => [
-      ...prev,
-      { role: 'user', content: text, ts: Date.now() },
-      { role: 'assistant', content: '', streaming: true },
-    ]);
-    try {
-      let turnMessages = [{ role: 'system', content: system }, ...history, { role: 'user', content: text }];
-      let round = 0;
-      for (;;) {
-        const reply = await sendChat({
-          messages: turnMessages,
-          cfg,
-          signal: ctrl.signal,
-          onDelta: (_d, fullText, reasoningFull) =>
-            updateLast((m) => ({ ...m, content: fullText, reasoning: reasoningFull || undefined })),
-        });
-
-        // 对话模式：单轮结束
-        if (mode !== 'agent') break;
-        const req = extractRunRequest(reply);
-        if (!req) break;
-        if (agentRoundExceeded(round + 1)) {
-          updateLast((m) => ({
-            ...m,
-            content: stripRunBlocks(reply),
-            streaming: false,
-            agent: { ...(m.agent || {}), stopped: true },
-          }));
-          break;
-        }
-
-        round += 1;
-        setAgentRound(round);
-        setAgentStage('沙盒准备中…');
-        let report;
-        try {
-          const run = await runAgentSandbox(req, { samples, onStage: setAgentStage });
-          report = formatRunReport(run);
-          setAgentStage(
-            run.compileError
-              ? '编译失败，已回灌给模型'
-              : `${run.results.filter((r) => r.verdict === 'AC').length}/${run.results.length} 通过`,
-          );
-        } catch (exn) {
-          report = `【沙盒运行结果】沙盒启动失败：${exn?.message || exn}`;
-          setAgentStage('沙盒失败');
-        }
-        if (ctrl.signal.aborted) break;
-
-        // 把这一轮回复与真实运行结果写入会话，再开一条新的 assistant 占位
-        persist((prev) => {
-          const next = [...prev];
-          const last = next[next.length - 1];
-          if (last?.role === 'assistant') {
-            const prose = stripRunBlocks(reply);
-            next[next.length - 1] = {
-              ...last,
-              content: prose || '（已把代码提交到沙盒运行，结果见下方）',
-              streaming: false,
-              agent: { round, language: req.language },
-            };
-          }
-          next.push({ role: 'user', content: report, ts: Date.now(), hidden: true, agentReport: true });
-          next.push({ role: 'assistant', content: '', streaming: true });
-          return next;
-        });
-        turnMessages = [...turnMessages, { role: 'assistant', content: reply }, { role: 'user', content: report }];
-      }
-      updateLast((m) => ({ ...m, streaming: false }));
-    } catch (e) {
-      const aborted = ctrl.signal.aborted || e?.name === 'AbortError';
-      updateLast((m) => ({
-        ...m,
-        streaming: false,
-        error: aborted ? '已停止生成' : e?.message || '请求失败',
-      }));
-      if (!aborted) toast.error(`发送失败：${e?.message || '请求失败'}`);
-    } finally {
-      abortRef.current = null;
-      setStreaming(false);
-      setAgentStage('');
-      // 流结束后把最终内容（含 reasoning）落盘
-      saveActiveMessages(messagesRef.current);
-    }
   };
 
   const retry = () => {
-    // 去掉出错的 assistant 回复后重发上一条用户消息
-    persist((prev) => {
-      const next = [...prev];
-      while (next.length && next[next.length - 1].role === 'assistant') next.pop();
-      return next;
-    });
+    // 去掉出错的 assistant 回复后重发上一条用户消息（引擎按消息顺序处理）
+    chatClient.session(scope, 'retry', { id: activeId });
     if (lastUserRef.current) doSend(lastUserRef.current);
   };
 
@@ -786,18 +487,7 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
       </button>
       <button
         type="button"
-        onClick={() => {
-          if (activeId) {
-            messagesRef.current = [];
-            setMessages([]);
-            persistState({
-              ...sessionsRef.current,
-              sessions: sessionsRef.current.sessions.map((s) =>
-                s.id === activeId ? { ...s, messages: [], updatedAt: Date.now() } : s,
-              ),
-            });
-          } else setMessages([]);
-        }}
+        onClick={clearCurrent}
         title="清空当前会话"
         aria-label="清空当前会话"
         className="text-muted-foreground hover:text-foreground rounded p-1.5 transition-colors"

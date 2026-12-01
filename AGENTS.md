@@ -360,6 +360,23 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 ### 3.6c AI 对话 / Agent 模式
 
+**引擎跑在 Web Worker 里（2026-12-01 起）**：`lib/chat-worker.js`（入口）+
+`lib/chat-worker-core.mjs`（编排，纯逻辑、可单测）+ `lib/chat-worker-client.js`
+（主线程单例客户端）。题目页切换只会卸载 `AiFab`/`ChatPanel`，worker 不属于
+任何组件树，所以**切页 / 关面板都不会中断在途的流式回复**（改造前 `ChatPanel`
+卸载时会 `abort()`）。`ChatPanel` 现在只是订阅者：消息、会话与流式状态全部来自
+`chatClient.subscribe(scope, …)`，UI 只发指令（`send` / `stop` / `session`）。
+
+三条硬约束（改这里必须先读）：
+1. **worker 没有 `localStorage`**：会话落盘由 `persist` 消息回到主线程写
+   `lib/chat-store.js` 并派发 `ysc-chat-saved`（IDE 镜像 `workspace.json` 依赖它）；
+2. **worker 没有 Monaco**：`system` 提示词（`lib/chat-context.mjs`）必须在主线程
+   用 `getCurrentCode()` 构建后随 `send` 消息传入；
+3. **worker 里不嵌套 wasm worker**：Agent 沙盒经 `sandbox-run` RPC 回到主线程执行
+   （`runAgentSandbox` 依赖 `cp-settings` 的 localStorage 与 `/compiler-js/*`）。
+`Worker` 不可用或脚本加载失败时，`chat-worker-client` 自动改用同一份编排逻辑
+在主线程内联运行（`e2e/chat-background.js` 两个分支都覆盖）。
+
 `components/chat/ChatPanel.jsx` 顶部有「对话 / Agent」切换与模型下拉：
 
 - **模式随会话保存**（`lib/chat-store.js` 的 `session.agent.mode`，缺省读主设置
