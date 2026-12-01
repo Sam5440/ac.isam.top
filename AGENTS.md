@@ -294,6 +294,13 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 - `components/ide/`：独立 `/ide` 工作台（Workbench 布局、文件管理、zip 导入导出、
   终端、CiLogPanel 联动 /ci）。与 CompilerDock 通过 `lib/editor-bridge.js` /
   `lib/ide-bus.js` 通信。
+- **`/ide` 铺满整个视口**（2026-12-01）：非嵌入模式不再有 `max-w-[1600px]`、外边距
+  与圆角，铺满由 `app/globals.css` 的 `body:has(.ide-fullbleed)` 规则接管——
+  `site-shell` 钉死 `100dvh`、`main` 变 flex 且取消 `max-w-6xl`/内边距、
+  `.ide-fullbleed` 用 `flex:1` 填满，页脚在 `/ide` 下隐藏（否则多出一条滚动条）。
+  `IdePage` 的 `shellStyle.height` 因此写 `100%` 而不是 `calc(100dvh - 3.5rem)`：
+  header 有 1px 下边框，硬减 3.5rem 会让页面溢出 1px。题目页内嵌与模拟赛分栏
+  不走这条规则，别把两侧样式混用。
 - 运行语义：C++ 只对「运行」阶段计时，编译/链接走独立硬上限
   （`COMPILE_HARD_CAP_MS = 180s`）；wasm 无法从外部抢占，**超时/停止 =
   `terminate worker`**；交互运行 = SharedArrayBuffer + `Atomics.wait` 阻塞喂 stdin。

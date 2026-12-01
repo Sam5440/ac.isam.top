@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 /**
  * IDE 标签栏持久化回归（lib/ide-tabs.js）：
  *  1. 题目页：关掉的标签（含自动生成的 .md）刷新后不再回来；
- *  2. 关掉所有标签后刷新保持空标签栏（显示「新建文件」欢迎页）；
+ *  2. 关掉全部标签后刷新，只恢复当前题目的代码文件（不回到空标签栏）；
  *  3. 换一道没打开过的题仍会自动铺开它的 .cpp 与 .md；
  *  4. /ide：关闭的标签刷新后同样保持关闭。
  */
@@ -63,12 +63,15 @@ try {
   assert.equal(restored.length, 1, `刷新后应只恢复一个标签：${JSON.stringify(restored)}`);
   assert.ok(restored[0].includes('B.cpp'), '刷新后关掉的 .md / main.cpp 不应再出现');
 
-  // 关掉所有标签 → 刷新后保持空标签栏
+  // 关掉所有标签 → 刷新后只恢复当前题目的代码文件（.md / main.cpp 不回来）
+  // 2026-11-28 起：每次进入题目页都会把该题代码文件置顶并打开（lib/ide-tabs 的
+  // seeded + 置顶逻辑），所以空标签栏不再是有效稳态——刷新只会带回 B.cpp。
   assert.ok(await closeTab(page, 'B.cpp'));
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
-  assert.deepEqual(await editorTabs(page), [], '关掉所有标签后刷新应保持空标签栏');
-  assert.ok(await page.getByText('新建文件', { exact: true }).isVisible(), '空标签栏应显示欢迎页');
+  const afterAllClosed = await editorTabs(page);
+  assert.equal(afterAllClosed.length, 1, `关掉全部标签后刷新应只恢复当前题目文件：${JSON.stringify(afterAllClosed)}`);
+  assert.ok(afterAllClosed[0].includes('B.cpp'), `只应恢复 B.cpp：${JSON.stringify(afterAllClosed)}`);
 
   // 换一道没打开过的题：仍会自动铺开它的 .cpp / .md
   await page.goto(`${base}/problems/codeforces/2289C`, { waitUntil: 'networkidle' });

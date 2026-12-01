@@ -1401,14 +1401,18 @@ export default function IdePage({
   /* ---------- 渲染 ---------- */
   const dirty = (f) => (savedSnapshot[f.path] ?? null) !== f.content;
   const L = wb.layout;
+  // /ide（非嵌入、非全屏）：铺满顶栏以下的整个视口——不再限制 1600px 最大宽度，
+  // 也不留外边距/圆角，超宽屏下编辑器与侧栏可以一直伸展到窗口边缘。
   const shellCls = isFull
     ? `vsc flex flex-col overflow-hidden ${pseudoFs ? "ide-pseudo-fullscreen" : ""}`
     : embedded
       ? "vsc flex h-full min-h-0 flex-col overflow-hidden"
-      : "vsc mx-auto my-3 flex w-full max-w-[1600px] flex-col overflow-hidden rounded-lg border shadow-sm";
+      : "vsc flex w-full flex-col overflow-hidden border-t";
   const shellStyle = {
-    height: isFull ? "100dvh" : embedded ? "100%" : "calc(100dvh - 3.5rem - 1.5rem)",
-    minHeight: isFull ? undefined : embedded ? 0 : 520,
+    // /ide：由父级（app/globals.css 的 :has(.ide-fullbleed) 规则）把 main
+    // 撑成视口剩余高度，这里 100% 填满，避免 header 边框导致的 1px 溢出。
+    height: isFull ? "100dvh" : "100%",
+    minHeight: isFull ? undefined : embedded ? 0 : 420,
     background: "var(--vsc-panel)",
     borderColor: "var(--vsc-border)",
     ...(editorBg ? { "--vsc-editor": editorBg } : {}),
@@ -1416,7 +1420,7 @@ export default function IdePage({
 
   if (!mounted || !cp || !L) {
     return (
-      <div className={embedded ? "h-full min-h-0 w-full" : "ide-fullbleed px-3"}>
+      <div className={embedded ? "h-full min-h-0 w-full" : "ide-fullbleed"}>
         <div className={shellCls} style={shellStyle}>
           <div className="grid flex-1 place-items-center text-[13px] opacity-70">
             <span className="flex items-center gap-2">
@@ -1665,7 +1669,7 @@ export default function IdePage({
   const rightMods = modulesOn(L, "right");
 
   return (
-    <div className={embedded ? "h-full min-h-0 w-full" : "ide-fullbleed px-3"}>
+    <div className={embedded ? "h-full min-h-0 w-full" : "ide-fullbleed"}>
       <div ref={ideRef} className={shellCls} style={shellStyle}>
         <div ref={wb.rootRef} className="relative flex min-h-0 flex-1">
           {Sidebar({ side: "left" })}

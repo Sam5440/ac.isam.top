@@ -831,8 +831,29 @@ body:has(.ide-fullbleed) .site-shell main {
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
+/* /ide 工作台按视口高度铺满：site-shell 钉死 100dvh，main 接管剩余高度，
+   避免 header 的 1px 边框让页面多出一条纵向滚动条。 */
+body:has(.ide-fullbleed) .site-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+body:has(.ide-fullbleed) .site-shell main {
+  display: flex;
+  min-height: 0;
+}
+body:has(.ide-fullbleed) .ide-fullbleed {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
 /* /ide 隐藏题面语言浮钮（IDE 无题面翻译场景） */
 body:has(.ide-fullbleed) .lang-fab {
+  display: none;
+}
+/* /ide 工作台按视口高度铺满（header 56px + 主区），页脚只会在下方多出一条
+   滚动条，因此直接隐藏，页面本身不产生纵向滚动。 */
+body:has(.ide-fullbleed) .site-shell > footer {
   display: none;
 }
 

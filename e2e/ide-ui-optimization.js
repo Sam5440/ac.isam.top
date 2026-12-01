@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
+import { APP_VERSION } from '../lib/changelog.js';
+
 /**
  * IDE UI 优化 + 数据分级清理 + 版本更新弹窗 端到端回归：
  *  1. 题目页分栏 IDE 与 /ide 中，多选文件右键 & 顶部活动标签页右键菜单均紧贴鼠标（距离 ≤ 4px）；
@@ -201,31 +203,36 @@ try {
   const dialog = vPage.locator('[role="dialog"][aria-labelledby="ac-version-modal-title"]');
   await dialog.waitFor({ state: 'visible', timeout: 15_000 });
   const modalText = await dialog.innerText();
-  assert.ok(/v1\.11\.8/.test(modalText) && /v1\.11\.11/.test(modalText), `弹窗应显示旧版到新版：${modalText}`);
   assert.ok(
-    /v1\.11\.11/.test(modalText) && /v1\.11\.10/.test(modalText) && /v1\.11\.9/.test(modalText),
+    modalText.includes('v1.11.8') && modalText.includes(`v${APP_VERSION}`),
+    `弹窗应显示旧版到新版（v1.11.8 → v${APP_VERSION}）：${modalText}`,
+  );
+  assert.ok(
+    modalText.includes('v1.11.11') && modalText.includes('v1.11.10') && modalText.includes('v1.11.9'),
     `弹窗应列出中间全部版本变更：${modalText}`,
   );
   await dialog.getByRole('button', { name: '我知道了' }).click();
   await dialog.waitFor({ state: 'hidden', timeout: 5000 });
   const storedVer = await vPage.evaluate(() => localStorage.getItem('ac-seen-version-v1'));
-  assert.equal(storedVer, '1.11.11', '确认后应写入最新已看版本号');
+  assert.equal(storedVer, APP_VERSION, '确认后应写入最新已看版本号');
 
   // 刷新后同一版本不应重复弹窗
   await vPage.reload({ waitUntil: 'domcontentloaded' });
   await vPage.waitForTimeout(800);
   assert.equal(await dialog.count(), 0, '同一版本刷新后不应重复弹窗');
 
-  // 模拟线上发现更新版本（1.11.12）
+  // 模拟线上发现更新版本（当前版本的下一个补丁号）
+  const [verMajor, verMinor, verPatch] = APP_VERSION.split('.').map((n) => Number.parseInt(n, 10));
+  const ONLINE_VERSION = `${verMajor}.${verMinor}.${verPatch + 1}`;
   await vPage.route('**/ac-version.json', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
         build: 'mock-next',
-        version: '1.11.12',
+        version: ONLINE_VERSION,
         changelog: [
-          { version: '1.11.12', date: '2026-11-30', title: '模拟新版本', changes: ['验证线上热更新检测提示'] },
+          { version: ONLINE_VERSION, date: '2026-12-01', title: '模拟新版本', changes: ['验证线上热更新检测提示'] },
         ],
       }),
     });
@@ -234,7 +241,7 @@ try {
   await dialog.waitFor({ state: 'visible', timeout: 15_000 });
   const onlineModalText = await dialog.innerText();
   assert.ok(
-    /v1\.11\.12/.test(onlineModalText) && /验证线上热更新检测提示/.test(onlineModalText),
+    onlineModalText.includes(`v${ONLINE_VERSION}`) && onlineModalText.includes('验证线上热更新检测提示'),
     `线上新版本弹窗内容不正确：${onlineModalText}`,
   );
   assert.ok(await dialog.getByRole('button', { name: /清除缓存并更新到最新版/ }).isVisible());
