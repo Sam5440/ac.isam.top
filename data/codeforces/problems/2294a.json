@@ -1,0 +1,29 @@
+{
+  "id": "2294A",
+  "platform": "codeforces",
+  "contestId": 2294,
+  "index": "A",
+  "title": "Domino String",
+  "url": "https://codeforces.com/contest/2294/problem/A",
+  "difficulty": null,
+  "tags": [
+    "greedy"
+  ],
+  "points": 500,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Yousef has a string $s$ of length $n$ consisting of lowercase English letters.\n\nHe can perform the following operation on $s$ any number of times (possibly zero):\n\n- Choose an index $i$ ($1 \\le i \\lt \\vert{}s\\vert{}$) such that $s_i \\neq s_{i+1}$, and delete the character $s_{i+1}$ from the string. (After the deletion, the remaining characters concatenate).\n\nFind the minimum possible length of the string $s$ that Yousef can achieve.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 500$). The description of the test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($1 \\le n \\le 100$) — the length of the string $s$.\n\nThe second line of each test case contains a string $s$ of length $n$ consisting of lowercase English letters.\n\n## Output\n\nFor each test case, output a single integer — the minimum possible length of the string $s$.\n\n## Note\n\nIn the first test case ($s = \\texttt{\"aba\"}$):\n\n1. Choose $i = 2$ (since $s_2 = \\texttt{'b'} \\neq s_3 = \\texttt{'a'}$) and delete $s_3$. The string becomes $\\texttt{\"ab\"}$.\n2. Choose $i = 1$ (since $s_1 = \\texttt{'a'} \\neq s_2 = \\texttt{'b'}$) and delete $s_2$. The string becomes $\\texttt{\"a\"}$, which has length $1$.\n\nIn the second test case ($s = \\texttt{\"abaa\"}$), Yousef can use $s_2 = \\texttt{'b'}$ to delete both $\\texttt{'a'}$ characters to its right one by one ($\\texttt{\"abaa\"} \\to \\texttt{\"aba\"} \\to \\texttt{\"ab\"}$), and then use $s_1 = \\texttt{'a'}$ to delete $s_2 = \\texttt{'b'}$ ($\\texttt{\"ab\"} \\to \\texttt{\"a\"}$), achieving a final length of $1$.\n\nIn the third test case ($s = \\texttt{\"aabac\"}$), Yousef can reduce the string to $\\texttt{\"aa\"}$ of length $2$ (for example, $\\texttt{\"aabac\"} \\to \\texttt{\"aaba\"} \\to \\texttt{\"aab\"} \\to \\texttt{\"aa\"}$). The first two characters $\\texttt{\"aa\"}$ are identical, so neither can ever be deleted.",
+  "samples": [
+    {
+      "input": "5\n3\naba\n4\nabaa\n5\naabac\n4\naaaa\n6\nzzxyzz\n",
+      "output": "1\n1\n2\n4\n2\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-05T19:24:05.507Z",
+  "titleZh": "多米诺字符串",
+  "statementZhMd": "Yousef 有一个长度为 $n$ 的字符串 $s$，由小写英文字母组成。\n\n他可以对 $s$ 执行以下操作任意次（也可以不执行）：\n\n- 选择一个下标 $i$（$1 \\le i \\lt \\vert{}s\\vert{}$），满足 $s_i \\neq s_{i+1}$，并从字符串中删除字符 $s_{i+1}$。（删除后，剩余字符按原顺序拼接。）\n\n求 Yousef 能得到的字符串 $s$ 的最小长度。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例的数量 $t$（$1 \\le t \\le 500$）。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含一个整数 $n$（$1 \\le n \\le 100$）——字符串 $s$ 的长度。\n\n每组测试用例的第二行包含一个长度为 $n$ 的字符串 $s$，由小写英文字母组成。\n\n## 输出格式\n\n对于每组测试用例，输出一个整数——字符串 $s$ 可能达到的最小长度。\n\n## 说明\n\n在第一组测试用例中（$s = \\texttt{\"aba\"}$）：\n\n1. 选择 $i = 2$（因为 $s_2 = \\texttt{'b'} \\neq s_3 = \\texttt{'a'}$），并删除 $s_3$。字符串变为 $\\texttt{\"ab\"}$。\n2. 选择 $i = 1$（因为 $s_1 = \\texttt{'a'} \\neq s_2 = \\texttt{'b'}$），并删除 $s_2$。字符串变为 $\\texttt{\"a\"}$，长度为 $1$。\n\n在第二组测试用例中（$s = \\texttt{\"abaa\"}$），Yousef 可以利用 $s_2 = \\texttt{'b'}$，依次删除其右侧的两个 $\\texttt{'a'}$ 字符（$\\texttt{\"abaa\"} \\to \\texttt{\"aba\"} \\to \\texttt{\"ab\"}$），然后利用 $s_1 = \\texttt{'a'}$ 删除 $s_2 = \\texttt{'b'}$（$\\texttt{\"ab\"} \\to \\texttt{\"a\"}$），最终得到长度为 $1$ 的字符串。\n\n在第三组测试用例中（$s = \\texttt{\"aabac\"}$），Yousef 可以将字符串缩短为长度为 $2$ 的 $\\texttt{\"aa\"}$（例如，$\\texttt{\"aabac\"} \\to \\texttt{\"aaba\"} \\to \\texttt{\"aab\"} \\to \\texttt{\"aa\"}$）。前两个字符 $\\texttt{\"aa\"}$ 相同，因此它们始终都无法被删除。",
+  "translatedAt": "2026-12-05T19:26:11.622Z",
+  "translateModel": "gpt-6.1-sol"
+}

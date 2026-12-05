@@ -1,0 +1,40 @@
+{
+  "id": "abc487_d",
+  "platform": "atcoder",
+  "contestId": "abc487",
+  "index": "D",
+  "title": "Two stamps",
+  "titleZh": "两枚印章",
+  "url": "https://atcoder.jp/contests/abc487/tasks/abc487_d",
+  "difficulty": 1200,
+  "tags": [],
+  "points": 400,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nThere is an infinite two-dimensional grid, where each cell is represented by a pair of integers $(r,c)$. Specifically, there is exactly one cell $(0,0)$, and cell $(r,c)$ denotes the cell $r$ rows below and $c$ columns to the right of cell $(0,0)$.\\\nHere, $r$ and $c$ may be negative: $r&lt;0$ means that the cell is $-r$ rows above cell $(0,0)$, and $c&lt;0$ means that it is $-c$ columns to the left.\\\nInitially, all cells are painted white.\n\nYou are also given sets $S=\\{(S^r_1,S^c_1), (S^r_2,S^c_2), \\ldots, (S^r_N,S^c_N)\\}$ and $T=\\{(T^r_1,T^c_1), (T^r_2,T^c_2), \\ldots, (T^r_M,T^c_M)\\}$, consisting of $N$ and $M$ pairs of integers, respectively.\n\nTakahashi can perform the following operation at most twice.\n\n> Choose a pair of integers $(k^r,k^c)$. For each $1\\leq i\\leq N$, paint cell $(S^r_i+k^r,S^c_i+k^c)$ black.\n\nTakahashi's goal is to reach a state after the operations where cell $(T^r_i,T^c_i)$ is painted black for every $1\\leq i\\leq M$, and all other cells are painted white.\\\nDetermine whether Takahashi can achieve his goal, and if so, print one way to perform the operations.\\\nIt is not necessary to minimize the number of operations.\n\n## Constraints\n\n- $1 \\leq N \\leq 2\\times 10^5$\n- $1 \\leq M \\leq 2\\times 10^5$\n- $1 \\leq S^r_i,S^c_i \\leq 10^6$\n- $1 \\leq T^r_i,T^c_i \\leq 10^6$\n- The pairs $(S^r_i,S^c_i)$ are all distinct.\n- The pairs $(T^r_i,T^c_i)$ are all distinct.\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$N$ $M$\\\n$S^r_1$ $S^c_1$\\\n$S^r_2$ $S^c_2$\\\n$\\vdots$\\\n$S^r_N$ $S^c_N$\\\n$T^r_1$ $T^c_1$\\\n$T^r_2$ $T^c_2$\\\n$\\vdots$\\\n$T^r_M$ $T^c_M$\n\n## Output\n\nIf it is impossible to achieve the goal, print $-1$.\\\nIf it is possible, print the number of operations $X$ ($0\\leq X\\leq 2$) on the first line, followed by $X$ lines.\\\nThe $(i+1)$-th line $(1\\leq i\\leq X)$ should contain the integers $k^r,k^c$ chosen in the $i$-th operation, separated by a space.\n\nIf there are multiple ways to achieve the goal, any of them will be accepted.",
+  "statementZhMd": "## 题目描述\n\n有一个无限大的二维网格，其中每个格子都用一对整数 $(r,c)$ 表示。具体来说，格子 $(0,0)$ 唯一确定，格子 $(r,c)$ 表示从格子 $(0,0)$ 向下 $r$ 行、向右 $c$ 列的格子。\\\n这里，$r$ 和 $c$ 可以为负数：$r&lt;0$ 表示从格子 $(0,0)$ 向上 $-r$ 行，$c&lt;0$ 表示从格子 $(0,0)$ 向左 $-c$ 列。\\\n初始时，所有格子都被涂成白色。\n\n给定集合 $S=\\{(S^r_1,S^c_1), (S^r_2,S^c_2), \\ldots, (S^r_N,S^c_N)\\}$ 和 $T=\\{(T^r_1,T^c_1), (T^r_2,T^c_2), \\ldots, (T^r_M,T^c_M)\\}$，它们分别由 $N$ 对和 $M$ 对整数构成。\n\n高桥最多可以进行两次以下操作。\n\n> 选择一对整数 $(k^r,k^c)$。对于每个 $1\\leq i\\leq N$，将格子 $(S^r_i+k^r,S^c_i+k^c)$ 涂成黑色。\n\n高桥的目标是通过操作达到这样一种状态：对于每个 $1\\leq i\\leq M$，格子 $(T^r_i,T^c_i)$ 都是黑色，且所有其他格子都是白色。\\\n请判断高桥能否实现目标；若可以，请输出一种操作方案。\\\n不必最小化操作次数。\n\n## 约束条件\n\n- $1 \\leq N \\leq 2\\times 10^5$\n- $1 \\leq M \\leq 2\\times 10^5$\n- $1 \\leq S^r_i,S^c_i \\leq 10^6$\n- $1 \\leq T^r_i,T^c_i \\leq 10^6$\n- 所有 $(S^r_i,S^c_i)$ 两两不同。\n- 所有 $(T^r_i,T^c_i)$ 两两不同。\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入从标准输入给出，格式如下：\n\n$N$ $M$\\\n$S^r_1$ $S^c_1$\\\n$S^r_2$ $S^c_2$\\\n$\\vdots$\\\n$S^r_N$ $S^c_N$\\\n$T^r_1$ $T^c_1$\\\n$T^r_2$ $T^c_2$\\\n$\\vdots$\\\n$T^r_M$ $T^c_M$\n\n## 输出格式\n\n如果无法实现目标，输出 $-1$。\\\n如果可以实现，第一行输出操作次数 $X$（$0\\leq X\\leq 2$），随后输出 $X$ 行。\\\n第 $(i+1)$ 行（$1\\leq i\\leq X$）应包含第 $i$ 次操作所选的整数 $k^r,k^c$，以空格分隔。\n\n如果有多种实现目标的方案，输出任意一种即可。",
+  "samples": [
+    {
+      "input": "3 5\n2 1\n1 2\n2 3\n1 3\n2 2\n3 1\n2 4\n3 3\n",
+      "output": "2\n0 1\n1 0\n",
+      "note": "We have $S=\\{(2,1),(1,2),(2,3)\\}$ and $T=\\{(1,3),(2,2),(3,1),(2,4),(3,3)\\}$.\\\nThe left figure below shows cells $(2,1),(1,2),(2,3)$, and the right figure below shows cells $(1,3),(2,2),(3,1),(2,4),(3,3)$.\n\n![image](https://img.atcoder.jp/abc487/831de3a71f034a068d69ba877acb219f.png)\n\nFirst, performing the operation with $(k^r,k^c)=(0,1)$ paints the red cells in the left figure below.\\\nNext, performing the operation with $(k^r,k^c)=(1,0)$ paints the blue and purple cells in the right figure below. The purple cell is one that was already painted in the $1$-st operation.\\\nAfter the $2$ operations, only cells $(1,3),(2,2),(3,1),(2,4),(3,3)$ are painted black, so this is one output that satisfies the conditions.\n\n![image](https://img.atcoder.jp/abc487/291035be1450412efc958ad3d3182526.png)",
+      "noteZh": "有 $S=\\{(2,1),(1,2),(2,3)\\}$ 和 $T=\\{(1,3),(2,2),(3,1),(2,4),(3,3)\\}$。\\\n下方左图展示了单元格 $(2,1),(1,2),(2,3)$，下方右图展示了单元格 $(1,3),(2,2),(3,1),(2,4),(3,3)$。\n\n![image](https://img.atcoder.jp/abc487/831de3a71f034a068d69ba877acb219f.png)\n\n首先，以 $(k^r,k^c)=(0,1)$ 执行操作，将下方左图中的红色单元格涂黑。\\\n接着，以 $(k^r,k^c)=(1,0)$ 执行操作，将下方右图中的蓝色和紫色单元格涂黑。紫色单元格在第 $1$ 次操作中就已经被涂黑。\\\n执行 $2$ 次操作后，只有单元格 $(1,3),(2,2),(3,1),(2,4),(3,3)$ 被涂黑，因此这是一种满足条件的输出。\n\n![image](https://img.atcoder.jp/abc487/291035be1450412efc958ad3d3182526.png)"
+    },
+    {
+      "input": "2 3\n1 1\n1 2\n1 1\n1 2\n2 1\n",
+      "output": "-1\n"
+    },
+    {
+      "input": "5 9\n1 1\n1 2\n1 3\n1 4\n2 1\n1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n2 1\n2 2\n2 3\n",
+      "output": "-1\n",
+      "note": "It is impossible to paint the cells to satisfy the conditions with at most $2$ operations, so print $-1$.",
+      "noteZh": "无法通过至多 $2$ 次操作将单元格涂成满足条件的状态，因此输出 $-1$。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-05T19:23:55.120Z",
+  "translatedAt": "2026-12-05T19:25:34.346Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-05T19:27:45.450Z",
+  "noteTranslateModel": "gpt-6.1-sol"
+}
