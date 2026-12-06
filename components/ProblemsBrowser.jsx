@@ -17,6 +17,7 @@ const PLATFORM_TABS = [
   { id: 'codeforces', label: 'Codeforces' },
   { id: 'cf-gyms', label: 'CF Gym' },
   { id: 'nowcoder', label: '牛客' },
+  { id: 'luogu', label: '洛谷' },
 ];
 
 const RATING_BANDS = [

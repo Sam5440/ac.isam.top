@@ -20,7 +20,7 @@ import {
 } from '@/lib/sim-contest.mjs';
 import { formatDate } from '@/lib/utils';
 
-const PLATFORM_NAMES = { atcoder: 'AtCoder', codeforces: 'Codeforces', 'cf-gyms': 'Gym', nowcoder: '牛客' };
+const PLATFORM_NAMES = { atcoder: 'AtCoder', codeforces: 'Codeforces', 'cf-gyms': 'Gym', nowcoder: '牛客', luogu: '洛谷' };
 
 const SORT_BUTTONS = [
   { by: 'original', label: '原始顺序', hint: '按题单录入顺序' },

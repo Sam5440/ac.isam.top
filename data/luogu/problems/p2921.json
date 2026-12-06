@@ -1,0 +1,32 @@
+{
+  "id": "P2921",
+  "platform": "luogu",
+  "contestId": null,
+  "index": "P2921",
+  "title": "[USACO08DEC] Trick or Treat on the Farm G",
+  "titleZh": "[USACO08DEC] Trick or Treat on the Farm G",
+  "url": "https://www.luogu.com.cn/problem/P2921",
+  "difficulty": null,
+  "tags": [
+    "动态规划 DP",
+    "搜索",
+    "递归",
+    "记忆化搜索",
+    "Tarjan",
+    "基环树"
+  ],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 125,
+  "statementMd": "## 题目描述\n\n每年，在威斯康星州，奶牛们都会穿上衣服，收集农夫约翰在 $N(1\\le N\\le 100,000)$ 个牛棚隔间中留下的糖果，以此来庆祝美国秋天的万圣节。\n\n由于牛棚不太大，FJ 通过指定奶牛必须遵循的穿越路线来确保奶牛的乐趣。为了实现这个让奶牛在牛棚里来回穿梭的方案，FJ 在第 $i$ 号隔间上张贴了一个 “下一个隔间：$next_i(1\\le next_i\\le N)$” 的标语，告诉奶牛要去的下一个隔间。这样，为了收集它们的糖果，奶牛就会在牛棚里来回穿梭了。\n\nFJ 命令奶牛 $i$ 应该从 $i$ 号隔间开始收集糖果。如果一只奶牛回到某一个她已经去过的隔间，她就会停止收集糖果。\n\n在被迫停止收集糖果之前，计算一下每头奶牛要前往的隔间数（包含起点）。\n\n## 输入格式\n\n第一行一个整数 $n$，表示牛棚隔间的数量。\n\n第 $2$ 至 $n+1$ 行，每行包含一个整数 $next_i$，表示 $i$ 号隔间的下一个隔间。\n\n## 输出格式\n\n输出共 $n$ 行，第 $i$ 行包含一个整数，表示第 $i$ 只奶牛要前往的隔间数。\n\n## 说明/提示\n\n有 $4$ 个隔间。\n\n- 隔间 $1$ 要求牛到隔间 $1$，\n\n- 隔间 $2$ 要求牛到隔间 $3$，\n\n- 隔间 $3$ 要求牛到隔间 $2$，\n\n- 隔间 $4$ 要求牛到隔间 $3$。\n\n牛 $1$：从 $1\\rightarrow 1$，总共访问 $1$ 个隔间；\n\n牛 $2$：$2\\rightarrow 3\\rightarrow 2$，总共访问 $2$ 个隔间；\n\n牛 $3$：$3\\rightarrow 2\\rightarrow 3$，总共访问 $2$ 个隔间；\n\n牛 $4$：$4\\rightarrow 3\\rightarrow 2\\rightarrow 3$，总共访问 $3$ 个隔间。\n\n翻译提供者：[busy_programmer](https://www.luogu.com.cn/user/649315)。",
+  "statementZhMd": "## 题目描述\n\n每年，在威斯康星州，奶牛们都会穿上衣服，收集农夫约翰在 $N(1\\le N\\le 100,000)$ 个牛棚隔间中留下的糖果，以此来庆祝美国秋天的万圣节。\n\n由于牛棚不太大，FJ 通过指定奶牛必须遵循的穿越路线来确保奶牛的乐趣。为了实现这个让奶牛在牛棚里来回穿梭的方案，FJ 在第 $i$ 号隔间上张贴了一个 “下一个隔间：$next_i(1\\le next_i\\le N)$” 的标语，告诉奶牛要去的下一个隔间。这样，为了收集它们的糖果，奶牛就会在牛棚里来回穿梭了。\n\nFJ 命令奶牛 $i$ 应该从 $i$ 号隔间开始收集糖果。如果一只奶牛回到某一个她已经去过的隔间，她就会停止收集糖果。\n\n在被迫停止收集糖果之前，计算一下每头奶牛要前往的隔间数（包含起点）。\n\n## 输入格式\n\n第一行一个整数 $n$，表示牛棚隔间的数量。\n\n第 $2$ 至 $n+1$ 行，每行包含一个整数 $next_i$，表示 $i$ 号隔间的下一个隔间。\n\n## 输出格式\n\n输出共 $n$ 行，第 $i$ 行包含一个整数，表示第 $i$ 只奶牛要前往的隔间数。\n\n## 说明/提示\n\n有 $4$ 个隔间。\n\n- 隔间 $1$ 要求牛到隔间 $1$，\n\n- 隔间 $2$ 要求牛到隔间 $3$，\n\n- 隔间 $3$ 要求牛到隔间 $2$，\n\n- 隔间 $4$ 要求牛到隔间 $3$。\n\n牛 $1$：从 $1\\rightarrow 1$，总共访问 $1$ 个隔间；\n\n牛 $2$：$2\\rightarrow 3\\rightarrow 2$，总共访问 $2$ 个隔间；\n\n牛 $3$：$3\\rightarrow 2\\rightarrow 3$，总共访问 $2$ 个隔间；\n\n牛 $4$：$4\\rightarrow 3\\rightarrow 2\\rightarrow 3$，总共访问 $3$ 个隔间。\n\n翻译提供者：[busy_programmer](https://www.luogu.com.cn/user/649315)。",
+  "samples": [
+    {
+      "input": "4 \n1 \n3 \n2 \n3 \n",
+      "output": "1 \n2 \n2 \n3 \n"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:33:26.351Z",
+  "translateModel": "官方原文",
+  "source": "FarmerJohn2"
+}

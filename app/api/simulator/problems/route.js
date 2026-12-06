@@ -4,7 +4,7 @@ import { originalProblemUrl, SIM_MAX_PROBLEMS } from '@/lib/sim-contest.mjs';
 import { isSafeProblemId } from '@/lib/problem-id.mjs';
 
 export const dynamic = 'force-dynamic';
-const PLATFORMS = new Set(['atcoder', 'codeforces', 'cf-gyms', 'nowcoder']);
+const PLATFORMS = new Set(['atcoder', 'codeforces', 'cf-gyms', 'nowcoder', 'luogu']);
 
 export async function POST(request) {
   let body;

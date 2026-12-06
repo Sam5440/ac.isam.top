@@ -1,0 +1,28 @@
+{
+  "id": "P18103",
+  "platform": "luogu",
+  "contestId": "372200",
+  "index": "M",
+  "title": "[CCPC 2026 长春站] 余镜",
+  "titleZh": "[CCPC 2026 长春站] 余镜",
+  "url": "https://www.luogu.com.cn/problem/P18103",
+  "difficulty": null,
+  "tags": [
+    "最大公约数 gcd",
+    "线性筛法"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n小 R 在整理一面由 $n$ 块镜片组成的折镜时发现：对序列 $a_1,\\dots,a_n$ 和整数 $m\\ge 2$ 取模后，有些区间会变成回文。\n\n对正整数 $l,r,m$ $(1\\le l\\le r\\le n)$，如果 $[a_l\\bmod m,\\ a_{l+1}\\bmod m,\\ \\dots,\\ a_r\\bmod m]$ 是回文序列（即 $(a_i \\bmod m)=(a_{r+l-i}\\bmod m)$ 对 $l\\le i \\le r$ 均成立），则定义 $f(l,r,m)=1$，否则定义 $f(l,r,m)=0$。\n\n给定上界 $M$，请你求出：\n$$\n\\sum_{1\\le l<r\\le n}\\ \\sum_{2\\le m\\le M} f(l,r,m)\n$$\n\n## 输入格式\n\n第一行包含两个整数 $n,M$ $(1\\le n \\le 8000, 2\\le M \\le 10^6)$，分别代表序列长度与模数上界。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\dots,a_n$ $(0\\le a_i \\le M)$，代表序列 $a$。\n\n## 输出格式\n\n输出一行一个整数，即所求的答案 $\\sum\\limits_{1\\le l<r\\le n}\\ \\sum\\limits_{2\\le m\\le M} f(l,r,m)$。\n\n答案可能很大，请注意使用 64 位整数。\n\n## 说明/提示\n\n共有以下 $3$ 组 $(l,r,m)$ 使得 $f(l,r,m)=1$：\n\n- $(l,r,m)=(1,2,2)$：此时 $[a_1\\bmod 2,\\ a_2\\bmod 2]=[1,1]$ 是回文序列。\n- $(l,r,m)=(3,4,2)$：此时 $[a_3\\bmod 2,\\ a_4\\bmod 2]=[0,0]$ 是回文序列。\n- $(l,r,m)=(2,5,2)$：此时 $[a_2\\bmod 2,\\ a_3\\bmod 2,\\ a_4\\bmod 2,\\ a_5\\bmod 2]=[1,0,0,1]$ 是回文序列。\n\n对于 $(l,r,m)=(2,5,3)$，$[a_2\\bmod 3,\\ a_3\\bmod 3,\\ a_4\\bmod 3,\\ a_5\\bmod 3]=[0,2,1,0]$ 不是回文序列，因此 $f(2,5,3)=0$。",
+  "statementZhMd": "## 题目描述\n\n小 R 在整理一面由 $n$ 块镜片组成的折镜时发现：对序列 $a_1,\\dots,a_n$ 和整数 $m\\ge 2$ 取模后，有些区间会变成回文。\n\n对正整数 $l,r,m$ $(1\\le l\\le r\\le n)$，如果 $[a_l\\bmod m,\\ a_{l+1}\\bmod m,\\ \\dots,\\ a_r\\bmod m]$ 是回文序列（即 $(a_i \\bmod m)=(a_{r+l-i}\\bmod m)$ 对 $l\\le i \\le r$ 均成立），则定义 $f(l,r,m)=1$，否则定义 $f(l,r,m)=0$。\n\n给定上界 $M$，请你求出：\n$$\n\\sum_{1\\le l<r\\le n}\\ \\sum_{2\\le m\\le M} f(l,r,m)\n$$\n\n## 输入格式\n\n第一行包含两个整数 $n,M$ $(1\\le n \\le 8000, 2\\le M \\le 10^6)$，分别代表序列长度与模数上界。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\dots,a_n$ $(0\\le a_i \\le M)$，代表序列 $a$。\n\n## 输出格式\n\n输出一行一个整数，即所求的答案 $\\sum\\limits_{1\\le l<r\\le n}\\ \\sum\\limits_{2\\le m\\le M} f(l,r,m)$。\n\n答案可能很大，请注意使用 64 位整数。\n\n## 说明/提示\n\n共有以下 $3$ 组 $(l,r,m)$ 使得 $f(l,r,m)=1$：\n\n- $(l,r,m)=(1,2,2)$：此时 $[a_1\\bmod 2,\\ a_2\\bmod 2]=[1,1]$ 是回文序列。\n- $(l,r,m)=(3,4,2)$：此时 $[a_3\\bmod 2,\\ a_4\\bmod 2]=[0,0]$ 是回文序列。\n- $(l,r,m)=(2,5,2)$：此时 $[a_2\\bmod 2,\\ a_3\\bmod 2,\\ a_4\\bmod 2,\\ a_5\\bmod 2]=[1,0,0,1]$ 是回文序列。\n\n对于 $(l,r,m)=(2,5,3)$，$[a_2\\bmod 3,\\ a_3\\bmod 3,\\ a_4\\bmod 3,\\ a_5\\bmod 3]=[0,2,1,0]$ 不是回文序列，因此 $f(2,5,3)=0$。",
+  "samples": [
+    {
+      "input": "5 4\n1 3 2 4 3",
+      "output": "3"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:48:53.071Z",
+  "translateModel": "官方原文",
+  "source": "kkksc03"
+}

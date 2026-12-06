@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { clockSnapshot, decodeSimShare, exportSimContests, formatElapsed, importSimContests, newSimContest, parseSimProblemList, readSimContests, reconcileSimProblems, resolveSimProblems, SIM_STORE_EVENT, SIM_STORE_KEY, simContestHref, simProblemLabel, writeSimContests } from '@/lib/sim-contest.mjs';
 import { formatDateTime } from '@/lib/utils';
 
-const PLATFORM_NAME = { atcoder: 'AtCoder', codeforces: 'Codeforces', 'cf-gyms': 'Gym', nowcoder: '牛客' };
+const PLATFORM_NAME = { atcoder: 'AtCoder', codeforces: 'Codeforces', 'cf-gyms': 'Gym', nowcoder: '牛客', luogu: '洛谷' };
 const listText = (problems) => problems.map((p) => `${PLATFORM_NAME[p.platform] || p.platform} | ${p.id} | ${p.points ?? 1} | ${p.alias || ''}`).join('\n');
 
 function download(contents, filename, type) {

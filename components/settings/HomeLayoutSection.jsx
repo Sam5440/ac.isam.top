@@ -170,7 +170,7 @@ export default function HomeLayoutSection() {
           <div className="text-muted-foreground space-y-1 rounded-lg border border-dashed p-3 text-[11px] leading-relaxed">
             <p>普通 HTML 示例：<code>&lt;div class="grid gap-4 md:grid-cols-2"&gt;…&lt;/div&gt;</code>。</p>
             <p>天气可写 <code>&lt;ac-weather city="上海"&gt;&lt;/ac-weather&gt;</code>；CF 可写 <code>&lt;ac-cf-rating handle="tourist"&gt;&lt;/ac-cf-rating&gt;</code>。</p>
-            <p>比赛组件支持 platform="atcoder / codeforces / cf-gyms / nowcoder"；所有链接与文本均可与普通 HTML 混排。</p>
+            <p>比赛组件支持 platform="atcoder / codeforces / cf-gyms / nowcoder / luogu"；所有链接与文本均可与普通 HTML 混排。</p>
           </div>
         </Pad>
       </Group>

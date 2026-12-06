@@ -18,6 +18,7 @@ const SITES = [
   { id: 'codeforces', label: 'Codeforces' },
   { id: 'cf-gyms', label: 'CF Gym' },
   { id: 'nowcoder', label: '牛客' },
+  { id: 'luogu', label: '洛谷' },
   { id: 'private', label: '私有化' },
 ];
 /** 组内已有站点名，"其他"类去掉站点前缀 */

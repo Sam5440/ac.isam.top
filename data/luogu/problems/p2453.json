@@ -1,0 +1,27 @@
+{
+  "id": "P2453",
+  "platform": "luogu",
+  "contestId": null,
+  "index": "P2453",
+  "title": "[SDOI2006] 最短距离",
+  "titleZh": "[SDOI2006] 最短距离",
+  "url": "https://www.luogu.com.cn/problem/P2453",
+  "difficulty": null,
+  "tags": [
+    "动态规划 DP"
+  ],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 125,
+  "statementMd": "## 题目描述\n\n一种 EDIT 字母编辑器，它的功能是可以通过不同的变换操作可以把一个源串 $X[l\\cdots m]$ 变换为新的目标串 $Y[1\\cdots n]$。EDIT 提供的变换操作有：\n\n- 删除源串首个字符（delete）；\n- 替换源串首个字符放到目标串末尾（replace）。replace 操作可以替换为与原来相同的字符；\n- 移动源串首个字符放到目标串末尾（copy）；\n- 向目标串插入单个字符（insert）；\n- 交换源串中的开头两个字符，并移动到目标串末尾中去（twiddle）；\n- 在完成其它所有操作之后，源串中余下的全部后缀就可用删至行末的操作删除（kill）。\n\n例如，将源 `algorithm` 转换成目标串 `altruistic` 的一种方法是采取下面的操作序列：\n\n| 操作 | 目标串 | 原串 |\n| :----------: | :----------: | :----------: |\n| 初始 | （空） | `algorithm` |\n| `copy a` | `a` | `lgorithm` |\n| `copy l` | `al` | `gorithm` |\n| `replace g to t` | `alt` | `orithm` |\n| `delete o` | `alt` | `rithm` |\n| `copy r` | `altr` | `ithm` |\n| `insert u` | `altru` | `ithm` |\n| `insert i` | `altrui` | `ithm` |\n| `insert s` | `altruis` | `ithm` |\n| `twiddle it into ti` | `altruisti` | `hm` |\n| `replace h to c` | `altruistic` | `m` |\n| `kill` | `altruistic` | （空） |\n\n\n\n要达到这个结果还可能有其它一些操作序列。\n\n操作 delete、replace、copy、insert、twiddle 和kill中每一个都有一个相联系的代价 cost。例如：\n\n```plain\ncost(delete) =3;\ncost(replace)=6;\ncost(copy)   =5;\ncost(insert) =4;\ncost(twiddle)=4;\ncost(kill) = 被删除的串长 * cost(delete) - 1;\n```\n\n一个给定的操作序列的代价为序列中各操作代价之和。\n例如上述操作序列的代价为\n\n$$\\begin{aligned}&3\\times \\mathrm{cost}(\\mathtt{copy})+2\\times \\mathrm{cost}(\\mathtt{replace})+\\mathrm{cost}(\\mathtt{delete})+3\\times \\mathrm{cost}(\\mathtt{insert}) \\\\ &+\\mathrm{cost}(\\mathtt{twiddle}) +\\mathrm{cost}(\\mathtt{kill}) \\\\\n=\\ & 3\\times 5+2\\times 6+3+3\\times 4+4+1\\times 3-1\\\\\n=\\ &48\\end{aligned}$$\n\n**编程任务**\n\n给定两个序列 $X[1\\cdots m],Y[1\\cdots n]$ 和一些操作代价集合，$X$ 到 $Y$ 的最短距离为将 $X$ 转化为 $Y$ 的最小的转换序列的代价。请给出一个算法来找出 $X[1\\cdots m]$ 至 $Y[1\\cdots n]$ 的最短距离。\n\n## 输入格式\n\n第一行：源序列 $X[1\\cdots m]$。\n\n第二行：目标序列 $Y[1\\cdots n]$。\n\n第三行：$5$ 个正整数，分别是：delete、replace、copy、insert、twiddle 的代价。\n\n## 输出格式\n\n一行一个整数，表示 $X$ 到 $Y$ 的最短距离（最小代价和）。\n\n## 说明/提示\n\n### 数据范围及约定\n\n对于全部数据，满足 $1\\le n,m\\le 200$，且所有代价均为不大于 $100$ 的非负整数。",
+  "statementZhMd": "## 题目描述\n\n一种 EDIT 字母编辑器，它的功能是可以通过不同的变换操作可以把一个源串 $X[l\\cdots m]$ 变换为新的目标串 $Y[1\\cdots n]$。EDIT 提供的变换操作有：\n\n- 删除源串首个字符（delete）；\n- 替换源串首个字符放到目标串末尾（replace）。replace 操作可以替换为与原来相同的字符；\n- 移动源串首个字符放到目标串末尾（copy）；\n- 向目标串插入单个字符（insert）；\n- 交换源串中的开头两个字符，并移动到目标串末尾中去（twiddle）；\n- 在完成其它所有操作之后，源串中余下的全部后缀就可用删至行末的操作删除（kill）。\n\n例如，将源 `algorithm` 转换成目标串 `altruistic` 的一种方法是采取下面的操作序列：\n\n| 操作 | 目标串 | 原串 |\n| :----------: | :----------: | :----------: |\n| 初始 | （空） | `algorithm` |\n| `copy a` | `a` | `lgorithm` |\n| `copy l` | `al` | `gorithm` |\n| `replace g to t` | `alt` | `orithm` |\n| `delete o` | `alt` | `rithm` |\n| `copy r` | `altr` | `ithm` |\n| `insert u` | `altru` | `ithm` |\n| `insert i` | `altrui` | `ithm` |\n| `insert s` | `altruis` | `ithm` |\n| `twiddle it into ti` | `altruisti` | `hm` |\n| `replace h to c` | `altruistic` | `m` |\n| `kill` | `altruistic` | （空） |\n\n\n\n要达到这个结果还可能有其它一些操作序列。\n\n操作 delete、replace、copy、insert、twiddle 和kill中每一个都有一个相联系的代价 cost。例如：\n\n```plain\ncost(delete) =3;\ncost(replace)=6;\ncost(copy)   =5;\ncost(insert) =4;\ncost(twiddle)=4;\ncost(kill) = 被删除的串长 * cost(delete) - 1;\n```\n\n一个给定的操作序列的代价为序列中各操作代价之和。\n例如上述操作序列的代价为\n\n$$\\begin{aligned}&3\\times \\mathrm{cost}(\\mathtt{copy})+2\\times \\mathrm{cost}(\\mathtt{replace})+\\mathrm{cost}(\\mathtt{delete})+3\\times \\mathrm{cost}(\\mathtt{insert}) \\\\ &+\\mathrm{cost}(\\mathtt{twiddle}) +\\mathrm{cost}(\\mathtt{kill}) \\\\\n=\\ & 3\\times 5+2\\times 6+3+3\\times 4+4+1\\times 3-1\\\\\n=\\ &48\\end{aligned}$$\n\n**编程任务**\n\n给定两个序列 $X[1\\cdots m],Y[1\\cdots n]$ 和一些操作代价集合，$X$ 到 $Y$ 的最短距离为将 $X$ 转化为 $Y$ 的最小的转换序列的代价。请给出一个算法来找出 $X[1\\cdots m]$ 至 $Y[1\\cdots n]$ 的最短距离。\n\n## 输入格式\n\n第一行：源序列 $X[1\\cdots m]$。\n\n第二行：目标序列 $Y[1\\cdots n]$。\n\n第三行：$5$ 个正整数，分别是：delete、replace、copy、insert、twiddle 的代价。\n\n## 输出格式\n\n一行一个整数，表示 $X$ 到 $Y$ 的最短距离（最小代价和）。\n\n## 说明/提示\n\n### 数据范围及约定\n\n对于全部数据，满足 $1\\le n,m\\le 200$，且所有代价均为不大于 $100$ 的非负整数。",
+  "samples": [
+    {
+      "input": "algorithm\naltruistic\n3 6 5 4 4",
+      "output": "48"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:24:28.836Z",
+  "translateModel": "官方原文",
+  "source": "舍不得"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "P2509",
+  "platform": "luogu",
+  "contestId": null,
+  "index": "P2509",
+  "title": "[SCOI2008] 警告",
+  "titleZh": "[SCOI2008] 警告",
+  "url": "https://www.luogu.com.cn/problem/P2509",
+  "difficulty": null,
+  "tags": [
+    "模拟"
+  ],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n有一个简单的脚本语言，只有赋值语句、条件语句和返回语句三种。变量名必须是单个大写字母，且变量都是 $32$ 位带符号整数。\n\n该语言的每条语句必须单独占一行。程序中不含空行，且每行的行首行末均无空格。每行的不同 token 之间用单个空格隔开。该语言的 BNF 如下：\n\n```cpp\n<line> :: <head> | <assignment> | <if> | ELSE | END IF | <return>\n<head> :: PARAM <paramlist> | PARAM\n<assignment> :: <variable> = <rvalue>\n<if> :: IF <variable> <relation> <value> THEN\n<return> :: RETURN <value>\n<paramlist> :: <variable> | <variable> <paramlist>\n<rvalue> :: <value> | <value> <operator> <value>\n<value> :: <variable> | <integer>\n<operator> :: + | - | * | /\n<relation> :: < | = | >\n<variable> :: A | B | ... | Z\n<integer> :: 不含前导 0 的 32 位带符号整数\n```\n程序的第一行是一条 `<head>` 语句，定义了函数的参数，而最后一行一定是 `<return>` 语句。`<head>` 语句不能在除了第一行之外的其他任何地方出现，但 `<return>` 语句可以在程序中多次出现。行号从 $1$ 开始编号。\n每条 `IF` 语句一定有一个配套的 `END IF` 语句，还有一个可选的 `ELSE` 语句（注意没有 `ELSE IF` 语句）。`IF` 语句可以嵌套，它总是比较一个变量和一个整数或者另一个变量。\n\n你应该分析一个给定的程序，并输出两类警告信息（格式见样例输出）：\n\n- 第一类警告：无法到达的代码行。不管各条 `IF` 语句的布尔表达式是真还是假（假设每条 `IF` 语句的布尔表达式都是既可能为真也可能为假，不受其他 `IF` 语句结果影响）。\n\n- 第二类警告：可能未初始化的变量。该语句用到了某个变量的值，但这个变量既不在第一行指定的参数列表里，也没有在此之前由赋值语句赋值过。如果这条语句无法到达，那么不应该给出这类警告。\n\n注意，语句 `ELSE` 和 `END IF` 不是可执行语句，因此不应该收到任何警告信息。\n\n## 输入格式\n\n最多包含 $50$ 行，即你要处理的程序。保证该程序合法。\n\n## 输出格式\n\n警告按照行号从小到大排序。如果同一行内有多个可能未初始化的变量，按照字母顺序从小到大排列。如果没有任何警告信息，你的输出应该为空。",
+  "statementZhMd": "## 题目描述\n\n有一个简单的脚本语言，只有赋值语句、条件语句和返回语句三种。变量名必须是单个大写字母，且变量都是 $32$ 位带符号整数。\n\n该语言的每条语句必须单独占一行。程序中不含空行，且每行的行首行末均无空格。每行的不同 token 之间用单个空格隔开。该语言的 BNF 如下：\n\n```cpp\n<line> :: <head> | <assignment> | <if> | ELSE | END IF | <return>\n<head> :: PARAM <paramlist> | PARAM\n<assignment> :: <variable> = <rvalue>\n<if> :: IF <variable> <relation> <value> THEN\n<return> :: RETURN <value>\n<paramlist> :: <variable> | <variable> <paramlist>\n<rvalue> :: <value> | <value> <operator> <value>\n<value> :: <variable> | <integer>\n<operator> :: + | - | * | /\n<relation> :: < | = | >\n<variable> :: A | B | ... | Z\n<integer> :: 不含前导 0 的 32 位带符号整数\n```\n程序的第一行是一条 `<head>` 语句，定义了函数的参数，而最后一行一定是 `<return>` 语句。`<head>` 语句不能在除了第一行之外的其他任何地方出现，但 `<return>` 语句可以在程序中多次出现。行号从 $1$ 开始编号。\n每条 `IF` 语句一定有一个配套的 `END IF` 语句，还有一个可选的 `ELSE` 语句（注意没有 `ELSE IF` 语句）。`IF` 语句可以嵌套，它总是比较一个变量和一个整数或者另一个变量。\n\n你应该分析一个给定的程序，并输出两类警告信息（格式见样例输出）：\n\n- 第一类警告：无法到达的代码行。不管各条 `IF` 语句的布尔表达式是真还是假（假设每条 `IF` 语句的布尔表达式都是既可能为真也可能为假，不受其他 `IF` 语句结果影响）。\n\n- 第二类警告：可能未初始化的变量。该语句用到了某个变量的值，但这个变量既不在第一行指定的参数列表里，也没有在此之前由赋值语句赋值过。如果这条语句无法到达，那么不应该给出这类警告。\n\n注意，语句 `ELSE` 和 `END IF` 不是可执行语句，因此不应该收到任何警告信息。\n\n## 输入格式\n\n最多包含 $50$ 行，即你要处理的程序。保证该程序合法。\n\n## 输出格式\n\n警告按照行号从小到大排序。如果同一行内有多个可能未初始化的变量，按照字母顺序从小到大排列。如果没有任何警告信息，你的输出应该为空。",
+  "samples": [
+    {
+      "input": "PARAM A B\nIF A > 5 THEN\nC = B * A\nEND IF\nD = B - C\nZ = Y + X\nE = T\nF = E + E\nV = G + G\nRETURN F",
+      "output": "Line 5: variable C might not have been initialized\nLine 6: variable X might not have been initialized\nLine 6: variable Y might not have been initialized\nLine 7: variable T might not have been initialized\nLine 9: variable G might not have been initialized"
+    },
+    {
+      "input": "PARAM G\nRETURN G\nB = K\nRETURN C",
+      "output": "Line 3: unreachable code\nLine 4: unreachable code"
+    },
+    {
+      "input": "PARAM T C\nB = T\nA = 4\nIF A < 4 THEN\nIF B > 3 THEN\nQ = 100 + F\nELSE\nIF C = -1111111111 THEN\nQ = T - A\nIF Q = 0 THEN\nV = V - 1\nEND IF\nELSE\nRETURN I\nE = A\nEND IF\nEND IF\nELSE\nQ = 1\nEND IF\nRETURN Q",
+      "output": "Line 6: variable F might not have been initialized\nLine 11: variable V might not have been initialized\nLine 14: variable I might not have been initialized\nLine 15: unreachable code"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:25:27.976Z",
+  "translateModel": "官方原文",
+  "source": "洛谷"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "P17449",
+  "platform": "luogu",
+  "contestId": "355745",
+  "index": "H",
+  "title": "奶龙大战暴暴龙 3.2 / Nailoong vs. Bombloong 3.2",
+  "titleZh": "奶龙大战暴暴龙 3.2 / Nailoong vs. Bombloong 3.2",
+  "url": "https://www.luogu.com.cn/problem/P17449",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n**这是一道通信题**。在本题中，你的程序将运行两次。两次运行之间，内存中存储的所有变量都将丢失，但第一次运行中获取的信息可能对第二次运行中正确解决问题非常重要。\n\n本题中有“奶龙”和“暴暴龙”两个角色。奶龙拥有一棵包含 $n$ 个节点的树的完整结构信息，而暴暴龙只知道树的节点数 $n$。由于暴暴龙被邪恶的小豹子关起来了，所以奶龙只能通过一种特殊的单向通信方式，来帮助暴暴龙还原出一棵与原树**同构**的树。\n\n**同构：** 称两棵树 $T_1(V_1,E_1)$ 和 $T_2(V_2,E_2)$ 同构，当且仅当存在双射 $f:V_1\\to V_2$，$\\forall\\{u,v\\}\\in E_1$，$\\{f(u),f(v)\\}\\in E_2$。\n\n通信的规则如下：\n\n- 奶龙需要给树上的每个节点染色为黑色或者白色；\n- 小豹子会按如下代码生成一个序列；\n- 奶龙只能把这个长为 $2n-1$ 的序列 $c_1,c_2,\\ldots,c_{2n-1}$ 发送给暴暴龙。\n\n![2026_Kruskal_Cup_statement_12.png](https://cdn.luogu.com.cn/upload/image_hosting/n9i4hjkb.webp)\n\n\n奶龙无法直接将节点编号发给暴暴龙，她只能将序列 $c$ 发送给暴暴龙。暴暴龙在收到 $n$ 以及序列 $c$ 后，需要构造并输出一棵与奶龙的树同构的树。\n\n### 通信协议\n\n每个测试点中，选手程序将被运行两次。在下发文件中，提供了一份测试工具供选手本地调试使用。\n\n#### First Run\n\n在第一次运行中，你将扮演“奶龙”角色。\n\n**输入**\n\n输入的第一行包含一个字符串 `first`，其作用是让你的程序能够识别这是第一次运行。\n\n第二行包含一个整数 $T$（$1\\le T\\le 10^4$），表示数据组数。\n\n对于每组数据，第一行包含一个整数 $n$（$2\\le n\\le 2\\times 10^5$），表示树的节点数。\n\n接下来 $n-1$ 行，每行包含两个整数 $u,v$（$1\\le u,v\\le n$），表示树上的一条边。\n\n数据保证 $n$ 的和不超过 $2 \\times 10^5$。\n\n**输出**\n\n你的输出应该包含 $T$ 行，第 $i$ 行包含一个长度与第 $i$ 棵树节点数量 $n$ 相同的序列 $col_1,col_2,\\ldots,col_n$（$col_i\\in\\{0,1\\}$，$i=1,2,\\ldots,n$），表示奶龙给第 $i$ 个节点染色为 $col_i$。$col_i=0$ 为白色，$col_i=1$ 为黑色。\n\n#### Second Run\n\n在第二次运行中，你将扮演“暴暴龙”角色。\n\n**输入**\n\n输入的第一行包含一个字符串 `second`，其作用是让你的程序能够识别这是第二次运行。\n\n第二行包含一个整数 $T$（$1\\le T\\le 10^4$），表示数据组数。\n\n对于每组数据，第一行包含一个整数 $n$（$2\\le n\\le 2\\times 10^5$），表示树的节点数。\n\n接下来一行包含 $2n-1$ 个整数，表示评测机根据奶龙的染色生成的序列。\n\n数据保证 $n$ 的和不超过 $2 \\times 10^5$。\n\n**输出**\n\n对于第 $i$ 组数据，设输入节点数为 $n$，则输出 $n-1$ 行，每行包含两个整数 $u,v$，表示你还原出的树的一条边（$1\\le u,v\\le n$）。你需要保证输出的树和第一次运行中输入的树同构。\n\n## 输入格式\n\n见题目描述中的通信协议。\n\n## 输出格式\n\n见题目描述中的通信协议。\n\n## 说明/提示\n\n两个样例演示了同一测试点中的两次运行。\n\n注意，如果第一次输入的树依次为 $t_1,\\ldots,t_T$，输出的颜色序列为 $col_1,\\ldots,col_T$。设评测器根据 $t_i,col_i$（$1\\le i\\le T$）得到的颜色序列为 $a_i$，评测器会随机生成一个 $1\\sim T$ 的排列 $p_1,\\ldots,p_T$，然后评测器发送到第二次输入的顺序为 $a_{p_1},\\ldots,a_{p_T}$，输出的树依次为 $t'_1,t'_2,\\ldots,t'_T$，评测器会将 $t_{p_i}$ 与 $t'_i$ 比较进行评测。\n\n### 下发文件使用方法\n\n```batch\npython3 tree_communication_testing_tool2.py data.in ./solution\npython3 tree_communication_testing_tool2.py --trials 10 data.in ./solution\npython3 tree_communication_testing_tool2.py data.in python3 solution.py\n```\n\n其中 `solution` 或 `solution.py` 为 C/C++ 编译出的可执行文件或 Python 源码，`data.in` 为第一次输入的数据，`trials` 参数表示该重复测试的次数。",
+  "statementZhMd": "## 题目描述\n\n**这是一道通信题**。在本题中，你的程序将运行两次。两次运行之间，内存中存储的所有变量都将丢失，但第一次运行中获取的信息可能对第二次运行中正确解决问题非常重要。\n\n本题中有“奶龙”和“暴暴龙”两个角色。奶龙拥有一棵包含 $n$ 个节点的树的完整结构信息，而暴暴龙只知道树的节点数 $n$。由于暴暴龙被邪恶的小豹子关起来了，所以奶龙只能通过一种特殊的单向通信方式，来帮助暴暴龙还原出一棵与原树**同构**的树。\n\n**同构：** 称两棵树 $T_1(V_1,E_1)$ 和 $T_2(V_2,E_2)$ 同构，当且仅当存在双射 $f:V_1\\to V_2$，$\\forall\\{u,v\\}\\in E_1$，$\\{f(u),f(v)\\}\\in E_2$。\n\n通信的规则如下：\n\n- 奶龙需要给树上的每个节点染色为黑色或者白色；\n- 小豹子会按如下代码生成一个序列；\n- 奶龙只能把这个长为 $2n-1$ 的序列 $c_1,c_2,\\ldots,c_{2n-1}$ 发送给暴暴龙。\n\n![2026_Kruskal_Cup_statement_12.png](https://cdn.luogu.com.cn/upload/image_hosting/n9i4hjkb.webp)\n\n\n奶龙无法直接将节点编号发给暴暴龙，她只能将序列 $c$ 发送给暴暴龙。暴暴龙在收到 $n$ 以及序列 $c$ 后，需要构造并输出一棵与奶龙的树同构的树。\n\n### 通信协议\n\n每个测试点中，选手程序将被运行两次。在下发文件中，提供了一份测试工具供选手本地调试使用。\n\n#### First Run\n\n在第一次运行中，你将扮演“奶龙”角色。\n\n**输入**\n\n输入的第一行包含一个字符串 `first`，其作用是让你的程序能够识别这是第一次运行。\n\n第二行包含一个整数 $T$（$1\\le T\\le 10^4$），表示数据组数。\n\n对于每组数据，第一行包含一个整数 $n$（$2\\le n\\le 2\\times 10^5$），表示树的节点数。\n\n接下来 $n-1$ 行，每行包含两个整数 $u,v$（$1\\le u,v\\le n$），表示树上的一条边。\n\n数据保证 $n$ 的和不超过 $2 \\times 10^5$。\n\n**输出**\n\n你的输出应该包含 $T$ 行，第 $i$ 行包含一个长度与第 $i$ 棵树节点数量 $n$ 相同的序列 $col_1,col_2,\\ldots,col_n$（$col_i\\in\\{0,1\\}$，$i=1,2,\\ldots,n$），表示奶龙给第 $i$ 个节点染色为 $col_i$。$col_i=0$ 为白色，$col_i=1$ 为黑色。\n\n#### Second Run\n\n在第二次运行中，你将扮演“暴暴龙”角色。\n\n**输入**\n\n输入的第一行包含一个字符串 `second`，其作用是让你的程序能够识别这是第二次运行。\n\n第二行包含一个整数 $T$（$1\\le T\\le 10^4$），表示数据组数。\n\n对于每组数据，第一行包含一个整数 $n$（$2\\le n\\le 2\\times 10^5$），表示树的节点数。\n\n接下来一行包含 $2n-1$ 个整数，表示评测机根据奶龙的染色生成的序列。\n\n数据保证 $n$ 的和不超过 $2 \\times 10^5$。\n\n**输出**\n\n对于第 $i$ 组数据，设输入节点数为 $n$，则输出 $n-1$ 行，每行包含两个整数 $u,v$，表示你还原出的树的一条边（$1\\le u,v\\le n$）。你需要保证输出的树和第一次运行中输入的树同构。\n\n## 输入格式\n\n见题目描述中的通信协议。\n\n## 输出格式\n\n见题目描述中的通信协议。\n\n## 说明/提示\n\n两个样例演示了同一测试点中的两次运行。\n\n注意，如果第一次输入的树依次为 $t_1,\\ldots,t_T$，输出的颜色序列为 $col_1,\\ldots,col_T$。设评测器根据 $t_i,col_i$（$1\\le i\\le T$）得到的颜色序列为 $a_i$，评测器会随机生成一个 $1\\sim T$ 的排列 $p_1,\\ldots,p_T$，然后评测器发送到第二次输入的顺序为 $a_{p_1},\\ldots,a_{p_T}$，输出的树依次为 $t'_1,t'_2,\\ldots,t'_T$，评测器会将 $t_{p_i}$ 与 $t'_i$ 比较进行评测。\n\n### 下发文件使用方法\n\n```batch\npython3 tree_communication_testing_tool2.py data.in ./solution\npython3 tree_communication_testing_tool2.py --trials 10 data.in ./solution\npython3 tree_communication_testing_tool2.py data.in python3 solution.py\n```\n\n其中 `solution` 或 `solution.py` 为 C/C++ 编译出的可执行文件或 Python 源码，`data.in` 为第一次输入的数据，`trials` 参数表示该重复测试的次数。",
+  "samples": [
+    {
+      "input": "first\n2\n2\n1 2\n3\n1 2\n2 3",
+      "output": "0 1\n0 1 0"
+    },
+    {
+      "input": "second\n2\n3\n0 1 0 1 0\n2\n0 1 0",
+      "output": "1 3\n2 3\n1 2"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:57:38.827Z",
+  "translateModel": "官方原文",
+  "source": "jerry090811"
+}

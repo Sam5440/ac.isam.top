@@ -1,0 +1,53 @@
+{
+  "id": "P2395",
+  "platform": "luogu",
+  "contestId": null,
+  "index": "P2395",
+  "title": "BBCode 转换 Markdown",
+  "titleZh": "BBCode 转换 Markdown",
+  "url": "https://www.luogu.com.cn/problem/P2395",
+  "difficulty": null,
+  "tags": [
+    "模拟",
+    "字符串",
+    "栈"
+  ],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 125,
+  "statementMd": "## 题目背景\n\nBBCode 和 Markdown 是两种常用的格式语言。所谓格式语言指，例如在某些网站评论区发表评论时，可以使用其对你的评论进行修饰，使文字可以有颜色、粗体等各种样式。\n\n## 题目描述\n\nBBCode 的语法如下所示：\n\n```plaintext\n[h1]Hello World![/h1]\n[h2][i]This is a BBCode[/i][/h2]\n[b][i]I love[/i] Olympic [i]Informatics[/i][/b]\n```\n\n例如，在标签 `[h1]` 中，在 `[h1]` 和 `[/h1]` 之间包裹的内容属于一级标题，对于这之间的文字要按照一级标题的样式渲染。\n\n请注意 BBCode 要求标签的开闭必须**完整且且嵌套无误**，也就是说，如下列的例子都是不合法的 BBCode：\n\n- `[h1]Hello World!`（标签未闭合）\n- `[h1]Hello World![/h2]`（两个标签不匹配）\n- `[h1][i]Hello World![/h1][/i]`（嵌套次序错误）\n\n另外，极其重要的一点是，BBCode 有一个特殊的标签 `[quote][/quote]`，在其中的任意文字都不应被解析为 BBCode 代码，而应该对其进行 Markdown 化处理后被原样输出。\n\n现在介绍 Markdown。其语法如下所示：\n\n```markdown\n# Hello World! #\n## *This is a Markdown* ##\n__*I love* Olympic *Informatics*__\n```\n\n你的任务就是将给定的一串 BBCode 转换成 Markdown，并对不合法的输入报错。\n\n题目数据中会出现的所有 BBCode 的标签与其对应 Markdown 对应关系如下，保证不出现除此之外的对应：\n\n| 意义 | BBCode | Markdown |\n|:-:|:-:|:-:|\n| 一级标题 | `[h1]文字[/h1]` | `# 文字 #` |\n| 二级标题 | `[h2]文字[/h2]` | `## 文字 ##` |\n| 斜体 | `[i]文字[/i]` | `*文字*` |\n| 粗体 | `[b]文字[/b]` | `__文字__` |\n| 链接 | `[url=地址]文字[/url]` | `[文字](地址)` |\n| 图片 | `[img=图片地址]图片说明[/img]` | `![图片说明](图片地址)` |\n| 代码段 | `[quote]代码[/quote]` | 对代码的每一行前添加 `>` 与一个空格 |\n\n对于 `[quote]` 标签的附加说明：\n\n::::info[BBCode]{open}\n\n```plaintext\n[quote]\nimport Foundation\nlet a = 1\nlet b = 2\nprintln(a+b)\n[/quote]\n```\n\n::::\n\n::::success[Markdown]{open}\n\n```markdown\n> import Foundation\n> let a = 1\n> let b = 2\n> println(a+b)\n```\n\n::::\n\n## 输入格式\n\n需转换的 BBCode。\n\n## 输出格式\n\n如果输入中的 BBCode 是合法的，则输出其转换成的 Markdown，否则输出对应的报错信息，详见“说明/提示”部分。\n\n## 说明/提示\n\n**对样例 6 的解释**：匹配到第一个关闭标签后即不认为后面的内容仍是代码段。\n\n为保证评测顺利不被误判，请注意下列要求：\n\n1. 尊重原输入输出的换行，不自行添删。  \n   对于这一条的例外是， 遇到 `[quote]` 标签不在新的一行时，Markdown 中请另起一行。另外 `[quote]` 标签中的代码段头尾空行请去除。不会出现空白的 `quote`。\n2. 请注意上表中的空格。\n3. 对于不合法的 BBCode 输入，你的程序必须报错：\n   - 对于匹配错误的标签输出 `Match Error`；\n   - 对于未闭合的标签输出 `Unclosed Mark`，请参考样例。\n\n两种情况同时出现的时候（即同时有匹配错误和未闭合的标签时），按照匹配错误处理，输出 `Match Error`。\n\n由于 `quote` 标签的特殊性，为保证不出现歧义，数据保证 `quote` 标签不会出现错误。\n\n例如：对于出现如 `[i][h1]Text[/i]` 这样的情况，按照 `Match Error` 处理，对于 `[i][h1]Text[/h1]` 这样的情况，按照 `Unclosed Mark` 处理。\n\n保证以下七个字符不出现在除 `quote` 标签包裹的段落中的文字中：`[`、`]`、`/`、`*`、`_`、`#`、`>`，但地址中可能会出现 `/` 字符。\n\n保证输入不会出现标签不完整的情况，例如 `[h1]Text[/h`。\n\n对于曾经在其他地方使用过 Markdown 与 BBCode 的同学：题中的格式不是严格的 BBCode 与 Markdown 格式，请勿被经验迷惑。\n\n保证输入文件大小不超过 100 KB。",
+  "statementZhMd": "## 题目背景\n\nBBCode 和 Markdown 是两种常用的格式语言。所谓格式语言指，例如在某些网站评论区发表评论时，可以使用其对你的评论进行修饰，使文字可以有颜色、粗体等各种样式。\n\n## 题目描述\n\nBBCode 的语法如下所示：\n\n```plaintext\n[h1]Hello World![/h1]\n[h2][i]This is a BBCode[/i][/h2]\n[b][i]I love[/i] Olympic [i]Informatics[/i][/b]\n```\n\n例如，在标签 `[h1]` 中，在 `[h1]` 和 `[/h1]` 之间包裹的内容属于一级标题，对于这之间的文字要按照一级标题的样式渲染。\n\n请注意 BBCode 要求标签的开闭必须**完整且且嵌套无误**，也就是说，如下列的例子都是不合法的 BBCode：\n\n- `[h1]Hello World!`（标签未闭合）\n- `[h1]Hello World![/h2]`（两个标签不匹配）\n- `[h1][i]Hello World![/h1][/i]`（嵌套次序错误）\n\n另外，极其重要的一点是，BBCode 有一个特殊的标签 `[quote][/quote]`，在其中的任意文字都不应被解析为 BBCode 代码，而应该对其进行 Markdown 化处理后被原样输出。\n\n现在介绍 Markdown。其语法如下所示：\n\n```markdown\n# Hello World! #\n## *This is a Markdown* ##\n__*I love* Olympic *Informatics*__\n```\n\n你的任务就是将给定的一串 BBCode 转换成 Markdown，并对不合法的输入报错。\n\n题目数据中会出现的所有 BBCode 的标签与其对应 Markdown 对应关系如下，保证不出现除此之外的对应：\n\n| 意义 | BBCode | Markdown |\n|:-:|:-:|:-:|\n| 一级标题 | `[h1]文字[/h1]` | `# 文字 #` |\n| 二级标题 | `[h2]文字[/h2]` | `## 文字 ##` |\n| 斜体 | `[i]文字[/i]` | `*文字*` |\n| 粗体 | `[b]文字[/b]` | `__文字__` |\n| 链接 | `[url=地址]文字[/url]` | `[文字](地址)` |\n| 图片 | `[img=图片地址]图片说明[/img]` | `![图片说明](图片地址)` |\n| 代码段 | `[quote]代码[/quote]` | 对代码的每一行前添加 `>` 与一个空格 |\n\n对于 `[quote]` 标签的附加说明：\n\n::::info[BBCode]{open}\n\n```plaintext\n[quote]\nimport Foundation\nlet a = 1\nlet b = 2\nprintln(a+b)\n[/quote]\n```\n\n::::\n\n::::success[Markdown]{open}\n\n```markdown\n> import Foundation\n> let a = 1\n> let b = 2\n> println(a+b)\n```\n\n::::\n\n## 输入格式\n\n需转换的 BBCode。\n\n## 输出格式\n\n如果输入中的 BBCode 是合法的，则输出其转换成的 Markdown，否则输出对应的报错信息，详见“说明/提示”部分。\n\n## 说明/提示\n\n**对样例 6 的解释**：匹配到第一个关闭标签后即不认为后面的内容仍是代码段。\n\n为保证评测顺利不被误判，请注意下列要求：\n\n1. 尊重原输入输出的换行，不自行添删。  \n   对于这一条的例外是， 遇到 `[quote]` 标签不在新的一行时，Markdown 中请另起一行。另外 `[quote]` 标签中的代码段头尾空行请去除。不会出现空白的 `quote`。\n2. 请注意上表中的空格。\n3. 对于不合法的 BBCode 输入，你的程序必须报错：\n   - 对于匹配错误的标签输出 `Match Error`；\n   - 对于未闭合的标签输出 `Unclosed Mark`，请参考样例。\n\n两种情况同时出现的时候（即同时有匹配错误和未闭合的标签时），按照匹配错误处理，输出 `Match Error`。\n\n由于 `quote` 标签的特殊性，为保证不出现歧义，数据保证 `quote` 标签不会出现错误。\n\n例如：对于出现如 `[i][h1]Text[/i]` 这样的情况，按照 `Match Error` 处理，对于 `[i][h1]Text[/h1]` 这样的情况，按照 `Unclosed Mark` 处理。\n\n保证以下七个字符不出现在除 `quote` 标签包裹的段落中的文字中：`[`、`]`、`/`、`*`、`_`、`#`、`>`，但地址中可能会出现 `/` 字符。\n\n保证输入不会出现标签不完整的情况，例如 `[h1]Text[/h`。\n\n对于曾经在其他地方使用过 Markdown 与 BBCode 的同学：题中的格式不是严格的 BBCode 与 Markdown 格式，请勿被经验迷惑。\n\n保证输入文件大小不超过 100 KB。",
+  "samples": [
+    {
+      "input": "[h1]Hello World![/h1]\n[h2]How are [i]you[/i]?[/h2]",
+      "output": "# Hello World! #\n## How are *you*? ##"
+    },
+    {
+      "input": "[h1]Introducing Swift.[/h1][quote]\nimport SpriteKit\nlet object = SKSpriteNode(imageNamed: “[L2/Ascention]”\n[/quote]",
+      "output": "# Introducing Swift. #\n> import SpriteKit\n> let object = SKSpriteNode(imageNamed: “[L2/Ascention]”"
+    },
+    {
+      "input": "[h1]I knew you were\ntrouble when you walked in[/h1]\n[url=http://www.example.com]By Taylor Swift[/url]",
+      "output": "# I knew you were\ntrouble when you walked in #\n[By Taylor Swift](http://www.example.com)"
+    },
+    {
+      "input": "[h1]Thanks for [i]inviting[/h1] me.[/i]",
+      "output": "Match Error"
+    },
+    {
+      "input": "[h2]Your gift is awesome!",
+      "output": "Unclosed Mark"
+    },
+    {
+      "input": "[quote][/quote][/quote]",
+      "output": "Match Error\n(对该数据的解释: 匹配到第一个关闭标签后即不认为后面的内容仍是代码段)"
+    },
+    {
+      "input": "[quote][quote][/quote]",
+      "output": "> [quote]"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:23:36.974Z",
+  "translateModel": "官方原文",
+  "source": "lin_toto"
+}

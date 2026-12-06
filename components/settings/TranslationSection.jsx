@@ -39,7 +39,7 @@ import { Advanced, ChipToggle, Group, inputCls, Pad, Row, SegButtons, SmallButto
 const MT_CHANNELS = ARCHIVED_CHANNELS; // deepl / youdao / caiyun / iflyrec
 const TEST_COUNT = 50;
 
-const PLATFORM_LABEL = { atcoder: 'AtCoder', codeforces: 'Codeforces', nowcoder: '牛客' };
+const PLATFORM_LABEL = { atcoder: 'AtCoder', codeforces: 'Codeforces', nowcoder: '牛客', luogu: '洛谷' };
 
 const fmtDate = (iso) => {
   try {
@@ -230,7 +230,7 @@ export default function TranslationSection() {
         />
         <Row stack label="首页「最新比赛」显示的类型" hint="未勾选的类型不会出现在首页卡片里（比赛列表页不受影响）。">
           <div className="space-y-2">
-            {['atcoder', 'codeforces', 'nowcoder'].map((pf) => (
+            {['atcoder', 'codeforces', 'nowcoder', 'luogu'].map((pf) => (
               <div key={pf} className="flex flex-wrap items-center gap-1.5">
                 <span className="text-muted-foreground w-20 shrink-0 text-[11px]">{PLATFORM_LABEL[pf]}</span>
                 {CONTEST_TYPES.filter((t) => t.platform === pf).map((t) => (

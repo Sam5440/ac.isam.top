@@ -1,0 +1,28 @@
+{
+  "id": "P17422",
+  "platform": "luogu",
+  "contestId": "353128",
+  "index": "E",
+  "title": "[ICPC 2018 Xuzhou R] Rikka with Data Structures",
+  "titleZh": "[ICPC 2018 Xuzhou R] Rikka with Data Structures",
+  "url": "https://www.luogu.com.cn/problem/P17422",
+  "difficulty": null,
+  "tags": [
+    "线段树",
+    "分块"
+  ],
+  "timeLimitMs": 12000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n众所周知，Rikka 并不擅长数据结构。Yuta 对此感到担忧，于是他给 Rikka 布置了一些数据结构相关的练习任务。以下是其中之一：\n\nYuta 有一个包含 $n$ 个数的数组 $A$，记为 $A[1], A[2], \\cdots, A[n]$。随后他在该数组上执行 $m$ 次操作。操作共有三种类型：\n\n* $\\text{1 l r k}$：对于每个满足 $i \\in [l, r]$ 的下标 $i$，将 $A[i]$ 的值改为 $(A[i] + k)$；\n* $\\text{2 l r k}$：对于每个满足 $i \\in [l, r]$ 的下标 $i$，将 $A[i]$ 的值改为 $k$；\n* $\\text{3 l r x}$：Yuta 想让 Rikka 统计满足 $l \\le y \\le r$ 且 $\\max \\lbrace A[\\min \\lbrace x, y \\rbrace ], A[\\min \\lbrace x, y \\rbrace +1], \\cdots, A[\\max \\lbrace x, y \\rbrace ] \\rbrace = \\max \\lbrace A[x], A[y] \\rbrace$ 的不同下标 $y$ 的数量。\n\n这对 Rikka 来说太难了。你能帮帮她吗？\n\n## 输入格式\n\n输入包含多组测试数据，第一行包含一个整数 $T$（$1 \\le T \\le 200$），表示测试数据的组数。\n\n对于每组测试数据，第一行包含两个整数 $n$（$1 \\le n \\le 10^5$）和 $m$（$1 \\le m \\le 10^5$）。\n\n第二行包含 $n$ 个整数 $A[1], A[2], \\cdots, A[n]$（$1 \\le A[i] \\le 10^9$）。\n\n接下来 $m$ 行，每行描述一个操作，包含四个如上所述的整数，且满足 $1 \\le l \\le r \\le n$，$1 \\le k \\le 10^9$，$1 \\le x \\le n$。\n\n输入保证至多有 $10$ 组测试数据满足 $n > 10^3$ 或 $m > 10^3$。\n\n## 输出格式\n\n对于每个类型为 $3$ 的询问操作，输出一行一个整数，表示该询问的答案。\n\n## 说明/提示\n\n翻译由 DeepSeek V4 Pro 完成",
+  "statementZhMd": "## 题目描述\n\n众所周知，Rikka 并不擅长数据结构。Yuta 对此感到担忧，于是他给 Rikka 布置了一些数据结构相关的练习任务。以下是其中之一：\n\nYuta 有一个包含 $n$ 个数的数组 $A$，记为 $A[1], A[2], \\cdots, A[n]$。随后他在该数组上执行 $m$ 次操作。操作共有三种类型：\n\n* $\\text{1 l r k}$：对于每个满足 $i \\in [l, r]$ 的下标 $i$，将 $A[i]$ 的值改为 $(A[i] + k)$；\n* $\\text{2 l r k}$：对于每个满足 $i \\in [l, r]$ 的下标 $i$，将 $A[i]$ 的值改为 $k$；\n* $\\text{3 l r x}$：Yuta 想让 Rikka 统计满足 $l \\le y \\le r$ 且 $\\max \\lbrace A[\\min \\lbrace x, y \\rbrace ], A[\\min \\lbrace x, y \\rbrace +1], \\cdots, A[\\max \\lbrace x, y \\rbrace ] \\rbrace = \\max \\lbrace A[x], A[y] \\rbrace$ 的不同下标 $y$ 的数量。\n\n这对 Rikka 来说太难了。你能帮帮她吗？\n\n## 输入格式\n\n输入包含多组测试数据，第一行包含一个整数 $T$（$1 \\le T \\le 200$），表示测试数据的组数。\n\n对于每组测试数据，第一行包含两个整数 $n$（$1 \\le n \\le 10^5$）和 $m$（$1 \\le m \\le 10^5$）。\n\n第二行包含 $n$ 个整数 $A[1], A[2], \\cdots, A[n]$（$1 \\le A[i] \\le 10^9$）。\n\n接下来 $m$ 行，每行描述一个操作，包含四个如上所述的整数，且满足 $1 \\le l \\le r \\le n$，$1 \\le k \\le 10^9$，$1 \\le x \\le n$。\n\n输入保证至多有 $10$ 组测试数据满足 $n > 10^3$ 或 $m > 10^3$。\n\n## 输出格式\n\n对于每个类型为 $3$ 的询问操作，输出一行一个整数，表示该询问的答案。\n\n## 说明/提示\n\n翻译由 DeepSeek V4 Pro 完成",
+  "samples": [
+    {
+      "input": "1\n10 10\n1 3 2 5 2 3 1 6 4 5\n3 5 7 8\n3 5 7 4\n1 1 5 2\n3 1 10 4\n3 1 10 8\n2 8 8 8\n3 1 10 8\n3 1 10 4\n2 4 8 1\n3 1 2 10",
+      "output": "3\n3\n10\n7\n10\n8\n2"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:57:54.684Z",
+  "translateModel": "官方原文",
+  "source": "kkksc03"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "P2578",
+  "platform": "luogu",
+  "contestId": null,
+  "index": "P2578",
+  "title": "[ZJOI2005] 九数码游戏",
+  "titleZh": "[ZJOI2005] 九数码游戏",
+  "url": "https://www.luogu.com.cn/problem/P2578",
+  "difficulty": null,
+  "tags": [
+    "广度优先搜索 BFS",
+    "哈希 hashing",
+    "康托展开"
+  ],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 125,
+  "statementMd": "## 题目描述\n\n这是一个很古老的游戏了：有一个 $3 \\times 3$ 的活动拼盘（如下图），方格上写有 $0 \\sim 8$ 这九个数字。例如：\n\n$$\n\\begin{array}{|c|c|c|}\n\\hline\n3 & 7 & 5 \\\\ \\hline\n2 & 6 & 1 \\\\ \\hline\n4 & 8 & 0 \\\\ \\hline\n\\end{array}\n$$\n\n利用拼盘背后的旋钮，游戏者每次可以进行以下两种操作之一：\n1. 将拼盘外围的 $8$ 个方格按顺时针挪一个位置。\n2. 将中间一行向右移动一个位置，最右边的方格被移到最左边。\n\n例如：\n\n$$\n\\begin{array}{|c|c|c|}\n\\hline\n3 & 7 & 5 \\\\ \\hline\n2 & 6 & 1 \\\\ \\hline\n4 & 8 & 0 \\\\ \\hline\n\\end{array}\n\\xrightarrow{\\text{进行操作 1}}\n\\begin{array}{|c|c|c|}\n\\hline\n2 & 3 & 7 \\\\ \\hline\n4 & 6 & 5 \\\\ \\hline\n8 & 0 & 1 \\\\ \\hline\n\\end{array}\n\\xrightarrow{\\text{进行操作 2}}\n\\begin{array}{|c|c|c|}\n\\hline\n2 & 3 & 7 \\\\ \\hline\n5 & 4 & 6 \\\\ \\hline\n8 & 0 & 1 \\\\ \\hline\n\\end{array}\n$$\n\n给你一个拼盘的初始状态，你能用最少的操作次数把拼盘变成下图所示的目标状态吗？\n\n$$\n\\begin{array}{|c|c|c|}\n\\hline\n0 & 1 & 2 \\\\ \\hline\n3 & 4 & 5 \\\\ \\hline\n6 & 7 & 8 \\\\ \\hline\n\\end{array}\n$$\n\n## 输入格式\n\n输入文件中包含三行三列九个数，同行的相邻两数用空格隔开，表示初始状态每个方格上的数字。初始状态不会是目标状态。\n\n## 输出格式\n\n如果目标状态无法达到，则输出“UNSOLVABLE”（引号不输出）。\n\n否则，第一行是一个整数 $S$，表示最少的操作次数。接下来 $4 \\times (S + 1)$ 行，每四行表示一个状态：前三行每行三个整数，相邻两数用空格隔开，表示每个方格上的数字，第四行是一个空行，作为分隔。第一个状态必须是初始状态，最后一个状态必须是目标状态。\n\n## 说明/提示\n\n由@FlierKing提供SPJ",
+  "statementZhMd": "## 题目描述\n\n这是一个很古老的游戏了：有一个 $3 \\times 3$ 的活动拼盘（如下图），方格上写有 $0 \\sim 8$ 这九个数字。例如：\n\n$$\n\\begin{array}{|c|c|c|}\n\\hline\n3 & 7 & 5 \\\\ \\hline\n2 & 6 & 1 \\\\ \\hline\n4 & 8 & 0 \\\\ \\hline\n\\end{array}\n$$\n\n利用拼盘背后的旋钮，游戏者每次可以进行以下两种操作之一：\n1. 将拼盘外围的 $8$ 个方格按顺时针挪一个位置。\n2. 将中间一行向右移动一个位置，最右边的方格被移到最左边。\n\n例如：\n\n$$\n\\begin{array}{|c|c|c|}\n\\hline\n3 & 7 & 5 \\\\ \\hline\n2 & 6 & 1 \\\\ \\hline\n4 & 8 & 0 \\\\ \\hline\n\\end{array}\n\\xrightarrow{\\text{进行操作 1}}\n\\begin{array}{|c|c|c|}\n\\hline\n2 & 3 & 7 \\\\ \\hline\n4 & 6 & 5 \\\\ \\hline\n8 & 0 & 1 \\\\ \\hline\n\\end{array}\n\\xrightarrow{\\text{进行操作 2}}\n\\begin{array}{|c|c|c|}\n\\hline\n2 & 3 & 7 \\\\ \\hline\n5 & 4 & 6 \\\\ \\hline\n8 & 0 & 1 \\\\ \\hline\n\\end{array}\n$$\n\n给你一个拼盘的初始状态，你能用最少的操作次数把拼盘变成下图所示的目标状态吗？\n\n$$\n\\begin{array}{|c|c|c|}\n\\hline\n0 & 1 & 2 \\\\ \\hline\n3 & 4 & 5 \\\\ \\hline\n6 & 7 & 8 \\\\ \\hline\n\\end{array}\n$$\n\n## 输入格式\n\n输入文件中包含三行三列九个数，同行的相邻两数用空格隔开，表示初始状态每个方格上的数字。初始状态不会是目标状态。\n\n## 输出格式\n\n如果目标状态无法达到，则输出“UNSOLVABLE”（引号不输出）。\n\n否则，第一行是一个整数 $S$，表示最少的操作次数。接下来 $4 \\times (S + 1)$ 行，每四行表示一个状态：前三行每行三个整数，相邻两数用空格隔开，表示每个方格上的数字，第四行是一个空行，作为分隔。第一个状态必须是初始状态，最后一个状态必须是目标状态。\n\n## 说明/提示\n\n由@FlierKing提供SPJ",
+  "samples": [
+    {
+      "input": "2 3 0\n1 8 7\n5 4 6\n",
+      "output": "4\n2 3 0\n1 8 7\n5 4 6\n\n1 2 3\n5 8 0\n4 6 7\n\n1 2 3\n0 5 8\n4 6 7\n\n0 1 2\n4 5 3\n6 7 8\n\n0 1 2\n3 4 5\n6 7 8\n"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:26:39.554Z",
+  "translateModel": "官方原文",
+  "source": "洛谷"
+}

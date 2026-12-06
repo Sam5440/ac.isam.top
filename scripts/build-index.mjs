@@ -56,7 +56,7 @@ export function buildIndex() {
   const problems = [];
   const contests = [];
   const broken = [];
-  for (const platform of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder']) {
+  for (const platform of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder', 'luogu']) {
     // 题名在站点里几乎全走纯文本出口（document.title/下拉项/面包屑/列表卡片），
     // 带 $…$ 的题名会原样显示 LaTeX 源码（2026-11-17 用户反馈）。索引这一层统一
     // 拍平成纯文本（lib/problem-title.mjs），详情页由 lib/data.js 的 getProblem 同口径处理。
@@ -70,7 +70,7 @@ export function buildIndex() {
   }
 
   const byPlatform = {};
-  for (const platform of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder']) {
+  for (const platform of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder', 'luogu']) {
     const ps = problems.filter((p) => p.platform === platform);
     const cs = contests.filter((c) => c.platform === platform);
     byPlatform[platform] = {

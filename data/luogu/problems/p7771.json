@@ -1,0 +1,35 @@
+{
+  "id": "P7771",
+  "platform": "luogu",
+  "contestId": "367097",
+  "index": "S",
+  "title": "【模板】欧拉路径",
+  "titleZh": "【模板】欧拉路径",
+  "url": "https://www.luogu.com.cn/problem/P7771",
+  "difficulty": null,
+  "tags": [
+    "欧拉回路"
+  ],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n求有向图字典序最小的欧拉路径。\n\n## 输入格式\n\n第一行两个整数 $n,m$ 表示有向图的点数和边数。\n\n接下来 $m$ 行每行两个整数 $u,v$ 表示存在一条 $u\\to v$ 的有向边。\n\n## 输出格式\n\n如果不存在欧拉路径，输出一行 `No`。\n\n否则输出一行 $m+1$ 个数字，表示字典序最小的欧拉路径。\n\n## 说明/提示\n\n对于 $50\\%$ 的数据，$n,m\\leq 10^3$。\n\n对于 $100\\%$ 的数据，$1\\leq u,v\\leq n\\leq 10^5$，$m\\leq 2\\times 10^5$。\n\n保证将有向边视为无向边后图连通。\n\n:::info[本题的数据生成器]\n\n```cpp line-numbers\n#include<bits/stdc++.h>\n#include<windows.h>\nusing namespace std;\ntypedef unsigned long long ull;\n#define N 100005\n#define For(i,x,y)for(i=x;i<=(y);i++)\nbool bo[N];\nqueue<int>p,q;\null R=GetTickCount();\nint deg[N][2],dep[N],fa[N];\ninline int Rand(int _,int __)\n{\n\tR^=R<<13;\n\tR^=R>>7;\n\tR^=R<<17;\n\treturn R%(__-_+1)+_;\n}\nint find(int p)\n{\n\tif(p!=fa[p])fa[p]=find(fa[p]);\n\treturn fa[p];\n}\ninline void unite(int p,int q)\n{\n\tp=find(p),q=find(q);\n\tif(p==q)return;\n\tif(dep[p]<dep[q])fa[p]=q;\n\telse fa[q]=p;\n\tif(dep[p]==dep[q])dep[p]++;\n}\nint main()\n{\n\tfreopen(\"P7771.in\",\"w\",stdout);\n\tint n=Rand(1,100000),m=Rand(190000,200000),i,u,v;\n\tcout<<n<<' '<<m;\n\tFor(i,1,n)fa[i]=i;\n\tFor(i,1,m>>1)\n\t{\n\t\tu=Rand(1,n),v=Rand(1,n);\n\t\tcout<<endl<<u<<' '<<v;\n\t\tunite(u,v);\n\t\tdeg[u][0]++;\n\t\tdeg[v][1]++;\n\t}\n\tm-=m>>1;\n\tFor(i,1,n)\n\tif(deg[i][0]<deg[i][1])p.push(i);\n\telse if(deg[i][0]>deg[i][1])q.push(i);\n\twhile(m)\n\t{\n\t\tif(p.empty()||q.empty())break;\n\t\tu=p.front();\n\t\tv=q.front();\n\t\tp.pop();\n\t\tq.pop();\n\t\tunite(u,v);\n\t\tcout<<endl<<u<<' '<<v;\n\t\tdeg[u][0]++;\n\t\tdeg[v][1]++;\n\t\tif(deg[u][0]<deg[u][1])p.push(u);\n\t\tif(deg[v][0]>deg[v][1])q.push(v);\n\t\tm--;\n\t}\n\tFor(i,1,n-1)\n\tif(find(i)!=find(n))\n\t{\n\t\tcout<<endl<<n<<' '<<i<<endl<<i<<' '<<n;\n\t\tm-=2;\n\t\tunite(n,i);\n\t}\n\tif(m<2)\n\twhile(1);\n\twhile(m>Rand(0,1))\n\t{\n\t\tu=Rand(1,n);\n\t\tcout<<endl<<u<<' '<<u;\n\t\tm--;\n\t}\n\tif(m)cout<<endl<<Rand(1,n)<<' '<<Rand(1,n);\n\treturn 0;\n}\n```\n:::",
+  "statementZhMd": "## 题目描述\n\n求有向图字典序最小的欧拉路径。\n\n## 输入格式\n\n第一行两个整数 $n,m$ 表示有向图的点数和边数。\n\n接下来 $m$ 行每行两个整数 $u,v$ 表示存在一条 $u\\to v$ 的有向边。\n\n## 输出格式\n\n如果不存在欧拉路径，输出一行 `No`。\n\n否则输出一行 $m+1$ 个数字，表示字典序最小的欧拉路径。\n\n## 说明/提示\n\n对于 $50\\%$ 的数据，$n,m\\leq 10^3$。\n\n对于 $100\\%$ 的数据，$1\\leq u,v\\leq n\\leq 10^5$，$m\\leq 2\\times 10^5$。\n\n保证将有向边视为无向边后图连通。\n\n:::info[本题的数据生成器]\n\n```cpp line-numbers\n#include<bits/stdc++.h>\n#include<windows.h>\nusing namespace std;\ntypedef unsigned long long ull;\n#define N 100005\n#define For(i,x,y)for(i=x;i<=(y);i++)\nbool bo[N];\nqueue<int>p,q;\null R=GetTickCount();\nint deg[N][2],dep[N],fa[N];\ninline int Rand(int _,int __)\n{\n\tR^=R<<13;\n\tR^=R>>7;\n\tR^=R<<17;\n\treturn R%(__-_+1)+_;\n}\nint find(int p)\n{\n\tif(p!=fa[p])fa[p]=find(fa[p]);\n\treturn fa[p];\n}\ninline void unite(int p,int q)\n{\n\tp=find(p),q=find(q);\n\tif(p==q)return;\n\tif(dep[p]<dep[q])fa[p]=q;\n\telse fa[q]=p;\n\tif(dep[p]==dep[q])dep[p]++;\n}\nint main()\n{\n\tfreopen(\"P7771.in\",\"w\",stdout);\n\tint n=Rand(1,100000),m=Rand(190000,200000),i,u,v;\n\tcout<<n<<' '<<m;\n\tFor(i,1,n)fa[i]=i;\n\tFor(i,1,m>>1)\n\t{\n\t\tu=Rand(1,n),v=Rand(1,n);\n\t\tcout<<endl<<u<<' '<<v;\n\t\tunite(u,v);\n\t\tdeg[u][0]++;\n\t\tdeg[v][1]++;\n\t}\n\tm-=m>>1;\n\tFor(i,1,n)\n\tif(deg[i][0]<deg[i][1])p.push(i);\n\telse if(deg[i][0]>deg[i][1])q.push(i);\n\twhile(m)\n\t{\n\t\tif(p.empty()||q.empty())break;\n\t\tu=p.front();\n\t\tv=q.front();\n\t\tp.pop();\n\t\tq.pop();\n\t\tunite(u,v);\n\t\tcout<<endl<<u<<' '<<v;\n\t\tdeg[u][0]++;\n\t\tdeg[v][1]++;\n\t\tif(deg[u][0]<deg[u][1])p.push(u);\n\t\tif(deg[v][0]>deg[v][1])q.push(v);\n\t\tm--;\n\t}\n\tFor(i,1,n-1)\n\tif(find(i)!=find(n))\n\t{\n\t\tcout<<endl<<n<<' '<<i<<endl<<i<<' '<<n;\n\t\tm-=2;\n\t\tunite(n,i);\n\t}\n\tif(m<2)\n\twhile(1);\n\twhile(m>Rand(0,1))\n\t{\n\t\tu=Rand(1,n);\n\t\tcout<<endl<<u<<' '<<u;\n\t\tm--;\n\t}\n\tif(m)cout<<endl<<Rand(1,n)<<' '<<Rand(1,n);\n\treturn 0;\n}\n```\n:::",
+  "samples": [
+    {
+      "input": "4 6\n1 3\n2 1\n4 2\n3 3\n1 2\n3 4",
+      "output": "1 2 1 3 3 4 2"
+    },
+    {
+      "input": "5 5\n1 2\n3 5\n4 3\n3 4\n2 3",
+      "output": "1 2 3 4 3 5"
+    },
+    {
+      "input": "4 3\n1 2\n1 3\n1 4",
+      "output": "No"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T17:51:09.104Z",
+  "translateModel": "官方原文",
+  "source": "UID341736"
+}

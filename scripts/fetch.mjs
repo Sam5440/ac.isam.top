@@ -121,6 +121,7 @@ const summary = {
   atcoder: { contests: 0, problems: 0, backfilled: 0, errors: [] },
   codeforces: { contests: 0, problems: 0, backfilled: 0, errors: [] },
   nowcoder: { contests: 0, problems: 0, backfilled: 0, errors: [] },
+  luogu: { contests: 0, problems: 0, backfilled: 0, errors: [] },
   'cf-gyms': { contests: 0, problems: 0, backfilled: 0, errors: [] },
   translated: 0,
   pdfFormatQueue: 0,
@@ -156,7 +157,7 @@ const recordError = (scope, message) => {
 function writeCiLog() {
   try {
     const failures = [];
-    for (const platform of ['atcoder', 'codeforces', 'nowcoder', 'cf-gyms']) {
+    for (const platform of ['atcoder', 'codeforces', 'nowcoder', 'luogu', 'cf-gyms']) {
       for (const line of summary[platform].errors) {
         // 行格式：`<problemId>: <message>` / `<contestId>/<index>: <message>`
         const i = line.indexOf(':');
@@ -181,18 +182,20 @@ function writeCiLog() {
         summary.atcoder.problems +
         summary.codeforces.problems +
         summary.nowcoder.problems +
+        summary.luogu.problems +
         summary['cf-gyms'].problems,
       updated:
         summary.atcoder.backfilled +
         summary.codeforces.backfilled +
         summary.nowcoder.backfilled +
+        summary.luogu.backfilled +
         summary['cf-gyms'].backfilled,
       failed: failures.length,
       translated,
     };
     // 平台拆分（/ci 图表与明细用）：每平台 新抓/回填/失败/场次
     const platforms = {};
-    for (const platform of ['atcoder', 'codeforces', 'nowcoder', 'cf-gyms']) {
+    for (const platform of ['atcoder', 'codeforces', 'nowcoder', 'luogu', 'cf-gyms']) {
       const s = summary[platform];
       platforms[platform] = {
         contests: s.contests || 0,
@@ -601,7 +604,7 @@ async function runNowcoder() {
 
 /* ================================ 翻译 ================================ */
 
-function collectProblems(platforms = ['atcoder', 'codeforces', 'nowcoder']) {
+function collectProblems(platforms = ['atcoder', 'codeforces', 'nowcoder', 'luogu']) {
   const out = [];
   for (const platform of platforms) {
     const dir = path.join(DATA_ROOT, platform, 'problems');
@@ -630,7 +633,7 @@ function collectProblems(platforms = ['atcoder', 'codeforces', 'nowcoder']) {
  * 新增阶段 0（2026-12-01 起）：在翻译题面之前，先对未整理的 PDF 题面调用多模态 AI
  * 结合 PDF 截图与提取文本整理为标准 CF 格式（含 SVG 配图与 samples），再送入阶段 1 翻译。
  */
-async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder'], translateLimit = TRANSLATE_LIMIT } = {}) {
+async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder', 'luogu'], translateLimit = TRANSLATE_LIMIT } = {}) {
   const cfg = llmConfig();
   const pdfCfg = !NO_PDF_FORMAT && PDF_FORMAT_LIMIT !== 0 ? pdfFormatLlmConfig() : null;
   if (!cfg && !pdfCfg) {
@@ -1049,7 +1052,7 @@ async function main() {
         // translate-only（npm run translate）模式没有拉取阶段，gym 题一并纳入
         // （gym 默认走 CI 翻译）；常规轮次三平台先行，gym 留给下面的尾阶段。
         await runTranslate(
-          TRANSLATE_ONLY ? { platforms: ['atcoder', 'codeforces', 'nowcoder', 'cf-gyms'] } : undefined,
+          TRANSLATE_ONLY ? { platforms: ['atcoder', 'codeforces', 'nowcoder', 'luogu', 'cf-gyms'] } : undefined,
         );
       } catch (e) {
         log('translate', `✗ 翻译阶段失败（已抓数据仍会提交）：${e?.message || e}`);

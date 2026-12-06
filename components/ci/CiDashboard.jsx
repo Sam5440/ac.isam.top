@@ -9,7 +9,7 @@
  *    积压待重试、平均耗时。
  *  - 图表行：ActivityChart（每日运行柱状，点击定位）+ Donut 成功率环。
  *  - RunOutputChart：单次运行产出对比柱状图，点击展开运行卡片。
- *  - 平台产出表（最新一次运行 + 窗口累计，atcoder/codeforces/nowcoder 拆分）。
+ *  - 平台产出表（最新一次运行 + 窗口累计，atcoder/codeforces/nowcoder/luogu 拆分）。
  *  - 运行历史：时间线（彩色节点）+ 可展开运行卡片（抓取明细 / 未完成任务 /
  *    下次计划 / 错误明细），远端-only 的空跑/取消运行用轻量卡片。
  *
@@ -54,7 +54,7 @@ const STATUS_META = {
   skipped: { label: '跳过', cls: 'border-transparent bg-secondary text-secondary-foreground' },
   failed: { label: '失败', cls: 'border-red-500/40 bg-red-500/10 text-red-500' },
 };
-const PLATFORM_LABEL = { atcoder: 'AtCoder', codeforces: 'Codeforces', nowcoder: '牛客' };
+const PLATFORM_LABEL = { atcoder: 'AtCoder', codeforces: 'Codeforces', nowcoder: '牛客', luogu: '洛谷' };
 
 /** 本地时区格式化（固定北京时间，与全站 formatDateTime 一致，避免 SSR/客户端时区不同导致 hydration mismatch）。 */
 const fmtDateTime = (iso) => {
@@ -366,7 +366,7 @@ export default function CiDashboard({ runs = [] }) {
     const durs = chronoLogged.map((r) => r.archiveDurationMs).filter((d) => Number.isFinite(d));
     const avgDur = durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null;
     // 平台累计（窗口内）
-    const platformTotals = { atcoder: 0, codeforces: 0, nowcoder: 0 };
+    const platformTotals = { atcoder: 0, codeforces: 0, nowcoder: 0, luogu: 0 };
     for (const r of chronoLogged) {
       for (const [p, v] of Object.entries(r.platforms || {})) {
         platformTotals[p] = (platformTotals[p] || 0) + (v.new || 0) + (v.updated || 0);
