@@ -32,6 +32,15 @@
  *                        实测 c=3 每题要 2 分钟拿空壳，c=1 反而 ~12s/页）
  *   --listing-pages N    列表扫描页数上限（full 默认全部）
  *   --sweep-limit N      本次 ID 探测上限（增量默认 300，full 默认不限）
+ *   --title-match REGEX  只处理标题命中该正则（不区分大小写）的 gym，并跳过准入规则 2
+ *                        （standings 通过数）判定；判定不落盘，只对本次运行生效
+ *   --exclude-title-match REGEX  从队列/verify 中排除标题命中该正则的 gym（可与
+ *                        --title-match / --since 组合）；单独使用时不影响准入规则 2
+ *   --since DATE         排除开始时间早于 DATE（YYYY-MM-DD 或 ISO 8601）的 gym；
+ *                        无 startTime 的隐藏 gym 保留
+ *   --no-sweep           跳过 sweepIds()（ID 区间补扫），定向长跑时省掉探测预算
+ *   --fast-problems      题面页在同源上下文里用页面内 fetch 直接取 HTML（复用 cf_clearance），
+ *                        仍走全局限速；质询/空壳/解析失败自动回退 nav()；gym 页与 standings 不变
  *   --login              允许用 CF_HANDLE/CF_PASSWORD 环境变量登录（受限 gym 兜底）
  *   --dry-run            打印将要执行的计划，不抓取
  *
@@ -55,6 +64,7 @@ import {
 } from './lib/pdf-statement.mjs';
 import { sanitizeProblemId } from '../lib/problem-id.mjs';
 import { parseCfDate, resolveGymApiStartTime } from '../lib/cf-gym-time.mjs';
+import { buildGymMatcher, isMatchedGym, sortGymJobs } from '../lib/cf-gym-match.mjs';
 import { saveContests, loadContests, loadProblem, saveProblem, problemComplete } from './lib/store.mjs';
 import { sleep, rnd, readJson, writeJson, parseArgs, loadEnv, log } from './lib/util.mjs';
 
@@ -78,6 +88,30 @@ const NAV_HTTP_TIMEOUT_MS = 60000;
 
 const args = parseArgs(process.argv.slice(2));
 const MODE = args.mode || 'incremental';
+
+// 标题/年份过滤（--title-match / --exclude-title-match / --since）：仅显式传参时启用；
+// 不传时 gymMatcher=null，后续所有分支走原逻辑（输出与行为保持不变）。
+let gymMatcher = null;
+if (args.titleMatch != null || args.excludeTitleMatch != null || args.since != null) {
+  try {
+    gymMatcher = buildGymMatcher({
+      titlePattern: args.titleMatch ?? null,
+      excludePattern: args.excludeTitleMatch ?? null,
+      since: args.since ?? null,
+    });
+  } catch (e) {
+    log('cf-gyms', `FATAL: ${e.message}`);
+    process.exit(2);
+  }
+}
+// include 过滤（--title-match）才覆盖准入规则 2；单纯的 --exclude-title-match / --since
+// 只是缩小集合，不能顺带放宽 standings 判定。
+const includeFilter = Boolean(gymMatcher?.regex);
+const skipSweep = Boolean(args.noSweep);
+// 题面快速路径（APIRequestContext 直接取 HTML）；CF_PAGE_DEBUG=1 时逐页打印耗时/结果，
+// 供 nav vs 快速路径的对照实验统计（正常日志不受影响）。
+const useFastProblems = Boolean(args.fastProblems);
+const PAGE_DEBUG = process.env.CF_PAGE_DEBUG === '1';
 
 /* ---------------- 状态与账本 ---------------- */
 
@@ -262,6 +296,21 @@ async function pace() {
   const wait = Math.max(0, lastNavAt + gap - Date.now());
   lastNavAt = Math.max(lastNavAt, Date.now()) + wait + gap;
   if (wait > 0) await sleep(wait);
+}
+
+// 快速路径专用「起点到起点」限速：pace() 里 lastNavAt 会预先加一次 gap，
+// 那是配合 nav 自身导航耗时（≈gap）设计的；快速路径几乎瞬时完成，套用 pace()
+// 会让等待逐次累加（实测 7s→10s→13s…）。这里只保证两次请求起点间隔 ≥ gap。
+let lastFastAt = 0;
+async function paceFast() {
+  if (lastChallengeAt && Date.now() - lastChallengeAt > 10 * 60 * 1000) {
+    paceMultiplier = Math.max(1, paceMultiplier * 0.85);
+    if (paceMultiplier <= 1.01) lastChallengeAt = 0;
+  }
+  const gap = (2500 + rnd(800, 1600)) * paceMultiplier;
+  const wait = Math.max(0, lastFastAt + gap - Date.now());
+  if (wait > 0) await sleep(wait);
+  lastFastAt = Date.now();
 }
 
 async function launch() {
@@ -629,6 +678,12 @@ const gymPageReady = (gymId) => (html) => {
   return (g.links.length > 0 || g.gate) && /Prepared by/i.test(html);
 };
 
+/** 登录墙 / 整场 PDF 附件型 gym：题面 URL 会 302 到 /gym/<id>/attachments（或登录页），
+ *  页面里没有 div.problem-statement，只有附件下载链接。这类题不是「解析失败」，
+ *  应立即记账跳过，避免每题白跑 2-3 次导航（实测 ~20s/题 → ~3s/题）。 */
+const isAttachmentsOnlyPage = (html) =>
+  !/class="problem-statement"/.test(String(html ?? '')) && /\/gym\/\d+\/attachments/.test(String(html ?? ''));
+
 /** 题面页就绪判定：div.problem-statement 必须已闭合到能解析出非空 statementMd
  *  （开标签过早出现时内容可能还在流式传输）。 */
 const problemPageReady = (gymId, index) => (html) => {
@@ -640,6 +695,64 @@ const problemPageReady = (gymId, index) => (html) => {
     return false;
   }
 };
+
+/**
+ * 题面快速路径（--fast-problems）：cf_clearance 已就绪、页面已处于 codeforces.com 同源时，
+ * 用 `page.evaluate(fetch)`（浏览器自身的网络栈与 cookie）直接取题面 HTML，跳过页面
+ * 导航与 MathJax 等待。**仍走全局 pace() 限速**（由调用方在调用前 await pace()）。
+ * 返回与 nav() 同构的状态：
+ *   { status:'ok', html } | { status:'pdf', contentType, pdfUrl } |
+ *   { status:'notfound', html } | { status:'fallback', reason }
+ * 质询页 / 403 / 空壳 / 解析不出题面 → fallback，由调用方回退现有 nav()。
+ * 解析口径仍复用 parseCfProblemsPage，不复制第二套解析器。
+ *
+ * 注：不要用 `ctx.request.get()` —— 实测即使带 cf_clearance，APIRequestContext 的
+ * TLS/HTTP 指纹仍被 Cloudflare 判为自动化（固定 403 Just a moment），页面内 fetch 才能通过。
+ */
+async function fetchProblemFast(url, wid = 0) {
+  if (!ctx) return { status: 'fallback', reason: 'no-context' };
+  const page = pages[Math.min(wid, pages.length - 1)];
+  if (!page) return { status: 'fallback', reason: 'no-page' };
+  try {
+    const gymId = Number((url.match(/\/gym\/(\d+)/) || [])[1] || 0);
+    // 需要同源上下文；正常情况下 fetchGym 已先导航过 gym 页
+    if (!String(page.url()).startsWith(CF)) {
+      if (!gymId) return { status: 'fallback', reason: 'no-origin' };
+      await page.goto(`${CF}/gym/${gymId}`, { waitUntil: 'commit', timeout: NAV_HTTP_TIMEOUT_MS });
+    }
+    const r = await page.evaluate(async (u) => {
+      try {
+        const res = await fetch(u, { credentials: 'include' });
+        const ctype = res.headers.get('content-type') || '';
+        if (/application\/pdf/i.test(ctype)) return { httpStatus: res.status, ctype, pdf: true };
+        const text = await res.text();
+        return { httpStatus: res.status, ctype, text };
+      } catch (e) {
+        return { error: String(e && e.message ? e.message : e) };
+      }
+    }, url);
+    if (r.error) return { status: 'fallback', reason: `fetch error: ${r.error.slice(0, 80)}` };
+    if (r.pdf) return { status: 'pdf', contentType: r.ctype, pdfUrl: url };
+    if (!/text\/html/i.test(r.ctype || '')) return { status: 'fallback', reason: `ctype ${r.ctype || 'unknown'}` };
+    if (r.httpStatus >= 400) return { status: 'fallback', reason: `http ${r.httpStatus}` };
+    const html = r.text || '';
+    if (isChallenge(html)) return { status: 'fallback', reason: 'challenge' };
+    if (isNotFound(html)) return { status: 'notfound', html };
+    if (html.length < 1200) return { status: 'fallback', reason: `empty ${html.length}B` };
+    if (isAttachmentsOnlyPage(html)) return { status: 'attachments', html };
+    try {
+      const parsed = parseCfProblemsPage(html, gymId, url);
+      if (!parsed.length || !parsed[0].statementMd?.trim()) {
+        return { status: 'fallback', reason: 'unparsed' };
+      }
+    } catch {
+      return { status: 'fallback', reason: 'parse-error' };
+    }
+    return { status: 'ok', html };
+  } catch (e) {
+    return { status: 'fallback', reason: `request error: ${String(e).slice(0, 80)}` };
+  }
+}
 
 /** gym 行标题净化：去掉 "standard input/output 5 s, 1024 MB x37" 这类表格尾巴。 */
 const sanitizeRowTitle = (t) =>
@@ -989,6 +1102,10 @@ async function fetchSolveCounts(gymId, wid) {
  *  standings 拉取失败（质询/网络）只返回「本轮跳过」不落盘 —— 那是瞬时故障，
  *  落盘会把本可通过规则 2 的场次永久错杀；只有真实读到 standings 才判 ≤100。 */
 async function ensurePullDecision(c, wid) {
+  // 定向过滤（--title-match）：标题命中即视为准入，跳过 standings 判定。
+  // 不落盘 pullDecision —— 这个覆盖只对本次运行生效，不能污染其它模式的历史判定。
+  // 仅有 --exclude-title-match / --since 时 includeFilter=false，准入规则 2 保持不变。
+  if (includeFilter && isMatchedGym(c, gymMatcher)) return { eligible: true, reason: 'title-match' };
   if (c.pullDecision) return c.pullDecision;
   let d;
   if (isOfficialGym(c)) {
@@ -1050,12 +1167,15 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
   const only = args.onlyGym
     ? new Set(String(args.onlyGym).split(',').map((s) => s.trim()).filter(Boolean))
     : null;
-  const jobs = contests()
+  // 标题/年份命中集合：不传过滤参数时 pool === contests()（老路径不变）。
+  const pool = gymMatcher ? contests().filter((c) => isMatchedGym(c, gymMatcher)) : contests();
+  let jobs = pool
     .filter((c) => !only || only.has(String(c.id)))
     .filter((c) => {
       if (exhausted(`/gym/${c.id}`)) return false;
-      // 准入规则 2 已判定不达标的场次直接出局（判定持久化在 pullDecision）
-      if (c.pullDecision && !c.pullDecision.eligible) return false;
+      // 准入规则 2 已判定不达标的场次直接出局（判定持久化在 pullDecision）。
+      // 仅有 include 过滤（--title-match）时这条被显式覆盖：命中标题的场次一律尝试。
+      if (!includeFilter && c.pullDecision && !c.pullDecision.eligible) return false;
       // 这些状态说明题目确认不可得（或比赛还没开打），等列表前向演进再入队
       if (['restricted', 'deleted', 'no-problems-visible', 'empty', 'upcoming'].includes(c.gymStatus)) return false;
       if (!c.problems.length) return true; // 需要访问 gym 页发现题目集合
@@ -1063,12 +1183,18 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
     })
     .filter((c) => !c.problems.length || !c.problems.every((pid) => exhausted(attemptKeyFor(c.id, pid.slice(String(c.id).length)))))
     .sort((a, b) => t(b) - t(a));
+  // 定向过滤时改用统一口径重排（startTime 降序、null 最后、id 兜底）；默认路径保持原 sort。
+  if (gymMatcher) jobs = sortGymJobs(jobs);
   if (limitGyms) jobs.length = Math.min(jobs.length, limitGyms);
   let fetchedPages = 0;
   let doneGyms = 0;
   log(
     'cf-gyms',
-    `problems phase: ${jobs.length} gyms queued (budget pages=${maxProblemPages ?? '∞'}, minutes=${minutes ?? '∞'})`,
+    `problems phase: ${jobs.length} gyms queued (budget pages=${maxProblemPages ?? '∞'}, minutes=${minutes ?? '∞'})${
+      gymMatcher
+        ? ` [titleMatch=${gymMatcher.titlePattern ?? '*'}${gymMatcher.excludePattern ? ` exclude=${gymMatcher.excludePattern}` : ''} since=${gymMatcher.since ?? '-'}]`
+        : ''
+    }`,
   );
   if (args.dryRun) {
     for (const c of jobs.slice(0, 20)) log('cf-gyms', `  plan: gym/${c.id} pending=${c.problems.filter((pid) => !problemComplete(PLATFORM, pid)).length}/${c.problems.length}`);
@@ -1155,8 +1281,35 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
         continue;
       }
       const url = `${CF}/gym/${id}/problem/${link.index}`;
-      let pr = await nav(url, wid, problemPageReady(id, link.index));
+      const pageStartedAt = Date.now();
+      let pr;
+      if (useFastProblems) {
+        await paceFast(); // 快速路径用独立的「起点到起点」限速（不套用 nav 的 pace 游标）
+        pr = await fetchProblemFast(url, wid);
+        if (pr.status === 'fallback') {
+          if (pr.reason === 'challenge') {
+            lastChallengeAt = Date.now();
+            paceMultiplier = Math.min(4, paceMultiplier * 1.4);
+          }
+          log('cf-gyms', `fast fallback ${pid}: ${pr.reason} — 回退 nav`);
+          pr = await nav(url, wid, problemPageReady(id, link.index));
+          pr.via = 'nav-fallback';
+        } else {
+          pr.via = 'request';
+        }
+      } else {
+        pr = await nav(url, wid, problemPageReady(id, link.index));
+        pr.via = 'nav';
+      }
       fetchedPages++;
+      if (PAGE_DEBUG) {
+        log('cf-gyms', `page ${pid} ${Date.now() - pageStartedAt}ms status=${pr.status} via=${pr.via ?? '-'}`);
+      }
+      // 登录墙 / 整场附件型：不是可解析题面，立即记账跳过（不再走 nav 二次重试）
+      if (pr.status === 'attachments') {
+        fail(key, 'attachments-only (problem page 重定向到附件/登录页)');
+        continue;
+      }
       if (pr.status === 'pdf') {
         try {
           const { bytes, textLen, formattedOk, images } = await savePdfProblem({
@@ -1184,6 +1337,7 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
         continue;
       }
       let stmt = null;
+      let attachmentsOnly = false;
       for (let attempt = 0; attempt < 2 && !stmt; attempt++) {
         if (attempt > 0) {
           // 流式截断等偶发窗口：原地重抓一次
@@ -1196,12 +1350,17 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
           stmt = s;
           break;
         }
+        // 附件/登录页不做第二次重抓（结果不会变，只白烧一次导航预算）
+        if (isAttachmentsOnlyPage(pr.html)) {
+          attachmentsOnly = true;
+          break;
+        }
         if (GATE_RE.test(pr.html) && !loginDone && args.login && depth === 0 && (await login())) {
           return fetchGym(c, wid, depth + 1); // 登录墙：登录后整场重试
         }
       }
       if (!stmt) {
-        fail(key, 'statement empty/not parsed');
+        fail(key, attachmentsOnly ? 'attachments-only (problem page 重定向到附件/登录页)' : 'statement empty/not parsed');
         continue;
       }
       saveProblem(PLATFORM, {
@@ -1235,7 +1394,7 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
     saveAttempts();
     // 老场 ID 补扫与题面回填交错推进：每 20 场题面推 20 个老 ID 探测，
     // 否则 7000 个 ID 的补扫要等题面队列整个跑完才开始
-    if (doneGyms % 20 === 0 && !stopping) await sweepIds(20);
+    if (doneGyms % 20 === 0 && !stopping && !skipSweep) await sweepIds(20);
     if (doneGyms % 10 === 0) {
       saveState();
       log(
@@ -1276,7 +1435,8 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
 /* ---------------- 校验 ---------------- */
 
 function verify({ failOnGaps }) {
-  const cs = contests();
+  // 定向过滤（--title-match / --since）：只对命中集合报缺口；不传时 cs === contests()。
+  const cs = gymMatcher ? contests().filter((c) => isMatchedGym(c, gymMatcher)) : contests();
   const counts = {};
   const gaps = [];
   const warnings = [];
@@ -1285,8 +1445,8 @@ function verify({ failOnGaps }) {
     const s = c.gymStatus ?? 'unknown';
     counts[s] = (counts[s] ?? 0) + 1;
     if (['restricted', 'deleted', 'upcoming', 'no-problems-visible', 'empty'].includes(s)) continue;
-    // 准入规则 2 判定不达标：不拉题面是预期行为，不算缺口
-    if (c.pullDecision && !c.pullDecision.eligible) {
+    // 准入规则 2 判定不达标：不拉题面是预期行为，不算缺口（include 过滤时被覆盖，不跳过）
+    if (!includeFilter && c.pullDecision && !c.pullDecision.eligible) {
       skippedPull++;
       continue;
     }
@@ -1307,7 +1467,11 @@ function verify({ failOnGaps }) {
   const metaIncomplete = cs.filter((c) => !c.title || (c.listed && c.gymStatus !== 'deleted' && c.startTime == null)).length;
   log(
     'cf-gyms',
-    `verify: contests=${cs.length} status=${JSON.stringify(counts)} gaps=${gaps.length} warnings=${warnings.length} skippedPull=${skippedPull} reused=${reused} metaIncomplete=${metaIncomplete}`,
+    `verify: contests=${cs.length}${
+      gymMatcher
+        ? ` (titleMatch=${gymMatcher.titlePattern ?? '*'}${gymMatcher.excludePattern ? ` exclude=${gymMatcher.excludePattern}` : ''} since=${gymMatcher.since ?? '-'})`
+        : ''
+    } status=${JSON.stringify(counts)} gaps=${gaps.length} warnings=${warnings.length} skippedPull=${skippedPull} reused=${reused} metaIncomplete=${metaIncomplete}`,
   );
   for (const w of warnings.slice(0, 20)) log('cf-gyms', `  warn: ${w}`);
   for (const g of gaps.slice(0, 30)) log('cf-gyms', `  gap: gym/${g.gym} problem ${g.index} (${attempts[g.key]?.lastError ?? 'incomplete'})`);
@@ -1328,25 +1492,46 @@ function printStatus() {
   for (const c of cs) byStatus[c.gymStatus ?? 'unknown'] = (byStatus[c.gymStatus ?? 'unknown'] ?? 0) + 1;
   const problemsTotal = cs.reduce((acc, c) => acc + c.problems.length, 0);
   const problemsDone = cs.reduce((acc, c) => acc + c.problems.filter((pid) => problemComplete(PLATFORM, pid)).length, 0);
-  console.log(
-    JSON.stringify(
-      {
-        mode: 'status',
-        contests: cs.length,
-        byStatus,
-        problemsTotal,
-        problemsDone,
-        problemsPending: problemsTotal - problemsDone,
-        sweptMaxId: sweepState.sweptMaxId,
-        deletedCount: sweepState.deletedIds.length,
-        lastFullListingAt: state.lastFullListingAt,
-        attemptFailures: Object.keys(attempts).length,
-        stats: state.stats,
-      },
-      null,
-      2,
-    ),
-  );
+  const out = {
+    mode: 'status',
+    contests: cs.length,
+    byStatus,
+    problemsTotal,
+    problemsDone,
+    problemsPending: problemsTotal - problemsDone,
+    sweptMaxId: sweepState.sweptMaxId,
+    deletedCount: sweepState.deletedIds.length,
+    lastFullListingAt: state.lastFullListingAt,
+    attemptFailures: Object.keys(attempts).length,
+    stats: state.stats,
+  };
+  // 未传 --title-match / --since 时不追加字段，保持原输出结构。
+  if (gymMatcher) {
+    const matched = cs.filter((c) => isMatchedGym(c, gymMatcher));
+    const mTotal = matched.reduce((acc, c) => acc + c.problems.length, 0);
+    const mDone = matched.reduce(
+      (acc, c) => acc + c.problems.filter((pid) => problemComplete(PLATFORM, pid)).length,
+      0,
+    );
+    const TERMINAL = new Set(['restricted', 'deleted', 'no-problems-visible', 'empty', 'upcoming']);
+    const mGymsPending = matched.filter(
+      (c) =>
+        !TERMINAL.has(c.gymStatus ?? 'unknown') &&
+        !exhausted(`/gym/${c.id}`) &&
+        (!c.problems.length || c.problems.some((pid) => !problemComplete(PLATFORM, pid))),
+    ).length;
+    Object.assign(out, {
+      titleMatch: gymMatcher.titlePattern,
+      since: gymMatcher.since,
+      matchedContests: matched.length,
+      matchedProblemsTotal: mTotal,
+      matchedProblemsDone: mDone,
+      matchedProblemsPending: mTotal - mDone,
+      matchedGymsPending: mGymsPending,
+    });
+    if (gymMatcher.excludePattern) out.excludeTitleMatch = gymMatcher.excludePattern;
+  }
+  console.log(JSON.stringify(out, null, 2));
 }
 
 /* ---------------- 主流程 ---------------- */
@@ -1386,7 +1571,7 @@ async function main() {
     await enrichGymsFromApi();
     if (MODE === 'full') {
       await scanListing(args.listingPages ?? Infinity);
-      await sweepIds(args.sweepLimit ?? Infinity);
+      if (!skipSweep) await sweepIds(args.sweepLimit ?? Infinity);
       await fetchProblemsPhase({
         limitGyms: args.limitGyms,
         maxProblemPages: args.maxProblemPages,
@@ -1395,8 +1580,8 @@ async function main() {
     } else if (MODE === 'problems') {
       // 只跑题面阶段：不碰 /gyms/page/N（那是最容易触发质询的入口），新赛收录交给 CI 增量。
       // 但 ID 补扫不能完全不做（零缺漏契约）：每轮先推进一步 200 个老 ID 探测，
-      // 7000 个 ID 约 35 轮跑完 —— supervisor 每轮重启自动续上。
-      await sweepIds(args.sweepLimit ?? 200);
+      // 7000 个 ID 约 35 轮跑完 —— supervisor 每轮重启自动续上。--no-sweep 可显式关闭。
+      if (!skipSweep) await sweepIds(args.sweepLimit ?? 200);
       await fetchProblemsPhase({
         limitGyms: args.limitGyms,
         maxProblemPages: args.maxProblemPages ?? Infinity,
@@ -1405,7 +1590,7 @@ async function main() {
     } else {
       // incremental（CI 默认）
       await scanListing(args.listingPages ?? Math.min(3, state.listingPageCount || 3));
-      await sweepIds(args.sweepLimit ?? 300);
+      if (!skipSweep) await sweepIds(args.sweepLimit ?? 300);
       await fetchProblemsPhase({
         limitGyms: args.limitGyms,
         maxProblemPages: args.maxProblemPages ?? 400,

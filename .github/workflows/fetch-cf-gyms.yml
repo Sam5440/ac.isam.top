@@ -119,9 +119,14 @@ jobs:
             exit 1
           fi
 
-      # 提交后校验：缺漏会让 job 变红（数据已落地，缺口在下一轮自动重试/repair）
+      # 提交后校验：缺漏会让 job 变红（数据已落地，缺口在下一轮自动重试/repair）。
+      # --exclude-title-match 把 ICPC/CCPC backlog 排除在严格门之外：这 400+ 场是
+      # 独立长跑目标，缺口由下面的独立校验 continue-on-error 呈现，不能让它把
+      # 「原增量集合零缺漏」的失败语义稀释掉。
       - name: Verify completeness (fail on gaps)
-        run: node scripts/fetch-cf-gyms.mjs --mode verify
+        run: |
+          node scripts/fetch-cf-gyms.mjs --mode verify \
+            --exclude-title-match 'icpc|ccpc'
 
       # ICPC/CCPC backlog 的独立校验：只对 --title-match 命中集合报缺口。
       # backlog 尚未清零（约 400 场，每日 15 分钟预算要跑很久），所以这里
