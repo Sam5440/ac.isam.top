@@ -4,9 +4,10 @@
 #   1) 洛谷题号是全局递增的 P1000+，补库是一次长跑（本轮目标 3500 题），塞进每小时
 #      的 fetch.yml 会挤掉三平台的增量和翻译预算（translate-limit 是硬上限，产出的
 #      LLM 费用会因撞 job 时间上限、commit 步骤走不到而全部丢失）。
-#   2) 洛谷抓取走 Playwright 匿名浏览器并自带游标（.cache/luogu-state.json，已
-#      gitignore），跑不完就下轮从断点继续；独立 workflow 的失败与重跑不会影响主
-#      管道的小时级节奏。
+#   2) 洛谷抓取走 Playwright 匿名浏览器并自带游标（data/luogu/crawl-state.json，
+#      参与入库，CI 干净 checkout 也能续跑；含 nextId/listPage/missing 等几十字节
+#      统计，不含题面），跑不完就下轮从断点继续；独立 workflow 的失败与重跑不会
+#      影响主管道的时级节奏。
 #   3) 本工作流**不做翻译**：洛谷题面为服务端中文（官方原文，抓取时直接写
 #      statementZhMd），英文题（少数 P 题有英文版）由每小时 fetch.yml 的 AI 翻译
 #      阶段统一处理（scripts/fetch.mjs 的翻译平台列表已含 luogu）。
