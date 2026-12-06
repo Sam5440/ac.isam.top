@@ -1,0 +1,34 @@
+{
+  "id": "104008l",
+  "platform": "cf-gyms",
+  "contestId": 104008,
+  "index": "L",
+  "title": "Largest Unique Wins",
+  "titleZh": "最大的唯一数字获胜",
+  "url": "https://codeforces.com/gym/104008/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "$n$ players are playing a game. They are to choose a number from $1, 2, \\dots, m$ at the same time, and the game result should be analyzed as follows:\n\n- If there exists a number that exactly $1$ player chooses, then the player with the largest such number wins and scores $1$ point; the other players score $-1$ point.\n- Otherwise, the game is declared no winner; everyone is rewarded with a $0$ point.\n\nThe game plays only one round. To keep the game fair, the judge comes up with a new playing method for this game. Instead of giving a simple action, every player should submit their **strategy** to the judge, which should be a $m$-dimensional vector $s = (p_1, p_2, \\dots, p_m)$, where $\\sum_{i = 1} ^ m p_i = 1$ must hold. After that, the judge starts to roll the dice. For player $i$, the judge will sample a result uniformly at random according to $s_i$: with probability $s_{i, j}$, the number $j$ is chosen. After sampling $n$ numbers, the game concludes by the above rules.\n\nThe **Nash equilibrium**, named after the mathematician John Nash, is the most common way to define the solution of a non-cooperative game involving two or more players. In a Nash equilibrium, each player is assumed to know the equilibrium strategies of the other players, and no one has anything to gain by changing only one's own strategy. To be more precise, we can define the term **Nash Equilibrium** on this game: given $n$ vectors of each player's **strategy**, if for each player, their strategy is the best response to the other players' strategies, we call it a Nash equilibrium. In other words, one can not earn a higher expected score in a Nash equilibrium by peeping at others' strategies and making some changes to their strategy.\n\nNow, we'd like you to find a **Nash equilibrium** given $n$ and $m$. Note that you don't have to maximize or minimize anything related to scores, but you should guarantee that no one can take advantage by changing strategy on the spot.\n\n## Input\n\nThe only input line contains two integers $n, m\\, (2 \\leq n, m \\leq 12)$, denoting that it's a game that involves $n$ players, and each player has to choose from $1 \\dots m$.\n\n## Output\n\nPrint $n$ lines, each contains $m$ decimal numbers. The the $j$-th decimal number $s_{i, j}$ on $i$-th line means that player $i$ plays $j$ with probability $s_{i, j}$.\n\nYou should guarantee the following precision requirements:\n\n- $\\forall i \\in \\{1, \\dots, n\\}, \\left|\\sum_{j = 1}^{m} s_{i, j}-1\\right| \\lt 10 ^ {-8}.$\n- $\\forall i \\in \\{1, \\dots, n\\}$, replacing $s_i$ to another **strategy** $s'_i$ can not have a expected reward gain more than $10^{-8}$.\n\nPrinting $10$ or more digits after the decimal point is recommended to fulfill precision requirements.\n\nNash showed that there is always a Nash equilibrium for every finite game. If there are multiple solutions, print any.\n\n## Note\n\nThe reference outputs for the first and the second sample are symmetric, meaning that every player uses the same strategy. We can prove that the reference output is the only Nash equilibrium in the first sample. However, asymmetric solutions exist for the second sample — even if players take different strategies, no one has the incentive to change their own given that the other players stick to their previous choice.\n\nIn the third sample case, we present an asymmetric example for you. The most interesting thing about it is viewing from the player $3$'s aspect. Fixing $1, 2$'s strategy,\n\n- If player $3$ chooses $1$, player $2$ wins.\n- If player $3$ chooses $2$, player $1$ wins.\n\nTherefore, player $3$'s revenue is always the same, $-1$. However, $3$'s strategy can decide who wins for players $1$ and $2$. It can also be verified that player $1, 2$ have no incentive to change strategies too due to the existence of player $3$.",
+  "statementZhMd": "$n$ 名玩家正在玩一个游戏。他们需要同时从 $1, 2, \\dots, m$ 中选择一个数，游戏结果按以下规则判定：\n\n- 如果存在恰好被 $1$ 名玩家选择的数，那么选择了这类数中最大数的玩家获胜，获得 $1$ 分；其余玩家获得 $-1$ 分。\n- 否则，游戏没有获胜者，所有玩家均获得 $0$ 分。\n\n游戏只进行一轮。为了保证游戏公平，裁判为这个游戏设计了一种新的玩法。每名玩家不直接选择一个数，而是向裁判提交自己的**策略**，即一个 $m$ 维向量 $s = (p_1, p_2, \\dots, p_m)$，且必须满足 $\\sum_{i = 1} ^ m p_i = 1$。随后，裁判开始掷骰子。对于玩家 $i$，裁判根据 $s_i$ 随机抽取一个结果：以 $s_{i, j}$ 的概率选择数字 $j$。抽取完 $n$ 个数后，按照上述规则判定游戏结果。\n\n**纳什均衡**以数学家 John Nash 的名字命名，是定义涉及两名或更多玩家的非合作博弈解的最常用方式。在纳什均衡中，假定每名玩家都知道其他玩家的均衡策略，且任何玩家都无法仅通过改变自己的策略来获得更多收益。更准确地说，在本游戏中，我们可以这样定义**纳什均衡**：给定表示 $n$ 名玩家各自**策略**的 $n$ 个向量，如果每名玩家的策略都是对其他玩家策略的最优回应，就称其为纳什均衡。换言之，在纳什均衡下，即使一名玩家偷看了其他玩家的策略，也无法通过调整自己的策略来提高期望得分。\n\n现在，给定 $n$ 和 $m$，请你找出一个**纳什均衡**。注意，你不需要最大化或最小化任何与得分有关的量，只需保证没有人能够通过临时改变策略来获得更多收益。\n\n## 输入格式\n\n输入仅一行，包含两个整数 $n, m\\, (2 \\leq n, m \\leq 12)$，表示游戏共有 $n$ 名玩家，每名玩家都需要从 $1 \\dots m$ 中选择一个数。\n\n## 输出格式\n\n输出 $n$ 行，每行包含 $m$ 个小数。第 $i$ 行的第 $j$ 个小数 $s_{i, j}$ 表示玩家 $i$ 以 $s_{i, j}$ 的概率选择 $j$。\n\n你需要保证满足以下精度要求：\n\n- $\\forall i \\in \\{1, \\dots, n\\}, \\left|\\sum_{j = 1}^{m} s_{i, j}-1\\right| \\lt 10 ^ {-8}.$\n- $\\forall i \\in \\{1, \\dots, n\\}$，将 $s_i$ 替换为其他**策略** $s'_i$ 后，期望得分的增加量不能超过 $10^{-8}$。\n\n建议输出小数点后 $10$ 位或更多位，以满足精度要求。\n\nNash 证明了每个有限博弈都至少存在一个纳什均衡。如果有多种解，输出任意一种即可。\n\n## 说明\n\n第一个和第二个样例的参考输出都是对称的，即所有玩家都采用相同的策略。可以证明，第一个样例的参考输出是其唯一的纳什均衡。不过，第二个样例存在非对称解：即使玩家采用不同的策略，只要其他玩家坚持原来的选择，任何玩家都没有改变自身策略的动机。\n\n在第三个样例中，我们给出了一个非对称的例子。其中最有趣的是从玩家 $3$ 的角度来看。固定玩家 $1, 2$ 的策略后，\n\n- 如果玩家 $3$ 选择 $1$，则玩家 $2$ 获胜。\n- 如果玩家 $3$ 选择 $2$，则玩家 $1$ 获胜。\n\n因此，玩家 $3$ 的收益始终相同，均为 $-1$。然而，玩家 $3$ 的策略可以决定玩家 $1$ 和 $2$ 中谁会获胜。也可以验证，由于玩家 $3$ 的存在，玩家 $1, 2$ 同样没有改变策略的动机。",
+  "samples": [
+    {
+      "input": "2 2\n",
+      "output": "0.0000000000 1.0000000000\n0.0000000000 1.0000000000\n"
+    },
+    {
+      "input": "3 3\n",
+      "output": "0.2360679775 0.2360679775 0.5278640450\n0.2360679775 0.2360679775 0.5278640450\n0.2360679775 0.2360679775 0.5278640450\n"
+    },
+    {
+      "input": "3 2\n",
+      "output": "1.0000000000 0.0000000000\n0.0000000000 1.0000000000\n0.1145141919 0.8854858081\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:08:25.832Z",
+  "translatedAt": "2026-12-06T21:09:17.635Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

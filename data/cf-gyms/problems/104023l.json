@@ -1,0 +1,30 @@
+{
+  "id": "104023l",
+  "platform": "cf-gyms",
+  "contestId": 104023,
+  "index": "L",
+  "title": "Novice Magician",
+  "titleZh": "新手魔法师",
+  "url": "https://codeforces.com/gym/104023/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/6dc97b15276b2932c75369208706f1bc77b4ce1f.png)\n\nHoshiYo the Fox is a magician who is new to the magic school. As a novice, he is not proficient in many kinds of magic, especially those about numbers.\n\nOne day, HoshiYo learns a kind of magic that can change the integers in an array of length $2^n$. However, due to a lack of proficiency, he can only change half of the integers in the array each time he uses magic. Formally, let's denote the array as $a_0, a_1, \\dots, a_{2^n-1}$, the following action can be performed by using the magic once:\n\n- Choose $2^{n-1}$ different integers in the array and an integer $x$ (possibly negative), add $x$ to one of them, add $x+2$ to another one of them, add $x+4$ to another one of them, ..., and add $x+2^n-2$ to the last remaining one. In other words, choose $2^{n-1}$ different indices ranging from $0$ to $2^n-1$ denoted by $p_0,p_1,\\dots,p_{2^{n-1}-1}$, and add $x+2i$ to $a_{p_i}$ for each integer $i$ within $0 \\le i \\lt 2^{n-1}$.\n\nInitially, each integer in the array is $0$. HoshiYo has an ideal array $b_0, b_1, \\dots, b_{2^n-1}$ in his mind. He wonders if he can get this ideal array by using magic at most $2^n$ times, i.e., to make $a_0=b_0,a_1=b_1,\\dots,a_{2^n-1}=b_{2^n-1}$.\n\n## Input\n\nThe first line contains an integer $n$ ($1 \\le n \\le 11$), indicating that the length of the array is $2^n$.\n\nThe second line contains $2^n$ integers $b_0, b_1, \\dots, b_{2^n-1}$ ($0 \\le b_i \\le 10^5$), indicating the ideal array.\n\n## Output\n\nIf the ideal array cannot be obtained by using magic at most $2^n$ times, output `NO` in a single line.\n\nOtherwise, output `YES` in the first line and an integer $k$ ($0 \\le k \\le 2^n$) in the second line indicating the number of times to use magic. Then output $k$ lines, each of which contains $2^{n-1}+1$ integers $x, p_0, p_1, \\dots, p_{2^{n-1}-1}$ separated by spaces. You need to ensure that $p_0, p_1, \\dots, p_{2^{n-1}-1}$ are distinct integers between $0$ and $2^n-1$, and each of $a_0, a_1, \\dots, a_{2^n-1}$ is always in the range of $[-10^{18},10^{18}]$.\n\nIf there are multiple solutions, output any.\n\n## Note\n\nFor the first sample, the result after each use of magic is as follows:\n\n1. $\\{0+2,0+0,0,0\\}=\\{2,0,0,0\\}$\n2. $\\{2,0+2,0+4,0\\}=\\{2,2,4,0\\}$\n3. $\\{2,2+12,4,0+14\\}=\\{2,14,4,14\\}$\n4. $\\{2-1,14,4+1,14\\}=\\{1,14,5,14\\}$",
+  "statementZhMd": "![image](https://espresso.codeforces.com/6dc97b15276b2932c75369208706f1bc77b4ce1f.png)\n\n狐狸 HoshiYo 是一名刚入魔法学校的魔法师。作为新手，他对许多种类的魔法都不熟练，尤其是与数字有关的魔法。\n\n一天，HoshiYo 学会了一种魔法，可以改变一个长度为 $2^n$ 的数组中的整数。然而，由于不够熟练，他每次施法只能改变数组中一半的整数。形式化地，将数组记为 $a_0, a_1, \\dots, a_{2^n-1}$，每次施法可以执行以下操作：\n\n- 选择数组中 $2^{n-1}$ 个不同的元素以及一个整数 $x$（可以为负数），给其中一个元素加上 $x$，给另一个元素加上 $x+2$，再给另一个元素加上 $x+4$，……，给最后剩下的那个元素加上 $x+2^n-2$。换句话说，选择 $2^{n-1}$ 个范围在 $0$ 到 $2^n-1$ 之间的不同下标，记为 $p_0,p_1,\\dots,p_{2^{n-1}-1}$，对于每个满足 $0 \\le i \\lt 2^{n-1}$ 的整数 $i$，给 $a_{p_i}$ 加上 $x+2i$。\n\n初始时，数组中的每个整数都是 $0$。HoshiYo 心中有一个理想的数组 $b_0, b_1, \\dots, b_{2^n-1}$。他想知道，能否通过至多 $2^n$ 次施法得到这个理想数组，即使得 $a_0=b_0,a_1=b_1,\\dots,a_{2^n-1}=b_{2^n-1}$。\n\n## 输入格式\n\n第一行包含一个整数 $n$（$1 \\le n \\le 11$），表示数组的长度为 $2^n$。\n\n第二行包含 $2^n$ 个整数 $b_0, b_1, \\dots, b_{2^n-1}$（$0 \\le b_i \\le 10^5$），表示理想数组。\n\n## 输出格式\n\n如果无法通过至多 $2^n$ 次施法得到理想数组，则在一行中输出 `NO`。\n\n否则，第一行输出 `YES`，第二行输出一个整数 $k$（$0 \\le k \\le 2^n$），表示施法次数。接下来输出 $k$ 行，每行包含 $2^{n-1}+1$ 个以空格分隔的整数 $x, p_0, p_1, \\dots, p_{2^{n-1}-1}$。你需要保证 $p_0, p_1, \\dots, p_{2^{n-1}-1}$ 是 $0$ 到 $2^n-1$ 之间互不相同的整数，并且 $a_0, a_1, \\dots, a_{2^n-1}$ 中的每个元素始终处于 $[-10^{18},10^{18}]$ 范围内。\n\n如果存在多种方案，输出任意一种即可。\n\n## 说明\n\n对于第一个样例，每次施法后的结果如下：\n\n1. $\\{0+2,0+0,0,0\\}=\\{2,0,0,0\\}$\n2. $\\{2,0+2,0+4,0\\}=\\{2,2,4,0\\}$\n3. $\\{2,2+12,4,0+14\\}=\\{2,14,4,14\\}$\n4. $\\{2-1,14,4+1,14\\}=\\{1,14,5,14\\}$",
+  "samples": [
+    {
+      "input": "2\n1 14 5 14\n",
+      "output": "YES\n4\n0 1 0\n2 1 2\n12 1 3\n-1 0 2\n"
+    },
+    {
+      "input": "2\n11 45 1 4\n",
+      "output": "NO\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:07:31.196Z",
+  "translatedAt": "2026-12-06T21:08:21.550Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "103577b",
+  "platform": "cf-gyms",
+  "contestId": 103577,
+  "index": "B",
+  "title": "Blockchain",
+  "titleZh": "区块链",
+  "url": "https://codeforces.com/gym/103577/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 32,
+  "statementMd": "Proof-of-work (PoW in short) systems are used in blockchains to add valid blocks into a distributed ledger (the block chain). A block is assumed to be valid if a miner (the first, out of multiple miners) solves a difficult cryptographic puzzle, hence \"proving\" they have done a significant amount of computation (proof of work) before a new block is added.\n\nElon had a dream about a new cryptographic puzzle the other day and has decided to set up a new blockchain system for a new social network, Dogebook. On Dogebook, each block added to the blockchain consists of an undirected graph representing users, and edges representing how much they like each other (possibly multiple edges between the same pair of nodes). The puzzle Elon dreamt of is as follows: given a graph $G$ composed of edges $E$ and a function $w(e)$ which represents the weight of an edge $e \\in E$ , calculate the following function:\n\n$$H(E, w) = \\max_{E' \\subseteq E} \\prod_{e \\in E'} w(e) \\times p(w(e))$$ where $p(x) = 1$ if $x=2k+1$ for some non negative integer $k$, otherwise $p(x) = 0$.\n\n![image](https://espresso.codeforces.com/4935a6cc59b289f46831a882777d847e51a3183b.png) $H(E, w) = = (3 \\times 1) \\times (3 \\times 1) \\times (1 \\times 1)= 9$\n\nIn the example above, one possible $E'$ that maximizes $\\prod_{e \\in E'} w(e) \\times p(w(e))$ consist of the subset with the edge of weight $3$ between $1$ and $2$, the edge of weight $3$ between $2$ and $4$ and the edge of weight $1$ between $1$ and $1$.\n\nElon is convinced this system is foolproof and will make a lot of money. Tomi, a very resourceful dog-hacker, disagrees and thinks it is a waste of time. Tomi is convinced he can hack this system by solving the puzzle very fast, rendering the PoW meaningless. However, Tomi is busy running around with Eli and Rafa (see problem H), can you help Tomi to break the puzzle?\n\n## Input\n\nThe input will contain several graphs. Each graphs begins with $n$ and $m$ ($1 \\leq n, m \\leq 10^5$) separated by a whitespace, representing the number of nodes and the number of edges, respectively. Next, there will be $m$ lines with three integers $w$, $u$ and $v$ ($1 \\leq u, v \\leq 10^5$, $1 \\leq w \\leq 10^9$), representing an edge between $u$ and $v$ with weight $w$.\n\n## Output\n\nFor each graph, you must print a line with a single integer, the value of $H(G, w)$. It is guaranteed that each answer fits on a 32-bit signed integer. Print an end of line character after each answer.",
+  "statementZhMd": "工作量证明（简称 PoW）系统用于向分布式账本（区块链）中添加有效区块。如果某位矿工（在多位矿工中率先）解出了一道困难的密码学谜题，就认为该区块有效，从而在添加新区块之前，“证明”这位矿工已经完成了大量计算（即工作量证明）。\n\n前几天，Elon 在梦中想到了一种新的密码学谜题，并决定为一个名为 Dogebook 的新社交网络搭建一套新的区块链系统。在 Dogebook 上，添加到区块链中的每个区块都包含一张无向图，其中顶点表示用户，边表示用户之间相互喜欢的程度（同一对顶点之间可能有多条边）。Elon 梦到的谜题如下：给定一张由边集 $E$ 构成的图 $G$，以及表示边 $e \\in E$ 的权值的函数 $w(e)$，计算以下函数：\n\n$$H(E, w) = \\max_{E' \\subseteq E} \\prod_{e \\in E'} w(e) \\times p(w(e))$$ 其中，如果存在非负整数 $k$ 使得 $x=2k+1$，则 $p(x) = 1$，否则 $p(x) = 0$。\n\n![image](https://espresso.codeforces.com/4935a6cc59b289f46831a882777d847e51a3183b.png) $H(E, w) = = (3 \\times 1) \\times (3 \\times 1) \\times (1 \\times 1)= 9$\n\n在上面的例子中，使 $\\prod_{e \\in E'} w(e) \\times p(w(e))$ 最大的一种 $E'$，由以下边组成：$1$ 和 $2$ 之间权值为 $3$ 的边、$2$ 和 $4$ 之间权值为 $3$ 的边，以及 $1$ 和 $1$ 之间权值为 $1$ 的边。\n\nElon 坚信这套系统万无一失，而且能赚很多钱。Tomi 是一只足智多谋的黑客狗，他并不认同，认为这只是在浪费时间。Tomi 确信自己能通过极快地解出谜题来攻破这套系统，让 PoW 失去意义。不过，Tomi 正忙着和 Eli、Rafa 四处奔跑（参见 H 题），你能帮 Tomi 破解这道谜题吗？\n\n## 输入格式\n\n输入包含若干张图。每张图的数据以由空白字符分隔的 $n$ 和 $m$（$1 \\leq n, m \\leq 10^5$）开始，分别表示顶点数和边数。接下来有 $m$ 行，每行包含三个整数 $w$、$u$ 和 $v$（$1 \\leq u, v \\leq 10^5$，$1 \\leq w \\leq 10^9$），表示 $u$ 和 $v$ 之间有一条权值为 $w$ 的边。\n\n## 输出格式\n\n对于每张图，输出一行，包含一个整数，即 $H(G, w)$ 的值。保证每个答案都在 32 位有符号整数的表示范围内。每个答案后都要输出换行符。",
+  "samples": [
+    {
+      "input": "4 12\n1 1 1\n4 2 2\n6 4 4\n4 2 1\n6 1 4\n8 2 3\n2 4 3\n3 2 4\n3 1 2\n2 1 4\n2 3 4\n1 2 3\n",
+      "output": "9\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:13:01.142Z",
+  "translatedAt": "2026-12-06T21:13:54.494Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

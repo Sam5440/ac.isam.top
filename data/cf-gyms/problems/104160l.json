@@ -1,0 +1,30 @@
+{
+  "id": "104160l",
+  "platform": "cf-gyms",
+  "contestId": 104160,
+  "index": "L",
+  "title": "Tavern Chess",
+  "titleZh": "酒馆战棋",
+  "url": "https://codeforces.com/gym/104160/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 512,
+  "statementMd": "One day, Alice and Bob are playing an online chess game named \"Tavern Chess\", where each player can choose at most $7$ minions to build a team.\n\n![image](https://espresso.codeforces.com/f7d414203e2d32f80f18dbe2a051eafde0f44490.png) Welcome to Tavern\n\nEach minion has its Hit Points (HP) and Attack (ATK), and **the HP is the same as the ATK initially**. A minion with positive HP is alive and can take attacks, and it dies immediately if its HP becomes zero or lower after an attack.\n\nThe battle begins after both Alice and Bob finish building their team and lasts until all the minions from one team are dead and the other team wins. In case the last alive minions from the two teams die simultaneously, the battle ends in a tie.\n\nAlice and Bob's teams take turns to attack, and the team that has more minions takes the first attack. In case of a tie, it will be decided by a coin toss — $50\\%$ probability for Alice taking the first attack and the remaining $50\\%$ probability for Bob taking the first attack.\n\nWhen a team takes the attack, **the leftmost minion taking the minimum number of attacks** from the team attacks one of the alive minions from the other team uniformly at random, and then the other team takes the attack.\n\nIf a minion with the HP $h_1$ and the ATK $a_1$ attacks another minion with the HP $h_2$ and the ATK $a_2$, each minion deals damages equal to its ATK to the other one, so the attacker minion will have the HP $h_1 - a_2$ and the attacked minion will have the HP $h_2 - a_1$ after the attack.\n\nGiven Alice's team and Bob's team, you need to calculate the probabilities that Alice's team wins the battle, Bob's team wins the battle, or the battle ends in a tie, respectively.\n\n## Input\n\nThe first line contains two integers $n$ and $m$ ($ 1 \\le n, m \\le 7$), indicating the number of minions in Alice's team and Bob's team respectively.\n\nThe second line contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($1 \\le a_i \\le 10^9$), the $i$-th of which is the HP as well as the ATK of the $i$-th minions from the left from Alice's team.\n\nThe third line contains $m$ integers $b_1, b_2, \\ldots, b_m$ ($1 \\le b_i \\le 10^9$), the $i$-th of which is the HP as well as the ATK of the $i$-th minions from the left from Bob's team.\n\n## Output\n\nOutput three lines, each containing a single real number, indicating the probabilities that Alice's team wins the battle, Bob's team wins the battle, or the battle ends in a tie, respectively.\n\nYour answer is acceptable if its absolute error does not exceed $10^{-9}$. Formally speaking, suppose that your output is $a$ and the jury's answer is $b$, your output is accepted if and only if $|a - b| \\leq 10^{-9}$.",
+  "statementZhMd": "<statement>\n一天，Alice 和 Bob 正在玩一款名为“酒馆战棋”的在线棋类游戏，每位玩家最多可以选择 $7$ 个随从组成一支队伍。\n\n![image](https://espresso.codeforces.com/f7d414203e2d32f80f18dbe2a051eafde0f44490.png) 欢迎来到酒馆\n\n每个随从都有生命值（HP）和攻击力（ATK），并且**初始时生命值与攻击力相等**。生命值为正的随从处于存活状态，可以承受攻击；如果一次攻击后其生命值变为零或负数，它就会立即死亡。\n\nAlice 和 Bob 都组建好队伍后，战斗便会开始，直到其中一支队伍的所有随从死亡，另一支队伍获胜。如果双方最后存活的随从同时死亡，则战斗以平局结束。\n\nAlice 和 Bob 的队伍轮流发起攻击，随从数量较多的队伍先手。如果双方随从数量相同，则通过抛硬币决定先手——Alice 有 $50\\%$ 的概率先手，Bob 则有剩余 $50\\%$ 的概率先手。\n\n轮到一支队伍发起攻击时，该队伍中**已发起攻击次数最少的随从里最靠左的存活随从**会从对方所有存活的随从中等概率随机选择一个进行攻击，随后轮到另一支队伍发起攻击。\n\n如果一个生命值为 $h_1$、攻击力为 $a_1$ 的随从攻击另一个生命值为 $h_2$、攻击力为 $a_2$ 的随从，双方会同时对彼此造成等同于自身攻击力的伤害。因此，攻击后，发起攻击的随从的生命值变为 $h_1 - a_2$，受到攻击的随从的生命值变为 $h_2 - a_1$。\n\n给定 Alice 和 Bob 的队伍，你需要分别计算 Alice 的队伍获胜、Bob 的队伍获胜以及战斗以平局结束的概率。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$（$ 1 \\le n, m \\le 7$），分别表示 Alice 和 Bob 队伍中的随从数量。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$（$1 \\le a_i \\le 10^9$），其中第 $i$ 个整数表示 Alice 队伍中从左往右第 $i$ 个随从的生命值和攻击力。\n\n第三行包含 $m$ 个整数 $b_1, b_2, \\ldots, b_m$（$1 \\le b_i \\le 10^9$），其中第 $i$ 个整数表示 Bob 队伍中从左往右第 $i$ 个随从的生命值和攻击力。\n\n## 输出格式\n\n输出三行，每行包含一个实数，分别表示 Alice 的队伍获胜、Bob 的队伍获胜以及战斗以平局结束的概率。\n\n如果你的答案的绝对误差不超过 $10^{-9}$，则会被接受。形式化地说，设你的输出为 $a$，标准答案为 $b$，当且仅当 $|a - b| \\leq 10^{-9}$ 时，你的输出会被接受。\n</statement>",
+  "samples": [
+    {
+      "input": "2 3\n2 5\n3 4 1\n",
+      "output": "0.125000000000 0.750000000000 0.125000000000\n"
+    },
+    {
+      "input": "6 6\n1 1 4 5 1 4\n1 1 4 5 1 4\n",
+      "output": "0.241867283951 0.241867283951 0.516265432099\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:06:38.611Z",
+  "translatedAt": "2026-12-06T21:07:20.012Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

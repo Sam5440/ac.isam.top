@@ -1,0 +1,26 @@
+{
+  "id": "103470f",
+  "platform": "cf-gyms",
+  "contestId": 103470,
+  "index": "F",
+  "title": "Paimon Polygon",
+  "titleZh": "派蒙多边形",
+  "url": "https://codeforces.com/gym/103470/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Paimon just puts $(n+1)$ distinct points on the plane, one of which is a special point $O=(0,0)$, and denote the group of remaining points as $\\mathbb{S}$.\n\nWe call a point set $\\mathbb{U}$ *strict convex set*, if and only if $|\\mathbb{U}| \\ge 3$ and all the points from $\\mathbb{U}$ lie exactly on the convex hull built from $\\mathbb{U}$, with no three points lying on the same line.\n\nYou should divide $\\mathbb{S}$ into two sets $\\mathbb{A}$ and $\\mathbb{B}$ so that:\n\n- $\\mathbb{A} \\cap \\mathbb{B}=\\emptyset$.\n- $\\mathbb{A} \\cup \\mathbb{B}=\\mathbb{S}$.\n- $|\\mathbb{A}| \\ge 2, |\\mathbb{B}| \\ge 2$.\n- The point set $\\mathbb{A} \\cup \\{O\\}$ is a *strict convex set*, and denote its convex hull as $C_{\\mathbb{A} \\cup \\{O\\}}$.\n- The point set $\\mathbb{B} \\cup \\{O\\}$ is a *strict convex set*, and denote its convex hull as $C_{\\mathbb{B} \\cup \\{O\\}}$.\n- The outlines(edges) of $C_{\\mathbb{A} \\cup \\{O\\}}$ and $C_{\\mathbb{B} \\cup \\{O\\}}$ only intersect at point $O$. That is, only one point $O$ satisfies that it lies both on the outlines of $C_{\\mathbb{A} \\cup \\{O\\}}$ and $C_{\\mathbb{B} \\cup \\{O\\}}$.\n\nPlease help Paimon to maximize the sum of the perimeters of these two convex hulls. That is, find a valid division $\\mathbb{A}$ and $\\mathbb{B}$ which maximizes $(L(C_{\\mathbb{A} \\cup \\{O\\}}) + L(C_{\\mathbb{B} \\cup \\{O\\}}))$, where $L(\\text{polygon})$ means the perimeter of that polygon.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ indicating the number of test cases. For each test case:\n\nThe first line contains one integer $n$ ($4 \\le n \\le 5 \\times 10^5$) indicating the number of points in $\\mathbb{S}$.\n\nFor the following $n$ lines, the $i$-th line contains two integers $x_i$ and $y_i$ ($-10^9 \\le x_i, y_i \\le 10^9$, $(x_i, y_i) \\ne (0, 0)$) indicating the location of the $i$-th point in $\\mathbb{S}$.\n\nIt's guaranteed that the points given in the same test case are pairwise different. However, there may be three points lying on the same line.\n\nIt's also guaranteed that the sum of $n$ of all test cases will not exceed $10^6$.\n\n## Output\n\nFor each test case output one line containing a number indicating the maximum total perimeter. If there does not exist a valid division output \"0\" (without quotes) instead.\n\nYour answer will be accepted if the relative or absolute error is less than $10^{-6}$.\n\n## Note\n\nA valid division (left) and an invalid division (right) of the first sample test case are shown below.\n\n![image](https://espresso.codeforces.com/0d942627d87b3f2ec38da6a53095142c5a806eb0.png)",
+  "statementZhMd": "派蒙刚刚在平面上放置了 $(n+1)$ 个互不相同的点，其中一个是特殊点 $O=(0,0)$，其余点组成的集合记为 $\\mathbb{S}$。\n\n当且仅当 $|\\mathbb{U}| \\ge 3$，且 $\\mathbb{U}$ 中的所有点都恰好位于由 $\\mathbb{U}$ 构成的凸包上，并且任意三点都不共线时，我们称点集 $\\mathbb{U}$ 为*严格凸点集*。\n\n你需要将 $\\mathbb{S}$ 划分为两个集合 $\\mathbb{A}$ 和 $\\mathbb{B}$，使得：\n\n- $\\mathbb{A} \\cap \\mathbb{B}=\\emptyset$。\n- $\\mathbb{A} \\cup \\mathbb{B}=\\mathbb{S}$。\n- $|\\mathbb{A}| \\ge 2, |\\mathbb{B}| \\ge 2$。\n- 点集 $\\mathbb{A} \\cup \\{O\\}$ 是一个*严格凸点集*，将其凸包记为 $C_{\\mathbb{A} \\cup \\{O\\}}$。\n- 点集 $\\mathbb{B} \\cup \\{O\\}$ 是一个*严格凸点集*，将其凸包记为 $C_{\\mathbb{B} \\cup \\{O\\}}$。\n- $C_{\\mathbb{A} \\cup \\{O\\}}$ 与 $C_{\\mathbb{B} \\cup \\{O\\}}$ 的边界（边）仅在点 $O$ 处相交。也就是说，只有点 $O$ 同时位于 $C_{\\mathbb{A} \\cup \\{O\\}}$ 和 $C_{\\mathbb{B} \\cup \\{O\\}}$ 的边界上。\n\n请帮助派蒙最大化这两个凸包的周长之和。也就是说，找到一种合法的划分 $\\mathbb{A}$ 和 $\\mathbb{B}$，使 $(L(C_{\\mathbb{A} \\cup \\{O\\}}) + L(C_{\\mathbb{B} \\cup \\{O\\}}))$ 最大，其中 $L(\\text{polygon})$ 表示该多边形的周长。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $T$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含一个整数 $n$ ($4 \\le n \\le 5 \\times 10^5$)，表示 $\\mathbb{S}$ 中点的数量。\n\n接下来 $n$ 行，第 $i$ 行包含两个整数 $x_i$ 和 $y_i$ ($-10^9 \\le x_i, y_i \\le 10^9$, $(x_i, y_i) \\ne (0, 0)$)，表示 $\\mathbb{S}$ 中第 $i$ 个点的位置。\n\n保证同一组测试数据中给出的点两两不同。不过，可能存在三点共线的情况。\n\n同时保证所有测试数据的 $n$ 之和不超过 $10^6$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含一个数，表示最大的周长之和。如果不存在合法的划分，则输出「0」（不含引号）。\n\n如果你的答案的相对误差或绝对误差小于 $10^{-6}$，则会被接受。\n\n## 说明\n\n下图展示了第一组样例测试数据的一种合法划分（左）和一种不合法划分（右）。\n\n![image](https://espresso.codeforces.com/0d942627d87b3f2ec38da6a53095142c5a806eb0.png)",
+  "samples": [
+    {
+      "input": "3\n4\n0 3\n3 0\n2 3\n3 2\n5\n4 0\n5 -5\n-4 -2\n1 -2\n-5 -2\n4\n0 1\n1 0\n0 2\n1 1\n",
+      "output": "17.2111025509\n36.6326947621\n0.0000000000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:14:15.980Z",
+  "translatedAt": "2026-12-06T21:15:14.577Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

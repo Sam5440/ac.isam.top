@@ -1,0 +1,50 @@
+{
+  "id": "103861c",
+  "platform": "cf-gyms",
+  "contestId": 103861,
+  "index": "C",
+  "title": "String-dle Count",
+  "titleZh": "String-dle 计数",
+  "url": "https://codeforces.com/gym/103861/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "While most people love to play Wordle these days, Prof. Pang has become addicted to String-dle.\n\nString-dle is an interesting string-guessing game where the player tries to guess a string of $k$ capital letters through several rounds. In each round, the player submits a string of length $k$ as his guess, and the system grades the guess through the following pseudo-code:\n\n```\ndef grading(answer, guess):\n  let count be a hash map\n  for i = 1 to k:\n    if answer[i] not in count:\n      count[answer[i]] = 1\n    else:\n      count[answer[i]] = count[answer[i]] + 1\n  let grade be an array of length k\n  for i = 1 to k:\n    if answer[i] == guess[i]:\n      grade[i] = 'O'\n      count[guess[i]] = count[guess[i]] - 1\n  for i = 1 to k:\n    if answer[i] != guess[i]:\n      if count[guess[i]] > 0:\n        grade[i] = '-'\n        count[guess[i]] = count[guess[i]] - 1\n      else:\n        grade[i] = 'x'\n  return grade\n```\n\nThe grade consisting of `O` (capital letter O), `-` (dash), and `x` (small letter x) is then returned to the player, and the player may base his next guess on the previous grades. The following is an example of one game Prof. Pang played:\n\n```\nG: CRANE\nA: xx–x\nG: UTTER\nA: xxOxx\nG: NASAL\nA: OOxOO\nG: NATAL\nA: OOOOO\n```\n\nStrings after `G` are Prof. Pang's guesses and strings after `A` are the grades of the guesses.\n\nProf. Pang really enjoys the game. He believes that he has developed a perfect strategy for it. However, today he goes mad because he thinks the grading system is bugged! He wants to have someone write an analysis program to figure out the number of possible strings that can be the answer to the puzzle based on his list of guesses and grades.\n\nSince the grading system might be bugged, it might not conform to the pseudo-code given above. So specifically, the task is to find how many strings that are consistent with the input. A string s is consistent with the input if for any guess g in the input and its corresponding grade d, grading(s, g)=d.\n\nAnd of course, you will be doing the programming.\n\n## Input\n\nThe first line consists of two integers $n$ and $k$ $(1 \\le n \\le 10^4, 1 \\le k \\le 19)$, which are the number of guesses and the length of the string, respectively.\n\nThe following lines consist of the guesses and the grades, one per line, correspondingly.\n\n## Output\n\nAn integer, denoting how many possible answers there are, modulo $10^9+7$.\n\n## Note\n\nFor the second example:\n\nIf the answer is `ACDEF`, the guess `BBBAA` will produce a grade of `xxx-x`.",
+  "statementZhMd": "如今，大多数人都喜欢玩 Wordle，而 Pang 教授却迷上了 String-dle。\n\nString-dle 是一款有趣的猜字符串游戏，玩家需要经过若干轮猜出一个由 $k$ 个大写字母组成的字符串。每一轮，玩家提交一个长度为 $k$ 的字符串作为猜测，系统按照以下伪代码对该猜测进行评判：\n\n```\ndef grading(answer, guess):\n  let count be a hash map\n  for i = 1 to k:\n    if answer[i] not in count:\n      count[answer[i]] = 1\n    else:\n      count[answer[i]] = count[answer[i]] + 1\n  let grade be an array of length k\n  for i = 1 to k:\n    if answer[i] == guess[i]:\n      grade[i] = 'O'\n      count[guess[i]] = count[guess[i]] - 1\n  for i = 1 to k:\n    if answer[i] != guess[i]:\n      if count[guess[i]] > 0:\n        grade[i] = '-'\n        count[guess[i]] = count[guess[i]] - 1\n      else:\n        grade[i] = 'x'\n  return grade\n```\n\n随后，系统会将由 `O`（大写字母 O）、`-`（短横线）和 `x`（小写字母 x）组成的评判结果返回给玩家，玩家可以根据之前的评判结果进行下一次猜测。以下是 Pang 教授玩过的一局游戏：\n\n```\nG: CRANE\nA: xx–x\nG: UTTER\nA: xxOxx\nG: NASAL\nA: OOxOO\nG: NATAL\nA: OOOOO\n```\n\n`G` 后的字符串是 Pang 教授的猜测，`A` 后的字符串是对应的评判结果。\n\nPang 教授非常喜欢这款游戏。他相信自己已经研究出了一套完美的策略。然而，今天他气坏了，因为他认为评判系统出了 bug！他希望有人编写一个分析程序，根据他的猜测及对应的评判结果，计算有多少个字符串可能是这道谜题的答案。\n\n由于评判系统可能存在 bug，它给出的结果可能不符合上述伪代码。因此，具体来说，你的任务是求出有多少个字符串与输入一致。如果对于输入中的任意猜测 g 及其对应的评判结果 d，都有 grading(s, g)=d，那么字符串 s 就与输入一致。\n\n当然，编写这个程序的任务就交给你了。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $k$ $(1 \\le n \\le 10^4, 1 \\le k \\le 19)$，分别表示猜测次数和字符串的长度。\n\n接下来的各行依次给出每次猜测及其对应的评判结果，每个字符串占一行。\n\n## 输出格式\n\n输出一个整数，表示可能的答案数量对 $10^9+7$ 取模的结果。\n\n## 说明\n\n对于第二个样例：\n\n如果答案是 `ACDEF`，那么猜测 `BBBAA` 得到的评判结果为 `xxx-x`。",
+  "samples": [
+    {
+      "input": "2 5\nCRANE\nxx--x\nNASAL\nOOxOO\n",
+      "output": "21\n"
+    },
+    {
+      "input": "1 5\nBBBAA\nxxxx-\n",
+      "output": "0\n"
+    },
+    {
+      "input": "2 5\nABCDE\n-xxxx\nABCDE\nxxxxx\n",
+      "output": "0\n"
+    },
+    {
+      "input": "1 3\nABC\n---\n",
+      "output": "2\n"
+    },
+    {
+      "input": "1 15\nAAAAAAAAAAAAAAB\n-xxxxxxxxxxxxxx\n",
+      "output": "918547951\n"
+    },
+    {
+      "input": "1 15\nAAAAAAAAAAAAAAA\n-xxxxxxxxxxxxxx\n",
+      "output": "0\n"
+    },
+    {
+      "input": "1 1\nK\nx\n",
+      "output": "25\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:11:13.211Z",
+  "translatedAt": "2026-12-06T21:11:49.312Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
