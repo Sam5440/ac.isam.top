@@ -4,7 +4,7 @@
   "contestId": 106416,
   "index": "H",
   "title": "Holes and Tunnels",
-  "titleZh": null,
+  "titleZh": "洞穴与隧道",
   "url": "https://codeforces.com/gym/106416/problem/H",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 4000,
   "memoryLimitMb": 1024,
   "statementMd": "Path-Digging Animals (PDA) is a new cooperative game for two players that is gaining popularity among programmers. The game is played on a board having $N$ holes and $N-1$ bidirectional tunnels. The tunnels form an undirected tree, which means that there is a unique simple path between each pair of holes.\n\nA route in PDA is a simple path between two different holes. Since tunnels are bidirectional, the direction of a route is not relevant: the (unique) route from hole $U$ to hole $V$ and the (unique) route from hole $V$ to hole $U$ are the same route.\n\nPlayers use animal-shaped pieces for playing PDA@. In each round of the game, each player independently chooses a route which is traversed by their animal, and both players score as many points as the number of tunnels that their route s have in common.\n\nRight now Alicia and Bruno are at a board game party in Chile playing PDA, and they want to analyze their scoring possibilities. They would like to know, for each integer $k$ from $1$ to $N-1$, how many ordered pairs of route s $(A,B)$ there are such that Alicia and Bruno score exactly $k$ points if Alicia chooses route $A$ and Bruno chooses route $B$.\n\n## Input\n\nThe first line contains an integer $N$ $(2 \\leq N \\leq 2 \\times 10^{5})$ indicating the number of holes. Each hole is identified by a distinct integer from $1$ to $N$.\n\nEach of the next $N-1$ lines contains two integers $U$ and $V$ ($1 \\leq U, V \\leq N$ and $U \\neq V$), representing that there is a bidirectional tunnel between holes $U$ and $V$. It is guaranteed that the tunnels form an undirected tree.\n\n## Output\n\nOutput a single line with $N-1$ integers ${P_1}, {P_2}, \\ldots, {P_{N-1}}$, where $P_k$ indicates the number of ordered pairs of route s $(A,B)$ such that Alicia and Bruno score exactly $k$ points if Alicia chooses route $A$ and Bruno chooses route $B$. Because these numbers can be very large, output the remainder of dividing each of them by $998244353$.\n\n## Note\n\n**Explanation for example 1**\n\nThere are three possibilities for Alicia's route $A$: the route between holes $1$ and $3$ (formed by the single tunnel between these holes), the route between holes $2$ and $3$ (again a single tunnel), and the route between holes $2$ and $1$ (containing both tunnels). The same three possibilities are available for Bruno's route $B$. The table below shows the score for each combination. As can be seen, $6$ ordered pairs of route s yield a score of $1$ point, while $1$ pair gives $2$ points. Applying the modulo operation does not change these results.\n\n|   | Bruno |   |   |   |\n| --- | --- | --- | --- | --- |\n|   |   | 1–3 | 2–3 | 2–3–1 |\n|   | 1–3 | 1 | 0 | 1 |\n| Alicia | 2–3 | 0 | 1 | 1 |\n|   | 2–3–1 | 1 | 1 | 2 |",
-  "statementZhMd": null,
+  "statementZhMd": "挖路动物（Path-Digging Animals，简称 PDA）是一款新推出的双人合作游戏，正在程序员群体中流行起来。游戏在一块有 $N$ 个洞穴和 $N-1$ 条双向隧道的棋盘上进行。这些隧道构成一棵无向树，也就是说，任意两个洞穴之间都恰好有一条简单路径。\n\nPDA 中的一条路线是两个不同洞穴之间的简单路径。由于隧道是双向的，路线不区分方向：从洞穴 $U$ 到洞穴 $V$ 的（唯一）路线，与从洞穴 $V$ 到洞穴 $U$ 的（唯一）路线是同一条路线。\n\n玩家使用动物形状的棋子来玩 PDA@。每轮游戏中，两名玩家各自独立选择一条路线，让自己的动物沿该路线行走。两名玩家各自获得的分数，都等于他们所选路线的公共隧道数量。\n\n现在，Alicia 和 Bruno 正在智利的一场桌游聚会上玩 PDA，他们想分析可能的得分情况。对于从 $1$ 到 $N-1$ 的每个整数 $k$，他们想知道有多少个路线的有序对 $(A,B)$，使得 Alicia 选择路线 $A$、Bruno 选择路线 $B$ 时，两人恰好各得 $k$ 分。\n\n## 输入格式\n\n第一行包含一个整数 $N$ $(2 \\leq N \\leq 2 \\times 10^{5})$，表示洞穴的数量。每个洞穴都有一个互不相同的整数编号，范围为 $1$ 到 $N$。\n\n接下来的 $N-1$ 行，每行包含两个整数 $U$ 和 $V$（$1 \\leq U, V \\leq N$ 且 $U \\neq V$），表示洞穴 $U$ 和洞穴 $V$ 之间有一条双向隧道。保证这些隧道构成一棵无向树。\n\n## 输出格式\n\n输出一行，包含 $N-1$ 个整数 ${P_1}, {P_2}, \\ldots, {P_{N-1}}$，其中 $P_k$ 表示满足以下条件的路线有序对 $(A,B)$ 的数量：当 Alicia 选择路线 $A$、Bruno 选择路线 $B$ 时，两人恰好各得 $k$ 分。由于这些数可能非常大，请输出每个数除以 $998244353$ 的余数。\n\n## 说明\n\n**样例 1 说明**\n\nAlicia 的路线 $A$ 有三种选择：洞穴 $1$ 和 $3$ 之间的路线（仅由这两个洞穴之间的一条隧道组成）、洞穴 $2$ 和 $3$ 之间的路线（同样只有一条隧道），以及洞穴 $2$ 和 $1$ 之间的路线（包含两条隧道）。Bruno 的路线 $B$ 也有同样的三种选择。下表给出了每种组合的得分。可以看出，有 $6$ 个路线有序对的得分为 $1$ 分，另有 $1$ 个有序对的得分为 $2$ 分。取模操作不会改变这些结果。\n\n|   | Bruno |   |   |   |\n| --- | --- | --- | --- | --- |\n|   |   | 1–3 | 2–3 | 2–3–1 |\n|   | 1–3 | 1 | 0 | 1 |\n| Alicia | 2–3 | 0 | 1 | 1 |\n|   | 2–3–1 | 1 | 1 | 2 |",
   "samples": [
     {
       "input": "3\n1 3\n2 3\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T22:56:17.913Z"
+  "fetchedAt": "2026-12-06T22:56:17.913Z",
+  "translatedAt": "2026-12-06T22:57:39.474Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

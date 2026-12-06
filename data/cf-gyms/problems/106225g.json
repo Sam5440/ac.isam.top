@@ -1,0 +1,24 @@
+{
+  "id": "106225g",
+  "platform": "cf-gyms",
+  "contestId": 106225,
+  "index": "G",
+  "title": "Git Gud",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/106225/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "![image](https://espresso.codeforces.com/b3f4f1f5eee1553742804608929278f5adcca55e.png)\n\nYou are an adventurer working for the futuristic corporation RoboCorp. Your initial skill level is an integer in the range $[1, n]$, but you don't know its exact value. Your goal is to reach a skill level of at least $n$ by completing missions for RoboCorp, but each mission costs precious robocoins.\n\nYou can choose missions of any difficulty and any positive integer duration (in hours). However, the cost depends both on the new mission's length, and on how the new mission's difficulty compares to your most recent one.\n\nLet $x$ be the difficulty of your most recent mission. If you want to undertake a new mission of difficulty $y$ and duration $l$:\n\n- If it is your first mission, or $y \\leq x$, the cost is $l$ robocoins.\n- If $y \\gt x$, the cost is $1000 + l$ robocoins.\n\nYour skill improves only when you take on a mission whose difficulty $y$ exactly matches your current skill $s$:\n\n- If $y = s$, then your skill increases by $l$.\n- Otherwise, your skill does not change.\n\nAfter each mission, you still don't know your actual skill value.\n\nYou start with $10^6$ robocoins. Find a strategy (a sequence of missions) that does not exceed your budget and guarantees your skill becomes at least $n$, no matter what your initial skill was.\n\n## Input\n\nThe input contains a single line with an integer $n$ ($1 \\leq n \\leq 250\\,000$) — the target skill level (that is, by the end, your skill must be greater or equal to $n$).\n\n## Output\n\nIn the first line, print a single integer $k$ ($0 \\leq k \\leq 10^6$) — the number of missions you plan to complete.\n\nThen, print $k$ lines. The $i$-th line must contain two integers $y$ and $l$ ($1 \\leq y, l \\leq 10^6$) — the difficulty and duration (in hours) of the $i$-th mission, respectively.\n\n## Note\n\n**Explanation of sample 1.** In the example, your target skill is $n = 4$. You can use the following strategy:\n\n- Take a mission of difficulty $y = 1$ and duration $l = 4$. It's your first mission, so you pay $l = 4$ robocoins.\n- Take a mission of difficulty $y = 3$ and duration $l = 1$. The previous mission had difficulty $x = 1$, so since $y \\gt x$, you pay $l + 1000 = 1001$ robocoins.\n- Take a mission of difficulty $y = 2$ and duration $l = 1$. Now $x = 3$, and since $y \\leq x$, you pay $l = 1$ robocoin.\n- Take a mission of difficulty $y = 3$ and duration $l = 1$. Now $x = 2$, and since $y \\gt x$, you pay $l + 1000 = 1001$ robocoins.\n\nIn total, you spend $2007$ robocoins, which is within your $10^6$-robocoin budget.\n\nNow we verify that this strategy always works:\n\n- If your initial skill was $1$, after the first mission it becomes $5$.\n- If your initial skill was $2$, after the third mission it becomes $3$, and after the fourth mission it becomes $4$.\n- If your initial skill was $3$, after the second mission it becomes $4$.\n- If your initial skill was $4$, it stays $4$.\n\nSo no matter what your starting skill is, you end with skill $\\geq n$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "4\n",
+      "output": "4\n1 4\n3 1\n2 1\n3 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:34:19.823Z"
+}

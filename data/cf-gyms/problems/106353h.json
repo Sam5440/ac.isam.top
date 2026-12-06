@@ -1,0 +1,30 @@
+{
+  "id": "106353h",
+  "platform": "cf-gyms",
+  "contestId": 106353,
+  "index": "H",
+  "title": "Hasty Haul",
+  "titleZh": "匆忙搬运",
+  "url": "https://codeforces.com/gym/106353/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "![image](https://espresso.codeforces.com/4d591a060159f91c4f09a36d465057408ff417d9.png)The registration area at NWERC 2024. Photo by Maarten Sijm\n\nTwo teams participating in NWERC have hatched a devious plan: they want to get in the organizers' heads and mess with them a bit, but just subtly enough that they will not get caught.\n\nThe plan is as follows: during the contest registration, where they get their shirts and goodies, they will first wait for the organizer to lean down to grab a shirt. Then, they will quickly lift up one of the $k$ pieces of furniture and move it around. With the limited time frame and the need to do it silently, each team can only manage to move one piece of furniture.\n\nTo make sure that they do not get caught, each piece of furniture has to be back at its original place at the end of the registration. From previous visits, the teams know the dimensions of the room and the amount of furniture in it ahead of time, but they do not know the current arrangement of the furniture. To keep things simple, the two teams want to use the same strategy. This means that both teams will make the same move when they encounter the same layout. After deciding on a common strategy and setting off for the contest, they will not be able to communicate. Thus, they plan to come up with a strategy that ensures that, regardless of the arrangement of the furniture, the team that arrives later will undo whatever the team that arrived first did. For some combinations of room size and amount of furniture in the room this is impossible, so pulling off this kind of stunt would be risky.\n\nAt least they know for sure they are the only ones pulling this kind of stunt, so no furniture should move around between the two teams' arrivals. Help them find a strategy for their prank!\n\n## Input\n\nThe input consists of:\n\n- One line with an integer $t$ ($1\\leq t\\leq 10\\,000$), the number of test cases.\n- For each test case, the input consists of:  It is guaranteed that there is at least one piece of furniture and some empty area.\n- One line with three integers $h$, $w$, and $k$ ($1\\leq h,w\\leq 8$, $1 \\leq k \\lt h \\cdot w$), the height and width of the registration room and the number of pieces of furniture in the room.\n  - $h$ lines with $w$ characters, each character being either '`.`' or '`#`', the state of the room. A '`.`' represents an empty area, and '`#`' represents a single movable piece of furniture. It is guaranteed that the room contains exactly $k$ pieces of furniture.\n\nThis is a multi-pass problem. Your program will be invoked multiple times, possibly more than twice. Your program must act consistently within each invocation, but also across invocations.\n\nFor testing purposes, the number and input of subsequent passes will depend on the output of your submission.\n\nA testing tool is provided to help you develop your solution.\n\n## Output\n\nFor each test case, output \"`risky`\" if there is no valid strategy the teams could come up with beforehand that works regardless of how the $k$ pieces of furniture end up being placed. Otherwise, specify how a piece of furniture is moved: first output the position of the piece of furniture you move and then output the position where it should be moved to. Both positions must first specify the row $r$ ($1\\leq r \\leq h$, counting from the top) and then the column $c$ ($1\\leq c\\leq w$, counting from the left).",
+  "statementZhMd": "![image](https://espresso.codeforces.com/4d591a060159f91c4f09a36d465057408ff417d9.png)NWERC 2024 的签到区。摄影：Maarten Sijm\n\n两支参加 NWERC 的队伍想出了一个狡猾的计划：他们想让组织者有些摸不着头脑，小小地捉弄他们一下，但又要足够隐蔽，不被发现。\n\n计划是这样的：在比赛签到、领取队服和礼品时，他们先等组织者俯身去拿队服，然后迅速抬起 $k$ 件家具中的一件，将它搬到别处。由于时间有限，而且必须悄无声息地行动，每支队伍只能搬动一件家具。\n\n为了确保不被发现，签到结束时，每件家具都必须回到原来的位置。根据之前来访的经验，两支队伍事先知道房间的尺寸和家具的数量，但不知道家具当前的摆放情况。为了简单起见，两支队伍希望采用相同的策略。这意味着，两支队伍遇到相同的布局时，会采取相同的移动方式。在商定共同策略并出发前往比赛后，他们将无法再进行沟通。因此，他们打算设计一种策略，保证无论家具如何摆放，后到的队伍都会撤销先到的队伍所做的移动。对于某些房间尺寸和家具数量的组合，这是不可能的，因此实施这样的恶作剧会有风险。\n\n至少他们可以确定，只有他们在搞这种恶作剧，所以在两支队伍先后到达的这段时间里，家具不会被其他人移动。请帮助他们为这场恶作剧制定策略！\n\n## 输入格式\n\n输入包含：\n\n- 一行，一个整数 $t$（$1\\leq t\\leq 10\\,000$），表示测试用例的数量。\n- 对于每个测试用例，输入包含：保证至少有一件家具，且有一些空位。\n- 一行，三个整数 $h$、$w$ 和 $k$（$1\\leq h,w\\leq 8$，$1 \\leq k \\lt h \\cdot w$），分别表示签到房间的高度、宽度以及房间内的家具数量。\n  - 接下来 $h$ 行，每行包含 $w$ 个字符，每个字符为 '`.`' 或 '`#`'，表示房间的状态。'`.`' 表示空位，'`#`' 表示一件可移动的家具。保证房间内恰好有 $k$ 件家具。\n\n这是一道多轮运行题。你的程序会被多次调用，可能超过两次。你的程序不仅必须在每次调用中保持行为一致，还必须在不同调用之间保持行为一致。\n\n测试时，后续运行的次数及输入将取决于你提交的程序的输出。\n\n题目提供了一个测试工具，以帮助你开发解法。\n\n## 输出格式\n\n对于每个测试用例，如果两支队伍无法事先制定出一种对 $k$ 件家具的任意摆放方式都有效的策略，输出 \"`risky`\"。否则，给出一件家具的移动方式：先输出你要移动的家具的位置，再输出它要移动到的位置。两个位置都必须先给出行号 $r$（$1\\leq r \\leq h$，从上往下计数），再给出列号 $c$（$1\\leq c\\leq w$，从左往右计数）。",
+  "samples": [
+    {
+      "input": "3\n1 4 2\n.#.#\n\n4 4 8\n..#.\n###.\n..##\n.#.#\n\n1 3 1\n.#.\n",
+      "output": "1 4\n1 1\n\n4 4\n4 1\n\nrisky\n"
+    },
+    {
+      "input": "2\n1 4 2\n##..\n\n4 4 8\n..#.\n###.\n..##\n##..\n",
+      "output": "1 1\n1 4\n\n4 1\n4 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:27:44.278Z",
+  "translatedAt": "2026-12-06T23:28:33.512Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
