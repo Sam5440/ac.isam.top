@@ -1,0 +1,31 @@
+{
+  "id": "nc65437pk",
+  "platform": "nowcoder",
+  "contestId": "65437",
+  "index": "K",
+  "title": "Git Merge",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/65437/K",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nWriting code with other people sometimes means wasting time — at least you will spend much time working on merging different branches and testing them for potential bugs. And sometimes, the differences marked by git is only different styles of coding!\n\n```\n#include <bits/stdc++.h>\n\nint main() {\n<<<<<<< branch1\n    printf(\"Hello world!\");\n=======\n    puts(\"Hello World!\");\n>>>>>>> branch2\n}\n```\n\nHere's an example of merging Hello World. The one on branch1 used printf, but the second programmer prefered puts. Well, one solution of that problem is to make some proper defines and make things work when different preset is on. One of the simplest ways is to change the git's mark into define, that is,\n\n```\n#include <bits/stdc++.h>\n\nint main() {\n#ifdef branch1\n    printf(\"Hello world!\");\n#else\n    puts(\"Hello World!\");\n#endif\n}\n```\n\nHowever, sometimes git will not mark an accurate range for simplicity that replacing the marks will not result one shortest answer. The following code could be shorter if add defines differently.\n\n```\n#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int a, b;\n<<<<<<< branch1\n    cin >> a >> b;\n=======\n    scanf(\"%d%d\", &a, &b);\n>>>>>>> branch2\n    if (a < 0 || b < 0) return 1;\n<<<<<<< branch1\n    cout << a + b << endl;\n=======\n    printf(\"%d\\n\", a + b);\n>>>>>>> branch2\n}\n```\n\nYour task here is to output one of the shortest possible merge answers, for some C++ code. Here're some definitions and limitations:\\\n* There will be 1 or more conflicts in the file. The conflicts are marked with exactly the same format with the sample code. That is, \\\n   * \"&lt;&lt;&lt;&lt;&lt;&lt;&lt; branch1\" for the beginning.\\\n   * \"=======\" for separating conflicts.\\\n   * \"&gt;&gt;&gt;&gt;&gt;&gt;&gt; branch2\" for ending.\\\n   * There're 0 or more lines of code between marks.\\\n* No \"&lt;&lt;&lt;&lt;&lt;&lt;&lt; branch2\" or \"&gt;&gt;&gt;&gt;&gt;&gt;&gt; branch1\" will be presented in the code.\\\n* No nesting conflicts will be presented in the code.\\\n* No other lines start with \"&lt;&lt;&lt;&lt;&lt;&lt;&lt;\", \"=======\" or \"&gt;&gt;&gt;&gt;&gt;&gt;&gt;\".\\\n* The input file may not necessarily be output of git, and there's no guarantee of niceness of the marks: it may contain 'surprising' output like later samples. However, it will strictly follow the format.\n\n* You can rearrange code with (only) following commands, as long as they submit to preprocessor standard (https://gcc.gnu.org/onlinedocs/gcc-2.95.3/cpp_1.html):\n\n```\n#ifdef branch1\n#ifdef branch2\n#else\n#endif\n```\n\n* You're not supposed to insert any other directives apart from the above ones or preprocess any directives in the code.\\\n* There's no other #if #ifdef #ifndef #endif directives in the code and no #define #undef related to \"branch1\" \"branch2\", so you don't need to treat preprocessor directives different from normal code.\n\n* Two defines \"branch1\" or \"branch2\" will be turned on one at a time.\n\n* Empty lines should also count as lines, and your output should be exactly matched with two files after processing. However, it's granted that input file end with single '\\n' before EOF, and no extra spaces before '\\n'.\n\n* The char set of input file is all visible ASCII chars (from 33 to 126), '\\n', '\\t', and space(32).  The line break is granted to be '\\n' but not \"\\r\\n\".\\\n* 'Shortest' means the number of lines of the code is minimum. It's not necessarily to output a shortest answer in bytes.\n\n## 输入格式\n\n```\nInput file consists of at most 4000 lines of code or git marks, with each line at most 256 byte including '\\n'.\n\nIt's granted that there's at least one conflict and at least one code line.\n```\n\n## 输出格式\n\n```\nThe code with minimum number of lines that will be the exact match with two branches when different defines on. If there're multiple answers, print any.\n\nThe checker will try to fix some unpleasant issues, including ignore spaces at end of line and extra line breaks at end of file. However, you're recommended to output your answer in the format of samples in order to avoid Wrong Answer caused by Presentation Error.\n\nThe output must be shorter than 5000 lines with each line at most 300 byte including '\\n'. Otherwise, you will receive Wrong Answer verdict.\n```\n\n## 说明\n\n```\nTo show precisely how the input file formated, let's take sample 2 for example, the input file can be verified to be equal to the following string:\n\n\"<<<<<<< branch1\\nint main() {\\n    return 0;\\n}\\n=======\\nint main() {\\n}\\n>>>>>>> branch2\\n\"\n\nand one possible output (as sample output 2) is:\n\n\"int main() {\\n#ifdef branch1\\n    return 0;\\n#endif\\n}\\n\"\n\nNote that if you're running tests on Windows, you have to aware '\\r' issue when you are using getline(). The test data will not contain any '\\r'.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int a, b;\n<<<<<<< branch1\n    cin >> a >> b;\n=======\n    scanf(\"%d%d\", &a, &b);\n>>>>>>> branch2\n    if (a < 0 || b < 0) return 1;\n<<<<<<< branch1\n    cout << a + b << endl;\n=======\n    printf(\"%d\\n\", a + b);a\n>>>>>>> branch2\n}",
+      "output": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int a, b;\n#ifdef branch1\n    cin >> a >> b;\n    if (a < 0 || b < 0) return 1;\n    cout << a + b << endl;\n#else\n    scanf(\"%d%d\", &a, &b);\n    if (a < 0 || b < 0) return 1;\n    printf(\"%d\\n\", a + b);a\n#endif\n}"
+    },
+    {
+      "input": "<<<<<<< branch1\nint main() {\n    return 0;\n}\n=======\nint main() {\n}\n>>>>>>> branch2",
+      "output": "int main() {\n#ifdef branch1\n    return 0;\n#endif\n}"
+    },
+    {
+      "input": "<<<<<<< branch1\nint main() {}\n=======\nint main() {}\n>>>>>>> branch2",
+      "output": "int main() {}"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:35:41.512Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "106551g",
+  "platform": "cf-gyms",
+  "contestId": 106551,
+  "index": "G",
+  "title": "The Meaning of the World",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/106551/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*The meaning of the world must lie outside the world All things in the world are as they are and happen as they happen There is no value in the world —— Tractatus Logico-Philosophicus*\n\nFengmi gives you a string $s$ of length $n$, consisting only of '`(`' and '`)`'.\n\nYou need to support $q$ operations:\n\n1. Flip the $k$-th bracket, i.e., change '`(`' to '`)`' and '`)`' to '`(`'.\n2. Query the length of the longest valid parentheses substring in the interval $[l,r]$.\n\nFormally, you need to compute:\n\n$$f(l,r) = \\max (\\left\\{ j - i + 1 \\mid l \\le i \\le j \\le r \\land \\text{valid}(i,j) \\right\\}\\cup \\{0\\})$$\n\nwhere $\\text{valid}(i,j)$ indicates that the substring $s[i..j]$ is a valid parentheses sequence.\n\nIn this problem, a valid parentheses sequence is defined as follows:\n\n1. The empty sequence is a valid sequence.\n2. If $A$ is a valid sequence, then `(`$A$`)` is also a valid sequence.\n3. If $A$ and $B$ are both valid sequences, then $AB$ is also a valid sequence.\n\n## Input\n\nThe first line contains two integers $n$ and $q$ ($1 \\le n, q \\le 2 \\times 10^5$) — the length of the bracket string and the number of operations.\n\nThe second line contains a string $s$ of length $n$, consisting only of the characters '`(`' and '`)`'. The given string is not guaranteed to be a valid parentheses sequence.\n\nThe next $q$ lines each describe one of the following two operations:\n\n- `1 k` ($1 \\le k \\le n$): flip the $k$-th bracket.\n- `2 l r` ($1 \\le l \\le r \\le n$): query the length of the longest valid parentheses substring in the interval $[l,r]$.\n\n## Output\n\nFor each operation of type $2$, output a single integer on its own line — the answer.\n\n## Note\n\n**Sample 1:**\n\n- Initial string: `()(()())`.\n- First query on interval $[1,8]$: the longest valid parentheses substring is `()(()())` (positions $1-8$), length $8$.\n- Flip the $4$th bracket: `()())())`.\n- Second query on interval $[1,8]$: the longest valid parentheses substring is `()()` (positions $1-4$), length $4$.\n- Flip the $7$th bracket: `()())(()`.\n- Third query on interval $[1,8]$: the longest valid parentheses substring is `()()` (positions $1-4$), length $4$.\n\n**Sample 2:**\n\n- Initial string: `(()())(()())`.\n- First query on interval $[1,12]$: the longest valid parentheses substring is the entire string, length $12$.\n- Flip the $3$rd bracket: `(((())(()())`.\n- Second query on interval $[1,12]$: the longest valid parentheses substring is `(())(()())` (positions $3-12$), length $10$.\n- Flip the $8$th bracket: `(((())())())`.\n- Third query on interval $[1,12]$: the longest valid parentheses substring is `(((())())())` (positions $1-12$), length $12$.\n- Fourth query on interval $[4,9]$: the longest valid parentheses substring is `()` (positions $4-5$), length $2$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "8 5\n()(()())\n2 1 8\n1 4\n2 1 8\n1 7\n2 1 8\n",
+      "output": "8\n4\n4\n"
+    },
+    {
+      "input": "12 6\n(()())(()())\n2 1 12\n1 3\n2 1 12\n1 8\n2 1 12\n2 4 9\n",
+      "output": "12\n10\n12\n2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:34:37.621Z"
+}

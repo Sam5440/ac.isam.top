@@ -1,0 +1,24 @@
+{
+  "id": "nc90206pc",
+  "platform": "nowcoder",
+  "contestId": "90206",
+  "index": "C",
+  "title": "Cheating and Stealing",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/90206/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nGromah is playing PingPong with PJ King. However, Gromah is poor at PingPong and it's difficult for him to beat PJ King in the normal way. So Gromah has to cheat and steal, which is to let PJ King send some points and then change the winning points in one game after the end of the match.\n\nGromah and PJ King have played $n_{}$ times totally, and the results were all recorded as a string $S_{}$ only containing \"W\"(denoting Gromah wins this point) and \"L\"(denoting PJ King wins this point). Now Gromah wants to know that for all $i \\in \\{1, 2, \\cdots, n\\}$, how many games he can win if the winning point equals $i_{}$ in one game(denoted by $f_i(S)$), and you can determine $f_i(S)$ in following procedure:\n\n(1). Check if there is any prefix in current $S_{}$ satisfying $\\max(cnt_W, cnt_L) \\ge i, |cnt_W - cnt_L| \\ge 2$ where $cnt_W, cnt_L$ denotes the number of \"W\"s and \"L\"s in the prefix respectively.\\\n(2). If no such prefix exists, terminate the procedure regardless of the remaining results.\\\n(3). If exists, choose the shortest prefix among all valid prefixes(denoting one game), and add 1 to $f_i(S)$ iff $cnt_W > cnt_L$. Then remove the chosen prefix from $S_{}$ and turn back to step (1).\n\nSince the output is too large, you should only print one integer $\\sum_{i=1}^{|S|} f_i(S) \\times (|S| + 1)^{i-1} \\pmod{998244353}$.\n\n## 输入格式\n\nThe first line contains one integer $n~(1\\le n \\le 10^6)$, denoting the length of the string $S_{}$.\n\nThe second line contains one string $S_{}$ of length $n_{}$, which only contains \"W\" and \"L\".\n\n## 输出格式\n\n```\nOutput one line containing only one integer, denoting the answer.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "9\nLWWWLLWLL",
+      "output": "111",
+      "note": "$f_1(S) = 1$, Gromah wins one game(\"LWWW\"), then PJ King wins one game(\"LL\"), and \"WLL\" remains.\\\n$f_2(S) = 1$, Gromah wins one game(\"LWWW\"), then PJ King wins one game(\"LL\"), and \"WLL\" remains.\\\n$f_3(S) = 1$, Gromah wins one game(\"LWWW\"), then PJ King wins one game(\"LLWL\"), and \"L\" remains.\\\n$f_4(S) = f_5(S) = f_6(S) = f_7(S) = f_8(S) = f_9(S) = 0$, no game finished.\n\nSo the answer equals $1 \\times (9+1)^0 + 1 \\times (9+1)^1 + 1\\times (9+1)^2 = 1 + 10 + 100 = 111$."
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:31:34.629Z"
+}

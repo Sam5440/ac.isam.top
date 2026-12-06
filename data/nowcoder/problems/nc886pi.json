@@ -1,0 +1,24 @@
+{
+  "id": "nc886pi",
+  "platform": "nowcoder",
+  "contestId": "886",
+  "index": "I",
+  "title": "Can They Go to Galar?",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/886/I",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nPokemons are planning their travel to the new region Galar. However, it is difficult to allow all of them to go there due to limited funds.\n\nThere are n pokemons all over the world, numbered from 1 to n. We decide who can go to Galar according to the following rules.\n\nWe start with a cactus (i.e. a connected graph in which every edge belongs to at most one simple cycle) having n vertices and m bidirectional edges, where the i-th vertex represents the pokemon i and each edge has a probability to go through.\n\nPokemons go to Galar in rounds. In the first round, only the pokemon 1 is allowed to go to Galar. In the i-th round ($i = 2, 3, \\ldots$), if pokemon u has got the permission to Galar in the (i - 1)-th round, pokemon v hasn't got the permission yet, and there is an edge between pokemon u and pokemon v with probability w to go through, then pokemon v will have a probability w to go to Galar in this round. If there is no pokemon that can get permission, the further rounds will be skipped. You can see the note after the sample for better understanding of this procedure.\n\nPlease calculate the expected population of pokemons that can travel to Galar. In order to avoid precision issues, output the expected value modulo 998244353. Formally, let the answer be $\\frac{p}{q}$, you need to output the minimum non-negative integer r satisfying that $p \\equiv q r \\pmod{998244353}$. For example, $9 \\equiv 4 \\times 748683267 \\pmod{998244353}$.\n\n## 输入格式\n\nThere are multiple test cases. The first line contains an integer T ($1 \\leq T \\leq 10$), indicating the number of test cases. Test cases are given in the following.\n\nFor each test case, the first line contains two integers n, m ($0 \\leq n, m \\leq 100000$, $n \\geq 1$), representing the number of vertices and the number of edges in the cactus respectively.\n\nEach of the next m lines contains four integers u, v, a, b ($1 \\leq u, v \\leq n$, $0 \\leq a \\leq b \\leq 10^5$, $b \\geq 1$), representing an edge between the u-th vertex and the v-th one with probability $\\frac{a}{b}$ to go through. We ensure that the given graph is a cactus with no self-loops or multiple edges.\n\n## 输出格式\n\n```\nFor each test case, output \"Case #x: y\" in one line (without quotes), where x indicates the case number starting from 1, and y denotes the answer to this test case modulo 998244353.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "2\n2 1\n1 2 1 2\n3 3\n1 2 1 2\n2 3 1 2\n3 1 1 2\n",
+      "output": "Case #1: 499122178\nCase #2: 748683267\n",
+      "note": "In the second example case, there are six possible cases in total as following.\n\n1. $\\lbrace 1 \\rbrace \\to \\emptyset$ with probability $\\frac{1}{4}$.\\\n2. $\\lbrace 1 \\rbrace \\to \\lbrace 2 \\rbrace \\to \\emptyset$ with probablity $\\frac{1}{8}$.\\\n3. $\\lbrace 1 \\rbrace \\to \\lbrace 2 \\rbrace \\to \\lbrace 3 \\rbrace \\to \\emptyset$ with probablity $\\frac{1}{8}$.\\\n4. $\\lbrace 1 \\rbrace \\to \\lbrace 3 \\rbrace \\to \\emptyset$ with probablity $\\frac{1}{8}$.\\\n5. $\\lbrace 1 \\rbrace \\to \\lbrace 3 \\rbrace \\to \\lbrace 2 \\rbrace \\to \\emptyset$ with probablity $\\frac{1}{8}$.\\\n6. $\\lbrace 1 \\rbrace \\to \\lbrace 2, 3 \\rbrace \\to \\emptyset$ with probablity $\\frac{1}{4}$.\n\nHence, the answer is $1 \\times \\frac{1}{4} + 2 \\times \\frac{1}{8} + 3 \\times \\frac{1}{8} + 2 \\times \\frac{1}{8} + 3 \\times \\frac{1}{8} + 3 \\times \\frac{1}{4} = \\frac{9}{4}$."
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:54:18.488Z"
+}

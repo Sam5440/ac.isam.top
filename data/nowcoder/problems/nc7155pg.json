@@ -1,0 +1,24 @@
+{
+  "id": "nc7155pg",
+  "platform": "nowcoder",
+  "contestId": "7155",
+  "index": "G",
+  "title": "Contaminated Milk",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/7155/G",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 32,
+  "statementMd": "## 题目描述\n\nFarmer John, known far and wide for the quality of the milk produced on his farm, is hosting a milk-tasting party for NN of his best friends (1≤N≤501≤N≤50). Unfortunately, of the MM types of milk featured at the party (1≤M≤501≤M≤50), exactly one of them has gone bad, but Farmer John does not know which one! Anyone who drinks the bad milk will later become sick, either during the remainder of the party or afterward.\n\nYou are given a transcript of the party -- who drinks what when, and also who gets sick when. Based on this information, you can deduce which of the milks could possibly be the bad one. Using this knowledge, help Farmer John determine the minimum number of doses of medicine he will need to obtain in order to guarantee that he can cure all of the individuals who become sick, either during or after the party.\n\n## 输入格式\n\n```\nThe first line of the input contains integers N, M,D, and S.\n\nThe next D lines (1≤D≤1000) each contain three integers p,m,tp,m,t, indicating that person p drank milk m at time t. The value of pp is in the range 1…N, m is in the range 1…M, and tt is in the range 1…100. A person may drink the same milk several times, and may also drink several types of milk at the same point in time.\n\nThe next S lines (1≤S≤N) each contain two integers p,tp,t, indicating that person p gets sick at time t. The value of pp is in the range 1…N, and tt is in the range 1…100. Each person gets sick at most once, and they only get sick because they drank the bad milk at some strictly earlier point in time.\n```\n\n## 输出格式\n\n```\nA single integer, specifying the minimum number of doses of medicine Farmer John needs to obtain so that he can guarantee that he will have sufficiently many doses to treat all the people who become sick, both during and after the party.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 4 7 2\n1 1 1\n1 4 1\n1 3 4\n1 2 2\n3 1 3\n2 1 5\n2 2 7\n1 3\n2 8",
+      "output": "3",
+      "note": "```\nThere are 3 people and 4 milk types. Person 1 gets sick at time 3 and person 2 gets sick at time 8. Person 3 does not get sick at the party, although we may still need to consider the possibility that he could become sick later, after the party ends. Let's consider the milk types one by one to see which ones could be contaminated; we know a milk type is potentially bad if everyone who became sick drank that milk type before becoming sick.\n\nMilk 1: Both of the sick people (1 and 2) drank this milk before getting sick, so this could be the bad milk. If so, person 3 also drank it, so it would cause a total of 3 people to get sick (person 3 would become sick after the party).\n\nMilk 2: Both of the sick people drank this milk before getting sick, so this could also be the bad milk. Nobody else drank this milk, so at worst 2 total people could be sick if this is the bad milk.\n\nMilk 3: This cannot be the bad milk because person 1 did not drink it before getting sick -- person 1 drank it at time 4, and got sick at time 3. For milk 3 to be implicated in person 1 getting sick, person 1 would have needed to drink this milk by time 2 at the latest.\n\nMilk 4: This cannot be the bad milk because person 2 did not drink it, and yet person 2 became sick.\n\nThe answer is therefore that Farmer John must obtain 3 doses of medicine, since if milk 1 is bad, then a total of 3 people will need to be cured.\n```"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:48:27.365Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "nc4114pb",
+  "platform": "nowcoder",
+  "contestId": "4114",
+  "index": "B",
+  "title": "小吨的点分治",
+  "titleZh": "小吨的点分治",
+  "url": "https://ac.nowcoder.com/acm/contest/4114/B",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n有一天，小吨向火山哥请教了点分治的写法。火山哥教了小吨如下的点分治算法:\n\n- 初始时当前连通块是整棵树。\n- 首先，在当前连通块中找到任意一个点 ${u}$作为该次的分治中心（不必是重心）。\n- 其次，把点 ${u}$ 在当前连通块中删去，可以得到若干个连通块。对于每个连通块再递归进行这样的操作。\n\n不难发现，小吨从黑心火山哥那里学到的点分治在最坏情况下递归层数可以达到 ${O(n)}$ 层。现在，好奇的小吨想要知道，对于一棵给定的包含 ${n}$ 个节点的树，他有多少种不同的点分治方案呢？因为答案可能很大，你只需要输出它对 $10^9+7$ 取模的值即可。\\\n两种点分治方案不同当且仅当某一个连通块所选的点分治中心不同。\n\n为了避免因为大家所学算法的具体细节不同出现歧义，我们还提供了一份暴力代码来具体描述这个算法。\n\n```\nconst int mod=1e9+7;\nconst int maxn=5005;\nbool vis[maxn];\nvector<int> e[maxn];\nint n;\ninline void view_all(vector<int> &cur,int x,int fa){\n    cur.push_back(x);\n    for(int p: e[x]){\n        if (vis[p]) continue;\n        if (p == fa) continue;\n        view_all(cur, p, x);\n    }\n}\ninline int calc(int x){\n    vector<int> cur;\n    int ans = 0;\n    view_all(cur, x, -1);\n    for(int w: cur){\n        int res = 1;\n        vis[w] = 1;\n        for(int p: e[w]){\n            if (vis[p]) continue;\n            res = 1ll * res * calc(p) % mod;\n        }\n        vis[w] = 0;\n        ans = (ans + res) % mod;\n    }\n    return ans;\n}\ninline int get_ans(){\n    return calc(1);\n}\n```\n\n## 输入格式\n\n第一行一个整数 ${n}$ ，表示这棵树的点数。\\\n接下来 ${n-1}$ 行，每行两个正整数 ${x,y}$ ,表示点 ${x}$ 与点 ${y}$ 之间存在一条边。\\\n点的标号从 ${1}$ 开始。\\\n$1\\le n\\le 5000$,保证给出的是一棵树。\n\n## 输出格式\n\n一行一个整数，表示答案对 $10^9+7$ 取模的值。\n\n## 说明\n\n```\n对于样例一，一共有这五种不同的点分治方案为：\n第一层选\"1\"，第二层选\"2\"，第三层选\"3\"。\n第一层选\"1\"，第二层选\"3\"，第三层选\"2\"。\n第一层选\"2\"，第二层选\"1，3\"。\n第一层选\"3\"，第二层选\"2\"，第三层选\"1\"。\n第一层选\"3\"，第二层选\"1\"，第三层选\"2\"。\n```",
+  "statementZhMd": "## 题目描述\n\n有一天，小吨向火山哥请教了点分治的写法。火山哥教了小吨如下的点分治算法:\n\n- 初始时当前连通块是整棵树。\n- 首先，在当前连通块中找到任意一个点 ${u}$作为该次的分治中心（不必是重心）。\n- 其次，把点 ${u}$ 在当前连通块中删去，可以得到若干个连通块。对于每个连通块再递归进行这样的操作。\n\n不难发现，小吨从黑心火山哥那里学到的点分治在最坏情况下递归层数可以达到 ${O(n)}$ 层。现在，好奇的小吨想要知道，对于一棵给定的包含 ${n}$ 个节点的树，他有多少种不同的点分治方案呢？因为答案可能很大，你只需要输出它对 $10^9+7$ 取模的值即可。\\\n两种点分治方案不同当且仅当某一个连通块所选的点分治中心不同。\n\n为了避免因为大家所学算法的具体细节不同出现歧义，我们还提供了一份暴力代码来具体描述这个算法。\n\n```\nconst int mod=1e9+7;\nconst int maxn=5005;\nbool vis[maxn];\nvector<int> e[maxn];\nint n;\ninline void view_all(vector<int> &cur,int x,int fa){\n    cur.push_back(x);\n    for(int p: e[x]){\n        if (vis[p]) continue;\n        if (p == fa) continue;\n        view_all(cur, p, x);\n    }\n}\ninline int calc(int x){\n    vector<int> cur;\n    int ans = 0;\n    view_all(cur, x, -1);\n    for(int w: cur){\n        int res = 1;\n        vis[w] = 1;\n        for(int p: e[w]){\n            if (vis[p]) continue;\n            res = 1ll * res * calc(p) % mod;\n        }\n        vis[w] = 0;\n        ans = (ans + res) % mod;\n    }\n    return ans;\n}\ninline int get_ans(){\n    return calc(1);\n}\n```\n\n## 输入格式\n\n第一行一个整数 ${n}$ ，表示这棵树的点数。\\\n接下来 ${n-1}$ 行，每行两个正整数 ${x,y}$ ,表示点 ${x}$ 与点 ${y}$ 之间存在一条边。\\\n点的标号从 ${1}$ 开始。\\\n$1\\le n\\le 5000$,保证给出的是一棵树。\n\n## 输出格式\n\n一行一个整数，表示答案对 $10^9+7$ 取模的值。\n\n## 说明\n\n```\n对于样例一，一共有这五种不同的点分治方案为：\n第一层选\"1\"，第二层选\"2\"，第三层选\"3\"。\n第一层选\"1\"，第二层选\"3\"，第三层选\"2\"。\n第一层选\"2\"，第二层选\"1，3\"。\n第一层选\"3\"，第二层选\"2\"，第三层选\"1\"。\n第一层选\"3\"，第二层选\"1\"，第三层选\"2\"。\n```",
+  "samples": [
+    {
+      "input": "3\n1 2\n2 3",
+      "output": "5"
+    },
+    {
+      "input": "10\n1 2\n1 3\n1 4\n4 5\n1 6\n6 7\n3 8\n5 9\n2 10",
+      "output": "78904"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:52:26.072Z"
+}

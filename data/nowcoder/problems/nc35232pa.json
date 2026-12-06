@@ -1,0 +1,28 @@
+{
+  "id": "nc35232pa",
+  "platform": "nowcoder",
+  "contestId": "35232",
+  "index": "A",
+  "title": "SegmentTree",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/35232/A",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\nAs everyone knows , segment tree is an elegant data structure .\n\nOne day , beginner Lucy started to learn segment tree and wrote the following code .\n\n```\n#include <bits/stdc++.h>\n#define mid\t(l + r) / 2\n#define ls\tnow * 2\n#define rs\tnow * 2 + 1\nusing namespace std;\nint n, q, l, r;\nint flag = 0;\nvoid build( int now, int l, int r, int *a )\n{\n\tif ( l == r )\n\t{\n\t\tcin >> a[now]; return;\n\t}\n\tbuild( ls, l, mid, a );\n\tbuild( rs, mid + 1, r, a );\n\ta[now] = a[ls] + a[rs];\n\treturn;\n}\n\nint query( int now, int l, int r, int L, int R, int *a )\n{\n\tif ( a[ls] + a[rs] != a[now] )\n\t\tflag = 1;\n\tif ( L <= l && r <= R )\n\t\treturn(a[now]);\n\tint sum = 0;\n\tif ( L <= mid )\n\t\tsum += query( ls, l, mid, L, R, a );\n\tif ( mid + 1 <= R )\n\t\tsum += query( rs, mid + 1, r, L, R, a );\n\treturn(sum);\n}\n\nint main()\n{\n\tcin >> n >> q;\n\tint a[4 * n];\n\tmemset( a, 0, sizeof(a) );\n\tbuild( 1, 1, n, a );\n\tfor (int i = 1 ; i <= q ; i++ )\n\t{\n\t\tcin >> l >> r;\n\t\tcout << query( 1, 1, n, l, r, a ) << endl;\n\t}\n\treturn 0 ;\n}\n```\n\nAlthough this code made an mistake . But Lucy still passed $T$ testcases and got AC .\n\nNow we know $n$ and $q$ for each testcase , and each $a_i$ is positive and smaller than $1000$ .\n\nEach query $[l,r]$ satisfied $1\\leq l\\leq r \\leq n$ and completely randomly generated .\n\nThe question is , what's the probability of Lucy to get AC ?\n\n## 输入格式\n\nThe first line contains one integer $T(1\\leq T \\leq 10)$ , indicates the number of testcases .\n\nThen $T$ lines , each line contains two integers $n,q$ $(1\\leq n,q\\leq 10^5)$\n\n## 输出格式\n\nIf the answer is $\\frac {A}{B}$ （simplest fraction），print $\\frac {A}{B} mod (10^9+7)$ .",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "2\n8 1000\n16 1000",
+      "output": "1"
+    },
+    {
+      "input": "1\n13 1",
+      "output": "857142864",
+      "note": "When $n=8$ or $n=16$ , the code is completely correct ."
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:59:56.799Z"
+}

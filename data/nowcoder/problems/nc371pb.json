@@ -1,0 +1,29 @@
+{
+  "id": "nc371pb",
+  "platform": "nowcoder",
+  "contestId": "371",
+  "index": "B",
+  "title": "小睿睿的询问",
+  "titleZh": "小睿睿的询问",
+  "url": "https://ac.nowcoder.com/acm/contest/371/B",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n小睿睿的n个妹纸排成一排，每个妹纸有一个颜值val[i]。有m个询问，对于每一个询问，小睿睿想知道区间[L,R]颜值最高而编号最小的妹纸是哪一个\n\n对于妹纸们的颜值val[i]，其生成函数为：\n\n```\nvoid generate_array(int n,int seed)\n{\n    unsigned x = seed;\n    for (int i=1;i<=n;++i)\n    {\n        x ^= x << 13;\n        x ^= x >> 17;\n        x ^= x << 5;\n        val[i]=x%100;\n    }\n}\n```\n\n对于每一组询问，区间[L,R]的生成函数为：\n\n```\nvoid generate_ask(int n,int m,int seedx,int seedy)\n{\n    unsigned x=seedx,y=seedy;\n    for (int i=1;i<=m;++i)\n    {\n        x ^= x << 13;\n        x ^= x >> 17;\n        x ^= x << 5;\n        y ^= y << 13;\n        y ^= y >> 17;\n        y ^= y << 5;\n        L=(x^lastans)%n+1,R=(y^lastans)%n+1;\n        if (L>R)swap(L,R);\n        //解决询问\n    }\n}\n```\n\n其中lastans为上个询问的答案，对于第一个询问，lastans为0\n\n## 输入格式\n\n```\n第1行2个整数n,m，分别表示序列长度和询问次数\n\n第2行3个整数seed,seedx,seedy，意义如题所示\n```\n\n## 输出格式\n\n```\n一行一个整数，表示所有询问的答案的异或和\n```\n\n## 说明\n\n```\n对于30%的数据，n,m<=1000\n\n对于50%的数据，m<=1000000\n\n对于100%的数据，n<=100000,m<=10000000,seedx,seedy,seed<=1000\n```",
+  "statementZhMd": "## 题目描述\n\n小睿睿的n个妹纸排成一排，每个妹纸有一个颜值val[i]。有m个询问，对于每一个询问，小睿睿想知道区间[L,R]颜值最高而编号最小的妹纸是哪一个\n\n对于妹纸们的颜值val[i]，其生成函数为：\n\n```\nvoid generate_array(int n,int seed)\n{\n    unsigned x = seed;\n    for (int i=1;i<=n;++i)\n    {\n        x ^= x << 13;\n        x ^= x >> 17;\n        x ^= x << 5;\n        val[i]=x%100;\n    }\n}\n```\n\n对于每一组询问，区间[L,R]的生成函数为：\n\n```\nvoid generate_ask(int n,int m,int seedx,int seedy)\n{\n    unsigned x=seedx,y=seedy;\n    for (int i=1;i<=m;++i)\n    {\n        x ^= x << 13;\n        x ^= x >> 17;\n        x ^= x << 5;\n        y ^= y << 13;\n        y ^= y >> 17;\n        y ^= y << 5;\n        L=(x^lastans)%n+1,R=(y^lastans)%n+1;\n        if (L>R)swap(L,R);\n        //解决询问\n    }\n}\n```\n\n其中lastans为上个询问的答案，对于第一个询问，lastans为0\n\n## 输入格式\n\n```\n第1行2个整数n,m，分别表示序列长度和询问次数\n\n第2行3个整数seed,seedx,seedy，意义如题所示\n```\n\n## 输出格式\n\n```\n一行一个整数，表示所有询问的答案的异或和\n```\n\n## 说明\n\n```\n对于30%的数据，n,m<=1000\n\n对于50%的数据，m<=1000000\n\n对于100%的数据，n<=100000,m<=10000000,seedx,seedy,seed<=1000\n```",
+  "samples": [
+    {
+      "input": "10 5\n3 5 7",
+      "output": "2",
+      "note": "```\n生成序列：\n\n7 11 47 53 3 7 63 36 55 55\n\n各组询问及答案：\n\n询问：4 6\n\n该询问答案：4\n\n询问：2 6\n\n该询问答案：4\n\n询问：2 2\n\n该询问答案：2\n\n询问：4 8\n\n该询问答案：7\n\n询问：1 9\n\n该询问答案：7\n\n所有询问的答案的异或和：2\n```"
+    },
+    {
+      "input": "100000 10000000\n1 2 3",
+      "output": "5042"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:59:00.922Z"
+}

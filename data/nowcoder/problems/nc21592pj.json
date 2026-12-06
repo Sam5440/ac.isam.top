@@ -1,0 +1,31 @@
+{
+  "id": "nc21592pj",
+  "platform": "nowcoder",
+  "contestId": "21592",
+  "index": "J",
+  "title": "LRU",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/21592/J",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nIt costs a long time for CPUs to access data from memory, so most of CPUs have caches where requests for data can be served faster. To be cost-effective and to enable efficient use of data, caches must be relatively small. Therefore, we must use some policies to choose some data wisely and storage them in the cache.\\\nWe divide the memory into many blocks which have the same size and index them from 1 to $10^9$, and every block has an unique index. A cache will have a capacity for $K$ blocks, which means it can storage at most $K$ blocks simultaneously.\\\nA *cache hit* occurs when the requested block is available in the cache, or we say a cache miss occurs.\\\nNow we introduce a **LRU** (Least Recently Used) placement policy on a fully associative cache.\n\n- If the requested block is available in the cache, a cache hit occurs.\n- If not, CPU can only access the block from the memory and write the block into the cache. If cache is not full, append the block into the cache.\n- If the cache is full, cache is full, the block which haven't been visited for the longest time in the cache will be replaced by the new block.\n\nAn example for cache with capacity of $3$ blocks is shown below.\n\n![image](https://uploadfiles.nowcoder.com/images/20211022/388915_1634872975169/617243D95BB29AF015DAC6C7BF970F01)\n\nThe $8^{th}$, $4^{th}$ and $3^{rd}$ are in the cache when the $6^{th}$ block is requested, so a cache miss occurs. At that time, the cache is full, and we must decide the block to be replaced. The most recent request of $8^{th}$ block is the $13^{th}$ request, the most recent request of $4^{th}$ block is the $14^{th}$ request and the most recent request of $3^{rd}$ block is the $11^{th}$ request. The $3^{rd}$ block will be replaced by the $6^{th}$ block because the $3^{rd}$ block hasn't been visited for longest time.\n\nNow the sequence of requested blocks and the capacity of the cache are given, please determine the minimum capacity for the cache in order to ensure at least K requests to hit the cache.\n\n## 输入格式\n\nThe first line contains two numbers $N$ and $K(1\\le K\\le N\\le 10^5)$, denoting the length of sequence and the number of requests required to be hit.\\\nThe second line contains $N$ integers and the $i^{th}$ number $a_i(1\\le a_i\\le 10^9)$ denoting the index of block requested by the $i^{th}$ request.\n\n## 输出格式\n\nThe output contains only one line.\\\nIf it is possible to enable at least $K$ requests to be hit by the cache, then output a single integer denoting the smallest capacity in blocks, or output \"cbddl\" (without quotes).",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "15 6\n3 4 2 6 4 3 7 4 3 6 3 4 8 4 6",
+      "output": "3"
+    },
+    {
+      "input": "15 5\n3 4 2 6 4 3 7 4 3 6 3 4 8 4 6",
+      "output": "3"
+    },
+    {
+      "input": "15 10\n3 4 2 6 4 3 7 4 3 6 3 4 8 4 6",
+      "output": "cbddl"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:42:37.270Z"
+}

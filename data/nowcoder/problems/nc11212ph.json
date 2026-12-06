@@ -1,0 +1,28 @@
+{
+  "id": "nc11212ph",
+  "platform": "nowcoder",
+  "contestId": "11212",
+  "index": "H",
+  "title": "登录!",
+  "titleZh": "登录!",
+  "url": "https://ac.nowcoder.com/acm/contest/11212/H",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n下图为某网站的登录界面\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623375393726/7EFAA521E6314A9FBF140BB356C5D02E)\n\n由于没有验证码，给了我们可乘之机\n\n查看登录时发生给服务器的数据\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623375464784/1D52BF9B50A7F4F10DBACE4F0227DA23)\n\n发现是${post}$请求实现登录\n\n查看是${post}$内的数据，如下\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623375527150/F45C049533332B0AC431EE8D9D35156C)\n\n${username,password,rememeber\\_me}$都不难理解\n\n${csrfmiddlewaretoken}$经过查找，是隐藏在${html}$源码的表单，${value}$里的值就是我们需要的东西，如下\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623376486534/291E8EBDF7EF45B12E947B288F03951B)\n\n类似以下\n\n```\n<input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hznk1P0gVyn6aArnnaQ7N\">\n```\n\n我们称“关键源码”，我们的${csrfmiddlewaretoken}$就出自此处\n\n目前我们获得了网页代码，你可以提取出${csrfmiddlewaretoken}$吗？\n\n**由于样例三过大，请下载食用:** [点击下载样例三](https://uploadfiles.nowcoder.com/images/20200827/smaple2.zip)\n\n## 输入格式\n\n网页源码【样例和数据的源码均来自实际情况，只做了微调，将汉字和特殊字符用了${\\#}$代替，去除了网页信息】【注意，一个源码内可能有多个“关键源码”，但是关键源码的${value}$值相等】\n\n## 输出格式\n\n输出占一行，${csrfmiddlewaretoken}$\n\n## 说明\n\n```\n保证输入不超过200kb\n```",
+  "statementZhMd": "## 题目描述\n\n下图为某网站的登录界面\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623375393726/7EFAA521E6314A9FBF140BB356C5D02E)\n\n由于没有验证码，给了我们可乘之机\n\n查看登录时发生给服务器的数据\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623375464784/1D52BF9B50A7F4F10DBACE4F0227DA23)\n\n发现是${post}$请求实现登录\n\n查看是${post}$内的数据，如下\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623375527150/F45C049533332B0AC431EE8D9D35156C)\n\n${username,password,rememeber\\_me}$都不难理解\n\n${csrfmiddlewaretoken}$经过查找，是隐藏在${html}$源码的表单，${value}$里的值就是我们需要的东西，如下\n\n![image](https://uploadfiles.nowcoder.com/images/20210611/341872_1623376486534/291E8EBDF7EF45B12E947B288F03951B)\n\n类似以下\n\n```\n<input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hznk1P0gVyn6aArnnaQ7N\">\n```\n\n我们称“关键源码”，我们的${csrfmiddlewaretoken}$就出自此处\n\n目前我们获得了网页代码，你可以提取出${csrfmiddlewaretoken}$吗？\n\n**由于样例三过大，请下载食用:** [点击下载样例三](https://uploadfiles.nowcoder.com/images/20200827/smaple2.zip)\n\n## 输入格式\n\n网页源码【样例和数据的源码均来自实际情况，只做了微调，将汉字和特殊字符用了${\\#}$代替，去除了网页信息】【注意，一个源码内可能有多个“关键源码”，但是关键源码的${value}$值相等】\n\n## 输出格式\n\n输出占一行，${csrfmiddlewaretoken}$\n\n## 说明\n\n```\n保证输入不超过200kb\n```",
+  "samples": [
+    {
+      "input": "<div class=\"col-xs-12\">\n            <form class=\"comment_reply_form\" role=\"form\" enctype=\"multipart/form-data\">\n                <input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hznk1P0gVyn6aArnnaQ7N\">\n                <div data-toggle=\"modal\" data-target=\"#login-modal\">\n                    <textarea class=\"file-comment\" name=\"content\" cols=\"40\" rows=\"2\" maxlength=\"10000\" required title=\"##\" placeholder=\"######...###MarkDown#Latex###\"></textarea>\n                </div>\n            </form>\n            <div class=\"col-md-offset-10 col-md-2 col-sm-offset-9 col-sm-3 col-xs-offset-7 col-xs-5\">\n                <button class=\"form-control btn btn-link\" style=\"border-radius: 5px\"\n                        data-toggle=\"modal\"\n                        data-target=\"#login-modal\" >\n                    ####\n                </button>\n            </div>\n        </div>",
+      "output": "xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hznk1P0gVyn6aArnnaQ7N"
+    },
+    {
+      "input": "<input type=\"hidden\" name=\"csrfmidewaretoken\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hk1P0gVyn6aArnnaQ7N\">\n<input type=\"hidden\" name=\"csrfmiddlewareken\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hznk1P0gVyn6annaQ7N\">\n<input type=\"hidden\" name=\"csrfmiddlewaretoken\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hznk1P0gVyn6aArnnaQ7NA\">\n<input type=\"hidden\" name=\"csrfmiddlewareten\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRoHznk1P0gVyn6aArnnaQ7N\">\n<input type=\"hidden\" name=\"csriddlewaretoken\" value=\"xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19Fr7Hznk1P0gVyn6aArnnaQ7N\">",
+      "output": "xZNCrvTSCAnGTAvySpZ812J5wQKxXiOX5p0l19FRor7Hznk1P0gVyn6aArnnaQ7NA"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:44:54.828Z"
+}

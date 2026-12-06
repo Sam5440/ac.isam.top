@@ -1,0 +1,24 @@
+{
+  "id": "nc3706pf",
+  "platform": "nowcoder",
+  "contestId": "3706",
+  "index": "F",
+  "title": "DNA Sequencing",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/3706/F",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 32,
+  "statementMd": "## 题目描述\n\nFarmer John is studying the geneology of his herd. He has M bulls (1 &lt;= M &lt;= 20) and F cows (1 &lt;= F &lt;= 20). He doesn't know, though, which bovines are potential descendants of which other bovines.\\\nFarmer John does know the unique DNA sequence $DNA_i$ of each and every cow and bull on his farm. $DNA_i$ has length 25 characters and contains only upper-case letters 'A', 'C', 'G', and 'T'. He wants to determine which bovines could possibly be children of which pairs of cows and bulls.\\\nHelp Farmer John make this determination. For each pair of a cow and a bull, print how many of FJ's other bovines could possibly be their children. A bovine can be a child of a given cow and bull if\\\n(1) it is not either of its parents (that is, a cow cannot be its own mother and a bull cannot be its own father)\n\n(2) each position in its DNA sequence matches at least one of the characters in the same position in the two parent sequences\n\n```\nSo for example, 'abc' could come from pair ('axx', 'xbc'), but not from the pair ('aaa', 'bbb').\nConsider three bulls and two cows with these DNA sequences:\n       Bull 1: GTTTTTTTTTTTTTTTTTTTTTTTT\n       Bull 2: AATTTTTTTTTTTTTTTTTTTTTTT\n       Bull 3: GATTTTTTTTTTTTTTTTTTTTTTT\n       Cow 1:  TTTTTTTTTTTTTTTTTTTTTTTTT\n       Cow 2:  ATTTTTTTTTTTTTTTTTTTTTTTT\nBull 2 and cow 1 could be the parents of cow 2:\n       Bull 2: AATTTTTTTTTTTTTTTTTTTTTTT\n       Cow 1:  TTTTTTTTTTTTTTTTTTTTTTTTT\n       Cow 2:  ATTTTTTTTTTTTTTTTTTTTTTTT\nsince cow 2's first letter 'A' could be from Bull 2; cow 2's second letter 'T' could come from cow 1; the remainder of the letters could come from either parent.\nYour goal is to create a matrix of the count of possible offspring of each pairing of bulls and cows.\n```\n\n## 输入格式\n\n* Line 1: Two space-separated integers: M and F\\\n* Lines 2..M+1: Line i+1 gives the DNA sequence of bull i: $DNA_i$\\\n* Lines M+2..M+F+1: Line j+M+1 gives the DNA sequence of cow j: $DNA_j$\n\n## 输出格式\n\n```\n* Lines 1..M: Line i: F space-separated integers. The jth integer is the number of bovines that could be children of the ith bull and jth cow.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "2 3\nTGAAAAAAAAAAAAAAAAAAAAAAA\nAGAAAAAAAAAAAAAAAAAAAAAAA\nATAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAA\nTTAAAAAAAAAAAAAAAAAAAAAAA",
+      "output": "2 1 0\n0 0 2",
+      "note": "```\nTwo bulls' DNA followed by three cows' DNA\nConsider bull 1 and cow 1:\nb1: TGAAAAAAAAAAAAAAAAAAAAAAA\nc1: ATAAAAAAAAAAAAAAAAAAAAAAA\nOne might express the important part of their DNA as {T|A} followed by {G|T}\nHere's the 'matching' tests for bull 0 and cow 0:\nb1: TGAAAAAAAAAAAAAAAAAAAAAAA -- parent, can't be offspring\nb2: AGAAAAAAAAAAAAAAAAAAAAAAA offspring! Matches [TA][GT]\nc1: ATAAAAAAAAAAAAAAAAAAAAAAA -- parent, can't be offspring\nc2: AAAAAAAAAAAAAAAAAAAAAAAAA -- second character is 'A'; must be G or T\nc3: TTAAAAAAAAAAAAAAAAAAAAAAA offspring! Matches [TA][GT]\nThus, the first element of the result matrix is 2. Other elements derived similarly.\n```"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:52:42.597Z"
+}

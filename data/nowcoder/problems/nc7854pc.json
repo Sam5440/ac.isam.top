@@ -1,0 +1,24 @@
+{
+  "id": "nc7854pc",
+  "platform": "nowcoder",
+  "contestId": "7854",
+  "index": "C",
+  "title": "Harder Satisfiability",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/7854/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\nA fully quantified boolean 2-CNF formula is a formula in the following form: *Q*<sub>1</sub>*x*<sub>1</sub>…*Q<sub>n</sub>x<sub>n</sub>* *F*(*x*<sub>1</sub>, …, *x<sub>n</sub>*). Each *Q<sub>i</sub>* is one of two quantifiers: a universal quantifier ∀ (“for all”), or an existential quantifier ∃ (“exists”); and *F* is a conjunction (boolean AND) of *m* clauses *s*∨*t* (boolean OR), where *s* and *t* are some variables (not necessarily different) with or without negation. This formula has no free variables, so it evaluates to either true or false. We can evaluate a given fully quantified formula with a simple recursive algorithm:\n\n1. If there are no quantifiers, return the remaining expression’s value of true or false.\n2. Otherwise, recursively evaluate formulas: *F*<sub>*z*</sub> = *Q*<sub>2</sub>*x*<sub>2</sub>…*Q<sub>n</sub>x<sub>n</sub>* *F*(*z*, *x*<sub>2</sub>, …, *x<sub>n</sub>*) for *z* = 0, 1.\n3. If *Q*<sub>1</sub> = ∃ return *F*<sub>0</sub>∨*F*<sub>1</sub>; otherwise if *Q*<sub>1</sub> = ∀ return *F*<sub>0</sub>∧*F*<sub>1</sub>.\n\n## 输入格式\n\n```\nThe first line of the input contains a single integer t (1 ≤ t ≤ 105) — the number of test cases.\nThe first line of a test case contains two integers n and m (1 ≤ n, m ≤ 105) — the number of variables and the number of clauses in F. The next line contains a string s with n characters describing the quantifiers. If si = ‘A’ then Qi is a universal quantifier ∀, otherwise if si = ‘E’ then si is an existential quantifier ∃.\nNext m lines describe clauses in F. Each line contains two integers ui and vi (−n ≤ ui, vi ≤ n; ui, vi ≠ 0). If ui ≥ 1 then the first variable in the i-th clause is x[ui]. Otherwise, if ui ≤ −1 then the first variable is !x[−ui], i.e. negation of x[−ui]. The second variable in the i-th clause is similarly described by vi.\nThe sum of values of n for all test cases does not exceed 105; the sum of values of m does not exceed 105.\n```\n\n## 输出格式\n\n```\nFor each test case output “TRUE” if the given formula is true or “FALSE” otherwise.\n```\n\n## 说明\n\n```\nAuthor: Andrey Stankevich\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3\n2 2\nAE\n1 -2\n-1 2\n2 2\nEA\n1 -2\n-1 2\n3 2\nAEA\n1 -2\n-1 -3",
+      "output": "TRUE\nFALSE\nFALSE",
+      "note": "```\nThe first sample corresponds to a formula ∀x1 ∃x2 (x1∨x2) ∧ (x1∨x2) = ∀x1 ∃x2 x1⊕x2. For any x1 we can choose x2 = !x1 making it true, hence the formula is true.\nThe second sample changes the order of quantifiers. Now the answer is “FALSE”, because for any value of x1 we can choose x2 = x1 and the formula becomes false.\nThe third formula is ∀x1 ∃x2 ∀x3 (x1 ∨ !x2) ∧ (x1 ∨ !x3). If we substitute x1 = 1, x3 = 1 then no assignment of x2 can make the second clause true, so the formula is false.\n```"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:48:09.020Z"
+}

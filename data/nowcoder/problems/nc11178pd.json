@@ -1,0 +1,25 @@
+{
+  "id": "nc11178pd",
+  "platform": "nowcoder",
+  "contestId": "11178",
+  "index": "D",
+  "title": "都市的柏油路太硬",
+  "titleZh": "都市的柏油路太硬",
+  "url": "https://ac.nowcoder.com/acm/contest/11178/D",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n都市的柏油路太硬\n\n在大都市有一张 n 个城市和 m 条双向泊油路（保证联通），每条泊油路上有长度。\n\n夵森派 觉得没有意思，便定义两城市 A，B 之间的权值为 A 到 B 的所有泊油路上最长的泊油路的最小值（这里解释下权值的定义： A-&gt;B 的某条路径上边权构成一个集合，集合的价值为集合中最大值，而 A，B 的权值为min｛A-&gt;B 路径构成集合的权值｝）\n\n夵森派 用点与点之间的权值（即 $\\frac{n\\times (n-1)}{2}$ 条边）建起了一颗最小生成树，夵森派 会询问这棵最小生成树上两点之间路径上的最大一条边的权值，而你的任务就是回答 夵森派 的问题。\n\n为了减少输入量，Q 组询问使用给定随机数生成器生成。\\\n为了减少输出量，在 Q 组询问后输出所有答案的异或和。\n\n## 输入格式\n\n```\n 输入的第一行包含 N 和 M。\n 接下来 M 行为三个整数A，B，C，表示 A 到 B 之间有一条长度为 C 的双向泊油路。\n 接下来一个整数 Q，a1，a2，代表询问总数和随机树生成器的两个参数。注意 a1，a2 可能达到 unsigned long long 类型。\n\n 关于随机数生成器：\n\ntypedef unsigned long long ull;\null myRand(ull &k1, ull &k2){\n    ull k3 = k1, k4 = k2;\n    k1 = k4;\n    k3 ^= (k3 <<23);\n    k2 = k3 ^ k4 ^ (k3 >>17) ^ (k4 >>26);\n    return k2 + k4;\n}\npair<int,int>myRanq(ull&k1,ull&k2,int MAXN){\n    int x=myRand(k1,k2)%MAXN+1,y=myRand(k1,k2)%MAXN+1;\n    if(x>y)return make_pair(y,x);\n    else return make_pair(x,y);\n}\n\n 调用时传入 myRanq(a1,a2,n)，会返回一个 pair<int,int> 类表示询问的两个端点。\n```\n\n## 输出格式\n\n```\n输出 1 行，表示所有答案的异或和。\n```",
+  "statementZhMd": "## 题目描述\n\n都市的柏油路太硬\n\n在大都市有一张 n 个城市和 m 条双向泊油路（保证联通），每条泊油路上有长度。\n\n夵森派 觉得没有意思，便定义两城市 A，B 之间的权值为 A 到 B 的所有泊油路上最长的泊油路的最小值（这里解释下权值的定义： A-&gt;B 的某条路径上边权构成一个集合，集合的价值为集合中最大值，而 A，B 的权值为min｛A-&gt;B 路径构成集合的权值｝）\n\n夵森派 用点与点之间的权值（即 $\\frac{n\\times (n-1)}{2}$ 条边）建起了一颗最小生成树，夵森派 会询问这棵最小生成树上两点之间路径上的最大一条边的权值，而你的任务就是回答 夵森派 的问题。\n\n为了减少输入量，Q 组询问使用给定随机数生成器生成。\\\n为了减少输出量，在 Q 组询问后输出所有答案的异或和。\n\n## 输入格式\n\n```\n 输入的第一行包含 N 和 M。\n 接下来 M 行为三个整数A，B，C，表示 A 到 B 之间有一条长度为 C 的双向泊油路。\n 接下来一个整数 Q，a1，a2，代表询问总数和随机树生成器的两个参数。注意 a1，a2 可能达到 unsigned long long 类型。\n\n 关于随机数生成器：\n\ntypedef unsigned long long ull;\null myRand(ull &k1, ull &k2){\n    ull k3 = k1, k4 = k2;\n    k1 = k4;\n    k3 ^= (k3 <<23);\n    k2 = k3 ^ k4 ^ (k3 >>17) ^ (k4 >>26);\n    return k2 + k4;\n}\npair<int,int>myRanq(ull&k1,ull&k2,int MAXN){\n    int x=myRand(k1,k2)%MAXN+1,y=myRand(k1,k2)%MAXN+1;\n    if(x>y)return make_pair(y,x);\n    else return make_pair(x,y);\n}\n\n 调用时传入 myRanq(a1,a2,n)，会返回一个 pair<int,int> 类表示询问的两个端点。\n```\n\n## 输出格式\n\n```\n输出 1 行，表示所有答案的异或和。\n```",
+  "samples": [
+    {
+      "input": "7 11\n2 4 2\n1 4 3\n7 2 2\n3 4 3\n5 7 5\n7 3 3\n6 1 1\n6 3 4\n2 4 3\n5 6 3\n7 2 1\n\n10\n114 514",
+      "output": "3",
+      "note": "```\nN≤1e5，M≤5e5，Q≤1e7，C≤2e9。提示：由于读入量较大，请选择较快的读入方式。\n```"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:43:57.195Z"
+}

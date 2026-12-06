@@ -1,0 +1,32 @@
+{
+  "id": "nc110pd",
+  "platform": "nowcoder",
+  "contestId": "110",
+  "index": "D",
+  "title": "矩阵",
+  "titleZh": "矩阵",
+  "url": "https://ac.nowcoder.com/acm/contest/110/D",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n给定两个巨大的方块矩阵A和B (行数高达 7000).请输出A x B 的运算结果，且时限只有 2s。\\\n哈哈！对矩阵乘法的演进历史有些涉猎的人，应该能感受到在 某CPC 上出现这样的题目有多不合理。\n\n为了使这个问题成为可能（？），我们将减小I / O大小。\\\n现在，给定a，b，c，d的四个种子可以通过Xorshift随机数生成器生成输入矩阵。\\\n这里是通过随机数生成器来产生矩阵的实现：\n\n```\nuint32_t x, y, z, w;\nuint32_t xorshift() {\n    uint32_t t = x;\n    t ^= t << 11;\n    t ^= t >> 8;\n    x = y; y = z; z = w;\n    w ^= w >> 19;\n    w ^= t;\n    return w & ((1 << 24) - 1);\n}\nvoid getInputMatrix(\n    int n, uint32_t matrix[][7000],\n    uint32_t a, uint32_t b, uint32_t c, uint32_t d\n) {\n    x = a; y = b; z = c; w = d;\n    for (int i = 0; i < n; ++i) {\n        for (int j = 0; j < n; ++j) {\n            matrix[i][j] = xorshift();\n        }\n    }\n}\n```\n\n另外，您应该将输出矩阵传递给哈希函数(hash function)。\\\n我们会给你另一个数字p来做这件事。\n\n这里是哈希函数的实现。\n\n```\nconst int MOD = 1000000007;\nint hash(int n, long long matrix[][7000], int p) {\n    long long v = 0;\n    for (int i = 0; i < n; ++i) {\n        for (int j = 0; j < n; ++j) {\n            v *= p;\n            v += matrix[i][j];\n            v %= MOD;\n        }\n    }\n    return v;\n}\n```\n\nP.S. 不懂 C++语法的同学们就抱歉啦～\n\n## 输入格式\n\n```\n输入只包含一行，包含十个整数n，Aa，Ab，Ac，Ad，Ba，Bb，Bc，Bd，p。\n矩阵A是通过n，Aa，Ab，Ac，Ad构建getInputMatrix()的。\n矩阵B是通过n，Ba，Bb，Bc，Bd构建getInputMatrix()的。\np是哈希函数。\n```\n\n## 输出格式\n\n```\n令 C = A * B， C 是A矩阵乘以 B 的结果\n请输出一个整数，它是 hash(n,C,p) 的结果\n```\n\n## 说明\n\n```\n1 ≤ n ≤ 7000\n1 ≤Aa，Ab，Ac，Ad，Ba，Bb，Bc，Bd < 232\n2 ≤ p < 109+ 7\n```",
+  "statementZhMd": "## 题目描述\n\n给定两个巨大的方块矩阵A和B (行数高达 7000).请输出A x B 的运算结果，且时限只有 2s。\\\n哈哈！对矩阵乘法的演进历史有些涉猎的人，应该能感受到在 某CPC 上出现这样的题目有多不合理。\n\n为了使这个问题成为可能（？），我们将减小I / O大小。\\\n现在，给定a，b，c，d的四个种子可以通过Xorshift随机数生成器生成输入矩阵。\\\n这里是通过随机数生成器来产生矩阵的实现：\n\n```\nuint32_t x, y, z, w;\nuint32_t xorshift() {\n    uint32_t t = x;\n    t ^= t << 11;\n    t ^= t >> 8;\n    x = y; y = z; z = w;\n    w ^= w >> 19;\n    w ^= t;\n    return w & ((1 << 24) - 1);\n}\nvoid getInputMatrix(\n    int n, uint32_t matrix[][7000],\n    uint32_t a, uint32_t b, uint32_t c, uint32_t d\n) {\n    x = a; y = b; z = c; w = d;\n    for (int i = 0; i < n; ++i) {\n        for (int j = 0; j < n; ++j) {\n            matrix[i][j] = xorshift();\n        }\n    }\n}\n```\n\n另外，您应该将输出矩阵传递给哈希函数(hash function)。\\\n我们会给你另一个数字p来做这件事。\n\n这里是哈希函数的实现。\n\n```\nconst int MOD = 1000000007;\nint hash(int n, long long matrix[][7000], int p) {\n    long long v = 0;\n    for (int i = 0; i < n; ++i) {\n        for (int j = 0; j < n; ++j) {\n            v *= p;\n            v += matrix[i][j];\n            v %= MOD;\n        }\n    }\n    return v;\n}\n```\n\nP.S. 不懂 C++语法的同学们就抱歉啦～\n\n## 输入格式\n\n```\n输入只包含一行，包含十个整数n，Aa，Ab，Ac，Ad，Ba，Bb，Bc，Bd，p。\n矩阵A是通过n，Aa，Ab，Ac，Ad构建getInputMatrix()的。\n矩阵B是通过n，Ba，Bb，Bc，Bd构建getInputMatrix()的。\np是哈希函数。\n```\n\n## 输出格式\n\n```\n令 C = A * B， C 是A矩阵乘以 B 的结果\n请输出一个整数，它是 hash(n,C,p) 的结果\n```\n\n## 说明\n\n```\n1 ≤ n ≤ 7000\n1 ≤Aa，Ab，Ac，Ad，Ba，Bb，Bc，Bd < 232\n2 ≤ p < 109+ 7\n```",
+  "samples": [
+    {
+      "input": "1 2 3 4 5 6 7 8 9 10",
+      "output": "50873769"
+    },
+    {
+      "input": "2 3 4 5 6 7 8 9 10 11",
+      "output": "891416296"
+    },
+    {
+      "input": "7000 7001 7002 7003 7004 7005 7006 7007 7008 7009",
+      "output": "276810293"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T18:01:13.151Z"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "nc101964pf",
+  "platform": "nowcoder",
+  "contestId": "101964",
+  "index": "F",
+  "title": "随机棋盘(Hard Version)",
+  "titleZh": "随机棋盘(Hard Version)",
+  "url": "https://ac.nowcoder.com/acm/contest/101964/F",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\n**本题为问题的困难版本，与简单版本的唯一区别在于 $n$ 的取值范围不同。**\n\n这天，我们试图解决下面这个问题：\n\n〖引用开始〗\n\n在 $n$ 行 $n$ 列的棋盘上，一共有 $n \\times n$ 个位置可以放置棋子。我们使用 $(i,j)$ 表示网格中从上往下数第 $i$ 行和从左往右数第 $j$ 列的单元格。你需要在棋盘中挑选 $n$ 个位置，每个位置上放置一枚象棋棋子中的“车”。求解摆放 $n$ 辆车，且任意两车都无法互相攻击到的方案数。两个方案视为相同，当且仅当这 $n$ 辆车在棋盘上的摆放位置完全相同。\n\n在象棋中，“车”的攻击范围为其所在的一整行以及一整列。为了方便描述，我们使用一个 $6 \\times 6$ 的棋盘举例，用 $0$ 表示可以放置车的位置；用 $\\color{purple}{\\texttt{C}}$ 表示已经放在棋盘中的一辆“车”，其位于 $(3,4)$ 位置；用 $\\texttt{X}$ 标记这辆车的攻击范围，如公式所示：\n\n$\\begin{bmatrix}0 & 0 & 0& \\texttt{X}&0 & 0\\\\0 & 0& 0& \\texttt{X} & 0 & 0\\\\\\texttt{X} & \\texttt{X} & \\texttt{X}&\\color{purple}{\\texttt{C}}&\\texttt{X} & \\texttt{X}\\\\0 & 0 & 0& \\texttt{X}&0 & 0\\\\0 & 0 & 0& \\texttt{X}&0 & 0\\\\0 & 0 & 0& \\texttt{X}&0 & 0\\end{bmatrix}$\n\n此时，如果要放置第二辆“车”，那么应该选择公式中为 $0$ 的位置，其余的位置都会被第一辆“车”的攻击到。\n\n在 $6 \\times 6$ 的样例中，一个可行的摆放方案为：\n\n$\\begin{bmatrix}0 & 0 & 0& \\color{purple}{\\texttt{C}}&0 & 0\\\\0 & 0& \\color{purple}{\\texttt{C}}& 0 & 0 & 0\\\\0 & \\color{purple}{\\texttt{C}} & 0& 0&0 & 0\\\\\\color{purple}{\\texttt{C}} & 0 & 0& 0&0 & 0\\\\0 & 0 & 0& 0&\\color{purple}{\\texttt{C}} & 0\\\\0 & 0 & 0& 0&0 & \\color{purple}{\\texttt{C}}\\end{bmatrix}$\n\n〖引用结束〗\n\n由于这个问题太简单，因此，你打算对棋盘进行一些变化。你将会书写一个程序，在棋盘上的随机位置生成禁止标记，这些位置上将不再能放置车。生成完毕后，再进行上述引用问题的求解。随机程序的逻辑为：\\\n$\\hspace{23pt}\\bullet\\,$生成一个长度为 $\\left\\lfloor\\frac{n}{2}\\right\\rfloor$ 的排列 $p$，随后将其中的元素打乱。\\\n$\\hspace{23pt}\\bullet\\,$记打乱后的排列为 $\\left\\{p_1,p_2,\\cdots,p_{\\left\\lfloor\\frac{n}{2}\\right\\rfloor}\\right\\}$，取出第 $i$ 个元素 $p_i$，随后在棋盘中 $(2 \\times p_i-1,2 \\times i-1)$、$(2 \\times p_i,2 \\times i-1)$、$(2 \\times p_i,2 \\times i)$ 三个位置生成禁止标记。\n\n例如，在 $6 \\times 6$ 的棋盘上，若得到的打乱后的排列为 $p=(2,3,1)$，使用 $1$ 表示有禁止标记的位置，棋盘的情况如公式所示：\n\n$\\begin{bmatrix}0 & 0 & 0& 0&1 & 0\\\\0 & 0& 0& 0 & 1 & 1\\\\1 & 0 & 0& 0&0 & 0\\\\1 & 1 & 0& 0&0 & 0\\\\0 & 0 & 1& 0&0 & 0\\\\0 & 0 & 1& 1&0 & 0\\end{bmatrix}$\n\n一个可行的摆放方案为：\n\n$\\begin{bmatrix}0 & 0 & 0& \\color{purple}{\\texttt{C}}&1 & 0\\\\0 & 0& \\color{purple}{\\texttt{C}}& 0 & 1 & 1\\\\1 & \\color{purple}{\\texttt{C}} & 0& 0&0 & 0\\\\1 & 1 & 0& 0&0 & \\color{purple}{\\texttt{C}}\\\\0 & 0 & 1& 0&\\color{purple}{\\texttt{C}} & 0\\\\\\color{purple}{\\texttt{C}} & 0 & 1& 1&0 & 0\\end{bmatrix}$\n\n现在，使用上述提到的随机程序生成棋盘，并进行上述问题的求解。求解最终的棋盘上摆放 $n$ 辆车、且任意两车都无法互相攻击到的方案数的期望。你需要将答案对 $998\\,244\\,353$ 取模后输出。\n\n## 输入格式\n\n在一行上输入一个正整数 $n\\left(2 \\leq n \\leq {\\color{orange}{\\pmb{2 \\times 10^5}}}\\right)$ 代表棋盘的边长，保证 $n$ 是偶数。\n\n## 输出格式\n\n输出一个整数，代表期望。\\\n可以证明答案可以表示为一个不可约分数 $\\tfrac{p}{q}$，为了避免精度问题，请直接输出整数 $\\left(p \\times q^{-1} \\bmod M\\right)$ 作为答案，其中 $M = 998\\,244\\,353$ ，$q^{-1}$ 是满足 $q\\times q^{-1} \\equiv 1 \\pmod{M}$ 的整数。\\\n更具体地，你需要找到一个整数 $x \\in [0, M)$ 满足 $x \\times q$ 对 $M$ 取模等于 $p$，您可以查看样例解释得到更具体的说明。",
+  "statementZhMd": "## 题目描述\n\n**本题为问题的困难版本，与简单版本的唯一区别在于 $n$ 的取值范围不同。**\n\n这天，我们试图解决下面这个问题：\n\n〖引用开始〗\n\n在 $n$ 行 $n$ 列的棋盘上，一共有 $n \\times n$ 个位置可以放置棋子。我们使用 $(i,j)$ 表示网格中从上往下数第 $i$ 行和从左往右数第 $j$ 列的单元格。你需要在棋盘中挑选 $n$ 个位置，每个位置上放置一枚象棋棋子中的“车”。求解摆放 $n$ 辆车，且任意两车都无法互相攻击到的方案数。两个方案视为相同，当且仅当这 $n$ 辆车在棋盘上的摆放位置完全相同。\n\n在象棋中，“车”的攻击范围为其所在的一整行以及一整列。为了方便描述，我们使用一个 $6 \\times 6$ 的棋盘举例，用 $0$ 表示可以放置车的位置；用 $\\color{purple}{\\texttt{C}}$ 表示已经放在棋盘中的一辆“车”，其位于 $(3,4)$ 位置；用 $\\texttt{X}$ 标记这辆车的攻击范围，如公式所示：\n\n$\\begin{bmatrix}0 & 0 & 0& \\texttt{X}&0 & 0\\\\0 & 0& 0& \\texttt{X} & 0 & 0\\\\\\texttt{X} & \\texttt{X} & \\texttt{X}&\\color{purple}{\\texttt{C}}&\\texttt{X} & \\texttt{X}\\\\0 & 0 & 0& \\texttt{X}&0 & 0\\\\0 & 0 & 0& \\texttt{X}&0 & 0\\\\0 & 0 & 0& \\texttt{X}&0 & 0\\end{bmatrix}$\n\n此时，如果要放置第二辆“车”，那么应该选择公式中为 $0$ 的位置，其余的位置都会被第一辆“车”的攻击到。\n\n在 $6 \\times 6$ 的样例中，一个可行的摆放方案为：\n\n$\\begin{bmatrix}0 & 0 & 0& \\color{purple}{\\texttt{C}}&0 & 0\\\\0 & 0& \\color{purple}{\\texttt{C}}& 0 & 0 & 0\\\\0 & \\color{purple}{\\texttt{C}} & 0& 0&0 & 0\\\\\\color{purple}{\\texttt{C}} & 0 & 0& 0&0 & 0\\\\0 & 0 & 0& 0&\\color{purple}{\\texttt{C}} & 0\\\\0 & 0 & 0& 0&0 & \\color{purple}{\\texttt{C}}\\end{bmatrix}$\n\n〖引用结束〗\n\n由于这个问题太简单，因此，你打算对棋盘进行一些变化。你将会书写一个程序，在棋盘上的随机位置生成禁止标记，这些位置上将不再能放置车。生成完毕后，再进行上述引用问题的求解。随机程序的逻辑为：\\\n$\\hspace{23pt}\\bullet\\,$生成一个长度为 $\\left\\lfloor\\frac{n}{2}\\right\\rfloor$ 的排列 $p$，随后将其中的元素打乱。\\\n$\\hspace{23pt}\\bullet\\,$记打乱后的排列为 $\\left\\{p_1,p_2,\\cdots,p_{\\left\\lfloor\\frac{n}{2}\\right\\rfloor}\\right\\}$，取出第 $i$ 个元素 $p_i$，随后在棋盘中 $(2 \\times p_i-1,2 \\times i-1)$、$(2 \\times p_i,2 \\times i-1)$、$(2 \\times p_i,2 \\times i)$ 三个位置生成禁止标记。\n\n例如，在 $6 \\times 6$ 的棋盘上，若得到的打乱后的排列为 $p=(2,3,1)$，使用 $1$ 表示有禁止标记的位置，棋盘的情况如公式所示：\n\n$\\begin{bmatrix}0 & 0 & 0& 0&1 & 0\\\\0 & 0& 0& 0 & 1 & 1\\\\1 & 0 & 0& 0&0 & 0\\\\1 & 1 & 0& 0&0 & 0\\\\0 & 0 & 1& 0&0 & 0\\\\0 & 0 & 1& 1&0 & 0\\end{bmatrix}$\n\n一个可行的摆放方案为：\n\n$\\begin{bmatrix}0 & 0 & 0& \\color{purple}{\\texttt{C}}&1 & 0\\\\0 & 0& \\color{purple}{\\texttt{C}}& 0 & 1 & 1\\\\1 & \\color{purple}{\\texttt{C}} & 0& 0&0 & 0\\\\1 & 1 & 0& 0&0 & \\color{purple}{\\texttt{C}}\\\\0 & 0 & 1& 0&\\color{purple}{\\texttt{C}} & 0\\\\\\color{purple}{\\texttt{C}} & 0 & 1& 1&0 & 0\\end{bmatrix}$\n\n现在，使用上述提到的随机程序生成棋盘，并进行上述问题的求解。求解最终的棋盘上摆放 $n$ 辆车、且任意两车都无法互相攻击到的方案数的期望。你需要将答案对 $998\\,244\\,353$ 取模后输出。\n\n## 输入格式\n\n在一行上输入一个正整数 $n\\left(2 \\leq n \\leq {\\color{orange}{\\pmb{2 \\times 10^5}}}\\right)$ 代表棋盘的边长，保证 $n$ 是偶数。\n\n## 输出格式\n\n输出一个整数，代表期望。\\\n可以证明答案可以表示为一个不可约分数 $\\tfrac{p}{q}$，为了避免精度问题，请直接输出整数 $\\left(p \\times q^{-1} \\bmod M\\right)$ 作为答案，其中 $M = 998\\,244\\,353$ ，$q^{-1}$ 是满足 $q\\times q^{-1} \\equiv 1 \\pmod{M}$ 的整数。\\\n更具体地，你需要找到一个整数 $x \\in [0, M)$ 满足 $x \\times q$ 对 $M$ 取模等于 $p$，您可以查看样例解释得到更具体的说明。",
+  "samples": [
+    {
+      "input": "2",
+      "output": "0",
+      "note": "在这个样例中，使用随机程序生成得到的唯一的棋盘为 $\\begin{bmatrix}1 & 0\\\\1 & 1\\end{bmatrix}$，不存在任何摆放方案。"
+    },
+    {
+      "input": "6",
+      "output": "142"
+    },
+    {
+      "input": "114514",
+      "output": "470739166"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:29:49.203Z"
+}

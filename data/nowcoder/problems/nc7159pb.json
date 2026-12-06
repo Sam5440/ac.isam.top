@@ -1,0 +1,29 @@
+{
+  "id": "nc7159pb",
+  "platform": "nowcoder",
+  "contestId": "7159",
+  "index": "B",
+  "title": "COWBASIC",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/7159/B",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nBessie has invented a new programming language, but since there is no compiler yet, she needs your help to actually run her programs.\n\nCOWBASIC is a simple, elegant language. It has two key features: addition and MOO loops. Bessie has devised a clever solution to overflow: all addition is done modulo $10^9+7$. But Bessie's real achievement is the MOO loop, which runs a block of code a fixed number of times. MOO loops and addition can, of course, be nested.\n\nGiven a COWBASIC program, please help Bessie determine what number it returns.\n\n## 输入格式\n\n```\nYou are given a COWBASIC program at most 100 lines long, with each line being at most 350 characters long. A COWBASIC program is a list of statements.\nThere are three types of statements:\n<variable> = <expression>\n<literal> MOO {\n<list of statements>\n}\nRETURN <variable>\nThere are three types of expressions:\n<literal>\n<variable>\n( <expression> ) + ( <expression> )\nA literal is a positive integer at most 100,000.\nA variable is a string of at most 10 lowercase English letters.\nIt is guaranteed that no variable will be used or RETURNed before it is defined. It is guaranteed that RETURN will happen exactly once, on the last line of the program.\n```\n\n## 输出格式\n\n```\nOutput a single positive integer, giving the value of the RETURNed variable.\n```\n\n## 说明\n\n```\nScoring:\n\nIn 20 percent of all test cases - MOO loops are not nested.\n\nIn another 20 percent of all test cases - The program only has 1 variable. MOO loops can be nested.\n\nIn the remaining test cases, there are no further restrictions.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "x = 1\n10 MOO {\n  x = ( x ) + ( x )\n}\nRETURN x",
+      "output": "1024",
+      "note": "This COWBASIC program computes $2^{10}$."
+    },
+    {
+      "input": "n = 1\nnsq = 1\n100000 MOO {\n  100000 MOO {\n    nsq = ( nsq ) + ( ( n ) + ( ( n ) + ( 1 ) ) )\n    n = ( n ) + ( 1 )\n  }\n}\nRETURN nsq",
+      "output": "4761",
+      "note": "This COWBASIC program computes $(10^5∗10^5+1)^2$ (modulo $10^9+7$)."
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:46:55.185Z"
+}

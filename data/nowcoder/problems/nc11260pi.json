@@ -1,0 +1,23 @@
+{
+  "id": "nc11260pi",
+  "platform": "nowcoder",
+  "contestId": "11260",
+  "index": "I",
+  "title": "Incentive Model",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/11260/I",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\nIn the block-chain, miners compete for proposing a valid block to append it to the current blockchain, which is incentivized by rewards. The chance of winning the competition usually depends on the resource controlled by miners, e.g., computation power. Despite its popularity, PoW (Power of Work) incurs massive energy consumption as the mining competition relies on computation power. To eradicate the waste of computation resources, PoS (Power of Stake) protocols are invented, where the competition depends on staking power instead.\n\nThere is a PoS incentive model that uses the multi-lottery PoS incentive policy. Stakeholders of ML-PoS blockchains create a valid block if a candidate block satisfies the condition that $Hash(\\text{time},\\cdots)< \\text{stake}$ , where $\\text{time}$ represents the timestamp when the candidate block is generated. Since $Hash(\\cdot)$ is uniformly distributed in the range $[0,2^{256}-1]$, the event that a candidate block becomes valid is very well approximated to a Poisson random variable with a success probability of $\\frac{ \\text{stake}}{2^{256}}$. Thus, if a miner possesses more stakes, he/she is more likely to create a new block successfully. Moreover, miners will try at different timestamps until a candidate block becomes valid. The trials are independent of timestamps following the same Poisson distribution.\n\nNow, Cuber QQ considers the two-miner scenario where miner A and miner B are competing for proposing blocks in the network. Initially, the **resource (stake)** share of miner A (resp. B) is a (resp. b). Without loss of generality, a and b are normalized such that a+b=1. We refer to $T_A$ (resp. $T_B$) as the number of timestamps miner A (resp. B) has checked until A (resp. B) meets the first success timestamp. It is easy to see that $T_A$ and $T_B$ follow geometric distributions with probability parameters $p_A=\\frac{ a}{2^{256}}$ and $p_B=\\frac{b}{2^{256}}$, respectively, i.e., $\\text{Pr}[T_A=t]=(1-p_A)^{t-1}p_A$, If miner A wins the next block, A must find a valid block earlier than B such that  $T_A<T_B$ .\n\nEach turn, the miner who successfully creates a new block will be rewarded an incentive w, so the chance that A can win a block not only depends on the initial staking power (i.e., a) but also relies on previous mining outcomes. Specifically, the probability of A proposing a new block is determined by A's current staking power, including the initial stakes and the earned stakes. For example, if a miner is ``lucky'' to mine some blocks, his/her expected rewards will be improved in the future as the volume of her stakes increases. We also assume both miners A and B do not perform additional action after a mining game starts.\n\nCuber QQ uses $\\lambda_A$ (resp. $\\lambda_B$) to denote the fraction of the total reward that miner A (resp. B) received (obviously, $\\lambda_A+\\lambda_B=1$). Two miners are competing for n blocks in total. He now wants to know $\\mathbb{E}[n \\cdot \\lambda_A]$, i.e., the reward of miner A (**number of the blocks that miner A will win**) in expectation.\n\n## 输入格式\n\nThe first and only line contains four space-separated positive integers n, w, x and y ($1\\le n,w< 998~244~353,0\\le x\\le  y < 998~244~353,y>0$). Then $a=\\frac{x}{y}$ and $b=1-a=1-\\frac{x}{y}$ .\n\n## 输出格式\n\nOutput one integer --- the reward of miner A (number of the blocks that miner A will win) in expectation modulo 998244353.\n\nFormally, let M=998244353. It can be shown that the answer can be expressed as an irreducible fraction $\\frac{p}{q}$, where p and q are integers and $q \\not \\equiv 0 \\pmod{M}$. Output the integer equal to $p\\cdot q^{-1}\\mod M$. In other words, output such an integer x that $0\\le x < M$ and $x \\cdot q \\equiv p \\pmod{M}$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "1 1 0 1",
+      "output": "0"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:44:21.135Z"
+}

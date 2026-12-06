@@ -1,0 +1,24 @@
+{
+  "id": "nc14055pm",
+  "platform": "nowcoder",
+  "contestId": "14055",
+  "index": "M",
+  "title": "Stone Games",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/14055/M",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\nThere are $n$ piles of stones, the $i$-th of which contains $s_i$ stones. The tiles are numbered from $1$ to $n$. Rika and Satoko are playing a game on it.\n\nDuring each round of the game, Rika chooses some piles from all $n$ piles. Let denote the set of all chosen piles as $S$. Satoko then writes a non-negative integer $x$. If Rika takes some piles from $S$ with the number of stones among all the taken piles equal to $x$, she wins the game, while otherwise (Rika cannot find such piles) Satoko wins the game. Note that each tile can be taken at most once during a round, and it is possible that Rika does not pick up any tile (when $x=0$).\n\nThere are $Q$ rounds of game in total, and for the $i$-th round of game Rika will let $S$ be the set of all piles with index between $l_i$ and $r_i$. For each round, Satoko wonders the minimum integer $x$ she can write to win the game. As you are a master of programming, it is your turn to solve the problem!\n\n## 输入格式\n\nThe first line of input contains two integers $n$ and $Q$, where $n(1\\leq n\\leq 10^6)$ is the number of tiles and $Q(1\\leq Q\\leq 10^5)$ is the number of the rounds of the games.The second line contains $n$ integers $s_1,...,s_n$, the $i$-th of which, $s_i(1\\leq s_i\\leq 10^9)$, indicates the number of stones in the tile with index $i$.Satoko wants you to compute the answers immediately after Rika chooses the interval, so she uses the following method to encrypt the input. The $i$-th of the next $Q$ lines contains two integers $l_i',r_i'(1\\leq l_i', r_i'\\leq n)$. The chosen index range for the $i$-th round, $l_i,r_i$, can be computed by the following formula:\\\n$l_i = \\min\\{ (l_i'+ans_{i-1}) \\bmod n+1, (r_i'+ans_{i-1}) \\bmod n+1 \\}$ $r_i = \\max\\{ (l_i'+ans_{i-1}) \\bmod n+1, (r_i'+ans_{i-1}) \\bmod n+1 \\}$\\\nwhere $ans_i$ denotes the answer for the $i$-th round of the game (and thus $ans_{i-1}$ is the answer for the previous round). You can assume that $ans_0=0$. It is clear that under the given constraints, $1\\leq l_i\\leq r_i\\leq n$ holds.\n\n## 输出格式\n\nOutput $Q$ lines, the $i$-th of which contains a single integer $ans_i$, denoting the minimum integer $x$ Satoko can choose to win the $i$-th round of the game.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "5 5\n1 4 2 1 6\n1 3\n2 1\n2 4\n1 4\n3 4",
+      "output": "8\n15\n4\n9\n4",
+      "note": "In the example above, the actual query intervals are $[2,4]$, $[1,5]$, $[3,5]$, $[1,4]$ and $[3,4]$."
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:59:41.076Z"
+}

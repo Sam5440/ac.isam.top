@@ -1,0 +1,24 @@
+{
+  "id": "106252f",
+  "platform": "cf-gyms",
+  "contestId": 106252,
+  "index": "F",
+  "title": "The Bond Beyond Time",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/106252/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Sulfox the fennec fox has built a maze and invited his two friends, Alice and Bob, to try it. The maze can be abstracted as a simple, connected undirected graph with $n$ vertices and $m$ edges, where Alice and Bob start at two distinct specified vertices.\n\nBefore any player moves, Sulfox must choose a direction for every undirected edge, turning the maze into a directed graph. Then, in an attempt to find each other, both players move in rounds within the oriented maze. In each round, they act simultaneously and independently, neither leaving marks nor communicating; rather, they adopt the \"most brainless\" strategy:\n\n- If a player is currently at a vertex that has one or more outgoing edges, they arbitrarily traverse an outgoing edge to the adjacent vertex;\n- otherwise, if their current vertex has no outgoing edges, they remain at that vertex.\n\nSulfox, being proud of his maze-design skills, wants to orient the passages so that Alice and Bob can never meet. Given the undirected graph and the starting vertices of Alice and Bob, please help Sulfox orient every edge so that no matter how Alice and Bob make their choices in every round, they will never occupy the same vertex at the end of any round. If such orientation does not exist, report it.\n\n## Input\n\nThe first line of the input contains an integer $T$ ($1 \\le T \\le 1\\,000$), denoting the number of test cases. For each test case:\n\nThe first line contains four integers $n$ ($2 \\le n \\le 300$), $m$ ($n - 1 \\le m \\le \\frac{n (n - 1)}{2}$), $x$, and $y$ ($1 \\le x, y \\le n$, $x \\neq y$), denoting the number of vertices and edges in the maze, and the starting vertices of Alice and Bob, respectively.\n\nEach of the next $m$ lines contains two integers $u$ and $v$ ($1 \\le u, v \\le n$), describing an undirected edge connecting vertices $u$ and $v$. It is guaranteed that the given graph is connected and contains no self-loops or multiple edges.\n\nIt is guaranteed that there is at most $1$ test case with $n$ greater than $30$.\n\n## Output\n\nFor each test case:\n\nIf it is possible to orient all edges so that Alice and Bob can never occupy the same vertex at the end of any round, print \"`Yes`\" (without quotes) in the first line.\n\nThen output $m$ lines, each containing two integers $u'$ and $v'$ ($1 \\le u', v' \\le n$), describing a directed edge from $u'$ to $v'$. The unordered pair $(u', v')$ must correspond to an existing undirected edge in the input. The edges may be printed in any order.\n\nIf no valid orientation exists, output a single line containing \"`No`\" (without quotes).\n\n## Note\n\nFor the first test case of the sample case, a valid orientation is illustrated as follows. In the first round, Alice must move from vertex $2$ to vertex $1$, while Bob must move from vertex $4$ to vertex $5$. After this round, both players are at vertices with no outgoing edges and will remain there forever, thus never meeting.\n\n![image](https://espresso.codeforces.com/2346857db37d89bef5f0ef2ff1742ce5a58e2f82.png)\n\nFor the second test case of the sample case, a valid orientation is illustrated as follows. Both players are confined to the cycle $1 \\to 2 \\to 3 \\to 4 \\to 1$. Since they both advance one step along the cycle in each round, Alice will always remain one step behind Bob, thus never meeting.\n\n![image](https://espresso.codeforces.com/4a3cd27e4ae95589850ec39eb21baf208fd693f1.png)\n\nFor the third test case of the sample case, with only one edge connecting the two vertices, directing it $1 \\to 2$ forces Alice to move to Bob's vertex, whereas directing it $2 \\to 1$ forces Bob to move to Alice's vertex. Since one player always joins the stationary player, a meeting is unavoidable regardless of the orientation.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3\n5 4 2 4\n1 2\n2 3\n3 4\n4 5\n5 7 1 2\n1 2\n2 3\n3 4\n4 5\n1 5\n3 5\n1 4\n2 1 1 2\n1 2\n",
+      "output": "Yes\n2 1\n3 2\n3 4\n4 5\nYes\n1 2\n2 3\n3 4\n4 1\n5 1\n5 3\n5 4\nNo\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:46:39.990Z"
+}

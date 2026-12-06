@@ -1,0 +1,25 @@
+{
+  "id": "nc880pb",
+  "platform": "nowcoder",
+  "contestId": "880",
+  "index": "B",
+  "title": "181045 / 克洛涅的多项式",
+  "titleZh": "181045 / 克洛涅的多项式",
+  "url": "https://ac.nowcoder.com/acm/contest/880/B",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n克洛涅修女来到了这所孤儿院。Sister 很快就和大家打成一片，开始了捉迷藏的游戏。\n\nSister 今天藏起来了一个 n 次的多项式 F(x)。同时，作为线索，她给出了一个 m 次的多项式 G(x) 。这里 m &lt; n 。她又给出了一个有恰好 n 个不同元素的集合 S 。Sister 说，她藏起来的多项式满足两个性质：\n\n1. 最高次项系数为 1 。\n\n2. 对于所有 S 中的元素 x ，都有 F(x) = G(x) 。即，$\\forall x \\in S, F(x)=G(x)$ 。\n\n有了这些线索和条件， Sister 藏起来的多项式就可以被唯一确定了。诺曼心中已有了答案。那么，你能不能找得比诺曼更快呢？\n\n为了方便，你只需要回答将 x=k 代入 Sister 的多项式后的值除以 998244353 后的余数即可。也就是 $F(k) \\bmod 998244353$ 的值。\n\n由于读入文件较大，请使用较快的读入方式。\n\n这里给出一个 C++ 的快速读入板子：\n\n> namespace io {\\\n>     const int SIZE = 1e7 + 10;\\\n>     char inbuff[SIZE];\\\n>     char *l, *r;\\\n>     inline void init() {\\\n>         l = inbuff;\\\n>         r = inbuff + fread(inbuff, 1, SIZE, stdin);\\\n>     }\\\n>     inline char gc() {\\\n>         if (l == r) init();\\\n>         return (l != r) ? *(l++) : EOF;\\\n>     }\\\n>     void read(int &x) {\\\n>         x = 0; char ch = gc();\\\n>         while(!isdigit(ch)) ch = gc();\\\n>         while(isdigit(ch)) x = x * 10 + ch - '0', ch = gc();\\\n>     }\\\n> } using io::read;\n\n在主程序中 read(x); 即可。\n\n## 输入格式\n\n输入的第一行包含三个整数 n, m, k ，意义如题面所述。\\\n第二行包含 n 个整数，表示所给出集合中的元素。保证集合中元素互不相同。\\\n第三行包含 m+1 个整数，表示所给多项式 G(x) 的各项系数。这一行中第 $i \\; (1 \\le i \\le m + 1)$ 个数字表示 G(x) 中 $x^{i-1}$ 次项的系数。\n\n## 输出格式\n\n```\n输出仅一行，一个整数表示 F(k) 的值在模 998244353 意义下的结果。\n```\n\n## 说明\n\n$0 < m < n \\le 5 \\times 10^6$\\\n$0 \\le k < 998244353$ $0 \\le$ 多项式系数、S 中元素 $< 998244353^{ }$",
+  "statementZhMd": "## 题目描述\n\n克洛涅修女来到了这所孤儿院。Sister 很快就和大家打成一片，开始了捉迷藏的游戏。\n\nSister 今天藏起来了一个 n 次的多项式 F(x)。同时，作为线索，她给出了一个 m 次的多项式 G(x) 。这里 m &lt; n 。她又给出了一个有恰好 n 个不同元素的集合 S 。Sister 说，她藏起来的多项式满足两个性质：\n\n1. 最高次项系数为 1 。\n\n2. 对于所有 S 中的元素 x ，都有 F(x) = G(x) 。即，$\\forall x \\in S, F(x)=G(x)$ 。\n\n有了这些线索和条件， Sister 藏起来的多项式就可以被唯一确定了。诺曼心中已有了答案。那么，你能不能找得比诺曼更快呢？\n\n为了方便，你只需要回答将 x=k 代入 Sister 的多项式后的值除以 998244353 后的余数即可。也就是 $F(k) \\bmod 998244353$ 的值。\n\n由于读入文件较大，请使用较快的读入方式。\n\n这里给出一个 C++ 的快速读入板子：\n\n> namespace io {\\\n>     const int SIZE = 1e7 + 10;\\\n>     char inbuff[SIZE];\\\n>     char *l, *r;\\\n>     inline void init() {\\\n>         l = inbuff;\\\n>         r = inbuff + fread(inbuff, 1, SIZE, stdin);\\\n>     }\\\n>     inline char gc() {\\\n>         if (l == r) init();\\\n>         return (l != r) ? *(l++) : EOF;\\\n>     }\\\n>     void read(int &x) {\\\n>         x = 0; char ch = gc();\\\n>         while(!isdigit(ch)) ch = gc();\\\n>         while(isdigit(ch)) x = x * 10 + ch - '0', ch = gc();\\\n>     }\\\n> } using io::read;\n\n在主程序中 read(x); 即可。\n\n## 输入格式\n\n输入的第一行包含三个整数 n, m, k ，意义如题面所述。\\\n第二行包含 n 个整数，表示所给出集合中的元素。保证集合中元素互不相同。\\\n第三行包含 m+1 个整数，表示所给多项式 G(x) 的各项系数。这一行中第 $i \\; (1 \\le i \\le m + 1)$ 个数字表示 G(x) 中 $x^{i-1}$ 次项的系数。\n\n## 输出格式\n\n```\n输出仅一行，一个整数表示 F(k) 的值在模 998244353 意义下的结果。\n```\n\n## 说明\n\n$0 < m < n \\le 5 \\times 10^6$\\\n$0 \\le k < 998244353$ $0 \\le$ 多项式系数、S 中元素 $< 998244353^{ }$",
+  "samples": [
+    {
+      "input": "3 2 3\n0 1 2\n1 1 1",
+      "output": "19",
+      "note": "Sister 给出的多项式 G(x) 为 $x^2+x+1$ 。集合 S 为 {0, 1, 2} ，故 F(0) = G(0) = 1, F(1) = G(1) = 3, F(2) = G(2) = 7 。所以 F(x) 为 $x^3-2x^2+3x+1$ 。答案为F(3) = 19 。"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T18:00:17.768Z"
+}

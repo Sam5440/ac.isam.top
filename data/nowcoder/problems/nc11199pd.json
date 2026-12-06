@@ -1,0 +1,25 @@
+{
+  "id": "nc11199pd",
+  "platform": "nowcoder",
+  "contestId": "11199",
+  "index": "D",
+  "title": "膜拜",
+  "titleZh": "膜拜",
+  "url": "https://ac.nowcoder.com/acm/contest/11199/D",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n给定一个长度为 $n$ 且只由 $\\mathtt{o}$ , $\\mathtt{r}$ , $\\mathtt{z}$ 三种小写英文字母组成的字符串 $s$ ，现在有 $q$ 次操作。\n\n每次操作都有两种可能：\n\n1. 给定一个整数 $x$ ，表示在 $s_x$ 后插入一个 $\\mathtt{o}$ 字符（插入字符后的下标依次顺延）。\n2. 给定两个整数 $l,r$ ，查询 $[s_l,s_{l+1}\\ ...\\ s_{r-1},s_r]$ 这个字符串区间中为 $\\mathtt{orz}$ 的子序列的数量。\n\n如果一个字符串 $a$ 能通过删除一些元素（可以不删也可以删完）得到字符串 $b$，那么字符串 $b$ 就是字符串 $a$ 的子序列。\n\n## 输入格式\n\n第一行输入两个整数 $n,q\\ (1 \\le n,q \\le 10^6)$ 表示字符串长度和询问次数。为了减少输入量，你需要用备注中给出的随机数生成器来生成字符串 $s$ 和 $q$ 次操作。第二行将输入三个范围在 unsigned int 内的整数 $SA,SB,SC$ 用于生成数据，具体生成代码将在备注中给出。在执行给出生成代码的 gen() 函数后，字符串 $s$ 将保存在名为 _s 的全局 char 类型的数组中，满足任意 $s_i \\in \\left\\{\\text{o,r,z}\\right\\}$。$q$ 次操作的操作类型将会保存在名为 _opt 的全局 int 类型的数组中，对于第 $i$ 次操作：如果 _opt[i] 的值为 $1$ ，那么操作中的整数 $x\\ (1 \\le x \\le n)$ 将保存在名为 _l[i] 的全局 int 类型的数组中。如果 _opt[i] 的值为 $2$ ，那么操作中的整数 $l,r\\ (1 \\le l \\le r \\le n)$ 将分别保存在名为 _l[i] 和 _r[i] 的全局 int 类型的数组中。\n\n## 输出格式\n\n我们如下定义 $ans_i$ ：如果第 $i$ 次操作为 $1$ 号操作，那么 $ans_i=0$。如果第 $i$ 次操作为 $2$ 号操作，那么 $ans_i$ 即该次询问的答案。为了减少输出量，你只需要输出所有 $ans_i + i$ 的异或和即可。\n\n## 说明\n\n```\nunsigned int SA,SB,SC;\nunsigned int rnd()\n{\n    SA^=SA<<16;\n    SA^=SA>>5;\n    SA^=SA<<1;\n    unsigned int t=SA;\n    SA=SB;SB=SC;\n    SC^=t^SA;\n    return SC;\n}\nint n,q;\nchar _s[1000005];\nint _opt[1000005];\nint _l[1000005],_r[1000005];\nvoid gen()\n{\n    scanf(\"%d%d\",&n,&q);\n    scanf(\"%u%u%u\",&SA,&SB,&SC);\n    for(int i=1;i<=n;i++)\n    {\n        int si=rnd()%3;\n        if(si==0) _s[i]='o';\n        if(si==1) _s[i]='r';\n        if(si==2) _s[i]='z';\n    }\n    for(int i=1;i<=q;++i)\n    {\n        _opt[i]=rnd()%2+1;\n        if(_opt[i]==1)\n            _l[i]=rnd()%n+1;\n        else\n        {\n            int l=rnd()%n+1;\n            int r=rnd()%n+1;\n            if(l>r) std::swap(l,r);\n            _l[i]=l;_r[i]=r;\n        }\n    }\n}\n```",
+  "statementZhMd": "## 题目描述\n\n给定一个长度为 $n$ 且只由 $\\mathtt{o}$ , $\\mathtt{r}$ , $\\mathtt{z}$ 三种小写英文字母组成的字符串 $s$ ，现在有 $q$ 次操作。\n\n每次操作都有两种可能：\n\n1. 给定一个整数 $x$ ，表示在 $s_x$ 后插入一个 $\\mathtt{o}$ 字符（插入字符后的下标依次顺延）。\n2. 给定两个整数 $l,r$ ，查询 $[s_l,s_{l+1}\\ ...\\ s_{r-1},s_r]$ 这个字符串区间中为 $\\mathtt{orz}$ 的子序列的数量。\n\n如果一个字符串 $a$ 能通过删除一些元素（可以不删也可以删完）得到字符串 $b$，那么字符串 $b$ 就是字符串 $a$ 的子序列。\n\n## 输入格式\n\n第一行输入两个整数 $n,q\\ (1 \\le n,q \\le 10^6)$ 表示字符串长度和询问次数。为了减少输入量，你需要用备注中给出的随机数生成器来生成字符串 $s$ 和 $q$ 次操作。第二行将输入三个范围在 unsigned int 内的整数 $SA,SB,SC$ 用于生成数据，具体生成代码将在备注中给出。在执行给出生成代码的 gen() 函数后，字符串 $s$ 将保存在名为 _s 的全局 char 类型的数组中，满足任意 $s_i \\in \\left\\{\\text{o,r,z}\\right\\}$。$q$ 次操作的操作类型将会保存在名为 _opt 的全局 int 类型的数组中，对于第 $i$ 次操作：如果 _opt[i] 的值为 $1$ ，那么操作中的整数 $x\\ (1 \\le x \\le n)$ 将保存在名为 _l[i] 的全局 int 类型的数组中。如果 _opt[i] 的值为 $2$ ，那么操作中的整数 $l,r\\ (1 \\le l \\le r \\le n)$ 将分别保存在名为 _l[i] 和 _r[i] 的全局 int 类型的数组中。\n\n## 输出格式\n\n我们如下定义 $ans_i$ ：如果第 $i$ 次操作为 $1$ 号操作，那么 $ans_i=0$。如果第 $i$ 次操作为 $2$ 号操作，那么 $ans_i$ 即该次询问的答案。为了减少输出量，你只需要输出所有 $ans_i + i$ 的异或和即可。\n\n## 说明\n\n```\nunsigned int SA,SB,SC;\nunsigned int rnd()\n{\n    SA^=SA<<16;\n    SA^=SA>>5;\n    SA^=SA<<1;\n    unsigned int t=SA;\n    SA=SB;SB=SC;\n    SC^=t^SA;\n    return SC;\n}\nint n,q;\nchar _s[1000005];\nint _opt[1000005];\nint _l[1000005],_r[1000005];\nvoid gen()\n{\n    scanf(\"%d%d\",&n,&q);\n    scanf(\"%u%u%u\",&SA,&SB,&SC);\n    for(int i=1;i<=n;i++)\n    {\n        int si=rnd()%3;\n        if(si==0) _s[i]='o';\n        if(si==1) _s[i]='r';\n        if(si==2) _s[i]='z';\n    }\n    for(int i=1;i<=q;++i)\n    {\n        _opt[i]=rnd()%2+1;\n        if(_opt[i]==1)\n            _l[i]=rnd()%n+1;\n        else\n        {\n            int l=rnd()%n+1;\n            int r=rnd()%n+1;\n            if(l>r) std::swap(l,r);\n            _l[i]=l;_r[i]=r;\n        }\n    }\n}\n```",
+  "samples": [
+    {
+      "input": "6 5\n3488991686 1344677723 3466680979",
+      "output": "10",
+      "note": "通过 gen() 生成得到的字符出 $s$ 为 rorzoo 。得到的 $5$ 次操作分别是：对 $x=1$ 进行操作 $1$，得到 $ans_1=0$。对 $l=1,r=1$ 进行操作 $2$，得到 $ans_2=0$。对 $l=2,r=5$ 进行操作 $2$，得到 $ans_3=2$。对 $x=2$ 进行操作 $1$，得到 $ans_4=0$。对 $l=1,r=6$ 进行操作 $2$，得到 $ans_5=3$。最终答案为 $(0+1)\\ \\mathtt{xor}\\ (0+2)\\ \\mathtt{xor}\\ (2+3)\\ \\mathtt{xor}\\ (0+4)\\ \\mathtt{xor}\\ (3+5)=10$。**请注意常数因子对程序运行速度带来的影响。**"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:40:51.724Z"
+}

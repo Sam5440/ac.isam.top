@@ -1,0 +1,24 @@
+{
+  "id": "nc108218pd",
+  "platform": "nowcoder",
+  "contestId": "108218",
+  "index": "D",
+  "title": "Jobs (Easy Version)",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/108218/D",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n> See Problem N for PDF statements.\n\n**Note: The only difference between the easy and the hard version is the constraints on **$n$** and **$m_i$**.**\n\nSince Little Horse gets a golden prize in a programming contest, many companies send offers to him. There are $n$ companies, and the $i$-th company has $m_i$ available jobs. To get an offer from a company, you need to be qualified for the job.\n\nHow to be qualified? The company will test your \"three quotients\": *IQ* (Intelligence Quotient), *EQ* (Emotional Quotient), and *AQ* (Adversity Quotient). Each job has three lower limits of the three quotients respectively. If all of your *IQ*, *EQ*, and *AQ* are no less than the corresponding lower limits, you are qualified for the job. As long as you are qualified for at least one job in a company, the company will send an offer to you.\n\nLittle Horse's three quotients are all high enough, so all the companies send offers to him. But Little Horse has $q$ friends that worry about their jobs. Given the value of* IQ*, *EQ* and *AQ* of each friend, Little Horse wants to know how many companies will send offers to each friend.\n\nIn this problem, the *IQ*, *EQ*, and *AQ* of these $q$ friends are generated as below.\n\nFirst, register an $\\texttt{mt19937}$ random engine $\\texttt{rng}$ with the $\\texttt{seed}$ and a uniform integer distribution object.\n\n```\n#include <random>\nstd::mt19937 rng(seed);\nstd::uniform_int_distribution<> u(1,400);\n```\n\nThen, the value of *IQ*, *EQ*, and *AQ* are generated as follows.\n\n```\nint lastans=0;\nfor (int i=1;i<=q;i++)\n{\n    int IQ=(u(rng)^lastans)%400+1;  // The IQ of the i-th friend\n    int EQ=(u(rng)^lastans)%400+1;  // The EQ of the i-th friend\n    int AQ=(u(rng)^lastans)%400+1;  // The AQ of the i-th friend\n    lastans=solve(IQ,EQ,AQ);  // The answer to the i-th friend\n}\n```\n\n## 输入格式\n\nThe first line of input contains two integers $n,q$ ($1 \\le n \\le 10$, $1 \\le q \\le 2\\times 10^6$), indicating the number of companies and Little Horse's friends.\n\nThen in the next $n$ lines, the first integer of the $i$-th line is $m_i$ ($1 \\le m_i \\le 10^5$) --- the number of jobs in the $i$-th company. Then there follow $3m_i$ integers. The $j$-th triple integers $a_j,b_j,c_j$ ($1 \\le a_j,b_j,c_j \\le 400$) indicate the lower limits of IQ, EQ, and AQ for the $j$-th job in the $i$-th company.\n\nThe next line contains one integer $\\text{seed}$ ($10^8\\le \\text{seed}<2^{31}$). Then the IQ ,EQ, and AQ of these $q$ friends are generated as above.\n\n## 输出格式\n\nLet's denote the answer to the $i$-th friend as $\\text{ans}_i$. You should output:\n\n$\\left( \\sum_{i=1}^q\\text{ans}_i\\cdot\\text{seed}^{q-i} \\right) \\bmod 998244353$\n\nin a single line.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 5\n2 1 1 2 2 1 2\n3 1 3 2 2 3 1 2 3 3\n2 2 3 1 3 2 1\n191415411",
+      "output": "34417749",
+      "note": "The value of IQ, EQ, and AQ of the $5$ friends in example are shown as follows.\n\n92 108 303\\\n116 36 265\\\n255 132 185\\\n360 219 272\\\n8 115 254\n\nThe answers to each friend are all $3$."
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:29:08.801Z"
+}

@@ -4,14 +4,14 @@
   "contestId": "140733",
   "index": "F",
   "title": "Mixed Juice",
-  "titleZh": null,
+  "titleZh": "混合果汁",
   "url": "https://ac.nowcoder.com/acm/contest/140733/F",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 4000,
   "memoryLimitMb": 1024,
   "statementMd": "## 题目描述\n\nChino enjoys experimenting with unique juice blends.\n\nThere are $N$ types of pre-made juices, numbered from $1$ to $N$.\n\nChino selects several pre-made juices and mixes them according to specific proportions to create a blend.\n\nEach pre-made specifies its volume $w_i$ and sugar content $v_i$. Each time Chino selects them, she can freely adjust the values of $w_i$ and $v_i$ any number of times, but she needs to ensure the limitations that $w_i \\in [l_i, r_i]$ and $v_i \\in [L_i, R_i]$.\n\nMore precisely, when she chooses some pre-made juices, first she freely adjusts the values of $w_i$ and $v_i$ within their limitations. Let's say the $i$-th juice has a volume $w_i$ and sugar content $v_i$ after the adjustment, she can also independently determine proportion coefficients $k_i$ (where $k_i$ is a real number within the range $[0, 1]$) for each juice. The resulting blend will have a volume $W = \\sum_{i=1} w_i \\cdot k_i$ and a sugar content $V = \\sum_{i=1} v_i \\cdot k_i$.\n\nSometimes Chino will change the limitations of pre-made juices.\n\nOccasionally, Chino wants to verify if she can utilize only the pre-made juices numbered from $s$ to $t$ to create a blend with a volume $W = W_i$ and sugar content $V = V_i$.\n\n## 输入格式\n\nThe first line contains two positive integers $N$ and $Q$ ($1 \\leq N, Q \\leq 2 \\cdot 10^5$) — the count of pre-made juices and operations, respectively.\n\nThe subsequent $N$ lines each consist of four positive integers $l_i, r_i, L_i, R_i$ ($1 \\leq l_i \\leq r_i \\leq 10^9, 1 \\leq L_i \\leq R_i \\leq 10^9$), — the limitations for each pre-made juice.\n\nFollowing $Q$ lines describe operations $op(op\\in\\{1,2\\})$:\\\n$\\cdot$For $op = 1$, it's followed by five integers $x, l_i, r_i, L_i, R_i$ ($1 \\leq x \\leq N, 1 \\leq l_i \\leq r_i \\leq 10^9, 1 \\leq L_i \\leq R_i \\leq 10^9$) — an update of the limitations of the $x$-th pre-made juice to $w_i \\in [l_i, r_i]$ and $v_i \\in [L_i, R_i]$.$\\cdot$For $op = 2$, it's followed by four positive integers $s_i, t_i, W_i, V_i$ ($1 \\leq s_i \\leq t_i \\leq N, 1 \\leq W_i, V_i \\leq 10^{18}$) — a query to determine if it's feasible to use only pre-made juices numbered from $s$ to $t$ to produce a blend with volume $W = W_i$ and sugar content $V = V_i$.\n\n## 输出格式\n\n```\nFor each query, output \"Yes\" if creating the blend is feasible; otherwise, output \"No\".\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nChino 喜欢尝试调制独特的混合果汁。\n\n有 $N$ 种预制果汁，编号为 $1$ 到 $N$。\n\nChino 会选择若干种预制果汁，并按一定比例将它们混合，调制出混合果汁。\n\n每种预制果汁都有体积 $w_i$ 和含糖量 $v_i$。每次选择预制果汁时，她都可以任意多次自由调整 $w_i$ 和 $v_i$ 的值，但必须满足限制 $w_i \\in [l_i, r_i]$ 和 $v_i \\in [L_i, R_i]$。\n\n更准确地说，当她选择若干种预制果汁时，首先会在各自的限制范围内自由调整 $w_i$ 和 $v_i$ 的值。设调整后第 $i$ 种果汁的体积为 $w_i$，含糖量为 $v_i$，她还可以为每种果汁独立确定一个比例系数 $k_i$（其中 $k_i$ 是范围 $[0, 1]$ 内的实数）。最终混合果汁的体积为 $W = \\sum_{i=1} w_i \\cdot k_i$，含糖量为 $V = \\sum_{i=1} v_i \\cdot k_i$。\n\n有时，Chino 会修改预制果汁的限制。\n\n有时，Chino 想知道，能否仅使用编号为 $s$ 到 $t$ 的预制果汁，调制出体积为 $W = W_i$、含糖量为 $V = V_i$ 的混合果汁。\n\n## 输入格式\n\n第一行包含两个正整数 $N$ 和 $Q$（$1 \\leq N, Q \\leq 2 \\cdot 10^5$），分别表示预制果汁的种类数和操作次数。\n\n接下来 $N$ 行，每行包含四个正整数 $l_i, r_i, L_i, R_i$（$1 \\leq l_i \\leq r_i \\leq 10^9, 1 \\leq L_i \\leq R_i \\leq 10^9$），表示每种预制果汁的限制。\n\n接下来 $Q$ 行描述操作 $op(op\\in\\{1,2\\})$：\\\n$\\cdot$对于 $op = 1$，其后有五个整数 $x, l_i, r_i, L_i, R_i$（$1 \\leq x \\leq N, 1 \\leq l_i \\leq r_i \\leq 10^9, 1 \\leq L_i \\leq R_i \\leq 10^9$），表示将第 $x$ 种预制果汁的限制修改为 $w_i \\in [l_i, r_i]$ 和 $v_i \\in [L_i, R_i]$。$\\cdot$对于 $op = 2$，其后有四个正整数 $s_i, t_i, W_i, V_i$（$1 \\leq s_i \\leq t_i \\leq N, 1 \\leq W_i, V_i \\leq 10^{18}$），表示询问能否仅使用编号为 $s$ 到 $t$ 的预制果汁，调制出体积为 $W = W_i$、含糖量为 $V = V_i$ 的混合果汁。\n\n## 输出格式\n\n```\nFor each query, output \"Yes\" if creating the blend is feasible; otherwise, output \"No\".\n```",
   "samples": [
     {
       "input": "3 6\n2 2 3 3\n1 3 1 3\n1 1 1 1\n1 3 4 5 6 7\n2 1 1 1 2\n2 1 1 2 3\n2 1 3 5 9\n2 1 3 7 10\n2 1 3 10 11",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T16:59:32.085Z"
+  "fetchedAt": "2026-12-06T16:59:32.085Z",
+  "translatedAt": "2026-12-06T18:08:05.073Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

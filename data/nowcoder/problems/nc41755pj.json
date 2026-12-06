@@ -1,0 +1,23 @@
+{
+  "id": "nc41755pj",
+  "platform": "nowcoder",
+  "contestId": "41755",
+  "index": "J",
+  "title": "LRU management",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/41755/J",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\nZYB has finished his computer course recently. He is very interested in the LRU algorithm for cache management.\n\nTo simplify the problem, assume that a block contains a name (which is a string) and a set of data (which is a number). ZYB wants to implement the LRU algorithm with an array.\n\nHis array can hold at most $\\ M$ elements at any time. In the beginning, the array is empty. In each operation, the CPU may access a block $\\ s$. ZYB will search for it in his array by brute force. If this block is present in his array (which means he can find a block with the same name), he takes it out of the array and puts it back at the end of the array. Otherwise, he simply adds it to the end of the array. If at any time, the size of the array exceeds the capacity, he will remove the first block in his array (the block at the front of the array).\n\nSeems boring? Well, sometimes ZYB may ask the data of a block in, before or after a certain block. Could you help him to write a program to achieve his goal?\n\n## 输入格式\n\nThere are multiple cases. The first line of the input contains a single positive integer $\\ T$, indicating the number of cases.\n\nFor each case, the first line of the input contains two integers $\\ Q$ and $M\\ (1 \\leq Q, \\ M \\leq 500000)$, denoting the number of operations and the capacity of the array. The following $\\ Q$ lines each contain an integer $opt \\ (0 \\le opt \\le 1)$, a string $s \\ (1 \\leq |s| \\leq 10)$ and an integer$\\ v$, separated by single spaces, describing an operation. \\\nIf $\\ opt = 0$, then $\\ |v| < 10$, and the operation is that the CPU wants to access a block. If this access misses (which means you can't find a block in the array with the name $\\ s$), add a block at the end of the array with the name $\\ s$ and the data $\\ v$, and the result of the operation is $\\ v$. If this access hits, the result of the operation is the data of the block you found (ignore $\\ v$ in this case). Don't forget to move that block to the end of the array.\\\nIf $\\ opt = 1$,  then $\\ v$ will be $\\ -1,0$ or $\\ 1$ , and the operation is that you should answer ZYB's question. Let $\\ k$ be the index of the block with the name $\\ s$ in the array. Then the result of this operation is the data of the block with the index $\\ k+v$ in the array. If such block doesn't exist, please output ``Invalid'' (without quotation marks) instead.\n\nNote that ZYB's questions (operations of type $\\ 1$) don't count as access and don't cause the array to be updated.\n\nIt is guaranteed that the sum of $\\ Q$  over all cases does not exceed $\\ 1000000$, and that $\\ s$ only contains digits (i.e. `0' - `9').\n\n## 输出格式\n\n```\nFor each case, print the result of each operation in a line as defined in the input section of the statement.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "1\n8 3\n0 0101010 1\n0 0101011 2\n1 0101010 1\n0 1100000 3\n0 0101011 -1\n0 1111111 4\n1 0101011 -1\n1 0101010 0\n",
+      "output": "1\n2\n2\n3\n2\n4\n3\nInvalid\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:38:31.641Z"
+}

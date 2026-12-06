@@ -1,0 +1,29 @@
+{
+  "id": "nc847pe",
+  "platform": "nowcoder",
+  "contestId": "847",
+  "index": "E",
+  "title": "Pyramid",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/847/E",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 32,
+  "statementMd": "## 题目描述\n\nAlice和Bob又要开始在棋盘上下棋了。\n\n这次的棋盘为金字塔形，由$\\ n$行组成，其中第$\\ i$行有$\\ i$个单元格，把第$\\ i$行第$\\ j$个单元格记为$\\ (i,j)$。如图是一个$\\ n=4$的棋盘:\n\n![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037116280_801B94E3CC3DBCA4A69A20627063296B)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037075910_8517EFD57E5161C0571097CA8D546268)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037394085_710946F368CA43C4E8871865646B0ADE)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037529225_5E1D202A74190A9EDC9D549EC503E997)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037602475_3DC4A07B5DFF0E1A31ED6FEDEB185AF7)\n\n游戏的规则如下：\n\n1.初始时在(1,1)处放置一颗棋子。Alice和Bob轮流移动它，Alice先移动。\n\n2.移动棋子的规则是:当棋子处于单元格$\\ (i,j)$时,有以下三种移动方式\n\n$\\ (i,j) \\rightarrow (i,j+1)$,如果$\\ i \\neq j$。\n\n$\\ (i,j) \\rightarrow (i+1,j)$,如果$\\ i \\neq n$。\n\n$\\ (i,j) \\rightarrow (i+1,j+1)$,如果$\\ i \\neq n$。\n\n简而言之，每次移动可以选择水平向右、向右下、或者向左下移动到相邻的单元格，前提是不能超出棋盘的范围。\n\n3.如果轮到某玩家移动时棋子没办法按上面的规则再移动，也就是棋子已经处于单元格$\\ (n,n)$，那么这个玩家被判负，另一个玩家取得游戏胜利。\n\n4.为了使游戏更加有趣，在游戏开始前设定了一个禁着单元格(无法落子的单元格)$\\ (x,y)$,任何一个玩家不能把棋子走到这个单元格。也就是说可以认为这个单元格不可进入。\n\nAlice和Bob都觉得这个禁着单元格很重要。所以他们正在讨论以哪个单元格作为禁着单元格。\n\n已知棋盘的大小$\\ n$和一些候选的单元格，假设Alice和Bob都选择最佳的游戏策略，你需要计算出以这些单元格中的每一个如果被选为禁着单元格谁将会取得游戏胜利。\n\n## 输入格式\n\n第一行两个整数$\\ n,q(3 \\le n \\le 10^{9},1 \\le q \\le 2 \\times 10^{5})$--棋盘的大小和候选标记单元格的个数。然后$\\ q$行，其中第$\\ i$行为两个整数$\\ x_{i},y_{i}(2 \\le x_{i} \\le n,1 \\le y_{i} \\le x_{i} )$--第$\\ i$个候选单元格。保证任何一个候选单元格都既不为$\\ (1,1)$也不为$\\ (n,n)$。\n\n## 输出格式\n\n```\n对于每个候选单元格输出一行：\n\n输出\"Alice\"，如果选择该候选单元格作为禁着单元格Alice会获得游戏胜利。否则输出\"Bob\"。\n```",
+  "statementZhMd": "## 题目描述\n\nAlice和Bob又要开始在棋盘上下棋了。\n\n这次的棋盘为金字塔形，由$\\ n$行组成，其中第$\\ i$行有$\\ i$个单元格，把第$\\ i$行第$\\ j$个单元格记为$\\ (i,j)$。如图是一个$\\ n=4$的棋盘:\n\n![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037116280_801B94E3CC3DBCA4A69A20627063296B)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037075910_8517EFD57E5161C0571097CA8D546268)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037394085_710946F368CA43C4E8871865646B0ADE)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037529225_5E1D202A74190A9EDC9D549EC503E997)     ![image](https://uploadfiles.nowcoder.com/images/20190331/310661_1554037602475_3DC4A07B5DFF0E1A31ED6FEDEB185AF7)\n\n游戏的规则如下：\n\n1.初始时在(1,1)处放置一颗棋子。Alice和Bob轮流移动它，Alice先移动。\n\n2.移动棋子的规则是:当棋子处于单元格$\\ (i,j)$时,有以下三种移动方式\n\n$\\ (i,j) \\rightarrow (i,j+1)$,如果$\\ i \\neq j$。\n\n$\\ (i,j) \\rightarrow (i+1,j)$,如果$\\ i \\neq n$。\n\n$\\ (i,j) \\rightarrow (i+1,j+1)$,如果$\\ i \\neq n$。\n\n简而言之，每次移动可以选择水平向右、向右下、或者向左下移动到相邻的单元格，前提是不能超出棋盘的范围。\n\n3.如果轮到某玩家移动时棋子没办法按上面的规则再移动，也就是棋子已经处于单元格$\\ (n,n)$，那么这个玩家被判负，另一个玩家取得游戏胜利。\n\n4.为了使游戏更加有趣，在游戏开始前设定了一个禁着单元格(无法落子的单元格)$\\ (x,y)$,任何一个玩家不能把棋子走到这个单元格。也就是说可以认为这个单元格不可进入。\n\nAlice和Bob都觉得这个禁着单元格很重要。所以他们正在讨论以哪个单元格作为禁着单元格。\n\n已知棋盘的大小$\\ n$和一些候选的单元格，假设Alice和Bob都选择最佳的游戏策略，你需要计算出以这些单元格中的每一个如果被选为禁着单元格谁将会取得游戏胜利。\n\n## 输入格式\n\n第一行两个整数$\\ n,q(3 \\le n \\le 10^{9},1 \\le q \\le 2 \\times 10^{5})$--棋盘的大小和候选标记单元格的个数。然后$\\ q$行，其中第$\\ i$行为两个整数$\\ x_{i},y_{i}(2 \\le x_{i} \\le n,1 \\le y_{i} \\le x_{i} )$--第$\\ i$个候选单元格。保证任何一个候选单元格都既不为$\\ (1,1)$也不为$\\ (n,n)$。\n\n## 输出格式\n\n```\n对于每个候选单元格输出一行：\n\n输出\"Alice\"，如果选择该候选单元格作为禁着单元格Alice会获得游戏胜利。否则输出\"Bob\"。\n```",
+  "samples": [
+    {
+      "input": "3 2\n3 1\n3 2",
+      "output": "Alice\nBob",
+      "note": "```\n以红色代表禁着单元格，两种情况如图所示：\n\n如果选择(3,1)作为禁着单元格:\n\nAlice可以选择把棋子从(1,1)走到(2,1).\n\n如果Bob选择走到(2,2),Alice可以选择走到(3,3)，Bob无棋可走，Alice胜利。\n\n如果Bob选择走到(3,2),Alice可以选择走到(3,3)，Bob无棋可走，Alice胜利。\n\n所以Alice一定能取得胜利。\n\n如果选择(3,2)作为禁着单元格:\n\n如果Alice选择把棋子从(1,1)走到(2,1),Bob可以选择走到(3,1)，Alice无棋可走，Bob胜利。\n\n如果Alice选择把棋子从(1,1)走到(2,2),Bob可以选择走到(3,3)，Alice无棋可走，Bob胜利。\n\n所以Bob一定能取得胜利。\n```"
+    },
+    {
+      "input": "631 1\n589 72",
+      "output": "Bob"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:58:43.084Z"
+}

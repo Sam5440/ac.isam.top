@@ -1,0 +1,28 @@
+{
+  "id": "nc59040pa",
+  "platform": "nowcoder",
+  "contestId": "59040",
+  "index": "A",
+  "title": "Alpha, Beta, Omega",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/59040/A",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n*Slay the Spire* is a game primarily about survival, collecting cards, and building a powerful deck to wipe out your foes.\n\nRecently, Colin got interested in a special card : 'Alpha'.\n\n- Playing the 'Alpha' card will shuffle a 'Beta' into the draw pile.\n- Playing the 'Beta' card will shuffle an 'Omega' card into the draw pile.\n- Playing the 'Omega' card will generate the final Omega buff -- destroy your enemies, and achieve ultimate victory.\n\n![image](https://uploadfiles.nowcoder.com/images/20230519/0_1684497817968/D10C88F869301B1238F53CFDFF8E9D7C)\n\nHowever, Colin always has poor luck during the game. So he wants to calculate at least how many rounds have been passed, no matter how bad his luck is, he will definitely win. To simplify the problem, we describe it as follows:\n\nAt the beginning, there are **only** $n_a$ 'Alpha' card , $n_b$ 'Beta' card and $n_o$ 'Omega' Card in the draw pile.\n\nIn each round, the system first **randomly shuffles** the entire draw pile, then Colin takes out $k\\text{ }(k\\le n_a + n_b + n_o )$ cards at the top of the draw pile:\n\n- If there are at least one 'Omega' card among the $k$ cards, Colin win the game immediately.\n- Otherwise, Colin will play the $k$ cards taken out in an arbitrary order. (Playing the 'Alpha' card will shuffle a 'Beta' into the draw pile. Playing the 'Beta' card will shuffle an 'Omega' card into the draw pile.)\n\nPlease calculate at least how many rounds have been passed, no matter how bad Colin's luck is, he will definitely win.\n\n## 输入格式\n\nA single line contains four integers $n_a,n_b,n_o,k \\text{ } (0 \\le n_a, n_b, n_o \\le 3 \\times 10^8 , 1 \\le k \\le n_a + n_b + n_o)$ , representing there are $n_a$ 'Alpha' card , $n_b$ 'Beta' card and $n_o$ 'Omega' card in the initial draw pile, and $k$ is the number of cards should be taken out in each round.\n\n## 输出格式\n\n```\nA single integer, represents the minimum number of rounds guarantees that Colin will win.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 0 0 2",
+      "output": "4",
+      "note": "```\nIn the worst case, Colin can only get the 'Omega' card for the first time in the fourth round.\n\nfirst round: Colin may take out two 'Alpha' card and shuffle two 'Beta' card into the draw pile.\n\nsecond round: Colin may take out an 'Alpha' card and a 'Beta' card, then shuffle a 'Beta' card and an 'Omega' card into the draw pile.\n\nthird round: Colin may take out two 'Beta' card and shuffle two 'Omega' card into the draw pile.\n\nfourth round: Now there are only three 'Omega' card in the draw pile. Colin takes out two 'Omega' card and win the game.\n```"
+    },
+    {
+      "input": "100000000 100000000 100000000 1",
+      "output": "300000001"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:36:41.171Z"
+}

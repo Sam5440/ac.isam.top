@@ -1,0 +1,31 @@
+{
+  "id": "nc11259pi",
+  "platform": "nowcoder",
+  "contestId": "11259",
+  "index": "I",
+  "title": "The Grand Tournament",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/11259/I",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nTexas Hold'em is one of the most popular variants of the poker game. And Toilet-Ares is in a tournament of Texas Hold'em. Please read the following rules carefully as they may be different from the regular rules.\n\nTwo cards, known as hole cards, are dealt face-down to each player. Each player knows his own hole cards. And then five community cards are dealt face-up. All players know the face-up cards that are dealt. All cards are drawn from a standard 52-card deck. A standard 52-card deck comprises 13 ranks in each of the four French suits: clubs (C), diamonds (D), hearts (H), and spades (S). Each suit includes an Ace (A), a King (K), a Queen (Q), and a Jack (J), each of which is depicted alongside a symbol of its suit; and numerals or pip cards from Deuce (Two) to Ten, depicting many symbols (pips) of their suits.\n\nIndividual cards are ranked from high to low as follows: A, K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2. Each player seeks the best five-card poker hand from any combination of the seven cards --- the five community cards and his two hole cards.\n\nThe following table shows the possible five-card poker hand types in $\\textbf{increasing}$ order of their values. Each type has a specific ordering of the five cards described below.\n\n$\\textbf{[High Card]}$ Simplest value of cards. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1 > a_2 > a_3 > a_4 > a_5$. ($a_i$ represents the rank of i-th card, the same below)\\\n$\\textbf{[One Pair]}$ Two cards with the same rank. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1 = a_2$, $a_3 > a_4 > a_5$, $a_1\\ne a_3$, $a_1\\ne a_4$, $a_1 \\ne a_5$.\\\n$\\textbf{[Two pairs]}$ Two different pairs instead of one. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1 = a_2$, $a_3 = a_4$, $a_1 > a_3$, $a_1 \\ne a_5$, $a_3 \\ne a_5$.\\\n$\\textbf{[Three of a Kind]}$ Three cards with the same rank. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1 = a_2 = a_3$, $a_4 > a_5$, $a_1 \\ne a_4$, $a_1 \\ne a_5$.\\\n$\\textbf{[Straight]}$ Five cards in consecutive decreasing rank, not of the same suit. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_i$ is exactly one rank above $a_{i+1}$ for all $1 \\le i \\le 4$. Note that if $a_5$ is Ace, $a_4$ can be 2. In this particular case, Ace is considered one rank below 2.\\\n$\\textbf{[Flush]}$ Five cards of the same suit, not in consecutive decreasing rank. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1 > a_2 > a_3 > a_4 > a_5$.\\\n$\\textbf{[Full House]}$ Combination of *Three of a Kind* and *One Pair*. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1 = a_2 = a_3$, $a_4 = a_5$.\\\n$\\textbf{[Four of a Kind]}$ Four cards of the same rank. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1 = a_2 = a_3 = a_4$.\\\n$\\textbf{[Straight Flush]}$ *Straight* of the same suit. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_i$ is exactly one rank above $a_{i+1}$ for all $1\\le i \\le 4$. Note that if $a_5$ is Ace, $a_4$ can be 2. In this particular case, Ace is considered one rank below 2.\\\n$\\textbf{[Royal Flush]}$ *Straight Flush* from Ten to Ace. The cards are ordered as $a_1a_2a_3a_4a_5$ such that $a_1, a_2, a_3, a_4, a_5$ are Ace, King, Queen, Jack, Ten of the same suit.\n\nTo compare two hands, first, we compare the type of two hands. For example, one hand is *Four of a Kind*, the other hand is *Full House*, *Four of a Kind* always win *Full House*.\n\nIf the types of two hands are the same, we compare the ranks of the cards. We will order the card as described above and compare them one by one. Firstly, we will compare the first card. If a hand's first card has a higher rank, it wins. If the first cards of the two hands have the same rank, we will compare the second card, and so on. If the cards have the same rank in every position, no one wins. The suit of cards never matters. For example, $\\texttt{S5,D5,H5,S2,C2}$ can win $\\texttt{D3,S3,H3,DA,HA}$. Since they are both *Full House*, and we will compare the ranks of the three cards of a kind at first.\n\nConsider the case that the hole cards of Alice are $\\texttt{CA,D4}$ and the hole cards of Bob are $\\texttt{H2,S3}$. The community cards are $\\texttt{SA,H4,D5,CQ,HQ}$. The best hand of Alice (five cards among her hole cards and the community hards) is $\\texttt{CA,SA,CQ,HQ,D5}$, which is *Two Pairs*. The best hand of Bob is $\\texttt{D5,H4,S3,H2,SA}$, which is *Straight*. Thus, Bob wins.\n\nToilet-Ares, as a tournament participant, is facing an extremely large pot now. There are five more opponents on the table. The only thing he knows is his hole cards and the five community cards. Assuming his opponents' hole cards are uniformly distributed among the remaining cards at random, Toilet-Ares hopes to know the possibility of winning the pot.\n\n## 输入格式\n\nThe first line contains two strings representing Toilet-Ares's hole cards.\n\nThe second line contains five strings representing the community cards.\n\nFor each card, the first character of its corresponding string denotes its rank. Possible ranks are $\\texttt{2}$ to $\\texttt{9}$, $\\texttt{T}$, $\\texttt{J}$, $\\texttt{Q}$, $\\texttt{K}$, and $\\texttt{A}$, where $\\texttt{T}$ denotes 10. The second character denotes its suit: $\\texttt{C}$ is club, $\\texttt{D}$ is diamond, $\\texttt{H}$ is heart, and $\\texttt{S}$ is spade.\n\nIt is guaranteed that each card appears at most once.\n\n## 输出格式\n\n```\nPrint a simple fraction in a single line, representing the answer. If numerator is 0, please print \"0/1\".\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "DA HA\nSA CA H2 D3 C4",
+      "output": "1/1"
+    },
+    {
+      "input": "DA HK\nSA CA H2 S3 S4",
+      "output": "81309405029/334969665030"
+    },
+    {
+      "input": "D2 H2\nSA CA HA DA S4",
+      "output": "0/1"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:44:26.649Z"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "nc55996pe",
+  "platform": "nowcoder",
+  "contestId": "55996",
+  "index": "E",
+  "title": "Bogo Sort",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/55996/E",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nToday Tonnnny the monkey learned a new algorithm called Bogo Sort. The teacher gave Tonnnny the code of Bogo sort:\n\n```\nbool is_sorted(int a[], int n) {\n    for (int i = 1; i < n; i++) {\n        if (a[i] < a[i - 1]) {\n            return false;\n        }\n    }\n    return true;\n}\nvoid bogo_sort(int a[], int n) {\n    while (!is_sorted(a, n)) {\n        shuffle(a, a + n);\n    }\n}\n```\n\nThe teacher said the *shuffle* function is to uniformly randomly permute the array $a$ with length $n$, and the algorithm's expectation complexity is $O(n \\cdot n!)$.\n\nHowever, Tonnnny is a determined boy — he doesn't like randomness at all! So Tonnnny improved Bogo Sort. He had chosen one favourite permutation *$p$*with length $N$, and he replaced the random *shuffle* with shuffle of **$p$**, so the improved algorithm, Tonnnny Sort, can solve sorting problems for length $N$array — at least Tonnnny thinks so.\n\n```\nint p[N] = {....}; // Tonnnny's favorite permutation of n\nvoid shuffle(int a[], int n) {\n    int b[n];\n    for (int i = 0; i < n; i++) {\n        b[i] = a[i]\n    }\n    for (int i = 0; i < n; i++) {\n        a[i] = b[p[i]-1];\n    }\n}\n\nvoid tonnnny_sort(int a[], int n) {\n    assert (n == N); // Tonnnny appointed!\n    while (!is_sorted(a, n)) {\n        shuffle(a, n);\n    }\n}\n```\n\nTonnnny was satsified with the new algorithm, and decided to let you give him a different array of length $N$every day to sort it with Tonnnny Sort.\n\nYou are the best friend of Tonnnny. Even though you had found the algorithm is somehow wrong, you want to make Tonnnny happy as long as possible. You're given $N,\\ p$, and you need to calculate the maximum number of days that Tonnnny will be happy, since after that you can't give Tonnnny an array that can be sorted with Tonnnny Sort and didn't appeared before.\n\nThe answer may be very large. Tonnnny only like numbers with at most $N$digits, so please output answer mod $10^N$  instead.\n\n补充定义：每天提交给 Tonnnny 的数组 a 必须是 1,2,…,N 的一个排列，每个整数恰好出现一次。两天的数组不同，指至少有一个位置的元素不同。输入的 p 也是 1,2,…,N 的排列，p 中的值表示从 1 开始编号的位置；下方代码若采用从 0 开始的数组下标，应使用 b[p[i]-1]。\n\n## 输入格式\n\nThe first line contains one integer $N (1 \\leq N \\leq 10^5)$.The second line contains $N$integer indicating $p$, which forms a permutation of $1, 2, \\cdots, N$.\n\n## 输出格式\n\nThe maximum number of days that Tonnnny will be happy, module $10 ^ N$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "5\n1 2 3 4 5",
+      "output": "1"
+    },
+    {
+      "input": "6\n2 3 4 5 6 1",
+      "output": "6"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:36:52.354Z"
+}

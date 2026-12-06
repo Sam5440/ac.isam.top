@@ -1,0 +1,23 @@
+{
+  "id": "nc42105pb",
+  "platform": "nowcoder",
+  "contestId": "42105",
+  "index": "B",
+  "title": "Business Website",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/42105/B",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nCuber QQ hosted a business website by himself, to sell the own product of his own brand: QQ Cube.\n\nThe QQ Cube website may look like just any other harmless websites, but its true intent is evil. It's a blackmail website, which will enforce you to buy one of his products, otherwise you can't close it in your browser.\n\nSpecifically, the website has $n$ webpages. On each of the $n$ webpages, there is an introduction of one specific kind of product. At the bottom of the page, there are a few links. One of them must be buying the product on this page immediately. There can also be another few links (possibly none), which point to other pages on the website. If you click on the link, you will be redirected to another page. Of course, this is another page selling another kind of Cube product. As said before, there is no way to close the website before you pay for one of his products, at least not without damaging your computer.\n\nAfter deploying the website, Cuber QQ, as the website manager wants to know the probabilities that people will end up buying each of his products. In other words, how likely is a customer to finally pay for the product on $i$-th page ($1 \\le i \\le n$) if he slips into the home page (i.e., page 1) on the website? To formulate this, he has made some assumptions about the action probabilities on each page. After reading page $i$, a customer has $p_{i,j}$ probability to follow the links to jump to page $j$. He also made an assumption that $j$ would be always greater than $i$, so that people will not be able to jump back and forward forever. Therefore, if a customer has already jumped to page $n$, having nowhere else to go, he/she has no other choice but to buy the product on page $n$. A person will certainly not visit the website to buy two products, because no one will be so dumb to be blackmailed by the same website, twice.\n\nGiven the information above, please help Cuber QQ find out the probability of each product getting sold.\n\n## 输入格式\n\nThe input contains $T$ test cases ($1 \\le T \\le 10^5$).\n\nFor each test case, the first line contains one integer $n$ ($2 \\le n \\le 10^5$), indicating the number of pages.\n\nThe $i$-th of the following $n-1$ lines starts with an integer $k_i$ ($0 \\le k_i \\le n - i$), which is the number of jumping links on $i$-th page. Then it's followed by $k_i$ integer-floating number pairs: $t_{i,1},p_{i,1},\\ldots,t_{i,k_i},p_{i,k_i}$ ($i < t_{i,1} < t_{i,2} < \\cdots < t_{i,k_i} \\le n$, $0 < p_{i,j} < 1$, $p_{i,j}$ is rounded to 6 digits after decimal point). It means that, when a person visits page $i$, it has probability $p_{i,j}$ to jump to page $t_{i,j}$. We guarantee that $\\sum_{j=1}^{k_i} p_{i,j} < 1$, and the probability that a person buys the $i$-th product immediately, is $1 - \\sum_{j=1}^{k_i} p_{i,j}$.\n\nThere are only $n-1$ lines instead of $n$ lines because $k_n$ must be 0.\n\nThe sum of all $n$, and the sum of all $k_i$ from all test cases, are both no more than $10^6$.\n\n## 输出格式\n\nFor each test case, output a line of $n$ space-separated numbers, which are the probability that a customer ends up buying the $i$-th product ($i =1,2,3,\\ldots, n$), respectively.\n\nEach floating number will be considered correct if the absolute or relative error doesn't exceed $10^{-6}$.\n\n## 说明\n\n```\nLarge input and output. It's recommended to use scanf/printf instead of cin/cout if you are using C/C++.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "1\n3\n2 2 0.300000 3 0.300000\n1 3 0.500000",
+      "output": "0.400000000 0.150000000 0.450000000"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:38:15.630Z"
+}

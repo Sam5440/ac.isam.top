@@ -1,0 +1,28 @@
+{
+  "id": "nc44007pk",
+  "platform": "nowcoder",
+  "contestId": "44007",
+  "index": "K",
+  "title": "PathMaker",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/44007/K",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 768,
+  "statementMd": "## 题目描述\n\nThere is a classic RPG called Pathmaker: Kingfinder, and you can't get enough of this game. Now you're challenging one of the most difficult lords in the game - the Goblin King.\n\nDue to the drain from previous battles, you have $H$ blood points remaining and can only release two skills, which can attack and defend, respectively. Fortunately, these skills have enough remaining that you can consider them used an unlimited number of times. At any moment when your blood point is less than or equal to 0, you will die.\n\nThere are $n$ turns in total, each turn you act first and the Goblin King acts second. The Goblin King always attacks you once with damage of $a_i$ and one of the attributes fire, ice, wind, or earth, represented by a number $b_i(0\\leq b_i \\leq 3)$. You can and can only unleash one of the two skills you have.\n\nThe attack skill always deals $A$ damage, but the probability of hitting varies from turn to turn. Taking into account complications such as movement and terrain limitations of both sides, this probability is $p_i$ in the $i_{th}$ turn.\n\nThe defense skill has $4$ limits $D_{0},D_{1},D_{2},D_{3}$, and it operates as follows: each time you are attacked, you first completely cancel out the damage you took this time, and then make a decision: if for a certain attribute $i$, the XOR sum $S_i$ of the cumulative damage of that attribute already canceled by this skill is not less than $D_{i}$, it will end immediately; otherwise it remains. Formally, this means that $∃ _{0\\leq i\\leq 3} D_{i}\\leq S_i$ is satisfied. If you take a certain attack without a still valid defense skill, your blood will be reduced by $a_i$. When you die, the entire round there after will not be played. Please notice that **even if you have a defense skill still in effect , you can unleash one more defense skill. At this point the previous skill is considered to have ended early and the XOR and will start accumulating again.**\n\nYou now want to know what is the maximum expected damage you can deal to a monster before $n$ turns are all over, or before you die. The answer is modulo $998244353$.\n\n## 输入格式\n\nThe first row of three positive integers, $n,A,H$ ($1\\leq n \\leq 10^5,1\\leq A < 998244353,1\\leq H \\leq 500$), represents the number of rounds, the damage of the attack skill, and your blood level, respectively.\n\nThe second line of $n$ positive integers, $a_i(1\\leq a_i\\leq 500)$, represents the damage of the lord's attack on the $n_{th}$ turn.\n\nThe third line, $n$ positive integer $b_i(0\\leq b_i \\leq 3)$, indicates the attribute of the $n$ rounds of lord attacks.\n\nThe fourth line, $n$ positive integer $p'_i(0\\leq p'_i\\leq 20)$, represents the probability of hitting your attack skill in the $n$ rounds. The exact probability $p_i=\\frac{p'_i}{20}$ .\n\nThe fifth row of four positive integers, $D_{i}(1\\leq D_i \\leq 500)$, expresses the $4$ limit for the defense skill.\n\n## 输出格式\n\nA positive integer on a line that represents the remainder of the maximum expected damage to the lord, modulo $998244353$ .",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "4 1 1\n1 2 3 2\n0 0 0 1\n1 1 10 10\n3 1 10 10",
+      "output": "1"
+    },
+    {
+      "input": "3 10 5\n4 9 1\n0 0 0\n20 0 10\n1 9 9 9",
+      "output": "15",
+      "note": "```\nIn the second sample, you released attack skills and took four points of damage in the first round. You release the defense skill in the second round, and the defense skill ends in the same round. You died after attacking the enemy in the third round. This is allowed. It can be proved that you can cause the maximum expected damage in this situation.\n```"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:38:05.063Z"
+}

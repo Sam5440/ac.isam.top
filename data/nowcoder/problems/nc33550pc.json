@@ -1,0 +1,39 @@
+{
+  "id": "nc33550pc",
+  "platform": "nowcoder",
+  "contestId": "33550",
+  "index": "C",
+  "title": "All in",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/33550/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nNiuniu likes gambling.\n\nTeam A and B will play 2n-1 matches.\n\nNiuniu wants to bet 2<sup>2n-1</sup> that team A wins the entire series.\n\nIn other words, if A wins n or more matches, Niuniu will gain 2<sup>2n - 1</sup>\n\nIf A loses(B wins) n or more matches, Niuniu will lose 2<sup>2n - 1</sup>(gain -2<sup>2n - 1</sup>)\n\nHowever, the banker does not allow such a bet. Niuniu can only bet on individual matches.\n\nThe winning percentage of both teams is 0.5. All matches are independent of each other.\n\nNiuniu can bet on the (i+1)-th match after seeing the results of the first i games.\n\nYour program need read n and output the bet on the first match.\n\nThen read the result of the first match, output the bet on the second match.\n\nThen read the result of the second match, output the bet on the third match.\n\n....\n\nFinally, read the result of the (……)-th match, and team A wins or loses the entire series, the program ends.\n\nThe answer can be uniquely determined, and this is not a interactive problem.\n\nAs the result might be very large, you should output the result mod 1000000007.\n\n## 输入格式\n\n```\nThe first line contains an integer, which is n.\nThe second line contains the results of contests, which are 0s and 1s.\n0 means team A wins, and 1 means team A loses(team B wins)\nIt is guaranteed this is a legal process.\n\nOnce the number of 0 or 1 reaches n, there will be no more input.\n\n1 <= n <= 100000\n```\n\n## 输出格式\n\n```\nYou should output the bet for each contest in a new line.\nThe number of output is the same as the second line of input.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "2\n0 1 1\n",
+      "output": "4\n4\n8",
+      "note": "```\nIn fact, for n = 2, the bets are always 4 4 8, no matter what the outcome of the matches.\n\nIf team A (or B) wins the first two matches, Niuniu will gain 4 + 4 = 8 (or lose 4 + 4 = 8).\n\nIf team A and B both win one of the first two matches, Niuniu gains 4 - 4 = 0, and will bet 8 on the third match.\n\nIn all situations, Niuniu will gain 8 if team A wins the entire series, and will lose 8 if team A loses the entire series.\n```"
+    },
+    {
+      "input": "3\n1 1 0 0 1\n",
+      "output": "12\n12\n8\n16\n32\n",
+      "note": "```\nThe sum of all bets (with sign) is -22n-1 or 22n-1\n\n(-12) + (-12) + (8) + (16) + (-32) = -32 = -25\n```"
+    },
+    {
+      "input": "3\n0 1 0 0\n",
+      "output": "12\n12\n16\n16\n",
+      "note": "```\n(12) + (-12) + (16) + (16) = 32 = 25\n\nYou can make the third bet, based on the first two result.\n```"
+    },
+    {
+      "input": "2\n1 1\n",
+      "output": "4\n4\n",
+      "note": "```\nTeam A wins the first two matches. There won't be a third match.\n```"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:40:40.092Z"
+}

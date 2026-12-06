@@ -1,0 +1,24 @@
+{
+  "id": "nc38727pa",
+  "platform": "nowcoder",
+  "contestId": "38727",
+  "index": "A",
+  "title": "Alternating 2.0",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/38727/A",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\nLet's call a binary string (a string where each character is either 0 or 1) $x$ of length $k$ an alternating string if and only if $x_i \\neq x_{i + 1}$ for all $i \\in [1,k - 1]$.\n\nYou can perform the following operation on a binary string $x$ of length $k$:\n\n- Choose a substring $x_lx_{l + 1}\\dots x_r$ and invert all characters of this substring, that is, replace $0$ by $1$ and vice versa.\n\nLet's call beauty of a binary string $x$ the minimum number of operations that need to be performed on $x$ to make it an alternating string.\n\nNow you are given a binary string $s$ of length $n$.\n\nYou need to support $q$ queries. Each query is represented by two indices $l$ and $r$, denoting that you have to calculate the sum of beauty of all $2^{r - l + 1} - 1$ non-empty subsequences of $s_ls_{l + 1}\\dots s_r$ modulo $10^9 + 7$.\n\nThe queries are given in a compressed format. Let $l_i$ and $r_i$ be the bounds for the $i$-th query. For $i \\in [1,q]$, let $f = ((l_{i - 1} \\cdot a_l + b_l) \\bmod n ) + 1$ and $g = ((r_{i - 1} \\cdot a_r + b_r) \\bmod n ) + 1$. If $f > g$, they are swapped. Then assign $f$ to $l_i$ and $g$ to $r_i$. The value of $a_l,b_l,a_r,b_r,l_0,r_0$ will be given in the input.\n\nLet $ans_i$ be the answer modulo $10^9 + 7$ to the $i$-th query. You need to output $\\bigoplus\\limits_{i = 1}^q (ans_i + 23 \\cdot i) = (ans_1 + 23 \\cdot 1) \\oplus (ans_2 + 23 \\cdot 2) \\oplus \\ldots \\oplus (ans_q + 23 \\cdot q)$.\n\nHere, $\\oplus$ denotes the bitwise XOR operation.\n\nString $x$ is a subsequence of string $y$ if and only if $x$ can be obtained from $y$ by deletion of several (possibly, zero) characters.\n\n## 输入格式\n\nThe first line contains two integers $n,q$ ($1 \\le n,q \\le 5 \\times 10^6$) --- the length of the binary string $s$ and the number of queries.\n\nThe second line contains a binary string $s$ of length $n$.\n\nThe third line contains six integers $a_l,b_l,a_r,b_r,l_0,r_0$ ($0 \\le a_l,b_l,a_r,b_r,l_0,r_0 \\le 10^9$) --- the parameters to generate the queries.\n\n## 输出格式\n\nPrint a single integer --- the value of $\\bigoplus\\limits_{i = 1}^q (ans_i + 23 \\cdot i)$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 2\n001\n0 0 1 0 1 1",
+      "output": "40",
+      "note": "In the first query, $l_1 = 1,r_1 = 2,s_1s_2 = 00$, all non-empty subsequences of $00$ are $0,0,00$, beauty of which are $0,0,1$ respectively, with the sum of $0 + 0 + 1 = 1$.\n\nIn the second query, $l_2 = 1,r_2 = 3,s_1s_2s_3 = 001$, all non-empty subsequences of $001$ are $0,0,1,00,01,01,001$, beauty of which are $0,0,0,1,0,0,1$ respectively, with the sum of $0 + 0 + 0 + 1 + 0 + 0 + 1 = 2$.\n\nThus, $\\bigoplus\\limits_{i = 1}^q (ans_i + 23 \\cdot i) = (1 + 23 \\cdot 1) \\oplus (2 + 23 \\cdot 2) = 40$."
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:39:37.715Z"
+}

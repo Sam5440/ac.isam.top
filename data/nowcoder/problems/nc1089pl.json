@@ -1,0 +1,24 @@
+{
+  "id": "nc1089pl",
+  "platform": "nowcoder",
+  "contestId": "1089",
+  "index": "L",
+  "title": "The Baric Bovine",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/1089/L",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 32,
+  "statementMd": "## 题目描述\n\nFollowing up on a journal article about increasing milk production, Bessie has become the Baric Bovine by studying atmospheric pressure in order to curry favor with Farmer John.\\\nShe takes N (1 &lt;= N &lt;= 100) measurements conveniently named $M_1$ through $M_N$ during the day (1 &lt;= $M_i$ &lt;= 1,000,000); these measurements are numbered in the order in which Bessie observed them.\\\nIn order to characterize the day's atmospheric pressure readings, she is interested in finding a subset of the measurements (given by the K (1 &lt;= K &lt;= N) indices $s_j$ where 1 &lt;= $s_1$ &lt; $s_2$ &lt; ... &lt; $s_K$ &lt;= N) that accurately reflects the entire set, i.e., limits the error as described below.\\\nIn any subset of measurements, an error is incurred for each measurement (1) before the first member of the subset, (2) between two consecutive measurements in the subset, and (3) after the last member of the subset. The total error value for a given set of $s_j$ values is the sum of each of the individual errors.\n\n```\nSpecifically, for all measurements whose index i is not one of the s_j values:\n* if i is less than s_1, then the sample error is:\n             2 * | M_i - M_(s_1) |\n* if i is between s_j and s_(j+1), then the sample error is\n            | 2 * M_i - Sum(s_j, s_(j+1)) |\n  where Sum(x, y) = M_x + M_y;\n* if i is greater than s_K, then the sample error is\n             2 * | M_i - M_(s_K) |\nGiven a maximum error value E (1 <= E <= 1,000,000), determine the size of the smallest subset of measurements that produces an error of at most E.\n```\n\n## 输入格式\n\n* Line 1: Two space-separated integers: N and E\\\n* Lines 2..N+1: Line i+1 contains a single integer: $M_i$\n\n## 输出格式\n\n```\n* Line 1: Two space-separated integers: the size of the smallest subset of measurements that produces an error of at most E and the least possible error for the subset of that size.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "4 20 \n10 \n3 \n20 \n40 \n",
+      "output": "2 17",
+      "note": "```\nBessie takes four measurements; the maximum error is 20. The measurements are, in sequence: 10, 3, 20, and 40.\n\nChoosing the second and fourth measurements is the best option, giving an error of 17. The first term's error is 2*|10-3| = 14; the third term's error is |2*20 - (3+40)| = 3.\n```"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:53:44.442Z"
+}

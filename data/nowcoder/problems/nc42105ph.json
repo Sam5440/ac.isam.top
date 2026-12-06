@@ -1,0 +1,23 @@
+{
+  "id": "nc42105ph",
+  "platform": "nowcoder",
+  "contestId": "42105",
+  "index": "H",
+  "title": "Hacking Interview Solution",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/42105/H",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nCuber QQ has recently been interviewed for a job position. The interviewer challenged him with the following problem.\n\nGiven a multi-dimensional space with $n$ independent dimensions, the $i$-th ($1 \\le i \\le n$) of which has $a_i$ possible values $\\{0,1,\\ldots,a_i-1\\}$. Write a random sampler to sample from this multi-dimensional space. Specifically, each time when the sampler is invoked, the sampler returns a tuple of length $n$, $(x_1,x_2,\\ldots,x_n)$, where $x_i \\in \\{0,1,\\ldots,a_i-1\\}$. In additional, the new sample must never collide with any sample generated in the history, until the whole space is exhausted.\n\nCuber QQ had just learned usages of random library. He thought of this problem as a piece of cake, and wrote the following code. (It's a pseudo-code, in Python style.)\n\n```\ndef sample(a: list[int]) -> list[int]:\n    return [randint(0, a[i] - 1) for i in range(len(a))]\n```\n\nHowever, the interviewer looked at this code and quickly pointed out that he did not think of the cases where the samples could collide. That is, when you call \\texttt{sample(a)} repeated, it will possibly yield duplicated samples. To convince Cuber QQ of this flaw, he tested Cuber QQ's program on a test data, which calls \\texttt{sample} by $m$ times. The tester will count the number of violations of the \"never collide\" principle.\n\nSpecifically, the $m$ calls of **sample** return a list of arrays of length $m$, where the $i$-th element is denoted as $o_{i,1}, o_{i,2}, \\ldots, o_{i,n}$ ($1 \\le i \\le m$, $0 \\le o_{i,j} < a_j$). For $1 \\le i < j \\le m$, the two arrays ``collide'' if $o_{i,k} = o_{j,k}$ holds for all $1 \\le k \\le n$. The tester will count the number of $(i,j)$ pairs where collision happens.\n\nAfter the interview ends, Cuber QQ is curious about how this tester works. Your task is to help Cuber QQ implement this tester that counts collision.\n\n## 输入格式\n\nThe first line is one integer $T$ ($1 \\le T \\le 1000$), which is the number of test cases.\n\nFor each test case, the first line are two integers $n$, $m$ ($1 \\le n \\le 10^5$, $1 \\le m \\le 10^5$).\n\nThe second line are $n$ integers $a_1,a_2,\\ldots,a_n$ ($1 \\le a_i \\le 100$).\n\nThen followed by $m$ lines, the $i$-th of which contains $n$ integers $o_{i,1}, o_{i,2}, \\ldots, o_{i,n}$ ($0 \\le o_{i,j} < a_j$). These are $m$ lines of the output of Cuber QQ's program.\n\nThe sum of all $n \\cdot m$ is no more than $10^6$.\n\n## 输出格式\n\n```\nFor each test case, output a number, which is the number of violations of \"no collision\".\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3\n2 3\n2 2\n0 1\n0 0\n0 1\n3 2\n3 2 3\n2 0 1\n0 0 1\n2 3\n42 3\n4 2\n4 2\n4 2",
+      "output": "1\n0\n3"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:38:15.639Z"
+}

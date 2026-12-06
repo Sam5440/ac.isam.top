@@ -1,0 +1,38 @@
+{
+  "id": "nc98241pd",
+  "platform": "nowcoder",
+  "contestId": "98241",
+  "index": "D",
+  "title": "Cidoai的猫猫",
+  "titleZh": "Cidoai的猫猫",
+  "url": "https://ac.nowcoder.com/acm/contest/98241/D",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nCidoai 喜欢猫猫。\\\n它有一个长度 $n$ 的**仅由小写字符构成**的字符串 $s$，每个字符代表一只猫猫的品种。它想要合并一些长为 $k$ 的子串，从而得到一个新的字符串 $t$。\\\n我们记 $t_{[i,j]}$ 表示由字符串 $t$ 中第 $i$ 位到第 $j$ 位的字符构成的子串。\\\n字符串 $s$ 一共有 $n-k+1$ 个长为 $k$ 的子串，按照左端点从左往右的顺序分别记为 $p_1,p_2,\\cdots,p_{n-k+1}$。使得存在一个非负整数序列 $a$ 同时满足如下三个条件：\n\n- $a_1=0$。\n\n- $\\forall i \\in [1,n-k],0 \\le a_{i+1}-a_i \\le 1$；\n\n- $\\forall i \\in [1,n-k+1],p_{i}=t_{[i-a_i,i+k-1-a_i]}$；\n\n设对于 $k$ 生成的 $t$ 的**最短长度**为 $l_k$。\\\n举例而言：对于字符串 $s=\\text{aabbbaaa}$ 以及 $k=2$ 的情况。$p_1=\\text{aa},p_2=\\text{ab},p_3=\\text{bb},p_4=\\text{bb},p_5=\\text{ba},p_6=\\text{aa},p_7=\\text{aa}$。\\\n最短的满足条件的字符串 $t$ 为 $\\text{aabbaa}$，对应的 $a=\\{0,0,0,1,1,1,2\\}$。\\\n由于 Cidoai 想要尝试不同的可能性，它想让你求出对于 $k=1,2,\\cdots,n$ 的 $l_k$。为了避免输出量过大，它只需要你输出 $(1 \\times l_1)\\oplus(2 \\times l_2) \\oplus \\cdots \\oplus (n \\times l_n)$。\n\n## 输入格式\n\n第一行一个正整数 $n$ 表示字符串长度。\n\n第二行一个字符串 $s$。\n\n$1 \\le n \\le 5 \\times 10^6$。保证字符串仅由小写字母构成。\n\n## 输出格式\n\n```\n一行一个整数表示答案。\n```\n\n## 说明\n\n```\n\n```",
+  "statementZhMd": "## 题目描述\n\nCidoai 喜欢猫猫。\\\n它有一个长度 $n$ 的**仅由小写字符构成**的字符串 $s$，每个字符代表一只猫猫的品种。它想要合并一些长为 $k$ 的子串，从而得到一个新的字符串 $t$。\\\n我们记 $t_{[i,j]}$ 表示由字符串 $t$ 中第 $i$ 位到第 $j$ 位的字符构成的子串。\\\n字符串 $s$ 一共有 $n-k+1$ 个长为 $k$ 的子串，按照左端点从左往右的顺序分别记为 $p_1,p_2,\\cdots,p_{n-k+1}$。使得存在一个非负整数序列 $a$ 同时满足如下三个条件：\n\n- $a_1=0$。\n\n- $\\forall i \\in [1,n-k],0 \\le a_{i+1}-a_i \\le 1$；\n\n- $\\forall i \\in [1,n-k+1],p_{i}=t_{[i-a_i,i+k-1-a_i]}$；\n\n设对于 $k$ 生成的 $t$ 的**最短长度**为 $l_k$。\\\n举例而言：对于字符串 $s=\\text{aabbbaaa}$ 以及 $k=2$ 的情况。$p_1=\\text{aa},p_2=\\text{ab},p_3=\\text{bb},p_4=\\text{bb},p_5=\\text{ba},p_6=\\text{aa},p_7=\\text{aa}$。\\\n最短的满足条件的字符串 $t$ 为 $\\text{aabbaa}$，对应的 $a=\\{0,0,0,1,1,1,2\\}$。\\\n由于 Cidoai 想要尝试不同的可能性，它想让你求出对于 $k=1,2,\\cdots,n$ 的 $l_k$。为了避免输出量过大，它只需要你输出 $(1 \\times l_1)\\oplus(2 \\times l_2) \\oplus \\cdots \\oplus (n \\times l_n)$。\n\n## 输入格式\n\n第一行一个正整数 $n$ 表示字符串长度。\n\n第二行一个字符串 $s$。\n\n$1 \\le n \\le 5 \\times 10^6$。保证字符串仅由小写字母构成。\n\n## 输出格式\n\n```\n一行一个整数表示答案。\n```\n\n## 说明\n\n```\n\n```",
+  "samples": [
+    {
+      "input": "4\nbaac",
+      "output": "23",
+      "note": "对于 $k=1$，令 $t=\\text{bac}$，则 $a=\\{0,0,1,1\\}$ 满足条件，$l_1=3$。对于 $k=2,3,4$，只有 $t=\\text{baac},a=\\{0,0,0,0\\}$ 满足条件，$l_2=l_3=l_4=4$。\n\n因此 $(1 \\times 3) \\oplus (2\\times 4) \\oplus (3 \\times 4) \\oplus (4 \\times 4)=23$。"
+    },
+    {
+      "input": "5\nababc",
+      "output": "13",
+      "note": "对于 $k=1,2,3,4,5$，只有 $t=\\text{ababc}$ 满足 $l_k=5$ 最小。"
+    },
+    {
+      "input": "15\nababbbabaccaabb",
+      "output": "247"
+    },
+    {
+      "input": "20\nababcabbbbabaccaaabb",
+      "output": "134"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:30:40.924Z"
+}
