@@ -1,0 +1,45 @@
+{
+  "id": "P11174",
+  "platform": "luogu",
+  "contestId": "199969",
+  "index": "P11174",
+  "title": "「CMOI R1」Looking For Edge Of Ground／City Planning",
+  "titleZh": "「CMOI R1」Looking For Edge Of Ground／City Planning",
+  "url": "https://www.luogu.com.cn/problem/P11174",
+  "difficulty": null,
+  "tags": [
+    "数学",
+    "组合数学",
+    "容斥原理",
+    "生成函数",
+    "快速傅里叶变换 FFT",
+    "快速数论变换 NTT",
+    "拉格朗日反演"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目背景\n\n![](bilibili:BV1np4y19753)\n\n[如何对 $n$ 个点的简单有标号无向连通图计数？](https://www.luogu.com.cn/problem/P4841)$\\small\\color{white}/42^{\\text{nd}}\\text{Problem by ArCu}.$\n\n有一个显然错误的做法：枚举一棵树，然后在上面加边。\n\n你需要求每张图被统计的次数的平方和。\n\n## 题目描述\n\n给定正整数 $n$。\n\n一开始，$\\text{ClBe}$ 会选定一棵 $n$ 个点的有标号无向无根树，将树上的边染成白色。然后他会在这棵树上加任意多条边，且满足：\n\n* 新加的边是黑色的无向边；\n* 加完边后的图忽略边的颜色后是一张简单图。\n\n接下来 $\\text{ClBe}$ 会将所有可能得到的结果放到一个集合 $S$ 中。\n\n显然这种统计连通图个数的方法会把一个图算很多遍，所以 $\\text{ClBe}$ 定义 $f(G)$：$S$ 中有 $f(G)$ 个图在忽略边的颜色后和 $G$ 相同（两个图 $A,B$ 相同指对于任意一条边 $(u,v)$，$(u,v)\\in A\\iff(u,v)\\in B$）。\n\n（$\\sum_G$ 代表对所有可能的图 $G$ 求和。）显然\n\n$$\\sum_{G}f(G)=n^{n-2}2^\\binom{n-1}2$$\n\n所以你需要求\n\n$$\\sum_{G}f(G)^2$$\n\n答案对 $998244353$ 取模。很可惜因为一些原因模数**不能**取 $1004535809$。\n\n## 输入格式\n\n一行一个正整数 $n(0<n<2^{25})$。\n\n## 输出格式\n\n一行一个整数，为你求得的答案。\n\n## 说明/提示\n\n$\\text{Sample Explanation}:$\n\n集合 $S$ 中包含以下 $6$ 张图（边权为 $0$ 代表白边，为 $1$ 代表黑边，点的编号为 $1A$ 代表这是图 $A$ 的 $1$ 号点）：\n\n![](https://cdn.luogu.com.cn/upload/image_hosting/neuo34c3.png)\n\n$3$ 个点的连通图有 $4$ 种：\n\n![](https://cdn.luogu.com.cn/upload/image_hosting/q8kvdjgj.png)\n\n忽略颜色后，\n\n* 与 $G$ 相同的有 $B$；\n* 与 $H$ 相同的有 $A$；\n* 与 $I$ 相同的有 $C$；\n* 与 $J$ 相同的有 $D,E,F$；\n\n答案为 $f(G)^2+f(H)^2+f(I)^2+f(J)^2=1^2+1^2+1^2+3^2=12$。\n\n$\\text{Details of Subtasks}:$\n\n本题采用捆绑测试。\n\n| $\\text{Subtask}$ | $n<$ | $\\text{Score}$ |\n| :----------: | :----------: | :----------: | \n| $1$ | $10$ | $5$ |\n| $2$ | $500$ | $25$ |\n| $3$ | $1500$ | $30$ |\n| $4$ | $4500$ | $5$ |\n| $5$ | $2^{16}$ | $5$ |\n| $6$ | $2^{17}$ | $5$ |\n| $7$ | $2^{20}$ | $20$ |\n| $8$ | $2^{25}$ | $5$ |",
+  "statementZhMd": "## 题目背景\n\n![](bilibili:BV1np4y19753)\n\n[如何对 $n$ 个点的简单有标号无向连通图计数？](https://www.luogu.com.cn/problem/P4841)$\\small\\color{white}/42^{\\text{nd}}\\text{Problem by ArCu}.$\n\n有一个显然错误的做法：枚举一棵树，然后在上面加边。\n\n你需要求每张图被统计的次数的平方和。\n\n## 题目描述\n\n给定正整数 $n$。\n\n一开始，$\\text{ClBe}$ 会选定一棵 $n$ 个点的有标号无向无根树，将树上的边染成白色。然后他会在这棵树上加任意多条边，且满足：\n\n* 新加的边是黑色的无向边；\n* 加完边后的图忽略边的颜色后是一张简单图。\n\n接下来 $\\text{ClBe}$ 会将所有可能得到的结果放到一个集合 $S$ 中。\n\n显然这种统计连通图个数的方法会把一个图算很多遍，所以 $\\text{ClBe}$ 定义 $f(G)$：$S$ 中有 $f(G)$ 个图在忽略边的颜色后和 $G$ 相同（两个图 $A,B$ 相同指对于任意一条边 $(u,v)$，$(u,v)\\in A\\iff(u,v)\\in B$）。\n\n（$\\sum_G$ 代表对所有可能的图 $G$ 求和。）显然\n\n$$\\sum_{G}f(G)=n^{n-2}2^\\binom{n-1}2$$\n\n所以你需要求\n\n$$\\sum_{G}f(G)^2$$\n\n答案对 $998244353$ 取模。很可惜因为一些原因模数**不能**取 $1004535809$。\n\n## 输入格式\n\n一行一个正整数 $n(0<n<2^{25})$。\n\n## 输出格式\n\n一行一个整数，为你求得的答案。\n\n## 说明/提示\n\n$\\text{Sample Explanation}:$\n\n集合 $S$ 中包含以下 $6$ 张图（边权为 $0$ 代表白边，为 $1$ 代表黑边，点的编号为 $1A$ 代表这是图 $A$ 的 $1$ 号点）：\n\n![](https://cdn.luogu.com.cn/upload/image_hosting/neuo34c3.png)\n\n$3$ 个点的连通图有 $4$ 种：\n\n![](https://cdn.luogu.com.cn/upload/image_hosting/q8kvdjgj.png)\n\n忽略颜色后，\n\n* 与 $G$ 相同的有 $B$；\n* 与 $H$ 相同的有 $A$；\n* 与 $I$ 相同的有 $C$；\n* 与 $J$ 相同的有 $D,E,F$；\n\n答案为 $f(G)^2+f(H)^2+f(I)^2+f(J)^2=1^2+1^2+1^2+3^2=12$。\n\n$\\text{Details of Subtasks}:$\n\n本题采用捆绑测试。\n\n| $\\text{Subtask}$ | $n<$ | $\\text{Score}$ |\n| :----------: | :----------: | :----------: | \n| $1$ | $10$ | $5$ |\n| $2$ | $500$ | $25$ |\n| $3$ | $1500$ | $30$ |\n| $4$ | $4500$ | $5$ |\n| $5$ | $2^{16}$ | $5$ |\n| $6$ | $2^{17}$ | $5$ |\n| $7$ | $2^{20}$ | $20$ |\n| $8$ | $2^{25}$ | $5$ |",
+  "samples": [
+    {
+      "input": "3",
+      "output": "12"
+    },
+    {
+      "input": "4",
+      "output": "812"
+    },
+    {
+      "input": "5",
+      "output": "223440"
+    },
+    {
+      "input": "107",
+      "output": "404390093"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:37:05.886Z",
+  "translateModel": "官方原文",
+  "source": "Argon_Cube"
+}

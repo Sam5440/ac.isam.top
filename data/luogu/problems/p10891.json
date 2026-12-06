@@ -1,0 +1,32 @@
+{
+  "id": "P10891",
+  "platform": "luogu",
+  "contestId": "190791",
+  "index": "P10891",
+  "title": "【烂题杯 Round 1】消灭劳嗝",
+  "titleZh": "【烂题杯 Round 1】消灭劳嗝",
+  "url": "https://www.luogu.com.cn/problem/P10891",
+  "difficulty": null,
+  "tags": [
+    "容斥原理",
+    "单调栈"
+  ],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n你需要消灭劳嗝。\n\n给定一个长度为 $n$ 的排列 $A=a_1,a_2,\\cdots,a_n$，定义 $S_i=\\{x|x\\ge i\\land \\max_{i\\le k\\le x}a_k\\le a_x\\}$，您可以把它理解为以 $i$ 开头的后缀的前缀最大值的下标集合。例如对于 $A=\\{3,5,2,1,4\\}$，$S_1=\\{1,2\\}$，$S_3=\\{3,5\\}$。\n\n有 $q$ 次询问，每次询问给出 $l,r$，求：\n\n$$\n\\left(\\left(\\sum_{l\\le x\\le y\\le r} |S_x\\cup S_y|-\\sum_{\\substack{{1\\le x<l}\\\\{r<y\\le n}}} |S_x\\cup S_y|\\right)\\bmod P+P\\right)\\bmod P\n$$\n\n其中，$P=998244353$。\n\n## 输入格式\n\n由于输入文件过大无法上传，接下来我们将会以一种诡异的方式读入数据。\n\n第一行输入两个非负整数 $n$、$X$。表示排列长度、随机种子。\n\n初始令 $a_i=i$，接下来输入一行一个整数 $c$，表示对排列的操作次数。\n\n接下来我们将会对排列 $A$ 进行 $c$ 次操作，对于下标从 $1$ 开始的第 $i$ 次操作，令 $l=(X\\times (X\\oplus i))\\bmod n+1,r=(X\\oplus(i\\times i))\\bmod n+1$，你需要交换 $a_l$ 与 $a_r$。$\\oplus$ 表示按位异或。\n\n对于 C++，代码实现如下：\n\n```cpp\nl = (1ll * X * (X ^ i)) % n + 1;\nr = (X ^ (1ll * i * i)) % n + 1;\n```\n\n接下来输入一行一个整数 $q$，表示询问组数。\n\n对于下标从 $1$ 开始的第 $i$ 次询问，我们令 $l=\\min((X\\times i+(X\\oplus (X\\times i)))\\bmod n,(X-i+(X\\oplus (X+i)))\\bmod n)+1,r=\\max((X\\times i+(X\\oplus (X\\times i)))\\bmod n,(X-i+(X\\oplus (X+i)))\\bmod n)+1$。表示询问的参数。\n\n对于 C++，代码实现如下：\n\n```cpp\nl = min((1ll * X * i + (X ^ (1ll * X * i))) % n, (X - i + (X ^ (X + i))) % n) + 1;\nr = max((1ll * X * i + (X ^ (1ll * X * i))) % n, (X - i + (X ^ (X + i))) % n) + 1;\n```\n\n## 输出格式\n\n由于输出文件过大无法上传，接下来我们将会以一种诡异的方式输出数据。\n\n输出一行一个整数，表示 $q$ 次询问中所有答案的异或和。\n\n## 说明/提示\n\n**样例 1 解释：**\n\n操作后 $A=\\{1,5,4,2,3\\}$。\n\n对询问解密后真实询问如下：\n\n```\n4 5\n2 3\n1 5\n3 4\n3 5\n```\n\n对输出解密后真实输出如下：\n\n```\n5\n998244350\n33\n1\n11\n```\n\n对于第一个询问，$S_4=\\{4,5\\}$，$S_5=\\{5\\}$，$|S_4\\cup S_4|+|S_4\\cup S_5|+|S_5\\cup S_5|=5$。\n\n对于倒数第二个询问，不要忘了 $1\\le x<l,r<y\\le n$ 的项。\n\n**数据范围：**\n\n对于 $20\\%$ 的数据，满足 $1\\le n\\le 100$、$1\\le q\\le 100$。\n\n对于 $40\\%$ 的数据，满足 $1\\le n\\le 100$、$1\\le q\\le 10^5$。\n\n对于 $60\\%$ 的数据，满足 $1\\le n\\le 10^5$、$1\\le q\\le 10^5$。\n\n对于 $80\\%$ 的数据，满足 $1\\le n\\le 3\\times10^6$、$1\\le q\\le 3\\times10^6$。\n\n对于 $100\\%$ 的数据，满足 $1\\le n\\le 10^7$，$1\\le q\\le 10^7$，$0\\le c\\le 10^7$，$0\\le X\\le 10^9$，$a_i$ 互不相同。\n\n**请各位选手注意常数因子的影响。**",
+  "statementZhMd": "## 题目描述\n\n你需要消灭劳嗝。\n\n给定一个长度为 $n$ 的排列 $A=a_1,a_2,\\cdots,a_n$，定义 $S_i=\\{x|x\\ge i\\land \\max_{i\\le k\\le x}a_k\\le a_x\\}$，您可以把它理解为以 $i$ 开头的后缀的前缀最大值的下标集合。例如对于 $A=\\{3,5,2,1,4\\}$，$S_1=\\{1,2\\}$，$S_3=\\{3,5\\}$。\n\n有 $q$ 次询问，每次询问给出 $l,r$，求：\n\n$$\n\\left(\\left(\\sum_{l\\le x\\le y\\le r} |S_x\\cup S_y|-\\sum_{\\substack{{1\\le x<l}\\\\{r<y\\le n}}} |S_x\\cup S_y|\\right)\\bmod P+P\\right)\\bmod P\n$$\n\n其中，$P=998244353$。\n\n## 输入格式\n\n由于输入文件过大无法上传，接下来我们将会以一种诡异的方式读入数据。\n\n第一行输入两个非负整数 $n$、$X$。表示排列长度、随机种子。\n\n初始令 $a_i=i$，接下来输入一行一个整数 $c$，表示对排列的操作次数。\n\n接下来我们将会对排列 $A$ 进行 $c$ 次操作，对于下标从 $1$ 开始的第 $i$ 次操作，令 $l=(X\\times (X\\oplus i))\\bmod n+1,r=(X\\oplus(i\\times i))\\bmod n+1$，你需要交换 $a_l$ 与 $a_r$。$\\oplus$ 表示按位异或。\n\n对于 C++，代码实现如下：\n\n```cpp\nl = (1ll * X * (X ^ i)) % n + 1;\nr = (X ^ (1ll * i * i)) % n + 1;\n```\n\n接下来输入一行一个整数 $q$，表示询问组数。\n\n对于下标从 $1$ 开始的第 $i$ 次询问，我们令 $l=\\min((X\\times i+(X\\oplus (X\\times i)))\\bmod n,(X-i+(X\\oplus (X+i)))\\bmod n)+1,r=\\max((X\\times i+(X\\oplus (X\\times i)))\\bmod n,(X-i+(X\\oplus (X+i)))\\bmod n)+1$。表示询问的参数。\n\n对于 C++，代码实现如下：\n\n```cpp\nl = min((1ll * X * i + (X ^ (1ll * X * i))) % n, (X - i + (X ^ (X + i))) % n) + 1;\nr = max((1ll * X * i + (X ^ (1ll * X * i))) % n, (X - i + (X ^ (X + i))) % n) + 1;\n```\n\n## 输出格式\n\n由于输出文件过大无法上传，接下来我们将会以一种诡异的方式输出数据。\n\n输出一行一个整数，表示 $q$ 次询问中所有答案的异或和。\n\n## 说明/提示\n\n**样例 1 解释：**\n\n操作后 $A=\\{1,5,4,2,3\\}$。\n\n对询问解密后真实询问如下：\n\n```\n4 5\n2 3\n1 5\n3 4\n3 5\n```\n\n对输出解密后真实输出如下：\n\n```\n5\n998244350\n33\n1\n11\n```\n\n对于第一个询问，$S_4=\\{4,5\\}$，$S_5=\\{5\\}$，$|S_4\\cup S_4|+|S_4\\cup S_5|+|S_5\\cup S_5|=5$。\n\n对于倒数第二个询问，不要忘了 $1\\le x<l,r<y\\le n$ 的项。\n\n**数据范围：**\n\n对于 $20\\%$ 的数据，满足 $1\\le n\\le 100$、$1\\le q\\le 100$。\n\n对于 $40\\%$ 的数据，满足 $1\\le n\\le 100$、$1\\le q\\le 10^5$。\n\n对于 $60\\%$ 的数据，满足 $1\\le n\\le 10^5$、$1\\le q\\le 10^5$。\n\n对于 $80\\%$ 的数据，满足 $1\\le n\\le 3\\times10^6$、$1\\le q\\le 3\\times10^6$。\n\n对于 $100\\%$ 的数据，满足 $1\\le n\\le 10^7$，$1\\le q\\le 10^7$，$0\\le c\\le 10^7$，$0\\le X\\le 10^9$，$a_i$ 互不相同。\n\n**请各位选手注意常数因子的影响。**",
+  "samples": [
+    {
+      "input": "5 3\n4\n5",
+      "output": "998244304"
+    },
+    {
+      "input": "10 114514\n191981\n3",
+      "output": "998244191"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:39:07.510Z",
+  "translateModel": "官方原文",
+  "source": "ZnPdCo"
+}

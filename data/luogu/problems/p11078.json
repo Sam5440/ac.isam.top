@@ -1,0 +1,33 @@
+{
+  "id": "P11078",
+  "platform": "luogu",
+  "contestId": "163361",
+  "index": "P11078",
+  "title": "「FSLOI Round I」迷雾",
+  "titleZh": "「FSLOI Round I」迷雾",
+  "url": "https://www.luogu.com.cn/problem/P11078",
+  "difficulty": null,
+  "tags": [
+    "线段树",
+    "优先队列",
+    "差分"
+  ],
+  "timeLimitMs": 500,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目背景\n\n小 F 来到了迷雾之森。\n\n## 题目描述\n\n整个迷雾之森可以由一个 $n \\times m$ 的矩阵表示，`X` 代表有迷雾的地块，`.` 代表空地。从上到下给每行标号为 $1,2,\\cdots,n$，从左到右给每列标号为 $1,2,\\cdots,m$。除此之外，还会给定一个迷雾系数 $k$。\n\n小 F 进行了 $q$ 次移动。第 $i$ 次移动由一个字符 $c_i$，两个数字 $a_i,b_i$ 描述，更具体地说：\n\n- $c_i$ 为 `U` 时，向上走 $a_i$ 步。\n- $c_i$ 为 `D` 时，向下走 $a_i$ 步。\n- $c_i$ 为 `L` 时，向左走 $a_i$ 步。\n- $c_i$ 为 `R` 时，向右走 $a_i$ 步。\n\n当然，小 F 不可以走出这个 $ n \\times m $ 的范围。换句话说，若走到边界处，立即结束此次移动。\n\n若第 $i$ 次移动**结束**后小 F 停留在有迷雾的地块上，则小 F 会对从 $i+k$ 开始，之后每 $k$ 次移动的 $c$ 进行一次修改，一共修改 $b_i$ 个移动。也就是说，小 F 会对 $c_{i+k},c_{i+2\\times k},\\cdots,c_{i+b_i \\times k}$ 进行一次**修改**（保证 $i+b_i\\times k \\leq q$）。若 $b_i=0$ 则相当于不做修改。**注意所有操作的 $k$ 是一样的**。\n\n修改 $c_x$ 即为按照以下规则替换 $c_x$：\n\n- 若 $c_x$ 为 `U`，则替换为 `D`。\n- 若 $c_x$ 为 `D`，则替换为 `U`。\n- 若 $c_x$ 为 `R`，则替换为 `L`。\n- 若 $c_x$ 为 `L`，则替换为 `R`。\n\n初始时小 F 在点 $(1,1)$ 处，请输出 $q$ 次移动后小 F 所在的位置 $(x,y)$。\n\n## 输入格式\n\n第一行四个整数 $n,m,q,k$。\n\n接下来 $n$ 行，每行一个长度为 $m$，由 `.` 和 `X` 构成的字符串，描述整个迷雾之森。\n\n接下来 $q$ 行，每行先是一个字符 $c_i$，然后依次是两个整数 $a_i,b_i$，描述每次移动。\n\n## 输出格式\n\n共一行。\n\n两个整数 $x,y$，表示小 F 最终的位置。\n\n## 说明/提示\n\n**【样例 1 解释】**\n\n小 F 的位置变化如下：\n\n$(1,1) \\rightarrow (2,1) \\rightarrow (2,2)\\rightarrow (1,2) \\rightarrow (1,3)$\n\n序列 $c$ 的变化如下：\n\n$ \\lbrace \\texttt{D,R,D,L} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,D,L} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,U,R} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,U,R} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,U,R} \\rbrace$\n\n**【数据规模与约定】**\n\n**本题采用捆绑测试。**\n\n对于 $100 \\%$ 的数据，保证：\n- $1 \\leq n,m \\leq 500$\n- $1 \\leq k \\leq 20$\n- $1\\leq q \\leq 2 \\times 10^5$\n- $1 \\leq a_i,b_i \\leq 10^6$\n- $c_i$ 为 `L`，`R`，`U`，`D` 四个字符中的一个。\n\n|子任务|分值|特殊性质|\n|:-----:|:-----:|:-----:|\n|$1$|$5$|$q=1$|\n|$2$|$15$|$n,m,q\\leq 100$|\n|$3$|$20$|$k=1$|\n|$4$|$30$|$n=1$|\n|$5$|$30$|无|",
+  "statementZhMd": "## 题目背景\n\n小 F 来到了迷雾之森。\n\n## 题目描述\n\n整个迷雾之森可以由一个 $n \\times m$ 的矩阵表示，`X` 代表有迷雾的地块，`.` 代表空地。从上到下给每行标号为 $1,2,\\cdots,n$，从左到右给每列标号为 $1,2,\\cdots,m$。除此之外，还会给定一个迷雾系数 $k$。\n\n小 F 进行了 $q$ 次移动。第 $i$ 次移动由一个字符 $c_i$，两个数字 $a_i,b_i$ 描述，更具体地说：\n\n- $c_i$ 为 `U` 时，向上走 $a_i$ 步。\n- $c_i$ 为 `D` 时，向下走 $a_i$ 步。\n- $c_i$ 为 `L` 时，向左走 $a_i$ 步。\n- $c_i$ 为 `R` 时，向右走 $a_i$ 步。\n\n当然，小 F 不可以走出这个 $ n \\times m $ 的范围。换句话说，若走到边界处，立即结束此次移动。\n\n若第 $i$ 次移动**结束**后小 F 停留在有迷雾的地块上，则小 F 会对从 $i+k$ 开始，之后每 $k$ 次移动的 $c$ 进行一次修改，一共修改 $b_i$ 个移动。也就是说，小 F 会对 $c_{i+k},c_{i+2\\times k},\\cdots,c_{i+b_i \\times k}$ 进行一次**修改**（保证 $i+b_i\\times k \\leq q$）。若 $b_i=0$ 则相当于不做修改。**注意所有操作的 $k$ 是一样的**。\n\n修改 $c_x$ 即为按照以下规则替换 $c_x$：\n\n- 若 $c_x$ 为 `U`，则替换为 `D`。\n- 若 $c_x$ 为 `D`，则替换为 `U`。\n- 若 $c_x$ 为 `R`，则替换为 `L`。\n- 若 $c_x$ 为 `L`，则替换为 `R`。\n\n初始时小 F 在点 $(1,1)$ 处，请输出 $q$ 次移动后小 F 所在的位置 $(x,y)$。\n\n## 输入格式\n\n第一行四个整数 $n,m,q,k$。\n\n接下来 $n$ 行，每行一个长度为 $m$，由 `.` 和 `X` 构成的字符串，描述整个迷雾之森。\n\n接下来 $q$ 行，每行先是一个字符 $c_i$，然后依次是两个整数 $a_i,b_i$，描述每次移动。\n\n## 输出格式\n\n共一行。\n\n两个整数 $x,y$，表示小 F 最终的位置。\n\n## 说明/提示\n\n**【样例 1 解释】**\n\n小 F 的位置变化如下：\n\n$(1,1) \\rightarrow (2,1) \\rightarrow (2,2)\\rightarrow (1,2) \\rightarrow (1,3)$\n\n序列 $c$ 的变化如下：\n\n$ \\lbrace \\texttt{D,R,D,L} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,D,L} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,U,R} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,U,R} \\rbrace \\rightarrow \\lbrace \\texttt{D,R,U,R} \\rbrace$\n\n**【数据规模与约定】**\n\n**本题采用捆绑测试。**\n\n对于 $100 \\%$ 的数据，保证：\n- $1 \\leq n,m \\leq 500$\n- $1 \\leq k \\leq 20$\n- $1\\leq q \\leq 2 \\times 10^5$\n- $1 \\leq a_i,b_i \\leq 10^6$\n- $c_i$ 为 `L`，`R`，`U`，`D` 四个字符中的一个。\n\n|子任务|分值|特殊性质|\n|:-----:|:-----:|:-----:|\n|$1$|$5$|$q=1$|\n|$2$|$15$|$n,m,q\\leq 100$|\n|$3$|$20$|$k=1$|\n|$4$|$30$|$n=1$|\n|$5$|$30$|无|",
+  "samples": [
+    {
+      "input": "3 3 4 1\n..X\n.XX\nXXX\nD 1 2\nR 1 2\nD 2 0\nL 1 0\n",
+      "output": "1 3\n"
+    },
+    {
+      "input": "10 10 8 2\nXX.XX.X...\nXXX..XXX.X\nXXX.X.XXXX\nXXXXXXX.X.\n.XX...XX.X\n.XXX.X.X.X\n...XXX.XXX\nXX...XX...\nX..XX....X\nXXXXX...XX\nU 2 1\nL 1 3\nR 3 1\nL 1 2\nD 2 1\nR 5 1\nL 4 0\nD 3 0\n",
+      "output": "1 10\n"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:37:36.447Z",
+  "translateModel": "官方原文",
+  "source": "FL_sleake"
+}

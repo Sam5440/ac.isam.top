@@ -1,0 +1,39 @@
+{
+  "id": "P10176",
+  "platform": "luogu",
+  "contestId": "96398",
+  "index": "P10176",
+  "title": "「OICon-02」Native Faith",
+  "titleZh": "「OICon-02」Native Faith",
+  "url": "https://www.luogu.com.cn/problem/P10176",
+  "difficulty": null,
+  "tags": [
+    "字符串",
+    "后缀自动机 SAM",
+    "分块",
+    "AC 自动机",
+    "根号分治"
+  ],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\n本题字符串下标从 $1$ 开始。  \n\n定义两个字符串相加的结果为将这两个字符串首尾拼接形成的新字符串。\n\n令 $f(a,b,c)=\\sum\\limits_{i=1}^{|a|}\\sum\\limits_{j=i}^{|a|}\\sum\\limits_{k=1}^{|b|}\\sum\\limits_{l=k}^{|b|}[a_{i,i+1,\\cdots,j}+b_{k,k+1,\\cdots,l} = c]$（$a,b,c$ 均为字符串）。\n\n即有多少种方式从 $a,b$ 中分别选出一个非空子串使两个子串的和为 $c$。\n\n给定 $n$ 个字符串 $s_1,s_2,s_3,\\cdots,s_n$。\n\n有 $q$ 次询问，每次询问给出三个正整数 $l,r,k$，求 $\\sum\\limits_{i=l}^r\\sum\\limits_{j=l}^rf(s_i,s_j,s_k)$。\n\n## 输入格式\n\n第一行包含两个整数 $n,q$。\n\n下面 $n$ 行，每行一个只包含小写字母的非空字符串表示 $s_1,s_2,\\cdots,s_n$。\n\n下面 $q$ 行，每行三个正整数 $l,r,k$，表示一次询问。\n\n## 输出格式\n\n对于每个询问，每行输出一个整数表示答案。\n\n## 说明/提示\n\n### 样例解释\n\n对于样例 $1$，给出部分 $f$ 函数的值。\n- $f(s_1,s_1,s_3)=0$，$f(s_1,s_2,s_3)=1$，$f(s_1,s_3,s_3)=2$，$f(s_2,s_1,s_3)=1$，$f(s_2,s_2,s_3)=4$，$f(s_2,s_3,s_3)=7$，$f(s_3,s_1,s_3)=2$，$f(s_3,s_2,s_3)=7$，$f(s_3,s_3,s_3)=12$。\n\n### 数据范围\n\n**本题采用捆绑测试。**\n\n令 $m=\\sum|s_i|$。\n\n::cute-table\n| $\\text{Subtask}$ | 特殊性质 | $\\text{Score}$ | \n| :-----------: | :-----------: | :-----------: |\n| $1$ | $n,m,q\\le 3\\times 10^3$ | $17$ |\n| $2$ | 每次询问的 $k$ 各不相同 | $23$ | \n| $3$ | $n,m,q\\le 3\\times 10^4$ | $27$ |\n| $4$ | 字符串只包含小写字母 $\\texttt{a}$ | $19$ |\n| $5$ | 无 | $14$ |\n\n对于 $100\\%$ 的数据：$1\\le n,m,q\\le 10^5$，$1\\le l \\le r\\le n$，$1\\le k\\le n$，字符串仅包含小写字母。",
+  "statementZhMd": "## 题目描述\n\n本题字符串下标从 $1$ 开始。  \n\n定义两个字符串相加的结果为将这两个字符串首尾拼接形成的新字符串。\n\n令 $f(a,b,c)=\\sum\\limits_{i=1}^{|a|}\\sum\\limits_{j=i}^{|a|}\\sum\\limits_{k=1}^{|b|}\\sum\\limits_{l=k}^{|b|}[a_{i,i+1,\\cdots,j}+b_{k,k+1,\\cdots,l} = c]$（$a,b,c$ 均为字符串）。\n\n即有多少种方式从 $a,b$ 中分别选出一个非空子串使两个子串的和为 $c$。\n\n给定 $n$ 个字符串 $s_1,s_2,s_3,\\cdots,s_n$。\n\n有 $q$ 次询问，每次询问给出三个正整数 $l,r,k$，求 $\\sum\\limits_{i=l}^r\\sum\\limits_{j=l}^rf(s_i,s_j,s_k)$。\n\n## 输入格式\n\n第一行包含两个整数 $n,q$。\n\n下面 $n$ 行，每行一个只包含小写字母的非空字符串表示 $s_1,s_2,\\cdots,s_n$。\n\n下面 $q$ 行，每行三个正整数 $l,r,k$，表示一次询问。\n\n## 输出格式\n\n对于每个询问，每行输出一个整数表示答案。\n\n## 说明/提示\n\n### 样例解释\n\n对于样例 $1$，给出部分 $f$ 函数的值。\n- $f(s_1,s_1,s_3)=0$，$f(s_1,s_2,s_3)=1$，$f(s_1,s_3,s_3)=2$，$f(s_2,s_1,s_3)=1$，$f(s_2,s_2,s_3)=4$，$f(s_2,s_3,s_3)=7$，$f(s_3,s_1,s_3)=2$，$f(s_3,s_2,s_3)=7$，$f(s_3,s_3,s_3)=12$。\n\n### 数据范围\n\n**本题采用捆绑测试。**\n\n令 $m=\\sum|s_i|$。\n\n::cute-table\n| $\\text{Subtask}$ | 特殊性质 | $\\text{Score}$ | \n| :-----------: | :-----------: | :-----------: |\n| $1$ | $n,m,q\\le 3\\times 10^3$ | $17$ |\n| $2$ | 每次询问的 $k$ 各不相同 | $23$ | \n| $3$ | $n,m,q\\le 3\\times 10^4$ | $27$ |\n| $4$ | 字符串只包含小写字母 $\\texttt{a}$ | $19$ |\n| $5$ | 无 | $14$ |\n\n对于 $100\\%$ 的数据：$1\\le n,m,q\\le 10^5$，$1\\le l \\le r\\le n$，$1\\le k\\le n$，字符串仅包含小写字母。",
+  "samples": [
+    {
+      "input": "3 3\na\naa\naaa\n1 2 3\n2 3 3\n1 3 3",
+      "output": "6\n30\n36"
+    },
+    {
+      "input": "10 10\naabb\naba\nabbba\nabaccaab\nabbba\nababababab\naaaaa\nbbbbbb\naaba\nabbba\n1 10 10\n1 4 5\n3 6 4\n2 8 1\n1 5 4\n2 10 7\n2 9 2\n4 5 5\n5 5 6\n8 9 10",
+      "output": "241\n31\n51\n105\n40\n136\n460\n17\n0\n0"
+    },
+    {
+      "input": "5 5\na\nba\naba\nababa\nabab\n1 3 3\n1 2 3\n2 3 3\n4 4 5\n3 4 4",
+      "output": "12\n2\n9\n11\n28"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:46:01.099Z",
+  "translateModel": "官方原文",
+  "source": "fjy666"
+}

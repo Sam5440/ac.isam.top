@@ -1,0 +1,30 @@
+{
+  "id": "P11160",
+  "platform": "luogu",
+  "contestId": "200833",
+  "index": "P11160",
+  "title": "【MX-X6-T6】機械生命体",
+  "titleZh": "【MX-X6-T6】機械生命体",
+  "url": "https://www.luogu.com.cn/problem/P11160",
+  "difficulty": null,
+  "tags": [
+    "线段树",
+    "字典树 Trie",
+    "位运算",
+    "线段树合并"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目背景\n\n原题链接：<https://oier.team/problems/X6G>。\n\n---\n\n> _許してよ、もう$\\\\$\n分かってよ$\\\\$\n此処の正体を$\\\\$\n僕ですら僕を$\\\\$\n愛せないんだって$\\\\$\n感情を持った代償をくれよ$\\\\$\n狂っている_\n>\n> _—— [機械生命体 - Nanatsukaze](https://music.163.com/#/song?id=2627128854)_\n\n二进制的运算和记忆，能够在机械生命体中还原出人类的情感吗？\n\n## 题目描述\n\n维护一个**可重集** $S$，初始为空。支持如下操作：\n\n- `1 x`，你需要在 $S$ 中加入一个数 $x$。\n- `2 x`，你需要在 $S$ 中删除一个数 $x$。保证此时 $S$ 中存在至少一个 $x$。如果存在多个 $x$，则仅删除一个。\n- `3 x k v`，你需要对 $S$ 中所有满足 $\\operatorname{lowbit}(x\\oplus y)\\geq 2^k$ 的 $y$ 增加 $v$ 并对 $2^{32}$ 取模。\n- `4 x`，你需要求出 $\\max\\limits_{y\\in S} \\operatorname{lowbit}(x\\oplus y)$。保证此时 $S$ 不为空。\n\n其中 $\\operatorname{lowbit}(x)$ 表示最大的整数 $k$，使得 $k$ 是 $2$ 的整数次幂并且整除 $x$。$\\oplus$ 代表[按位异或](https://baike.baidu.com/item/%E5%BC%82%E6%88%96/10993677)。\n\n**特殊的，我们在本题定义 $\\boldsymbol{\\textbf{lowbit}(0)=2^{32}}$。**\n\n## 输入格式\n\n第一行一个整数 $q$，代表询问数量。\n\n接下来 $q$ 行，每行首先输入一个整数 $opt$ 表示操作类型；如果 $opt=3$，则接下来依次输入三个整数 $x,k,v$，否则接下来输入一个整数 $x$。\n\n## 输出格式\n\n对每一次 `4` 操作，输出一个整数代表答案。\n\n## 说明/提示\n\n**【样例解释】**\n\n第 $6$ 次操作时，集合为 $\\{1,2,2,3,4\\}$，查询 $10$ 时，$\\operatorname{lowbit}(10\\oplus 2)=\\operatorname{lowbit}(8)=8$ 为最大值。\n\n第 $7$ 次操作后，所有 $\\operatorname{lowbit}(x\\oplus 2)\\geq 2^1$ 的数增加 $2$，集合中满足条件的数有 $2,2,4$，于是集合变为 $\\{1,3,4,4,6\\}$。\n\n第 $8$ 次操作删去一个 $4$，集合变为 $\\{1,3,4,6\\}$。\n\n第 $9$ 次操作查询 $16$，$\\operatorname{lowbit}(16\\oplus 4)=\\operatorname{lowbit}(20)=4$ 为最大值。\n\n第 $10$ 次操作再次删去一个 $4$，集合变为 $\\{1,3,6\\}$。\n\n第 $11$ 次操作查询 $16$，$\\operatorname{lowbit}(16\\oplus 6)=\\operatorname{lowbit}(22)=2$ 为最大值。\n\n**【数据范围】**\n\n对于所有数据，$1\\leq q\\leq 5\\times 10^5$，$0\\leq x,y,v\\leq 2^{32}-1$，$0\\leq k\\leq 32$。\n\n**捆绑测试**，共 5 个 Subtask，具体限制如下所示：\n\n- Subtask 1（7 pts）：$q\\leq 10^3$。\n- Subtask 2（16 pts）：不存在 3 操作。\n- Subtask 3（21 pts）：对于 3 操作，$k=0$。\n- Subtask 4（28 pts）：对于 3 操作，$v=1$。\n- Subtask 5（28 pts）：无特殊限制。",
+  "statementZhMd": "## 题目背景\n\n原题链接：<https://oier.team/problems/X6G>。\n\n---\n\n> _許してよ、もう$\\\\$\n分かってよ$\\\\$\n此処の正体を$\\\\$\n僕ですら僕を$\\\\$\n愛せないんだって$\\\\$\n感情を持った代償をくれよ$\\\\$\n狂っている_\n>\n> _—— [機械生命体 - Nanatsukaze](https://music.163.com/#/song?id=2627128854)_\n\n二进制的运算和记忆，能够在机械生命体中还原出人类的情感吗？\n\n## 题目描述\n\n维护一个**可重集** $S$，初始为空。支持如下操作：\n\n- `1 x`，你需要在 $S$ 中加入一个数 $x$。\n- `2 x`，你需要在 $S$ 中删除一个数 $x$。保证此时 $S$ 中存在至少一个 $x$。如果存在多个 $x$，则仅删除一个。\n- `3 x k v`，你需要对 $S$ 中所有满足 $\\operatorname{lowbit}(x\\oplus y)\\geq 2^k$ 的 $y$ 增加 $v$ 并对 $2^{32}$ 取模。\n- `4 x`，你需要求出 $\\max\\limits_{y\\in S} \\operatorname{lowbit}(x\\oplus y)$。保证此时 $S$ 不为空。\n\n其中 $\\operatorname{lowbit}(x)$ 表示最大的整数 $k$，使得 $k$ 是 $2$ 的整数次幂并且整除 $x$。$\\oplus$ 代表[按位异或](https://baike.baidu.com/item/%E5%BC%82%E6%88%96/10993677)。\n\n**特殊的，我们在本题定义 $\\boldsymbol{\\textbf{lowbit}(0)=2^{32}}$。**\n\n## 输入格式\n\n第一行一个整数 $q$，代表询问数量。\n\n接下来 $q$ 行，每行首先输入一个整数 $opt$ 表示操作类型；如果 $opt=3$，则接下来依次输入三个整数 $x,k,v$，否则接下来输入一个整数 $x$。\n\n## 输出格式\n\n对每一次 `4` 操作，输出一个整数代表答案。\n\n## 说明/提示\n\n**【样例解释】**\n\n第 $6$ 次操作时，集合为 $\\{1,2,2,3,4\\}$，查询 $10$ 时，$\\operatorname{lowbit}(10\\oplus 2)=\\operatorname{lowbit}(8)=8$ 为最大值。\n\n第 $7$ 次操作后，所有 $\\operatorname{lowbit}(x\\oplus 2)\\geq 2^1$ 的数增加 $2$，集合中满足条件的数有 $2,2,4$，于是集合变为 $\\{1,3,4,4,6\\}$。\n\n第 $8$ 次操作删去一个 $4$，集合变为 $\\{1,3,4,6\\}$。\n\n第 $9$ 次操作查询 $16$，$\\operatorname{lowbit}(16\\oplus 4)=\\operatorname{lowbit}(20)=4$ 为最大值。\n\n第 $10$ 次操作再次删去一个 $4$，集合变为 $\\{1,3,6\\}$。\n\n第 $11$ 次操作查询 $16$，$\\operatorname{lowbit}(16\\oplus 6)=\\operatorname{lowbit}(22)=2$ 为最大值。\n\n**【数据范围】**\n\n对于所有数据，$1\\leq q\\leq 5\\times 10^5$，$0\\leq x,y,v\\leq 2^{32}-1$，$0\\leq k\\leq 32$。\n\n**捆绑测试**，共 5 个 Subtask，具体限制如下所示：\n\n- Subtask 1（7 pts）：$q\\leq 10^3$。\n- Subtask 2（16 pts）：不存在 3 操作。\n- Subtask 3（21 pts）：对于 3 操作，$k=0$。\n- Subtask 4（28 pts）：对于 3 操作，$v=1$。\n- Subtask 5（28 pts）：无特殊限制。",
+  "samples": [
+    {
+      "input": "11\n1 1\n1 2\n1 2\n1 3\n1 4\n4 10\n3 2 1 2\n2 4\n4 16\n2 4\n4 16",
+      "output": "8\n4\n2"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:37:13.228Z",
+  "translateModel": "官方原文",
+  "source": "Sol1"
+}

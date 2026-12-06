@@ -1,0 +1,37 @@
+{
+  "id": "P11022",
+  "platform": "luogu",
+  "contestId": "157920",
+  "index": "P11022",
+  "title": "「LAOI-6」Yet Another Graph Coloration Problem",
+  "titleZh": "「LAOI-6」Yet Another Graph Coloration Problem",
+  "url": "https://www.luogu.com.cn/problem/P11022",
+  "difficulty": null,
+  "tags": [
+    "图论",
+    "深度优先搜索 DFS",
+    "拓扑排序",
+    "Tarjan",
+    "双连通分量",
+    "构造",
+    "圆方树"
+  ],
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n小 R 有一张 $n$ 个节点和 $m$ 条的边简单无向图，节点的编号依次为 $1 \\sim n$。她想要为图中的每个节点分配黑色或白色的颜色，使得：\n\n- 有至少 $1$ 个黑色节点；\n- 有至少 $1$ 个白色节点；\n- 对于任何一对点对 $(u, v)$，只要 $u$ 和 $v$ 的颜色不同，就存在至少 $2$ 条从 $u$ 到 $v$ 的不同的简单路径。\n\t- 简单路径是图上指不重复经过同一点的路径。\n\t- 若两条简单路径不同，要么其长度不同，要么至少存在一个正整数 $i$ 使两条路径经过的第 $i$ 个点不同。\n\n或者，报告解不存在。\n\n## 输入格式\n\n**本题有多组数据。**\n\n第一行，一个整数 $T$，表示数据组数。对于每组数据：\n\n- 第一行，两个整数 $n, m$，表示图的节点数和边数。\n- 接下来 $m$ 行，每行两个整数 $u, v$，表示有一条 $u, v$ 之间的边。\n\n保证给出的图无重边、无自环。\n\n## 输出格式\n\n对于每组数据：\n\n- 若有解，输出一行长为 $n$ 的字符串，第 $i$ 个字符为 `B` 表示 $i$ 号节点为黑色，为 `W` 表示 $i$ 号节点为白色；\n- 若无解，仅输出一行一个整数 $-1$。\n\n如果有多种合法的解，你只需要输出任意一种即可。\n\n## 说明/提示\n\n**本题采用捆绑测试**。\n\n- Subtask 0（15 pts）：$\\sum 2^n \\leq 2^{16}$。\n- Subtask 1（25 pts）：$n \\leq 3\\times 10^3$，$m \\leq 3\\times 10^3$，$\\sum n \\leq 10^4$，$\\sum m \\leq 2\\times 10^4$。\n- Subtask 2（5 pts）：保证图不连通。\n- Subtask 3（10 pts）：保证每个点的度数均为 $2$。\n- Subtask 4（20 pts）：保证 $n = m$。\n- Subtask 5（25 pts）：无特殊限制。\n\n对于所有数据，保证 $1 \\leq T \\leq 10^5$，$2 \\leq n \\leq 2 \\times 10^5$，$0 \\leq m \\leq 2 \\times 10^5$，$\\sum n \\leq 2\\times 10^6$，$\\sum m \\leq 2\\times 10^6$，保证给出的图无重边、无自环。",
+  "statementZhMd": "## 题目描述\n\n小 R 有一张 $n$ 个节点和 $m$ 条的边简单无向图，节点的编号依次为 $1 \\sim n$。她想要为图中的每个节点分配黑色或白色的颜色，使得：\n\n- 有至少 $1$ 个黑色节点；\n- 有至少 $1$ 个白色节点；\n- 对于任何一对点对 $(u, v)$，只要 $u$ 和 $v$ 的颜色不同，就存在至少 $2$ 条从 $u$ 到 $v$ 的不同的简单路径。\n\t- 简单路径是图上指不重复经过同一点的路径。\n\t- 若两条简单路径不同，要么其长度不同，要么至少存在一个正整数 $i$ 使两条路径经过的第 $i$ 个点不同。\n\n或者，报告解不存在。\n\n## 输入格式\n\n**本题有多组数据。**\n\n第一行，一个整数 $T$，表示数据组数。对于每组数据：\n\n- 第一行，两个整数 $n, m$，表示图的节点数和边数。\n- 接下来 $m$ 行，每行两个整数 $u, v$，表示有一条 $u, v$ 之间的边。\n\n保证给出的图无重边、无自环。\n\n## 输出格式\n\n对于每组数据：\n\n- 若有解，输出一行长为 $n$ 的字符串，第 $i$ 个字符为 `B` 表示 $i$ 号节点为黑色，为 `W` 表示 $i$ 号节点为白色；\n- 若无解，仅输出一行一个整数 $-1$。\n\n如果有多种合法的解，你只需要输出任意一种即可。\n\n## 说明/提示\n\n**本题采用捆绑测试**。\n\n- Subtask 0（15 pts）：$\\sum 2^n \\leq 2^{16}$。\n- Subtask 1（25 pts）：$n \\leq 3\\times 10^3$，$m \\leq 3\\times 10^3$，$\\sum n \\leq 10^4$，$\\sum m \\leq 2\\times 10^4$。\n- Subtask 2（5 pts）：保证图不连通。\n- Subtask 3（10 pts）：保证每个点的度数均为 $2$。\n- Subtask 4（20 pts）：保证 $n = m$。\n- Subtask 5（25 pts）：无特殊限制。\n\n对于所有数据，保证 $1 \\leq T \\leq 10^5$，$2 \\leq n \\leq 2 \\times 10^5$，$0 \\leq m \\leq 2 \\times 10^5$，$\\sum n \\leq 2\\times 10^6$，$\\sum m \\leq 2\\times 10^6$，保证给出的图无重边、无自环。",
+  "samples": [
+    {
+      "input": "3\n4 5\n1 2\n1 3\n1 4\n2 3\n3 4\n5 6\n1 2\n1 3\n1 5\n2 3\n2 4\n3 4\n6 10\n1 2\n1 3\n1 5\n2 3\n2 4\n2 5\n2 6\n3 5\n3 6\n4 6",
+      "output": "BWBW\nBBWWB\nBWBWBW"
+    },
+    {
+      "input": "1\n4 3\n1 2\n1 3\n2 3",
+      "output": "-1"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:38:25.440Z",
+  "translateModel": "官方原文",
+  "source": "irris"
+}
