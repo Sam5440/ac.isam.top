@@ -66,6 +66,8 @@ import {
   extractAndRenderPdfBuffer,
 } from './lib/pdf-statement.mjs';
 import { needsPdfFormat } from '../lib/pdf-format.mjs';
+import { NO_TRANSLATION_MODEL } from '../lib/zh-source.mjs';
+import { applySourceLanguage } from './lib/source-lang-fix.mjs';
 import {
   applyNoteTranslations,
   meaningfulNote,
@@ -633,7 +635,20 @@ function collectProblems(platforms = ['atcoder', 'codeforces', 'nowcoder', 'luog
  * 新增阶段 0（2026-12-01 起）：在翻译题面之前，先对未整理的 PDF 题面调用多模态 AI
  * 结合 PDF 截图与提取文本整理为标准 CF 格式（含 SVG 配图与 samples），再送入阶段 1 翻译。
  */
+/**
+ * 翻译前置判定：原文已经是中文 / 没有可翻译的正文（纯图片、纯公式）的题，
+ * 在送 LLM 之前就把数据标稳（2026-12-07）。判定口径见 lib/zh-source.mjs
+ * （与 nowcoder 抓取端共用）；改写逻辑在 scripts/lib/source-lang-fix.mjs。
+ */
+function markSourceLanguageProblems(platforms) {
+  return applySourceLanguage(collectProblems(platforms), {
+    save: (problem) => saveProblem(problem.platform, problem),
+    log: (msg) => log('translate', msg),
+  });
+}
+
 async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder', 'luogu'], translateLimit = TRANSLATE_LIMIT } = {}) {
+  markSourceLanguageProblems(platforms);
   const cfg = llmConfig();
   const pdfCfg = !NO_PDF_FORMAT && PDF_FORMAT_LIMIT !== 0 ? pdfFormatLlmConfig() : null;
   if (!cfg && !pdfCfg) {
@@ -786,7 +801,13 @@ async function runTranslate({ platforms = ['atcoder', 'codeforces', 'nowcoder', 
   //    刚在阶段 0 整理好的 PDF 题面（已置 statementZhMd=null）会立刻进入此队列完成翻译。
   const skipUnformattedPdf = !NO_PDF_FORMAT && PDF_FORMAT_LIMIT !== 0 && Boolean(activePdfCfg);
   const pending = collectProblems(platforms)
-    .filter((p) => p.statementMd && !p.statementZhMd && (!skipUnformattedPdf || !needsPdfFormat(p)))
+    .filter(
+      (p) =>
+        p.statementMd &&
+        !p.statementZhMd &&
+        p.translateModel !== NO_TRANSLATION_MODEL &&
+        (!skipUnformattedPdf || !needsPdfFormat(p)),
+    )
     .sort((a, b) => String(b.contestId).localeCompare(String(a.contestId), undefined, { numeric: true }));
   const limited = translateLimit > 0 ? pending.slice(0, translateLimit) : pending;
   if (limited.length) log('translate', `待翻译题面 ${limited.length}（共缺 ${pending.length}）`);

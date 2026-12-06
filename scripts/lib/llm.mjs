@@ -1,6 +1,8 @@
 import { log, sleep } from './util.mjs';
 import { normalizeUsage } from '../../lib/ci-usage.mjs';
 import { buildPdfFormatMessages, validateFormattedPdfResult } from '../../lib/pdf-format.mjs';
+import { readProseFences, writeProseFences, wrapProseFences } from '../../lib/fence-translate.mjs';
+import { detectSourceLanguage } from '../../lib/zh-source.mjs';
 
 /**
  * OpenAI 兼容翻译与 PDF 整理客户端。
@@ -152,11 +154,15 @@ const STATEMENT_SYSTEM = `你是顶级算法竞赛选手兼技术翻译，负责
 5. 小节标题按此对照翻译：Problem Statement→题目描述；Constraints→约束条件；Input→输入格式；Output→输出格式；Note→说明；Scoring→评分；Interaction→交互；Examples→样例。其它标题酌情翻译。
 6. 变量名、算法名（如 DP、DFS）、化学/物理符号保留原文；术语采用国内 OJ 惯用译法（如 subsequence→子序列，vertex→顶点，edge→边）。
 7. 语句要符合中文表达习惯，不要逐词直译，也不要遗漏或添加内容。输入格式说明中的占位变量（如 N M、A_1 A_2 ... A_N）保持原样。
-8. titleZh 只给题名的中文翻译，不要带题号前缀。`;
+8. titleZh 只给题名的中文翻译，不要带题号前缀。
+9. 题面里可能夹着 \`[[FENCE_1]]\` 与 \`[[/FENCE_1]]\` 这样的成对标记（序号各异）：它们包住的段落原本是代码围栏，但里面是**自然语言正文**（牛客常见）。请正常翻译其中的文字，并原样保留这两个标记所在的位置与写法 —— 不要把标记译成中文、不要删除、不要自己另外加 \`\`\` 围栏。真正带 \`\`\` 的代码块仍按第 3 条原样保留。`;
 
 /** 翻译单个题面。返回 { titleZh, bodyZh }；失败抛错。 */
 export async function translateStatement(cfg, { title, statementMd }) {
-  const user = `请翻译以下题面。\n\n题名：${title}\n\n<statement>\n${statementMd}\n</statement>`;
+  // 牛客等题库把整段正文包在围栏里（页面原本是 <pre>）：先解包成标记块，
+  // 译完按原结构回填。真正的代码围栏不受影响。
+  const { text: preparedMd, blocks: proseFences } = wrapProseFences(statementMd);
+  const user = `请翻译以下题面。\n\n题名：${title}\n\n<statement>\n${preparedMd}\n</statement>`;
   const content = await chatWithRetry(cfg, [
     { role: 'system', content: STATEMENT_SYSTEM },
     { role: 'user', content: user },
@@ -165,7 +171,7 @@ export async function translateStatement(cfg, { title, statementMd }) {
   if (parsed && typeof parsed.bodyZh === 'string' && parsed.bodyZh.trim()) {
     return {
       titleZh: typeof parsed.titleZh === 'string' && parsed.titleZh.trim() ? parsed.titleZh.trim() : title,
-      bodyZh: parsed.bodyZh.trim(),
+      bodyZh: await finishFences(cfg, cleanStatementBody(parsed.bodyZh), proseFences),
     };
   }
   // JSON 解析失败时的兜底收紧（审查 管线-8）：截断的 JSON、带围栏/解释文字
@@ -178,9 +184,66 @@ export async function translateStatement(cfg, { title, statementMd }) {
     /^[[{]/.test(fallback) ||
     /<statement>|^\s*(请翻译|题名|以下是)/m.test(fallback);
   if (fallback.length > 20 && !looksBroken) {
-    return { titleZh: title, bodyZh: fallback };
+    return { titleZh: title, bodyZh: await finishFences(cfg, fallback, proseFences) };
   }
   throw new Error('translation unparsable');
+}
+
+/** 模型偶尔把提示词里的 `<statement>` 包装标签一起抄进正文，入口处先摘掉。 */
+function cleanStatementBody(body) {
+  return String(body)
+    .replace(/^\s*<statement>\s*/i, '')
+    .replace(/\s*<\/statement>\s*$/i, '')
+    .trim();
+}
+
+/** 解包成标记块的散文围栏，模型没按指示翻译的那几块单独补翻。 */
+async function finishFences(cfg, body, blocks) {
+  if (!blocks?.length) return body;
+  const { bodies, missing } = readProseFences(body, blocks);
+  if (missing.length) throw new Error(`prose fence markers lost: ${missing.join(',')}`);
+  const fixed = new Map(bodies);
+  await Promise.all(
+    blocks.map(async ({ n, body: source }) => {
+      const inner = bodies.get(n) ?? '';
+      // 已经是中文 / 没有可翻译正文（纯图、纯公式、纯数字）→ 保留模型输出
+      if (detectSourceLanguage(inner).kind !== 'other') return;
+      try {
+        fixed.set(n, await translateProseBody(cfg, source));
+      } catch (e) {
+        log('llm', `prose fence ${n} 补翻失败（保留原输出）：${e.message}`);
+      }
+    }),
+  );
+  return writeProseFences(body, blocks, fixed);
+}
+
+/** 围栏正文单独补翻的提示词：短、无 JSON、无代码规则，模型很难再“原样保留”。 */
+const PROSE_SYSTEM = `你是顶级算法竞赛选手兼技术翻译。把用户给出的这段英文题面正文翻译成简体中文。
+
+硬性规则：
+1. 只输出译文本身：不要 JSON、不要解释、不要重复原文、不要加代码围栏。
+2. 数学公式（$...$、$$...$$）与行内代码（\`...\`）逐字符原样保留，包括空格与反斜杠。
+3. 保留原文的列表前缀（如 "* "）、编号（"Line 1:"）、换行与段落结构；变量名与占位符（N、T、Ri 等）保持原样。
+4. 原文里用空格对齐的 ASCII 示意图/表格原样保留，只翻译其中的说明文字。
+5. 语句符合中文表达习惯，不要逐词直译，也不要增添或省略信息。`;
+
+async function translateProseBody(cfg, text) {
+  const content = await chatWithRetry(
+    cfg,
+    [
+      { role: 'system', content: PROSE_SYSTEM },
+      { role: 'user', content: `请翻译下面这段题面正文：\n\n${text}` },
+    ],
+    { timeout: 240000 },
+  );
+  const out = String(content)
+    .trim()
+    .replace(/^```[A-Za-z0-9_+-]*\n?/, '')
+    .replace(/\n?```$/, '')
+    .trim();
+  if (!out) throw new Error('empty prose translation');
+  return out;
 }
 
 /**

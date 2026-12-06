@@ -542,6 +542,21 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   --translate-limit 120 --gym-pages 60 --gym-minutes 10 --gym-translate-limit 40`。
   平台阶段互相隔离（单平台失败不阻断）；翻译阶段先 `pingLLM` 探活，401/403 中止
   整轮（Key 失效时别打满无效请求），并发池收到 401/403 置 `authAborted` 跳过余量。
+  **原文语言前置判定（2026-12-07 起，改翻译队列前必读）**：`runTranslate()` 一进来先跑
+  `markSourceLanguageProblems()`（逻辑在 `scripts/lib/source-lang-fix.mjs`，判定在
+  `lib/zh-source.mjs`），把两类题在送 LLM 之前写成稳定状态 ——
+  ① 原文已是中文（`language='zh'` 或「汉字 / (汉字+英文词) ≥ 0.2 且无假名」）→
+  `statementZhMd=statementMd`、`translateModel='官方原文'`、删 `translatedAt`；
+  ② 没有可翻译正文（纯图片/公式，`cjk===0 && words===0`；章节标题是中文的算①）→
+  `translateModel='无需翻译'`，`statementZhMd` 保持空，队列过滤按这个标记跳过。
+  **判定口径三处共用**（牛客抓取端 `scripts/lib/nowcoder.mjs` 的 `detectLanguage`、
+  翻译队列、数据修复脚本），别各写一份正则：分母必须是**英文词**而不是字母（C++ 代码
+  标识符会把「中文正文 + 大段代码」拉到阈值以下，nc370pa 按字母 0.152 误判、按词 0.471
+  正确）；**不能剥 ``` 围栏**（牛客正文常整段在围栏里）；日文靠**假名**排除（汉字占比
+  再高也不算中文）。旧口径的后果是 19 道题「译完 === 原文」白挂 AI 来源芯片。
+  **围栏散文解包（同日）**：牛客正文整段包在 ``` 里时模型会按「代码块原样保留」抄回原文，
+  `lib/fence-translate.mjs` 在送翻前把这类散文围栏换成 `[[FENCE_n]]` 标记、译完回填，
+  回填后还逐块复查（仍是英文就单独补翻一次，见 `scripts/lib/llm.mjs` 的 `finishFences`）。
   **PDF 题面多模态整理（2026-12-01 起）**：`runTranslate()` 阶段 0 先对未整理的 PDF
   题面（`needsPdfFormat`，纯逻辑在 `lib/pdf-format.mjs`）用 `scripts/lib/pdf-statement.mjs`
   拉取 PDF 并经 `pdftotext` + `pdftoppm` 渲染截图，调用 `formatPdfStatement()`（可用
@@ -831,6 +846,13 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
     （`ignoreCommand: "exit 0"`）作为兜底（已创建的部署在 Ignored Build Step 阶段取消，
     状态是 Canceled 而非 Error）。**新增「只存数据/日志的分支」时照抄这条，别指望提交
     信息标记或面板设置兜底。**
+
+25. **「译完 === 原文」的空转翻译**（2026-12-07）：翻译队列只看 `statementMd &&
+    !statementZhMd`，抓取时没标成 zh 的中文题（牛客 12 道、cf-gyms 110 道）就被 AI
+    再翻一遍，模型往往把原文抄回来 —— 页面挂着「AI 翻译」来源芯片却没有译文。同类还有
+    「纯图片/公式题」：模型无内容可翻，返回同一张图。修法是翻译前置判定 + 稳定标记
+    （`官方原文` / `无需翻译`），见 §3.8。**教训：队列的准入条件不能只看「缺字段」，
+    要先问「这段原文真的需要翻译吗」；判不出来就写成显式状态，别让它每轮重试。**
 
 ## 7. 常见任务手册
 

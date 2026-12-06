@@ -1,5 +1,6 @@
 import { httpGet } from './http.mjs';
 import { loadHtml, nodesToMd, preText } from './html2md.mjs';
+import { detectSourceLanguage } from '../../lib/zh-source.mjs';
 
 /**
  * 牛客竞赛（ac.nowcoder.com）抓取。
@@ -410,22 +411,17 @@ function headingMd(raw) {
 }
 
 /**
- * 中英文粗判：剥掉公式/代码/链接/图片后按 CJK 字符占比。
- * 官方中文题 >0.9，ICPC 系英文题 <0.02，实测无灰区，阈值 0.2。
+ * 中英文粗判。判定口径统一在 lib/zh-source.mjs（与翻译管线的队列过滤共用）：
+ * 剥掉标题行/公式/图片/链接后按「汉字 / (汉字 + 英文词)」算占比（保留围栏代码块
+ * —— 牛客很多正文整段在 ``` 里）、命假名即排除、没有正文的页面按章节标题语言判。
+ *
+ * 旧实现按**字母**算占比，`#include`/`std::` 这类代码标识符会把
+ * 「中文正文 + 大段代码」的题拉到阈值以下（实测 nowcoder/nc370pa 0.152 → 误判英文，
+ * 于是被 AI 翻了一遍、抄回原文）。
  */
 function detectLanguage(md) {
-  const t = String(md)
-    // 解析器自己加的章节标题（## 题目描述 / ## 输入格式 …）是中文，短英文题会被
-    // 它们抬到中文比例阈值以上（2017–2018 ICPC 系列曾整批误判），先整行剥掉。
-    // 反过来不能剥 ``` 代码块：牛客很多题面整段都包在 <pre> 里（不是代码），
-    // 剥掉会把中文题判成英文。
-    .replace(/^##[^\n]*$/gm, ' ')
-    .replace(/\$[^$\n]+?\$/g, ' ')
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-    .replace(/\[[^\]]*\]\([^)]*\)/g, ' ');
-  const cjk = (t.match(/[\u4e00-\u9fff]/g) || []).length;
-  const latin = (t.match(/[A-Za-z]/g) || []).length;
-  return cjk / Math.max(1, cjk + latin) >= 0.2 ? 'zh' : 'en';
+  const { kind } = detectSourceLanguage(md);
+  return kind === 'other' ? 'en' : 'zh';
 }
 
 /**
