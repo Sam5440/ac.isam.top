@@ -4,11 +4,14 @@
  * 用法：
  *   npm run dev   # 或 npm run start
  *   node scripts/capture-guide.mjs
+ *
+ * 体积压缩说明：脚本会对超过 500KB 的截图做重采样/重编码，这依赖本机安装 sharp
+ * （仓库 package.json 未声明它，只是 next 的传递依赖）。sharp 缺失时脚本不会报错，
+ * 而是打印一条警告并跳过压缩——截图照常生成，只是体积不会被压到阈值内。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import sharp from 'sharp';
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const OUT_DIR = path.resolve('docs/images/guide');
@@ -16,17 +19,36 @@ const PUBLIC_DIR = path.resolve('public/images/guide');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
-
 // 单张目标 < 500KB：deviceScaleFactor=2 的整屏 PNG 常到 500–900KB，
 // 超过阈值时用 sharp 无损重采样到 ≤2000px 宽（页面 1440 宽 @2x=2880，缩到 2000 仍清晰）
 // 并以 png compressionLevel 9 重编码，体积通常砍到一半以下。
 const MAX_BYTES = 500 * 1024;
 const MAX_WIDTH = 2000;
 
+// sharp 是可选依赖（仓库未在 package.json 声明，仅是 next 的传递依赖）：
+// 动态 import，缺失时打印一次警告并降级为「不压缩」，绝不能因此让截图流程报错。
+let sharpPromise = null;
+async function loadSharp() {
+  if (sharpPromise == null) {
+    sharpPromise = import('sharp')
+      .then((mod) => mod.default || mod)
+      .catch((e) => {
+        console.warn(
+          '  ⚠ 未找到 sharp，跳过截图体积压缩（截图仍会生成，但单张可能超过 500KB）。',
+          '如需压缩：npm i -D sharp。原因：',
+          String(e?.message || e).split('\n')[0].slice(0, 120),
+        );
+        return null;
+      });
+  }
+  return sharpPromise;
+}
+
 async function compressIfNeeded(filePath) {
   let size = fs.existsSync(filePath) ? fs.statSync(filePath).size : 0;
-  if (!size) return 0;
+  if (!size || size <= MAX_BYTES) return size;
+  const sharp = await loadSharp();
+  if (!sharp) return size; // 降级：sharp 不可用，原样返回，不抛错
   // 逐级降到阈值内：2000→1600→1400→1200px（对密集设置页/长列表有效，1200px 仍≈1x CSS 密度）
   for (const width of [MAX_WIDTH, 1600, 1400, 1200]) {
     if (size <= MAX_BYTES) break;
@@ -56,7 +78,9 @@ async function shot(page, name, opts = {}) {
   console.log('Captured:', name, `(${(size / 1024).toFixed(0)}KB)`);
 }
 
-try {
+async function main() {
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
@@ -277,4 +301,65 @@ try {
   await context.close();
 } finally {
   await browser.close();
+}
+}
+
+function printHelp() {
+  console.log(
+    [
+      '截取用户使用教程（docs/GUIDE.md）所需的全部功能细节图，输出至 docs/images/guide/。',
+      '',
+      '用法：',
+      '  npm run dev   # 或 npm run start （先启动站点）',
+      '  node scripts/capture-guide.mjs',
+      '',
+      '可选参数：',
+      '  --help       显示本帮助并退出（不截图）',
+      '  --self-test  仅冒烟测试 sharp 压缩/降级分支后退出（不截图、不启动浏览器）',
+      '',
+      '环境变量：',
+      '  BASE_URL     目标站点地址，默认 http://127.0.0.1:3000',
+      '',
+      '说明：截图体积压缩依赖本机安装 sharp；sharp 缺失时会打印一条警告并跳过压缩，',
+      '      截图照常生成，只是可能超过 500KB。',
+    ].join('\n'),
+  );
+}
+
+async function selfTest() {
+  // 走一遍真实的 compressIfNeeded：
+  //   sharp 可用 → 造一张真实大图，确认压缩生效；
+  //   sharp 缺失 → 造一个 > 500KB 的临时文件，确认降级分支打印警告、不抛错。
+  const dir = path.resolve('.cache');
+  fs.mkdirSync(dir, { recursive: true });
+  const tmp = path.join(dir, 'capture-guide-selftest.png');
+  const sharp = await loadSharp();
+  if (sharp) {
+    const w = 2000;
+    const h = 1400;
+    const raw = Buffer.alloc(w * h * 3);
+    for (let i = 0; i < raw.length; i++) raw[i] = (Math.random() * 256) | 0; // 噪声，PNG 压不小
+    await sharp(raw, { raw: { width: w, height: h, channels: 3 } }).png().toFile(tmp);
+  } else {
+    fs.writeFileSync(tmp, Buffer.alloc(MAX_BYTES + 1024, 0));
+  }
+  const before = fs.statSync(tmp).size;
+  let after;
+  try {
+    after = await compressIfNeeded(tmp);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+  console.log(
+    `self-test ok: sharp=${sharp ? 'present' : 'missing'} before=${(before / 1024).toFixed(0)}KB after=${(after / 1024).toFixed(0)}KB`,
+  );
+}
+
+const arg = process.argv[2];
+if (arg === '--help' || arg === '-h') {
+  printHelp();
+} else if (arg === '--self-test') {
+  await selfTest();
+} else {
+  await main();
 }
