@@ -1,0 +1,33 @@
+{
+  "id": "nc117507pc",
+  "platform": "nowcoder",
+  "contestId": "117507",
+  "index": "C",
+  "title": "Global Positioning System",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/117507/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\nGlobal Positioning System (GPS) is based on $n$ artificial satellites, where each satellite has a 3D-coordinates $(x,y,z)$. Since the coordinates are always changing, we can hardly know the exact value of the coordinates, even if the satellites are relative static to each other.\n\nTo get more information about their coordinate, we still try every effort to do $m$ measurements. For each measurement, we choose the $u$-th and the $v$-th satellites, and measure the coordinate difference between them. Specifically, we will get $(x_v - x_u, y_v - y_u, z_v - z_u)$ after the measurement of them. With these $m$ measurement results, we can now know the coordinate difference between any two satellites.\n\nHowever, *lzr010506* has the impression that he has mistaken exactly one measurement result, so there may exist no possible coordinates to match all the measurements for the satellites for now. You need to find out all the measurements results that might be mistaken, so he can try to fix it as soon as possible.\n\nHere a measurement result might be mistaken iff there exist possible coordinates to match all the measurements after modifying the mistaken measurement result to the one other than the original one.\n\n## 输入格式\n\nThe first line contains two integers $n$ $(2\\le n\\le 500\\,000)$ and $m$ $(n-1\\le m\\le 500\\,000)$, denoting the number of the satellites that form the GPS and the number of the measurements that we have made.\n\nThe following $m$ lines decribe the $m$ measurements. Each of the $m$ lines contains five integers $u,v$ $(1\\le u,v\\le n, u \\neq v)$, $x,y$ and $z$ $(-2 \\times 10^9 \\le x,y,z \\le 2 \\times 10^9)$, which means that the measurement result between the $u$-th and the $v$-th satellites is $(x,y,z)$.\n\nIt is guaranteed that any (unordered) pair of satellites will not be measured more than once, and at least one measurement result might be mistaken.\n\n## 输出格式\n\nThe first line contains a single integer $k$, denoting the number of the measurements results that might be mistaken.\n\nThe second line contains $k$ integers, denoting the indices of the measurement results that might be mistaken in increasing order.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 3\n1 2 3 3 3\n1 3 1 1 1\n2 3 -3 -2 -3",
+      "output": "3\n1 2 3",
+      "note": "In the first sample test case, you can modify the first measurement result to $(4,3,4)$, or modify the second measurement result to $(0,1,0)$, or modify the third measurement result to $(-2,-2,-2)$."
+    },
+    {
+      "input": "5 6\n1 2 1 1 1\n2 3 1 1 1\n3 1 -2 -2 -2\n1 5 4 4 4\n4 5 1 1 1\n3 4 2 2 2",
+      "output": "3\n4 5 6"
+    },
+    {
+      "input": "3 2\n1 2 1 1 1\n2 3 1 1 1",
+      "output": "2\n1 2",
+      "note": "```\nIn the third sample test case, even if possible coordinates of the satellites already exist, you can still modify any measurement results to keep the existence of possible coordinates.\n```"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:20:49.224Z"
+}

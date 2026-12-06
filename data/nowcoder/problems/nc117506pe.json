@@ -1,0 +1,27 @@
+{
+  "id": "nc117506pe",
+  "platform": "nowcoder",
+  "contestId": "117506",
+  "index": "E",
+  "title": "Poker Game: Construction",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/117506/E",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\nAlice and Bob invent a new game based on texas hold'em. **Please read the following rules carefully as they are different from the usual rules. The background of this problem is exactly the same as problem D.**\n\nThere are $13$ ranks, which are A, K, Q, J, T, 9, 8, 7, 6, 5, 4, 3, and 2 from high to low. There are $4$ suits, which are S, H, C, and D. Every combination of a rank and a suit occurs exactly once, so there are $52$($=13\\times 4$) cards.\n\nA hand is a set of five cards. Each hand has a rank. There are $10$ types of hands. Each type also has a rank. If two hands are of different types, the hand of the type with a higher rank always ranks higher. A hand can be represented as a sequence $(r_1,r_2,r_3,r_4,r_5)$, where $r_i$ is the rank of the $i$-th card and the order of the five cards depends on the type of the hand. If two hands are of the same type, the hand represented as the lexicographically larger sequence ranks higher, i.e., find the smallest index $i$ such that $r_i$ of two hands are different, the hand with higher $r_i$ ranks higher. If the types and the sequences $r$ of two hands are equal, two hands have the same rank.\n\nThe $10$ types are given in the following from low rank to high rank. If a hand matches the patterns of multiple types, it belongs to the one with the highest rank of them.\n\n- **Highcard**: Any five cards. The sequence $r$ satisfies that $r_1>r_2>r_3>r_4>r_5$.\n- **Pair**: Two cards with the same rank. The sequence $r$ satisfies that $r_1=r_2$, $r_3>r_4>r_5$.\n- **Two pairs**: Two cards with the same rank and another two cards with the same rank. The sequence $r$ satisfies that $r_1=r_2>r_3=r_4$.\n- **Three of a kind**: Three cards with the same rank. The sequence $r$ satisfies that $r_1=r_2=r_3$, $r_4>r_5$.\n- **Straight**: Five cards with five consecutive ranks. The sequence $r$ satisfies that $r_1>r_2>r_3>r_4>r_5$. Especially, A 2 3 4 5 is a straight, and A is regarded as a rank lower than 2 in the situation. Hence A 2 3 4 5 is the straight with the lowest ranks.\n- **Flush**: Five cards with the same suit. The sequence $r$ satisfies that $r_1>r_2>r_3>r_4>r_5$.\n- **Full house**: Three cards with the same rank and another two cards with the same rank. The sequence $r$ satisfies that $r_1=r_2=r_3$, $r_4=r_5$.\n- **Four of a kind**: Four cards with the same rank. The sequence $r$ satisfies that $r_1=r_2=r_3=r_4$.\n- **Straight flush**: A straight with the same suit. The sequence $r$ satisfies that $r_1>r_2>r_3>r_4>r_5$. Especially, A 2 3 4 5 with the same suit is a straight flush, and A is regarded as a rank lower than 2 in the situation. Hence A 2 3 4 5 with the same suit is the straight flush with the lowest ranks.\n- **Royal flush**: Straight flush with the ranks T, J, Q, K, and A. Four different royal flushes are of the same rank.\n\nTwo cards are dealt to each of Alice and Bob. Instead of the regular rule, $6$ community cards are dealt. Two players take one card from the community cards in turn until each player has five cards, also a hand. **Alice takes first.** The player who has a hand with higher ranks wins. If two hands are with the same rank, there is a draw. **Note that all ten cards are shown to both, and they always choose the optimal strategy.**\n\n**The above are the same as problem D. The task is the following.**\n\nGiven the cards of Alice and the cards Bob, find possible $6$ community cards such that Alice wins, that Bob wins, and that there is a draw separately.\n\n## 输入格式\n\nThere are multiple test cases. The first line of input contains an integer $T$($1\\le T\\le 10^5$), the number of test cases. For each test case:\n\nThe first line contains two strings $a_1$, $a_2$ -- Alice's hole cards.\n\nThe second line contains two strings $b_1$, $b_2$ -- Bob's hole cards.\n\nEach string is of length two. The first character is one of ”A”, ”K”, ”Q”, ”J”, ”T”, ”9”, ”8”, ”7”, ”6”, ”5”, ”4”, ”3”, ”2”, which represents the rank of a card. The second character is one of ”S”, ”H”, ”C”, ”D”, which represents the suit of a card.\n\nIt is guaranteed that any two of the four cards are different.\n\n## 输出格式\n\nFor each test case:\n\nFor each of that Alice wins, that Bob wins and that there is a draw, if it is possible, output ”YES” and $6$ strings representing the $6$ cards; otherwise, output ”NO”.\n\nThe format of the cards in the output should be the same as the format in the input.\n\nAny two of the ten cards in input and output must be different.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3\nJC 4H\nTS 5D\n7C 3C\n7H TH\n2D KH\n4D JC",
+      "output": "YES JS JH JD 4S 4C 4D\nYES TH TC TD 5S 5H 5C\nYES 4S JS 5S TH TC TD\nYES 3S 3H 3D 2C 4H 5S\nYES 2H 4H 5H 6H 8H 9H\nYES TS 3S 2S 2H 4C 4D\nYES 2S 2H 2C KS KC KD\nYES 4S 4H 4C JS JH JD\nYES 2S KS 4S JS JH JD"
+    },
+    {
+      "input": "2\nAS AH\nAC AD\nAS AH\n2S 2H",
+      "output": "YES 2H 3S 4D 5C 6H 7S\nNO\nYES 2C 2D 3S 3H 4C 4D\nYES AC AD 3D 4C 5H 6S\nYES 2C 2D 3D 4C 5H 6S\nNO"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:20:50.901Z"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "nc139660pf",
+  "platform": "nowcoder",
+  "contestId": "139660",
+  "index": "F",
+  "title": "小月的路径码",
+  "titleZh": "小月的路径码",
+  "url": "https://ac.nowcoder.com/acm/contest/139660/F",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n小月用一棵包含 $n$ 个节点的有根树记录层级信号，其根节点为 $1$。每个节点都有一个状态，用字符串 $s_1s_2\\dots s_n\\left(s_i \\in \\{\\texttt{0},\\texttt{1}\\} \\right)$ 表示，$i$ 号节点的状态为整数 $\\operatorname{F}\\left(s_i\\right)$，其中 $\\operatorname{F}\\left(\\texttt{0}\\right) = 0$，$\\operatorname{F}\\left(\\texttt{1}\\right) = 1$。\\\n对于节点 $u$，我们定义它的「路径码」$\\operatorname{C}\\left( u\\right)$ 为：将从 $1$ 到 $u$ 的简单路径$^{\\texttt{[1]}}$中的节点状态从低位到高位排列，所形成二进制整数的十进制表示。\\\n形式化的，节点 $u$ 的「路径码」\n\n$\\operatorname{C}\\left( u\\right)=<br />\\displaystyle \\sum<br />_{v\\in1\\,\\text{到}\\,u\\,\\text{的简单路径}}<br />\\operatorname{F}\\left(s_v\\right)<br />\\times 2^{\\operatorname{dep}(v)^{\\texttt{[2]}}}$\n\n由于「路径码」可能很大，你只需要计算它对 $10^9 + 7$ 取模后的值。\n\n你需要处理 $q$ 次操作：\\\n$\\hspace{23pt}\\bullet\\,$操作 $\\texttt{F}$：给定整数 $u$，反转节点 $u$ 的状态（$0$ 变 $1$，$1$ 变 $0$）；\\\n$\\hspace{23pt}\\bullet\\,$操作 $\\texttt{Q}$：给定整数 $u$，查询节点 $u$ 的「路径码」。\n\n【名词解释】\\\n简单路径$^{\\texttt{[1]}}$：树上任意两个节点之间的路径，不经过重复的点和边。在树上，任意两个节点间有且仅有一条简单路径。\\\n$\\operatorname{dep}\\left(u\\right)^{\\texttt{[2]}}$：表示节点 $u$ 的深度$^\\texttt{[3]}$。\\\n深度$^\\texttt{[3]}$：从根节点到节点 $u$ 的唯一简单路径$^\\texttt{[1]}$ 上的边数，称为节点 $u$ 的深度。根节点的深度为 $0$。\n\n## 输入格式\n\n第一行输入两个整数 $n,q \\left(1\\leqq n,q\\leqq2\\times10^5\\right)$，表示节点数、操作数。\\\n第二行输入一个长度为 $n$ 的字符串 $s\\left(s_i \\in\\{\\texttt{0},\\texttt{1}\\} \\right)$。\\\n之后的 $n - 1$ 行，第 $i$ 行输入两个整数 $u_i,v_i\\left(1 \\leqq u_i, v_i \\leqq n;\\, u_i \\neq v_i\\right)$ 表示树上第 $i$ 条边连接节点 $u_i$ 和 $v_i$ 。\\\n之后的 $q$ 行，每行先输入一个字符 $op\\in \\{\\texttt{F},\\texttt{Q}\\}$：\\\n$\\hspace{23pt}\\bullet\\,$如果 $op = \\texttt{F}$，输入整数 $u_i\\left(1 \\leqq u_i \\leqq n \\right)$，表示进行一次操作 $\\texttt{F}$；\\\n$\\hspace{23pt}\\bullet\\,$如果 $op = \\texttt{Q}$，输入整数 $u_i\\left(1 \\leqq u_i \\leqq n \\right)$，表示进行一次操作 $\\texttt{Q}$。\\\n数据保证至少进行了一次操作 $\\texttt{Q}$。\n\n## 输出格式\n\n对于每次操作 $\\texttt{Q}$，新起一行。输出对应节点 $u$ 的「路径码」对 $10^9 + 7$ 取模后的值。",
+  "statementZhMd": "## 题目描述\n\n小月用一棵包含 $n$ 个节点的有根树记录层级信号，其根节点为 $1$。每个节点都有一个状态，用字符串 $s_1s_2\\dots s_n\\left(s_i \\in \\{\\texttt{0},\\texttt{1}\\} \\right)$ 表示，$i$ 号节点的状态为整数 $\\operatorname{F}\\left(s_i\\right)$，其中 $\\operatorname{F}\\left(\\texttt{0}\\right) = 0$，$\\operatorname{F}\\left(\\texttt{1}\\right) = 1$。\\\n对于节点 $u$，我们定义它的「路径码」$\\operatorname{C}\\left( u\\right)$ 为：将从 $1$ 到 $u$ 的简单路径$^{\\texttt{[1]}}$中的节点状态从低位到高位排列，所形成二进制整数的十进制表示。\\\n形式化的，节点 $u$ 的「路径码」\n\n$\\operatorname{C}\\left( u\\right)=<br />\\displaystyle \\sum<br />_{v\\in1\\,\\text{到}\\,u\\,\\text{的简单路径}}<br />\\operatorname{F}\\left(s_v\\right)<br />\\times 2^{\\operatorname{dep}(v)^{\\texttt{[2]}}}$\n\n由于「路径码」可能很大，你只需要计算它对 $10^9 + 7$ 取模后的值。\n\n你需要处理 $q$ 次操作：\\\n$\\hspace{23pt}\\bullet\\,$操作 $\\texttt{F}$：给定整数 $u$，反转节点 $u$ 的状态（$0$ 变 $1$，$1$ 变 $0$）；\\\n$\\hspace{23pt}\\bullet\\,$操作 $\\texttt{Q}$：给定整数 $u$，查询节点 $u$ 的「路径码」。\n\n【名词解释】\\\n简单路径$^{\\texttt{[1]}}$：树上任意两个节点之间的路径，不经过重复的点和边。在树上，任意两个节点间有且仅有一条简单路径。\\\n$\\operatorname{dep}\\left(u\\right)^{\\texttt{[2]}}$：表示节点 $u$ 的深度$^\\texttt{[3]}$。\\\n深度$^\\texttt{[3]}$：从根节点到节点 $u$ 的唯一简单路径$^\\texttt{[1]}$ 上的边数，称为节点 $u$ 的深度。根节点的深度为 $0$。\n\n## 输入格式\n\n第一行输入两个整数 $n,q \\left(1\\leqq n,q\\leqq2\\times10^5\\right)$，表示节点数、操作数。\\\n第二行输入一个长度为 $n$ 的字符串 $s\\left(s_i \\in\\{\\texttt{0},\\texttt{1}\\} \\right)$。\\\n之后的 $n - 1$ 行，第 $i$ 行输入两个整数 $u_i,v_i\\left(1 \\leqq u_i, v_i \\leqq n;\\, u_i \\neq v_i\\right)$ 表示树上第 $i$ 条边连接节点 $u_i$ 和 $v_i$ 。\\\n之后的 $q$ 行，每行先输入一个字符 $op\\in \\{\\texttt{F},\\texttt{Q}\\}$：\\\n$\\hspace{23pt}\\bullet\\,$如果 $op = \\texttt{F}$，输入整数 $u_i\\left(1 \\leqq u_i \\leqq n \\right)$，表示进行一次操作 $\\texttt{F}$；\\\n$\\hspace{23pt}\\bullet\\,$如果 $op = \\texttt{Q}$，输入整数 $u_i\\left(1 \\leqq u_i \\leqq n \\right)$，表示进行一次操作 $\\texttt{Q}$。\\\n数据保证至少进行了一次操作 $\\texttt{Q}$。\n\n## 输出格式\n\n对于每次操作 $\\texttt{Q}$，新起一行。输出对应节点 $u$ 的「路径码」对 $10^9 + 7$ 取模后的值。",
+  "samples": [
+    {
+      "input": "5 6\n10110\n1 2\n1 3\n2 4\n2 5\nQ 4\nF 2\nQ 4\nQ 3\nF 1\nQ 5\n",
+      "output": "5\n7\n3\n2\n"
+    },
+    {
+      "input": "1 3\n0\nQ 1\nF 1\nQ 1\n",
+      "output": "0\n1\n"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:00:17.603Z"
+}

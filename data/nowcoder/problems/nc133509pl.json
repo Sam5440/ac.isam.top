@@ -1,0 +1,23 @@
+{
+  "id": "nc133509pl",
+  "platform": "nowcoder",
+  "contestId": "133509",
+  "index": "L",
+  "title": "Misaka Mikoto's Dynamic KMP Problem",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/133509/L",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 64,
+  "statementMd": "## 题目描述\n\nMisaka Mikoto has a pattern string $s$. Let $|s|$ be the length of $s$, $s_i$ be the $i$-th character of $s$, and $s[l\\sim r]$ be the substring from the $l$-th character to the $r$-th character, that is, $s_ls_{l+1}\\cdots s_{r}$.\\\nIn this problem, all characters are represented by an integer.\n\nYou need to perform $m$ operations. There are two types of operations:\n\n- $1\\ x\\ c$: change $s_x$ to $c$.\n- $2\\ t$: given a text string $t$, find the number of times $s$ occurs as a substring in $t$ and the longest border of $s$.\n\nThe longest border of $s$ means the largest number $r(1\\le r<|s|)$ that $s[1\\sim r]$ is the same as $s[(|s|-r+1)\\sim|s|]$. If such $r$ doesn't exist, let the longest border of $s$ be $0$.\n\nLet's call the operation $2$ \"query\".\n\nGiven two integers $b,p$, let $x_i,y_i$ be the answer to the first and the second question of the $i$-th query, you only need to output $\\left(\\sum\\ x_i \\times y_i \\times b^i\\right) \\bmod p$.\n\nFor some reason, the operations are encrypted. Let $z$ be the value of $x_i \\times y_i$ of the last query (if there aren't any queries before, let $z$ be $0$). For operation $1$, you are given two integers $x',c'$, which means $x=(x'\\oplus z)\\bmod |s|+1$ and $c=c'\\oplus z$. For operation $2$, you are given an integer $n$ and $n$ integers $t'_1\\sim t'_n$, which means $|t|=n$ and $t_i=t'_i\\oplus z$.\n\n## 输入格式\n\nThe first line contains four integers $|s|,m,b,p$.\\\nThe second line contains $|s|$ integers, which represent the string $s$.The $i$-th line of the following $m$ lines contains the $i$-th operation: $1\\ x'\\ c'$ or $2\\ n\\ t'_1\\ t'_2\\ \\cdots\\ t'_n$.\n\n## 输出格式\n\n```\nOne integer that represents the answer.\n```\n\n## 说明\n\nFor all test cases,\\\n$1\\le m,|s|,n\\le10^6$.\\\n$\\small\\sum\\normalsize n\\le2\\times10^6$, where $\\small\\sum\\normalsize n$ represents the sum of $n$ of all queries.\\\n$1\\le b,p,s_i,c,t_i\\le2^{31}-1$.\\\n$0\\le x',c',t'_i\\le10^{12}$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 3 10 1000000007\n1 2 1\n2 5 1 2 1 2 1\n1 3 3\n2 4 3 3 3 3",
+      "output": "420"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:09:47.250Z"
+}

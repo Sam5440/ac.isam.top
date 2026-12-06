@@ -1,0 +1,19 @@
+{
+  "id": "nc110699pb",
+  "platform": "nowcoder",
+  "contestId": "110699",
+  "index": "B",
+  "title": "赛博抽卡II",
+  "titleZh": "赛博抽卡II",
+  "url": "https://ac.nowcoder.com/acm/contest/110699/B",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n赛博抽卡又来了！\n\n你需要输出一个种子，使得该随机代码一发就能抽得20250601返回0（AC），否则返回1（WA）。\n\n如果你没有输出，那就是真抽卡了，随机代码会使用当前时间做种子抽卡1919810次，如果抽到至少一次20250601会返回0（AC），否则返回1（WA）。\n\nmt19937_64（梅森旋转算法）保证，当传入的种子确定，其生成的随机数序列也是确定的；换句话说，该算法保证传入同一个种子不会生成多种随机数序列。\n\n```\n#include <bits/stdc++.h>\nint main()\n{\n    long long seed;\n    std::ifstream fin(\"user_output\");\n    if(fin >> seed)\n    {\n        std::mt19937_64 mt(seed);\n        return (mt() % 100000000) != 20250601;\n    }\n    else\n    {\n        std::mt19937_64 mt(std::chrono::steady_clock::now().time_since_epoch().count());\n        for(int i = 0; i < 1919810; i++)\n            if((mt() % 100000000) == 20250601)\n                return 0;\n        return 1;\n    }\n}\n```\n\n> 其实上面的代码就是Special Judge\n\n## 输入格式\n\n```\n本题无输入。\n```\n\n## 输出格式\n\n输出一个整数$seed(-2^{63}\\leq seed \\leq 2^{63}-1)$。",
+  "statementZhMd": "## 题目描述\n\n赛博抽卡又来了！\n\n你需要输出一个种子，使得该随机代码一发就能抽得20250601返回0（AC），否则返回1（WA）。\n\n如果你没有输出，那就是真抽卡了，随机代码会使用当前时间做种子抽卡1919810次，如果抽到至少一次20250601会返回0（AC），否则返回1（WA）。\n\nmt19937_64（梅森旋转算法）保证，当传入的种子确定，其生成的随机数序列也是确定的；换句话说，该算法保证传入同一个种子不会生成多种随机数序列。\n\n```\n#include <bits/stdc++.h>\nint main()\n{\n    long long seed;\n    std::ifstream fin(\"user_output\");\n    if(fin >> seed)\n    {\n        std::mt19937_64 mt(seed);\n        return (mt() % 100000000) != 20250601;\n    }\n    else\n    {\n        std::mt19937_64 mt(std::chrono::steady_clock::now().time_since_epoch().count());\n        for(int i = 0; i < 1919810; i++)\n            if((mt() % 100000000) == 20250601)\n                return 0;\n        return 1;\n    }\n}\n```\n\n> 其实上面的代码就是Special Judge\n\n## 输入格式\n\n```\n本题无输入。\n```\n\n## 输出格式\n\n输出一个整数$seed(-2^{63}\\leq seed \\leq 2^{63}-1)$。",
+  "samples": [],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:22:12.611Z"
+}

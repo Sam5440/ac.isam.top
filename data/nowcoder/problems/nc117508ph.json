@@ -1,0 +1,27 @@
+{
+  "id": "nc117508ph",
+  "platform": "nowcoder",
+  "contestId": "117508",
+  "index": "H",
+  "title": "Wheel of Fortune",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/117508/H",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\nIn the famous card-collecting game *Hearthstone*, there is an exciting card named *Yogg Saron, Master of Fate*, with a battlecry effect of \"If you've cast $10$ spells during the game, spin the Wheel of Yogg Saron!\"\n\nSix distinct options are contained in the Wheel of Yogg Saron, with a probability of being chosen for each option. Among all options, the one with the least probability of being chosen is \"Rod of Roasting.\" However, this option also has the most devastating effect: Randomly cast \"Pyroblast\" until a player dies! Here, \"Pyroblast\" is a spell of mage class, with the effect of dealing $10$ damage to some unit.\n\n![image](https://uploadfiles.nowcoder.com/images/20220819/0_1660896059568/725519789A1ED3AC2D9C556274343B41)\\\nNow, given the health point of you and your opponent and the health point of minions on the board, you want to know: If now a battlecry of Yogg Saron, Master of Fate is triggered and the option of \"Rod of Roasting\" is chosen, what is the probability of you surviving the pyroblasts and winning the game?\n\nFormally, assume your health point is $A(A>0)$, and the health point of at most$7$ minions on your board are $a_1,a_2,\\dots,a_7(a_i\\geq 0,a_i=0\\text{ iff this minion doesn't exist}),$ respectively. Also, your opponent's health point is $B(B>0)$ and the health point of at most $7$ minions on your opponent's board are $b_1,b_2,\\dots,b_7(b_i\\geq 0,b_i=0\\text{ iff this minion doesn't exist})$, respectively. The option of \"Rod of Roasting\" is equivalent to the following stochastic process:\n\n- Repeat until $A\\leq 0$ or $B\\leq 0$: Choose from $A,B,a_1,a_2,\\dots,a_7,b_1,b_2,\\dots,b_7$ an element $x$ **greater than zero** uniformly at random and set $x\\leftarrow x-10$\n- If $B\\leq 0$, you win. Otherwise, your opponent wins.\n\n## 输入格式\n\nThe first line contains eight integers $A,a_1,a_2,\\dots,a_7(0<A\\leq 10^7,0\\leq a_i\\leq 10^7)$, denoting the health point of you and your minions.\n\nThe second line contains eight integers $B,b_1,b_2,\\dots,b_7(0<B\\leq 10^7,0\\leq b_i\\leq 10^7)$, denoting the health point of your opponent and your opponent's minions.\n\n## 输出格式\n\nOutput an integer in a line, denoting the probability of you winning the game. Under the input constraints of this problem, it can be shown that the answer can be written as $\\frac{P}{Q}$, where $P$ and $Q$ are coprime integers and $Q\\not\\equiv 0\\pmod {998244353}$. You need to output $P\\cdot Q^{-1}\\pmod{998244353}$ as an answer, where $Q^{-1}$ is the modular inverse of $Q$ with respect to $998244353$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "30 5 0 0 0 0 0 0\n30 5 0 0 0 0 0 0",
+      "output": "499122177"
+    },
+    {
+      "input": "10 0 0 0 0 0 0 0\n11 0 0 0 0 0 0 0",
+      "output": "748683265"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:20:47.412Z"
+}

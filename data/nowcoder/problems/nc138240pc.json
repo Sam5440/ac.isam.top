@@ -1,0 +1,30 @@
+{
+  "id": "nc138240pc",
+  "platform": "nowcoder",
+  "contestId": "138240",
+  "index": "C",
+  "title": "小月的密码锁",
+  "titleZh": "小月的密码锁",
+  "url": "https://ac.nowcoder.com/acm/contest/138240/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n小月正在设置长为 $n$ 的密码。密码中的每一位只会是 $\\texttt{A}$、$\\texttt{B}$、$\\texttt{C}$、$\\texttt{D}$、$\\texttt{E}$ 之一，且它们按 $\\texttt{A}\\rightarrow\\texttt{B}\\rightarrow\\texttt{C}\\rightarrow\\texttt{D}\\rightarrow\\texttt{E}\\rightarrow\\texttt{A}$ 的循环顺序排列。\n\n初始密码为长度 $n$ 的字符串 $s$。密码的设置按如下顺序进行：\\\n$\\hspace{23pt}\\bullet\\,$选择一个分界位置 $c\\left(0\\leqq c\\leqq n\\right)$，前 $c$ 位密码用前模块处理，后 $n-c$ 位密码用后模块处理。特别地，当 $c=0$ 时前模块不处理任何字符；当 $c=n$ 时后模块不处理任何字符。\\\n$\\hspace{23pt}\\bullet\\,$分别为前、后模块选择偏移量 $p,q\\left(0\\leqq p,q\\leqq4\\right)$，其中 $p,q$ 均为整数。对于所有前模块处理的字符，将它们沿上述循环方向循环移动 $p$ 次；对于所有后模块处理的字符，将它们沿上述循环方向循环移动 $q$ 次。例如，字符 $\\texttt{A}$ 循环移动 $1$ 次后变为 $\\texttt{B}$；字符 $\\texttt{E}$ 循环移动 $1$ 次后变为 $\\texttt{A}$。移动 $0$ 次表示字符不变。\n\n经过上述流程后的密码变为 $s^{\\prime}$，小月希望 $s^{\\prime}$ 与目标密码 $t$ 尽可能相近。请你计算，在任选 $c,p,q$ 的条件下，$s^{\\prime}$ 与 $t$ 最少有多少位不同。\n\n## 输入格式\n\n第一行输入一个整数 $n (1\\leqq n\\leqq 10^3)$。\\\n第二行输入一个长度为 $n$ 的字符串 $s$，表示初始密码。\\\n第三行输入一个长度为 $n$ 的字符串 $t$，表示目标密码。\\\n保证字符串 $s,t$ 均仅由 $\\texttt{A}$、$\\texttt{B}$、$\\texttt{C}$、$\\texttt{D}$、$\\texttt{E}$ 构成。\n\n## 输出格式\n\n输出一个整数，表示最少的不同位数。",
+  "statementZhMd": "## 题目描述\n\n小月正在设置长为 $n$ 的密码。密码中的每一位只会是 $\\texttt{A}$、$\\texttt{B}$、$\\texttt{C}$、$\\texttt{D}$、$\\texttt{E}$ 之一，且它们按 $\\texttt{A}\\rightarrow\\texttt{B}\\rightarrow\\texttt{C}\\rightarrow\\texttt{D}\\rightarrow\\texttt{E}\\rightarrow\\texttt{A}$ 的循环顺序排列。\n\n初始密码为长度 $n$ 的字符串 $s$。密码的设置按如下顺序进行：\\\n$\\hspace{23pt}\\bullet\\,$选择一个分界位置 $c\\left(0\\leqq c\\leqq n\\right)$，前 $c$ 位密码用前模块处理，后 $n-c$ 位密码用后模块处理。特别地，当 $c=0$ 时前模块不处理任何字符；当 $c=n$ 时后模块不处理任何字符。\\\n$\\hspace{23pt}\\bullet\\,$分别为前、后模块选择偏移量 $p,q\\left(0\\leqq p,q\\leqq4\\right)$，其中 $p,q$ 均为整数。对于所有前模块处理的字符，将它们沿上述循环方向循环移动 $p$ 次；对于所有后模块处理的字符，将它们沿上述循环方向循环移动 $q$ 次。例如，字符 $\\texttt{A}$ 循环移动 $1$ 次后变为 $\\texttt{B}$；字符 $\\texttt{E}$ 循环移动 $1$ 次后变为 $\\texttt{A}$。移动 $0$ 次表示字符不变。\n\n经过上述流程后的密码变为 $s^{\\prime}$，小月希望 $s^{\\prime}$ 与目标密码 $t$ 尽可能相近。请你计算，在任选 $c,p,q$ 的条件下，$s^{\\prime}$ 与 $t$ 最少有多少位不同。\n\n## 输入格式\n\n第一行输入一个整数 $n (1\\leqq n\\leqq 10^3)$。\\\n第二行输入一个长度为 $n$ 的字符串 $s$，表示初始密码。\\\n第三行输入一个长度为 $n$ 的字符串 $t$，表示目标密码。\\\n保证字符串 $s,t$ 均仅由 $\\texttt{A}$、$\\texttt{B}$、$\\texttt{C}$、$\\texttt{D}$、$\\texttt{E}$ 构成。\n\n## 输出格式\n\n输出一个整数，表示最少的不同位数。",
+  "samples": [
+    {
+      "input": "6\nABCDEA\nBCDABC",
+      "output": "0",
+      "note": "取 $c=3$、$p=1$、$q=2$。前 $3$ 位密码 $\\texttt{ABC}$ 变为 $\\texttt{BCD}$，后 $3$ 位密码 $\\texttt{DEA}$ 变为 $\\texttt{ABC}$，恰好得到目标密码。"
+    },
+    {
+      "input": "5\nAAAAA\nABCDA",
+      "output": "3",
+      "note": "取 $c=1$、$p=0$、$q=1$，密码会变为 $\\texttt{ABBBB}$，相差 $3$ 位。可以证明不存在相差更少的方案。"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:00:41.421Z"
+}

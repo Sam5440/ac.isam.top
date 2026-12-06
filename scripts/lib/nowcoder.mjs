@@ -18,7 +18,8 @@ import { loadHtml, nodesToMd, preText } from './html2md.mjs';
  */
 
 const NC = 'https://ac.nowcoder.com';
-const UA =
+/** 统一 UA（浏览器层 nowcoder-browser.mjs 复用同一个值，避免两处漂移）。 */
+export const NC_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 /** 官方专辑 id（vip-index 的 topCategoryFilter），当前为 13（牛客竞赛）。 */
@@ -33,7 +34,7 @@ export const isZhTitle = (t) => /[\u4e00-\u9fff]/.test(String(t || ''));
  * 返回 code=0 即有效比赛，再取页面标题按这些模式判定官方赛事。
  */
 export const NC_SERIES_RE =
-  /牛客\s*(周赛|练习赛|小白月赛|月赛|挑战赛|集训派对|集训营|多校|百校|原创赛|娱乐赛|女生赛| binary|寒假|暑假)/i;
+  /牛客\s*(?:\d{4}\s*年?)?\s*(周赛|练习赛|小白月赛|月赛|挑战赛|集训派对|集训营|多校|百校|原创赛|娱乐赛|女生赛|binary|寒假|暑假|暑期)/i;
 
 export function isOfficialNowcoderTitle(title) {
   return NC_SERIES_RE.test(String(title));
@@ -44,6 +45,184 @@ export function contestNameFromPageTitle(html) {
   const m = /<title>([^<]+)<\/title>/.exec(html);
   if (!m) return null;
   return m[1].split('_')[0].trim();
+}
+
+/** 属性里的多层实体编码 JSON（cheerio 已解一层，这里再解 &quot; 等）。 */
+function parseDataJsonAttr(raw) {
+  if (!raw) return null;
+  let text = String(raw);
+  for (let round = 0; round < 2; round++) {
+    const next = text
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+    if (next === text) break;
+    text = next;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** 中国标准时间（无夏令时）：'2026-12-06 19:00' → ISO（+08:00）。 */
+export function parseShanghaiDateTime(text) {
+  const m = /(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(text || ''));
+  if (!m) return null;
+  const pad = (v) => String(v).padStart(2, '0');
+  const iso = `${m[1]}-${pad(m[2])}-${pad(m[3])}T${pad(m[4])}:${m[5]}:${m[6] ?? '00'}+08:00`;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
+/** '2小时' / '2小时30分钟' / '5天' → 秒。 */
+export function parseDurationZh(text) {
+  const s = String(text || '');
+  let sec = 0;
+  const d = /(\d+(?:\.\d+)?)\s*天/.exec(s);
+  const h = /(\d+(?:\.\d+)?)\s*(?:小时|时)/.exec(s);
+  const mi = /(\d+(?:\.\d+)?)\s*分/.exec(s);
+  if (d) sec += parseFloat(d[1]) * 86400;
+  if (h) sec += parseFloat(h[1]) * 3600;
+  if (mi) sec += parseFloat(mi[1]) * 60;
+  return sec > 0 ? Math.round(sec) : null;
+}
+
+/** 合理的开始时间：2010 年之后且不早于「未来 90 天」（防页面上的演示/脏数据）。 */
+function plausibleStart(ms) {
+  const min = Date.UTC(2010, 0, 1);
+  return Number.isFinite(ms) && ms > min && ms < Date.now() + 90 * 86400000;
+}
+
+/** 合理的时长：1 分钟 ~ 30 天（内测比赛页把 endTime 写成 2031 年，必须挡掉）。 */
+function plausibleDuration(sec) {
+  return Number.isFinite(sec) && sec >= 60 && sec <= 30 * 86400;
+}
+
+function toContestTimes(startMs, endMs) {
+  const startTime = plausibleStart(Number(startMs)) ? new Date(Number(startMs)).toISOString() : null;
+  let durationSeconds = null;
+  if (startTime && plausibleStart(Number(endMs))) {
+    const sec = Math.round((Number(endMs) - Number(startMs)) / 1000);
+    if (plausibleDuration(sec)) durationSeconds = sec;
+  }
+  return { startTime, durationSeconds };
+}
+
+/** 从 HTML 里截取 `marker = {…}` 的平衡 JSON（字符串内的括号不计数）。 */
+function extractAssignedJson(html, marker) {
+  const i = String(html).indexOf(marker);
+  if (i < 0) return null;
+  const start = html.indexOf('{', i + marker.length);
+  if (start < 0) return null;
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  for (let j = start; j < html.length; j++) {
+    const ch = html[j];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === '\\') esc = true;
+      else if (ch === '"') inStr = false;
+      continue;
+    }
+    if (ch === '"') inStr = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) {
+        try {
+          return JSON.parse(html.slice(start, j + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 已结束比赛列表页（SSR）→ 比赛数组。
+ * 页面：/acm/contest/vip-end-index?...&page=N，每页 30 条，卡片
+ * `<div data-id class="platform-item" data-json="{...}">`，data-json 内是
+ * contestName/contestStartTime/contestEndTime/contestDuration（毫秒时间戳）。
+ * 这是匿名可用的**历史比赛列表接口**（服务端渲染，不需要登录）。
+ */
+export function parseNowcoderContestList(html) {
+  const $ = loadHtml(html);
+  const out = [];
+  const seen = new Set();
+  $('div.platform-item[data-id]').each((_, node) => {
+    const el = $(node);
+    const id = String(el.attr('data-id') || '').trim();
+    if (!id || seen.has(id)) return;
+    const meta = parseDataJsonAttr(el.attr('data-json')) || {};
+    const title = String(meta.contestName || el.find('h4 a').first().text() || '').trim();
+    if (!title) return;
+    seen.add(id);
+    const { startTime, durationSeconds } = toContestTimes(meta.contestStartTime, meta.contestEndTime);
+    out.push({ id, platform: 'nowcoder', title, startTime, durationSeconds, url: nowcoderContestUrl(id) });
+  });
+  return out;
+}
+
+/** 列表分页：末页号 + 当前页号（取不到时返回 null）。 */
+export function parseNowcoderListPagination(html) {
+  const total = /<ul[^>]*data-total="(\d+)"/.exec(String(html));
+  const current = /<li class="active js-(\d+)-pager">/.exec(String(html));
+  if (!total) return null;
+  return { lastPage: Number(total[1]), page: current ? Number(current[1]) : 1 };
+}
+
+/**
+ * 单个比赛页 → 元数据。优先用内联 `window.pageInfo`（startTime/endTime 为毫秒），
+ * 缺失时退回页面上的「比赛时间：2026-12-06 19:00 至 …」（按 Asia/Shanghai 换算）。
+ * 找不到标题（或标题是 404/验证页）直接返回 null（调用方视为异常页面）。
+ */
+export function parseNowcoderContestPage(html, contestId) {
+  const text = String(html || '');
+  const pageInfo = extractAssignedJson(text, 'window.pageInfo');
+  const title =
+    String(pageInfo?.competitionName_var || '').trim() || contestNameFromPageTitle(text) || null;
+  if (!title || title.length < 2) return null;
+  // 404 / 风控页的 <title> 不是比赛名，别当比赛写入
+  if (/页面不存在|不存在|安全验证|验证码|访问受限|出错|错误|forbidden|not found/i.test(title)) return null;
+
+  let startTime = null;
+  let durationSeconds = null;
+  if (pageInfo) ({ startTime, durationSeconds } = toContestTimes(pageInfo.startTime, pageInfo.endTime));
+  if (!startTime) {
+    const m = /比赛时间[：:]\s*([\d-]{8,10}[ T][\d:]{4,8})[\s\S]{0,40}?至\s*([\d-]{8,10}[ T][\d:]{4,8})(?:\s*[（(]时长[：:]?\s*([^）)]*)[）)])?/.exec(
+      text,
+    );
+    if (m) {
+      startTime = parseShanghaiDateTime(m[1]);
+      const end = parseShanghaiDateTime(m[2]);
+      if (startTime && end) {
+        const sec = Math.round((Date.parse(end) - Date.parse(startTime)) / 1000);
+        if (plausibleDuration(sec)) durationSeconds = sec;
+      }
+      if (!durationSeconds && m[3]) durationSeconds = parseDurationZh(m[3]);
+    }
+  }
+
+  const id = String(contestId ?? pageInfo?.contestId ?? '').trim();
+  const indexes = new Set();
+  const linkRe = new RegExp(`/acm/contest/${id}/([A-Za-z][A-Za-z0-9]*)`, 'g');
+  for (const m of text.matchAll(linkRe)) indexes.add(m[1]);
+  return {
+    id,
+    platform: 'nowcoder',
+    title,
+    startTime,
+    durationSeconds,
+    url: nowcoderContestUrl(id),
+    problemIndexes: [...indexes],
+  };
 }
 
 /**
@@ -156,13 +335,9 @@ export async function fetchNowcoderContests(pages = 5) {
   return out;
 }
 
-/** 题目清单（problemId / index / title）。 */
-export async function fetchNowcoderProblemList(contestId) {
-  const data = await httpGet(`${NC}/acm/contest/problem-list?token=&id=${contestId}`, {
-    json: true,
-    timeout: 25000,
-  });
-  if (data.code !== 0 || !data.data?.data) throw new Error(data.msg || 'problem-list failed');
+/** problem-list JSON → 题目清单（纯解析，网络请求由调用方负责）。 */
+export function parseNowcoderProblemList(data) {
+  if (!data || data.code !== 0 || !data.data?.data) throw new Error(data?.msg || 'problem-list failed');
   return data.data.data
     .map((p) => ({
       index: String(p.index ?? '').trim(),
@@ -171,6 +346,15 @@ export async function fetchNowcoderProblemList(contestId) {
     }))
     .filter((p) => /^[A-Za-z]/.test(p.index))
     .sort((a, b) => a.index.localeCompare(b.index, undefined, { numeric: true }));
+}
+
+/** 题目清单（problemId / index / title）。 */
+export async function fetchNowcoderProblemList(contestId) {
+  const data = await httpGet(`${NC}/acm/contest/problem-list?token=&id=${contestId}`, {
+    json: true,
+    timeout: 25000,
+  });
+  return parseNowcoderProblemList(data);
 }
 
 /** 时限/空间：'时间限制：C/C++/Rust/Pascal 1秒，其他语言2秒' / '空间限制：C/C++/Rust/Pascal 256 M' */
@@ -212,14 +396,81 @@ function detectLanguage(md) {
 }
 
 /**
- * 抓取单个题面（中文）。返回 { statementMd, samples, timeLimitMs, memoryLimitMb, language }。
+ * 2026-12 起牛客题面把公式**服务端渲染成 KaTeX**（`<span class="katex">` 内含
+ * `.katex-mathml`（MathML）+ `.katex-html`（字形树）两份渲染产物，原始 TeX 只在
+ * `<annotation encoding="application/x-tex">` 里）。直接按文本抽取会得到字形重复
+ * （`000 代表…`）。这里把每个 KaTeX 块还原成与旧版页面一致的
+ * `<img src="equation?tex=…" alt="TeX">`，复用 html2md 既有的公式还原逻辑。
+ * 旧版页面（服务端直接输出 equation 图片）没有 `.katex` 节点，函数是幂等的空操作。
+ */
+function cleanNowcoderTex(raw) {
+  // 牛客的 TeX 常以控制空格 / 换行符结尾（`n\ `、`n\\`）：直接 trim 会留下裸反斜杠，
+  // 落盘成 `$n\$`（反斜杠转义掉收尾的 $，公式就废了）。
+  return String(raw || '')
+    .replace(/\s+$/, '')
+    .replace(/\\+$/, '')
+    .trim();
+}
+
+function normalizeNowcoderKatex($) {
+  $('span.katex, span.katex-display').each((_, node) => {
+    const el = $(node);
+    if (el.find('span.katex').length) return; // 外层容器交给内层处理
+    const tex = cleanNowcoderTex(el.find('annotation[encoding="application/x-tex"]').first().text());
+    if (!tex) {
+      el.remove();
+      return;
+    }
+    const img = $('<img>')
+      .attr('src', `https://www.nowcoder.com/equation?tex=${encodeURIComponent(tex)}`)
+      .attr('alt', tex);
+    el.replaceWith(img);
+  });
+}
+
+/**
+ * 公式图片 alt 的两种坑：
+ *  - 降级渲染时 alt 一律是占位符 `latex`，真实 TeX 只在 `equation?tex=` 的 URL 参数里；
+ *  - 正常渲染时 alt 就是 TeX，但可能以控制空格结尾（`n\ `、`\bullet\`）。
+ * 两种都收敛到 cleanNowcoderTex 之后的干净 TeX，否则会落成 `$n\$` / `$latex$`。
+ */
+function normalizeNowcoderEquationAlt($) {
+  $('img[src*="equation?tex="]').each((_, node) => {
+    const el = $(node);
+    const rawAlt = String(el.attr('alt') || '');
+    let tex = rawAlt.trim().toLowerCase() === 'latex' ? '' : rawAlt;
+    if (!tex.trim()) {
+      const m = /[?&]tex=([^&]*)/.exec(String(el.attr('src') || ''));
+      if (!m) return;
+      try {
+        tex = decodeURIComponent(m[1]);
+      } catch {
+        tex = '';
+      }
+    }
+    const clean = cleanNowcoderTex(tex);
+    if (clean && clean !== rawAlt) el.attr('alt', clean);
+  });
+}
+
+/**
+ * 付费比赛（如「牛客暑期多校训练营」）的题目页不返回题面，只给
+ * 「该题目为付费比赛题目，请购买后查看」。这类题不能也不应绕过，直接跳过。
+ */
+export function isPaidNowcoderStatement(html) {
+  return /付费比赛|购买后查看/.test(String(html || ''));
+}
+
+/**
+ * 题面 HTML → 结构化题面（纯解析，网络请求由调用方负责）。
  * 结构：question-intr（时限）+ 顶级 h2 小节（题目描述 / 输入描述: / 输出描述: /
  * 示例N（内嵌 h3 输入/输出/说明）/ 备注:）。
  */
-export async function fetchNowcoderStatement(contestId, index) {
-  const html = await httpGet(nowcoderProblemUrl(contestId, index), { timeout: 25000, retries: 2 });
+export function parseNowcoderStatementHtml(html, url) {
   const $ = loadHtml(html);
-  const opts = { base: nowcoderProblemUrl(contestId, index) };
+  normalizeNowcoderKatex($);
+  normalizeNowcoderEquationAlt($);
+  const opts = { base: url };
 
   const container = $('div.question-module').first();
   if (!container.length) throw new Error('statement container not found');
@@ -290,6 +541,11 @@ export async function fetchNowcoderStatement(contestId, index) {
     .trim();
   if (!statementMd && samples.length === 0) throw new Error('empty statement');
 
+  // 站点降级渲染（高并发时偶发）会把所有公式写成占位符 `$latex$`：
+  // 这种页面不能当题面保存，抛错让调用方保留旧数据、下轮重试。
+  const hasPlaceholder = /\$latex\$/.test(statementMd) || samples.some((s) => /\$latex\$/.test(s.note || ''));
+  if (hasPlaceholder) throw new Error('formula-placeholder');
+
   // 牛客多为官方中文（译文=原文），但 ICPC 系赛事题面是英文 —— 英文题
   // statementZhMd 置空，交给翻译管线（CI）与站内 MT 兜底
   const language = detectLanguage(statementMd);
@@ -303,3 +559,15 @@ export async function fetchNowcoderStatement(contestId, index) {
     language,
   };
 }
+
+/**
+ * 抓取单个题面（中文）。返回 { statementMd, samples, timeLimitMs, memoryLimitMb, language }。
+ * 网络部分走 Node http（主抓取管线用）；浏览器批量抓取请直接用
+ * `parseNowcoderStatementHtml(html, url)`。
+ */
+export async function fetchNowcoderStatement(contestId, index) {
+  const url = nowcoderProblemUrl(contestId, index);
+  const html = await httpGet(url, { timeout: 25000, retries: 2 });
+  return parseNowcoderStatementHtml(html, url);
+}
+

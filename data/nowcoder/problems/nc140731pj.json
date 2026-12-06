@@ -1,0 +1,27 @@
+{
+  "id": "nc140731pj",
+  "platform": "nowcoder",
+  "contestId": "140731",
+  "index": "J",
+  "title": "Pumping",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/140731/J",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\n$\\textbf{Prerequisite: Deterministic Finite Automaton, DFA}$\n\nA deterministic finite automaton (DFA) $M$ is a 5-tuple $(Q,\\Sigma,\\delta,q_0,F)$, consisting of:\n\n- a finite set of states $Q$\n- a finite set of input symbols called the alphabet $\\Sigma$\n- a transition function $\\delta:\\ Q\\times \\Sigma \\rightarrow Q$\n- a start state $q_{0}\\in Q$\n- a set of accept states $F\\subseteq Q$ ($F$ is not empty)\n\nLet $s = c_1c_2\\cdots c_n$ be a string over the alphabet $\\Sigma$. The automaton $M$ $\\textbf{accepts}$ the string $s$ if a sequence of states, $r_0,\\ r_1,\\ \\cdots,\\ r_n$, exists in $Q$ with the following conditions:\n\n- $r_0 = q_0$\n- $r_{i+1} = \\delta(r_i, c_{i+1})$, for $i=0,\\ \\cdots,\\ n-1$\n- $r_{n}\\in F$.\n\nIn words, the first condition says that the machine starts in the start state $q_0$. The second condition says that given each character of string $s$, the machine will transition from state to state according to the transition function $\\delta$. The last condition says that the machine $\\textbf{accepts}$ $s$ if the last input of $s$ causes the machine to halt in one of the accepting states. Otherwise, it is said that the automaton $\\textbf{rejects}$ the string - there is two cases where $M$ rejects the string:\n\n- At some intermediate state $r_i$, there doesn't exists a transition of state $r_i$ and character $c_{i+1}$, that is, $(r_i,c_{i+1})\\notin dom(\\delta)$.\n- The final state is not an accept state, that is, $r_n\\notin F$.\n\nThe set of strings that $M$ accepts is called the language recognized by $M$ and this language is denoted by $L(M)$.\n\n$\\textbf{Problem}$\n\nYou are given a deterministic finite automaton $M$. We say a string $s\\in L(M)$ can be \\textit{pumped} if the string can be divided into three parts $s=xyz$ satisfying:\n\n- $|y|>0$\n- for each $i\\ge 0$, $xy^iz\\in L(M)$. Here $y^i$ means repeating string $y$ for $i$ times.\n\nPlease find a string in $L(M)$ that can be pumped or report it is impossible.\n\n## 输入格式\n\nThe first line contains three integers $n,~ m,~ k$ ($1\\le n\\le 5\\times 10^5,~ 0\\le m\\le 10^6,~1\\le k\\le n$), denoting the number of states, the number of transitions and the number of accept states in the DFA. We number the states in the DFA from $1$ to $n$, and let the start state be state $1$.\n\nThen follows a line with $k$ distinct integers $a_1,\\ a_2,\\ \\cdots,\\ a_k$ ($1\\le a_i\\le n$), denoting the accept states.\n\nThen follows $m$ lines, and each line contains three integers $u,~v,~c$ ($1\\le u,\\ v\\le n$, and $c$ is a lowercase character), denoting a transition $\\delta(u, c)=v$ in the DFA. It is guaranteed that there is at most one transition for each state $u$ and each character $c$.\n\nNote that the input data size can be large, so if you use$\\texttt{std::cin}$ in $\\texttt{C++}$, you may need to call $\\texttt{std::ios::sync\\_with\\_stdio(false); cin.tie(nullptr);}$ to disable stream synchronization.\n\n## 输出格式\n\nPrint a string of length up to $3n$ that can be pumped. If there are multiple answers, print any. If there is no answer, print $-1$ instead.\n\nIt can be proved that if answer exists, then at least one answer has length $3n$ or less.\n\n## 说明\n\nThe DFA in the first example is shown in the figure below.![image](https://uploadfiles.nowcoder.com/images/20230818/0_1692293224143/3D01354BB1D4B6668895050BC2C25BD1)\n\nThe sample output ``acdca'' can be divided into three parts $x=ac$, $y=dc$ and $z=a$ to satisfy above requirements.\n\nThere are also some other answers, for example:\\\n$s=acda$, where $x=a$, $y=cd$ and $z=a$.\\\n$s=acaee$, where $x=aca$, $y=ee$, and $z$ is empty.\n\n[link](https://uploadfiles.nowcoder.com/files/20230813/427407_1691940518387/EnglishStatementsPDF.pdf)[English Statements (PDF)](https://uploadfiles.nowcoder.com/files/20230818/427407_1692296632505/contest-33918-en.pdf)",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "7 9 1\n3\n1 2 a\n2 5 c\n5 2 d\n5 7 b\n5 3 a\n4 2 b\n2 3 a\n3 3 e\n3 6 a",
+      "output": "acdca"
+    },
+    {
+      "input": "2 3 1\n1\n2 2 a\n1 2 b\n1 2 a",
+      "output": "-1"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:00:04.745Z"
+}

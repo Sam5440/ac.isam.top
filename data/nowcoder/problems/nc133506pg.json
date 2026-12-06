@@ -1,0 +1,23 @@
+{
+  "id": "nc133506pg",
+  "platform": "nowcoder",
+  "contestId": "133506",
+  "index": "G",
+  "title": "Famished Felbat",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/133506/G",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 10000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n**Note that the context for the problem is simplified and may not be exactly the same as what is in-game. You may directly refer to the end of the problem statement for a formal definition of the problem.**\n\nIn the popular card-collecting game *Hearthstone*, there is a mode called *Battlegrounds*, which is based on the auto battler genre. It allows eight players to compete in each match by recruiting minions over several rounds. In Battlegrounds, there is a special minion called **Famished Felbat**. It is a sixth-tier demon with stats 9/5 and has the effect of “*At the end of your turn, your other demons consume a minion in Bob's Tavern to gain its stats*”.\n\n![image](https://uploadfiles.nowcoder.com/images/20230726/0_1690350241179/75817467B02821F6C23C7C6ABE75FA2F)\n\nSuppose you are playing Battlegrounds. Currently, you have $n$ demons on the board, and there are $m$ minions in the tavern. You also have the effect of Famished Felbat equipped. You have no coins left, so you must end the turn. You wonder what the expected strength of your warband is after you end the turn.\n\nFor the purposes of this problem, we make a few simplifications and specifications as follows:\n\n- We assume that each minion is associated with a single positive integer, denoting its stat. When a minion with stat $x$ consumes another minion with stat $y$, its stat becomes $x+y$, and the consumed minion disappears.\n- When you have the effect of Famished Felbat equipped, at the end of your turn, the following happens: Each of your minions, ordering from left to right, sequentially chooses a remaining minion in the tavern uniformly at random and consumes it.\n- The strength $f(x)$ of a minion with stat $x$ is defined as follows: $f(x)\\triangleq\\frac{1}{L}\\sum\\limits_{k=1}^{L}\\lceil\\frac{x}{k}\\rceil,$where $L$ is some given parameter. (This formula sets strength of a minion with stat $x$ as the expected number of hits a minion with health $x$ can take, assuming the attack of the opponent's minion is uniformly chosen from $[1, L]$, in the language of real Battleground games.) The strength of your warband is the sum of the strengths over all your minions.\n\nFormally, you have $n$ minions with stats $a_1,a_2,\\dots,a_n$ from left to right, respectively. There are $m$ $(n\\leq m)$ minions in the tavern with stats $b_1,b_2,\\dots,b_m$, respectively. You are also given the parameter $L$. At the end of your turn, the following process happens:\n\n1. Let $S$ be a set initially set as $S=\\{1,2,\\dots,m\\}$, denoting the indices of remaining minions in the tavern.\n2. For $i=1,2,\\dots,n$, the following happens:\n\n- An index $x$ is chosen from $S$ **uniformly at random**, then set $a_i\\gets a_i+b_x$ and $S\\gets S\\setminus \\{x\\}$.\n\n3. The strength of your warband is calculated as $\\sum\\limits_{i=1}^{n}f(a_i)$, where $f(x)$ is already defined in the statement above.\n\nYou need to calculate the **expected strength** of your warband after the process above.\n\n## 输入格式\n\nThe first line contains three integers $n,m,L$ $(1\\leq n\\leq m\\leq 1000,1\\leq L\\leq 2\\cdot 10^9,L\\not\\equiv 0\\pmod {998244353})$, denoting the number of your minions, the number of minions in the tavern, and the parameter for calculating the strength, respectively.\\\nThe next line contains $n$ integers $a_1,...,a_n$ $(1\\leq a_i\\leq 10^9)$, denoting the stats of your minions.\\\nThe next line contains $m$ integers $b_1,...,b_m$ $(1\\leq b_i\\leq 10^9)$, denoting the stats of the minions in the tavern.\n\n## 输出格式\n\nFor each test case, output an integer in a line, denoting the expected strength of your warband after you end the turn. Under the input constraints of this problem, it can be shown that the answer can be written as $\\frac{P}{Q}$, where $P$ and $Q$ are coprime integers and $Q\\not\\equiv 0\\pmod {998244353}$. You need to output $P\\cdot Q^{-1}\\bmod 998244353$ as an answer, where $Q^{-1}$ is the modular inverse of $Q$ with respect to $998244353$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 3 5\n1 2 4\n3 5 7",
+      "output": "133099258"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:09:54.194Z"
+}

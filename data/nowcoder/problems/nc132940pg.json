@@ -1,0 +1,32 @@
+{
+  "id": "nc132940pg",
+  "platform": "nowcoder",
+  "contestId": "132940",
+  "index": "G",
+  "title": "小红的生成树构造",
+  "titleZh": "小红的生成树构造",
+  "url": "https://ac.nowcoder.com/acm/contest/132940/G",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n给定一个 $n$ 个点 $m$ 条边的无向连通图，每个点被标记为字符 $\\texttt{A}$、$\\texttt{B}$、$\\texttt{C}$、$\\texttt{D}$ 之一。你需要找到该图的一棵生成树，使得在这棵生成树中：\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{A}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{C}$ 或 $\\texttt{D}$ 的点的路径，其连接到某个标记为 $\\texttt{B}$ 的点；\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{B}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{C}$ 或 $\\texttt{D}$ 的点的路径，其连接到某个标记为 $\\texttt{A}$ 的点；\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{C}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{A}$ 或 $\\texttt{B}$ 的点的路径，其连接到某个标记为 $\\texttt{D}$ 的点；\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{D}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{A}$ 或 $\\texttt{B}$ 的点的路径，其连接到某个标记为 $\\texttt{C}$ 的点。\n\n请判断是否存在这样的生成树，如果存在请输出任意一种方案。\n\n## 输入格式\n\n第一行两个整数 $n, m\\left(2 \\leq n \\leq 2 \\times 10^5, 1 \\leq m \\leq min\\left(\\tfrac{n\\times \\left(n-1 \\right)}{2},2 \\times 10^5\\right)\\right)$。\\\n第二行一个长度为 $n$ 的字符串 $s$，只包含字符 $\\texttt{A}, \\texttt{B}, \\texttt{C}, \\texttt{D}$，其中 $s_i$ 表示 $i$ 号点的标记。\\\n接下来 $m$ 行，每行两个整数 $u, v$ $(1 \\leq u, v \\leq n, u \\neq v)$，表示图中一条无向边。保证图连通，且无重边。\n\n## 输出格式\n\n如果不存在满足条件的生成树，请输出 $\\texttt{No}$；否则在第一行输出 $\\texttt{Yes}$，之后输出 $n-1$ 行，每行两个整数 $u, v$，表示生成树中的一条边。输出顺序任意。\n\n如果存在多个解决方案，您可以输出任意一个，系统会自动判定是否正确。注意，自测运行功能可能因此返回错误结果，请自行检查答案正确性。",
+  "statementZhMd": "## 题目描述\n\n给定一个 $n$ 个点 $m$ 条边的无向连通图，每个点被标记为字符 $\\texttt{A}$、$\\texttt{B}$、$\\texttt{C}$、$\\texttt{D}$ 之一。你需要找到该图的一棵生成树，使得在这棵生成树中：\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{A}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{C}$ 或 $\\texttt{D}$ 的点的路径，其连接到某个标记为 $\\texttt{B}$ 的点；\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{B}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{C}$ 或 $\\texttt{D}$ 的点的路径，其连接到某个标记为 $\\texttt{A}$ 的点；\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{C}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{A}$ 或 $\\texttt{B}$ 的点的路径，其连接到某个标记为 $\\texttt{D}$ 的点；\\\n$\\hspace{23pt}\\bullet$ 对于每个标记为 $\\texttt{D}$ 的点，存在一条从该点出发、不经过任何标记为 $\\texttt{A}$ 或 $\\texttt{B}$ 的点的路径，其连接到某个标记为 $\\texttt{C}$ 的点。\n\n请判断是否存在这样的生成树，如果存在请输出任意一种方案。\n\n## 输入格式\n\n第一行两个整数 $n, m\\left(2 \\leq n \\leq 2 \\times 10^5, 1 \\leq m \\leq min\\left(\\tfrac{n\\times \\left(n-1 \\right)}{2},2 \\times 10^5\\right)\\right)$。\\\n第二行一个长度为 $n$ 的字符串 $s$，只包含字符 $\\texttt{A}, \\texttt{B}, \\texttt{C}, \\texttt{D}$，其中 $s_i$ 表示 $i$ 号点的标记。\\\n接下来 $m$ 行，每行两个整数 $u, v$ $(1 \\leq u, v \\leq n, u \\neq v)$，表示图中一条无向边。保证图连通，且无重边。\n\n## 输出格式\n\n如果不存在满足条件的生成树，请输出 $\\texttt{No}$；否则在第一行输出 $\\texttt{Yes}$，之后输出 $n-1$ 行，每行两个整数 $u, v$，表示生成树中的一条边。输出顺序任意。\n\n如果存在多个解决方案，您可以输出任意一个，系统会自动判定是否正确。注意，自测运行功能可能因此返回错误结果，请自行检查答案正确性。",
+  "samples": [
+    {
+      "input": "4 4\nABCD\n1 2\n2 3\n3 4\n4 1",
+      "output": "Yes\n1 2\n1 4\n4 3"
+    },
+    {
+      "input": "4 3\nACBD\n1 2\n2 3\n3 4",
+      "output": "No"
+    },
+    {
+      "input": "10 23\nAACDBDDBDB\n2 1\n3 2\n4 1\n4 2\n4 3\n5 1\n5 2\n5 3\n6 1\n6 2\n6 3\n7 1\n7 2\n7 3\n8 1\n8 2\n8 3\n9 1\n9 2\n9 3\n10 1\n10 3\n10 4",
+      "output": "Yes\n1 5\n5 2\n2 8\n1 10\n1 4\n4 3\n3 6\n3 7\n3 9"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:10:02.558Z"
+}

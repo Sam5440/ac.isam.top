@@ -1,0 +1,30 @@
+{
+  "id": "nc138240pe",
+  "platform": "nowcoder",
+  "contestId": "138240",
+  "index": "E",
+  "title": "小月的折月门牌",
+  "titleZh": "小月的折月门牌",
+  "url": "https://ac.nowcoder.com/acm/contest/138240/E",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n小月在一条长廊上依次挂了 $2^k$ 块门牌，位置从左到右编号为 $1,2,\\ldots,2^k$。\\\n不过，第 $x\\left(1\\leqq x\\leqq2^k\\right)$ 个位置上写的数字 $c_x$ 并不直接等于 $x$，而是按下面的规则得到：\\\n$\\hspace{23pt}\\bullet\\,$先算出该位置前面已经挂好的门牌数量 $\\mathrm{cnt} = x - 1$。\\\n$\\hspace{23pt}\\bullet\\,$将 $\\mathrm{cnt}$ 与它的一半（向下取整）进行按位异或，得到中间数 $\\mathrm{mid}=\\mathrm{cnt}\\oplus\\left\\lfloor\\tfrac{\\mathrm{cnt}}{2}\\right\\rfloor^{\\texttt{[1]}}$。\\\n$\\hspace{23pt}\\bullet\\,$把 $\\mathrm{mid}$ 写成恰好 $k$ 位的二进制串（不足 $k$ 位时在前面补 $0$），然后将这串字符从左到右完全翻转，翻转后得到的二进制串所对应的十进制数，就是门牌号码 $c_x$。\n\n例如，当 $k=4, x=3$ 时：前面有 $\\mathrm{cnt}=2$ 块门牌；$\\mathrm{mid} = 2 \\oplus 1 = 3 = (0011)_2$；翻转后为 $(1100)_2$，对应的十进制是 $12$，因此 $c_3 = 12$。\n\n现在有 $q$ 次检查。每次给出一段连续的门牌区间 $[l, r]$，以及两个参数 $h$ 和 $z$。你需要统计这段区间内有多少个位置 $x$ 满足：该位置上的门牌号码除以 $2^h$ 的余数恰好等于 $z$（即 $c_x \\bmod 2^h = z ^{\\texttt{[2]}}$）。\n\n【名词解释】\\\n$\\oplus^{\\texttt{[1]}}$：指位运算中的按位异或（Bitwise XOR），对两个整数的二进制表示按位进行异或运算。如果您需要更多位运算相关的知识，可以参考 [**OI-Wiki的相关章节**](https://oi-wiki.org/math/bit/#%E4%B8%8E%E6%88%96%E5%BC%82%E6%88%96)。\\\n$\\bmod^{\\texttt{[2]}}$：代表取模运算。例如，$5$ 除以 $3$ 的余数为 $2$，因此式子 $5 \\bmod 3$ 的值为 $2$。\n\n## 输入格式\n\n第一行输入两个整数 $k,q\\left(1\\leqq k\\leqq60;\\,1\\leqq q\\leqq2\\times10^5\\right)$，表示二进制位数、询问次数。\\\n接下来 $q$ 行，每行输入四个整数 $l,r,h,z \\left(1\\leqq l\\leqq r\\leqq 2^k;\\,0\\leqq h\\leqq k;\\,0\\leqq z < 2^h \\right)$，表示一次询问。\n\n## 输出格式\n\n对于每次询问输出一行一个整数，表示满足条件的 $x$ 数量。",
+  "statementZhMd": "## 题目描述\n\n小月在一条长廊上依次挂了 $2^k$ 块门牌，位置从左到右编号为 $1,2,\\ldots,2^k$。\\\n不过，第 $x\\left(1\\leqq x\\leqq2^k\\right)$ 个位置上写的数字 $c_x$ 并不直接等于 $x$，而是按下面的规则得到：\\\n$\\hspace{23pt}\\bullet\\,$先算出该位置前面已经挂好的门牌数量 $\\mathrm{cnt} = x - 1$。\\\n$\\hspace{23pt}\\bullet\\,$将 $\\mathrm{cnt}$ 与它的一半（向下取整）进行按位异或，得到中间数 $\\mathrm{mid}=\\mathrm{cnt}\\oplus\\left\\lfloor\\tfrac{\\mathrm{cnt}}{2}\\right\\rfloor^{\\texttt{[1]}}$。\\\n$\\hspace{23pt}\\bullet\\,$把 $\\mathrm{mid}$ 写成恰好 $k$ 位的二进制串（不足 $k$ 位时在前面补 $0$），然后将这串字符从左到右完全翻转，翻转后得到的二进制串所对应的十进制数，就是门牌号码 $c_x$。\n\n例如，当 $k=4, x=3$ 时：前面有 $\\mathrm{cnt}=2$ 块门牌；$\\mathrm{mid} = 2 \\oplus 1 = 3 = (0011)_2$；翻转后为 $(1100)_2$，对应的十进制是 $12$，因此 $c_3 = 12$。\n\n现在有 $q$ 次检查。每次给出一段连续的门牌区间 $[l, r]$，以及两个参数 $h$ 和 $z$。你需要统计这段区间内有多少个位置 $x$ 满足：该位置上的门牌号码除以 $2^h$ 的余数恰好等于 $z$（即 $c_x \\bmod 2^h = z ^{\\texttt{[2]}}$）。\n\n【名词解释】\\\n$\\oplus^{\\texttt{[1]}}$：指位运算中的按位异或（Bitwise XOR），对两个整数的二进制表示按位进行异或运算。如果您需要更多位运算相关的知识，可以参考 [**OI-Wiki的相关章节**](https://oi-wiki.org/math/bit/#%E4%B8%8E%E6%88%96%E5%BC%82%E6%88%96)。\\\n$\\bmod^{\\texttt{[2]}}$：代表取模运算。例如，$5$ 除以 $3$ 的余数为 $2$，因此式子 $5 \\bmod 3$ 的值为 $2$。\n\n## 输入格式\n\n第一行输入两个整数 $k,q\\left(1\\leqq k\\leqq60;\\,1\\leqq q\\leqq2\\times10^5\\right)$，表示二进制位数、询问次数。\\\n接下来 $q$ 行，每行输入四个整数 $l,r,h,z \\left(1\\leqq l\\leqq r\\leqq 2^k;\\,0\\leqq h\\leqq k;\\,0\\leqq z < 2^h \\right)$，表示一次询问。\n\n## 输出格式\n\n对于每次询问输出一行一个整数，表示满足条件的 $x$ 数量。",
+  "samples": [
+    {
+      "input": "4 4\n1 16 1 0\n3 14 2 2\n7 12 4 10\n5 9 0 0",
+      "output": "8\n4\n1\n5",
+      "note": "当 $k=4$ 时，$c_1,c_2,\\ldots,c_{16}$ 依次为 $0,8,12,4,6,14,10,2,3,11,15,7,5,13,9,1$。第二次询问中，区间 $[3,14]$ 内满足 $c_x\\bmod4=2$ 的 $x$ 为 $5,6,7,8$。第四次询问中，由于 $h=0,z=0$，任何门牌编号 $c_x$ 模 $2^0=1$ 的余数均为 $0$，故区间 $[5,9]$ 内的所有 $5$ 个位置均满足条件。"
+    },
+    {
+      "input": "3 2\n1 8 3 7\n1 8 2 1",
+      "output": "1\n2",
+      "note": "当 $k=3$ 时，从左到右各门牌位置上写有的编号依次为 $0,4,6,2,3,7,5,1$。"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-06T17:00:41.424Z"
+}

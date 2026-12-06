@@ -1,0 +1,39 @@
+{
+  "id": "nc133506pk",
+  "platform": "nowcoder",
+  "contestId": "133506",
+  "index": "K",
+  "title": "Square Game",
+  "titleZh": null,
+  "url": "https://ac.nowcoder.com/acm/contest/133506/K",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\nHave you ever heard of the game Hex? Hex is a two-player game played on a hexagonal board. The rules are that the red/blue players take turns placing their colored pieces on empty spaces on the board until the red player connects the top and bottom of the board or the blue player connects the left and right of the board. The first player to achieve their goal wins. Here the connection condition is that there must be a path of the player's color connecting two adjacent hexagons with at least one common edge. For example, the following two Hex game boards are both victories for the blue player.\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690300318602/1570FBFCAB72E7405B56085E7291F831)\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690300362925/BA8CB2B271B19028CB08E5A0843B4801)\n\nIt can be proven that there is only one winning player in Hex.\n\nBobo also wants to play Hex, but he thinks that having hexagonal cells on the board is too complicated. So, he invented a new game called Square! The rules of Square are similar to Hex, where the red/blue players take turns placing their colored pieces on empty spaces on the board until the red player connects the top and bottom of the board or the blue player connects the left and right of the board. However, in Square, the board is a rectangle made up of many small squares, and the connection condition remains the same, which is to have a path of the player's color connecting two adjacent squares with at least one common edge (i.e., four-connected). The following two Square boards on a $5 \\times 6$ board are victories for the red and blue players, respectively.\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690300377974/8003E61B603DD4F4DF25DA22B0D89969)\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690300387829/A87331C3994ACE9F2E6678343F8DD381)\n\nBobo was excited to share this Square game with his friend, oboB. However, oboB immediately realized a problem: Bobo's Square game may result in a tie! For example, the following two Square game boards on a $5 \\times 6$ board are both ties because both players have no moves left, and the red pieces are not connected to the top and bottom of the board, and the blue pieces are not connected to the left and right of the board.\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690300402123/F6C4D78E94ECB99DEA6DAC4609E3CF6B)\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690300474150/EDC7F2FD532730EDC14F13D7FF7F9AED)\n\n\"But...there shouldn't be many tie games, right?\" Bobo said stubbornly. To refute Bobo, oboB drew a $n$-row by $m$-column matrix of red and blue cells. \"I randomly select a submatrix from here as the game board, and there is a high probability that it will be a tie!\" Bobo seemed to agree, but he suddenly thought of something else, \"In order to make the rules of Square valid, the submatrix selected must have all red cells at the top and bottom and all blue cells on the left and right! (corresponding to the red/blue lines in the example matrix)\" oboB had no choice but to agree with Bobo's argument, \"Then could you please count how many game boards satisfy this condition?\"\n\nFormally, given an $n$-row by $m$-column matrix $A$, where each cell is either red ('R') or blue ('B'), you need to count the number of quadruples $(x_1, x_2, y_1, y_2)$ satisfying the following conditions (where $(x_1, y_1)$ and $(x_2, y_2)$ are the coordinates of the top-left and bottom-right corners of the submatrix you select):\n\n1. $2 \\leq x_1 \\leq x_2 \\leq n-1$, $2 \\leq y_1 \\leq y_2 \\leq m-1$ (you must select a submatrix)\\\n2. $\\forall y_1 \\leq j \\leq y_2$, $A_{x_1-1,j}=A_{x_2+1,j}=$'R' (the top and bottom of the submatrix must be all red)\\\n3. $\\forall x_1 \\leq i \\leq x_2$, $A_{i,y_1-1}=A_{i,y_2+1}=$'B' (the left and right of the submatrix must be all blue)\\\n4. There does not exist a sequence of cells $P=((i_1,j_1),(i_2,j_2),\\dots,(i_{\\ell},j_{\\ell}))$ satisfying:\\\n     (a) $\\ell \\geq 1$, $i_1=x_1$, $i_\\ell=x_2$\\\n     (b) $\\forall 1\\leq k\\leq \\ell$, $x_1\\leq i_k\\leq x_2 \\land y_1\\leq j_k\\leq y_2$\\\n     (c) $\\forall 1\\leq k\\leq \\ell$, $A_{i_k,j_k}=$'R'\\\n     (d) $\\forall 1\\leq k\\leq \\ell-1$, $|i_k-i_{k+1}|+|j_k-j_{k+1}|=1$\\\n    (there is no connected submatrix with a red path between the top and the bottom)\n\n5. There does not exist a sequence of cells $P=((i_1,j_1),(i_2,j_2),\\dots,(i_{\\ell},j_{\\ell}))$ satisfying:\n\n(a) $\\ell \\geq 1$, $j_1=y_1$, $j_\\ell=y_2$\n\n(b) $\\forall 1\\leq k\\leq \\ell$, $x_1\\leq i_k\\leq x_2 \\land y_1\\leq j_k\\leq y_2$\\\n    (c) $\\forall 1\\leq k\\leq \\ell$, $A_{i_k,j_k}=$'B'\\\n    (d) $\\forall 1\\leq k\\leq \\ell-1$, $|i_k-i_{k+1}|+|j_k-j_{k+1}|=1$\\\n   (there is no connected submatrix with a blue path between the left and the right)\n\n## 输入格式\n\nThe first line contains two integers $n$ and $m$ $(1\\leq n,m\\leq 1500)$, denoting the number of rows and columns of the matrix, respectively.\\\nIn the following $n$ lines, the $i$-th $(1\\leq i\\leq n)$ line contains a string of length $m$, consisting only of 'R' and 'B'. The $j$-th $(1\\leq j\\leq m)$ character in the $i$-th line denotes the color of the cell in the $i$-th row and $j$-th column of the matrix, where 'R' stands for red and 'B' stands for blue.\n\n## 输出格式\n\n```\nOutput an integer in a line, denoting the number of submatrices that form a tie in a Square board (the formal definition has already been given in the problem statement).\n```\n\n## 说明\n\n```\nTo aid understanding, we provide graphical illustrations for the first two sample tests. The two valid submatrices in the first sample test are shown below.\n\nOne valid submatrix in the second sample test is shown below.\n```",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "6 6\nRRRRRB\nBRRRBB\nBBRBBB\nBBBRBB\nBBRRRB\nBRRRRR",
+      "output": "2"
+    },
+    {
+      "input": "5 5\nBRRRB\nBBRRB\nBRBRB\nBRRBB\nBRRRB",
+      "output": "1"
+    },
+    {
+      "input": "7 7\nBRRRRRB\nBRBBBRB\nBBRBRBB\nBRRRRRB\nBBRBRBB\nBRBBBRB\nBRRRRRB",
+      "output": "7"
+    },
+    {
+      "input": "3 3\nRRR\nBRB\nRRR",
+      "output": "0"
+    },
+    {
+      "input": "20 20\nRRRRRRRRRRRRRRRRRRRR\nBRRRRRRRRRRRRRRRRRRB\nBBBBBBRRBBBBRRRRRRRB\nBRRRRBBBBRRBRRRRRRRB\nBRRRRRRRRRRBRRRRRRRB\nBBBBBBBBBBBBRRRRRRRB\nBRRRRRRRRRRRRRRRRRRB\nBRRRRRRRRRRRRRRRRRRB\nBBBBBBBBBRRRRRRRRRRB\nBRRRRRRRBRBBBBRRRRRB\nBRRRRRRRBBBRRBRRRRRB\nBRRRRRRRRRRRRBRRRBBB\nBRRRRRRRRRRRRBRBBBRB\nBBBBBBBRRRRRRBBBRRRB\nBRRRRRBRRRRRRRRRRRRB\nBRRRRRBRRRRRRRRRRRRB\nBRRRRRBRRRRRRRRRRRRB\nBBBBBBBBBBRRRRRRRRRB\nBRRRRRRRRRRRRRRRRRRB\nRRRRRRRRRRRRRRRRRRRR",
+      "output": "0"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T17:09:54.202Z"
+}
