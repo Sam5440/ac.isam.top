@@ -1,0 +1,26 @@
+{
+  "id": "106758k",
+  "platform": "cf-gyms",
+  "contestId": 106758,
+  "index": "K",
+  "title": "Signals That Don't Wait",
+  "titleZh": "不等待的信号",
+  "url": "https://codeforces.com/gym/106758/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "An isolated observatory has an antenna powered by a battery. During the next $n$ days the observatory will generate one message per day. Each message can only be transmitted on the day it is generated; if it is not transmitted, it is lost forever.\n\nThe battery is initially empty and its available capacity may change from one day to another.\n\nFor each day $i$ three integers are known:\n\n- $r_i$: the amount of energy the generator delivers that day.\n- $c_i$: the maximum capacity of the battery that day.\n- $a_i$: the energy needed to transmit that day's message.\n\nIf the battery contains $E$ units of energy at the end of the previous day, day $i$ happens in this order:\n\n1. The capacity is adjusted and the recharge takes place: the available energy becomes $E = \\min(c_i, E + r_i)$. All energy exceeding the capacity is lost for good.\n2. The day's message can be transmitted if $E \\geq a_i$. In that case exactly $a_i$ units of energy are consumed. It is also possible to choose not to transmit it, even if there is enough energy.\n3. The remaining energy is kept for the next day.\n\nIt is not possible to transmit before the recharge, to save a message for another day, or to transmit it partially. There are no other energy consumptions.\n\nThe data for all days is known from the beginning.\n\nDetermine the maximum number of messages that can be transmitted during the $n$ days.\n\n## Input\n\nThe first line contains an integer $t$ ($1 \\leq t \\leq 10^{4}$), the number of test cases.\n\nFor each test case:\n\nThe first line contains an integer $n$ ($1 \\leq n \\leq 2 \\times 10^{5}$).\n\nEach of the following $n$ lines contains three integers $r_i, c_i, a_i$ ($0 \\leq r_i \\leq 10^{9}$, $1 \\leq c_i \\leq 10^{9}$, $1 \\leq a_i \\leq 10^{9}$).\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\times 10^{5}$.\n\nThe capacity $c_i$ may increase or decrease from one day to another. It is not guaranteed that $a_i \\leq c_i$.\n\n## Output\n\nFor each test case, print an integer: the maximum number of messages that can be transmitted.\n\n## Note\n\n**Explanation for example 1**\n\nIn the first case, the messages of days $1$ and $3$ can be transmitted. After the first transmission the battery is empty; on the second day it receives $3$ units, which are kept for the third day. The three messages cannot all be transmitted because, after sending the first one, there is not enough energy left for the second.\n\nIn the second case it is better not to transmit the first message: this way the initial $6$ units allow transmitting the messages of days $2$ and $3$.\n\nIn the third case the messages of days $1$, $2$, $3$ and $4$ can be transmitted. The energy at the end of each of those days is, respectively, $3$, $0$, $1$ and $0$. In particular, at the start of the second day the capacity reduction makes the available energy drop from $3$ to $2$. The fifth message cannot be added to this plan: transmitting all five messages is impossible.\n\nIn the fourth case, there is no energy on the first day. On the second day, although the generator delivers $2$ units, the battery can only store $1$, so the message cannot be transmitted either.",
+  "statementZhMd": "一座与外界隔绝的天文台有一副由电池供电的天线。在接下来的 $n$ 天中，天文台每天会生成一条消息。每条消息只能在生成当天发送；如果没有发送，就会永久丢失。\n\n电池初始时为空，其可用容量可能每天发生变化。\n\n对于每一天 $i$，已知三个整数：\n\n- $r_i$：当天发电机提供的能量。\n- $c_i$：当天电池的最大容量。\n- $a_i$：发送当天消息所需的能量。\n\n如果前一天结束时电池中有 $E$ 单位能量，那么第 $i$ 天按以下顺序进行：\n\n1. 调整容量并充电：可用能量变为 $E = \\min(c_i, E + r_i)$。所有超出容量的能量都会永久损失。\n2. 如果 $E \\geq a_i$，就可以发送当天的消息。发送时恰好消耗 $a_i$ 单位能量。即使能量充足，也可以选择不发送。\n3. 剩余能量保留到下一天。\n\n不能在充电之前发送消息，不能将消息留到其他天发送，也不能只发送消息的一部分。除此之外，没有其他能量消耗。\n\n从一开始就已知所有天的数据。\n\n求在这 $n$ 天内最多可以发送多少条消息。\n\n## 输入格式\n\n第一行包含一个整数 $t$（$1 \\leq t \\leq 10^{4}$），表示测试用例的数量。\n\n对于每个测试用例：\n\n第一行包含一个整数 $n$（$1 \\leq n \\leq 2 \\times 10^{5}$）。\n\n接下来的 $n$ 行，每行包含三个整数 $r_i, c_i, a_i$（$0 \\leq r_i \\leq 10^{9}$，$1 \\leq c_i \\leq 10^{9}$，$1 \\leq a_i \\leq 10^{9}$）。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\times 10^{5}$。\n\n容量 $c_i$ 可能比前一天增大或减小。不保证 $a_i \\leq c_i$。\n\n## 输出格式\n\n对于每个测试用例，输出一个整数，表示最多可以发送的消息数量。\n\n## 说明\n\n**样例 1 的解释**\n\n在第一个测试用例中，可以发送第 $1$ 天和第 $3$ 天的消息。第一次发送后，电池为空；第二天获得 $3$ 单位能量，并将其保留到第三天。无法发送全部三条消息，因为发送第一条消息后，剩余能量不足以发送第二条。\n\n在第二个测试用例中，不发送第一条消息更好：这样，最初获得的 $6$ 单位能量就足以发送第 $2$ 天和第 $3$ 天的消息。\n\n在第三个测试用例中，可以发送第 $1$、$2$、$3$ 和 $4$ 天的消息。这些天结束时的能量分别为 $3$、$0$、$1$ 和 $0$。特别地，在第二天开始时，容量减小使可用能量从 $3$ 降至 $2$。无法在此方案中再加上第五条消息：发送全部五条消息是不可能的。\n\n在第四个测试用例中，第一天没有能量。第二天，虽然发电机提供了 $2$ 单位能量，但电池只能储存 $1$ 单位能量，因此仍然无法发送消息。",
+  "samples": [
+    {
+      "input": "4\n3\n10 10 10\n3 10 9\n0 10 2\n3\n6 6 6\n0 6 3\n0 6 3\n5\n8 8 5\n0 2 2\n4 6 3\n1 6 2\n0 6 1\n2\n0 5 1\n2 1 2\n",
+      "output": "2\n2\n4\n0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:47:42.543Z",
+  "translatedAt": "2026-12-06T22:52:14.538Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

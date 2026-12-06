@@ -1,0 +1,34 @@
+{
+  "id": "106802e",
+  "platform": "cf-gyms",
+  "contestId": 106802,
+  "index": "E",
+  "title": "Unusual Fractions",
+  "titleZh": "不寻常的分数",
+  "url": "https://codeforces.com/gym/106802/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Martians write fractions as follows: the notation $\\{a\\}/\\{b\\}$ denotes the fraction with numerator \"$a$\" and denominator \"$b$\". Martians do not allow spaces in fraction notation, and curly braces are used only to write fractions.\n\nThe following rules are used to convert the Martian notation into the ordinary one:\n\n- the fraction bar is made of \"minus\" signs and is placed so that the numerator is entirely above it and the denominator is entirely below it;\n- the numerator and the denominator are placed so that the width of the fraction is the minimum possible;\n- then the fraction bar is extended by two more characters: one \"minus\" on the left and one on the right;\n- the fraction bars of adjacent fractions are at the same height; two fractions are called adjacent if there are no other fractions between them (in the Martian notation);\n- the characters written between adjacent fractions are placed at the same height as their fraction bars.\n\nFor example, the notation\n\n{m}/{{n}/{q}}+{{x}/{y}}/{z}\n\nis converted into the ordinary one as follows:\n\n| x |\n| --- |\n| --- |\n| m y |\n| -----+----- |\n| n z |\n| --- |\n| q |\n\nIts width is $11$ characters, and its height is $7$ lines.\n\nGiven a Martian notation, determine the width and the height of its ordinary notation. You do not need to build the ordinary notation itself.\n\n## Input\n\nThe only line contains a Martian notation $S$ ($7 \\le |S| \\le 250$). The string consists of printable ASCII characters except space.\n\nIt is guaranteed that $S$ is a correct Martian notation (the definition is given in the notes).\n\n## Output\n\nPrint two positive integers separated by a space — the width of the ordinary notation in characters and its height in lines.\n\n## Note\n\nLet a character be any printable character except space and curly braces (including \"/\"). A correct Martian notation is defined as follows:\n\n- a fraction is a notation $\\{A\\}/\\{B\\}$, where the numerator $A$ and the denominator $B$ are expressions;\n- an expression is a non-empty sequence of characters and fractions in which there is at least one character between any two adjacent fractions;\n- the whole string $S$ is an expression that begins and ends with a fraction;\n- the sequence of characters between adjacent fractions cannot consist of a single character \"/\": notations like $\\{a\\}/\\{b\\}/\\{c\\}$ or $\\{a\\}/\\{b\\}/\\{c\\}/\\{d\\}$ never occur.\n\nThe character \"/\" outside the construction $\\}/\\{$ is an ordinary character.\n\nThe first example is explained in the statement. In the second example, the ordinary notation is:\n\n| x |\n| --- |\n| --- |\n| 2m y |\n| -----+----- |\n| n z+1 |\n| --- |\n| q |\n\nThe fraction $\\{n\\}/\\{q\\}$ has width $1 + 2 = 3$, so the left fraction has width $\\max(2, 3) + 2 = 5$; the right one also has width $\\max(3, 3) + 2 = 5$; together with the \"+\" sign, the width is $5 + 1 + 5 = 11$. There are $3$ lines above the fraction bars (because of $\\{x\\}/\\{y\\}$) and also $3$ below them (because of $\\{n\\}/\\{q\\}$), so the height is $3 + 1 + 3 = 7$.\n\nIn the third example, \"/\" inside the numerator is an ordinary character: the numerator \"`a-+-b/cc`\" has width $8$, so the width of the fraction is $8 + 2 = 10$, and the height is $3$.",
+  "statementZhMd": "火星人用如下方式书写分数：记法 $\\{a\\}/\\{b\\}$ 表示分子为“$a$”、分母为“$b$”的分数。火星人的分数记法中不允许出现空格，花括号也只用于书写分数。\n\n将火星记法转换为普通记法时，使用以下规则：\n\n- 分数线由“减号”组成，其位置应使分子完全位于分数线上方，分母完全位于分数线下方；\n- 放置分子和分母时，应使分数的宽度尽可能小；\n- 然后将分数线再延长两个字符：左侧和右侧各加一个“减号”；\n- 相邻分数的分数线位于同一高度；如果两个分数之间没有其他分数（以火星记法为准），则称它们相邻；\n- 相邻分数之间的字符与它们的分数线位于同一高度。\n\n例如，记法\n\n{m}/{{n}/{q}}+{{x}/{y}}/{z}\n\n转换为普通记法后如下所示：\n\n| x |\n| --- |\n| --- |\n| m y |\n| -----+----- |\n| n z |\n| --- |\n| q |\n\n它的宽度为 $11$ 个字符，高度为 $7$ 行。\n\n给定一个火星记法，请确定其对应普通记法的宽度和高度。你不需要实际构造出普通记法。\n\n## 输入格式\n\n唯一一行包含一个火星记法 $S$（$7 \\le |S| \\le 250$）。该字符串由除空格以外的可打印 ASCII 字符组成。\n\n保证 $S$ 是合法的火星记法（定义见说明）。\n\n## 输出格式\n\n输出两个用空格分隔的正整数，分别表示普通记法的宽度（以字符为单位）和高度（以行为单位）。\n\n## 说明\n\n这里将“字符”定义为除空格和花括号以外的任意可打印字符（包括“/”）。合法的火星记法定义如下：\n\n- 分数的记法为 $\\{A\\}/\\{B\\}$，其中分子 $A$ 和分母 $B$ 都是表达式；\n- 表达式是由字符和分数组成的非空序列，其中任意两个相邻分数之间至少有一个字符；\n- 整个字符串 $S$ 是一个以分数开头、以分数结尾的表达式；\n- 相邻分数之间的字符序列不能仅由单个字符“/”组成：不会出现 $\\{a\\}/\\{b\\}/\\{c\\}$ 或 $\\{a\\}/\\{b\\}/\\{c\\}/\\{d\\}$ 这样的记法。\n\n不属于结构 $\\}/\\{$ 的字符“/”是普通字符。\n\n第一个样例已在题目描述中解释。第二个样例对应的普通记法为：\n\n| x |\n| --- |\n| --- |\n| 2m y |\n| -----+----- |\n| n z+1 |\n| --- |\n| q |\n\n分数 $\\{n\\}/\\{q\\}$ 的宽度为 $1 + 2 = 3$，因此左侧分数的宽度为 $\\max(2, 3) + 2 = 5$；右侧分数的宽度同样为 $\\max(3, 3) + 2 = 5$；再加上“+”号，总宽度为 $5 + 1 + 5 = 11$。分数线上方有 $3$ 行（由 $\\{x\\}/\\{y\\}$ 决定），下方也有 $3$ 行（由 $\\{n\\}/\\{q\\}$ 决定），因此高度为 $3 + 1 + 3 = 7$。\n\n在第三个样例中，分子内的“/”是普通字符：分子“`a-+-b/cc`”的宽度为 $8$，因此分数的宽度为 $8 + 2 = 10$，高度为 $3$。",
+  "samples": [
+    {
+      "input": "{m}/{{n}/{q}}+{{x}/{y}}/{z}\n",
+      "output": "11 7\n"
+    },
+    {
+      "input": "{2m}/{{n}/{q}}+{{x}/{y}}/{z+1}\n",
+      "output": "11 7\n"
+    },
+    {
+      "input": "{a-+-b/cc}/{3}\n",
+      "output": "10 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:46:36.673Z",
+  "translatedAt": "2026-12-06T22:51:41.337Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "106679m",
+  "platform": "cf-gyms",
+  "contestId": 106679,
+  "index": "M",
+  "title": "Microwave",
+  "titleZh": "微波",
+  "url": "https://codeforces.com/gym/106679/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2500,
+  "memoryLimitMb": 1024,
+  "statementMd": "The company Charliebot trades several high-frequency investment strategies on the SBC (Sociedade de Bolsas Computadorizadas). The company cares a great deal about network latency, since the lower it is, the higher the expected return of the strategies.\n\nThe fiber optic network currently in use has been mapped into $N$ points of presence and $M$ bidirectional links. Charliebot's buy and sell signals originate at its data center (point 1) and need to reach the SBC's co-location facility (point $N$). For each pair $(i,j)$ of directly connected points of presence, the latency $f_{ij}$ in microseconds has been measured.\n\nThe network provider has recently installed a bidirectional microwave network between some points of presence and measured its latency as $w_{ij}$ microseconds. This introduced a new option to reduce latency. However, this network is more expensive, and Charliebot's budget allows hiring at most $K$ microwave links.\n\nSince a microwave link may need to go around the terrain where it was installed, there is no guarantee that $w_{ij} \\lt f_{ij}$. Furthermore, the network provider guarantees that it will always be possible to find a path in the network even when the budget for microwave links is 0.\n\nWhat is the smallest possible end-to-end latency, in microseconds?\n\n## Input\n\nThe first line contains three integers $N$, $M$, and $K$ ($2 \\leq N \\leq 10^{5}$, $1 \\leq M \\leq 2 \\times 10^{5}$, $0 \\leq K \\leq 10$).\n\nEach of the following $M$ lines contains four integers $i$, $j$, $f_{ij}$, and $w_{ij}$ ($1 \\leq i, j \\leq N$, $i \\neq j$, $1 \\leq f_{ij} \\leq 10^{9}$, $w_{ij} = -1$ or $1 \\leq w_{ij} \\leq 10^{9}$), describing a direct connection between points of presence $i$ and $j$ with latency $f_{ij}$ on the fiber link and $w_{ij}$ on the microwave channel. If $w_{ij} = -1$, there is no microwave channel on that connection. Each pair of points appears in at most one line.\n\n## Output\n\nPrint a single line containing an integer corresponding to the minimum latency, in microseconds, between Charliebot's data center and the SBC, using at most $K$ microwave links.\n\n## Note\n\n**Explanation for example 1**\n\nSince at most one microwave link is allowed, the best route is to go from point 1 to point 3 via the fiber optic link, with a latency of 5 microseconds, and from point 3 to point 4 via the microwave link, with a latency of 2 microseconds. Thus, the total latency is 7 microseconds.",
+  "statementZhMd": "Charliebot 公司在 SBC（Sociedade de Bolsas Computadorizadas）运行多种高频投资策略。该公司非常重视网络延迟，因为延迟越低，这些策略的预期收益就越高。\n\n目前使用的光纤网络已被建模为 $N$ 个接入点和 $M$ 条双向链路。Charliebot 的买卖信号从其数据中心（接入点 1）发出，需要到达 SBC 的主机托管设施（接入点 $N$）。对于每一对直接相连的接入点 $(i,j)$，都已测得其延迟 $f_{ij}$，单位为微秒。\n\n网络服务商最近在部分接入点之间部署了双向微波网络，并测得其延迟为 $w_{ij}$ 微秒。这为降低延迟提供了一种新的选择。然而，该网络的费用更高，Charliebot 的预算最多只允许租用 $K$ 条微波链路。\n\n由于微波链路可能需要绕过部署地点的地形障碍，因此无法保证 $w_{ij} \\lt f_{ij}$。此外，网络服务商保证，即使微波链路的预算为 0，也始终能在网络中找到一条从数据中心到 SBC 的路径。\n\n端到端延迟最少可以达到多少微秒？\n\n## 输入格式\n\n第一行包含三个整数 $N$、$M$ 和 $K$（$2 \\leq N \\leq 10^{5}$，$1 \\leq M \\leq 2 \\times 10^{5}$，$0 \\leq K \\leq 10$）。\n\n接下来的 $M$ 行，每行包含四个整数 $i$、$j$、$f_{ij}$ 和 $w_{ij}$（$1 \\leq i, j \\leq N$，$i \\neq j$，$1 \\leq f_{ij} \\leq 10^{9}$，$w_{ij} = -1$ 或 $1 \\leq w_{ij} \\leq 10^{9}$），描述接入点 $i$ 和 $j$ 之间的一条直接连接，其光纤链路的延迟为 $f_{ij}$，微波信道的延迟为 $w_{ij}$。如果 $w_{ij} = -1$，则该连接上不存在微波信道。每对接入点至多在一行中出现。\n\n## 输出格式\n\n输出一行，包含一个整数，表示使用至多 $K$ 条微波链路时，Charliebot 的数据中心与 SBC 之间的最小延迟，单位为微秒。\n\n## 说明\n\n**样例 1 解释**\n\n由于最多只允许使用一条微波链路，最优路线是先通过光纤链路从接入点 1 到达接入点 3，延迟为 5 微秒，再通过微波链路从接入点 3 到达接入点 4，延迟为 2 微秒。因此，总延迟为 7 微秒。",
+  "samples": [
+    {
+      "input": "4 5 1\n1 2 10 3\n2 4 10 4\n1 3 5 -1\n3 4 7 2\n1 4 30 8\n",
+      "output": "7\n"
+    },
+    {
+      "input": "3 3 0\n1 2 5 2\n2 3 7 1\n1 3 20 3\n",
+      "output": "12\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:51:17.004Z",
+  "translatedAt": "2026-12-06T22:54:04.231Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

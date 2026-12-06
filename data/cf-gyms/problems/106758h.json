@@ -1,0 +1,30 @@
+{
+  "id": "106758h",
+  "platform": "cf-gyms",
+  "contestId": 106758,
+  "index": "H",
+  "title": "Racsó's Toy Train",
+  "titleZh": "Racsó 的玩具火车",
+  "url": "https://codeforces.com/gym/106758/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2600,
+  "memoryLimitMb": 256,
+  "statementMd": "Racsó has a toy train that he loves. It has $n$ numbered stations joined by $m$ bidirectional track segments. Initially, the train can travel from any station to any other.\n\nTwo distinct stations are **well connected** if, after any track segment comes loose, the train can still travel between those two stations. Only one segment comes loose at a time.\n\nMiguel wants to make the train more reliable. For each of $q$ plans he can add two colored track segments: one between stations $a$ and $b$, and another between stations $c$ and $d$.\n\nFor each plan, count the unordered pairs of distinct stations that satisfy the following three conditions:\n\n- They are well connected if both new segments are added.\n- They are not well connected if only the segment between $a$ and $b$ is added.\n- They are not well connected if only the segment between $c$ and $d$ is added.\n\nIn each scenario, the segment that comes loose can be any of those that exist in it, including the two new ones.\n\nThe plans are independent: each one starts from Racsó's original train and no new segment is kept for the next plan.\n\nA new segment may join the same stations as an original track or as the other proposed segment. They are different physical tracks: if one comes loose, the others keep working. The four stations of a plan do not have to be distinct.\n\n## Input\n\nThe first line contains three integers $n$, $m$ and $q$ ($2 \\leq n \\leq 2 \\times 10^{5}$, $n - 1 \\leq m \\leq 3 \\times 10^{5}$, $1 \\leq q \\leq 2 \\times 10^{5}$).\n\nThe next $m$ lines contain two integers $u$ and $v$ ($1 \\leq u, v \\leq n$, $u \\neq v$), the endpoints of an original segment. The train is connected and does not contain two original segments with the same endpoints.\n\nThe next $q$ lines contain four integers $a$, $b$, $c$ and $d$ ($1 \\leq a, b, c, d \\leq n$, $a \\neq b$, $c \\neq d$), describing a plan with two new segments.\n\n## Output\n\nPrint $q$ lines. On each line, print the number of pairs corresponding to that plan. Each pair is counted only once, regardless of the order of its stations.\n\n## Note\n\n**Explanation for example 1**\n\nIn the first plan, the only pair that needs both new segments is $\\{1,4\\}$. With only the first one, the train depends on segment $3\\text{-}4$; with only the second one, it depends on $1\\text{-}2$.\n\nIn the second plan, additional copies of segments $1\\text{-}2$ and $2\\text{-}3$ are added. The pair $\\{1,3\\}$ becomes well connected only when both copies are added.\n\nIn the last plan, the pairs that satisfy the conditions are $\\{1,4\\}$ and $\\{2,4\\}$.\n\n**Explanation for example 2**\n\nThe pairs are $\\{2,4\\}$, $\\{2,5\\}$, $\\{3,4\\}$ and $\\{3,5\\}$. The alternative routes of the train are allowed to pass through the same station: being well connected refers to a loose segment, not to a closed station.",
+  "statementZhMd": "Racsó 有一套他非常喜爱的玩具火车。它有 $n$ 个带编号的车站，由 $m$ 段双向轨道连接。初始时，火车可以从任意车站行驶到任意其他车站。\n\n如果任意一段轨道脱落后，火车仍然可以在两个不同的车站之间通行，就称这两个车站**稳固连通**。每次只会有一段轨道脱落。\n\nMiguel 想让这套火车更加可靠。他提出了 $q$ 个方案，每个方案都可以添加两段彩色轨道：一段连接车站 $a$ 和 $b$，另一段连接车站 $c$ 和 $d$。\n\n对于每个方案，统计满足以下三个条件的不同车站的无序对数：\n\n- 如果两段新轨道都添加，则这两个车站稳固连通。\n- 如果只添加连接 $a$ 和 $b$ 的轨道，则这两个车站不稳固连通。\n- 如果只添加连接 $c$ 和 $d$ 的轨道，则这两个车站不稳固连通。\n\n在每种情况下，脱落的轨道可以是该情况下存在的任意一段轨道，包括新添加的两段轨道。\n\n各个方案相互独立：每个方案都从 Racsó 原本的火车轨道开始，新增的轨道不会保留到下一个方案。\n\n新轨道连接的两个车站可以与某段原有轨道或另一段拟添加的轨道相同。它们是彼此独立的实体轨道：其中一段脱落时，其他轨道仍可正常使用。一个方案中的四个车站不必互不相同。\n\n## 输入格式\n\n第一行包含三个整数 $n$、$m$ 和 $q$（$2 \\leq n \\leq 2 \\times 10^{5}$，$n - 1 \\leq m \\leq 3 \\times 10^{5}$，$1 \\leq q \\leq 2 \\times 10^{5}$）。\n\n接下来 $m$ 行，每行包含两个整数 $u$ 和 $v$（$1 \\leq u, v \\leq n$，$u \\neq v$），表示一段原有轨道的两个端点。火车轨道网络是连通的，且不存在端点相同的两段原有轨道。\n\n接下来 $q$ 行，每行包含四个整数 $a$、$b$、$c$ 和 $d$（$1 \\leq a, b, c, d \\leq n$，$a \\neq b$，$c \\neq d$），描述一个添加两段新轨道的方案。\n\n## 输出格式\n\n输出 $q$ 行。每行输出对应方案中满足条件的车站对数。每对车站只计数一次，不区分两个车站的顺序。\n\n## 说明\n\n**样例 1 解释**\n\n在第一个方案中，唯一需要同时添加两段新轨道的车站对是 $\\{1,4\\}$。如果只添加第一段新轨道，火车的通行就依赖于轨道 $3\\text{-}4$；如果只添加第二段新轨道，则依赖于轨道 $1\\text{-}2$。\n\n在第二个方案中，分别为轨道 $1\\text{-}2$ 和 $2\\text{-}3$ 添加一段端点相同的新轨道。只有这两段新轨道都添加后，车站对 $\\{1,3\\}$ 才会变得稳固连通。\n\n在最后一个方案中，满足条件的车站对是 $\\{1,4\\}$ 和 $\\{2,4\\}$。\n\n**样例 2 解释**\n\n满足条件的车站对是 $\\{2,4\\}$、$\\{2,5\\}$、$\\{3,4\\}$ 和 $\\{3,5\\}$。火车的不同可选路线允许经过同一个车站：稳固连通考虑的是一段轨道脱落，而不是一个车站关闭。",
+  "samples": [
+    {
+      "input": "4 3 5\n1 2\n2 3\n3 4\n1 3 2 4\n1 2 2 3\n1 2 3 4\n1 4 2 3\n1 3 3 4\n",
+      "output": "1\n1\n0\n0\n2\n"
+    },
+    {
+      "input": "5 4 1\n1 2\n1 3\n1 4\n1 5\n2 3 4 5\n",
+      "output": "4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:47:31.084Z",
+  "translatedAt": "2026-12-06T22:52:08.353Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

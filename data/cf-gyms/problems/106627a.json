@@ -1,0 +1,26 @@
+{
+  "id": "106627a",
+  "platform": "cf-gyms",
+  "contestId": 106627,
+  "index": "A",
+  "title": "Arrival Signs",
+  "titleZh": "列车到站信息牌",
+  "url": "https://codeforces.com/gym/106627/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 512,
+  "statementMd": "![image](https://espresso.codeforces.com/33dd66fb015d4873f9c4d851d0c112ef0dd18bc3.png) SMRT Information Sign\n\nThe MRT Information System tells commuters when the next train will arrive. However, Bob is worried that displaying the next train's arrival time too directly may encourage commuters to run towards the platform, which is dangerous.\n\nBob is a software developer working on the next iteration of these information signs with safety in mind.\n\nA day starts at time $0$. There are $n$ platforms. For platform $j$, trains arrive every $t_j$ minutes; that is, trains serving platform $j$ arrive at times $$0, t_j, 2t_j, 3t_j, \\cdots$$ The station also has $m$ information signs. A commuter is estimated to take $d_{i,j}$ minutes to walk from sign $i$ to platform $j$.\n\nSuppose a commuter leaves sign $i$ at time $x$ and walks to platform $j$. The sign displays the number of minutes from time $x$ until the earliest train they can catch. Formally, a commuter who starts walking from sign $i$ reaches platform $j$ at time $$ x + d_{i,j}. $$ The sign should display the difference between time $x$ and the arrival time of the earliest train at platform $j$ that arrives at or after time $x + d_{i,j}$.\n\nFor example, suppose it takes $d_{1,1} = 5$ minutes to walk from sign $1$ to platform $1$, and trains arrive at platform 1 every $t_{1} = 6$ minutes.\n\n- At time $x = 1$, the commuter reaches the platform at time $6$. The earliest train they can catch arrives at time $6$, so the sign displays $6-1 = 5$.\n- At time $x = 2$, the commuter reaches the platform at time $7$. The earliest train they can catch arrives at time $12$, so the sign displays $12 - 2 = 10$.\n\nHelp Bob answer $q$ queries. For each query $(x,i,j)$, output the number of minutes displayed on sign $i$ for platform $j$ at time $x$ minutes from the start of the day.\n\n## Input\n\n- The first line contains 2 integers $n$ and $m$ ($1\\leq n, m\\leq 100$), the number of platforms $n$ and number of signs $m$.\n- The second line contains $n$ integers $t_1, t_2, \\cdots , t_n$ ($1\\leq t_j \\leq 400$), the $j$-th integer denoting the interval between consecutive train arrivals at platform $j$.\n- The next $m$ lines contain $n$ integers each. The $i$-th line contains the $n$ integers $d_{i,1}, d_{i,2}, \\cdots, d_{i, n}$ ($1 \\leq d_{i,j} \\leq 400$). The $j$-th integer on the $i$-th line, $d_{i, j}$, denotes the time taken to walk from sign $i$ to platform $j$.\n- The next line contains a single integer $q$ ($1\\leq q\\leq 2\\times 10^5$), the number of queries.\n- The next $q$ lines each contain three integers $x,i,j$ ($0\\leq x \\leq 10^3$, $1\\leq i \\leq m$, $1\\leq j \\leq n$), the $k$-th line containing the values $(x,i,j)$ for the $k$-th query.\n\n## Output\n\n$q$ lines, where the $i$-th line ($1\\leq i \\leq q$) contains the answer to the $i$-th query.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/33dd66fb015d4873f9c4d851d0c112ef0dd18bc3.png) SMRT 信息牌\n\n地铁信息系统会告知乘客下一班列车何时到达。然而，Bob 担心，过于直接地显示下一班列车的到站时间，可能会促使乘客跑向站台，这样很危险。\n\nBob 是一名软件开发人员，正在开发新一代信息牌，并将安全因素纳入考虑。\n\n一天从时刻 $0$ 开始。共有 $n$ 个站台。对于站台 $j$，每隔 $t_j$ 分钟就有一班列车到达；也就是说，停靠站台 $j$ 的列车会在时刻 $$0, t_j, 2t_j, 3t_j, \\cdots$$ 到达。车站还设有 $m$ 块信息牌。预计乘客从信息牌 $i$ 步行到站台 $j$ 需要 $d_{i,j}$ 分钟。\n\n假设一名乘客在时刻 $x$ 离开信息牌 $i$，步行前往站台 $j$。信息牌显示的是从时刻 $x$ 到该乘客能赶上的最早一班列车到达为止的分钟数。形式化地说，从信息牌 $i$ 出发步行的乘客会在时刻 $$ x + d_{i,j}. $$ 到达站台 $j$。信息牌应显示：在不早于时刻 $x + d_{i,j}$ 到达站台 $j$ 的列车中，最早一班列车的到达时刻与时刻 $x$ 之差。\n\n例如，假设从信息牌 $1$ 步行到站台 $1$ 需要 $d_{1,1} = 5$ 分钟，且每隔 $t_{1} = 6$ 分钟就有一班列车到达站台 1。\n\n- 在时刻 $x = 1$，乘客会在时刻 $6$ 到达站台。他能赶上的最早一班列车在时刻 $6$ 到达，因此信息牌显示 $6-1 = 5$。\n- 在时刻 $x = 2$，乘客会在时刻 $7$ 到达站台。他能赶上的最早一班列车在时刻 $12$ 到达，因此信息牌显示 $12 - 2 = 10$。\n\n请帮助 Bob 回答 $q$ 次询问。对于每次询问 $(x,i,j)$，输出从当天开始经过 $x$ 分钟时，信息牌 $i$ 上针对站台 $j$ 显示的分钟数。\n\n## 输入格式\n\n- 第一行包含 2 个整数 $n$ 和 $m$（$1\\leq n, m\\leq 100$），分别表示站台数量 $n$ 和信息牌数量 $m$。\n- 第二行包含 $n$ 个整数 $t_1, t_2, \\cdots , t_n$（$1\\leq t_j \\leq 400$），第 $j$ 个整数表示站台 $j$ 相邻两班列车的到达时间间隔。\n- 接下来的 $m$ 行每行包含 $n$ 个整数。第 $i$ 行包含 $n$ 个整数 $d_{i,1}, d_{i,2}, \\cdots, d_{i, n}$（$1 \\leq d_{i,j} \\leq 400$）。第 $i$ 行的第 $j$ 个整数 $d_{i, j}$ 表示从信息牌 $i$ 步行到站台 $j$ 所需的时间。\n- 接下来一行包含一个整数 $q$（$1\\leq q\\leq 2\\times 10^5$），表示询问次数。\n- 接下来的 $q$ 行每行包含三个整数 $x,i,j$（$0\\leq x \\leq 10^3$，$1\\leq i \\leq m$，$1\\leq j \\leq n$），其中第 $k$ 行包含第 $k$ 次询问的值 $(x,i,j)$。\n\n## 输出格式\n\n输出 $q$ 行，其中第 $i$ 行（$1\\leq i \\leq q$）包含第 $i$ 次询问的答案。",
+  "samples": [
+    {
+      "input": "3 2\n5 7 1\n1 2 3\n5 7 10\n8\n0 1 1\n4 1 1\n5 1 1\n6 1 2\n7 2 2\n1000 1 3\n0 2 1\n3 2 1\n",
+      "output": "5\n1\n5\n8\n7\n3\n5\n7\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:53:05.969Z",
+  "translatedAt": "2026-12-06T22:54:46.249Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

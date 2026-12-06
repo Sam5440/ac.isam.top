@@ -1,0 +1,30 @@
+{
+  "id": "106802h",
+  "platform": "cf-gyms",
+  "contestId": 106802,
+  "index": "H",
+  "title": "Spin the Wheel!",
+  "titleZh": "转动轮盘！",
+  "url": "https://codeforces.com/gym/106802/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given an array $A$ of $N$ non-negative integers.\n\nIn one operation, you may choose any element $A_i$ of the array and cyclically shift its digits by an arbitrary amount. When shifting, leading zeros are allowed in the resulting representation — they are considered part of the representation, but **do not affect the final numeric value**.\n\nFor example, from the number $10032$ (digits $1,0,0,3,2$), **in one operation** you can obtain the following representations with different shifts: $10032$, $00321$, $03210$, $32100$, $21003$.\n\nWhen computing the sum, leading zeros obviously do not matter (that is, $00321$ is equal to $321$). Note that the number $0$ does not contain leading zeros.\n\nYou are allowed to apply the operation to **at most** $K$ elements of the array.\n\nYou need to choose which elements to change (at most $K$ of them) so that the **sum of all elements of the resulting array is as small as possible**.\n\n## Input\n\nThe first line contains two integers $N$ and $K$ $(1 \\le K \\le N \\le 2 \\cdot 10^5)$ — the size of the array and the maximum number of operations.\n\nThe second line contains $N$ integers $A_1, A_2, \\ldots, A_N$ separated by spaces $(0 \\le A_i \\le 10^9)$ — the elements of the array. The numbers $A_i$ are written without leading zeros.\n\n## Output\n\nPrint $N$ integers $B_1, B_2, \\ldots, B_N$ separated by spaces in a single line — the array obtained after applying the operations, with the minimum possible sum $\\sum\\limits_{i=1}^{N} B_i$.\n\nEach $B_i$ must be the value of some cyclic shift of the number $A_i$ ($B_i = A_i$ is allowed).\n\nAt the same time, the number of indices $i$ for which $B_i$ is obtained by a non-zero shift (that is, $B_i$ is not equal to the representation of $A_i$ without shifting) must not exceed $K$.\n\nEach $B_i$ is printed as an ordinary integer without leading zeros: for example, for $A_i = 10032$, a shift producing the representation $00321$ is printed as $321$.\n\nIf there are several arrays $B$ with the minimum possible sum, you may output any of them.\n\n## Note\n\n**Example 1.**\n\nOriginal array: $10032, 203, 7, 100, 980$, and at most $K = 2$ operations are allowed.\n\nIn the shown answer, two elements are shifted: $10032$ and $980$.\n\nThe representation of $10032$ (digits $1,0,0,3,2$) is shifted so that the first digit $1$ is moved to the end: the representation $00321$ is obtained, whose value is $321$.\n\nThe representation of $980$ (digits $9,8,0$) is shifted so that the first two digits $9,8$ are moved to the end: the representation $098$ is obtained, whose value is $98$.\n\nThe remaining elements $203$, $7$, $100$ are not shifted and remain equal to $203$, $7$, and $100$ respectively.\n\nThe resulting array is $321, 203, 7, 100, 98$, and its sum is $321 + 203 + 7 + 100 + 98 = 729$.\n\nThere are other ways to apply two operations (for example, to $203$ and $100$, or to $203$ and $10032$), but the sum $729$ is the minimum possible among all ways.\n\n**Example 2.**\n\nOriginal array: $1003, 21, 7$, and at most $K = 2$ operations are allowed.\n\nIn the shown answer, the elements $1003$ and $21$ are shifted.\n\nThe representation of $1003$ (digits $1,0,0,3$) is shifted so that the first digit $1$ is moved to the end: the representation $0031$ is obtained, whose value is $31$.\n\nThe representation of $21$ (digits $2,1$) is shifted so that the first digit $2$ is moved to the end: the representation $12$ is obtained, whose value is $12$.\n\nThe resulting array is $31, 12, 7$.\n\nNote: the number $1003$ cannot be turned into $13$ from $31$, because in fact you get $0031$, not just $31$.",
+  "statementZhMd": "给定一个由 $N$ 个非负整数组成的数组 $A$。\n\n每次操作，你可以选择数组中的任意一个元素 $A_i$，将其各位数字循环移位任意位数。移位后得到的表示允许有前导零——这些零被视为该表示的一部分，但**不影响最终的数值**。\n\n例如，对于数字 $10032$（各位数字为 $1,0,0,3,2$），**通过一次操作**，根据移位位数的不同，可以得到以下表示：$10032$、$00321$、$03210$、$32100$、$21003$。\n\n计算总和时，前导零显然不影响数值（即 $00321$ 等于 $321$）。注意，数字 $0$ 不含前导零。\n\n你可以对数组中的**至多** $K$ 个元素执行操作。\n\n你需要选择要修改的元素（至多 $K$ 个），使得**操作后数组中所有元素的总和尽可能小**。\n\n## 输入格式\n\n第一行包含两个整数 $N$ 和 $K$ $(1 \\le K \\le N \\le 2 \\cdot 10^5)$——分别表示数组的长度和最多允许的操作次数。\n\n第二行包含 $N$ 个用空格分隔的整数 $A_1, A_2, \\ldots, A_N$ $(0 \\le A_i \\le 10^9)$——表示数组中的元素。数字 $A_i$ 的表示不含前导零。\n\n## 输出格式\n\n在一行中输出 $N$ 个用空格分隔的整数 $B_1, B_2, \\ldots, B_N$——表示执行操作后得到的数组，使其总和 $\\sum\\limits_{i=1}^{N} B_i$ 尽可能小。\n\n每个 $B_i$ 必须是数字 $A_i$ 经过某种循环移位后得到的数值（允许 $B_i = A_i$）。\n\n同时，通过非零位数的移位得到 $B_i$（即 $B_i$ 对应的表示与 $A_i$ 未移位时的表示不同）的下标 $i$ 的数量不得超过 $K$。\n\n每个 $B_i$ 都应以不含前导零的普通整数形式输出：例如，当 $A_i = 10032$ 时，若移位后得到的表示为 $00321$，则输出 $321$。\n\n如果有多个数组 $B$ 的总和均达到最小值，你可以输出其中任意一个。\n\n## 说明\n\n**样例 1。**\n\n原数组为 $10032, 203, 7, 100, 980$，最多允许执行 $K = 2$ 次操作。\n\n在给出的答案中，对两个元素进行了移位：$10032$ 和 $980$。\n\n将 $10032$ 的表示（各位数字为 $1,0,0,3,2$）循环移位，使第一位数字 $1$ 移到末尾：得到表示 $00321$，其数值为 $321$。\n\n将 $980$ 的表示（各位数字为 $9,8,0$）循环移位，使前两位数字 $9,8$ 移到末尾：得到表示 $098$，其数值为 $98$。\n\n其余元素 $203$、$7$、$100$ 不进行移位，分别保持为 $203$、$7$ 和 $100$。\n\n得到的数组为 $321, 203, 7, 100, 98$，其总和为 $321 + 203 + 7 + 100 + 98 = 729$。\n\n还有其他执行两次操作的方式（例如，对 $203$ 和 $100$，或者对 $203$ 和 $10032$ 进行操作），但在所有方式中，$729$ 是能够得到的最小总和。\n\n**样例 2。**\n\n原数组为 $1003, 21, 7$，最多允许执行 $K = 2$ 次操作。\n\n在给出的答案中，对元素 $1003$ 和 $21$ 进行了移位。\n\n将 $1003$ 的表示（各位数字为 $1,0,0,3$）循环移位，使第一位数字 $1$ 移到末尾：得到表示 $0031$，其数值为 $31$。\n\n将 $21$ 的表示（各位数字为 $2,1$）循环移位，使第一位数字 $2$ 移到末尾：得到表示 $12$，其数值为 $12$。\n\n得到的数组为 $31, 12, 7$。\n\n注意：不能将数字 $1003$ 先变成 $31$，再变成 $13$，因为实际得到的表示是 $0031$，而不只是 $31$。",
+  "samples": [
+    {
+      "input": "5 2\n10032 203 7 100 980\n",
+      "output": "321 203 7 100 98\n"
+    },
+    {
+      "input": "3 2\n1003 21 7\n",
+      "output": "31 12 7\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:46:46.999Z",
+  "translatedAt": "2026-12-06T22:51:39.068Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

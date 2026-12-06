@@ -1,0 +1,26 @@
+{
+  "id": "106627d",
+  "platform": "cf-gyms",
+  "contestId": 106627,
+  "index": "D",
+  "title": "Duel of Ten",
+  "titleZh": "十之对决",
+  "url": "https://codeforces.com/gym/106627/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "Alice and Bob play a *Duel of Ten* on an array $a$ of length $n$ ($\\boldsymbol{-10^9} \\leq a_i \\leq 10^9$). They take turns making moves, with Alice going first. The rules of \"Duel-of-Ten\" are as follows:\n\n- Let the current length of the array $a$ be $m$ (initially $m = n$).\n- On Alice's turn, Alice chooses two distinct indices $x$ and $y$ ($1\\leq x \\lt y \\leq m$) and removes elements $a_x$ and $a_y$ from $a$, then inserts $\\min(a_x, a_y)$ into $a$.\n- On Bob's turn, Bob chooses two distinct indices $x$ and $y$ ($1\\leq x \\lt y \\leq m$) and removes elements $a_x$ and $a_y$ from $a$, then inserts $\\max(a_x, a_y)$ into $a$.\n\nThus, each move decreases the length of the array by $1$.\n\nThe game ends when the array $a$ contains only one element. If the remaining element has an **absolute value less than 10**, Alice wins. Otherwise, Bob wins.\n\nGiven an array $a$, determine who wins if both players play optimally.\n\n## Input\n\nThe first line contains a single integer $t$ ($1\\leq t \\leq 10^3$) — the number of test cases. For each test case,\n\n- The first line contains a single integer $n$ ($2\\leq n \\leq 2\\times 10^5$) — the length of the array $a$.\n- The second line contains $n$ integers $a_1, a_2, \\cdots , a_n$ ($\\boldsymbol{-10^9}\\leq a_i \\leq 10^9$).\n\nThe sum of $n$ over all test cases will not exceed $2\\times 10^5$.\n\n## Output\n\n$t$ lines. For each test case, output `Alice` if Alice wins, and `Bob` otherwise, assuming both players play optimally.\n\n## Note\n\nThere are 2 test cases. For each test case, we show one possible sequence of moves that ends with the stated winner. These sequences are included only to illustrate the rules; the players do not necessarily play optimally.\n\n- For the first test case, one possible sequence of moves that leads to Alice winning is as follows:  Since $|1| \\lt 10$, Alice wins.\n- The array is initially $a=[1,10,1,10]$.\n  - Alice removes $1$ and $10$, and inserts $\\min(1,10)=1$ into $a$. The new array $a$ is $[1,1,10]$.\n  - Bob removes $1$ and $10$, and inserts $\\max(1,10) = 10$ into $a$. The new array $a$ is $[1,10]$.\n  - Alice then chooses $1$, $10$, and inserts $\\min(1, 10) = 1$ into $a$. The new array $a$ is $[1]$.\n- For the second test case, one possible sequence of moves that leads to Bob winning is as follows:  Since $|-10| = 10$, Bob wins.\n- The array is initially $a = [1,-10, 1, -10]$.\n  - Alice removes $1$ and $-10$, and inserts $\\min(1,-10) = -10$ into $a$. The new array $a$ is $[-10, 1, -10]$.\n  - Bob removes $1$ and $-10$, and inserts $\\max(1,-10) = 1$ into $a$. The new array $a$ is $[1, -10]$.\n  - Alice removes $1$ and $-10$ and inserts $\\min(1, -10) = -10$ into $a$. The new array $a$ is $[-10]$.",
+  "statementZhMd": "Alice 和 Bob 在一个长度为 $n$ 的数组 $a$（$\\boldsymbol{-10^9} \\leq a_i \\leq 10^9$）上进行一场*十之对决*。两人轮流操作，Alice 先手。“十之对决”的规则如下：\n\n- 设数组 $a$ 当前的长度为 $m$（初始时 $m = n$）。\n- 在 Alice 的回合，Alice 选择两个不同的下标 $x$ 和 $y$（$1\\leq x \\lt y \\leq m$），从 $a$ 中删除元素 $a_x$ 和 $a_y$，然后将 $\\min(a_x, a_y)$ 插入 $a$。\n- 在 Bob 的回合，Bob 选择两个不同的下标 $x$ 和 $y$（$1\\leq x \\lt y \\leq m$），从 $a$ 中删除元素 $a_x$ 和 $a_y$，然后将 $\\max(a_x, a_y)$ 插入 $a$。\n\n因此，每次操作都会使数组的长度减少 $1$。\n\n当数组 $a$ 中只剩下一个元素时，游戏结束。如果剩余元素的**绝对值小于 10**，则 Alice 获胜。否则，Bob 获胜。\n\n给定数组 $a$，请判断在双方均采取最优策略的情况下，谁会获胜。\n\n## 输入格式\n\n第一行包含一个整数 $t$（$1\\leq t \\leq 10^3$）——测试用例的数量。对于每个测试用例：\n\n- 第一行包含一个整数 $n$（$2\\leq n \\leq 2\\times 10^5$）——数组 $a$ 的长度。\n- 第二行包含 $n$ 个整数 $a_1, a_2, \\cdots , a_n$（$\\boldsymbol{-10^9}\\leq a_i \\leq 10^9$）。\n\n所有测试用例的 $n$ 之和不超过 $2\\times 10^5$。\n\n## 输出格式\n\n输出 $t$ 行。对于每个测试用例，假设双方均采取最优策略，若 Alice 获胜，则输出 `Alice`，否则输出 `Bob`。\n\n## 说明\n\n共有 2 个测试用例。对于每个测试用例，我们给出一种可能的操作序列，其最终获胜者与所述结果一致。这些操作序列仅用于说明规则；玩家不一定采取最优策略。\n\n- 对于第一个测试用例，一种使 Alice 获胜的操作序列如下：由于 $|1| \\lt 10$，Alice 获胜。\n- 数组初始为 $a=[1,10,1,10]$。\n  - Alice 删除 $1$ 和 $10$，并将 $\\min(1,10)=1$ 插入 $a$。新的数组 $a$ 为 $[1,1,10]$。\n  - Bob 删除 $1$ 和 $10$，并将 $\\max(1,10) = 10$ 插入 $a$。新的数组 $a$ 为 $[1,10]$。\n  - 随后 Alice 选择 $1$、$10$，并将 $\\min(1, 10) = 1$ 插入 $a$。新的数组 $a$ 为 $[1]$。\n- 对于第二个测试用例，一种使 Bob 获胜的操作序列如下：由于 $|-10| = 10$，Bob 获胜。\n- 数组初始为 $a = [1,-10, 1, -10]$。\n  - Alice 删除 $1$ 和 $-10$，并将 $\\min(1,-10) = -10$ 插入 $a$。新的数组 $a$ 为 $[-10, 1, -10]$。\n  - Bob 删除 $1$ 和 $-10$，并将 $\\max(1,-10) = 1$ 插入 $a$。新的数组 $a$ 为 $[1, -10]$。\n  - Alice 删除 $1$ 和 $-10$，并将 $\\min(1, -10) = -10$ 插入 $a$。新的数组 $a$ 为 $[-10]$。",
+  "samples": [
+    {
+      "input": "2\n4\n1 10 1 10\n4\n1 -10 1 -10\n",
+      "output": "Alice\nBob\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:53:16.723Z",
+  "translatedAt": "2026-12-06T22:54:58.536Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

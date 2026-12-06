@@ -1,0 +1,34 @@
+{
+  "id": "106646c",
+  "platform": "cf-gyms",
+  "contestId": 106646,
+  "index": "C",
+  "title": "Carrying One Badge",
+  "titleZh": "只能携带一张门禁卡",
+  "url": "https://codeforces.com/gym/106646/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "Elisa is late for the practice session, and the university building hosting the contest does not make it easy. The floor is a rectangle of rooms drawn as a grid of cells. Some cells are blocked by walls, some cells hold an access badge that a volunteer left on a table, and some cells hold a locked door. Every badge and every door has one of $K$ colours.\n\nElisa can carry at most one badge, because the readers accept a single card only. When she enters a cell that holds a badge, she may leave it there, or take it. If she takes it, the badge she was carrying before goes into the lost-and-found box and is gone for her. Badges never run out, because the volunteers keep a full box on every table: a cell that holds a badge still holds one after Elisa takes it, so she may come back to that cell later and take another badge of the same colour.\n\nA locked door of colour $c$ can only be entered while carrying a badge of the same colour $c$. When Elisa enters it, that badge is swallowed by the reader and the door is propped open: from that moment, every door of colour $c$ on the floor is permanently unlocked and behaves like an ordinary empty cell.\n\nElisa never throws a badge away for nothing. She can only lose a badge by taking another one, or by using it on a locked door.\n\nElisa starts carrying no badge. In one step, she moves to one of the four cells that share a side with her current cell. She cannot leave the floor or enter a wall.\n\nEntering a badge cell costs one step; choosing whether to take the badge costs no additional steps. Entering a locked door also costs one step. The required badge is spent during that step, and Elisa finishes the step inside the now unlocked door cell.\n\nFind the minimum number of steps she needs to reach the team room.\n\n## Input\n\nThe first line contains three integers $H$, $W$, and $K$ ($1 \\le H, W \\le 50$, $H \\cdot W \\ge 2$, $0 \\le K \\le 8$) — the height and width of the floor, and the number of colours.\n\nEach of the next $H$ lines contains a string of exactly $W$ characters describing one row of the floor. Each character is one of:\n\n- `#`: a wall;\n- `.`: an empty cell;\n- `S`: Elisa's starting cell;\n- `T`: the team room;\n- the $c$-th lowercase English letter, for $1 \\le c \\le K$: a badge of colour $c$;\n- the $c$-th uppercase English letter, for $1 \\le c \\le K$: a locked door of colour $c$.\n\nThere is exactly one `S` and exactly one `T`. A colour may have any number of badges and doors, including zero.\n\n## Output\n\nPrint one integer — the minimum number of steps needed to enter `T`, or `-1` if it is impossible.\n\n## Note\n\nIn the second example, Elisa takes `a`, but she must leave `b` on the table. Otherwise, she would no longer carry the badge needed to enter `A`.\n\nIn the third example, entering the first `A` spends the badge `a` and unlocks both doors `A`. The second door can then be entered without another badge.",
+  "statementZhMd": "Elisa 要迟到训练了，而举办比赛的大学教学楼又给她添了麻烦。这一层的房间布局是一个矩形，用网格表示。有些格子是墙，有些格子里有志愿者放在桌上的门禁卡，还有些格子里有上锁的门。每张门禁卡和每扇门都有一种颜色，共有 $K$ 种颜色。\n\nElisa 最多只能携带一张门禁卡，因为读卡器只能接受单张卡。当她进入一个有门禁卡的格子时，可以将卡留在原处，也可以拿走它。如果她拿走这张卡，之前携带的卡就会被放入失物招领箱，她无法再取回那张卡。门禁卡永远不会用完，因为志愿者在每张桌子上都放了满满一盒：Elisa 从一个格子拿走门禁卡后，该格子仍然有门禁卡，因此她之后可以回到这里，再拿一张同色的卡。\n\n只有携带颜色同为 $c$ 的门禁卡时，Elisa 才能进入一扇颜色为 $c$ 的上锁的门。当 Elisa 进入这扇门时，读卡器会吞掉这张卡，门则会被撑开：从这一刻起，这一层所有颜色为 $c$ 的门都会永久解锁，变得与普通空格子一样。\n\nElisa 不会无缘无故丢弃门禁卡。只有在拿取另一张门禁卡，或使用门禁卡打开一扇上锁的门时，她才会失去当前携带的卡。\n\nElisa 出发时没有携带门禁卡。每一步，她可以移动到与当前格子共用一条边的四个相邻格子之一。她不能离开这一层的网格，也不能进入墙所在的格子。\n\n进入一个有门禁卡的格子需要一步；选择是否拿取门禁卡不需要额外步数。进入一扇上锁的门也需要一步。所需的门禁卡会在这一步中被消耗，而这一步结束时，Elisa 位于这扇现已解锁的门所在的格子内。\n\n求她到达队伍房间所需的最少步数。\n\n## 输入格式\n\n第一行包含三个整数 $H$、$W$ 和 $K$（$1 \\le H, W \\le 50$，$H \\cdot W \\ge 2$，$0 \\le K \\le 8$），分别表示这一层网格的高度、宽度以及颜色的数量。\n\n接下来 $H$ 行，每行包含一个长度恰好为 $W$ 的字符串，描述网格的一行。每个字符为以下字符之一：\n\n- `#`：墙；\n- `.`：空格子；\n- `S`：Elisa 的起点格子；\n- `T`：队伍房间；\n- 第 $c$ 个小写英文字母，其中 $1 \\le c \\le K$：颜色为 $c$ 的门禁卡；\n- 第 $c$ 个大写英文字母，其中 $1 \\le c \\le K$：颜色为 $c$ 的上锁的门。\n\n恰好有一个 `S` 和一个 `T`。每种颜色的门禁卡和门的数量均可以是任意非负整数，包括零。\n\n## 输出格式\n\n输出一个整数，表示进入 `T` 所需的最少步数；如果无法到达，则输出 `-1`。\n\n## 说明\n\n在第二个样例中，Elisa 拿取了 `a`，但她必须将 `b` 留在桌上。否则，她就不再持有进入 `A` 所需的门禁卡。\n\n在第三个样例中，进入第一扇 `A` 会消耗门禁卡 `a`，并解锁两扇 `A`。之后，无需另一张门禁卡就可以进入第二扇门。",
+  "samples": [
+    {
+      "input": "1 2 0\nST\n",
+      "output": "1\n"
+    },
+    {
+      "input": "1 5 2\nSabAT\n",
+      "output": "4\n"
+    },
+    {
+      "input": "1 6 1\nSaA.AT\n",
+      "output": "5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:52:27.308Z",
+  "translatedAt": "2026-12-06T22:54:26.358Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

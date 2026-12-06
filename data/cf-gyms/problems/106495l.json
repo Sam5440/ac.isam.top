@@ -1,0 +1,30 @@
+{
+  "id": "106495l",
+  "platform": "cf-gyms",
+  "contestId": 106495,
+  "index": "L",
+  "title": "Legendary Sort",
+  "titleZh": "传奇排序",
+  "url": "https://codeforces.com/gym/106495/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 256,
+  "statementMd": "The Legendary Huron is learning about sorting algorithms. After studying Bubble Sort and Bogo Sort, he became so enthusiastic that he invented his own algorithm: the *Legendary Sort*. This algorithm sorts an array and consists of two phases:\n\n1. First, rotate the array to the left by $k$ positions ($0 \\leq k \\lt n$). Formally, the array $[a_1,a_2,\\dots,a_n]$ becomes $[a_{k+1},a_{k+2},\\dots,a_n,a_1,a_2,\\dots,a_k]$. For example, the array $[1,2,3,4,5]$ becomes $[3,4,5,1,2]$ when $k=2$.\n2. Then, while the array is not sorted, repeatedly perform the following operation: find an index $i$ ($1 \\leq i \\lt n$) such that $a_i \\gt a_{i+1}$ and swap these two elements. If there are multiple valid indices $i$, any of them can be chosen.\n\nThe Legendary Huron wants to test his new algorithm in different scenarios. For that, he considers a **permutation** $[p_1,p_2,\\dots,p_n]$ of length $n$, and processes $q$ queries on this permutation. Each query is one of the following types:\n\n1. Given an index $i$ ($1 \\leq i \\lt n$), swap the elements $p_i$ and $p_{i+1}$.\n2. Given an integer $k$ ($0 \\leq k \\lt n$), execute the Legendary Sort on the current permutation, rotating it by $k$ positions to the left in the first phase. Compute the minimum number of swaps that can be performed in the second phase. Note that the rotation of the first phase **does not** persist for future queries.\n\nHelp the Legendary Huron to process these queries.\n\n## Input\n\nThe first line contains two integers $n$ and $q$ ($2 \\leq n \\leq 2 \\cdot 10^5$ and $1 \\leq q \\leq 2 \\cdot 10^5$)  — the length of the permutation and the number of queries.\n\nThe second line contains $n$ **distinct** integers $p_1,p_2,\\dots,p_n$ ($1 \\leq p_i \\leq n$)  — the permutation.\n\nEach of the next $q$ lines describes a query. Each line begins with an integer $t$ ($t \\in \\{1,2\\}$) — the type of the query. If $t=1$, an integer $i$ ($1 \\leq i \\lt n$) follows. If $t=2$, an integer $k$ ($0 \\leq k \\lt n$) follows.\n\n## Output\n\nFor each query of type $t=2$, print an integer  — the minimum number of times that the swap operation can be performed in the second phase.",
+  "statementZhMd": "传奇人物 Huron 正在学习排序算法。在学习了冒泡排序和 Bogo Sort 之后，他兴致高涨，发明了自己的算法：*传奇排序*。该算法用于对数组排序，分为两个阶段：\n\n1. 首先，将数组向左循环移动 $k$ 个位置（$0 \\leq k \\lt n$）。形式化地说，数组 $[a_1,a_2,\\dots,a_n]$ 变为 $[a_{k+1},a_{k+2},\\dots,a_n,a_1,a_2,\\dots,a_k]$。例如，当 $k=2$ 时，数组 $[1,2,3,4,5]$ 变为 $[3,4,5,1,2]$。\n2. 然后，只要数组尚未有序，就反复执行以下操作：找到一个满足 $a_i \\gt a_{i+1}$ 的下标 $i$（$1 \\leq i \\lt n$），并交换这两个元素。如果有多个符合条件的下标 $i$，可以任选其一。\n\n传奇人物 Huron 想在不同场景下测试他的新算法。为此，他考虑一个长度为 $n$ 的**排列** $[p_1,p_2,\\dots,p_n]$，并对这个排列处理 $q$ 次询问。每次询问属于以下两种类型之一：\n\n1. 给定一个下标 $i$（$1 \\leq i \\lt n$），交换元素 $p_i$ 和 $p_{i+1}$。\n2. 给定一个整数 $k$（$0 \\leq k \\lt n$），对当前排列执行传奇排序，在第一阶段将其向左循环移动 $k$ 个位置。计算第二阶段所需的最少交换次数。注意，第一阶段的循环移动**不会**保留到后续询问中。\n\n请帮助传奇人物 Huron 处理这些询问。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $q$（$2 \\leq n \\leq 2 \\cdot 10^5$ 且 $1 \\leq q \\leq 2 \\cdot 10^5$）——排列的长度和询问次数。\n\n第二行包含 $n$ 个**互不相同**的整数 $p_1,p_2,\\dots,p_n$（$1 \\leq p_i \\leq n$）——该排列。\n\n接下来的 $q$ 行，每行描述一次询问。每行首先包含一个整数 $t$（$t \\in \\{1,2\\}$）——询问的类型。如果 $t=1$，后面接一个整数 $i$（$1 \\leq i \\lt n$）。如果 $t=2$，后面接一个整数 $k$（$0 \\leq k \\lt n$）。\n\n## 输出格式\n\n对于每个类型为 $t=2$ 的询问，输出一个整数——第二阶段所需的最少交换操作次数。",
+  "samples": [
+    {
+      "input": "5 5\n1 2 3 4 5\n2 0\n2 2\n1 2\n2 0\n2 2\n",
+      "output": "0\n6\n1\n5\n"
+    },
+    {
+      "input": "5 2\n3 4 5 1 2\n2 3\n2 0\n",
+      "output": "0\n6\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:55:35.838Z",
+  "translatedAt": "2026-12-06T22:56:28.380Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

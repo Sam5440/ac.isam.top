@@ -1,0 +1,34 @@
+{
+  "id": "106802g",
+  "platform": "cf-gyms",
+  "contestId": 106802,
+  "index": "G",
+  "title": "Are ya winning, son?",
+  "titleZh": "儿子，赢了吗？",
+  "url": "https://codeforces.com/gym/106802/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "The tournament features $2^N$ teams. The tournament lasts for $K$ rounds.\n\nBefore the first round, the teams are placed in the table in an arbitrary order. In each round, the teams are split into pairs according to the current table: the $1$-st team plays the $2$-nd, the $3$-rd — the $4$-th, and so on. In each pair, one team wins and the other loses — there are no draws.\n\nAfter each round, the table is resorted according to the following rules:\n\n- a team with more wins is placed higher;\n- if the number of wins is the same, the team that won the last played match is placed higher;\n- if that is also the same — the results of the second-to-last match are compared, and so on, all the way back to the first round.\n\nWe define a team's **statistics** as the binary string $b_1 b_2 \\ldots b_K$, where $b_i = 1$ if the team won in the $i$-th round, and $b_i = 0$ otherwise. We will encode the statistics as the number $\\sum\\limits_{i=1}^{K} b_i \\cdot 2^{i-1}$: the result of the first round is the **least significant** bit, and the result of the last round is the most significant bit.\n\nThe teams are indistinguishable from one another, and the outcomes of the matches are unknown. It can be shown that the outcomes of the matches affect only **which exact team** ends up in a given position of the final table, but **not the statistics** of the team in that position.\n\nYou are given $Q$ queries: for each position $P_i$, determine the statistics of the team that ends up in that position after $K$ rounds.\n\n## Input\n\nThe first line contains three integers $N$, $K$, $Q$ $(1 \\le K \\le N \\le 30;\\ 1 \\le Q \\le 10^5)$ separated by spaces — the logarithm of the number of teams (there are $2^N$ teams in total), the number of rounds, and the number of queries.\n\nThe second line contains $Q$ integers $P_1, P_2, \\ldots, P_Q$ $(1 \\le P_i \\le 2^N)$ separated by spaces — positions in the final table after $K$ rounds. Positions are numbered from $1$ to $2^N$ from top to bottom.\n\n## Output\n\nPrint $Q$ integers $S_1, \\ldots, S_Q$ in one line separated by spaces. The number $S_i$ $(0 \\le S_i \\lt 2^K)$ is the statistics of the team standing at position $P_i$ in the final table, encoded as a number: $S_i = \\sum\\limits_{j=1}^{K} b_j \\cdot 2^{j-1}$, where $b_j = 1$ if the team won in the $j$-th round, and $b_j = 0$ otherwise.\n\n## Note\n\n**Example 1.** Consider one possible outcome of the tournament for teams $A$, $B$, $C$, $D$. In round $1$, team $A$ beats $B$, and team $C$ beats $D$; the table becomes $A, C, B, D$ (teams $A$ and $C$ each have one win). In round $2$, team $A$ beats $C$, and team $B$ beats $D$; the teams' statistics are: $A = 11$, $C = 10$, $B = 01$, $D = 00$. The final table is: first $A$ (two wins), then among the teams with one win, $B$ is higher because it won the last match, then $C$, then $D$. The statistics at positions $1, 2, 3, 4$ are $11, 01, 10, 00$, that is, the numbers $1 + 2 = 3$, $2$, $1$, $0$ (the first digit is the least significant bit).\n\nFor another outcome — $B$ beats $A$, $D$ beats $C$ in round $1$, then $D$ beats $B$, $A$ beats $C$ in round $2$ — the teams at positions $1, 2, 3, 4$ are $D, A, B, C$ with statistics $11, 01, 10, 00$: the teams in the positions are different, but the statistics are the same.\n\n**Example 2.** For $K = 3$, the statistics in the final table (from position $1$ to $8$) are ordered as $111, 011, 101, 110, 001, 010, 100, 000$, that is, $7, 6, 5, 3, 4, 2, 1, 0$. For example, both $011$ and $101$ won the last (third) round, so the second-to-last round is compared: $011$ has a win there, while $101$ has a loss, so $011$ is higher. The statistic $110$ lost the last round and is below both of them, despite having the same number of wins. The queries are given in the order $8, 7, \\ldots, 1$, and the answers are printed in the same order.\n\n**Example 3.** For $N = 4$, $K = 2$, there are $16$ teams, and there are $4$ different statistics. Each appears for exactly $4$ consecutive teams: positions $1$–$4$ correspond to statistic $11$ (number $3$), $5$–$8$ to $01$ ($2$), $9$–$12$ to $10$ ($1$), and $13$–$16$ to $00$ ($0$).",
+  "statementZhMd": "比赛共有 $2^N$ 支队伍参加，进行 $K$ 轮。\n\n第一轮开始前，所有队伍以任意顺序排列在排名表中。每一轮，按照当前排名表将队伍两两配对：第 $1$ 支队伍对阵第 $2$ 支队伍，第 $3$ 支队伍对阵第 $4$ 支队伍，依此类推。每场比赛中，一支队伍获胜，另一支队伍落败，不会出现平局。\n\n每轮结束后，按照以下规则重新排列排名表：\n\n- 获胜场数更多的队伍排名更高；\n- 如果获胜场数相同，则在最近一轮比赛中获胜的队伍排名更高；\n- 如果仍然相同，则比较倒数第二轮的比赛结果，依此类推，直到第一轮。\n\n我们将一支队伍的**战绩**定义为二进制串 $b_1 b_2 \\ldots b_K$，其中，如果该队伍在第 $i$ 轮获胜，则 $b_i = 1$，否则 $b_i = 0$。我们将战绩编码为整数 $\\sum\\limits_{i=1}^{K} b_i \\cdot 2^{i-1}$：第一轮的结果对应**最低位**，最后一轮的结果对应最高位。\n\n各支队伍之间没有区别，比赛结果也未知。可以证明，比赛结果只会影响最终排名表的某个位置上**具体是哪支队伍**，而**不会影响该位置上队伍的战绩**。\n\n给定 $Q$ 次询问：对于每个位置 $P_i$，求经过 $K$ 轮比赛后排在该位置的队伍的战绩。\n\n## 输入格式\n\n第一行包含三个以空格分隔的整数 $N$、$K$、$Q$ $(1 \\le K \\le N \\le 30;\\ 1 \\le Q \\le 10^5)$，分别表示队伍数量以 $2$ 为底的对数（总共有 $2^N$ 支队伍）、比赛轮数和询问次数。\n\n第二行包含 $Q$ 个以空格分隔的整数 $P_1, P_2, \\ldots, P_Q$ $(1 \\le P_i \\le 2^N)$，表示经过 $K$ 轮比赛后在最终排名表中的位置。位置从上到下依次编号为 $1$ 到 $2^N$。\n\n## 输出格式\n\n在一行中输出 $Q$ 个以空格分隔的整数 $S_1, \\ldots, S_Q$。整数 $S_i$ $(0 \\le S_i \\lt 2^K)$ 表示最终排名表中位于位置 $P_i$ 的队伍的战绩编码：$S_i = \\sum\\limits_{j=1}^{K} b_j \\cdot 2^{j-1}$，其中，如果该队伍在第 $j$ 轮获胜，则 $b_j = 1$，否则 $b_j = 0$。\n\n## 说明\n\n**样例 1。** 考虑队伍 $A$、$B$、$C$、$D$ 参加比赛时的一种可能结果。第 $1$ 轮，队伍 $A$ 击败 $B$，队伍 $C$ 击败 $D$；排名表变为 $A, C, B, D$（队伍 $A$ 和 $C$ 各有一场胜利）。第 $2$ 轮，队伍 $A$ 击败 $C$，队伍 $B$ 击败 $D$；各队伍的战绩为：$A = 11$、$C = 10$、$B = 01$、$D = 00$。最终排名表为：首先是 $A$（两场胜利），然后在只有一场胜利的队伍中，$B$ 因为在最后一轮获胜而排名更高，接着是 $C$，最后是 $D$。位置 $1, 2, 3, 4$ 上的战绩分别为 $11, 01, 10, 00$，即整数 $1 + 2 = 3$、$2$、$1$、$0$（第一位是最低位）。\n\n对于另一种结果：第 $1$ 轮 $B$ 击败 $A$，$D$ 击败 $C$，随后第 $2$ 轮 $D$ 击败 $B$，$A$ 击败 $C$。此时位置 $1, 2, 3, 4$ 上的队伍分别为 $D, A, B, C$，战绩分别为 $11, 01, 10, 00$：各位置上的队伍不同，但战绩相同。\n\n**样例 2。** 当 $K = 3$ 时，最终排名表中的战绩（从位置 $1$ 到 $8$）依次为 $111, 011, 101, 110, 001, 010, 100, 000$，即 $7, 6, 5, 3, 4, 2, 1, 0$。例如，$011$ 和 $101$ 都在最后一轮（第三轮）获胜，因此需要比较倒数第二轮的结果：$011$ 在这一轮获胜，而 $101$ 落败，因此 $011$ 的排名更高。战绩为 $110$ 的队伍在最后一轮落败，因此尽管获胜场数相同，排名仍低于这两支队伍。询问按 $8, 7, \\ldots, 1$ 的顺序给出，答案也按相同顺序输出。\n\n**样例 3。** 当 $N = 4$、$K = 2$ 时，共有 $16$ 支队伍，以及 $4$ 种不同的战绩。每种战绩都恰好对应连续的 $4$ 支队伍：位置 $1$–$4$ 对应战绩 $11$（整数 $3$），$5$–$8$ 对应 $01$（$2$），$9$–$12$ 对应 $10$（$1$），$13$–$16$ 对应 $00$（$0$）。",
+  "samples": [
+    {
+      "input": "2 2 4\n1 2 3 4\n",
+      "output": "3 2 1 0\n"
+    },
+    {
+      "input": "3 3 8\n8 7 6 5 4 3 2 1\n",
+      "output": "0 1 2 4 3 5 6 7\n"
+    },
+    {
+      "input": "4 2 5\n1 4 5 12 16\n",
+      "output": "3 3 2 1 0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:46:43.361Z",
+  "translatedAt": "2026-12-06T22:51:43.698Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

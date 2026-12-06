@@ -1,0 +1,26 @@
+{
+  "id": "106679i",
+  "platform": "cf-gyms",
+  "contestId": 106679,
+  "index": "I",
+  "title": "Inside the Guinea Pig Playpen",
+  "titleZh": "豚鼠游乐围栏内",
+  "url": "https://codeforces.com/gym/106679/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Jaime, a friendly guinea pig, and their clever friend Churro, also a guinea pig, have won the International Cavy Programming Contest. To celebrate their victory, they are organizing a party. They have $F$ other friends, numbered from $1$ to $F$, and sent invitations to $N$ of them (due to some budget limitations). Each invitation may cover several guests, such as the invited friend's family.\n\nEach invited friend either accepted the invitation and specified their group's schedule, declined the invitation, or gave a tentative response that depends on whether another friend attends.\n\nIf a tentative response depends on a friend who declined, on a friend who was not invited, or on a circular chain of tentative responses, that friend will not attend.\n\nJaime and Churro will prepare a party playpen for the invited groups. At the minute when a group leaves, it no longer occupies the playpen, so its space can be used by groups arriving at that same minute. Determine the minimum guest capacity required for the playpen to accommodate all attending groups, excluding Jaime and Churro.\n\n## Input\n\nThe first line contains two integers $F$ and $N$ ($1 \\leq F \\leq 10^{9}$, $1 \\leq N \\leq \\min(10^{5}, F)$), the total number of their friends and the number of invitations, respectively.\n\nEach of the next $N$ lines contains two integers $k_i$ and $p_i$ ($1 \\leq k_i \\leq F$, $1 \\leq p_i \\leq 10^{5}$). These values indicate that the $i$-th invitation was sent to friend $k_i$ and covers a group of exactly $p_i$ guests, including friend $k_i$. All values $k_i$ are distinct.\n\nEach of the next $N$ lines contains the response to the corresponding invitation, in the same order as the invitations. A response has one of the following forms:\n\n- `A $a_i$ $t_i$` ($1 \\leq a_i \\leq 10^{9}$, $1 \\leq t_i \\leq 10^{9}$): friend $k_i$ accepted; their group will arrive at minute $a_i$, stay for $t_i$ minutes, and leave at minute $a_i + t_i$.\n- `D`: friend $k_i$ declined.\n- `T $x_i$` ($1 \\leq x_i \\leq F$): friend $k_i$ will attend if and only if friend $x_i$ attends; in that case, both groups will arrive and leave at the same times.\n\n## Output\n\nPrint one integer: the minimum guest capacity required for the party playpen.\n\n## Note\n\n**Explanation for example 1**\n\nFriend $1$ accepted the invitation, which covers only that friend. Friend $2$ declined, so friend $3$, whose response depends on friend $2$, does not attend.\n\nFriend $7$ depends on friend $1$, and friend $9$ depends on friend $7$. Therefore, friends $1$, $7$, and $9$ all attend from minute $1$ to minute $4$. Their invitations cover $1$ guest each, so the maximum number of guests in the playpen at the same time is $3$.",
+  "statementZhMd": "Jaime 是一只友善的豚鼠，他们和同样是豚鼠的聪明朋友 Churro 赢得了国际豚鼠程序设计竞赛。为了庆祝胜利，他们正在筹办一场派对。他们还有 $F$ 位朋友，编号为 $1$ 到 $F$，并向其中的 $N$ 位发出了邀请（由于预算有限）。每份邀请可以包含多位宾客，例如受邀朋友的家人。\n\n每位受邀朋友的回复有三种可能：接受邀请并给出同行一组人的时间安排，拒绝邀请，或给出取决于另一位朋友是否出席的待定回复。\n\n如果某位朋友的待定回复依赖于一位拒绝邀请的朋友、一位未受邀请的朋友，或一条形成循环的待定回复依赖链，那么这位朋友将不会出席。\n\nJaime 和 Churro 将为受邀的各组宾客准备一个派对游乐围栏。一组宾客离开的那一分钟起，他们就不再占用围栏，因此腾出的空间可以供同一分钟到达的其他组使用。请确定围栏至少需要容纳多少位宾客，才能容纳所有出席的组，不计 Jaime 和 Churro。\n\n## 输入格式\n\n第一行包含两个整数 $F$ 和 $N$（$1 \\leq F \\leq 10^{9}$, $1 \\leq N \\leq \\min(10^{5}, F)$），分别表示他们的朋友总数和发出的邀请数量。\n\n接下来 $N$ 行，每行包含两个整数 $k_i$ 和 $p_i$（$1 \\leq k_i \\leq F$, $1 \\leq p_i \\leq 10^{5}$）。它们表示第 $i$ 份邀请发给了朋友 $k_i$，且该邀请包含恰好 $p_i$ 位宾客，其中包括朋友 $k_i$。所有 $k_i$ 的值互不相同。\n\n接下来 $N$ 行，按照邀请的顺序，依次给出对应邀请的回复。每条回复为以下形式之一：\n\n- `A $a_i$ $t_i$`（$1 \\leq a_i \\leq 10^{9}$, $1 \\leq t_i \\leq 10^{9}$）：朋友 $k_i$ 接受了邀请；他们这一组将在第 $a_i$ 分钟到达，停留 $t_i$ 分钟，并在第 $a_i + t_i$ 分钟离开。\n- `D`：朋友 $k_i$ 拒绝了邀请。\n- `T $x_i$`（$1 \\leq x_i \\leq F$）：朋友 $k_i$ 当且仅当朋友 $x_i$ 出席时才会出席；在这种情况下，两组宾客的到达时间和离开时间均相同。\n\n## 输出格式\n\n输出一个整数：派对游乐围栏所需的最小宾客容量。\n\n## 说明\n\n**样例 1 解释**\n\n朋友 $1$ 接受了邀请，这份邀请只包含该朋友一人。朋友 $2$ 拒绝了邀请，因此回复取决于朋友 $2$ 的朋友 $3$ 不会出席。\n\n朋友 $7$ 的回复取决于朋友 $1$，朋友 $9$ 的回复取决于朋友 $7$。因此，朋友 $1$、$7$ 和 $9$ 都会在第 $1$ 分钟到达，并在第 $4$ 分钟离开。他们的邀请各包含 $1$ 位宾客，因此围栏内同时存在的宾客数量最多为 $3$。",
+  "samples": [
+    {
+      "input": "10 5\n1 1\n2 2\n3 3\n7 1\n9 1\nA 1 3\nD\nT 2\nT 1\nT 7\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:51:02.171Z",
+  "translatedAt": "2026-12-06T22:53:35.180Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

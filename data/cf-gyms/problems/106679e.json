@@ -1,0 +1,34 @@
+{
+  "id": "106679e",
+  "platform": "cf-gyms",
+  "contestId": 106679,
+  "index": "E",
+  "title": "Network Editing",
+  "titleZh": "网络编辑",
+  "url": "https://codeforces.com/gym/106679/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The company Sistemas Brasileiros de Conectividade (SBC) manages a network formed by $N$ stations, numbered from $1$ to $N$. Each connection in the network is a dedicated link formed by two terminals, one at each connected station. Connections are bidirectional, and there is at most one connection between each pair of distinct stations.\n\nTo modernize its infrastructure, SBC has prepared a desired configuration for the network. For cost reasons, during the reconfiguration the company neither buys nor discards terminals, but reuses the existing links. Furthermore, its field team is small and can only relocate one terminal per intervention.\n\nIn each intervention, the team chooses a connection between two stations $u$ and $v$, keeps one of the terminals at station $v$, and moves the other terminal from station $u$ to a station $w$. As a result, the connection between $u$ and $v$ is removed and a connection between $v$ and $w$ is installed. Stations $u$, $v$, and $w$ must be distinct, and the connection between $v$ and $w$ must not exist before the intervention.\n\nGiven the current and desired configurations of the network, determine the minimum number of interventions needed to transform the first into the second, or report that this transformation is impossible.\n\n## Input\n\nThe first line contains three integers $N$, $M_1$, and $M_2$ ($2 \\leq N \\leq 500$, $0 \\leq M_1, M_2 \\leq 500$), representing the number of stations, the number of connections in the current configuration, and the number of connections in the desired configuration, respectively.\n\nEach of the following $M_1$ lines contains two integers $a$ and $b$ ($1 \\leq a,b \\leq N$, $a \\neq b$), indicating that there is a connection between stations $a$ and $b$ in the current configuration.\n\nEach of the following $M_2$ lines contains two integers $a$ and $b$ ($1 \\leq a,b \\leq N$, $a \\neq b$), indicating that there is a connection between stations $a$ and $b$ in the desired configuration.\n\nIn each configuration, each pair of stations appears in at most one line.\n\n## Output\n\nPrint a single line containing an integer corresponding to the minimum number of interventions needed to obtain the desired configuration, or $-1$ if this is impossible.\n\n## Note\n\n**Explanation for example 1**\n\nAn optimal sequence consists of replacing, in this order, connection $1$–$2$ with $1$–$3$, connection $2$–$3$ with $2$–$4$, and connection $2$–$4$ with $4$–$5$.\n\nIt is not possible to use only two interventions, since the connection between $4$ and $5$ does not share a station with any of the connections in the initial configuration.\n\n**Explanation for example 3**\n\nFirst, the connection between $1$ and $3$ can be removed and the connection between $3$ and $4$ installed. Then, the connection between $1$ and $2$ is removed and the connection between $1$ and $3$ is reinstalled.\n\nA single intervention is not enough, since the only connections that differ between the configurations, $1$–$2$ and $3$–$4$, do not share any station.",
+  "statementZhMd": "Sistemas Brasileiros de Conectividade（SBC）公司管理着一个由 $N$ 个站点组成的网络，站点编号为 $1$ 到 $N$。网络中的每条连接都是一条专用链路，由两个终端组成，分别位于相连的两个站点。连接是双向的，任意两个不同站点之间至多有一条连接。\n\n为了实现基础设施的现代化，SBC 为网络制定了一个目标配置。出于成本考虑，公司在重新配置网络的过程中既不购买也不丢弃终端，而是重复利用现有链路。此外，公司的现场作业团队规模较小，每次操作只能移动一个终端。\n\n每次操作中，团队选择站点 $u$ 和 $v$ 之间的一条连接，将其中一个终端保留在站点 $v$，并将另一个终端从站点 $u$ 移动到站点 $w$。这样，$u$ 和 $v$ 之间的连接被移除，同时在 $v$ 和 $w$ 之间建立一条连接。站点 $u$、$v$ 和 $w$ 必须两两不同，且在操作之前，$v$ 和 $w$ 之间不能已有连接。\n\n给定网络的当前配置和目标配置，求将当前配置变为目标配置所需的最少操作次数，或报告无法完成这一转换。\n\n## 输入格式\n\n第一行包含三个整数 $N$、$M_1$ 和 $M_2$（$2 \\leq N \\leq 500$，$0 \\leq M_1, M_2 \\leq 500$），分别表示站点数量、当前配置中的连接数量和目标配置中的连接数量。\n\n接下来的 $M_1$ 行，每行包含两个整数 $a$ 和 $b$（$1 \\leq a,b \\leq N$，$a \\neq b$），表示当前配置中站点 $a$ 和 $b$ 之间有一条连接。\n\n接下来的 $M_2$ 行，每行包含两个整数 $a$ 和 $b$（$1 \\leq a,b \\leq N$，$a \\neq b$），表示目标配置中站点 $a$ 和 $b$ 之间有一条连接。\n\n在每个配置中，每对站点至多出现在一行中。\n\n## 输出格式\n\n输出一行，包含一个整数，表示得到目标配置所需的最少操作次数；如果无法实现，则输出 $-1$。\n\n## 说明\n\n**样例 1 解释**\n\n一种最优操作序列是依次将连接 $1$–$2$ 替换为 $1$–$3$，将连接 $2$–$3$ 替换为 $2$–$4$，再将连接 $2$–$4$ 替换为 $4$–$5$。\n\n不可能仅用两次操作完成转换，因为 $4$ 和 $5$ 之间的连接与初始配置中的任何连接都没有公共站点。\n\n**样例 3 解释**\n\n首先，可以移除 $1$ 和 $3$ 之间的连接，并建立 $3$ 和 $4$ 之间的连接。然后，移除 $1$ 和 $2$ 之间的连接，并重新建立 $1$ 和 $3$ 之间的连接。\n\n一次操作不足以完成转换，因为两个配置中仅有的不同连接 $1$–$2$ 和 $3$–$4$ 没有公共站点。",
+  "samples": [
+    {
+      "input": "5 2 2\n1 2\n2 3\n1 3\n4 5\n",
+      "output": "3\n"
+    },
+    {
+      "input": "4 1 2\n1 2\n1 3\n2 4\n",
+      "output": "-1\n"
+    },
+    {
+      "input": "4 5 5\n1 2\n1 3\n1 4\n2 3\n2 4\n1 3\n1 4\n2 3\n2 4\n3 4\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:50:47.186Z",
+  "translatedAt": "2026-12-06T22:53:27.380Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

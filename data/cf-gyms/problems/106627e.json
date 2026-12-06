@@ -1,0 +1,26 @@
+{
+  "id": "106627e",
+  "platform": "cf-gyms",
+  "contestId": 106627,
+  "index": "E",
+  "title": "Expected Walk Maximization",
+  "titleZh": "最大化期望行走距离",
+  "url": "https://codeforces.com/gym/106627/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "Alice initially has a weighted undirected tree $T$ of $n$ nodes and $n-1$ edges. Each edge has a positive integer weight.\n\nAlice wants to design a route so that she can walk for as long as possible, but she does not want to walk forever. To do so, she chooses a direction for every edge of the tree. In other words, for each undirected edge $(u,v)$, she replaces it with **exactly one** of the directed edges $u\\rightarrow v$ or $v\\rightarrow u$, preserving its weight $w_{uv}$. This produces a directed graph $T'$.\n\nAfter constructing $T'$, Alice chooses a starting vertex $r$ ($1\\leq r\\leq n$), and performs the following walk:\n\n- Suppose Alice is currently at vertex $u$.\n- If $u$ has no outgoing edge in $T'$, her walk ends.\n- Otherwise, she chooses one outgoing neighbour $v$ **uniformly at random** from all vertices $v$ such that $u\\rightarrow v$ in $T'$, and traverses that edge.\n\nTraversing an edge of weight $w$ adds $w$ to the total distance walked.\n\nOver all possible choices of edge directions and the starting vertex $r$, help Alice maximize the **expected total distance** she walks, modulo $10^9 + 7$.\n\nIt can be shown that the answer can always be written as a fraction $\\frac{P}{Q}$, where $Q \\not\\equiv 0 \\pmod{10^9+7}$. Therefore, output the value $$ P\\cdot Q^{-1} \\text{ mod }(10^9 + 7) $$\n\n## Input\n\nThe first line of the input contains an integer $t$ ($1\\leq t \\leq 10^3$), the number of test cases. For each test case,\n\n- The first line contains an integer $n$ ($2\\leq n \\leq 10^5$) — the number of nodes.\n- The next $n-1$ lines contain three integers $u, v, w_{uv}$ ($1\\leq u,v \\leq n$, $u\\neq v$, $1\\leq w_{uv}\\leq 10^9$).\n\nAdditional constraints on the input:\n\n- The sum of $n$ over all test cases will not exceed $2\\times 10^5$.\n- There are no duplicate edges, and the edges are guaranteed to form a tree.\n\n## Output\n\nFor each test case, output a single integer on a line, denoting the maximum **expected total distance** she walks, modulo $10^9+7$. Note that the answer should be maximized before taking modulo $10^9 + 7$.\n\n## Note\n\nThere is $1$ test case. One possible edge orientation is shown in the figure below.\n\n![image](https://espresso.codeforces.com/f011962faec38ddbcf4243a2702720422e0aab1c.png) Illustration of Sample Test Case. Visualization created using CSAcademy's graph editor.\n\nWhen Alice starts from $r = 6$, she is forced to traverse $6\\rightarrow 5 \\rightarrow 4 \\rightarrow 3$, contributing $2+3+1= 6$ to her expected distance.\n\nFrom node $3$, she chooses node $2$ or node $7$ with probability $\\frac{1}{2}$ each.\n\n- If she goes to node $2$, she is then forced to continue to node $1$, adding $3+ 3 = 6$\n- If she goes to node $7$, she then chooses node $8$ or node $9$ uniformly, so the expected distance is $1 + \\frac{1}{2}\\cdot 5 + \\frac{1}{2} \\cdot 5 = 6$\n\nTherefore, the expected total distance is $$ 6+\\frac{1}{2}\\cdot 6 + \\frac{1}{2}\\cdot 6 = 12 $$ which can be shown to be the maximum expected total distance of her walk.",
+  "statementZhMd": "Alice 最初有一棵包含 $n$ 个顶点和 $n-1$ 条边的带权无向树 $T$。每条边的权值均为正整数。\n\nAlice 想设计一条路线，使自己能够尽可能走得远，但又不想永远走下去。为此，她为树上的每条边指定一个方向。换言之，对于每条无向边 $(u,v)$，她将其替换为有向边 $u\\rightarrow v$ 或 $v\\rightarrow u$ 中的**恰好一条**，并保留其权值 $w_{uv}$。这样便得到了一个有向图 $T'$。\n\n构造好 $T'$ 后，Alice 选择一个起始顶点 $r$（$1\\leq r\\leq n$），并按以下规则行走：\n\n- 假设 Alice 当前位于顶点 $u$。\n- 如果 $u$ 在 $T'$ 中没有出边，则行走结束。\n- 否则，她从所有满足 $T'$ 中存在 $u\\rightarrow v$ 的顶点 $v$ 中，**等概率随机**选择一个出邻点 $v$，并沿该边行走。\n\n经过一条权值为 $w$ 的边，会使行走的总距离增加 $w$。\n\n请在所有可能的边定向方案和起始顶点 $r$ 中，帮助 Alice 最大化她行走的**期望总距离**，并将结果对 $10^9 + 7$ 取模。\n\n可以证明，答案总能表示为分数 $\\frac{P}{Q}$，其中 $Q \\not\\equiv 0 \\pmod{10^9+7}$。因此，请输出 $$ P\\cdot Q^{-1} \\text{ mod }(10^9 + 7) $$\n\n## 输入格式\n\n输入的第一行包含一个整数 $t$（$1\\leq t \\leq 10^3$），表示测试用例的数量。对于每个测试用例：\n\n- 第一行包含一个整数 $n$（$2\\leq n \\leq 10^5$）——顶点的数量。\n- 接下来 $n-1$ 行，每行包含三个整数 $u, v, w_{uv}$（$1\\leq u,v \\leq n$，$u\\neq v$，$1\\leq w_{uv}\\leq 10^9$）。\n\n输入的附加约束：\n\n- 所有测试用例的 $n$ 之和不超过 $2\\times 10^5$。\n- 不存在重边，且保证这些边构成一棵树。\n\n## 输出格式\n\n对于每个测试用例，输出一行，包含一个整数，表示她行走的最大**期望总距离**对 $10^9+7$ 取模后的结果。注意，应先最大化答案，再对 $10^9 + 7$ 取模。\n\n## 说明\n\n共有 $1$ 个测试用例。下图展示了一种可能的边定向方案。\n\n![image](https://espresso.codeforces.com/f011962faec38ddbcf4243a2702720422e0aab1c.png) 样例测试用例示意图。使用 CSAcademy 的图编辑器绘制。\n\n当 Alice 从 $r = 6$ 出发时，她只能沿着 $6\\rightarrow 5 \\rightarrow 4 \\rightarrow 3$ 行走，这部分对期望距离的贡献为 $2+3+1= 6$。\n\n在顶点 $3$ 处，她分别以 $\\frac{1}{2}$ 的概率选择顶点 $2$ 或顶点 $7$。\n\n- 如果她前往顶点 $2$，接下来便只能继续前往顶点 $1$，增加的距离为 $3+ 3 = 6$\n- 如果她前往顶点 $7$，接下来会等概率选择顶点 $8$ 或顶点 $9$，因此增加的期望距离为 $1 + \\frac{1}{2}\\cdot 5 + \\frac{1}{2} \\cdot 5 = 6$\n\n因此，期望总距离为 $$ 6+\\frac{1}{2}\\cdot 6 + \\frac{1}{2}\\cdot 6 = 12 $$，可以证明，这就是她行走的最大期望总距离。",
+  "samples": [
+    {
+      "input": "1\n9\n2 1 3\n7 9 5\n8 7 5\n7 3 1\n3 4 1\n4 5 3\n5 6 2\n3 2 3\n",
+      "output": "12\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:53:20.776Z",
+  "translatedAt": "2026-12-06T22:54:59.185Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

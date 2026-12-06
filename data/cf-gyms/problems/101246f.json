@@ -1,0 +1,30 @@
+{
+  "id": "101246f",
+  "platform": "cf-gyms",
+  "contestId": 101246,
+  "index": "F",
+  "title": "Elevator",
+  "titleZh": "电梯",
+  "url": "https://codeforces.com/gym/101246/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "The Berland State Building is the highest building in the capital of Berland. Curious Polikarp was studying the principle of operation of an elevator in the Berland State Building for a quite a while. Recently he has finally understood the algorithm behind its operation, in case a person enters the elevator on the floor $*f*$ and presses the floor buttons $*e*_{1}, *e*_{2}, ..., *e*_{*n*}$ one by one. The buttons are pressed sequentially but very quickly while the elevator is still located on the floor $*f*$. All the pressed buttons are distinct and differ from the floor $*f*$. No other button pressings are considered in this problem.\n\nAfter the buttons $*e*_{1}, *e*_{2}, ..., *e*_{*n*}$ have been pressed, all of them become highlighted and the elevator starts moving according the following rules:\n\n- The elevator starts moving towards the floor, the button of which is highlighted and pressed first among all highlighted buttons. Say, it's floor/button $*a*$.\n- If on its way to $*a*$ the elevator passes the floor $*b*$, the button of which is highlighted, it stops there, the light goes out for the button $*b*$ unhighlighting it, and the floor $*b*$ is considered visited. Then the elevator continues moving towards the floor $*a*$. It is possible that there will be more than one floor such as $*b*$ on the way to floor $*a*$ — all these floors will be passed one by one according to the described algorithm.\n- Having reached the floor $*a*$, the elevator stops there, the light goes out for the button $*a*$ unhighlighting it, and the floor $*a*$ is considered visited. Then the elevator starts to move towards the floor, the button of which has been pressed the earliest among the currently highlighted buttons. That floor becomes a new value of $*a*$. The elevator continues moving according to the rules described in the previous paragraph. If it's impossible to find a new value for $*a*$ because there are no highlighted floor buttons, it means that all floors have been visited and the elevator stops.\n\nNow, when the principle of the elevator's operation is clear, Polikarp wants to experiment with the elevator's movements without the elevator itself. He wants to write a program that simulates elevator's operation. Unfortunately, he didn't attend any programming lessons and it's a challenge for him. Can you please help Polikarp and write a program which will simulate movements of the elevator?\n\n## Input\n\nThe first line of input contains a pair of integers $*n*, *f*$ ($1 ≤ *n*, *f* ≤ 100$), where $*n*$ — amount of pressings made, $*f*$ — index of the current floor where all these pressings were made. The second line contains distinct integers $*e*_{1}, *e*_{2}, ..., *e*_{*n*}$ ($1 ≤ *e*_{*i*} ≤ 100, *e*_{*i*} ≠ *f*$) — buttons indices in the order they were pressed.\n\n## Output\n\nOutput all the floors where the elevator stops, in a chronological order of the stops.",
+  "statementZhMd": "Berland 州大厦是 Berland 首都最高的建筑。好奇的 Polikarp 花了很长时间研究 Berland 州大厦中电梯的运行原理。最近，他终于弄清了以下情况下电梯的运行算法：一个人在第 $*f*$ 层进入电梯，然后依次按下楼层按钮 $*e*_{1}, *e*_{2}, ..., *e*_{*n*}$。这些按钮按顺序被快速按下，按完时电梯仍停在第 $*f*$ 层。所有被按下的按钮互不相同，且都不是第 $*f*$ 层的按钮。本题不考虑其他按按钮的操作。\n\n按下按钮 $*e*_{1}, *e*_{2}, ..., *e*_{*n*}$ 后，这些按钮全部亮起，电梯开始按照以下规则运行：\n\n- 在所有亮着的按钮中，找到最早被按下的按钮，电梯开始向该按钮对应的楼层移动。设这个楼层及其按钮为 $*a*$。\n- 如果电梯在前往第 $*a*$ 层的途中经过第 $*b*$ 层，且第 $*b*$ 层的按钮亮着，电梯就会在那里停靠，熄灭第 $*b*$ 层按钮的灯，并将第 $*b*$ 层视为已访问。随后，电梯继续向第 $*a*$ 层移动。前往第 $*a*$ 层的途中可能有多个这样的楼层 $*b*$，电梯会按照上述算法依次经过并停靠这些楼层。\n- 到达第 $*a*$ 层后，电梯在那里停靠，熄灭第 $*a*$ 层按钮的灯，并将第 $*a*$ 层视为已访问。随后，电梯在当前所有亮着的按钮中，找到最早被按下的按钮，并开始向其对应的楼层移动。这个楼层成为新的 $*a*$。电梯继续按照上一段所述的规则运行。如果没有任何楼层按钮亮着，无法确定新的 $*a*$，就说明所有楼层均已访问，电梯停止运行。\n\n现在，Polikarp 已经弄清了电梯的运行原理，他想在不使用电梯的情况下试验电梯的运行过程。他想编写一个程序来模拟电梯的运行。遗憾的是，他从未上过编程课，这对他来说是个挑战。请你帮助 Polikarp，编写一个程序来模拟电梯的运行。\n\n## 输入格式\n\n输入的第一行包含两个整数 $*n*, *f*$（$1 ≤ *n*, *f* ≤ 100$），其中 $*n*$ 表示按按钮的次数，$*f*$ 表示按下这些按钮时电梯所在的楼层编号。第二行包含互不相同的整数 $*e*_{1}, *e*_{2}, ..., *e*_{*n*}$（$1 ≤ *e*_{*i*} ≤ 100, *e*_{*i*} ≠ *f*$），表示按照按下顺序给出的按钮编号。\n\n## 输出格式\n\n按照停靠的先后顺序，输出电梯停靠的所有楼层。",
+  "samples": [
+    {
+      "input": "4 5\n10 9 2 1\n",
+      "output": "9 10 2 1\n"
+    },
+    {
+      "input": "4 3\n2 4 1 5\n",
+      "output": "2 4 1 5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:37:32.671Z",
+  "translatedAt": "2026-12-06T22:40:00.938Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

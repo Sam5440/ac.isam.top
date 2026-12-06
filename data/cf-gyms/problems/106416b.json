@@ -1,0 +1,30 @@
+{
+  "id": "106416b",
+  "platform": "cf-gyms",
+  "contestId": 106416,
+  "index": "B",
+  "title": "Booksort",
+  "titleZh": "书籍排序",
+  "url": "https://codeforces.com/gym/106416/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Beatriz always enjoyed reading, so she decided to open a bookstore to have books around her all day long. She wants to be sure that the books are properly organized, so she can attract many customers.\n\nOn a large shelf of the bookstore there are $N$ stacks of books in a row, with the stacks numbered from $1$ to $N$ left to right. Stack $i$ contains $A_i$ books. Beatriz would like the numbers of books to be in non-decreasing order, that is, $A_i \\le A_{i+1}$ for ${i}={1}, {2}, \\ldots, {N-1}$, which might require some rearrangement of the books.\n\nHowever, Beatriz is lazy and she really does not feel like organizing the books by herself. Then she asked her best friend Bernardo for help. They agreed that Beatriz will give Bernardo a sequence of commands. In each command Beatriz will specify two distinct stacks $i$ and $j$, and Bernardo will take the $s = A_i + A_j$ books in those stacks, rearranging them as evenly as possible. This means that after performing the command, the number of books in those stacks will be updated in the following way: $$ A_i = \\left\\lfloor \\frac{s}{2} \\right\\rfloor, \\qquad A_j = \\left\\lceil \\frac{s}{2} \\right\\rceil. $$\n\nBeatriz does not want to spend a lot of time with Bernardo moving around the books for her. She wants a sequence of at most $10^{5}$ commands that yields the desired non-decreasing order. But, you know, Beatriz does not want to decide the commands by herself. Can you prepare any valid sequence of commands for her?\n\n## Input\n\nThe first line contains an integer $N$ ($2 \\le N \\le 5000$) indicating the number of book stacks on the shelf. Each stack is identified by a distinct integer from $1$ to $N$.\n\nThe second line contains $N$ integers ${A_1}, {A_2}, \\ldots, {A_N}$ ($1 \\le A_i \\le 10^{5}$), where $A_i$ is the initial number of books in stack $i$.\n\n## Output\n\nThe first line must contain an integer $k$ ($0 \\le k \\le 10^{5}$) indicating the number of commands to perform.\n\nEach of the next $k$ lines must describe a command with two integers $i$ and $j$ ($1 \\le i,j \\le N$ and $i \\neq j$), representing that the books in stacks $i$ and $j$ are rearranged as described. After performing all the commands in the order in which they appear in your answer, the shelf must be sorted in non-decreasing order.\n\nIt can be proven that a valid answer exists under the given constraints. If there are multiple solutions, output any of them; there is no need to minimize $k$.\n\n## Note\n\n**Explanation for example 1**\n\nSince the shelf is initially sorted in non-decreasing order, an empty sequence of commands is a valid output.\n\n**Explanation for example 2**\n\nAlthough the shelf is initially sorted, the output is valid because the shelf ends sorted after at most $10^{5}$ commands. There is no need to minimize the number of commands.\n\n**Explanation for example 3**\n\nThe first command ($i = 2$, $j = 1$) changes the shelf from $[\\underline{14}, \\underline{7}, 13, 8, 15]$ to $[\\underline{11}, \\underline{10}, 13, 8, 15]$.\n\nThe second command ($i = 1$, $j = 4$) changes the shelf from $[\\underline{11}, 10, 13, \\underline{8}, 15]$ to $[\\underline{9}, 10, 13, \\underline{10}, 15]$.\n\nThe third command ($i = 3$, $j = 4$) changes the shelf from $[9, 10, \\underline{13}, \\underline{10}, 15]$ to $[9, 10, \\underline{11}, \\underline{12}, 15]$, which is sorted in non-decreasing order.",
+  "statementZhMd": "Beatriz 一直很喜欢读书，于是她决定开一家书店，这样就能整天与书为伴。她希望把书整理得井井有条，以吸引更多顾客。\n\n书店的一个大书架上有 $N$ 堆书排成一行，从左到右编号为 $1$ 到 $N$。第 $i$ 堆有 $A_i$ 本书。Beatriz 希望各堆书的数量按非递减顺序排列，即对于 ${i}={1}, {2}, \\ldots, {N-1}$，都有 $A_i \\le A_{i+1}$。为此，可能需要重新分配一些书。\n\n然而，Beatriz 很懒，实在不想亲自整理这些书。于是，她请最好的朋友 Bernardo 帮忙。他们约定，由 Beatriz 给 Bernardo 一系列指令。在每条指令中，Beatriz 会指定两个不同的书堆 $i$ 和 $j$，Bernardo 则会取出这两堆中的全部 $s = A_i + A_j$ 本书，并尽可能均匀地重新分配。也就是说，执行指令后，这两堆书的数量将按如下方式更新：$$ A_i = \\left\\lfloor \\frac{s}{2} \\right\\rfloor, \\qquad A_j = \\left\\lceil \\frac{s}{2} \\right\\rceil. $$\n\nBeatriz 不想花太多时间让 Bernardo 帮她搬书。她希望用至多 $10^{5}$ 条指令，使各堆书的数量达到所需的非递减顺序。不过，你也知道，Beatriz 并不想亲自决定这些指令。你能为她构造任意一个合法的指令序列吗？\n\n## 输入格式\n\n第一行包含一个整数 $N$（$2 \\le N \\le 5000$），表示书架上书堆的数量。每堆书都有一个从 $1$ 到 $N$ 的不同整数编号。\n\n第二行包含 $N$ 个整数 ${A_1}, {A_2}, \\ldots, {A_N}$（$1 \\le A_i \\le 10^{5}$），其中 $A_i$ 表示第 $i$ 堆书最初的数量。\n\n## 输出格式\n\n第一行必须包含一个整数 $k$（$0 \\le k \\le 10^{5}$），表示要执行的指令数量。\n\n接下来的 $k$ 行，每行必须用两个整数 $i$ 和 $j$（$1 \\le i,j \\le N$ 且 $i \\neq j$）描述一条指令，表示按题目所述的方式重新分配第 $i$ 堆和第 $j$ 堆中的书。按照答案中给出的顺序执行所有指令后，书架上各堆书的数量必须按非递减顺序排列。\n\n可以证明，在给定的约束条件下，合法答案一定存在。如果有多种方案，输出任意一种即可；无需最小化 $k$。\n\n## 说明\n\n**样例 1 解释**\n\n由于书架上各堆书的数量最初就已按非递减顺序排列，因此空指令序列是一个合法输出。\n\n**样例 2 解释**\n\n虽然书架最初就已排好序，但该输出仍然合法，因为执行至多 $10^{5}$ 条指令后，书架最终仍是有序的。无需最小化指令数量。\n\n**样例 3 解释**\n\n第一条指令（$i = 2$，$j = 1$）将书架从 $[\\underline{14}, \\underline{7}, 13, 8, 15]$ 变为 $[\\underline{11}, \\underline{10}, 13, 8, 15]$。\n\n第二条指令（$i = 1$，$j = 4$）将书架从 $[\\underline{11}, 10, 13, \\underline{8}, 15]$ 变为 $[\\underline{9}, 10, 13, \\underline{10}, 15]$。\n\n第三条指令（$i = 3$，$j = 4$）将书架从 $[9, 10, \\underline{13}, \\underline{10}, 15]$ 变为 $[9, 10, \\underline{11}, \\underline{12}, 15]$，此时各堆书的数量已按非递减顺序排列。",
+  "samples": [
+    {
+      "input": "3\n1 1 1\n",
+      "output": "0\n"
+    },
+    {
+      "input": "5\n14 7 13 8 15\n",
+      "output": "4\n1 2\n1 4\n2 4\n3 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:55:55.710Z",
+  "translatedAt": "2026-12-06T22:56:34.275Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

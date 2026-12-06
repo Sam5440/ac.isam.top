@@ -1,0 +1,38 @@
+{
+  "id": "106679j",
+  "platform": "cf-gyms",
+  "contestId": 106679,
+  "index": "J",
+  "title": "Phone Lines",
+  "titleZh": "电话线路",
+  "url": "https://codeforces.com/gym/106679/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Phone companies have recently changed the way they operate. Since you and your two teammates need to train together for online programming marathons, you want to calculate how much you will spend to contact them by phone.\n\nThere are $N$ phone companies in total, numbered from 1 to $N$. Each company $U$ may have multiple **directed** communication lines. Each such line starts at company $U$ and reaches every company in an interval $[L, R]$. The communication cost varies as follows: the cost to connect company $U$ to company $L$ is $X$, to company $L+1$ is $X + K$, to company $L+2$ is $X + 2 \\times K$, and so on, up to company $R$, for which the cost is $X + (R - L) \\times K$. More formally, the cost to connect company $U$ to company $i$ ($L \\leq i \\leq R$) is $X + (i - L) \\times K$.\n\nThe cost of a path is the sum of the costs of the connections that form it. The cost of a phone call from a company $U$ to another company $V$ is the smallest cost among all paths from company $U$ to company $V$. A path may use no communication line at all; therefore, the cost of a call from a company to itself is $0$.\n\nYou use the services of company 1, while your two teammates use the services of companies $A$ and $B$. You need to calculate the minimum total cost to call both of your teammates, that is, the sum of the minimum costs of the calls from company 1 to companies $A$ and $B$. You can only train together if it is possible to call both teammates.\n\n## Input\n\nThe first line contains four integers $N$, $M$, $A$, and $B$ ($1 \\leq N \\leq 10^{5}$, $1 \\leq M \\leq 10^{5}$, $1 \\leq A, B \\leq N$), representing, respectively, the number of companies, the number of communication lines, and the company numbers of your two teammates. Companies $A$ and $B$ may be equal to each other and may also be equal to company 1.\n\nEach of the following $M$ lines contains five integers $U$, $L$, $R$, $X$, and $K$ ($1 \\leq U \\leq N$, $1 \\leq L \\leq R \\leq N$, $0 \\leq X \\leq 10^{13}$, $-10^{8} \\leq K \\leq 10^{8}$), describing a communication line that starts at company $U$ and reaches the companies in the interval $[L, R]$. It is guaranteed that $X + (R - L) \\times K \\geq 0$.\n\nIt is possible that $U$ belongs to the interval $[L, R]$.\n\n## Output\n\nPrint a single line containing an integer representing the minimum total cost to call both teammates. If it is not possible to call at least one of them, print $-1$.\n\n## Note\n\n**Explanation for example 1**\n\nThe smallest cost to call from company $1$ to company $2$ is $3$, via the path $1 \\to 4 \\to 2$, whose connections cost $1$ and $2$. The smallest cost to call from company $1$ to company $8$ is $10$, via the path $1 \\to 6 \\to 8$, whose connections cost $3$ and $7$.\n\nTherefore, the total cost to call both teammates is $3 + 10 = 13$.\n\n**Explanation for example 2**\n\nIn this case, there is no path from company $1$ to company $3$, so the answer is $-1$.\n\n**Explanation for example 4**\n\nBoth teammates use the services of company $1$. Since the minimum cost to call from company $1$ to itself is $0$, the total cost is $0$.",
+  "statementZhMd": "电话公司最近改变了运营方式。由于你和两名队友需要一起训练，参加在线编程马拉松比赛，你想计算通过电话联系他们需要花费多少钱。\n\n共有 $N$ 家电话公司，编号从 1 到 $N$。每家公司 $U$ 可以拥有多条**有向**通信线路。每条这样的线路都从公司 $U$ 出发，可以到达区间 $[L, R]$ 内的每一家公司。通信费用按如下规律变化：从公司 $U$ 连接到公司 $L$ 的费用为 $X$，连接到公司 $L+1$ 的费用为 $X + K$，连接到公司 $L+2$ 的费用为 $X + 2 \\times K$，依此类推，直到公司 $R$，其连接费用为 $X + (R - L) \\times K$。形式化地说，从公司 $U$ 连接到公司 $i$（$L \\leq i \\leq R$）的费用为 $X + (i - L) \\times K$。\n\n一条路径的费用是组成该路径的所有连接的费用之和。从公司 $U$ 向另一家公司 $V$ 拨打电话的费用，是从公司 $U$ 到公司 $V$ 的所有路径中的最小费用。一条路径可以不使用任何通信线路，因此，从一家公司向自身拨打电话的费用为 $0$。\n\n你使用公司 1 的服务，而你的两名队友分别使用公司 $A$ 和公司 $B$ 的服务。你需要计算给两名队友都拨打电话的最小总费用，即从公司 1 向公司 $A$ 和公司 $B$ 拨打电话的最小费用之和。只有能够给两名队友都打通电话，你们才能一起训练。\n\n## 输入格式\n\n第一行包含四个整数 $N$、$M$、$A$ 和 $B$（$1 \\leq N \\leq 10^{5}$，$1 \\leq M \\leq 10^{5}$，$1 \\leq A, B \\leq N$），分别表示公司数量、通信线路数量，以及两名队友所使用的公司编号。公司 $A$ 和公司 $B$ 可以相同，也可以是公司 1。\n\n接下来的 $M$ 行，每行包含五个整数 $U$、$L$、$R$、$X$ 和 $K$（$1 \\leq U \\leq N$，$1 \\leq L \\leq R \\leq N$，$0 \\leq X \\leq 10^{13}$，$-10^{8} \\leq K \\leq 10^{8}$），描述一条从公司 $U$ 出发、可以到达区间 $[L, R]$ 内各家公司的通信线路。保证 $X + (R - L) \\times K \\geq 0$。\n\n$U$ 可能属于区间 $[L, R]$。\n\n## 输出格式\n\n输出一行，包含一个整数，表示给两名队友都拨打电话的最小总费用。如果至少有一名队友无法联系到，输出 $-1$。\n\n## 说明\n\n**样例 1 解释**\n\n从公司 $1$ 向公司 $2$ 拨打电话的最小费用为 $3$，对应路径为 $1 \\to 4 \\to 2$，其中两次连接的费用分别为 $1$ 和 $2$。从公司 $1$ 向公司 $8$ 拨打电话的最小费用为 $10$，对应路径为 $1 \\to 6 \\to 8$，其中两次连接的费用分别为 $3$ 和 $7$。\n\n因此，给两名队友都拨打电话的总费用为 $3 + 10 = 13$。\n\n**样例 2 解释**\n\n在这个样例中，不存在从公司 $1$ 到公司 $3$ 的路径，因此答案为 $-1$。\n\n**样例 4 解释**\n\n两名队友都使用公司 $1$ 的服务。由于从公司 $1$ 向自身拨打电话的最小费用为 $0$，总费用为 $0$。",
+  "samples": [
+    {
+      "input": "8 4 2 8\n1 4 6 1 1\n4 2 3 2 2\n2 6 8 0 5\n6 7 8 6 1\n",
+      "output": "13\n"
+    },
+    {
+      "input": "8 4 3 7\n1 4 7 10 -2\n6 5 8 0 1\n4 1 2 3 0\n3 1 5 4 6\n",
+      "output": "-1\n"
+    },
+    {
+      "input": "6 3 5 2\n1 2 6 2 3\n3 5 6 1 0\n6 5 5 1 1\n",
+      "output": "8\n"
+    },
+    {
+      "input": "1 1 1 1\n1 1 1 0 0\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:51:05.663Z",
+  "translatedAt": "2026-12-06T22:53:37.566Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

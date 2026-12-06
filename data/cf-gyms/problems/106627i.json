@@ -1,0 +1,26 @@
+{
+  "id": "106627i",
+  "platform": "cf-gyms",
+  "contestId": 106627,
+  "index": "I",
+  "title": "Infinite Polygon",
+  "titleZh": "无限多边形",
+  "url": "https://codeforces.com/gym/106627/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "You are given an infinite sequence of points $p_0, p_1, p_2,\\cdots$ defined as: $$ p_0=(1,0), \\quad p_1=(1,\\frac{1}{2}), \\quad p_i=(\\frac{1}{i}, \\frac{1}{i+1}) \\quad \\mathrm{for}\\ i\\geq 1 $$ The sequence continues indefinitely and approaches the point $(0,0)$. See the figure in the sample test case for an illustration of the sequence and the polygon ${\\cal P}$.\n\nThe polygon ${\\cal P}$ is created by connecting the points in order with line segments $$ p_0\\rightarrow p_1\\rightarrow p_2\\rightarrow \\cdots $$ The boundary is completed by adding the segment from $(0,0)$ to $p_0$.\n\nAnswer $q$ queries. Each query $(n_x, d_x, n_y, d_y)$ represents a point $$ Q =(\\frac{n_x}{d_x},\\frac{n_y}{d_y} ). $$ For each query, compute the minimum Euclidean distance from $Q$ to the region enclosed by ${\\cal P}$. Thus, if $Q$ lies inside or on the boundary of ${\\cal P}$, the distance is $0$.\n\n## Input\n\n- The first line contains a single integer $q$ ($1\\leq q\\leq 2\\times 10^5$), the number of queries.\n- $q$ lines follow, each line containing four integers $n_x, d_x, n_y, d_y$ ($-10^2\\leq n_x, n_y\\leq 10^2$, $1\\leq d_x, d_y\\leq 10^6$), describing the query point $Q$.\n\n## Output\n\n$q$ lines. The $i$-th line should contain your answer for the $i$-th query. Your answer will be accepted if its absolute or relative error is at most $10^{-6}$.\n\n**Note on Precision**: This problem involves floating-point computations. Although answers with absolute or relative error at most $10^{-6}$ are accepted, using higher-precision floating point types (such as `long double` in C++) is recommended.\n\n## Note\n\nRefer to the figure below for an illustration. This visualization includes the first four query points: $Q_1 = (\\frac{9}{10}, \\frac{1}{4})$, $Q_2 = (\\frac{1}{2}, \\frac{1}{5})$, $Q_3 = (1, \\frac{1}{3})$ and $Q_4 = (\\frac{3}{4},\\frac{1}{2})$.\n\n![image](https://espresso.codeforces.com/05242a1719900970fa84ccdf2834d2d8258c00db.png) Illustration of polygon ${\\cal P}$ and query points $Q_1$, $Q_2$, $Q_3$ and $Q_4$. $O$ denotes the point $(0,0)$. Thick lines denote the illustrated portion of the boundary of polygon ${\\cal P}$. Query points $Q_1, Q_2, Q_3, Q_4$ are marked with an `X`. The minimum Euclidean distance to ${\\cal P}$ for each point is illustrated by thin lines.\n\n- Point $Q_1$ is inside ${\\cal P}$, so output $0$.\n- Point $Q_2$ is nearest to the segment from $(0,0)$ to $p_0$, with a distance of $0.20$ units.\n- Point $Q_3$ lies on segment $p_0p_1$, hence the answer is $0$.\n- Point $Q_4$ has a distance of approximately $0.0791$ units from segment $p_1p_2$, which is the minimum distance to ${\\cal P}$.",
+  "statementZhMd": "给定一个无限点列 $p_0, p_1, p_2,\\cdots$，定义如下：$$ p_0=(1,0), \\quad p_1=(1,\\frac{1}{2}), \\quad p_i=(\\frac{1}{i}, \\frac{1}{i+1}) \\quad \\mathrm{for}\\ i\\geq 1 $$ 该点列无限延伸，并趋近于点 $(0,0)$。点列与多边形 ${\\cal P}$ 的示意图见样例说明中的配图。\n\n将这些点依次用线段连接，得到多边形 ${\\cal P}$：$$ p_0\\rightarrow p_1\\rightarrow p_2\\rightarrow \\cdots $$ 再添加从 $(0,0)$ 到 $p_0$ 的线段，使边界闭合。\n\n回答 $q$ 次询问。每次询问 $(n_x, d_x, n_y, d_y)$ 表示一个点 $$ Q =(\\frac{n_x}{d_x},\\frac{n_y}{d_y} ). $$ 对于每次询问，计算 $Q$ 到 ${\\cal P}$ 所围区域的最小欧几里得距离。因此，如果 $Q$ 位于 ${\\cal P}$ 内部或边界上，则距离为 $0$。\n\n## 输入格式\n\n- 第一行包含一个整数 $q$（$1\\leq q\\leq 2\\times 10^5$），表示询问次数。\n- 接下来 $q$ 行，每行包含四个整数 $n_x, d_x, n_y, d_y$（$-10^2\\leq n_x, n_y\\leq 10^2$，$1\\leq d_x, d_y\\leq 10^6$），表示询问点 $Q$。\n\n## 输出格式\n\n输出 $q$ 行。第 $i$ 行应包含第 $i$ 次询问的答案。如果答案的绝对误差或相对误差不超过 $10^{-6}$，则会被接受。\n\n**精度说明**：本题涉及浮点数运算。尽管绝对误差或相对误差不超过 $10^{-6}$ 的答案均会被接受，但仍建议使用精度更高的浮点类型（例如 C++ 中的 `long double`）。\n\n## 说明\n\n示意图如下。图中包含前四个询问点：$Q_1 = (\\frac{9}{10}, \\frac{1}{4})$、$Q_2 = (\\frac{1}{2}, \\frac{1}{5})$、$Q_3 = (1, \\frac{1}{3})$ 和 $Q_4 = (\\frac{3}{4},\\frac{1}{2})$。\n\n![image](https://espresso.codeforces.com/05242a1719900970fa84ccdf2834d2d8258c00db.png) 多边形 ${\\cal P}$ 与询问点 $Q_1$、$Q_2$、$Q_3$ 和 $Q_4$ 的示意图。$O$ 表示点 $(0,0)$。粗线表示图中展示的多边形 ${\\cal P}$ 的部分边界。询问点 $Q_1, Q_2, Q_3, Q_4$ 用 `X` 标记。细线表示各点到 ${\\cal P}$ 的最小欧几里得距离。\n\n- 点 $Q_1$ 位于 ${\\cal P}$ 内部，因此输出 $0$。\n- 点 $Q_2$ 距离从 $(0,0)$ 到 $p_0$ 的线段最近，距离为 $0.20$ 个单位。\n- 点 $Q_3$ 位于线段 $p_0p_1$ 上，因此答案为 $0$。\n- 点 $Q_4$ 到线段 $p_1p_2$ 的距离约为 $0.0791$ 个单位，这也是它到 ${\\cal P}$ 的最小距离。",
+  "samples": [
+    {
+      "input": "13\n9 10 1 4\n1 2 -1 5\n1 1 1 3\n3 4 1 2\n6 5 1 5\n-1 10 0 1\n-1 10 -1 10\n1 100 1 100\n38 1 1 1\n-71 75 44 851407\n-79 839169 35 925573\n38 406091 44 579238\n-72 71073 49 159480\n",
+      "output": "0\n0.2\n0\n0.079056941\n0.2\n0.1\n0.141421356\n0.0000707071\n37.003378224\n0.9466666681\n0.0001014515\n0\n0.0010586112\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:53:35.349Z",
+  "translatedAt": "2026-12-06T22:55:03.461Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

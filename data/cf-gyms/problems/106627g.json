@@ -1,0 +1,26 @@
+{
+  "id": "106627g",
+  "platform": "cf-gyms",
+  "contestId": 106627,
+  "index": "G",
+  "title": "Google Maps Does Not Work Here",
+  "titleZh": "谷歌地图在这里无法使用",
+  "url": "https://codeforces.com/gym/106627/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "You live in a city with a mysterious transportation network consisting of $n$ locations and $m$ bi-directional roads. For the $i$-th road ($1\\leq i \\leq m$), the time taken to travel across it is $2^{i-1}$ minutes.\n\nAlice is new to the city and is getting ready for her road trips. However, to her horror, Google Maps is not available in this city!\n\nAlice turns to you, an aspiring competitive programmer. Alice's house is located at location $1$. For every location $v$ ($2\\leq v \\leq n$), please help Alice find the minimum travel time from location $1$ to location $v$, and output that time modulo $998244353$.\n\n## Input\n\nThe first line contains a single integer $t$ ($1\\leq t \\leq 10^3$), the number of test cases. For each test case,\n\n- The first line consists of two integers $n$ and $m$ ($2\\leq n \\leq 2\\times 10^5$, $1\\leq m \\leq 5\\times 10^5$), denoting the number of nodes $n$, the number of bi-directional roads $m$.\n- The following $m$ lines contain two integers $u$ and $v$ ($1\\leq u,v\\leq n$, $u\\neq v$), denoting a bi-directional road between locations $u$ and $v$. The $i$-th road listed in the input takes $2^{i-1}$ minutes to travel across.\n\nAdditional constraints on input:\n\n- The sum of $n$ over all test cases will not exceed $2\\times 10^5$.\n- The sum of $m$ over all test cases will not exceed $5\\times 10^5$.\n- The transportation network is a simple graph, with no multiple edges or self-loops.\n\n## Output\n\n$t$ lines. For each test case, output one line containing $n-1$ integers $d_2, d_3,\\cdots, d_n$, where $d_i$ is defined by:\n\n- If at least one path exists from location $1$ to location $i$, then $d_i$ should be the minimum possible travel time from location $1$ to location $i$, modulo $998244353$. Note that the travel time itself should be minimized before taking the result modulo $998244353$.\n- Otherwise, $d_i$ should be `-1`.\n\n## Note\n\nThere is $1$ test case. The figure below provides a visualisation.\n\n![image](https://espresso.codeforces.com/9277a885954aa6b5f2a1fe37ff9afd8d4d0e5b4e.png) Illustration of the sample test case\n\nThe minimum travel time routes from location $1$ are as follows:\n\n- To location $2$: $1 \\rightarrow 5 \\rightarrow 4 \\rightarrow 3 \\rightarrow 2$. The total travel time is $2^5 + 2^3 + 2^1 + 2^0 = 32 + 8 + 2 + 1 = 43$ minutes. Therefore, $d_2 = 43 \\bmod 998244353 = 43$.\n- To location $3$: $1 \\rightarrow 5 \\rightarrow 4 \\rightarrow 3$. The total travel time is $2^5 + 2^3 + 2^1 = 32 + 8 + 2 = 42$ minutes. Therefore, $d_3 = 42 \\bmod 998244353 = 42$.\n- To location $4$: $1 \\rightarrow 5 \\rightarrow 4$. The total travel time is $$ 2^5 + 2^3 = 32 + 8 = 40 $$ Therefore, $d_4 = 40 \\bmod 998244353 = 40$.\n- To location $5$: $$ 1 \\rightarrow 5 $$ The total travel time is $$ 2^5 = 32 $$ Therefore, $d_5 = 32 \\bmod 998244353 = 32$.\n- Location $6$ is unreachable from location $1$, so $d_6 = -1$.",
+  "statementZhMd": "你居住的城市有一个神秘的交通网络，由 $n$ 个地点和 $m$ 条双向道路组成。通过第 $i$ 条道路（$1\\leq i \\leq m$）需要 $2^{i-1}$ 分钟。\n\nAlice 刚来到这座城市，正准备驾车出游。然而，令她惊恐的是，这座城市竟然无法使用谷歌地图！\n\nAlice 向立志成为算法竞赛选手的你寻求帮助。Alice 的家位于地点 $1$。对于每个地点 $v$（$2\\leq v \\leq n$），请帮助 Alice 求出从地点 $1$ 到地点 $v$ 的最短通行时间，并输出该时间对 $998244353$ 取模后的结果。\n\n## 输入格式\n\n第一行包含一个整数 $t$（$1\\leq t \\leq 10^3$），表示测试用例的数量。对于每个测试用例：\n\n- 第一行包含两个整数 $n$ 和 $m$（$2\\leq n \\leq 2\\times 10^5$，$1\\leq m \\leq 5\\times 10^5$），分别表示顶点数量 $n$ 和双向道路数量 $m$。\n- 接下来 $m$ 行，每行包含两个整数 $u$ 和 $v$（$1\\leq u,v\\leq n$，$u\\neq v$），表示地点 $u$ 和 $v$ 之间有一条双向道路。通过输入中列出的第 $i$ 条道路需要 $2^{i-1}$ 分钟。\n\n输入的附加约束：\n\n- 所有测试用例的 $n$ 之和不超过 $2\\times 10^5$。\n- 所有测试用例的 $m$ 之和不超过 $5\\times 10^5$。\n- 交通网络是一个简单图，不存在重边或自环。\n\n## 输出格式\n\n输出 $t$ 行。对于每个测试用例，输出一行，包含 $n-1$ 个整数 $d_2, d_3,\\cdots, d_n$，其中 $d_i$ 的定义如下：\n\n- 如果从地点 $1$ 到地点 $i$ 至少存在一条路径，那么 $d_i$ 应为从地点 $1$ 到地点 $i$ 的最短通行时间对 $998244353$ 取模后的结果。注意，应先最小化通行时间本身，再将结果对 $998244353$ 取模。\n- 否则，$d_i$ 应为 `-1`。\n\n## 说明\n\n共有 $1$ 个测试用例。下图展示了该测试用例。\n\n![image](https://espresso.codeforces.com/9277a885954aa6b5f2a1fe37ff9afd8d4d0e5b4e.png) 样例测试用例示意图\n\n从地点 $1$ 出发的最短通行时间路线如下：\n\n- 到地点 $2$：$1 \\rightarrow 5 \\rightarrow 4 \\rightarrow 3 \\rightarrow 2$。总通行时间为 $2^5 + 2^3 + 2^1 + 2^0 = 32 + 8 + 2 + 1 = 43$ 分钟。因此，$d_2 = 43 \\bmod 998244353 = 43$。\n- 到地点 $3$：$1 \\rightarrow 5 \\rightarrow 4 \\rightarrow 3$。总通行时间为 $2^5 + 2^3 + 2^1 = 32 + 8 + 2 = 42$ 分钟。因此，$d_3 = 42 \\bmod 998244353 = 42$。\n- 到地点 $4$：$1 \\rightarrow 5 \\rightarrow 4$。总通行时间为 $$ 2^5 + 2^3 = 32 + 8 = 40 $$ 因此，$d_4 = 40 \\bmod 998244353 = 40$。\n- 到地点 $5$：$$ 1 \\rightarrow 5 $$ 总通行时间为 $$ 2^5 = 32 $$ 因此，$d_5 = 32 \\bmod 998244353 = 32$。\n- 从地点 $1$ 无法到达地点 $6$，因此 $d_6 = -1$。",
+  "samples": [
+    {
+      "input": "1\n6 7\n2 3\n3 4\n2 4\n4 5\n2 5\n1 5\n1 2\n",
+      "output": "43 42 40 32 -1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:53:27.874Z",
+  "translatedAt": "2026-12-06T22:55:00.805Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

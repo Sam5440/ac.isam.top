@@ -1,0 +1,38 @@
+{
+  "id": "101246a",
+  "platform": "cf-gyms",
+  "contestId": 101246,
+  "index": "A",
+  "title": "Bencoding",
+  "titleZh": "B编码",
+  "url": "https://codeforces.com/gym/101246/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Bencoding is a modern technique which is used for representing data structures as sequences of characters. It it capable of encoding strings, integers, lists and dictionaries as specified below:\n\n- every string $*s*$ is encoded as \"&lt;$*k*$&gt;:&lt;$*s*$&gt;\", where \"&lt;$*s*$&gt;\" is the string itself and \"&lt;$*k*$&gt;\" is its length written with no leading zeros (with the exception of integer zero, which is always represented as \"0\"). Bencoding is capable of encoding empty strings, so $*s*$ is allowed to be empty.For example, \"`4:spam`\" represents the string \"spam\", \"`0:`\" represents an empty string.\n- every integer $*n*$ is encoded as \"$*i*$&lt;$*n*$&gt;$*e*$\", where \"&lt;$*n*$&gt;\" is the number itself written with no leading zeros (with the exception of integer zero, which is always represented as \"0\"). Bencoding is capable of encoding very large integers, so $*n*$ doesn't necessarily fit into any of the standard integer data types provided by programming languages. Only non-negative integers can be encoded using bencoding. For example, \"`i1024e`\" represents the number 1024.\n- every list $*items*$ containing $*n*$ elements $*item*_{0}, *item*_{1}, ..., *item*_{*n* - 1}$ is encoded as \"$*l*$&lt;$*item*_{0}$&gt;&lt;$*item*_{1}$&gt; ... &lt;$*item*_{*n* - 1}$&gt;$*e*$\". Each item of the list $*item*_{*i*}$ is a supported data structure encoded using bencoding technique. Lists are allowed to be empty.For example, \"`li101el4:spami1024eee`\" represents the list \"[ 101, [ \"spam\", 1024 ] ]\".\n- every dictionary $*dict*$ consisting of $*n*$ keys $*key*_{0}, *key*_{1}, ..., *key*_{*n* - 1}$ mapped into $*n*$ values $*value*_{0}, *value*_{1}, ..., *value*_{*n* - 1}$ correspondingly is encoded as \"$*d*$&lt;$*key*_{0}$&gt;&lt;$*value*_{0}$&gt;&lt;$*key*_{1}$&gt;&lt;$*value*_{1}$&gt; ... &lt;$*key*_{*n* - 1}$&gt;&lt;$*value*_{*n* - 1}$&gt;$*e*$\". All keys and values are supported data structures encoded using bencoding technique. A dictionary may have duplicate keys and/or values. Dictionaries are allowed to be empty.For example, \"`d1:a0:1:pl1:b2:cdee`\" represents the dictionary with string key \"a\" mapped into an empty string \"\", and key \"p\" mapped into the list \"[ \"b\", \"cd\" ]\".\n\nA character sequence $*c*$ is called a *valid bencoded object* if the following two conditions are met:\n\n- $*c*$ is a correct bencoded representation of a single string, integer, list or dictionary;\n- the number of characters in $*c*$ doesn't exceed a given number $*m*$.\n\nFor example, when $*m* = 3$, the sequence $*c* =$\"`2:bc`\" is not considered a valid bencoded object even though it represents a correctly encoded string \"bc\".\n\nGiven $*m*$ and $*c*$ you have to write a program which should determine whether $*c*$ is a *valid bencoded object*. If $*c*$ is not a *valid bencoded object*, it also has to find the longest prefix of $*c*$ which could be a prefix of some *valid bencoded object*. Formally, you should find a maximal position $*j*$ within the given character sequence $*c*$, such that a prefix of $*c*$ up to, but not including, character at position $*j*$ could be a prefix of some *valid bencoded object*. If the given character sequence $*c*$ is not a *valid bencoded object*, but the entire sequence $*c*$ is a prefix of some *valid bencoded object*, then $*j*$ is considered equal to the length of $*c*$.\n\n## Input\n\nThe first line of the input contains one integer $*m*$ ($2 ≤ *m* ≤ 10^{9}$)  — the maximum possible length of a valid bencoded object. The second line contains a character sequence which you are to process. The sequence will only contain characters with ASCII codes from 33 to 127, inclusive. Its length will be between 1 and $10^{6}$ characters.\n\n## Output\n\nPrint a single line containing word \"`ok`\" (without quotes) if the given input character sequence is a valid bencoded object. Otherwise, print message \"`Error at position j!`\". The first character of the input sequence is considered to have position \"`0`\".\n\n## Note\n\nIn the first sample test the given sequence is not a valid bencoded object. But its prefix \"`li10e1`\" can be extended to a valid bencoded object while not exceeding 14 characters in length (for example, \"`li10e1:xe`\"). It's not the case with longer prefixes of length 7 and more, so $*j* = 6$ in this case.",
+  "statementZhMd": "B编码是一种将数据结构表示为字符序列的现代技术。它可以按照以下规则对字符串、整数、列表和字典进行编码：\n\n- 每个字符串 $*s*$ 编码为「&lt;$*k*$&gt;:&lt;$*s*$&gt;」，其中「&lt;$*s*$&gt;」是字符串本身，「&lt;$*k*$&gt;」是其长度，不含前导零（整数零除外，它始终表示为「0」）。B编码可以编码空字符串，因此 $*s*$ 可以为空。例如，「`4:spam`」表示字符串「spam」，「`0:`」表示空字符串。\n- 每个整数 $*n*$ 编码为「$*i*$&lt;$*n*$&gt;$*e*$」，其中「&lt;$*n*$&gt;」是该整数本身，不含前导零（整数零除外，它始终表示为「0」）。B编码可以编码非常大的整数，因此 $*n*$ 不一定能用编程语言提供的任何标准整数类型存储。B编码只能编码非负整数。例如，「`i1024e`」表示整数 1024。\n- 每个包含 $*n*$ 个元素 $*item*_{0}, *item*_{1}, ..., *item*_{*n* - 1}$ 的列表 $*items*$ 编码为「$*l*$&lt;$*item*_{0}$&gt;&lt;$*item*_{1}$&gt; ... &lt;$*item*_{*n* - 1}$&gt;$*e*$」。列表中的每个元素 $*item*_{*i*}$ 都是使用B编码进行编码的受支持的数据结构。列表可以为空。例如，「`li101el4:spami1024eee`」表示列表「[ 101, [ \"spam\", 1024 ] ]」。\n- 每个由 $*n*$ 个键 $*key*_{0}, *key*_{1}, ..., *key*_{*n* - 1}$ 分别映射到 $*n*$ 个值 $*value*_{0}, *value*_{1}, ..., *value*_{*n* - 1}$ 的字典 $*dict*$ 编码为「$*d*$&lt;$*key*_{0}$&gt;&lt;$*value*_{0}$&gt;&lt;$*key*_{1}$&gt;&lt;$*value*_{1}$&gt; ... &lt;$*key*_{*n* - 1}$&gt;&lt;$*value*_{*n* - 1}$&gt;$*e*$」。所有键和值都是使用B编码进行编码的受支持的数据结构。字典可以包含重复的键和/或值。字典可以为空。例如，「`d1:a0:1:pl1:b2:cdee`」表示一个字典，其中字符串键「a」映射到空字符串「」，键「p」映射到列表「[ \"b\", \"cd\" ]」。\n\n如果字符序列 $*c*$ 满足以下两个条件，则称其为一个*合法的B编码对象*：\n\n- $*c*$ 是单个字符串、整数、列表或字典的正确B编码表示；\n- $*c*$ 中的字符数不超过给定的数 $*m*$。\n\n例如，当 $*m* = 3$ 时，序列 $*c* =$「`2:bc`」不被视为合法的B编码对象，尽管它是字符串「bc」的正确编码。\n\n给定 $*m*$ 和 $*c*$，你需要编写一个程序，判断 $*c*$ 是否为一个*合法的B编码对象*。如果 $*c*$ 不是*合法的B编码对象*，还需要找出 $*c*$ 的最长前缀，使其能够成为某个*合法的B编码对象*的前缀。形式化地说，你需要在给定字符序列 $*c*$ 中找到最大的位置 $*j*$，使得 $*c*$ 中位置 $*j*$ 之前（不包含位置 $*j*$ 处的字符）的前缀能够成为某个*合法的B编码对象*的前缀。如果给定字符序列 $*c*$ 不是*合法的B编码对象*，但整个序列 $*c*$ 是某个*合法的B编码对象*的前缀，则认为 $*j*$ 等于 $*c*$ 的长度。\n\n## 输入格式\n\n输入的第一行包含一个整数 $*m*$（$2 ≤ *m* ≤ 10^{9}$）——合法的B编码对象允许的最大长度。第二行包含需要处理的字符序列。该序列仅包含 ASCII 码在 33 到 127 之间（含端点）的字符，长度在 1 到 $10^{6}$ 个字符之间。\n\n## 输出格式\n\n如果给定的输入字符序列是一个合法的B编码对象，输出一行，包含单词「`ok`」（不含引号）。否则，输出信息「`Error at position j!`」。输入序列的第一个字符的位置视为「`0`」。\n\n## 说明\n\n在第一个样例中，给定序列不是合法的B编码对象。但它的前缀「`li10e1`」可以扩展为一个长度不超过 14 个字符的合法B编码对象（例如「`li10e1:xe`」）。长度为 7 或更长的前缀则无法做到这一点，因此此时 $*j* = 6$。",
+  "samples": [
+    {
+      "input": "14\nli10e11:abcdefghijke\n",
+      "output": "Error at position 6!\n"
+    },
+    {
+      "input": "10\ni-1e\n",
+      "output": "Error at position 1!\n"
+    },
+    {
+      "input": "3\ni2\n",
+      "output": "Error at position 2!\n"
+    },
+    {
+      "input": "18\ndli1eei1ei1eli1eee\n",
+      "output": "ok\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:37:15.245Z",
+  "translatedAt": "2026-12-06T22:40:06.083Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

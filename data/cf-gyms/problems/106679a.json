@@ -1,0 +1,30 @@
+{
+  "id": "106679a",
+  "platform": "cf-gyms",
+  "contestId": 106679,
+  "index": "A",
+  "title": "High Frequency",
+  "titleZh": "高频交易",
+  "url": "https://codeforces.com/gym/106679/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You have been hired by a Brazilian HFT (High Frequency Trading) company, which uses robots to buy and sell stocks on the stock exchange in fractions of a second in a fully systematic and automated way. Your first task is to implement a signal: a number, computed from the current state of the market, that guides the robot's decision between buying, selling, or doing nothing. The signal you will compute determines whether, at that moment, there is more buying demand or more selling supply for a stock.\n\nOn the exchange, whoever wants to buy or sell stocks registers an order in the order book. The book consists of two queues: buy orders and sell orders. Orders are grouped into price levels, ordered from best to worst. For each level $i$, you are given $c_i$ (total shares in buy orders) and $v_i$ (total shares in sell orders).\n\nThe signal measures the book's imbalance for the first $n$ levels: $$ I_n = \\frac{C_n - V_n}{C_n + V_n}, \\qquad \\text{where } C_n = \\sum_{i=1}^{n} c_i \\text{ and } V_n = \\sum_{i=1}^{n} v_i. $$\n\nThe value of $I_n$ always lies between $-1$ and $1$ and is interpreted as follows:\n\n- if $I_n \\gt 0$, the signal indicates `COMPRA`;\n- if $I_n \\lt 0$, the signal indicates `VENDA`;\n- if $I_n = 0$, the signal indicates `NEUTRO`.\n\nGiven the order book and a series of queries, where the $j$-th query has depth $n_j$, report the signal corresponding to each query.\n\n## Input\n\nThe first line contains an integer $N$ ($1 \\leq N \\leq 10^{5}$), the number of levels in the order book.\n\nEach of the following $N$ lines contains two integers $c_i$ and $v_i$ ($0 \\leq c_i, v_i \\leq 10000$), respectively the total shares in the buy orders and sell orders at level $i$. It is guaranteed that $c_1 + v_1 \\gt 0$.\n\nThe next line contains an integer $Q$ ($1 \\leq Q \\leq 10^{5}$), the number of queries. Each of the following $Q$ lines contains an integer $n_j$ ($1 \\leq n_j \\leq N$), the depth of the $j$-th query.\n\n## Output\n\nYour program must produce $Q$ lines. The $j$-th line must contain a single word: `COMPRA` if $I_{n_j} \\gt 0$, `VENDA` if $I_{n_j} \\lt 0$, or `NEUTRO` if $I_{n_j} = 0$.",
+  "statementZhMd": "你受雇于一家巴西 HFT（高频交易）公司，该公司使用机器人，以完全系统化、自动化的方式，在几分之一秒内完成证券交易所中的股票买卖。你的第一个任务是实现一个信号：它是根据市场当前状态计算出的一个数值，用于指导机器人决定买入、卖出或不进行操作。你要计算的信号用于判断某只股票在当前时刻的买入需求和卖出供给哪一方更大。\n\n在交易所中，想要买入或卖出股票的人会在订单簿中登记订单。订单簿由两个队列组成：买单队列和卖单队列。订单按价格档位分组，各档位按价格优劣从优到劣排列。对于每个档位 $i$，给定 $c_i$（买单中的股票总数）和 $v_i$（卖单中的股票总数）。\n\n该信号衡量订单簿前 $n$ 个档位的买卖不平衡程度：$$ I_n = \\frac{C_n - V_n}{C_n + V_n}, \\qquad \\text{where } C_n = \\sum_{i=1}^{n} c_i \\text{ and } V_n = \\sum_{i=1}^{n} v_i. $$\n\n$I_n$ 的值始终介于 $-1$ 和 $1$ 之间，其含义如下：\n\n- 若 $I_n \\gt 0$，则信号为 `COMPRA`；\n- 若 $I_n \\lt 0$，则信号为 `VENDA`；\n- 若 $I_n = 0$，则信号为 `NEUTRO`。\n\n给定订单簿和一系列查询，其中第 $j$ 次查询的深度为 $n_j$，请输出每次查询对应的信号。\n\n## 输入格式\n\n第一行包含一个整数 $N$（$1 \\leq N \\leq 10^{5}$），表示订单簿的档位数。\n\n接下来的 $N$ 行，每行包含两个整数 $c_i$ 和 $v_i$（$0 \\leq c_i, v_i \\leq 10000$），分别表示第 $i$ 个档位的买单和卖单中的股票总数。保证 $c_1 + v_1 \\gt 0$。\n\n下一行包含一个整数 $Q$（$1 \\leq Q \\leq 10^{5}$），表示查询次数。接下来的 $Q$ 行，每行包含一个整数 $n_j$（$1 \\leq n_j \\leq N$），表示第 $j$ 次查询的深度。\n\n## 输出格式\n\n你的程序应输出 $Q$ 行。第 $j$ 行应包含一个单词：若 $I_{n_j} \\gt 0$，输出 `COMPRA`；若 $I_{n_j} \\lt 0$，输出 `VENDA`；若 $I_{n_j} = 0$，输出 `NEUTRO`。",
+  "samples": [
+    {
+      "input": "4\n10 2\n1 9\n0 7\n8 1\n4\n1\n2\n3\n4\n",
+      "output": "COMPRA\nNEUTRO\nVENDA\nNEUTRO\n"
+    },
+    {
+      "input": "1\n5 3\n2\n1\n1\n",
+      "output": "COMPRA\nCOMPRA\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:50:32.406Z",
+  "translatedAt": "2026-12-06T22:53:19.647Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

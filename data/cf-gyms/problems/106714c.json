@@ -1,0 +1,26 @@
+{
+  "id": "106714c",
+  "platform": "cf-gyms",
+  "contestId": 106714,
+  "index": "C",
+  "title": "Electronic",
+  "titleZh": "电子电路",
+  "url": "https://codeforces.com/gym/106714/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 512,
+  "statementMd": "Electrician Master Xiao Ming is repairing an electrical box.\n\nThere are $n$ components arranged in a row in the electrical box, numbered from left to right as $1,2,3,\\ldots,n$. There are also $m$ wires connecting pairs of components. The $i$-th wire ($1 \\le i \\le m$) connects components numbered $x_i$ and $y_i$ ($1 \\le x_i \\lt y_i \\le n$), and any two components are directly connected by at most one wire, i.e., $\\forall 1 \\le i \\lt j \\le m$, $x_i \\ne x_j$ or $y_i \\ne y_j$. Current can flow through the wires in any direction. We refer to a wire connecting components $a$ and $b$ as an unordered pair $(a,b)$, meaning $(a,b)$ and $(b,a)$ represent the same wire.\n\nTo facilitate maintenance, the electrical box must satisfy the requirement:\n\nno two wires intersect, i.e., $\\forall 1 \\le i \\lt j \\lt k \\lt l \\le n$, wires $(i,k)$ and $(j,l)$ cannot coexist.\n\nXiao Ming has a detection tool with four probes. When these probes are connected to four distinct components $i,j,k,l$ in sequence, if the wires $(i,j)$, $(j,k)$, and $(k,l)$ all exist, the tool can detect whether this circuit segment is functioning properly.\n\nXiao Ming is in a hurry to leave work, so he wants to know how many such circuit segments need to be tested. Specifically, he needs to count the number of ordered quadruples $(i,j,k,l)$ satisfying:\n\n1. $i,j,k,l$ are pairwise distinct.\n2. Wires $(i,j)$, $(j,k)$, and $(k,l)$ all exist.\n\nDuring the repair process, Xiao Ming will sequentially add $q$ wires. The $i$-th wire ($1 \\le i \\le q$) connects components $u_i$ and $v_i$ ($1 \\le u_i \\lt v_i \\le n$). As a qualified electrician, after adding each wire, the electrical box must still satisfy all the aforementioned requirements. After each addition, Xiao Ming must perform a full inspection. Therefore, he needs to determine the number of valid ordered quadruples in the initial electrical box and after each wire addition.\n\n## Input\n\nThe first line contains two integers $n$ and $m$ ($2 \\le n \\le 5 \\times 10^5$, $0 \\le m \\le 1 \\times 10^6$), representing the number of components and the initial number of wires.\n\nThe next $m$ lines each contain two integers $x_i$ and $y_i$ ($1 \\le x_i \\lt y_i \\le n$), describing the $i$-th wire.\n\nThe following line contains an integer $q$ ($0 \\le q \\le 1 \\times 10^6$), the number of queries.\n\nThe next $q$ lines each contain two integers $u_i$ and $v_i$ ($1 \\le u_i \\lt v_i \\le n$), describing the $i$-th wire added.\n\n## Output\n\nOutput $q + 1$ lines. The first line indicates the number of valid ordered quadruples in the initial electrical box. The $(i + 1)$-th line ($1 \\le i \\le q$) indicates the count after adding the first $i$ wires.\n\n## Note\n\nInitially, there are two valid ordered quadruples $(1,2,3,4)$ and $(4,3,2,1)$.\n\nAfter the first addition, two new quadruples $(1,2,4,3)$ and $(3,4,2,1)$ are added, totaling 4.\n\nAfter the second addition, there are 12 valid ordered quadruples.\n\nDue to the large input/output data size, please use fast I/O methods.",
+  "statementZhMd": "电工师傅小明正在维修一个电箱。\n\n电箱中有 $n$ 个排成一行的元件，从左到右依次编号为 $1,2,3,\\ldots,n$。此外，还有 $m$ 根导线，每根导线连接两个元件。第 $i$ 根导线（$1 \\le i \\le m$）连接编号为 $x_i$ 和 $y_i$ 的元件（$1 \\le x_i \\lt y_i \\le n$），且任意两个元件之间至多有一根导线直接相连，即 $\\forall 1 \\le i \\lt j \\le m$，$x_i \\ne x_j$ 或 $y_i \\ne y_j$。电流可以沿导线向任意方向流动。我们用无序对 $(a,b)$ 表示连接元件 $a$ 和 $b$ 的导线，也就是说，$(a,b)$ 和 $(b,a)$ 表示同一根导线。\n\n为了便于维修，电箱必须满足以下要求：\n\n任意两根导线都不相交，即 $\\forall 1 \\le i \\lt j \\lt k \\lt l \\le n$，导线 $(i,k)$ 和 $(j,l)$ 不能同时存在。\n\n小明有一个带有四个探针的检测工具。将这四个探针依次连接到四个不同的元件 $i,j,k,l$ 上时，如果导线 $(i,j)$、$(j,k)$ 和 $(k,l)$ 均存在，该工具就能检测这一段电路是否正常工作。\n\n小明急着下班，因此他想知道有多少段这样的电路需要检测。具体来说，他需要统计满足以下条件的有序四元组 $(i,j,k,l)$ 的数量：\n\n1. $i,j,k,l$ 两两不同。\n2. 导线 $(i,j)$、$(j,k)$ 和 $(k,l)$ 均存在。\n\n在维修过程中，小明将依次添加 $q$ 根导线。第 $i$ 根导线（$1 \\le i \\le q$）连接元件 $u_i$ 和 $v_i$（$1 \\le u_i \\lt v_i \\le n$）。作为一名合格的电工，每次添加导线后，他都必须保证电箱仍满足上述所有要求。每次添加后，小明都必须进行一次全面检查。因此，他需要求出初始电箱以及每次添加导线后满足条件的有序四元组数量。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$（$2 \\le n \\le 5 \\times 10^5$，$0 \\le m \\le 1 \\times 10^6$），分别表示元件数量和初始导线数量。\n\n接下来 $m$ 行，每行包含两个整数 $x_i$ 和 $y_i$（$1 \\le x_i \\lt y_i \\le n$），描述第 $i$ 根导线。\n\n接下来一行包含一个整数 $q$（$0 \\le q \\le 1 \\times 10^6$），表示询问次数。\n\n接下来 $q$ 行，每行包含两个整数 $u_i$ 和 $v_i$（$1 \\le u_i \\lt v_i \\le n$），描述第 $i$ 根添加的导线。\n\n## 输出格式\n\n输出 $q + 1$ 行。第一行表示初始电箱中满足条件的有序四元组数量。第 $(i + 1)$ 行（$1 \\le i \\le q$）表示添加前 $i$ 根导线后满足条件的有序四元组数量。\n\n## 说明\n\n初始时，有两个满足条件的有序四元组 $(1,2,3,4)$ 和 $(4,3,2,1)$。\n\n第一次添加导线后，新增两个四元组 $(1,2,4,3)$ 和 $(3,4,2,1)$，总数为 4。\n\n第二次添加导线后，共有 12 个满足条件的有序四元组。\n\n由于输入输出数据量较大，请使用快速输入输出方式。",
+  "samples": [
+    {
+      "input": "4 3\n1 2\n2 3\n3 4\n2\n2 4\n1 4\n",
+      "output": "2\n4\n12\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:48:41.143Z",
+  "translatedAt": "2026-12-06T22:52:37.901Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

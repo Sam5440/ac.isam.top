@@ -1,0 +1,34 @@
+{
+  "id": "106758f",
+  "platform": "cf-gyms",
+  "contestId": 106758,
+  "index": "F",
+  "title": "Lights for the SanSiCup",
+  "titleZh": "SanSiCup 的彩灯",
+  "url": "https://codeforces.com/gym/106758/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Every Christmas, while decorating the hall, the kids of ICPC UMSS organize the SanSiCup. On a wall there is a panel with $b$ lights, numbered from $0$ to $b-1$, and $N$ remote controls. At the beginning all lights are off.\n\nEach control $i$ has an associated fixed mask $a_i$: when pressed, it toggles exactly the lights $j$ such that bit $j$ of $a_i$ is one (lights that are off turn on and lights that are on turn off). The controls can be pressed in any order and as many times as desired; pressing the same control twice cancels its effect. Consequently, a **configuration** of lights (the subset of lights that are on) is reachable if and only if it is equal to the bitwise XOR of the masks of some subset of the original controls (the empty subset produces the configuration with all lights off).\n\nSince the controls often get lost among the decorations, the kids want to build some additional backup controls. The effect of each new control is chosen **before** any loss happens, is fixed at that moment and cannot be changed afterwards; that effect must be equal to the XOR of the masks of some subset of the original controls (not of other new controls). A new control with mask $0$ is valid, although useless.\n\nThen, up to two arbitrary controls —original or new, in any combination— may be lost. Two different controls are always considered physical and separate even if they have exactly the same mask: losing one of them does not affect the other. Once the new controls are built and the identity of the lost controls is known, the kids can freely choose, for each configuration they want to reproduce, which remaining controls to press (different subsets for different configurations are allowed).\n\nThe kids want that, no matter which up to two controls are lost, **every** configuration that was reachable with the $N$ original controls (without losses and without new controls) remains reachable using only the controls that survived. What is the minimum number of additional controls they need to build to guarantee this?\n\n## Input\n\nThe first line contains two integers $N$ and $b$ ($1 \\leq N \\leq 100000$, $1 \\leq b \\leq 60$): the number of original controls and the number of lights on the panel.\n\nThe second line contains $N$ integers $a_1, a_2, \\ldots, a_N$ ($0 \\leq a_i \\lt 2^b$), the masks of the original controls, in decimal. The lights are numbered from $0$ to $b-1$: control $i$ toggles light $j$ if and only if bit $j$ of $a_i$ is one.\n\nSeveral original controls may have exactly the same mask (including mask $0$, a control that does not change any light); each one counts as an independent physical unit that can be lost separately.\n\n## Output\n\nPrint a single integer: the minimum number of additional controls the kids must build.\n\n## Note\n\nRemember that:\n\n- The effect of each new control is fixed before it is known which controls will be lost, and it must be expressible as the XOR of masks of original controls (never of other new controls).\n- \"Losing up to two controls\" includes losing zero, one or two controls, in any combination of original and new ones.\n- Two controls with the same mask are still distinct units: losing one does not imply losing the other.\n\n**Explanation for example 1**\n\nIt is enough to build one additional control with mask $3$ (equivalent to pressing the controls with masks $2$ and $1$). With the six available controls, every configuration reachable with the five original ones remains reachable even if any two of them are lost.\n\nFor example, if the controls with masks $4$ and $2$ are lost, the effect of the first one can be reconstructed by pressing those with masks $5$ and $1$, and the effect of the second one by pressing those with masks $3$ and $1$.\n\nWithout building any additional control, losing the controls with masks $2$ and $6$ already makes it impossible to obtain configuration $2$.\n\n**Explanation for example 2**\n\nThe three original controls are linearly independent (they form a basis) and none of them has a backup: losing any one of them already makes it impossible to reproduce its effect. An optimal choice is to build the controls with masks $6$, $5$ and $3$.\n\n**Explanation for example 3**\n\nEven if two of the three controls are lost, there is always one left that can turn the only light on or off. There is no need to build any additional control.",
+  "statementZhMd": "每年圣诞节，ICPC UMSS 的孩子们都会一边装饰大厅，一边举办 SanSiCup。墙上有一块面板，上面有 $b$ 盏灯，编号从 $0$ 到 $b-1$，此外还有 $N$ 个遥控器。最初，所有灯都处于熄灭状态。\n\n每个遥控器 $i$ 都有一个对应的固定掩码 $a_i$：按下它时，恰好会切换所有满足 $a_i$ 的第 $j$ 位为一的灯 $j$ 的状态（熄灭的灯会亮起，亮着的灯会熄灭）。可以按任意顺序、任意多次按下遥控器；同一个遥控器按下两次，其效果会相互抵消。因此，一种灯光**配置**（即亮着的灯的集合）可达，当且仅当它等于原有遥控器的某个子集所对应掩码的按位异或结果（空集对应所有灯都熄灭的配置）。\n\n由于遥控器经常会混在装饰品中丢失，孩子们想制作一些额外的备用遥控器。每个新遥控器的效果都必须在发生任何丢失**之前**选定，一经确定便不能更改；该效果必须等于原有遥控器的某个子集所对应掩码的异或结果（不能使用其他新遥控器的掩码）。掩码为 $0$ 的新遥控器也是合法的，尽管它没有作用。\n\n之后，任意至多两个遥控器可能会丢失——可以是原有遥控器，也可以是新遥控器，或两者的任意组合。即使两个遥控器的掩码完全相同，它们也始终被视为两个独立的实体：丢失其中一个不会影响另一个。新遥控器制作完成，并且确定哪些遥控器丢失之后，对于想要重现的每一种配置，孩子们都可以自由选择按下哪些剩余的遥控器（不同配置可以选择不同的子集）。\n\n孩子们希望，无论丢失的是哪至多两个遥控器，所有仅用 $N$ 个原有遥控器（没有丢失，也没有新遥控器）能够达到的配置，**每一种**都仍然可以仅用剩余的遥控器达到。为了保证这一点，他们至少需要额外制作多少个遥控器？\n\n## 输入格式\n\n第一行包含两个整数 $N$ 和 $b$（$1 \\leq N \\leq 100000$，$1 \\leq b \\leq 60$）：分别表示原有遥控器的数量和面板上灯的数量。\n\n第二行包含 $N$ 个整数 $a_1, a_2, \\ldots, a_N$（$0 \\leq a_i \\lt 2^b$），以十进制表示原有遥控器的掩码。灯的编号从 $0$ 到 $b-1$：遥控器 $i$ 会切换灯 $j$ 的状态，当且仅当 $a_i$ 的第 $j$ 位为一。\n\n多个原有遥控器的掩码可能完全相同（包括掩码 $0$，即不会改变任何灯状态的遥控器）；每个遥控器都算作一个独立的实体，可以单独丢失。\n\n## 输出格式\n\n输出一个整数：孩子们必须额外制作的遥控器的最少数量。\n\n## 说明\n\n请注意：\n\n- 每个新遥控器的效果必须在得知哪些遥控器会丢失之前确定，并且必须能表示为原有遥控器掩码的异或结果（不能使用其他新遥控器的掩码）。\n- “丢失至多两个遥控器”包括丢失零个、一个或两个遥控器，且可以是原有遥控器与新遥控器的任意组合。\n- 掩码相同的两个遥控器仍然是两个不同的实体：丢失其中一个不意味着另一个也会丢失。\n\n**样例 1 解释**\n\n只需额外制作一个掩码为 $3$ 的遥控器（等价于按下掩码为 $2$ 和 $1$ 的遥控器）。有了这六个遥控器，即使其中任意两个丢失，原先用五个原有遥控器能够达到的每一种配置仍然可达。\n\n例如，如果掩码为 $4$ 和 $2$ 的遥控器丢失，可以通过按下掩码为 $5$ 和 $1$ 的遥控器来重现前者的效果，通过按下掩码为 $3$ 和 $1$ 的遥控器来重现后者的效果。\n\n如果不制作任何额外的遥控器，仅仅丢失掩码为 $2$ 和 $6$ 的遥控器，就已经无法得到配置 $2$。\n\n**样例 2 解释**\n\n三个原有遥控器的掩码线性无关（构成一组基），且每个都没有备用遥控器：丢失其中任何一个，就已经无法重现它的效果。一种最优方案是制作掩码为 $6$、$5$ 和 $3$ 的遥控器。\n\n**样例 3 解释**\n\n即使三个遥控器中有两个丢失，也总会剩下一个，可以使唯一的一盏灯亮起或熄灭。因此，无需制作任何额外的遥控器。",
+  "samples": [
+    {
+      "input": "5 3\n4 2 1 6 5\n",
+      "output": "1\n"
+    },
+    {
+      "input": "3 3\n4 2 1\n",
+      "output": "3\n"
+    },
+    {
+      "input": "3 1\n1 1 1\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:47:23.791Z",
+  "translatedAt": "2026-12-06T22:52:10.885Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

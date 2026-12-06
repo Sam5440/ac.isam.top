@@ -1,0 +1,26 @@
+{
+  "id": "106627h",
+  "platform": "cf-gyms",
+  "contestId": 106627,
+  "index": "H",
+  "title": "Holy Division",
+  "titleZh": "神圣的除法",
+  "url": "https://codeforces.com/gym/106627/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "*This is an interactive problem.*\n\nMake sure to flush the output **after each query**, or your program's verdict will be judged as Time Limit Exceeded. This works in various languages:   Java: `System.out.println()` flushes automatically.  Python: `print(..., flush = True)` flushes.  C++: `cout « endl;` flushes automatically, in addition to writing a newline. If using `printf`, use `fflush(stdout)`.\n\nApollo, the god of prophecy, has hidden an integer $n$ ($1\\leq n\\leq 10^8$). Mortals are not allowed to know $n$ directly, but Apollo may answer queries and perform divisions for you.\n\nOne of Apollo's prophecies states that an integer $x$ is *sacred* if and only if $x$ has **at most $8$ positive divisors**.\n\nAlthough mortals do not know Apollo's value of $n$, Apollo believes you are no mere mortal. Prove your worthiness by reducing $n$ to a *sacred* value $n'$ (where $n' \\leq n$).\n\n## Interaction\n\nFor the purposes of this interaction, the jury acts on Apollo's behalf.\n\nThe interaction begins when you ask your first query. On your turn, you can make one of three types of queries:\n\n- `gcd` `d` ($1\\leq d \\leq 10^{18}$) followed by a newline. The jury then returns $\\gcd(n, d)$. The value of $n$ is unchanged by this query.\n- `div` `d` ($1\\leq d \\leq 10^{18}$) followed by a newline. If $d$ divides $n$, the jury replaces $n$ with $n/d$ and returns `1`; otherwise $n$ is unchanged and the jury returns `0`.\n- `!` followed by a newline. This declares that the current value of $n$ is *sacred*. **Your program should terminate immediately after this.**\n\n**You may ask a combined total of $7$ queries of `gcd` `d` and `div` `d`.**\n\nIn the event that you read `-1` instead of valid data, your program must terminate immediately. This indicates that your submission has made an invalid query or has otherwise received a Wrong Answer verdict.\n\n## Note\n\nThe following sample interaction is meant to showcase the interaction between your program and the jury, but does not show how the answer was derived. Note that comments (marked by `#`) are there for readability and are not part of the actual interaction.\n\nApollo's integer was initially $n = 256$. The sample makes a total of $4$ out of $7$ queries.\n\n- The first query attempts to divide $n$ by $3$. Since $3$ is not a divisor of $n=256$, $n$ remains unchanged and the jury outputs `0`.\n- The second query attempts to divide $n$ by $4$. Since $4$ is a divisor of $n=256$, $n \\leftarrow 256/4 = 64$. After this query $n = 64$, and the jury outputs `1`.\n- The third query attempts to divide $n$ by $4$. Since $4$ is a divisor of $n = 64$, $n \\leftarrow 64/4 = 16$. After this query $n = 16$, and the jury outputs `1`.\n- The fourth query asks for $\\gcd(n, 16)$. The jury outputs $16$.\n\nFinally, the interaction concludes with `!` because $16$ has $5$ positive divisors (the positive divisors of 16 are $[1,2,4,8,16]$), which is *sacred*.",
+  "statementZhMd": "*这是一道交互题。*\n\n请务必在**每次询问后**刷新输出缓冲区，否则你的程序将被判为超出时间限制。不同语言的刷新方式如下：Java：`System.out.println()` 会自动刷新。Python：`print(..., flush = True)` 会刷新。C++：`cout « endl;` 除了输出换行符外，还会自动刷新。如果使用 `printf`，请使用 `fflush(stdout)`。\n\n预言之神 Apollo 隐藏了一个整数 $n$（$1\\leq n\\leq 10^8$）。凡人不被允许直接得知 $n$，但 Apollo 可以回答你的询问，并为你执行除法操作。\n\nApollo 的一则预言指出，一个整数 $x$ 是*神圣的*，当且仅当 $x$ **至多有 $8$ 个正因数**。\n\n虽然凡人不知道 Apollo 的 $n$ 值，但 Apollo 相信你并非普通凡人。请将 $n$ 缩小为一个*神圣的*值 $n'$（其中 $n' \\leq n$），以证明你的能力。\n\n## 交互\n\n在本次交互中，交互器将代表 Apollo 行事。\n\n当你发出第一次询问时，交互开始。在你的回合中，你可以发出以下三种类型的询问之一：\n\n- `gcd` `d`（$1\\leq d \\leq 10^{18}$），后接一个换行符。交互器随后返回 $\\gcd(n, d)$。该询问不会改变 $n$ 的值。\n- `div` `d`（$1\\leq d \\leq 10^{18}$），后接一个换行符。如果 $d$ 整除 $n$，交互器会将 $n$ 替换为 $n/d$，并返回 `1`；否则，$n$ 保持不变，交互器返回 `0`。\n- `!`，后接一个换行符。这表示你声明当前的 $n$ 值是*神圣的*。**此后你的程序应立即终止。**\n\n**你总共最多可以发出 $7$ 次 `gcd` `d` 和 `div` `d` 询问。**\n\n如果你读到的不是有效数据，而是 `-1`，你的程序必须立即终止。这表示你的程序发出了不合法的询问，或因其他原因被判为答案错误。\n\n## 说明\n\n下面的交互样例旨在展示你的程序与交互器之间的交互过程，并不展示答案是如何推导出来的。请注意，注释（以 `#` 标记）仅用于方便阅读，不属于实际交互的一部分。\n\nApollo 的整数最初为 $n = 256$。该样例使用了允许的 $7$ 次询问中的 $4$ 次。\n\n- 第一次询问尝试将 $n$ 除以 $3$。由于 $3$ 不是 $n=256$ 的因数，$n$ 保持不变，交互器输出 `0`。\n- 第二次询问尝试将 $n$ 除以 $4$。由于 $4$ 是 $n=256$ 的因数，$n \\leftarrow 256/4 = 64$。此次询问后，$n = 64$，交互器输出 `1`。\n- 第三次询问尝试将 $n$ 除以 $4$。由于 $4$ 是 $n = 64$ 的因数，$n \\leftarrow 64/4 = 16$。此次询问后，$n = 16$，交互器输出 `1`。\n- 第四次询问询问 $\\gcd(n, 16)$ 的值。交互器输出 $16$。\n\n最后，输出 `!` 结束交互，因为 $16$ 有 $5$ 个正因数（16 的正因数为 $[1,2,4,8,16]$），因此它是*神圣的*。",
+  "samples": [
+    {
+      "input": "0 # reply 1\n\n1 # reply 2\n\n1 # reply 3\n\n16 # reply 4\n",
+      "output": "div 3 # query 1\n\ndiv 4 # query 2\n\ndiv 4 # query 3\n\ngcd 16 # query 4\n\n! # answer\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:53:31.616Z",
+  "translatedAt": "2026-12-06T22:54:59.713Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

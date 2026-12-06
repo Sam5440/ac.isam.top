@@ -1,0 +1,34 @@
+{
+  "id": "106646b",
+  "platform": "cf-gyms",
+  "contestId": 106646,
+  "index": "B",
+  "title": "Building the Schedule",
+  "titleZh": "制定排班表",
+  "url": "https://codeforces.com/gym/106646/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Almost everything at a contest site is done by volunteers: printing, balloons, the help desk, the door of the contest hall. Before the contest starts, the organizers have to build the volunteer schedule.\n\nThere are $M$ shifts and $N$ volunteers. A shift with too few people cannot cover the hall, and a shift with too many people only creates noise, so shift $j$ needs at least $L_j$ and at most $U_j$ assigned volunteers. The volunteers have their own talks and meetings too: volunteer $i$ is available for some of the shifts and may be assigned to at most $c_i$ shifts. Writing the same person twice in the same shift helps nobody, so a volunteer can be assigned to the same shift at most once.\n\nFind any assignment that satisfies every requirement, or determine that no such assignment exists.\n\n## Input\n\nThe first line contains two integers $N$ and $M$ ($1 \\le N,M \\le 500$) — the number of volunteers and shifts.\n\nEach of the next $M$ lines contains two integers $L_j$ and $U_j$ ($0 \\le L_j \\le U_j \\le N$) — the minimum and maximum number of volunteers for shift $j$.\n\nEach of the next $N$ lines describes one volunteer. The line for volunteer $i$ begins with two integers $c_i$ and $q_i$ ($0 \\le c_i,q_i \\le M$) — the maximum number of shifts volunteer $i$ may be assigned to, and the number of shifts volunteer $i$ is available for.\n\nThe same line then contains $q_i$ integers $s_{i,1},s_{i,2},\\ldots,s_{i,q_i}$ ($1 \\le s_{i,k} \\le M$) — the shifts for which volunteer $i$ is available. These shift numbers are distinct.\n\n## Output\n\nIf no valid assignment exists, print `-1`.\n\nOtherwise, print an integer $Q$ — the number of assignments. Then print $Q$ lines, each containing two integers $i$ and $j$, meaning that volunteer $i$ is assigned to shift $j$.\n\nThe printed volunteer-shift pairs must be distinct. Every pair must be available, no volunteer may appear more than $c_i$ times, and every shift $j$ must appear between $L_j$ and $U_j$ times, inclusive.\n\nIf several valid assignments exist, print any of them. It is allowed that $Q=0$.\n\n## Note\n\nIn the first example, volunteer $1$ takes both shifts and volunteer $3$ takes the second shift. The two shifts receive one and two volunteers.\n\nIn the second example, shift $1$ needs two volunteers, but only volunteer $1$ is available for it.",
+  "statementZhMd": "比赛现场几乎所有工作都由志愿者完成：打印、发放气球、服务台接待以及赛场门口的值守。比赛开始前，组织者需要制定志愿者排班表。\n\n共有 $M$ 个班次和 $N$ 名志愿者。一个班次的人手太少就无法照看整个赛场，而人手太多又只会增加嘈杂，因此班次 $j$ 至少需要安排 $L_j$ 名志愿者，至多安排 $U_j$ 名志愿者。志愿者也有自己的讲座和会议要参加：志愿者 $i$ 只在部分班次有空，且最多可以被安排到 $c_i$ 个班次。同一个班次中重复安排同一名志愿者没有任何帮助，因此每名志愿者在同一个班次中最多只能被安排一次。\n\n请找出任意一种满足所有要求的安排方案，或判断不存在这样的方案。\n\n## 输入格式\n\n第一行包含两个整数 $N$ 和 $M$（$1 \\le N,M \\le 500$），分别表示志愿者人数和班次数。\n\n接下来的 $M$ 行，每行包含两个整数 $L_j$ 和 $U_j$（$0 \\le L_j \\le U_j \\le N$），分别表示班次 $j$ 所需志愿者人数的下限和上限。\n\n接下来的 $N$ 行，每行描述一名志愿者。描述志愿者 $i$ 的一行首先包含两个整数 $c_i$ 和 $q_i$（$0 \\le c_i,q_i \\le M$），分别表示志愿者 $i$ 最多可以被安排的班次数，以及志愿者 $i$ 有空的班次数。\n\n同一行接着包含 $q_i$ 个整数 $s_{i,1},s_{i,2},\\ldots,s_{i,q_i}$（$1 \\le s_{i,k} \\le M$），表示志愿者 $i$ 有空的班次。这些班次编号互不相同。\n\n## 输出格式\n\n如果不存在合法的安排方案，输出 `-1`。\n\n否则，输出一个整数 $Q$，表示安排的总次数。然后输出 $Q$ 行，每行包含两个整数 $i$ 和 $j$，表示将志愿者 $i$ 安排到班次 $j$。\n\n输出的志愿者与班次的配对必须互不相同。每个配对中的志愿者都必须在对应班次有空，志愿者 $i$ 出现的次数不能超过 $c_i$，且每个班次 $j$ 出现的次数必须在 $L_j$ 到 $U_j$ 之间（包含两端）。\n\n如果存在多种合法的安排方案，输出任意一种即可。允许 $Q=0$。\n\n## 说明\n\n在第一个样例中，志愿者 $1$ 负责两个班次，志愿者 $3$ 负责第二个班次。两个班次分别安排了一名和两名志愿者。\n\n在第二个样例中，班次 $1$ 需要两名志愿者，但只有志愿者 $1$ 在该班次有空。",
+  "samples": [
+    {
+      "input": "3 2\n1 2\n1 2\n2 2 1 2\n1 1 1\n2 1 2\n",
+      "output": "2\n1 1\n1 2\n"
+    },
+    {
+      "input": "2 2\n2 2\n1 2\n1 1 1\n1 1 2\n",
+      "output": "-1\n"
+    },
+    {
+      "input": "2 3\n0 0\n0 2\n0 1\n0 0\n2 0\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:52:24.040Z",
+  "translatedAt": "2026-12-06T22:54:22.229Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

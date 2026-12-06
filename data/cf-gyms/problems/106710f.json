@@ -1,0 +1,34 @@
+{
+  "id": "106710f",
+  "platform": "cf-gyms",
+  "contestId": 106710,
+  "index": "F",
+  "title": "Following the Mentor",
+  "titleZh": "跟随导师",
+  "url": "https://codeforces.com/gym/106710/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "The training committee keeps its $n$ contestants in a single mentoring tree. Contestant $1$ is the head coach, and every other contestant $i$ is mentored by exactly one contestant $p_i$. Contestant $i$ has solved $a_i$ problems so far.\n\nThe **team** of a contestant $u$ is $u$ together with everybody whose chain of mentors passes through $u$: the contestants mentored by $u$, the ones mentored by those, and so on. Every contestant belongs to their own team.\n\nThe season is long and the committee keeps rearranging the tree. There are $q$ events, each of one of four kinds.\n\n- $1\\ u\\ v$: contestant $u$ is reassigned to be mentored by contestant $v$, and the whole team of $u$ moves along. If $v$ belongs to the team of $u$, the reassignment would put a contestant above their own mentor, so the committee **rejects the request and nothing changes**; the same happens when $u$ and $v$ are the same contestant.\n- $2\\ u\\ x$: every member of the team of $u$ solves $x$ additional problems.\n- $3\\ u$: report how many problems the team of $u$ has solved in total.\n- $4\\ u$: the **mentoring distance** of a member $w$ of the team of $u$ is the number of mentoring links that lead from $w$ up to $u$. Report the sum of the mentoring distances of every member of the team of $u$.\n\nIn the last two events $u$ counts as a member of its own team, contributing $a_u$ problems and a mentoring distance of $0$.\n\n## Input\n\nThe first line contains two integers $n$ and $q$ ($1 \\le n \\le 10^5$, $1 \\le q \\le 10^5$) — the number of contestants and the number of events.\n\nThe second line contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($1 \\le a_i \\le 10^6$) — the problems each contestant has already solved.\n\nThe third line contains $n-1$ integers $p_2,p_3,\\ldots,p_n$ ($1 \\le p_i \\le n$) — the mentor of each contestant other than the head coach. The mentoring links form a rooted tree: following mentors from any contestant reaches contestant $1$. A mentor may have a larger index than the contestant they mentor. This line is empty when $n = 1$.\n\nEach of the next $q$ lines describes one event and starts with its kind.\n\n- `1 u v` ($1 \\le u,v \\le n$) — reassign contestant $u$ to mentor $v$.\n- `2 u x` ($1 \\le u \\le n$, $1 \\le x \\le 10^6$) — everyone in the team of $u$ solves $x$ more problems.\n- `3 u` ($1 \\le u \\le n$) — total problems solved by the team of $u$.\n- `4 u` ($1 \\le u \\le n$) — total mentoring distance inside the team of $u$.\n\n## Output\n\nFor every event of kind $3$ or $4$, print one line with the requested value, in the same order as the events appear in the input.\n\nThe answers can exceed $2^{31}$. They are compared as a sequence of integers.",
+  "statementZhMd": "训练委员会将 $n$ 名选手组织成一棵指导关系树。选手 $1$ 是总教练，其他每名选手 $i$ 都恰好由一名选手 $p_i$ 指导。选手 $i$ 目前已经解出了 $a_i$ 道题。\n\n选手 $u$ 的**团队**由 $u$ 自己以及所有沿指导关系向上追溯时会经过 $u$ 的选手组成：包括由 $u$ 指导的选手、由这些选手指导的选手，以此类推。每名选手都属于自己的团队。\n\n赛季漫长，委员会会不断调整这棵树。共有 $q$ 个事件，每个事件属于以下四种类型之一。\n\n- $1\\ u\\ v$：将选手 $u$ 改为由选手 $v$ 指导，$u$ 的整个团队也随之移动。如果 $v$ 属于 $u$ 的团队，这次调整就会使某名选手成为其导师的上级，因此委员会会**拒绝该请求，不作任何改变**；当 $u$ 和 $v$ 是同一名选手时，也作同样处理。\n- $2\\ u\\ x$：$u$ 团队中的每名成员都额外解出 $x$ 道题。\n- $3\\ u$：报告 $u$ 的团队总共解出了多少道题。\n- $4\\ u$：对于 $u$ 团队中的成员 $w$，其**指导距离**是从 $w$ 沿指导关系向上到达 $u$ 所经过的指导关系条数。报告 $u$ 团队中所有成员的指导距离之和。\n\n在后两种事件中，$u$ 也算作自己团队中的一员，贡献 $a_u$ 道已解题目，指导距离为 $0$。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $q$（$1 \\le n \\le 10^5$，$1 \\le q \\le 10^5$）——分别表示选手人数和事件数量。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\ldots,a_n$（$1 \\le a_i \\le 10^6$）——表示每名选手已经解出的题目数量。\n\n第三行包含 $n-1$ 个整数 $p_2,p_3,\\ldots,p_n$（$1 \\le p_i \\le n$）——表示除总教练以外每名选手的导师。指导关系构成一棵有根树：从任意选手出发，沿导师关系向上追溯，都会到达选手 $1$。导师的编号可能大于其指导的选手的编号。当 $n = 1$ 时，这一行为空。\n\n接下来的 $q$ 行每行描述一个事件，并以事件类型开头。\n\n- `1 u v`（$1 \\le u,v \\le n$）——将选手 $u$ 改为由导师 $v$ 指导。\n- `2 u x`（$1 \\le u \\le n$，$1 \\le x \\le 10^6$）——$u$ 团队中的每名成员都额外解出 $x$ 道题。\n- `3 u`（$1 \\le u \\le n$）——查询 $u$ 团队的已解题目总数。\n- `4 u`（$1 \\le u \\le n$）——查询 $u$ 团队内的指导距离总和。\n\n## 输出格式\n\n对于每个类型为 $3$ 或 $4$ 的事件，输出一行，包含所查询的值，顺序与这些事件在输入中出现的顺序一致。\n\n答案可能超过 $2^{31}$。评测时会将答案作为整数序列进行比较。",
+  "samples": [
+    {
+      "input": "7 6\n10 20 30 40 50 60 70\n1 1 1 2 2 4\n3 2\n4 1\n2 2 5\n3 2\n1 2 4\n4 1\n",
+      "output": "130\n9\n145\n12\n"
+    },
+    {
+      "input": "5 6\n1 2 3 4 5\n1 1 2 2\n1 2 5\n4 1\n2 2 10\n3 1\n1 2 3\n4 1\n",
+      "output": "6\n45\n9\n"
+    },
+    {
+      "input": "3 4\n5 5 5\n1 2\n4 1\n1 3 1\n4 1\n3 3\n",
+      "output": "3\n2\n5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:49:48.027Z",
+  "translatedAt": "2026-12-06T22:53:08.893Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "106758b",
+  "platform": "cf-gyms",
+  "contestId": 106758,
+  "index": "B",
+  "title": "MiniMax",
+  "titleZh": "最小最大值",
+  "url": "https://codeforces.com/gym/106758/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given an array of $n$ integers, which may be negative, zero or positive, and a positive integer $k$.\n\nYou must answer $q$ queries. Each query gives two positions $l$ and $r$. Your task is to split the subarray $a[l..r]$ into the **minimum possible number of non-empty contiguous segments**, such that, in each segment, the difference between its maximum element and its minimum element is less than or equal to $k$.\n\nThe segments must cover exactly the queried subarray, without overlapping and keeping the original order of the elements. A segment with a single element has difference zero.\n\nPositions are numbered starting from $1$. The array and the value of $k$ are the same for all queries. The queries are independent and do not modify the array.\n\n## Input\n\nThe first line contains two integers $n$ and $q$ ($1 \\leq n, q \\leq 10^{5}$): the length of the array and the number of queries.\n\nThe second line contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($-10^{9} \\leq a_i \\leq 10^{9}$).\n\nThe third line contains an integer $k$ ($1 \\leq k \\leq 10^{9}$).\n\nEach of the following $q$ lines contains two integers $l$ and $r$ ($1 \\leq l \\leq r \\leq n$), representing a query on $a[l..r]$.\n\nThe input contains a single test case and is read from standard input.\n\n## Output\n\nFor each query, print on a line of standard output the minimum number of segments required, in the same order in which the queries are received.\n\n## Note\n\n**Explanation for example 1**\n\nFor $[1, 7]$, an optimal partition is $[1] \\mid [5, 3, 2] \\mid [7, 6, 4]$. The differences are $0$, $3$ and $3$. It is mandatory to cut between $1$ and $5$, and between $2$ and $7$, because each of those consecutive pairs has a difference greater than $3$. Therefore, at least three segments are needed.\n\nFor $[2, 5]$, an optimal partition is $[5, 3, 2] \\mid [7]$. The whole subarray has difference $7 - 2 = 5 \\gt 3$, so a single segment is not enough.\n\nFor $[3, 4]$, the segment $[3, 2]$ has difference $1$, so the answer is $1$.\n\n**Explanation for example 2**\n\nFor $[1, 6]$, an optimal partition is $[-3, -1, 0] \\mid [2, 2] \\mid [-2]$. There must be a cut before the first $2$, because it cannot share a segment with $-3$, and another cut between the last $2$ and $-2$, whose difference is $4$. Those cuts are different, so at least three segments are needed.\n\nFor $[2, 5]$, the subarray $[-1, 0, 2, 2]$ has difference $3$ and fits in a single segment.\n\nFor $[3, 3]$, the subarray contains only the zero and requires one segment.\n\nFor $[5, 6]$, the values $2$ and $-2$ have difference $4$ and must be placed in separate segments.",
+  "statementZhMd": "给定一个由 $n$ 个整数组成的数组，其中的元素可以是负数、零或正数，以及一个正整数 $k$。\n\n你需要回答 $q$ 次询问。每次询问给出两个位置 $l$ 和 $r$。你的任务是将子数组 $a[l..r]$ 划分为**尽可能少的非空连续段**，使得每一段中最大元素与最小元素之差都不超过 $k$。\n\n这些段必须恰好覆盖询问的子数组，彼此不重叠，并保持元素的原有顺序。只包含一个元素的段，其最大元素与最小元素之差为零。\n\n位置从 $1$ 开始编号。所有询问使用相同的数组和 $k$ 值。各次询问相互独立，且不会修改数组。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $q$（$1 \\leq n, q \\leq 10^{5}$），分别表示数组长度和询问次数。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$（$-10^{9} \\leq a_i \\leq 10^{9}$）。\n\n第三行包含一个整数 $k$（$1 \\leq k \\leq 10^{9}$）。\n\n接下来的 $q$ 行，每行包含两个整数 $l$ 和 $r$（$1 \\leq l \\leq r \\leq n$），表示对 $a[l..r]$ 的一次询问。\n\n输入仅包含一组测试数据，从标准输入读取。\n\n## 输出格式\n\n按照询问给出的顺序，对每次询问在标准输出中输出一行，表示所需的最少段数。\n\n## 说明\n\n**样例 1 说明**\n\n对于 $[1, 7]$，一种最优划分为 $[1] \\mid [5, 3, 2] \\mid [7, 6, 4]$。各段的最大元素与最小元素之差分别为 $0$、$3$ 和 $3$。必须在 $1$ 与 $5$ 之间以及 $2$ 与 $7$ 之间划分，因为这两对相邻元素之差都大于 $3$。因此，至少需要三段。\n\n对于 $[2, 5]$，一种最优划分为 $[5, 3, 2] \\mid [7]$。整个子数组的最大元素与最小元素之差为 $7 - 2 = 5 \\gt 3$，因此无法只划分为一段。\n\n对于 $[3, 4]$，段 $[3, 2]$ 的最大元素与最小元素之差为 $1$，因此答案为 $1$。\n\n**样例 2 说明**\n\n对于 $[1, 6]$，一种最优划分为 $[-3, -1, 0] \\mid [2, 2] \\mid [-2]$。必须在第一个 $2$ 之前的某处划分，因为它不能与 $-3$ 位于同一段；还必须在最后一个 $2$ 与 $-2$ 之间划分，因为它们之差为 $4$。这两个划分位置不同，因此至少需要三段。\n\n对于 $[2, 5]$，子数组 $[-1, 0, 2, 2]$ 的最大元素与最小元素之差为 $3$，可以划分为一段。\n\n对于 $[3, 3]$，子数组仅包含零，需要一段。\n\n对于 $[5, 6]$，$2$ 与 $-2$ 之差为 $4$，必须分别位于不同的段中。",
+  "samples": [
+    {
+      "input": "7 3\n1 5 3 2 7 6 4\n3\n1 7\n2 5\n3 4\n",
+      "output": "3\n2\n1\n"
+    },
+    {
+      "input": "6 4\n-3 -1 0 2 2 -2\n3\n1 6\n2 5\n3 3\n5 6\n",
+      "output": "3\n1\n1\n2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:47:08.947Z",
+  "translatedAt": "2026-12-06T22:51:56.644Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

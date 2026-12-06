@@ -1,0 +1,34 @@
+{
+  "id": "106758i",
+  "platform": "cf-gyms",
+  "contestId": 106758,
+  "index": "I",
+  "title": "Backup Ink",
+  "titleZh": "备用墨水",
+  "url": "https://codeforces.com/gym/106758/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "A print shop represents a strip of paper by a string $s$ of length $n$. Each position of the string corresponds to a cell of the strip.\n\nTo test a pattern $t$, which must be a non-empty substring of $s$, the print shop starts with all cells unpainted. Then it performs one ink application for **each occurrence** of $t$ in $s$.\n\nIf an occurrence starts at position $i$, its application paints all the cells of the interval $[i, i + |t| - 1]$. Applications may overlap: a cell is considered painted as long as at least one application covers it.\n\nThe print shop wants to measure what happens if an application fails. To do so, it cancels **exactly one** of the applications and keeps all the others. The **damage** of that cancellation is the number of cells that were painted and stop being painted.\n\nA pattern is **resilient** if the damage is at most $k$, **no matter which of its applications is cancelled**.\n\nCompute how many **distinct non-empty** substrings of $s$ are resilient.\n\nThe tests of different patterns and the different cancellations are considered independently. Cancelling an application does not modify the characters of $s$ nor the positions of its occurrences. The pattern does not need to paint the whole strip.\n\nTwo substrings are considered equal if they have the same length and the same characters, even if they appear at different positions.\n\n## Input\n\nThe first line contains two integers $n$ and $k$ ($1 \\leq n \\leq 2 \\times 10^{5}$, $0 \\leq k \\leq n$): the length of the string and the maximum allowed damage.\n\nThe second line contains a string $s$ of length $n$, consisting only of lowercase letters of the English alphabet.\n\n## Output\n\nPrint an integer: the number of distinct non-empty substrings that are resilient.\n\nThe answer may not fit in a 32-bit integer.\n\n## Note\n\n**Explanation for example 1**\n\nThe resilient patterns are `a`, `aa`, `aaa` and `aaaa`.\n\nFor example, `aaa` occurs in the intervals $[1,3]$, $[2,4]$ and $[3,5]$. When the first application is cancelled, only cell $1$ stops being painted. When the middle application is cancelled, no cell stops being painted. When the last one is cancelled, only cell $5$ stops being painted.\n\nThe pattern `aaaaa` is not resilient: it has a single occurrence and, when its application is cancelled, all five cells stop being painted.\n\n**Explanation for example 2**\n\nThe resilient patterns are `a`, `b`, `aa` and `aaaa`.\n\nThe pattern `aaa` is not resilient: when the application corresponding to $[7,9]$ is cancelled, the three cells of that interval stop being painted.\n\nOn the other hand, `aaaa` occurs in $[1,4]$, $[2,5]$, $[11,14]$ and $[12,15]$. Cancelling any of those applications causes a damage of one cell.\n\n**Explanation for example 3**\n\nAll distinct substrings are resilient: `a`, `b`, `c`, `ab`, `bc` and `abc`. Each of them has a single occurrence, but cancelling its application causes a damage of at most $3$.",
+  "statementZhMd": "一家印刷店用长度为 $n$ 的字符串 $s$ 表示一条纸带。字符串中的每个位置对应纸带上的一个格子。\n\n为了测试一个图案 $t$（它必须是 $s$ 的一个非空子串），印刷店首先让所有格子都处于未涂色状态。然后，对于 $t$ 在 $s$ 中的**每次出现**，都进行一次涂墨操作。\n\n如果某次出现的起始位置为 $i$，对应的操作就会将区间 $[i, i + |t| - 1]$ 内的所有格子涂色。操作之间可以重叠：只要一个格子被至少一次操作覆盖，就认为它已被涂色。\n\n印刷店想要衡量某次操作失效时的影响。为此，它会取消**恰好一次**操作，并保留其余所有操作。这次取消造成的**损失**，是指原本已被涂色、但取消后不再被涂色的格子数量。\n\n如果**无论取消该图案的哪一次操作**，损失都不超过 $k$，就称这个图案具有**容错性**。\n\n请计算 $s$ 中有多少个**不同的非空**子串具有容错性。\n\n对不同图案的测试以及不同的取消操作均相互独立。取消一次操作不会改变 $s$ 中的字符，也不会改变该图案各次出现的位置。图案不必将整条纸带都涂色。\n\n如果两个子串的长度相同，且对应位置上的字符均相同，就认为它们相等，即使它们出现在不同的位置。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $k$（$1 \\leq n \\leq 2 \\times 10^{5}$，$0 \\leq k \\leq n$）：分别表示字符串的长度和允许的最大损失。\n\n第二行包含一个长度为 $n$ 的字符串 $s$，仅由小写英文字母组成。\n\n## 输出格式\n\n输出一个整数，表示具有容错性的不同非空子串的数量。\n\n答案可能超出 32 位整数的表示范围。\n\n## 说明\n\n**样例 1 解释**\n\n具有容错性的图案为 `a`、`aa`、`aaa` 和 `aaaa`。\n\n例如，`aaa` 出现在区间 $[1,3]$、$[2,4]$ 和 $[3,5]$ 中。取消第一次操作时，只有格子 $1$ 不再被涂色。取消中间那次操作时，没有格子会变为未涂色状态。取消最后一次操作时，只有格子 $5$ 不再被涂色。\n\n图案 `aaaaa` 不具有容错性：它只出现一次，取消对应的操作后，全部五个格子都不再被涂色。\n\n**样例 2 解释**\n\n具有容错性的图案为 `a`、`b`、`aa` 和 `aaaa`。\n\n图案 `aaa` 不具有容错性：取消区间 $[7,9]$ 对应的操作后，该区间内的三个格子都不再被涂色。\n\n另一方面，`aaaa` 出现在 $[1,4]$、$[2,5]$、$[11,14]$ 和 $[12,15]$ 中。取消其中任意一次操作，都会造成一个格子的损失。\n\n**样例 3 解释**\n\n所有不同的子串都具有容错性：`a`、`b`、`c`、`ab`、`bc` 和 `abc`。它们都只出现一次，但取消对应的操作造成的损失都不超过 $3$。",
+  "samples": [
+    {
+      "input": "5 1\naaaaa\n",
+      "output": "4\n"
+    },
+    {
+      "input": "15 1\naaaaabaaabaaaaa\n",
+      "output": "4\n"
+    },
+    {
+      "input": "3 3\nabc\n",
+      "output": "6\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:47:35.006Z",
+  "translatedAt": "2026-12-06T22:52:12.812Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

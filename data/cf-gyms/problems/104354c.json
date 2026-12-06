@@ -1,0 +1,38 @@
+{
+  "id": "104354c",
+  "platform": "cf-gyms",
+  "contestId": 104354,
+  "index": "C",
+  "title": "Toxel 与随机数生成器",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/104354/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "题目背景：知名游戏公司 KaerfEmag 在其最新游戏 Telracs & Teloiv 中生成随机数的算法有很大的漏洞，生成的序列“不够随机”，严重影响玩家的游戏体验。作为 KaerfEmag 公司的项目负责人，Toxel 需要修复这一漏洞。\n\n这里有一个简单的随机数生成器 XorShift64：\n\n```text\nuint64_t rng = seed; // uint64_t 一般可以认为是 unsigned long long\n\nuint64_t xorshift64(){\n    rng ^= rng << 13;\n    rng ^= rng >> 7;\n    rng ^= rng << 17;\n    return rng;\n}\n```\n\n只要提供初始种子 $seed$，不断调用 XorShift64 函数，就可以产生随机的 $0/1$ 序列：\n\n**算法 1 正确的随机序列生成器**\n\n```text\n1: rng ← seed\n2: for i ← 1 to 10^6 do\n3:     randomBit ← XorShift64() mod 2\n4:     Print(randomBit)\n5: end for\n```\n\n不幸的是，Telracs & Teloiv 代码中的随机序列生成器是不正确的：\n\n**算法 2 错误的随机序列生成器**\n\n```text\n1: lengthList ← [length₁, length₂, …, lengthₘ]\n2: for each length ∈ lengthList do\n3:     rng ← seed    ▷ 错误地将 rng 重置为了初始种子 seed\n4:     for i ← 1 to length do\n5:         randomBit ← XorShift64() mod 2\n6:         Print(randomBit)\n7:     end for\n8: end for\n```\n\n这会导致序列随机性不够强，每隔 $length_i$ 个位置，序列就会开始重复。\n\n现给出一段 $0/1$ 序列，请你判断生成它的随机序列生成器是正确的还是错误的。\n\n## Input\n\n一行一个字符串 $s$（$|s| = 10^6$），仅包含字符 `0` 或 `1`，保证该字符串由题目所描述的两种随机序列生成器之一生成。保证 $10^3 \\le length_i \\le 10^4$ 且 $\\sum_{i=1}^{m} length_i = 10^6$。但是，样例受篇幅所限，不满足前述数据范围。样例不会出现在实际测试数据中。\n\n## Output\n\n输出一行一个字符串。如果生成输入字符串的是正确的随机序列生成器，则输出 `Yes`，否则输出 `No`（大小写不敏感）。\n\n## Note\n\n在两个样例中，$seed$ 均为 $227$。第一个样例对应的随机数生成器是正确的，因为中途 $rng$ 没有重置过。第二个样例中，$lengthList = [60, 60, 60, 60, 60]$。\n\n在题面中，样例受篇幅所限，每 $60$ 个字符为一行。但实际数据中行内不会出现换行符。",
+  "statementZhMd": "题目背景：知名游戏公司 KaerfEmag 在其最新游戏 Telracs & Teloiv 中生成随机数的算法有很大的漏洞，生成的序列“不够随机”，严重影响玩家的游戏体验。作为 KaerfEmag 公司的项目负责人，Toxel 需要修复这一漏洞。\n\n这里有一个简单的随机数生成器 XorShift64：\n\n```text\nuint64_t rng = seed; // uint64_t 一般可以认为是 unsigned long long\n\nuint64_t xorshift64(){\n    rng ^= rng << 13;\n    rng ^= rng >> 7;\n    rng ^= rng << 17;\n    return rng;\n}\n```\n\n只要提供初始种子 $seed$，不断调用 XorShift64 函数，就可以产生随机的 $0/1$ 序列：\n\n**算法 1 正确的随机序列生成器**\n\n```text\n1: rng ← seed\n2: for i ← 1 to 10^6 do\n3:     randomBit ← XorShift64() mod 2\n4:     Print(randomBit)\n5: end for\n```\n\n不幸的是，Telracs & Teloiv 代码中的随机序列生成器是不正确的：\n\n**算法 2 错误的随机序列生成器**\n\n```text\n1: lengthList ← [length₁, length₂, …, lengthₘ]\n2: for each length ∈ lengthList do\n3:     rng ← seed    ▷ 错误地将 rng 重置为了初始种子 seed\n4:     for i ← 1 to length do\n5:         randomBit ← XorShift64() mod 2\n6:         Print(randomBit)\n7:     end for\n8: end for\n```\n\n这会导致序列随机性不够强，每隔 $length_i$ 个位置，序列就会开始重复。\n\n现给出一段 $0/1$ 序列，请你判断生成它的随机序列生成器是正确的还是错误的。\n\n## Input\n\n一行一个字符串 $s$（$|s| = 10^6$），仅包含字符 `0` 或 `1`，保证该字符串由题目所描述的两种随机序列生成器之一生成。保证 $10^3 \\le length_i \\le 10^4$ 且 $\\sum_{i=1}^{m} length_i = 10^6$。但是，样例受篇幅所限，不满足前述数据范围。样例不会出现在实际测试数据中。\n\n## Output\n\n输出一行一个字符串。如果生成输入字符串的是正确的随机序列生成器，则输出 `Yes`，否则输出 `No`（大小写不敏感）。\n\n## Note\n\n在两个样例中，$seed$ 均为 $227$。第一个样例对应的随机数生成器是正确的，因为中途 $rng$ 没有重置过。第二个样例中，$lengthList = [60, 60, 60, 60, 60]$。\n\n在题面中，样例受篇幅所限，每 $60$ 个字符为一行。但实际数据中行内不会出现换行符。",
+  "pdfRawStatementMd": "2023 年第五届河南省 CCPC 大学生程序设计竞赛\n                                       郑州轻工业大学, 2023 年 5 月 7 日\n\nProblem C. Toxel 与随机数生成器\n         输入文件：         standard input\n         输出文件：         standard output\n         时间限制：         1 second\n         空间限制：         256 megabytes\n\n         题目背景：知名游戏公司 KaerfEmag 在其最新游戏 Telracs & Teloiv 中生成随机数的算法有很大的\n漏洞，生成的序列 “不够随机”，严重影响玩家的游戏体验。作为 KaerfEmag 公司的项目负责人，Toxel\n需要修复这一漏洞。\n\n         这里有一个简单的随机数生成器 XorShift64：\nuint64_t rng = seed; // uint64_t 一 般 可 认 为 是 unsigned long long\n\n\nuint64_t xorshift64(){\n         rng ^= rng << 13;\n         rng ^= rng >> 7;\n         rng ^= rng << 17;\n         return rng;\n}\n\n\n         只要提供初始种子 seed，不断调用 XorShift64 函数，就可以产生随机的 0/1 序列：\n\n算法 1 正确的随机序列生成器\n 1: rng ← seed\n    2: for i ← 1 to 106 do\n    3:    randomBit ← XorShift64() mod 2\n    4:    Print(randomBit)\n    5: end for\n\n\n         不幸的是，Telracs & Teloiv 代码中的随机序列生成器是不正确的：\n\n算法 2 错误的随机序列生成器\n 1: lengthList ← [length1 , length2 , . . . , lengthm ]\n    2: for each length ∈ lengthList do\n    3:    rng ← seed                                            ▷ 错误地将 rng 重置为了初始种子 seed\n    4:    for i ← 1 to length do\n    5:       randomBit ← XorShift64() mod 2\n    6:       Print(randomBit)\n    7:    end for\n    8: end for\n\n\n         这会导致序列随机性不够强，每隔 lengthi 个位置，序列就会开始重复。\n\n         现给出一段 0/1 序列，请你判断生成它的随机序列生成器是正确的还是错误的。\n\n\n                                                 第 3 页，共 20 页\n\n2023 年第五届河南省 CCPC 大学生程序设计竞赛\n                             郑州轻工业大学, 2023 年 5 月 7 日\n输入格式\n  一行一个字符串 s（|s| = 106 ），仅包含字符 0 或 1，保证该字符串由题目所描述的两种随机序列生\n                                 P\n成器之一生成。 .\n       保. 证 103 ≤ lengthi ≤ 104 且 m                6\n                                   i=1 lengthi = 10 。但是，样例受篇幅所限，不满足前述\n数据范围。样例不会出现在实际测试数据中。\n\n输出格式\n      输出一行一个字符串。如果生成输入字符串的是正确的随机序列生成器，则输出 Yes，否则输出 No\n（大小写不敏感）。\n\n样例\n                                 standard input\n 000101110010010000111000100000010001000001101111001010010110\n 000101001011011010111011100010101101110111000101101011010000\n 010001110000000010111010101010011001110010011011010101111001\n 001100100100100110001011101000101100010111100110100011000010\n 001101011001111101011010000110101010010000000111010101110110\n                                standard output\n Yes\n\n                                 standard input\n 000101110010010000111000100000010001000001101111001010010110\n 000101110010010000111000100000010001000001101111001010010110\n 000101110010010000111000100000010001000001101111001010010110\n 000101110010010000111000100000010001000001101111001010010110\n 000101110010010000111000100000010001000001101111001010010110\n                                standard output\n No\n\n\n提示\n      在两个样例中，seed 均为 227。第一个样例对应的随机数生成器是正确的，因为中途 rng 没有重置\n过。第二个样例中，lengthList = [60, 60, 60, 60, 60]。\n\n      在题面中，样例受篇幅所限，每 60 个字符为一行。但实际数据中行内不会出现换行符。\n\n\n                                    第 4 页，共 20 页",
+  "statementPdf": "https://codeforces.com/gym/104354/attachments/download/20061/statements_2.pdf#page=4",
+  "statementPdfName": "statements_2.pdf",
+  "statementPdfPages": "4-5",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "000101110010010000111000100000010001000001101111001010010110\n000101001011011010111011100010101101110111000101101011010000\n010001110000000010111010101010011001110010011011010101111001\n001100100100100110001011101000101100010111100110100011000010\n001101011001111101011010000110101010010000000111010101110110",
+      "output": "Yes"
+    },
+    {
+      "input": "000101110010010000111000100000010001000001101111001010010110\n000101110010010000111000100000010001000001101111001010010110\n000101110010010000111000100000010001000001101111001010010110\n000101110010010000111000100000010001000001101111001010010110\n000101110010010000111000100000010001000001101111001010010110",
+      "output": "No"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T22:47:25.663Z",
+  "pdfFormattedAt": "2026-12-06T22:47:54.979Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-06T22:47:54.979Z",
+  "translateModel": "官方原文"
+}

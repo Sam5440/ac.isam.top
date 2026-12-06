@@ -1,0 +1,26 @@
+{
+  "id": "106714a",
+  "platform": "cf-gyms",
+  "contestId": 106714,
+  "index": "A",
+  "title": "Vote",
+  "titleZh": "投票",
+  "url": "https://codeforces.com/gym/106714/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "The first major village, Zhangjia Village, has reached its once-in-a-decade election for village chief.\n\nThis year, there are two candidates for village chief: Wang Xiaochang and Liu Xiaopeng.\n\nEach villager has their own preference level for the two candidates, represented by an integer $a$. Specifically:\n\n- $a \\gt 0$ means the villager will vote for Xiaochang.\n- $a \\lt 0$ means the villager will vote for Xiaopeng.\n- $a = 0$ means the villager may vote for either candidate.\n\nTo secure the election, both candidates can use their \"money power\" to sway votes. This ability can be used infinitely, and each use costs 1 yuan to increase or decrease someone's preference level by 1.\n\nXiao Ming, as an observer, happily recorded the highlights of the election in the $Q$ minutes leading up to it.\n\nSpecifically, from $Q$ minutes before the election to 1 minute before the election, one of the following three events occurred every minute:\n\n1. '1 x y': A group of $x$ villagers with a preference level of $y$ arrives at the polling station.\n2. '2 k': Wang Xiaochang repeatedly uses his money power on the villager whose preference level is closest to 0 and not currently voting for him until at least $k$ villagers are confirmed to vote for him. If at the start of the minute, there are already at least $k$ villagers voting for him, nothing is done.\n3. '3 k': Liu Xiaopeng repeatedly uses his money power on the villager whose preference level is closest to 0 and not currently voting for him until at least $k$ villagers are confirmed to vote for him. If at the start of the minute, there are already at least $k$ villagers voting for him, nothing is done.\n\nNow, Xiao Ming has returned home and is organizing his records. Please help Xiao Ming calculate how much money each candidate spent in each minute for records of type '2' or '3'.\n\n## Input\n\nThe first line of input contains a positive integer $Q$, representing the number of records.\n\nThe next $Q$ lines each begin with an integer $opt$ ($1 \\le opt \\le 3$) indicating the record type.\n\n- For $opt = 1$, it is followed by $x$ and $y$.\n- For $opt = 2$ or $3$, it is followed by $k$.\n\n$1 \\le Q \\le 2 \\times 10^5$\n\n$1 \\le x \\le 10^5$\n\n$-10^8 \\le y \\le 10^8$\n\n$k \\ge 1$\n\nIt is guaranteed that for any record with $opt = 2$ or $3$, there are at least $k$ voters who arrived before that record.\n\n## Output\n\nFor each record with $opt = 2$ or $opt = 3$, output a single integer on a new line representing the amount of money spent.",
+  "statementZhMd": "第一大村张家村迎来了十年一度的村长选举。\n\n今年有两位村长候选人：王小昌和刘小鹏。\n\n每位村民对两位候选人都有自己的倾向值，用一个整数 $a$ 表示。具体来说：\n\n- $a \\gt 0$ 表示这位村民会投票给小昌。\n- $a \\lt 0$ 表示这位村民会投票给小鹏。\n- $a = 0$ 表示这位村民可能投票给任意一位候选人。\n\n为了确保当选，两位候选人都可以使用自己的“钞能力”来改变村民的投票意向。这个能力可以使用任意多次，每次花费 1 元，使某位村民的倾向值增加或减少 1。\n\n小明作为观察员，兴致勃勃地记录了选举前 $Q$ 分钟内的精彩瞬间。\n\n具体来说，从选举前 $Q$ 分钟到选举前 1 分钟，每分钟都会发生以下三种事件之一：\n\n1. '1 x y'：一群倾向值均为 $y$ 的村民到达投票站，共有 $x$ 人。\n2. '2 k'：王小昌不断对当前不会确定投票给他、且倾向值最接近 0 的村民使用钞能力，直到至少有 $k$ 位村民确定会投票给他。如果这一分钟开始时，已经有至少 $k$ 位村民确定会投票给他，则什么也不做。\n3. '3 k'：刘小鹏不断对当前不会确定投票给他、且倾向值最接近 0 的村民使用钞能力，直到至少有 $k$ 位村民确定会投票给他。如果这一分钟开始时，已经有至少 $k$ 位村民确定会投票给他，则什么也不做。\n\n现在，小明回到家中，正在整理记录。请你帮助小明计算：对于每条类型为 '2' 或 '3' 的记录，相应的候选人在这一分钟内花费了多少钱。\n\n## 输入格式\n\n输入的第一行包含一个正整数 $Q$，表示记录的条数。\n\n接下来 $Q$ 行，每行首先包含一个整数 $opt$（$1 \\le opt \\le 3$），表示记录的类型。\n\n- 对于 $opt = 1$，后面接着两个整数 $x$ 和 $y$。\n- 对于 $opt = 2$ 或 $3$，后面接着一个整数 $k$。\n\n$1 \\le Q \\le 2 \\times 10^5$\n\n$1 \\le x \\le 10^5$\n\n$-10^8 \\le y \\le 10^8$\n\n$k \\ge 1$\n\n保证对于每条 $opt = 2$ 或 $3$ 的记录，在该条记录之前已经到达的选民至少有 $k$ 人。\n\n## 输出格式\n\n对于每条 $opt = 2$ 或 $opt = 3$ 的记录，在单独一行输出一个整数，表示花费的金额。",
+  "samples": [
+    {
+      "input": "6\n1 10 10\n1 10 -10\n1 10 0\n2 30\n3 30\n3 20\n",
+      "output": "120\n150\n0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:48:34.173Z",
+  "translatedAt": "2026-12-06T22:52:31.827Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

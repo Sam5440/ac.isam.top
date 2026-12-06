@@ -1,0 +1,38 @@
+{
+  "id": "106416f",
+  "platform": "cf-gyms",
+  "contestId": 106416,
+  "index": "F",
+  "title": "Fun with Balls",
+  "titleZh": "小球的乐趣",
+  "url": "https://codeforces.com/gym/106416/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Antonella has $N$ colored balls, and she wants to build a stable pile of balls with them. For a pile to be stable, every ball must either lie on the ground, or be placed exactly on top of two other balls. Also, balls lying on the ground must be tightly packed, which means that there should be no empty space between them. The picture below shows three arrangements of balls; the one on the left is a stable pile, while the other two are failed attempts.\n\n![image](https://espresso.codeforces.com/e2fff4930cb877c256f3ac297e8ba0c529462be2.png)\n\nAntonella wants to build her stable pile in an incremental process. First, she will pick a ball and place it on the ground, forming a stable pile made of a single ball. Then, she will add the other $N-1$ balls to the pile, one at a time, keeping the pile stable at every step. If there are multiple places where Antonella could add a ball, she will choose the highest place (relative to the ground). If there are still multiple options, she can choose any of them.\n\nA set of balls in a stable pile is considered connected if, for any two balls $s$ and $t$ in the set, there is a sequence of balls $s={b_0}, {b_1}, \\ldots, {b_k}=t$ such that $b_{i-1}$ touches $b_i$ for ${i}={1}, {2}, \\ldots, {k}$. A cluster is a connected set of balls of the same color. The size of a cluster is the number of balls in it. The stable pile in the picture above has two red clusters of sizes $3$ and $1$, a green cluster of size $3$, and a blue cluster of size $6$. Given the colors of the balls in the order in which Antonella will use them, you must tell the maximum size among all clusters of all possible stable pile s that she can build.\n\n## Input\n\nThe first line contains an integer $N$ $(1 \\le N \\le 150)$ indicating the number of balls.\n\nThe second line contains $N$ integers ${K_1}, {K_2}, \\ldots, {K_N}$ ($1 \\le K_i \\le 150$ for ${i}={1}, {2}, \\ldots, {N}$), where $K_i$ is the color of the $i$-th ball that Antonella will add to her pile.\n\n## Output\n\nOutput a single line with an integer indicating the maximum size among all clusters of all possible stable pile s that Antonella can build.\n\n## Note\n\n**Explanation for example 1**\n\nAntonella will place the first ball (color $1$) on the ground. She will place the second ball (color $2$) on the ground too, but it can be either on the left or on the right of the first ball. When inserting the third ball (color $1$), she will place it on top of the first two balls. Regardless of the choice Antonella makes for the second ball, she will get a stable pile with a cluster of size $2$ (color $1$) and a cluster of size $1$ (color $2$). Thus, the maximum size among all clusters of all possible stable pile s is $2$.",
+  "statementZhMd": "Antonella 有 $N$ 个彩色小球，她想用这些小球搭建一个稳定的球堆。要使球堆稳定，每个小球都必须位于地面上，或恰好放在另外两个小球的上方。此外，地面上的小球必须紧密排列，也就是说，它们之间不能有空隙。下图展示了三种小球的摆放方式；最左边的是一个稳定的球堆，而另外两种都是失败的尝试。\n\n![image](https://espresso.codeforces.com/e2fff4930cb877c256f3ac297e8ba0c529462be2.png)\n\nAntonella 想逐个添加小球来搭建稳定的球堆。首先，她会选取一个小球并将其放在地面上，形成一个仅由一个小球组成的稳定球堆。然后，她会将其余 $N-1$ 个小球逐个加入球堆，并在每一步都保持球堆稳定。如果有多个位置可以放置小球，她会选择距离地面最高的位置。如果仍有多个可选位置，她可以任选一个。\n\n对于稳定球堆中的一个小球集合，如果集合中任意两个小球 $s$ 和 $t$ 之间都存在一个小球序列 $s={b_0}, {b_1}, \\ldots, {b_k}=t$，使得对于 ${i}={1}, {2}, \\ldots, {k}$，$b_{i-1}$ 都与 $b_i$ 相接触，则称这个集合是连通的。一个簇是由颜色相同的小球组成的连通集合。簇的大小是其中小球的数量。上图中的稳定球堆包含两个大小分别为 $3$ 和 $1$ 的红色簇、一个大小为 $3$ 的绿色簇，以及一个大小为 $6$ 的蓝色簇。给定 Antonella 使用小球的顺序及其颜色，你需要求出她能够搭建的所有稳定球堆中，所有簇的大小的最大值。\n\n## 输入格式\n\n第一行包含一个整数 $N$ $(1 \\le N \\le 150)$，表示小球的数量。\n\n第二行包含 $N$ 个整数 ${K_1}, {K_2}, \\ldots, {K_N}$（$1 \\le K_i \\le 150$，其中 ${i}={1}, {2}, \\ldots, {N}$），其中 $K_i$ 表示 Antonella 加入球堆的第 $i$ 个小球的颜色。\n\n## 输出格式\n\n输出一行，包含一个整数，表示 Antonella 能够搭建的所有稳定球堆中，所有簇的大小的最大值。\n\n## 说明\n\n**样例 1 解释**\n\nAntonella 会将第一个小球（颜色为 $1$）放在地面上。她也会将第二个小球（颜色为 $2$）放在地面上，但它既可以放在第一个小球的左侧，也可以放在右侧。加入第三个小球（颜色为 $1$）时，她会将其放在前两个小球的上方。无论 Antonella 将第二个小球放在哪一侧，最终得到的稳定球堆都会包含一个大小为 $2$ 的簇（颜色为 $1$）和一个大小为 $1$ 的簇（颜色为 $2$）。因此，所有可能的稳定球堆中，所有簇的大小的最大值为 $2$。",
+  "samples": [
+    {
+      "input": "3\n1 2 1\n",
+      "output": "2\n"
+    },
+    {
+      "input": "3\n1 1 1\n",
+      "output": "3\n"
+    },
+    {
+      "input": "4\n1 5 5 1\n",
+      "output": "2\n"
+    },
+    {
+      "input": "6\n1 2 2 1 2 3\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:56:10.485Z",
+  "translatedAt": "2026-12-06T22:56:44.684Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
