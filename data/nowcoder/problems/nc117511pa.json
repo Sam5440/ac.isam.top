@@ -4,14 +4,14 @@
   "contestId": "117511",
   "index": "A",
   "title": "Link with Checksum",
-  "titleZh": null,
+  "titleZh": "Link 与校验和",
   "url": "https://ac.nowcoder.com/acm/contest/117511/A",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nLink has invented an algorithm called CRC-LINK. In order to calculate CRC-LINK checksum of a datagram, let's assume the input byte array as $D$ and the CRC-LINK polynomial as $P$ ($P=\\text{0x04C11DB7}$), and follow the three steps below.\n\n1. Treat each byte of the input byte array $D$ as an 8-bit binary number. Append 32 zero bits to the end of $D$, creating an initial remainder $R$.\\\n2. Repeat the following step for $N$ times, where $N$ is the number of bits in $D$.\\\n- If the most significant bit of $R$ is 1, shift $R$ one bit to the left, **then** perform an XOR operation: XOR **the most significant 32 bits** of $R$ with the CRC-LINK polynomial $P$.\\\n  - Otherwise, just shift $R$ one bit to the left.\\\n3. The most significant 32 bits of $R$ is the CRC-LINK checksum of $D$.\\\n\nFor example, if $D$ = {0x01, 0x02}, the CRC-LINK checksum can be calculated by:\n\n```\n00000001 00000010 00000000 00000000 00000000 00000000\n(shift left for 7 bits)\n10000001 00000000 00000000 00000000 00000000 00000000\n(shift left for 1 bit, then xor P)\n00000110 11000001 00011101 10110111 00000000 00000000\n(shift left for 5 bits)\n11011000 00100011 10110110 11100000 00000000 00000000\n(shift left for 1 bit, then xor P)\n10110100 10000110 01110000 01110111 00000000 00000000\n(shift left for 1 bit, then xor P)\n01101101 11001101 11111101 01011001 00000000 00000000\n(shift left for 1 bit)\n11011011 10011011 11111010 10110010 00000000 00000000\n(since we have shifted 16 bits in total, the left 32 bits above is what we need)\n```\n\nPlease note that CRC-LINK may be slightly different from CRC32.\n\nFor a datagram consisting of three parts: a header ($n_1$ bytes), a checksum ($4$ bytes), and a footer ($n_2$ bytes), the header and footer are given, while the checksum needs to be determined by you. You should choose a checksum that matches the CRC-LINK calculation result of the entire datagram. Formally, you should make sure CRC-LINK(concat(header,YourAnswer,footer)) equals to YourAnswer.\n\nYou may refer the example explanation for better understanding of how to check your answer.\n\n## 输入格式\n\nThe first line contains two integers, $n_1$ and $n_2$ ($1 \\le n_1, n_2 \\le 10^5$), representing the lengths of the header and footer, respectively.\n\nThe second line contains $n_1$ integers, where the $i$-th integer $a_i$ ($0 \\le a_i < 2^8$) represents the value of the $i$-th byte in the header.\n\nThe third line contains $n_2$ integers, where the $i$-th integer $b_i$ ($0 \\le b_i < 2^8$) represents the value of the $i$-th byte in the footer.\n\n## 输出格式\n\n```\nIf a feasible checksum exists, output the checksum value (in decimal). Otherwise, output `-1'.\n\nIf multiple feasible solutions exist, you can output any one of them.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nLink 发明了一种名为 CRC-LINK 的算法。为了计算一个数据报的 CRC-LINK 校验和，设输入字节数组为 $D$，CRC-LINK 多项式为 $P$（$P=\\text{0x04C11DB7}$），然后执行以下三个步骤。\n\n1. 将输入字节数组 $D$ 中的每个字节视为一个 8 位二进制数。在 $D$ 的末尾追加 32 个零位，得到初始余数 $R$。\\\n2. 将以下步骤重复执行 $N$ 次，其中 $N$ 是 $D$ 的位数。\\\n- 如果 $R$ 的最高位为 1，则将 $R$ 左移一位，**然后**执行异或运算：将 $R$ 的**最高 32 位**与 CRC-LINK 多项式 $P$ 异或。\\\n  - 否则，仅将 $R$ 左移一位。\\\n3. $R$ 的最高 32 位即为 $D$ 的 CRC-LINK 校验和。\\\n\n例如，若 $D$ = {0x01, 0x02}，则可以按如下过程计算 CRC-LINK 校验和：\n\n```\n00000001 00000010 00000000 00000000 00000000 00000000\n(shift left for 7 bits)\n10000001 00000000 00000000 00000000 00000000 00000000\n(shift left for 1 bit, then xor P)\n00000110 11000001 00011101 10110111 00000000 00000000\n(shift left for 5 bits)\n11011000 00100011 10110110 11100000 00000000 00000000\n(shift left for 1 bit, then xor P)\n10110100 10000110 01110000 01110111 00000000 00000000\n(shift left for 1 bit, then xor P)\n01101101 11001101 11111101 01011001 00000000 00000000\n(shift left for 1 bit)\n11011011 10011011 11111010 10110010 00000000 00000000\n(since we have shifted 16 bits in total, the left 32 bits above is what we need)\n```\n\n请注意，CRC-LINK 可能与 CRC32 略有不同。\n\n一个数据报由三部分组成：首部（$n_1$ 字节）、校验和（$4$ 字节）和尾部（$n_2$ 字节）。首部和尾部已给定，校验和则需要由你确定。你应选择一个校验和，使其等于整个数据报的 CRC-LINK 计算结果。形式化地说，你需要保证 CRC-LINK(concat(header,YourAnswer,footer)) 等于 YourAnswer。\n\n你可以参考样例解释，以更好地理解如何检查你的答案。\n\n## 输入格式\n\n第一行包含两个整数 $n_1$ 和 $n_2$（$1 \\le n_1, n_2 \\le 10^5$），分别表示首部和尾部的长度。\n\n第二行包含 $n_1$ 个整数，其中第 $i$ 个整数 $a_i$（$0 \\le a_i < 2^8$）表示首部中第 $i$ 个字节的值。\n\n第三行包含 $n_2$ 个整数，其中第 $i$ 个整数 $b_i$（$0 \\le b_i < 2^8$）表示尾部中第 $i$ 个字节的值。\n\n## 输出格式\n\n```\nIf a feasible checksum exists, output the checksum value (in decimal). Otherwise, output `-1'.\n\nIf multiple feasible solutions exist, you can output any one of them.\n```",
   "samples": [
     {
       "input": "1 2\n114\n51 4",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:20:39.886Z"
+  "fetchedAt": "2026-12-06T17:20:39.886Z",
+  "translatedAt": "2026-12-06T18:13:51.442Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

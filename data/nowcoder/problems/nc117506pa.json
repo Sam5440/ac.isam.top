@@ -4,14 +4,14 @@
   "contestId": "117506",
   "index": "A",
   "title": "Puzzle: X-Sums Sudoku",
-  "titleZh": null,
+  "titleZh": "谜题：X 和数独",
   "url": "https://ac.nowcoder.com/acm/contest/117506/A",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 4000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nAn $n\\times m$ sudoku puzzle is a grid consisting of $m\\times n$ regions, and each region contains $n\\times m$ cells. Hence an $n\\times m$ sudoku puzzle contains $nm\\times nm$ cells. Every integer from $1$ to $nm$ occurs exactly once in each row, each column, and each region of an $n\\times m$ sudoku puzzle.\n\nListing the integers in a row or a column starting from some direction as a sequence of length $nm$, $X$ is the first integer of the sequence, and X-sum is the sum of the first $X$ integers of the sequence.\n\n![image](https://uploadfiles.nowcoder.com/images/20220811/0_1660194729122/701CCAF6EC1641A9FF778FD0B862E5A2)\n\nThe above figure is a $4\\times 2$ sudoku puzzle with X-sums. The $7$-th row listed from right to left is $[3,4,1,2,7,8,5,6]$ and the first integer $X$ is $3$, so the X-sum of the $7$-th row from the direction right is $8=3+4+1$.\n\nGiven two positive integers $n$ and $m$, a direction $d$, and an index $x$, you need to find the X-sum of the $x$-th row or $x$-th column from the direction $d$ in **the lexicographically smallest** $2^n\\times 2^m$ sudoku.\n\nDenoting $a_{i,j}$ as the $i$-th row and the $j$-th column of a sudoku puzzle $a$, a sudoku puzzle $a$ is lexicographically smaller than a sudoku puzzle $b$ of the same size if there exists $i$ and $j$ satisfying that $a_{i,j}<b_{i,j}$, that $a_{x,y}=b_{x,y}$ for all $x<i$, and that $a_{x,y}=b_{x,y}$ for all $x=i$ and $y<j$. You can find that the above is the lexicographically smallest $4\\times 2$ sudoku puzzle.\n\n## 输入格式\n\nThere are multiple test cases. The first line of input contains an integer $T$($1\\le T\\le 10^5$), the number of test cases.\n\nFor each test case:\n\nThe only line contains two integers $n$ and $m$ ($1\\le n$, $m\\le 30$), a string $d$, and an integer $x$ ($1\\le x\\le2^{n+m}$). $2^n\\times 2^m$ is the size of the sudoku puzzle. $d$ is the direction of X sum, and it is one of \"left\", \"right\", \"top\", and \"bottom\". $x$ is the index of a row or a column.\n\n## 输出格式\n\nFor each test case:\n\nOutput an integer -- the X-sum of the $x$-th row or $x$-th column from the direction $d$ in **the lexicographically smallest** $2^n\\times 2^m$ sudoku.\n\nNote that the answer may exceed $2^{64}-1$. Consider using __int128_t in C++, BigInteger in Java or Kotlin, or int in Python.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n一个 $n\\times m$ 数独谜题是一个由 $m\\times n$ 个区域组成的网格，每个区域包含 $n\\times m$ 个单元格。因此，一个 $n\\times m$ 数独谜题包含 $nm\\times nm$ 个单元格。在 $n\\times m$ 数独谜题的每一行、每一列和每个区域中，整数 $1$ 到 $nm$ 都恰好出现一次。\n\n从某个方向开始，将一行或一列中的整数依次列出，得到一个长度为 $nm$ 的序列。$X$ 是这个序列的第一个整数，X 和是该序列前 $X$ 个整数之和。\n\n![image](https://uploadfiles.nowcoder.com/images/20220811/0_1660194729122/701CCAF6EC1641A9FF778FD0B862E5A2)\n\n上图是一个带有 X 和的 $4\\times 2$ 数独谜题。从右向左列出第 $7$ 行，得到序列 $[3,4,1,2,7,8,5,6]$，其第一个整数 $X$ 为 $3$，因此从右侧开始计算的第 $7$ 行的 X 和为 $8=3+4+1$。\n\n给定两个正整数 $n$ 和 $m$、一个方向 $d$ 以及一个下标 $x$，你需要求出**字典序最小的** $2^n\\times 2^m$ 数独中，从方向 $d$ 开始的第 $x$ 行或第 $x$ 列的 X 和。\n\n设 $a_{i,j}$ 表示数独谜题 $a$ 的第 $i$ 行、第 $j$ 列中的数。如果存在 $i$ 和 $j$，使得 $a_{i,j}<b_{i,j}$，且对所有 $x<i$，都有 $a_{x,y}=b_{x,y}$，并且对所有 $x=i$ 且 $y<j$ 的位置，都有 $a_{x,y}=b_{x,y}$，则称数独谜题 $a$ 的字典序小于同尺寸的数独谜题 $b$。可以看出，上图所示的是字典序最小的 $4\\times 2$ 数独谜题。\n\n## 输入格式\n\n输入包含多组测试用例。第一行包含一个整数 $T$（$1\\le T\\le 10^5$），表示测试用例的数量。\n\n对于每组测试用例：\n\n仅一行包含两个整数 $n$ 和 $m$（$1\\le n$, $m\\le 30$）、一个字符串 $d$ 和一个整数 $x$（$1\\le x\\le2^{n+m}$）。数独谜题的尺寸为 $2^n\\times 2^m$。$d$ 表示计算 X 和的方向，取值为 \"left\"、\"right\"、\"top\" 和 \"bottom\" 之一。$x$ 表示行或列的下标。\n\n## 输出格式\n\n对于每组测试用例：\n\n输出一个整数，表示**字典序最小的** $2^n\\times 2^m$ 数独中，从方向 $d$ 开始的第 $x$ 行或第 $x$ 列的 X 和。\n\n注意，答案可能超过 $2^{64}-1$。请考虑在 C++ 中使用 __int128_t，在 Java 或 Kotlin 中使用 BigInteger，或在 Python 中使用 int。",
   "samples": [
     {
       "input": "4\n2 1 top 1\n2 1 bottom 2\n2 1 left 3\n2 1 right 4",
@@ -23,5 +23,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:20:50.893Z"
+  "fetchedAt": "2026-12-06T17:20:50.893Z",
+  "translatedAt": "2026-12-06T18:16:58.226Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

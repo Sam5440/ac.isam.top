@@ -4,14 +4,14 @@
   "contestId": "108218",
   "index": "M",
   "title": "Monotone Chain",
-  "titleZh": null,
+  "titleZh": "单调链",
   "url": "https://ac.nowcoder.com/acm/contest/108218/M",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\n> See Problem N for PDF statements.\n\nIn computational geometry, polygon triangulation is the decomposition of a polygonal area into a set of triangles. Over time, a number of algorithms have been proposed to triangulate a polygon. One of the special cases is the triangulation of the **monotone polygon**. It is proved that a monotone polygon can be triangulated in linear time.\n\nA polygon $P$ is called monotone with respect to a straight line $L$, if every line orthogonal to $L$ intersects the boundary of $P$ at most twice. For many practical purposes, this definition may be extended to allow cases when some edges of $P$ are orthogonal to $L$.\n\nA monotone polygon can be split into two **monotone polygonal chains**. A polygonal chain is a connected series of line segments, which can be specified by a sequence of points $\\{A_1,A_2,\\dots,A_n\\}$. Similarly, a polygonal chain $C$ is called monotone with respect to a straight line $L$, if every line orthogonal to $L$ intersects $C$ at most once, or some line segments of $C$ are orthogonal to $L$.\n\nIn this problem, we denote a **directed line** $L_{\\mathbf{a,b}}$ by a point $\\mathbf{a}$ and a direction vector $\\mathbf{b}$ where $L_{\\mathbf{a,b}}=\\{\\mathbf{a}+\\lambda\\mathbf{b}|\\lambda\\in\\mathbb{R}\\}$. We define a polygonal chain $C=\\{A_1,A_2,\\dots,A_n\\}$ to be monotone with respect to a directed line $L_{\\mathbf{a,b}}$ if the following condition is satisfied:\n\n- For any $1 \\le i < j \\le n$, $(\\mathbf{OA_i}-\\mathbf{a})\\cdot\\mathbf{b}\\le(\\mathbf{OA_j}-\\mathbf{a})\\cdot\\mathbf{b}$.\n\nHere, $\\mathbf{OA_i}$ means the coordinate of the point $A_i$, and \"$\\cdot$'' means the dot product of vectors.\n\nNow given the $n$ points in a polygonal chain $C$, please determine whether there exists a directed line $L_{\\mathbf{a,b}}$ such that $C$ is monotone with respect to $L_{\\mathbf{a,b}}$.\n\n## 输入格式\n\nThe first line contains an integer $n$ ($1 \\le n \\le 10^5$), indicating the number of points in the polygonal chain.\n\nEach of the next $n$ lines contains two integers $x,y$ ($-10^5 \\le x,y \\le 10^5$), indicating the coordinates of the points in the polygonal chain. Please note that there may be identical points, even two adjacent points.\n\n## 输出格式\n\nIf there exists a directed line $L_{\\mathbf{a,b}}$ such that the polygonal chain is monotone with respect to $L_{\\mathbf{a,b}}$, output $\\texttt{YES}$ in the first line. Then output four integers $x_1,y_1,x_2,y_2$ ($-10^9 \\le x_1,y_1,x_2,y_2 \\le 10^9$, $(x_2,y_2)\\neq(0,0)$) in the second line, indicating that $\\mathbf{a}=(x_1,y_1)$ and $\\mathbf{b}=(x_2,y_2)$. If there are multiple answers, output any.\n\nOtherwise, output $\\texttt{NO}$ in a single line.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n> PDF 版题面请参见 N 题。\n\n在计算几何中，多边形三角剖分是指将一个多边形区域分解为若干个三角形。长期以来，人们提出了多种多边形三角剖分算法。其中一种特殊情形是对**单调多边形**进行三角剖分。已有证明表明，单调多边形可以在线性时间内完成三角剖分。\n\n如果每条与直线 $L$ 垂直的直线与多边形 $P$ 的边界至多相交两次，则称多边形 $P$ 关于直线 $L$ 单调。在许多实际应用中，可以扩展这一定义，允许 $P$ 的某些边与 $L$ 垂直。\n\n一个单调多边形可以拆分为两条**单调折线**。折线是由一系列首尾相接的线段构成的，可以用点序列 $\\{A_1,A_2,\\dots,A_n\\}$ 表示。类似地，如果每条与直线 $L$ 垂直的直线与折线 $C$ 至多相交一次，或 $C$ 的某些线段与 $L$ 垂直，则称折线 $C$ 关于直线 $L$ 单调。\n\n在本题中，我们用一个点 $\\mathbf{a}$ 和一个方向向量 $\\mathbf{b}$ 表示一条**有向直线** $L_{\\mathbf{a,b}}$，其中 $L_{\\mathbf{a,b}}=\\{\\mathbf{a}+\\lambda\\mathbf{b}|\\lambda\\in\\mathbb{R}\\}$。如果满足以下条件，则定义折线 $C=\\{A_1,A_2,\\dots,A_n\\}$ 关于有向直线 $L_{\\mathbf{a,b}}$ 单调：\n\n- 对于任意 $1 \\le i < j \\le n$，都有 $(\\mathbf{OA_i}-\\mathbf{a})\\cdot\\mathbf{b}\\le(\\mathbf{OA_j}-\\mathbf{a})\\cdot\\mathbf{b}$。\n\n这里，$\\mathbf{OA_i}$ 表示点 $A_i$ 的坐标，符号“$\\cdot$”表示向量的点积。\n\n现在给定折线 $C$ 上的 $n$ 个点，请判断是否存在一条有向直线 $L_{\\mathbf{a,b}}$，使得 $C$ 关于 $L_{\\mathbf{a,b}}$ 单调。\n\n## 输入格式\n\n第一行包含一个整数 $n$（$1 \\le n \\le 10^5$），表示折线上的点数。\n\n接下来 $n$ 行，每行包含两个整数 $x,y$（$-10^5 \\le x,y \\le 10^5$），表示折线上各点的坐标。请注意，可能存在重合的点，甚至两个相邻的点也可能重合。\n\n## 输出格式\n\n如果存在一条有向直线 $L_{\\mathbf{a,b}}$，使得该折线关于 $L_{\\mathbf{a,b}}$ 单调，则在第一行输出 $\\texttt{YES}$。然后在第二行输出四个整数 $x_1,y_1,x_2,y_2$（$-10^9 \\le x_1,y_1,x_2,y_2 \\le 10^9$，$(x_2,y_2)\\neq(0,0)$），表示 $\\mathbf{a}=(x_1,y_1)$ 且 $\\mathbf{b}=(x_2,y_2)$。如果有多个答案，输出任意一个即可。\n\n否则，单独一行输出 $\\texttt{NO}$。",
   "samples": [
     {
       "input": "4\n0 1\n2 0\n0 3\n4 3",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:29:08.818Z"
+  "fetchedAt": "2026-12-06T17:29:08.818Z",
+  "translatedAt": "2026-12-06T18:20:39.833Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

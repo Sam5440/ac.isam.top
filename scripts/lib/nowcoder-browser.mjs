@@ -52,7 +52,7 @@ export class NowcoderBlockedError extends Error {
  *  - goto(url, opts) → { status, html, url }
  *  - fetchInPage(urls, opts) → [{ url, status, text, error? }]
  */
-export async function withNowcoderBrowser(fn, { headless = true, onBlocked } = {}) {
+export async function withNowcoderBrowser(fn, { headless = true, onBlocked, warmup = true } = {}) {
   const browser = await chromium.launch({ headless });
   try {
     // 全新匿名 context：无 storageState、无持久化 profile、无扩展。
@@ -72,6 +72,23 @@ export async function withNowcoderBrowser(fn, { headless = true, onBlocked } = {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
+
+    // 先导航到站点源站，再交给回调。
+    //
+    // 为什么必须做（2026-12-06 事故根因）：新建的 page 停在 about:blank，文档源是
+    // opaque origin，`fetch('https://ac.nowcoder.com/...')` 会因为跨源直接抛
+    // "Failed to fetch"，于是 fetchInPage 的每一项都退化成串行 goto；而 problem-list
+    // 是 JSON，goto 打开的是 Chrome 内置 JSON 查看器页面（`<pre>` 包着 JSON），
+    // JSON.parse 必然失败 → 一路写 "list: problem-list failed"，看起来像「上下文坏了」。
+    // 落到源站后同源 fetch 才真正可用（一次导航，代价可忽略）。
+    if (warmup) {
+      try {
+        await gotoReady(page, `${NC_ORIGIN}/`, { timeout: 30000, retries: 1, onBlocked });
+      } catch (e) {
+        // 预热失败不致命：fetchInPage 仍有 goto 回退，只是慢
+        if (e?.blocked) throw e;
+      }
+    }
 
     const api = {
       browser,

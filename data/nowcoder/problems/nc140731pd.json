@@ -4,14 +4,14 @@
   "contestId": "140731",
   "index": "D",
   "title": "Agnej",
-  "titleZh": null,
+  "titleZh": "Agnej",
   "url": "https://ac.nowcoder.com/acm/contest/140731/D",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 1024,
   "statementMd": "## 题目描述\n\nJenga is a game of physical skill created by British board game designer and author Leslie Scott. Jenga is played with 54 wooden blocks. Players take turns removing one block from any layer below the highest completed one and placing it horizontally atop the tower, perpendicular to any blocks on which it is to rest. The game ends when any portion of the tower collapses, caused by either the removal of a block or its new placement.\\\n![image](https://uploadfiles.nowcoder.com/images/20230818/0_1692294787878/32B7F22B669201FB6D17060B80F90FD0)\n\nAlice and Bob are playing Agnej, a Jenga-liked building blocks game. At the beginning, Alice build a block tower of $n+1$ layers. The blocks within each layer are oriented in the same direction, with their long sides touching, and are perpendicular to the ones in the layer immediately below. Each block is $m$ times as long as it is wide, so there are exactly $m$ positions to place blocks in each layer, numbered from $1$ to $m$. Alice and Bob take turns removing one block from any layer **except the top layer**, and the removed block **won't** be placed back atop the tower. The player who causes the tower to collapse loses the game, while the other player wins.\n\nFor simplicity, we can assume that the blocks from layer $1$ (from top to bottom) to layer $i-1$ are light enough for the blocks of layer $i$, and both Alice and Bob are careful enough when removing blocks. Therefore, the tower will collapse **if and only if** after a player removes a block of some layer $l$, there are no blocks on position $1$ through position $\\lceil \\frac{m}{2} \\rceil$ in layer $l$, or there are no blocks on position $\\lfloor \\frac{m}{2} \\rfloor + 1$ through position $m$ in layer $l$.\n\nYou are given the initial shape of the tower. Assume both Alice and Bob plays optimally and Alice plays first, please determine who will win the game.\n\n## 输入格式\n\nThe first line contains two integer $n$ and $m$ ($1\\le n, m\\le 10^5, ~1\\le n\\times m\\le 10^5$).\n\nThen follows $n$ lines. The $i$-th line contains a 0-1 string of length $m$, denoting the shape of layer $i+1$ (from top to bottom). The $j$-th bit of the string denotes whether there is a block at $j$-th position (0 denotes no while 1 denotes yes).\n\nPlease note that the top layer does not affect the answer, so it does not appear in input. The input just shows the shape from layer 2 to layer $n+1$. You can assume the top layer is not empty.\n\nIt is guaranteed that the tower won't collapse before the game starts.\n\n## 输出格式\n\n```\nPrint ``Alice'' if Alice will win the game, ``Bob'' otherwise (both without quotes).\n```\n\n## 说明\n\n```\nEnglish Statements (PDF)\n```",
-  "statementZhMd": null,
+  "statementZhMd": "<statement>\n## 题目描述\n\n叠叠乐（Jenga）是一种考验动手技巧的游戏，由英国桌游设计师兼作家 Leslie Scott 发明。叠叠乐使用 54 块木块。玩家轮流从最高的完整层下方的任意一层抽出一块木块，并将其水平放在塔顶，方向与支撑它的木块垂直。当抽出木块或重新放置木块导致塔的任何部分倒塌时，游戏结束。\\\n![image](https://uploadfiles.nowcoder.com/images/20230818/0_1692294787878/32B7F22B669201FB6D17060B80F90FD0)\n\nAlice 和 Bob 正在玩 Agnej，这是一种类似叠叠乐的积木游戏。最初，Alice 搭建了一座 $n+1$ 层的积木塔。每一层的积木朝向相同，长边相互接触，并与紧邻下方一层的积木垂直。每块积木的长度是宽度的 $m$ 倍，因此每层恰好有 $m$ 个可以放置积木的位置，编号为 $1$ 到 $m$。Alice 和 Bob 轮流从**除最顶层之外**的任意一层移走一块积木，被移走的积木**不会**再放回塔顶。导致塔倒塌的玩家输掉游戏，另一名玩家获胜。\n\n为简化问题，我们可以假设，对于第 $i$ 层的积木而言，第 $1$ 层（从上往下编号）到第 $i-1$ 层的积木足够轻，并且 Alice 和 Bob 在移走积木时都足够小心。因此，塔倒塌**当且仅当**某位玩家从某一层 $l$ 移走一块积木后，第 $l$ 层的位置 $1$ 到位置 $\\lceil \\frac{m}{2} \\rceil$ 上没有任何积木，或者第 $l$ 层的位置 $\\lfloor \\frac{m}{2} \\rfloor + 1$ 到位置 $m$ 上没有任何积木。\n\n给定积木塔的初始形态。假设 Alice 和 Bob 都采取最优策略，且 Alice 先手，请判断谁将获胜。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$（$1\\le n, m\\le 10^5, ~1\\le n\\times m\\le 10^5$）。\n\n接下来有 $n$ 行。第 $i$ 行包含一个长度为 $m$ 的 01 字符串，表示第 $i+1$ 层（从上往下编号）的形态。字符串的第 $j$ 位表示第 $j$ 个位置上是否有积木（0 表示没有，1 表示有）。\n\n请注意，最顶层不影响答案，因此输入中不包含这一层。输入仅给出第 2 层到第 $n+1$ 层的形态。你可以假设最顶层非空。\n\n保证游戏开始前塔不会倒塌。\n\n## 输出格式\n\n```\nPrint ``Alice'' if Alice will win the game, ``Bob'' otherwise (both without quotes).\n```\n\n## 说明\n\n```\nEnglish Statements (PDF)\n```\n</statement>",
   "samples": [
     {
       "input": "4 3\n111\n101\n110\n010",
@@ -27,5 +27,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:00:04.738Z"
+  "fetchedAt": "2026-12-06T17:00:04.738Z",
+  "translatedAt": "2026-12-06T18:08:56.871Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

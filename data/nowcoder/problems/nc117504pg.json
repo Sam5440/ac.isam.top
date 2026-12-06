@@ -4,14 +4,14 @@
   "contestId": "117504",
   "index": "G",
   "title": "Regular Expression",
-  "titleZh": null,
+  "titleZh": "正则表达式",
   "url": "https://ac.nowcoder.com/acm/contest/117504/G",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nGrammy has recently been interested in regular expression while focusing on cases where the alphabet consists of characters from $a$ to $z$. Today she asks NIO some questions. Each question gives string $A$, asking the minimum length of expressions matching string $A$ according to the matching rules and the number of all shortest expressions.\n\nTo learn detailed rules about how regular expressions match strings,\\\nyou can refer to [https://en.wikipedia.org/wiki/Regular_expression](https://en.wikipedia.org/wiki/Regular_expression).\n\nHere we only consider characters from 'a' to 'z', '.', '?', '*', '+', '|', '(', ')'. It is assumed that the asterisk, the question mark and the plus sign have the highest priority, then concatenation and then alternation. Parentheses can be used to change the priority. For example, $\\texttt{a(b|c)}$ can match “ab” and “ac”. If there is no ambiguity then parentheses may be omitted. For example, $\\texttt{(ab)c}$ can be written as $\\texttt{abc}$, and $\\texttt{a|(b(c*))}$ can be written as $\\texttt{a|bc*}$\n\nHere are some examples of matching:\n\n- (or): $\\texttt{gray|grey}$ can match “gray” or “grey”.\\\n\\\n- (question mark): $\\texttt{colou?r}$ matches both “color” and “colour”.\\\n\\\n- (asterisk): $\\texttt{ab*c}$ matches “ac”, “abc”, “abbc”, “abbbc”, and so on.\\\n\\\n- (plus sign): $\\texttt{ab+c}$ matches “abc”, “abbc”, “abbbc”, and so on, but not “ac”.\\\n\\\n- (wildcard): $\\texttt{a.b}$ matches any string that contains an “a”, and then any character and then “b”; and $\\texttt{a.*b}$ matches any string that contains an “a”, and then the character “b” at some later point. More precisely, “ab” can be matched by $\\texttt{a.*b}$ but not $\\texttt{a.b}$.\\\n\\\n- (concatenation): Let expression $R=\\texttt{(ab|c)}$ matches $\\{ ab, c\\}$ and expression $S=\\texttt{(d|ef)}$ matches $\\{d, ef\\}$. Then, $(RS)=\\texttt{((ab|c)(d|ef))}$ matches $\\{abd, abef, cd, cef\\}$\\\n\nIf you are not sure about whether a regular expression is valid, then you can use [https://regex101.com/](https://regex101.com/) to check its validity. Note that the character set we use is slightly different from the website.\n\n## 输入格式\n\nThe input contains only a single case.\n\nThe first line contains a single integer $Q$ ($1\\leq Q\\leq 100\\,000$), denoting the number of questions. The $i$-th line of the following $Q$ lines contain one string $A$ consisting of lowercase letters ($1\\leq |A|\\leq 200\\,000$), denoting the string $A$ of the $i$-th question. It is guaranteed that $\\sum |A|\\leq 1\\,000\\,000$.\n\n## 输出格式\n\nFor each question, output a single line containing 2 integers - the minimum length and the number to the question. Note that the answer may be extremely large, so please print it modulo $998\\,244\\,353$ instead.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nGrammy 最近对正则表达式产生了兴趣，她关注的是字符集由 $a$ 到 $z$ 的字符组成的情况。今天，她向 NIO 提出了一些问题。每个问题给出一个字符串 $A$，询问按照匹配规则，能够匹配字符串 $A$ 的表达式的最小长度，以及所有最短表达式的数量。\n\n关于正则表达式如何匹配字符串的详细规则，\\\n可以参考 [https://en.wikipedia.org/wiki/Regular_expression](https://en.wikipedia.org/wiki/Regular_expression)。\n\n这里我们只考虑 'a' 到 'z' 的字符以及 '.'、'?'、'*'、'+'、'|'、'('、')'。规定星号、问号和加号的优先级最高，其次是连接，最后是选择。可以使用括号改变优先级。例如，$\\texttt{a(b|c)}$ 可以匹配“ab”和“ac”。如果不会产生歧义，则可以省略括号。例如，$\\texttt{(ab)c}$ 可以写成 $\\texttt{abc}$，而 $\\texttt{a|(b(c*))}$ 可以写成 $\\texttt{a|bc*}$。\n\n下面是一些匹配示例：\n\n- （或）：$\\texttt{gray|grey}$ 可以匹配“gray”或“grey”。\\\n\\\n- （问号）：$\\texttt{colou?r}$ 可以匹配“color”和“colour”。\\\n\\\n- （星号）：$\\texttt{ab*c}$ 可以匹配“ac”、“abc”、“abbc”、“abbbc”等。\\\n\\\n- （加号）：$\\texttt{ab+c}$ 可以匹配“abc”、“abbc”、“abbbc”等，但不能匹配“ac”。\\\n\\\n- （通配符）：$\\texttt{a.b}$ 可以匹配含有一个“a”、紧接着任意一个字符、再紧接着一个“b”的字符串；而 $\\texttt{a.*b}$ 可以匹配含有一个“a”，且在其后某处出现字符“b”的字符串。更准确地说，“ab”可以被 $\\texttt{a.*b}$ 匹配，但不能被 $\\texttt{a.b}$ 匹配。\\\n\\\n- （连接）：设表达式 $R=\\texttt{(ab|c)}$ 匹配 $\\{ ab, c\\}$，表达式 $S=\\texttt{(d|ef)}$ 匹配 $\\{d, ef\\}$。那么，$(RS)=\\texttt{((ab|c)(d|ef))}$ 匹配 $\\{abd, abef, cd, cef\\}$\\\n\n如果你不确定一个正则表达式是否合法，可以使用 [https://regex101.com/](https://regex101.com/) 检查其合法性。注意，我们使用的字符集与该网站略有不同。\n\n## 输入格式\n\n输入仅包含一组测试数据。\n\n第一行包含一个整数 $Q$ ($1\\leq Q\\leq 100\\,000$)，表示问题的数量。接下来 $Q$ 行中的第 $i$ 行包含一个由小写字母组成的字符串 $A$ ($1\\leq |A|\\leq 200\\,000$)，表示第 $i$ 个问题中的字符串 $A$。保证 $\\sum |A|\\leq 1\\,000\\,000$。\n\n## 输出格式\n\n对于每个问题，输出一行，包含 2 个整数，分别表示所求的最小长度和最短表达式的数量。注意，答案可能非常大，因此请将数量对 $998\\,244\\,353$ 取模后输出。",
   "samples": [
     {
       "input": "2\na\nab",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:20:52.756Z"
+  "fetchedAt": "2026-12-06T17:20:52.756Z",
+  "translatedAt": "2026-12-06T18:18:02.219Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

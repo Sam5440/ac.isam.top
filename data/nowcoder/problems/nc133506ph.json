@@ -4,14 +4,14 @@
   "contestId": "133506",
   "index": "H",
   "title": "Merge the squares!",
-  "titleZh": null,
+  "titleZh": "合并正方形！",
   "url": "https://ac.nowcoder.com/acm/contest/133506/H",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nJust like all math-loving students, Bobo loves squares, especially big ones, and he loves to combine many small squares into a big one. “Exactly. That's why I drew squares on my algebra exam,” Bobo explained to his algebra professor.\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690287020636/87A184AC99D5515188276A4471DB8E49)\\\nAlgebraically,right?\n\nBecause of this, Bobo is also interested in perfect squared squares, which are squares that can be dissected into smaller squares of different sizes. The smallest order for a perfect squared square is 21, discovered by A. J. W. Duijvestijn.\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690287041036/337D7775FF249E0C34E0A221A0FB831E)\\\nPerfect Squared square of order 21\n\nHowever, it's too difficult for Bobo to assemble squares of different sizes into a big square, so he wants to start with something simpler, like assembling $n\\times n$ small squares with side length $1$ into a big square with side length $n$. Of course, Bobo cannot use only one operation to assemble all the squares together, or it would be too boring. He now has a new requirement: the number of squares merged each time must be between 2 and 50 (inclusive), and the resulting shape must still be a square.\n\nBobo doesn't know how to proceed, so he has given this problem to you. It is guaranteed that under the constraint of this problem, a valid sequence of operations always exists.\n\n## 输入格式\n\nThe only line contains an integer $n$ $(1\\leq n\\leq 1000)$, denoting the number of rows and columns of the small squares.\n\n## 输出格式\n\nOutput a number $m$ $(0\\leq m\\leq 10^6)$ in the first line, representing the number of operations. In the next $m$ lines, output three numbers $x$, $y$ and $k$ per line, representing one operation. Here, $1\\leq x\\leq n$ and $1\\leq y\\leq n$ represent the row number and column number of the upper-left corner of the merged large square after this operation ($1-n$ is used to represent the row number and column number), and $1\\leq k\\leq n$ represents the side length of the merged large square. You need to ensure that each of your operations satisfies the following conditions:\\\n1.   $x+k-1\\leq n,y+k-1\\leq n$\\\n2.   The square with side length $k$ whose upper-left corner is in cell $(x,y)$ contains only complete squares, and the number of squares is between $2$ and $50$.\n\nYou also need to ensure that after all the operations are completed, all $n \\times n$ small squares with a side length of $1$ will be pieced together to form a large square with a side length of $n$. If there are multiple valid sequence of operations, you may output any of it. Refer to the notes section for more information.\n\n## 说明\n\n```\nTo aid understanding, we provide graphical illustrations for the third sample test. The merging process in the solution for the third example is shown below (purple represents the area merged each time).\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n和所有热爱数学的学生一样，Bobo 喜欢正方形，尤其是大正方形，而且他喜欢把许多小正方形合并成一个大正方形。“没错，这就是我在代数考试中画正方形的原因。”Bobo 向他的代数教授解释道。\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690287020636/87A184AC99D5515188276A4471DB8E49)\\\n这很代数，对吧？\n\n因此，Bobo 对完美平方正方形也很感兴趣。所谓完美平方正方形，就是能够被分割成若干个大小各不相同的小正方形的正方形。完美平方正方形的最小阶数为 21，由 A. J. W. Duijvestijn 发现。\n\n![image](https://uploadfiles.nowcoder.com/images/20230725/0_1690287041036/337D7775FF249E0C34E0A221A0FB831E)\\\n21 阶完美平方正方形\n\n然而，将大小各不相同的正方形拼成一个大正方形对 Bobo 来说太难了，所以他想从简单一些的事情开始，例如将 $n\\times n$ 个边长为 $1$ 的小正方形拼成一个边长为 $n$ 的大正方形。当然，Bobo 不能只用一次操作就把所有正方形合并起来，否则就太无聊了。现在，他提出了一个新要求：每次合并的正方形数量必须在 2 到 50 之间（包含两端），且合并后的图形仍须是一个正方形。\n\nBobo 不知道该如何操作，于是将这个问题交给了你。保证在本题的约束条件下，总存在合法的操作序列。\n\n## 输入格式\n\n唯一一行包含一个整数 $n$ $(1\\leq n\\leq 1000)$，表示小正方形的行数和列数。\n\n## 输出格式\n\n第一行输出一个数 $m$ $(0\\leq m\\leq 10^6)$，表示操作次数。接下来 $m$ 行，每行输出三个数 $x$、$y$ 和 $k$，表示一次操作。其中，$1\\leq x\\leq n$ 和 $1\\leq y\\leq n$ 分别表示本次操作合并得到的大正方形左上角所在的行号和列号（行号和列号均用 $1-n$ 表示），$1\\leq k\\leq n$ 表示合并得到的大正方形的边长。你需要保证每次操作都满足以下条件：\\\n1.   $x+k-1\\leq n,y+k-1\\leq n$\\\n2.   左上角位于单元格 $(x,y)$、边长为 $k$ 的正方形区域内只包含完整的正方形，且这些正方形的数量在 $2$ 到 $50$ 之间。\n\n你还需要保证，所有操作完成后，全部 $n \\times n$ 个边长为 $1$ 的小正方形被拼成一个边长为 $n$ 的大正方形。如果存在多个合法的操作序列，你可以输出其中任意一个。更多信息请参阅说明部分。\n\n## 说明\n\n```\nTo aid understanding, we provide graphical illustrations for the third sample test. The merging process in the solution for the third example is shown below (purple represents the area merged each time).\n```",
   "samples": [
     {
       "input": "1",
@@ -27,5 +27,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:59:32.770Z"
+  "fetchedAt": "2026-12-06T17:59:32.770Z",
+  "translatedAt": "2026-12-06T18:12:55.334Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

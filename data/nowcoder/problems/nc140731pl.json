@@ -4,14 +4,14 @@
   "contestId": "140731",
   "index": "L",
   "title": "Grayscale Confusion",
-  "titleZh": null,
+  "titleZh": "灰度混淆",
   "url": "https://ac.nowcoder.com/acm/contest/140731/L",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nSometimes, you may want to print a color image in grayscale mode, either because you want to save ink or your printer can only do so. However, when you do that, you may encounter a problem: some colors that are distinct in the color image may become indistinguishable in the grayscale image. This is the information loss caused by the grayscale conversion.\\\n![image](https://uploadfiles.nowcoder.com/images/20230818/0_1692293809278/2C8C3901200EC6A785640C924ACD5A1D)\\\nOf course, a good conversion from RGB (Red, Green, Blue) to Grayscale is not unique. Here, we define a property that a good conversion must satisfy: if a color $(r, g, b)$ is strictly less than $(r', g', b')$: $r < r', g < g', b < b'$, then the conversion $f$ must hold that $f(r, g, b) < f(r', g', b')$. It means that the strict partial order on color space should be preserved.\n\nXiao Fan is given an RGB image and you want to convert it to a grayscale image. However, Xiao Fan also want to confuse Xiao Shi by intentionally mapping two specified colors to the same grayscale value, while keeping the order of the colors. Can you help Xiao Fan to find a good conversion that confuses two given colors from $n$ given colors?\n\n## 输入格式\n\nThe first line of input contains an integer $n~(2 \\leq n \\leq 1\\,000)$, representing the number of distinct colors in the RGB image.\n\nThe next $n$ lines of input each contain three integers $r_i, g_i, b_i~ (0 \\leq r_i, g_i, b_i \\leq 255)$, representing the red, green and blue components of a color $c_i$.\n\nThe two colors that should be confused is the first two colors, $c_1$ and $c_2$.\n\n## 输出格式\n\nIf it's impossible to do so, print $\\texttt{-1}$ in one line.\n\nOtherwise, output $n$ lines, each containing an $\\textbf{integer}$ $w_i (0 \\leq w_i \\leq 255)$, representing the grayscale value of the corresponding color $f(r_i, g_i, b_i) = w_i$ in your solution. If there are multiple solutions, print any of them.\n\n## 说明\n\n```\nFor sample 1, it's impossible to satisify both (1) The color 1 and color 2 has the same gray value, and; (2) the strict partial order condition since (0, 0, 0) is strictly less than (2, 2, 2) in all three dimensions.\n\nFor sample 2, there are $256 ^ 2$ solutions where each gray value can be any integer between 0 and 255, since there is no order restriction should take into effect.\n\nFor sample 3, we have partial order color 1 < color 3 and color 2 < color 3, so the gray value should also preserve the order.\n\nEnglish Statements (PDF)\n```",
-  "statementZhMd": null,
+  "statementZhMd": "<statement>\n## 题目描述\n\n有时，你可能想以灰度模式打印一张彩色图像，原因可能是想节省墨水，也可能是打印机只能以这种模式打印。然而，这样做可能会遇到一个问题：彩色图像中原本不同的某些颜色，在灰度图像中可能变得无法区分。这就是灰度转换造成的信息丢失。\\\n![image](https://uploadfiles.nowcoder.com/images/20230818/0_1692293809278/2C8C3901200EC6A785640C924ACD5A1D)\\\n当然，从 RGB（红、绿、蓝）到灰度的良好转换方式并不唯一。在这里，我们规定一种良好的转换必须满足以下性质：如果颜色 $(r, g, b)$ 严格小于 $(r', g', b')$，即 $r < r', g < g', b < b'$，那么转换 $f$ 必须满足 $f(r, g, b) < f(r', g', b')$。也就是说，转换应当保持颜色空间上的严格偏序关系。\n\n小范得到了一张 RGB 图像，你想将其转换为灰度图像。不过，小范还想在保持颜色偏序关系的同时，故意将两种指定的颜色映射到相同的灰度值，以此迷惑小石。你能帮小范找到一种良好的转换，使给定的 $n$ 种颜色中的两种指定颜色无法区分吗？\n\n## 输入格式\n\n输入的第一行包含一个整数 $n~(2 \\leq n \\leq 1\\,000)$，表示 RGB 图像中不同颜色的数量。\n\n接下来 $n$ 行，每行包含三个整数 $r_i, g_i, b_i~ (0 \\leq r_i, g_i, b_i \\leq 255)$，表示颜色 $c_i$ 的红、绿、蓝分量。\n\n需要混淆的两种颜色是前两种颜色，即 $c_1$ 和 $c_2$。\n\n## 输出格式\n\n如果无法做到，在一行中输出 $\\texttt{-1}$。\n\n否则，输出 $n$ 行，每行包含一个 $\\textbf{integer}$ $w_i (0 \\leq w_i \\leq 255)$，表示你的方案中对应颜色的灰度值，即 $f(r_i, g_i, b_i) = w_i$。如果有多个解，输出任意一个即可。\n\n## 说明\n\n```\nFor sample 1, it's impossible to satisify both (1) The color 1 and color 2 has the same gray value, and; (2) the strict partial order condition since (0, 0, 0) is strictly less than (2, 2, 2) in all three dimensions.\n\nFor sample 2, there are $256 ^ 2$ solutions where each gray value can be any integer between 0 and 255, since there is no order restriction should take into effect.\n\nFor sample 3, we have partial order color 1 < color 3 and color 2 < color 3, so the gray value should also preserve the order.\n\nEnglish Statements (PDF)\n```\n</statement>",
   "samples": [
     {
       "input": "3\n0 0 0\n2 2 2\n1 1 1",
@@ -27,5 +27,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:59:41.592Z"
+  "fetchedAt": "2026-12-06T17:59:41.592Z",
+  "translatedAt": "2026-12-06T18:09:18.917Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -4,14 +4,14 @@
   "contestId": "117508",
   "index": "H",
   "title": "Wheel of Fortune",
-  "titleZh": null,
+  "titleZh": "命运之轮",
   "url": "https://ac.nowcoder.com/acm/contest/117508/H",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 1024,
   "statementMd": "## 题目描述\n\nIn the famous card-collecting game *Hearthstone*, there is an exciting card named *Yogg Saron, Master of Fate*, with a battlecry effect of \"If you've cast $10$ spells during the game, spin the Wheel of Yogg Saron!\"\n\nSix distinct options are contained in the Wheel of Yogg Saron, with a probability of being chosen for each option. Among all options, the one with the least probability of being chosen is \"Rod of Roasting.\" However, this option also has the most devastating effect: Randomly cast \"Pyroblast\" until a player dies! Here, \"Pyroblast\" is a spell of mage class, with the effect of dealing $10$ damage to some unit.\n\n![image](https://uploadfiles.nowcoder.com/images/20220819/0_1660896059568/725519789A1ED3AC2D9C556274343B41)\\\nNow, given the health point of you and your opponent and the health point of minions on the board, you want to know: If now a battlecry of Yogg Saron, Master of Fate is triggered and the option of \"Rod of Roasting\" is chosen, what is the probability of you surviving the pyroblasts and winning the game?\n\nFormally, assume your health point is $A(A>0)$, and the health point of at most$7$ minions on your board are $a_1,a_2,\\dots,a_7(a_i\\geq 0,a_i=0\\text{ iff this minion doesn't exist}),$ respectively. Also, your opponent's health point is $B(B>0)$ and the health point of at most $7$ minions on your opponent's board are $b_1,b_2,\\dots,b_7(b_i\\geq 0,b_i=0\\text{ iff this minion doesn't exist})$, respectively. The option of \"Rod of Roasting\" is equivalent to the following stochastic process:\n\n- Repeat until $A\\leq 0$ or $B\\leq 0$: Choose from $A,B,a_1,a_2,\\dots,a_7,b_1,b_2,\\dots,b_7$ an element $x$ **greater than zero** uniformly at random and set $x\\leftarrow x-10$\n- If $B\\leq 0$, you win. Otherwise, your opponent wins.\n\n## 输入格式\n\nThe first line contains eight integers $A,a_1,a_2,\\dots,a_7(0<A\\leq 10^7,0\\leq a_i\\leq 10^7)$, denoting the health point of you and your minions.\n\nThe second line contains eight integers $B,b_1,b_2,\\dots,b_7(0<B\\leq 10^7,0\\leq b_i\\leq 10^7)$, denoting the health point of your opponent and your opponent's minions.\n\n## 输出格式\n\nOutput an integer in a line, denoting the probability of you winning the game. Under the input constraints of this problem, it can be shown that the answer can be written as $\\frac{P}{Q}$, where $P$ and $Q$ are coprime integers and $Q\\not\\equiv 0\\pmod {998244353}$. You need to output $P\\cdot Q^{-1}\\pmod{998244353}$ as an answer, where $Q^{-1}$ is the modular inverse of $Q$ with respect to $998244353$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n在著名的集换式卡牌游戏《炉石传说》中，有一张令人兴奋的卡牌，名为*尤格-萨隆，命运主宰*，其战吼效果为：“如果你在本局对战中施放过 $10$ 个法术，转动尤格-萨隆的命运之轮！”\n\n尤格-萨隆的命运之轮包含六个不同的选项，每个选项都有各自被选中的概率。其中，被选中概率最低的选项是“炙烤之杖”。然而，这个选项也有着最具毁灭性的效果：随机施放“炎爆术”，直到有一名玩家死亡！这里，“炎爆术”是法师职业的一个法术，其效果是对某个单位造成 $10$ 点伤害。\n\n![image](https://uploadfiles.nowcoder.com/images/20220819/0_1660896059568/725519789A1ED3AC2D9C556274343B41)\\\n现在，给定你和对手的生命值，以及场上随从的生命值，你想知道：如果此时触发了尤格-萨隆，命运主宰的战吼，并选中了“炙烤之杖”，你在这些炎爆术下存活并赢得对局的概率是多少？\n\n形式化地，假设你的生命值为 $A(A>0)$，你场上至多 $7$ 个随从的生命值分别为 $a_1,a_2,\\dots,a_7(a_i\\geq 0,a_i=0\\text{ iff this minion doesn't exist}),$。同时，你的对手的生命值为 $B(B>0)$，对手场上至多 $7$ 个随从的生命值分别为 $b_1,b_2,\\dots,b_7(b_i\\geq 0,b_i=0\\text{ iff this minion doesn't exist})$。“炙烤之杖”选项等价于以下随机过程：\n\n- 重复以下操作，直到 $A\\leq 0$ 或 $B\\leq 0$：从 $A,B,a_1,a_2,\\dots,a_7,b_1,b_2,\\dots,b_7$ 中所有**大于零**的元素里，等概率随机选取一个元素 $x$，并令 $x\\leftarrow x-10$\n- 如果 $B\\leq 0$，则你获胜。否则，你的对手获胜。\n\n## 输入格式\n\n第一行包含八个整数 $A,a_1,a_2,\\dots,a_7(0<A\\leq 10^7,0\\leq a_i\\leq 10^7)$，表示你和你的随从的生命值。\n\n第二行包含八个整数 $B,b_1,b_2,\\dots,b_7(0<B\\leq 10^7,0\\leq b_i\\leq 10^7)$，表示你的对手及其随从的生命值。\n\n## 输出格式\n\n输出一行一个整数，表示你赢得对局的概率。可以证明，在本题的输入约束下，答案可以写成 $\\frac{P}{Q}$，其中 $P$ 和 $Q$ 为互质整数，且 $Q\\not\\equiv 0\\pmod {998244353}$。你需要输出 $P\\cdot Q^{-1}\\pmod{998244353}$ 作为答案，其中 $Q^{-1}$ 是 $Q$ 在模 $998244353$ 意义下的乘法逆元。",
   "samples": [
     {
       "input": "30 5 0 0 0 0 0 0\n30 5 0 0 0 0 0 0",
@@ -23,5 +23,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:20:47.412Z"
+  "fetchedAt": "2026-12-06T17:20:47.412Z",
+  "translatedAt": "2026-12-06T18:16:21.846Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

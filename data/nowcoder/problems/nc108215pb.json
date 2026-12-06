@@ -4,14 +4,14 @@
   "contestId": "108215",
   "index": "B",
   "title": "Spirit Circle Observation",
-  "titleZh": null,
+  "titleZh": "魂环观测",
   "url": "https://ac.nowcoder.com/acm/contest/108215/B",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nPotassium, a genius who masters soul conversion, is observing the world line of Potas. The world line can be divided into $n$ parts and represented as an $n$-digit decimal number $s$ (may have leading zeros) that reveals the property of time in the past and future of Potas.\n\nFor convenience, let $\\overline{a b c}$ denote the concatenation of digits $a, b, c$, so the world line can be expressed as $s = \\overline{s_1 s_2 \\cdots s_n}$. When observing, Potassium focuses on the era, which consists of continuous parts in the world line. An era beginning from part $l$ to $r$ can be denoted as $\\overline{s_l s_{l+1} \\cdots s_r}$ ($1 \\leq l \\leq r \\leq n$), and may also have leading zeros.\n\nWhen two eras are quite similar, Potassium can observe one from another by Spirit Circle. More specifically, an era $B = \\overline{s_{l_2} s_{l_2+1} \\cdots s_{r_2}}$ can be observed from another era $A = \\overline{s_{l_1} s_{l_1+1} \\cdots s_{r_1}}$ by Spirit Circle if and only if the following two conditions are satisfied, regardless of where $A$ and $B$ locate in $s$ originally.\n\n1. $A$ and $B$ have the same length, i.e. $r_1 - l_1 + 1 = r_2 - l_2 + 1$;\\\n2. $B$ is greater than $A$ by exactly $1$, i.e. $\\overline{s_{l_1} s_{l_1+1} \\cdots s_{r_1}} + 1 = \\overline{s_{l_2} s_{l_2+1} \\cdots s_{r_2}}$.\n\nPotassium is wondering: how many different pairs $(A, B)$ can be found in $s$ that he can observe era $B$ from era $A$. Note that two eras having the same representations but differing in the original location in $s$ are considered as different eras.\n\n## 输入格式\n\nThe first line contains one integer $n$ ($1 \\leq n \\leq 4 \\cdot 10^5$), denoting the number of parts in the world line of Potas.\n\nThe second line contains an $n$-digit decimal number $s$, denoting the representation of the world line of Potas.\n\n## 输出格式\n\nPrint an integer in a single line, denoting the number of different pairs $(A, B)$ in $s$ that Potassium can observe era $B$ from era $A$ by Spirit Circle.\n\n## 说明\n\nIn the first example, Potassium can choose $5$ different $(A, B)$ pairs:\n\n1. Choose $\\overline{s_2} = 0,\\ \\overline{s_1} = 1$;\\\n2. Choose $\\overline{s_5} = 8,\\ \\overline{s_3} = 9$;\\\n3. Choose $\\overline{s_5} = 8,\\ \\overline{s_4} = 9$;\\\n4. Choose $\\overline{s_2 s_3} = 09,\\ \\overline{s_1 s_2} = 10$;\\\n5. Choose $\\overline{s_4 s_5} = 98,\\ \\overline{s_3 s_4} = 99$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n精通灵魂转换的天才 Potassium 正在观测 Potas 的世界线。这条世界线可以划分为 $n$ 个部分，并表示为一个 $n$ 位十进制数 $s$（可以有前导零），它揭示了 Potas 过去与未来的时间特性。\n\n为方便起见，用 $\\overline{a b c}$ 表示数字 $a, b, c$ 的拼接，因此世界线可以表示为 $s = \\overline{s_1 s_2 \\cdots s_n}$。观测时，Potassium 关注的是时代，即世界线中连续的若干部分。从第 $l$ 部分开始、到第 $r$ 部分结束的时代可以表示为 $\\overline{s_l s_{l+1} \\cdots s_r}$（$1 \\leq l \\leq r \\leq n$），同样可以有前导零。\n\n当两个时代足够相似时，Potassium 就可以通过魂环从其中一个时代观测另一个时代。具体而言，当且仅当以下两个条件均满足时，才能通过魂环从时代 $A = \\overline{s_{l_1} s_{l_1+1} \\cdots s_{r_1}}$ 观测时代 $B = \\overline{s_{l_2} s_{l_2+1} \\cdots s_{r_2}}$，而不论 $A$ 和 $B$ 原本位于 $s$ 中的何处。\n\n1. $A$ 和 $B$ 的长度相同，即 $r_1 - l_1 + 1 = r_2 - l_2 + 1$；\\\n2. $B$ 恰好比 $A$ 大 $1$，即 $\\overline{s_{l_1} s_{l_1+1} \\cdots s_{r_1}} + 1 = \\overline{s_{l_2} s_{l_2+1} \\cdots s_{r_2}}$。\n\nPotassium 想知道：在 $s$ 中能找到多少个不同的有序对 $(A, B)$，使得他能够从时代 $A$ 观测时代 $B$？注意，表示相同但在 $s$ 中原始位置不同的两个时代，被视为不同的时代。\n\n## 输入格式\n\n第一行包含一个整数 $n$（$1 \\leq n \\leq 4 \\cdot 10^5$），表示 Potas 的世界线的部分数量。\n\n第二行包含一个 $n$ 位十进制数 $s$，表示 Potas 的世界线。\n\n## 输出格式\n\n输出一行一个整数，表示 $s$ 中不同有序对 $(A, B)$ 的数量，使得 Potassium 能够通过魂环从时代 $A$ 观测时代 $B$。\n\n## 说明\n\n在第一个样例中，Potassium 可以选择 $5$ 个不同的 $(A, B)$ 对：\n\n1. 选择 $\\overline{s_2} = 0,\\ \\overline{s_1} = 1$；\\\n2. 选择 $\\overline{s_5} = 8,\\ \\overline{s_3} = 9$；\\\n3. 选择 $\\overline{s_5} = 8,\\ \\overline{s_4} = 9$；\\\n4. 选择 $\\overline{s_2 s_3} = 09,\\ \\overline{s_1 s_2} = 10$；\\\n5. 选择 $\\overline{s_4 s_5} = 98,\\ \\overline{s_3 s_4} = 99$。",
   "samples": [
     {
       "input": "5\n10998",
@@ -23,5 +23,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:29:13.506Z"
+  "fetchedAt": "2026-12-06T17:29:13.506Z",
+  "translatedAt": "2026-12-06T18:21:52.009Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

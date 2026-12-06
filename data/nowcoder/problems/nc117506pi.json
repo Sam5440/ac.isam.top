@@ -4,14 +4,14 @@
   "contestId": "117506",
   "index": "I",
   "title": "Equivalence in Connectivity",
-  "titleZh": null,
+  "titleZh": "连通性等价",
   "url": "https://ac.nowcoder.com/acm/contest/117506/I",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 2000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nTwo undirected graphs of size $n$ are equivalent in connectivity when there is a path from $u$ to $v$ in one graph if and only if there is a path from $u$ to $v$ in the other graph for all $1\\le u<v\\le n$.\n\nGiven $k$ graphs $G_1$, $G_2$, $\\cdots$, $G_k$ of size $n$, for each $i=2$, $3$, $\\cdots$, $k$, there exists $p_i<i$ such that $G_i$ can be derived from $G_{p_i}$ by adding or removing an edge. Divide them into groups, such that two graphs are in the same groups if and only if they are equivalent in connectivity.\n\n## 输入格式\n\nThere are multiple test cases. The first line of input contains an integer $T$($1\\le T\\le 10^5$), the number of test cases. For each test case:\\\nThe first line contains three integers $k$, $n$ and $m$ ($1\\le k$, $n\\le10^5$, $0\\le m\\le\\min(10^5,\\frac{n(n-1)}2)$) - the number of graphs, the number of vertices of each graph, and the number of edges of $G_1$.\n\nEach of the following $m$ lines contains two integers $u$ and $v$ ($1\\le u<v\\le n$), denoting an edge of $G_1$ connecting $u$ and $v$. It is guaranteed that there are no multiple edges in $G_1$.\n\nThe $i$-th of following $k-1$ lines contains an integer $p_{i+1}$, a string $t_{i+1}$, and two integers $x_{i+1}$ and $y_{i+1}$ ($1\\le p_{i+1}\\le i$, $1\\le x_{i+1}<y_{i+1}\\le n$). $t_i$ is one of \"add\" and \"remove\"\n\nIf $t_{i+1}=$\"add\", $G_{i+1}$ is derived from $G_{p_{i+1}}$ by adding an edge connecting $x_{i+1}$ and $y_{i+1}$. It is guaranteed that there does not exist the edge in $G_{p_{i+1}}$.\n\nIf $t_{i+1}=$\"remove\", $G_{i+1}$ is derived from $G_{p_{i+1}}$ by removing an edge connecting $x_{i+1}$ and $y_{i+1}$. It is guaranteed that there exists the edge in $G_{p_{i+1}}$.\n\nIt is guaranteed that the sum of $n$, the sum of $m$, and the sum of $k$ in all test cases do not exceed $10^5$.\n\n## 输出格式\n\nFor each test case:\n\nOutput an integer $r$ - the number of the groups in the first line.\n\nFor each group, output an integer $k$ and $k$ integers - the size of the group and the numbers of graphs in one line.\n\nYou can output the groups and the graphs in any order.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n对于两个均有 $n$ 个顶点的无向图，若对所有 $1\\le u<v\\le n$，在其中一个图中存在从 $u$ 到 $v$ 的路径，当且仅当在另一个图中也存在从 $u$ 到 $v$ 的路径，则称这两个图的连通性等价。\n\n给定 $k$ 个均有 $n$ 个顶点的图 $G_1$、$G_2$、$\\cdots$、$G_k$，对于每个 $i=2$、$3$、$\\cdots$、$k$，都存在 $p_i<i$，使得 $G_i$ 可以由 $G_{p_i}$ 添加或删除一条边得到。请将这些图分组，使得两个图属于同一组，当且仅当它们的连通性等价。\n\n## 输入格式\n\n输入包含多组测试用例。第一行包含一个整数 $T$($1\\le T\\le 10^5$)，表示测试用例的数量。对于每组测试用例：\\\n第一行包含三个整数 $k$、$n$ 和 $m$（$1\\le k$，$n\\le10^5$，$0\\le m\\le\\min(10^5,\\frac{n(n-1)}2)$），分别表示图的数量、每个图的顶点数以及 $G_1$ 的边数。\n\n接下来的 $m$ 行，每行包含两个整数 $u$ 和 $v$（$1\\le u<v\\le n$），表示 $G_1$ 中一条连接 $u$ 和 $v$ 的边。保证 $G_1$ 中没有重边。\n\n接下来的 $k-1$ 行中，第 $i$ 行包含一个整数 $p_{i+1}$、一个字符串 $t_{i+1}$，以及两个整数 $x_{i+1}$ 和 $y_{i+1}$（$1\\le p_{i+1}\\le i$，$1\\le x_{i+1}<y_{i+1}\\le n$）。$t_i$ 为 \"add\" 或 \"remove\" 之一。\n\n若 $t_{i+1}=$\"add\"，则 $G_{i+1}$ 由 $G_{p_{i+1}}$ 添加一条连接 $x_{i+1}$ 和 $y_{i+1}$ 的边得到。保证 $G_{p_{i+1}}$ 中不存在这条边。\n\n若 $t_{i+1}=$\"remove\"，则 $G_{i+1}$ 由 $G_{p_{i+1}}$ 删除一条连接 $x_{i+1}$ 和 $y_{i+1}$ 的边得到。保证 $G_{p_{i+1}}$ 中存在这条边。\n\n保证所有测试用例的 $n$ 之和、$m$ 之和以及 $k$ 之和均不超过 $10^5$。\n\n## 输出格式\n\n对于每组测试用例：\n\n第一行输出一个整数 $r$，表示组数。\n\n对于每一组，在一行中输出一个整数 $k$ 和 $k$ 个整数，分别表示该组的大小以及组内各个图的编号。\n\n你可以按任意顺序输出各组以及组内的图。",
   "samples": [
     {
       "input": "2\n15 11 8\n6 11\n1 6\n6 9\n6 8\n1 2\n1 5\n9 10\n2 5\n1 add 3 11\n1 add 2 3\n3 add 5 8\n4 add 5 11\n3 add 7 10\n1 add 6 10\n3 add 3 10\n1 remove 6 8\n5 add 4 9\n1 add 2 9\n8 add 7 8\n3 add 2 4\n1 remove 6 9\n10 remove 6 9\n14 5 2\n1 5\n1 4\n1 add 2 4\n1 add 3 4\n1 add 2 4\n4 add 3 4\n4 add 1 3\n5 add 1 3\n2 add 2 3\n1 add 1 2\n4 add 3 4\n3 add 4 5\n9 add 2 3\n3 remove 1 5\n3 remove 3 4",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:20:50.910Z"
+  "fetchedAt": "2026-12-06T17:20:50.910Z",
+  "translatedAt": "2026-12-06T18:17:30.668Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

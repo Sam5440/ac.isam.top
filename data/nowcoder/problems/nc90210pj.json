@@ -4,14 +4,14 @@
   "contestId": "90210",
   "index": "J",
   "title": "Jam",
-  "titleZh": null,
+  "titleZh": "交通拥堵",
   "url": "https://ac.nowcoder.com/acm/contest/90210/J",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 4000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nControlling traffic lights on crossing roads is one of the most essential applications of scheduling algorithms. Elaborating on those details will be a long story. In short, for this task, you will control the traffic lights to resolve a already-happened traffic jam.\n\nThe following figure shows a typical example of a crossing road in a Right-hand Traffic (RHT, meaning that drivers keep to the right side of the road). If we do not consider cases where drivers turn around, there are 12 directions: N-&gt;E, N-&gt;S, N-&gt;W, E-&gt;S, E-&gt;W, E-&gt;N, S-&gt;W, S-&gt;N, S-&gt;E, W-&gt;N, W-&gt;E and W-&gt;S.\n\n![image](https://uploadfiles.nowcoder.com/images/20210813/364724_1628839185415/1816C2F19E07B244AF1D4E61C507413F)\n\nWe have the situation here that there is already a traffic jam. The number of cars driving in the 12 directions are already known respectively. Each car needs 1 second to pass the crossing road to reach the destination. We assume there is no more traffic jam after they manage to drive through the crossing road. There will be no more cars entering this jam either.\n\nYour task is to assign a appropriate traffic light for each second, so that the traffic jam is resolved (all the cars successfully pass the crossing roads) as quickly as possible. The assignment should also guarantee no potential collision between cars. The following figure show a valid example.\n\n![image](https://uploadfiles.nowcoder.com/images/20210813/364724_1628839202232/D565E59EBE8149C951F6EC5421D50F23)\n\nHere is a bad case. It is illegal because there can be two collisions as marked in the figure, but we allow that two cars run into the S direction simultaneously and we do not penalize for this.\n\n![image](https://uploadfiles.nowcoder.com/images/20210813/364724_1628839285015/2F9A4191258DBFD58F6EC3DF16F99834)\n\n## 输入格式\n\nThe first line of input is a number T ($1 \\le T \\le 100$), which is the number of test cases.\n\nFor each test case, there will be 4 lines, representing a matrix. Each line is 4 integers separated by space, representing one row of the matrix.\n\nThe j-th integer on i-th line $c_{i,j}$ ($c_{k,k}=0$, $0 \\le c_{i,j} \\le 100$) denotes number of cars attempting to drive from the i-th direction to j-th direction, where the i-th direction means N, E, S, W for i=1,2,3,4 respectively. For example, $c_{3,2}$ corresponds to S-&gt;E.\n\n## 输出格式\n\n```\nFor each test case, output one number, which is the minumum number of seconds to resolve the traffic jam.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n控制交叉路口的交通信号灯是调度算法最重要的应用之一。详细介绍其中的细节会是一个很长的故事。简而言之，在本题中，你需要控制交通信号灯，疏通已经形成的交通拥堵。\n\n下图展示了右侧通行（RHT，即驾驶员靠道路右侧行驶）情况下一个典型的交叉路口。如果不考虑掉头，共有 12 个行驶方向：N-&gt;E、N-&gt;S、N-&gt;W、E-&gt;S、E-&gt;W、E-&gt;N、S-&gt;W、S-&gt;N、S-&gt;E、W-&gt;N、W-&gt;E 和 W-&gt;S。\n\n![image](https://uploadfiles.nowcoder.com/images/20210813/364724_1628839185415/1816C2F19E07B244AF1D4E61C507413F)\n\n现在，路口已经发生了交通拥堵。沿这 12 个方向行驶的车辆数分别已知。每辆车都需要 1 秒通过交叉路口，到达目的方向。我们假设车辆通过交叉路口后就不会再遇到拥堵，也不会有新的车辆加入此次拥堵。\n\n你的任务是为每一秒安排合适的交通信号灯状态，使交通拥堵尽快消除（即所有车辆都成功通过交叉路口）。你的安排还必须保证车辆之间不存在潜在的碰撞。下图给出了一个合法的示例。\n\n![image](https://uploadfiles.nowcoder.com/images/20210813/364724_1628839202232/D565E59EBE8149C951F6EC5421D50F23)\n\n下面是一个不合法的示例。图中标记的两处位置都可能发生碰撞，因此这种安排不合法。不过，我们允许两辆车同时驶向 S 方向，不会因此判定安排不合法。\n\n![image](https://uploadfiles.nowcoder.com/images/20210813/364724_1628839285015/2F9A4191258DBFD58F6EC3DF16F99834)\n\n## 输入格式\n\n输入的第一行是一个数 T（$1 \\le T \\le 100$），表示测试用例的数量。\n\n对于每个测试用例，接下来有 4 行，表示一个矩阵。每行包含 4 个用空格分隔的整数，表示矩阵的一行。\n\n第 i 行的第 j 个整数 $c_{i,j}$（$c_{k,k}=0$，$0 \\le c_{i,j} \\le 100$）表示打算从第 i 个方向驶向第 j 个方向的车辆数，其中 i=1,2,3,4 分别对应 N、E、S、W。例如，$c_{3,2}$ 对应 S-&gt;E。\n\n## 输出格式\n\n```\nFor each test case, output one number, which is the minumum number of seconds to resolve the traffic jam.\n```",
   "samples": [
     {
       "input": "2\n0 1 1 1\n0 0 0 0\n0 0 0 0\n0 0 0 0\n0 3 1 4\n1 0 5 9\n2 6 0 5\n3 5 8 0",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:31:25.316Z"
+  "fetchedAt": "2026-12-06T17:31:25.316Z",
+  "translatedAt": "2026-12-06T18:27:38.250Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

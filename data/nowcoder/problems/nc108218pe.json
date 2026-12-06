@@ -4,14 +4,14 @@
   "contestId": "108218",
   "index": "E",
   "title": "Jobs (Hard Version)",
-  "titleZh": null,
+  "titleZh": "工作（困难版）",
   "url": "https://ac.nowcoder.com/acm/contest/108218/E",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\n> See Problem N for PDF statements.\n\n**Note: The only difference between the easy and the hard version is the constraints on **$n$** and **$m_i$**.**\n\nSince Little Horse gets a golden prize in a programming contest, many companies send offers to him. There are $n$ companies, and the $i$-th company has $m_i$ available jobs. To get an offer from a company, you need to be qualified for the job.\n\nHow to be qualified? The company will test your \"three quotients\": *IQ* (Intelligence Quotient), *EQ* (Emotional Quotient), and *AQ* (Adversity Quotient). Each job has three lower limits of the three quotients respectively. If all of your *IQ*, *EQ*, and *AQ* are no less than the corresponding lower limits, you are qualified for the job. As long as you are qualified for at least one job in a company, the company will send an offer to you.\n\nLittle Horse's three quotients are all high enough, so all the companies send offers to him. But Little Horse has $q$ friends that worry about their jobs. Given the value of* IQ*, *EQ* and *AQ* of each friend, Little Horse wants to know how many companies will send offers to each friend.\n\nIn this problem, the *IQ*, *EQ*, and *AQ* of these $q$ friends are generated as below.\n\nFirst, register an $\\texttt{mt19937}$ random engine $\\texttt{rng}$ with the $\\texttt{seed}$ and a uniform integer distribution object.\n\n```\n#include <random>\nstd::mt19937 rng(seed);\nstd::uniform_int_distribution<> u(1,400);\n```\n\nThen, the value of *IQ*, *EQ*, and *AQ* are generated as follows.\n\n```\nint lastans=0;\nfor (int i=1;i<=q;i++)\n{\n    int IQ=(u(rng)^lastans)%400+1;  // The IQ of the i-th friend\n    int EQ=(u(rng)^lastans)%400+1;  // The EQ of the i-th friend\n    int AQ=(u(rng)^lastans)%400+1;  // The AQ of the i-th friend\n    lastans=solve(IQ,EQ,AQ);  // The answer to the i-th friend\n}\n```\n\n## 输入格式\n\nThe first line of input contains two integers $n,q$ ($1 \\le n \\le 10^6$, $1 \\le q \\le 2\\times 10^6$), indicating the number of companies and Little Horse's friends.\n\nThen in the next $n$ lines, the first integer of the $i$-th line is $m_i$ ($1 \\le m_i \\le 10^6, \\sum m_i \\le 10^6$) --- the number of jobs in the $i$-th company. Then there follow $3m_i$ integers. The $j$-th triple integers $a_j,b_j,c_j$ ($1 \\le a_j,b_j,c_j \\le 400$) indicate the lower limits of IQ , EQ, and AQ for the $j$-th job in the $i$-th company.\n\nThe next line contains one integer $\\text{seed}$ ($10^8\\le \\text{seed}<2^{31}$). Then the IQ, EQ, and AQ of these $q$ friends are generated as above.\n\n## 输出格式\n\nLet's denote the answer to the $i$-th friend as $\\text{ans}_i$. You should output:\n\n$\\left( \\sum_{i=1}^q\\text{ans}_i\\cdot\\text{seed}^{q-i} \\right) \\bmod 998244353$\n\nin a single line.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n> PDF 版题面请参见 N 题。\n\n**注意：简单版与困难版的唯一区别在于 **$n$** 和 **$m_i$** 的约束条件。**\n\n小马在一场程序设计竞赛中获得了金奖，因此许多公司都向他发出了录用通知。一共有 $n$ 家公司，第 $i$ 家公司有 $m_i$ 个可供应聘的岗位。要获得一家公司的录用通知，你需要满足其岗位要求。\n\n怎样才算满足要求呢？公司会测试你的“三商”：*IQ*（智商）、*EQ*（情商）和 *AQ*（逆商）。每个岗位分别对这三项指标设有下限。如果你的 *IQ*、*EQ* 和 *AQ* 均不低于对应的下限，你就满足该岗位的要求。只要你满足一家公司中至少一个岗位的要求，这家公司就会向你发出录用通知。\n\n小马的三商都足够高，因此所有公司都向他发出了录用通知。但小马有 $q$ 位朋友正在为找工作而发愁。给定每位朋友的 *IQ*、*EQ* 和 *AQ*，小马想知道每位朋友会收到多少家公司的录用通知。\n\n在本题中，这 $q$ 位朋友的 *IQ*、*EQ* 和 *AQ* 按如下方式生成。\n\n首先，使用 $\\texttt{seed}$ 初始化一个 $\\texttt{mt19937}$ 随机数引擎 $\\texttt{rng}$，并创建一个均匀整数分布对象。\n\n```\n#include <random>\nstd::mt19937 rng(seed);\nstd::uniform_int_distribution<> u(1,400);\n```\n\n然后，按如下方式生成 *IQ*、*EQ* 和 *AQ* 的值。\n\n```\nint lastans=0;\nfor (int i=1;i<=q;i++)\n{\n    int IQ=(u(rng)^lastans)%400+1;  // The IQ of the i-th friend\n    int EQ=(u(rng)^lastans)%400+1;  // The EQ of the i-th friend\n    int AQ=(u(rng)^lastans)%400+1;  // The AQ of the i-th friend\n    lastans=solve(IQ,EQ,AQ);  // The answer to the i-th friend\n}\n```\n\n## 输入格式\n\n输入的第一行包含两个整数 $n,q$（$1 \\le n \\le 10^6$，$1 \\le q \\le 2\\times 10^6$），分别表示公司的数量和小马的朋友数量。\n\n接下来 $n$ 行，第 $i$ 行的第一个整数为 $m_i$（$1 \\le m_i \\le 10^6, \\sum m_i \\le 10^6$），表示第 $i$ 家公司的岗位数量。随后有 $3m_i$ 个整数。其中第 $j$ 组三个整数 $a_j,b_j,c_j$（$1 \\le a_j,b_j,c_j \\le 400$）分别表示第 $i$ 家公司的第 $j$ 个岗位对 IQ、EQ 和 AQ 的下限。\n\n下一行包含一个整数 $\\text{seed}$（$10^8\\le \\text{seed}<2^{31}$）。这 $q$ 位朋友的 IQ、EQ 和 AQ 按上述方式生成。\n\n## 输出格式\n\n设第 $i$ 位朋友的答案为 $\\text{ans}_i$。你需要在一行中输出：\n\n$\\left( \\sum_{i=1}^q\\text{ans}_i\\cdot\\text{seed}^{q-i} \\right) \\bmod 998244353$",
   "samples": [
     {
       "input": "3 5\n2 1 1 2 2 1 2\n3 1 3 2 2 3 1 2 3 3\n2 2 3 1 3 2 1\n191415411",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:29:08.803Z"
+  "fetchedAt": "2026-12-06T17:29:08.803Z",
+  "translatedAt": "2026-12-06T18:20:22.330Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

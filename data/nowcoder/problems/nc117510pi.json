@@ -4,14 +4,14 @@
   "contestId": "117510",
   "index": "I",
   "title": "Random",
-  "titleZh": null,
+  "titleZh": "随机",
   "url": "https://ac.nowcoder.com/acm/contest/117510/I",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nWalk Alone has a strange random number generator, the pseudocode of which is as follows:\n\n```\nuintk rand(uintk x, int A[]) {\n  for (int i = 0; i < n; ++i) {\n    if (A[i] >= 0) x ^= x << A[i];\n    else x ^= x >> -A[i];\n  }\n  return x;\n}\n```\n\nHere '$\\texttt{uintk}$' denotes the type of unsigned integers with $k$ binary bits, and '$\\texttt{n}$' denotes the size of array $A$. You can use '$\\texttt{std::bitset}$' in C++ to implement all operations involving '$\\texttt{uintk}$'.\\\nNow Walk Alone is given an array $A$ and an integer $k$. He found that for any integer $x\\ (0\\le x<2^k)$, there exists a positive integer $T$ such that $\\text{rand}_T(x,A)=x$, where\\\n        $\\text{rand}_T(x,A)=\\begin{cases}<br />  \\text{rand}(\\text{rand}_{T-1}(x,A),A), & T\\ge 1 \\\\<br />  x, & T=0<br />\\end{cases}$\\\nLet $f(x)=\\min\\{T>0\\mid \\text{rand}_T(x,A)=x\\}$. Walk Alone wants to know the expected value of $f(x)$ modulo $998\\,244\\,353$ if $x$ is chosen from $\\{0,1,\\dots,2^k-1\\}$ with equal probability.\\\nIt can be shown that the answer can always be expressed as an irreducible fraction $x/y$, where $x$ and $y$ are integers and $y \\not\\equiv 0 \\pmod{998\\,244\\,353}$. Output such an integer $a$ that $0 \\leq a < 998\\,244\\,353$ and $a\\cdot y \\equiv x \\pmod{998\\,244\\,353}$.\n\n## 输入格式\n\nThe first line contains two integers $n\\ (0 \\leq n \\leq 10^5)$ and $k\\ (1\\le k\\le 32)$, the size of array $A$ and the length of type '$\\texttt{uintk}$' respectively.\\\nThe second line contains $n$ integers, the $i$-th of which is $A_i\\ (0<|A_i|<k)$.\n\n## 输出格式\n\nPrint the expected number of $f(x)$ modulo $998\\,244\\,353$ in one line.\n\n## 说明\n\nIn the first example, when $A=[1]$, the values of function $\\text{rand}$ and $f$ are as follows:    $\\text{rand}(0,A)=0,f(0)=1$.\\\n    $\\text{rand}(1,A)=3,f(1)=2$.\\\n    $\\text{rand}(2,A)=2,f(2)=1$.\\\n    $\\text{rand}(3,A)=1,f(3)=2$.\\\nHence the expected value of $f$ is $1.5$, which is congruent to $499\\,122\\,178$ modulo $998\\,244\\,353$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nWalk Alone 有一个奇怪的随机数生成器，其伪代码如下：\n\n```\nuintk rand(uintk x, int A[]) {\n  for (int i = 0; i < n; ++i) {\n    if (A[i] >= 0) x ^= x << A[i];\n    else x ^= x >> -A[i];\n  }\n  return x;\n}\n```\n\n这里，'$\\texttt{uintk}$' 表示具有 $k$ 个二进制位的无符号整数类型，'$\\texttt{n}$' 表示数组 $A$ 的大小。你可以使用 C++ 中的 '$\\texttt{std::bitset}$' 来实现所有涉及 '$\\texttt{uintk}$' 的操作。\\\n现在，Walk Alone 得到了一个数组 $A$ 和一个整数 $k$。他发现，对于任意整数 $x\\ (0\\le x<2^k)$，都存在一个正整数 $T$，使得 $\\text{rand}_T(x,A)=x$，其中\\\n        $\\text{rand}_T(x,A)=\\begin{cases}<br />  \\text{rand}(\\text{rand}_{T-1}(x,A),A), & T\\ge 1 \\\\<br />  x, & T=0<br />\\end{cases}$\\\n令 $f(x)=\\min\\{T>0\\mid \\text{rand}_T(x,A)=x\\}$。若从 $\\{0,1,\\dots,2^k-1\\}$ 中等概率地选取 $x$，Walk Alone 想知道 $f(x)$ 的期望值对 $998\\,244\\,353$ 取模后的结果。\\\n可以证明，答案总能表示为最简分数 $x/y$，其中 $x$ 和 $y$ 为整数，且 $y \\not\\equiv 0 \\pmod{998\\,244\\,353}$。请输出一个整数 $a$，满足 $0 \\leq a < 998\\,244\\,353$ 且 $a\\cdot y \\equiv x \\pmod{998\\,244\\,353}$。\n\n## 输入格式\n\n第一行包含两个整数 $n\\ (0 \\leq n \\leq 10^5)$ 和 $k\\ (1\\le k\\le 32)$，分别表示数组 $A$ 的大小和类型 '$\\texttt{uintk}$' 的位数。\\\n第二行包含 $n$ 个整数，其中第 $i$ 个整数为 $A_i\\ (0<|A_i|<k)$。\n\n## 输出格式\n\n输出一行，包含 $f(x)$ 的期望值对 $998\\,244\\,353$ 取模后的结果。\n\n## 说明\n\n在第一个样例中，当 $A=[1]$ 时，函数 $\\text{rand}$ 和 $f$ 的值如下：    $\\text{rand}(0,A)=0,f(0)=1$。\\\n    $\\text{rand}(1,A)=3,f(1)=2$。\\\n    $\\text{rand}(2,A)=2,f(2)=1$。\\\n    $\\text{rand}(3,A)=1,f(3)=2$。\\\n因此，$f$ 的期望值为 $1.5$，其对 $998\\,244\\,353$ 取模后的结果为 $499\\,122\\,178$。",
   "samples": [
     {
       "input": "1 2\n1",
@@ -27,5 +27,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:20:41.998Z"
+  "fetchedAt": "2026-12-06T17:20:41.998Z",
+  "translatedAt": "2026-12-06T18:15:00.368Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

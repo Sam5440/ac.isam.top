@@ -4,14 +4,14 @@
   "contestId": "108216",
   "index": "I",
   "title": "let fat tension",
-  "titleZh": null,
+  "titleZh": "让肥肉紧张起来",
   "url": "https://ac.nowcoder.com/acm/contest/108216/I",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 3000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nIn a virtual world, namely Jianghu, there are $n$ Kungfu masters with their own unique skills. However, due to the lack of exercise, they were no longer skilled masters and were even getting fat! To deal with this problem, they decided to hold a Kungfu conference titled \"let fat tension\"(LFT, IF: 0.053), where they can deeply learn from each other to practice their skills.\n\nThe $i$-th Kungfu master has two attributes, which are the attribute of ability and the attribute of skill. The $i$-th master's attribute of ability can be represented as a vector $X_i$ of length $k$ while his attribute of skill can be represented as a vector $Y_i$ of length $d$.\n\nIn the Kungfu conference, a master will deeply learn from every other Kungfu master to enhance their skills.\n\nThe learning efficiency between $i$-th master and $j$-th master is defined as $le(i,j)$, which is the cosine similarity between their attribute of ability $X_i$ and $X_j$. Formally, we have:\n\n$le(i,j)=\\frac{X_i\\cdot X_j}{|X_i||X_j|}$\n\nwhere \"$\\cdot$\" denotes dot-product between two vectors and \"$|\\cdot |$\" denotes the magnitude of a vector. Note that $le(i,i)=1$ always holds.\n\nAfter deeply learning from others, the $i$-th master's attribute of skill will become:\n\n$Y_i^{new}=\\Sigma_{j=1}^{n}le(i,j)*Y_j$\n\nThe learning process for $n$ Kungfu masters happens simultaneously.\n\nPlease calculate the new attribute of skill for all Kungfu master.\n\n**Supplementary material:**\n\nThe dot-product of two vectors $A$ and $B$ with length $L$ is defined as $A\\cdot B =\\Sigma_{i=1}^LA_iB_i$.\n\nThe magnitude of a vector $A$ with length $L$ is defined as $|A|=\\sqrt{\\Sigma_{i=1}^LA_i^2}$.\n\n## 输入格式\n\nThe first line contains three integers $n,k,d(3\\leq n \\leq 10^4,1\\leq k,d\\leq 50)$------ the number of Kungfu masters, the length of $X_i$, the length of $Y_i$.\n\nIn the following $n$ lines, the $i$-th line describes the $X_i$.\n\nIn the following $n$ lines, the $i$-th line describes the $Y_i$.\n\nIt's guaranteed that the number in both $X_i$ and $Y_i$ are interger between $1$ and $10^3$.\n\n## 输出格式\n\nYour output should contain $n$ lines and the $i$-th line is $Y_i^{new}$.\n\nYour answer is considered correct if its absolute or relative error does not exceed $10^{-4}$.\n\nFormally, let your answer be $a$, and the jury's answer be $b$. Your answer is accepted if and only if $\\frac{|a - b|}{\\max{(1, |b|)}} \\le 10^{-4}$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n在一个名为江湖的虚拟世界中，有 $n$ 位身怀绝技的武林高手。然而，由于缺乏锻炼，他们的武艺逐渐生疏，甚至还开始发胖！为了解决这个问题，他们决定举办一场名为“让肥肉紧张起来”（LFT，IF：0.053）的武林大会，让大家能够相互深入切磋，磨炼武艺。\n\n第 $i$ 位武林高手有两种属性，分别是能力属性和武艺属性。第 $i$ 位高手的能力属性可以用一个长度为 $k$ 的向量 $X_i$ 表示，武艺属性则可以用一个长度为 $d$ 的向量 $Y_i$ 表示。\n\n在武林大会中，每位高手都会向其他所有武林高手深入学习，以提升自己的武艺。\n\n第 $i$ 位高手与第 $j$ 位高手之间的学习效率定义为 $le(i,j)$，即他们的能力属性 $X_i$ 和 $X_j$ 的余弦相似度。形式化地，有：\n\n$le(i,j)=\\frac{X_i\\cdot X_j}{|X_i||X_j|}$\n\n其中，“$\\cdot$”表示两个向量的点积，“$|\\cdot |$”表示向量的模长。注意，$le(i,i)=1$ 恒成立。\n\n经过深入学习后，第 $i$ 位高手的武艺属性将变为：\n\n$Y_i^{new}=\\Sigma_{j=1}^{n}le(i,j)*Y_j$\n\n这 $n$ 位武林高手的学习过程同时进行。\n\n请计算所有武林高手新的武艺属性。\n\n**补充材料：**\n\n两个长度为 $L$ 的向量 $A$ 和 $B$ 的点积定义为 $A\\cdot B =\\Sigma_{i=1}^LA_iB_i$。\n\n一个长度为 $L$ 的向量 $A$ 的模长定义为 $|A|=\\sqrt{\\Sigma_{i=1}^LA_i^2}$。\n\n## 输入格式\n\n第一行包含三个整数 $n,k,d(3\\leq n \\leq 10^4,1\\leq k,d\\leq 50)$，分别表示武林高手的人数、$X_i$ 的长度和 $Y_i$ 的长度。\n\n接下来 $n$ 行，第 $i$ 行描述 $X_i$。\n\n再接下来 $n$ 行，第 $i$ 行描述 $Y_i$。\n\n保证 $X_i$ 和 $Y_i$ 中的所有数都是 $1$ 到 $10^3$ 之间的整数。\n\n## 输出格式\n\n输出应包含 $n$ 行，第 $i$ 行为 $Y_i^{new}$。\n\n如果你的答案的绝对误差或相对误差不超过 $10^{-4}$，则认为答案正确。\n\n形式化地，设你的答案为 $a$，标准答案为 $b$。当且仅当 $\\frac{|a - b|}{\\max{(1, |b|)}} \\le 10^{-4}$ 时，你的答案会被接受。",
   "samples": [
     {
       "input": "3 2 3\n3 4\n6 8\n5 12\n1 2 3\n2 5 3\n5 3 1",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:29:11.980Z"
+  "fetchedAt": "2026-12-06T17:29:11.980Z",
+  "translatedAt": "2026-12-06T18:21:29.414Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

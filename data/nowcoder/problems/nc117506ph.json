@@ -4,14 +4,14 @@
   "contestId": "117506",
   "index": "H",
   "title": "Expression Evaluation",
-  "titleZh": null,
+  "titleZh": "表达式求值",
   "url": "https://ac.nowcoder.com/acm/contest/117506/H",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 2000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nExpression evaluation is a classic problem. In this problem, you only need to evaluate an expression of length less than $10^5$. It only contains non-negative integers (possibly with leading zeros), `+'s, `-'s and `*'s, i.e., it satisfies the following grammar:\n\n```\n<expression>:= <term>|<expression>+<term>|<expression>-<term>\n      <term>:= <number>|<term>*<number>\n    <number>:= <digit>|<number><digit>\n     <digit>:= 0|1|2|3|4|5|6|7|8|9\n```\n\nFor example,013, 0213-2132*0213 are valid, but -2132 and 32113+-3213 are invalid.\n\nThe result of the evaluation may be too large or negative. Output the result modulo $2^{32}$ to avoid overflow since you will use a $32$-bit machine.\n\nThe $32$-bit machine contains $2^{10}$ units of memory, denoted as $r[0]$, $r[1]$, $\\cdots$, $r[2^{10}-1]$. Each unit is a $32$-bit unsigned number, also an instruction.\n\nIn each cycle, let $pc=r[0]\\bmod 2^{10}$, the machine execute the instruction $r[pc]$.\\\nLet $r[pc]=a2^{30}+b2^{20}+c2^{10}+d$ at the beginning of cycle, where $a$, $b$, $c$, $d$ are non-negative integers and less than $2^{10}$:\n\n- If $a=0$, the machine outputs the value of $r[b]$ and stops.\n- If $a=1$, and then:\n\n– If there are no characters in input left, set $r[0]$ to $r[d]$;\\\n            – Otherwise, set $r[b]$ to the ASCII code of the next character of input, and then set $r[0]$ to $r[c]$.\n\n- If $a=2$, set $r[b]$ to $(r[b]+r[c])\\bmod 2^{32}$, and then set $r[0]$ to $r[d]$.\n- If $a=3$, and then:\n\n– If $r[b]=0$, set $r[0]$ to the value of $r[c]$;\\\n            –  Otherwise, set $r[0]$ to the value of $r[d]$.\n\nNote that if $b=0$ in some instructions, $r[0]$ may be set more than once. Its value is the value set last after the cycle.\n\nYou need to set the initial value for each unit such that the machine can stop in finite cycles and output the result of expression modulo $2^{32}$.\n\nSince there is a time limit for a problem. In this problem, the machine can execute at most $10^8$ cycles.\n\n## 输入格式\n\nThe only line contains a $32$-bit unsigned integer - the seed for the expression generator.\n\nYou do not need to use it. It is just for the checker to generate the expressions\n\n## 输出格式\n\nOutput $2^{10}$ $32$-bit unsigned integers in the only line - the initial values of the memory units.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n表达式求值是一个经典问题。在本题中，你只需要计算一个长度小于 $10^5$ 的表达式的值。表达式仅包含非负整数（可能有前导零）、`+'s, `-'s 和 `*'s，即满足以下文法：\n\n```\n<expression>:= <term>|<expression>+<term>|<expression>-<term>\n      <term>:= <number>|<term>*<number>\n    <number>:= <digit>|<number><digit>\n     <digit>:= 0|1|2|3|4|5|6|7|8|9\n```\n\n例如，013、0213-2132*0213 是合法的表达式，而 -2132 和 32113+-3213 是不合法的表达式。\n\n计算结果可能过大，也可能为负数。由于你将使用一台 $32$ 位机器，为避免溢出，请输出结果对 $2^{32}$ 取模后的值。\n\n这台 $32$ 位机器包含 $2^{10}$ 个内存单元，分别记为 $r[0]$、$r[1]$、$\\cdots$、$r[2^{10}-1]$。每个单元存储一个 $32$ 位无符号整数，同时也可作为一条指令。\n\n在每个周期中，令 $pc=r[0]\\bmod 2^{10}$，机器执行指令 $r[pc]$。\\\n设周期开始时 $r[pc]=a2^{30}+b2^{20}+c2^{10}+d$，其中 $a$、$b$、$c$、$d$ 均为小于 $2^{10}$ 的非负整数：\n\n- 若 $a=0$，机器输出 $r[b]$ 的值并停止运行。\n- 若 $a=1$，则：\n\n– 若输入中已无剩余字符，将 $r[0]$ 设为 $r[d]$；\\\n            – 否则，将 $r[b]$ 设为输入中下一个字符的 ASCII 码，然后将 $r[0]$ 设为 $r[c]$。\n\n- 若 $a=2$，将 $r[b]$ 设为 $(r[b]+r[c])\\bmod 2^{32}$，然后将 $r[0]$ 设为 $r[d]$。\n- 若 $a=3$，则：\n\n– 若 $r[b]=0$，将 $r[0]$ 设为 $r[c]$ 的值；\\\n            – 否则，将 $r[0]$ 设为 $r[d]$ 的值。\n\n注意，在某些指令中，如果 $b=0$，$r[0]$ 可能会被赋值多次。该周期结束后，它的值为最后一次赋值的结果。\n\n你需要设置每个内存单元的初始值，使机器能够在有限个周期内停止运行，并输出表达式的值对 $2^{32}$ 取模后的结果。\n\n由于题目有时间限制，本题中机器最多只能执行 $10^8$ 个周期。\n\n## 输入格式\n\n唯一一行包含一个 $32$ 位无符号整数，表示表达式生成器的种子。\n\n你不需要使用它。它仅供检查器生成表达式使用。\n\n## 输出格式\n\n在唯一一行中输出 $2^{10}$ 个 $32$ 位无符号整数，表示各内存单元的初始值。",
   "samples": [
     {
       "input": "0",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:59:21.888Z"
+  "fetchedAt": "2026-12-06T17:59:21.888Z",
+  "translatedAt": "2026-12-06T18:17:30.979Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

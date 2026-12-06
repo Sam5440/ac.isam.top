@@ -4,14 +4,14 @@
   "contestId": "133509",
   "index": "L",
   "title": "Misaka Mikoto's Dynamic KMP Problem",
-  "titleZh": null,
+  "titleZh": "御坂美琴的动态 KMP 问题",
   "url": "https://ac.nowcoder.com/acm/contest/133509/L",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 64,
   "statementMd": "## 题目描述\n\nMisaka Mikoto has a pattern string $s$. Let $|s|$ be the length of $s$, $s_i$ be the $i$-th character of $s$, and $s[l\\sim r]$ be the substring from the $l$-th character to the $r$-th character, that is, $s_ls_{l+1}\\cdots s_{r}$.\\\nIn this problem, all characters are represented by an integer.\n\nYou need to perform $m$ operations. There are two types of operations:\n\n- $1\\ x\\ c$: change $s_x$ to $c$.\n- $2\\ t$: given a text string $t$, find the number of times $s$ occurs as a substring in $t$ and the longest border of $s$.\n\nThe longest border of $s$ means the largest number $r(1\\le r<|s|)$ that $s[1\\sim r]$ is the same as $s[(|s|-r+1)\\sim|s|]$. If such $r$ doesn't exist, let the longest border of $s$ be $0$.\n\nLet's call the operation $2$ \"query\".\n\nGiven two integers $b,p$, let $x_i,y_i$ be the answer to the first and the second question of the $i$-th query, you only need to output $\\left(\\sum\\ x_i \\times y_i \\times b^i\\right) \\bmod p$.\n\nFor some reason, the operations are encrypted. Let $z$ be the value of $x_i \\times y_i$ of the last query (if there aren't any queries before, let $z$ be $0$). For operation $1$, you are given two integers $x',c'$, which means $x=(x'\\oplus z)\\bmod |s|+1$ and $c=c'\\oplus z$. For operation $2$, you are given an integer $n$ and $n$ integers $t'_1\\sim t'_n$, which means $|t|=n$ and $t_i=t'_i\\oplus z$.\n\n## 输入格式\n\nThe first line contains four integers $|s|,m,b,p$.\\\nThe second line contains $|s|$ integers, which represent the string $s$.The $i$-th line of the following $m$ lines contains the $i$-th operation: $1\\ x'\\ c'$ or $2\\ n\\ t'_1\\ t'_2\\ \\cdots\\ t'_n$.\n\n## 输出格式\n\n```\nOne integer that represents the answer.\n```\n\n## 说明\n\nFor all test cases,\\\n$1\\le m,|s|,n\\le10^6$.\\\n$\\small\\sum\\normalsize n\\le2\\times10^6$, where $\\small\\sum\\normalsize n$ represents the sum of $n$ of all queries.\\\n$1\\le b,p,s_i,c,t_i\\le2^{31}-1$.\\\n$0\\le x',c',t'_i\\le10^{12}$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n御坂美琴有一个模式串 $s$。设 $|s|$ 为 $s$ 的长度，$s_i$ 为 $s$ 的第 $i$ 个字符，$s[l\\sim r]$ 为从第 $l$ 个字符到第 $r$ 个字符组成的子串，即 $s_ls_{l+1}\\cdots s_{r}$。\\\n本题中，所有字符均用整数表示。\n\n你需要执行 $m$ 次操作。操作有以下两种类型：\n\n- $1\\ x\\ c$：将 $s_x$ 修改为 $c$。\n- $2\\ t$：给定一个文本串 $t$，求 $s$ 作为子串在 $t$ 中出现的次数，以及 $s$ 的最长 border 的长度。\n\n$s$ 的最长 border 的长度是满足 $s[1\\sim r]$ 与 $s[(|s|-r+1)\\sim|s|]$ 相同的最大整数 $r(1\\le r<|s|)$。如果不存在这样的 $r$，则令 $s$ 的最长 border 的长度为 $0$。\n\n我们将操作 $2$ 称为“查询”。\n\n给定两个整数 $b,p$，设 $x_i,y_i$ 分别为第 $i$ 次查询中第一个问题和第二个问题的答案，你只需要输出 $\\left(\\sum\\ x_i \\times y_i \\times b^i\\right) \\bmod p$。\n\n由于某些原因，操作经过了加密。设 $z$ 为上一次查询的 $x_i \\times y_i$ 的值（如果此前没有查询，则令 $z$ 为 $0$）。对于操作 $1$，给定两个整数 $x',c'$，表示 $x=(x'\\oplus z)\\bmod |s|+1$ 且 $c=c'\\oplus z$。对于操作 $2$，给定一个整数 $n$ 和 $n$ 个整数 $t'_1\\sim t'_n$，表示 $|t|=n$ 且 $t_i=t'_i\\oplus z$。\n\n## 输入格式\n\n第一行包含四个整数 $|s|,m,b,p$。\\\n第二行包含 $|s|$ 个整数，表示字符串 $s$。接下来的 $m$ 行中，第 $i$ 行包含第 $i$ 次操作：$1\\ x'\\ c'$ 或 $2\\ n\\ t'_1\\ t'_2\\ \\cdots\\ t'_n$。\n\n## 输出格式\n\n```\nOne integer that represents the answer.\n```\n\n## 说明\n\n对于所有测试用例，\\\n$1\\le m,|s|,n\\le10^6$。\\\n$\\small\\sum\\normalsize n\\le2\\times10^6$，其中 $\\small\\sum\\normalsize n$ 表示所有查询的 $n$ 之和。\\\n$1\\le b,p,s_i,c,t_i\\le2^{31}-1$。\\\n$0\\le x',c',t'_i\\le10^{12}$。",
   "samples": [
     {
       "input": "3 3 10 1000000007\n1 2 1\n2 5 1 2 1 2 1\n1 3 3\n2 4 3 3 3 3",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:09:47.250Z"
+  "fetchedAt": "2026-12-06T17:09:47.250Z",
+  "translatedAt": "2026-12-06T18:11:23.616Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

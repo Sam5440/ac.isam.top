@@ -4,14 +4,14 @@
   "contestId": "133506",
   "index": "A",
   "title": "Bobo String Construction",
-  "titleZh": null,
+  "titleZh": "Bobo 字符串构造",
   "url": "https://ac.nowcoder.com/acm/contest/133506/A",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nBobo is studying encoding to send messages to his best friend, oboB. He recently developed a “Bobo encoding,” which is essentially a binary encoding. However, unlike direct binary encoding, “Bobo encoding” consists of three parts: a  “start recognition string” $t$ at the beginning, a “message string” $s$ used to transmit information, and an “end recognition string” $t$ that is identical to the “start recognition string.” Given a “message string” $s$ that needs to be transmitted and a recognition string $t$, the Bobo encoding of this “message string” $s$ is $t+s+t$, where $+$ indicates string concatenation. When sending information, Bobo encrypts the message string he wants to transmit into “Bobo encoding” and transmits it to oboB one by one. oboB will stop receiving information as soon as he finds the recognition string appearing twice in the received string, indicating that he has received both the “start recognition string“ and the “end recognition string.” Note that the **recognition string can overlap**, for example, if the recognition string is $t=101$ and oboB receives $10101$, oboB will think that the recognition string has appeared twice, and stop receiving information.\n\nBobo is quite proud of his “Bobo encoding,” but he has no idea that he has made a huge mistake! One day, Bobo wanted to send the message string $1101$ to oboB, and they agreed that the recognition string was $010$. So the “Bobo encoding” of this message string is $010+1101+010=0101101010$. However, oboB found that he had received two recognition strings $010$ after receiving the first $8$ characters $01011010$, so he mistakenly took $01011010$ as the “Bobo encoding.”\n\nNevertheless, Bobo thinks there must be some way to fix this issue. He wants to know if, given a pattern string $t$ and the length $n$ of the message string to be sent, he can find a suitable message string so that the “Bobo encoding” can be correctly interpreted.\n\nFormally, given a string $t$ consisting only of $0$s and $1$s, and a positive integer $n$, can you find a string $s$ consisting only of $0$s and $1$s with a length of $n$ so that $t$ appears only twice in $t+s+t$ (only at the beginning and the end)?\n\n## 输入格式\n\nThis problem has multiple test cases. The first line contains a positive integer $T$ $(1\\leq T\\leq 1000)$, denoting the number of test cases.\n\nThe first line of each test case contains a positive integer $n$ $(1\\leq n\\leq 1000)$, denoting the length of the message string that Bobo wants to transmit.\n\nThe second line of each test case contains a string $t$ $(1\\leq |t|\\leq 1000)$, consisting only of $0$s and $1$s, denoting the pattern string agreed upon by Bobo and oboB.\n\n## 输出格式\n\nFor each test case, if there is no solution, output $-1$ in a line; otherwise, output a binary string $s$ that meets the requirement. If there are multiple possible answers, you can print any.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nBobo 正在研究编码，以便向他最好的朋友 oboB 发送消息。最近，他设计了一种“Bobo 编码”，本质上是一种二进制编码。不过，与直接使用二进制编码不同，“Bobo 编码”由三部分组成：位于开头的“起始识别串” $t$、用于传递信息的“消息串” $s$，以及与“起始识别串”相同的“结束识别串” $t$。给定需要传输的“消息串” $s$ 和识别串 $t$，该“消息串” $s$ 的 Bobo 编码为 $t+s+t$，其中 $+$ 表示字符串拼接。发送信息时，Bobo 会将想要传输的消息串加密为“Bobo 编码”，并逐个字符地发送给 oboB。一旦 oboB 发现识别串在已接收的字符串中出现了两次，就会认为自己已经收到了“起始识别串”和“结束识别串”，从而停止接收信息。注意，**识别串的出现可以重叠**。例如，如果识别串为 $t=101$，而 oboB 收到了 $10101$，那么 oboB 就会认为识别串已经出现了两次，并停止接收信息。\n\nBobo 对自己的“Bobo 编码”颇为得意，却完全没有意识到自己犯了一个大错！一天，Bobo 想向 oboB 发送消息串 $1101$，双方约定的识别串为 $010$。因此，这条消息串的“Bobo 编码”为 $010+1101+010=0101101010$。然而，oboB 在收到前 $8$ 个字符 $01011010$ 时，就发现自己已经收到了两个识别串 $010$，于是错误地将 $01011010$ 当成了完整的“Bobo 编码”。\n\n不过，Bobo 认为一定有办法解决这个问题。他想知道，给定模式串 $t$ 和待发送消息串的长度 $n$，能否找到一个合适的消息串，使其“Bobo 编码”能够被正确解读。\n\n形式化地，给定一个仅由 $0$ 和 $1$ 组成的字符串 $t$，以及一个正整数 $n$，你能否找到一个仅由 $0$ 和 $1$ 组成、长度为 $n$ 的字符串 $s$，使得 $t$ 在 $t+s+t$ 中恰好出现两次（仅在开头和结尾出现）？\n\n## 输入格式\n\n本题包含多组测试数据。第一行包含一个正整数 $T$ $(1\\leq T\\leq 1000)$，表示测试数据的组数。\n\n每组测试数据的第一行包含一个正整数 $n$ $(1\\leq n\\leq 1000)$，表示 Bobo 想要传输的消息串的长度。\n\n每组测试数据的第二行包含一个仅由 $0$ 和 $1$ 组成的字符串 $t$ $(1\\leq |t|\\leq 1000)$，表示 Bobo 和 oboB 约定的模式串。\n\n## 输出格式\n\n对于每组测试数据，如果无解，在一行中输出 $-1$；否则，输出一个满足要求的二进制字符串 $s$。如果有多个可行答案，输出任意一个即可。",
   "samples": [
     {
       "input": "2\n6\n101\n3\n0",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:09:54.182Z"
+  "fetchedAt": "2026-12-06T17:09:54.182Z",
+  "translatedAt": "2026-12-06T18:12:27.481Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -4,14 +4,14 @@
   "contestId": "90209",
   "index": "C",
   "title": "Fuzzy Graph",
-  "titleZh": null,
+  "titleZh": "模糊图",
   "url": "https://ac.nowcoder.com/acm/contest/90209/C",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nA competition named Fuzzy Logic is held in Yinchuan. It has nothing to do with logic, though. Participants are given an undirected connected graph consisting of $n$ vertices and $m$ edges (no self-loops, multiple edges), requiring them to color each vertex into one of three colors: red, green, and blue. Then, for each edge, if it connects two concolorous vertices, its color becomes theirs, or otherwise, it remains black. The goal is to make the whole graph is still connected by black edges, which means there is always one or more paths of black edges between two distinct vertices.\n\nToilet-Ares is taking part in the competition. However, as an ambitious participant, merely accomplishing the goal is not what Toilet-Ares expects. Awards are. In order to arouse participants' interests, the sponsor set up a pair of special awards. Call a coloring valid, if and only if it meets the basic goal. Those who made a valid coloring satisfying the extra rule are going to win the corresponding award.\n\n$\\textbf{[OCD Award]}$ Each kind of color appears the same number of times in vertices. To make the award available, $n$ is divisible by three.\n\n$\\textbf{[DID Award]}$ Exist kind of color appears the most number of times in vertices, without any edge colored in it. There may be multiple kinds that appear most times.\n\nAs shown below, if the given graph is the left one, Toilet-Ares may color vertices like the right one. Obviously, it is a valid way since the colored graph is connected by black edges. In addition, all three colors appear two times, and no green edge is found, where green is one of the kinds that appear most times. Thus, Toilet-Ares can win both awards.\n\n![image](https://uploadfiles.nowcoder.com/images/20210808/364722_1628425914846/62801EB2207C4CA35C00D43A812DA69E)\n\nPlease find out a valid coloring to help Toilet-Ares win $\\textbf{at least one}$ award, or determine that it's impossible.\n\n## 输入格式\n\nThe first line of input contains one integer $T$ $(1 \\leq  T \\leq 1000)$. Then $T$ test cases follow. For each:\n\nThe first line contains two integers $n,m$ ($3 \\le n \\le 3 \\cdot 10^5$, $3 \\le m \\le 5 \\cdot 10^5$, $n$ is divisible by three), representing the number of vertices and edges.\n\nNext $m$ lines, the $i$-th of them contains two integers $u_i,v_i$ $(1 \\le u_i,v_i \\le n)$, representing that the $i$-th edge connects vertices $u_i$ and $v_i$.\n\nIt is guaranteed that the given graph is initially connected without self-loops or multiple edges.\n\nThe sum of $n$-s in all test cases is not more than $10^6$.\n\nThe sum of $m$-s in all test cases is not more than $2 \\cdot 10^6$.\n\n## 输出格式\n\nFor each test case, if it's impossible to make a valid coloring or win either award, print $\\texttt{CHEAT!}$ in one line.\n\nOtherwise, print a string of length $n$ in one line. The $i$-th character is either R, G, or B, respectively representing that the vertex $i$ is colored in red, green, or blue. Again, your coloring should be valid and can win at least one award. If there are multiple ways, print any.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n银川正在举办一场名为“模糊逻辑”的比赛，不过它与逻辑并没有什么关系。参赛者会得到一张由 $n$ 个顶点和 $m$ 条边组成的无向连通图（无自环、无重边），并需要将每个顶点染成红、绿、蓝三种颜色之一。随后，对于每条边，如果它连接的两个顶点颜色相同，这条边就变为与这两个顶点相同的颜色；否则，它仍为黑色。目标是使整张图仅通过黑色边仍然连通，也就是说，任意两个不同顶点之间都至少存在一条完全由黑色边组成的路径。\n\nToilet-Ares 正在参加这场比赛。然而，作为一名有抱负的参赛者，Toilet-Ares 并不满足于仅仅完成目标，他想要的是奖项。为了激发参赛者的兴趣，主办方设立了两个特别奖项。当且仅当一种染色方案满足上述基本目标时，称其为合法染色。若参赛者给出的合法染色还满足某个奖项的额外要求，就能获得对应的奖项。\n\n$\\textbf{[OCD Award]}$ 三种颜色的顶点数量相同。为了使该奖项有可能获得，保证 $n$ 能被三整除。\n\n$\\textbf{[DID Award]}$ 存在一种颜色，其顶点数量最多，且没有任何一条边被染成这种颜色。顶点数量最多的颜色可以有多种。\n\n如下图所示，如果给定的图是左图，Toilet-Ares 可以按照右图的方式给顶点染色。显然，这是一种合法方案，因为染色后的图仅通过黑色边仍然连通。此外，三种颜色都各出现了两次，且不存在绿色边，而绿色也是顶点数量最多的颜色之一。因此，Toilet-Ares 可以同时获得这两个奖项。\n\n![image](https://uploadfiles.nowcoder.com/images/20210808/364722_1628425914846/62801EB2207C4CA35C00D43A812DA69E)\n\n请找出一种合法染色，帮助 Toilet-Ares 获得 $\\textbf{at least one}$ 个奖项，或者判断这是不可能的。\n\n## 输入格式\n\n输入的第一行包含一个整数 $T$ $(1 \\leq  T \\leq 1000)$。接下来有 $T$ 组测试数据。对于每组测试数据：\n\n第一行包含两个整数 $n,m$（$3 \\le n \\le 3 \\cdot 10^5$，$3 \\le m \\le 5 \\cdot 10^5$，$n$ 能被三整除），分别表示顶点数和边数。\n\n接下来 $m$ 行，其中第 $i$ 行包含两个整数 $u_i,v_i$ $(1 \\le u_i,v_i \\le n)$，表示第 $i$ 条边连接顶点 $u_i$ 和 $v_i$。\n\n保证给定的图初始时连通，且无自环、无重边。\n\n所有测试数据的 $n$ 之和不超过 $10^6$。\n\n所有测试数据的 $m$ 之和不超过 $2 \\cdot 10^6$。\n\n## 输出格式\n\n对于每组测试数据，如果无法给出合法染色，或无法获得任意一个奖项，则在一行中输出 $\\texttt{CHEAT!}$。\n\n否则，在一行中输出一个长度为 $n$ 的字符串。第 $i$ 个字符应为 R、G 或 B，分别表示顶点 $i$ 被染成红色、绿色或蓝色。再次强调，你的染色方案必须合法，并且能够获得至少一个奖项。如果存在多种方案，输出任意一种即可。",
   "samples": [
     {
       "input": "1\n6 8\n1 2\n2 3\n4 5\n5 6\n1 4\n2 5\n3 6\n1 5",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T18:00:19.333Z"
+  "fetchedAt": "2026-12-06T18:00:19.333Z",
+  "translatedAt": "2026-12-06T18:27:43.080Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

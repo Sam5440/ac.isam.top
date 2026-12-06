@@ -47,22 +47,51 @@ export function contestNameFromPageTitle(html) {
   return m[1].split('_')[0].trim();
 }
 
-/** 属性里的多层实体编码 JSON（cheerio 已解一层，这里再解 &quot; 等）。 */
-function parseDataJsonAttr(raw) {
-  if (!raw) return null;
-  let text = String(raw);
+/** HTML 实体反转义（最多两轮，容纳多层编码）。 */
+export function decodeHtmlEntities(raw) {
+  let text = String(raw ?? '');
   for (let round = 0; round < 2; round++) {
     const next = text
       .replace(/&quot;/g, '"')
       .replace(/&#39;/g, "'")
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
+      .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&');
     if (next === text) break;
     text = next;
   }
+  return text;
+}
+
+/** 属性里的多层实体编码 JSON（cheerio 已解一层，这里再解 &quot; 等）。 */
+function parseDataJsonAttr(raw) {
+  if (!raw) return null;
   try {
-    return JSON.parse(text);
+    return JSON.parse(decodeHtmlEntities(raw));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 宽松解析接口响应。正常情况就是纯 JSON；但浏览器 goto 回退时拿到的是 Chrome
+ * 内置 JSON 查看器页面（`<html><head><meta name="color-scheme"…><body><pre>{…}</pre>`），
+ * 纯 `JSON.parse` 必然失败，会被误记成「problem-list failed」（2026-12-06 事故）。
+ * 这里把 `<pre>` 内容取出来、反转义后再解析一遍。解析不出来返回 null。
+ */
+export function parseJsonLoose(text) {
+  const raw = String(text ?? '').replace(/^\uFEFF/, '').trim();
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    /* 继续尝试从 HTML 包装里取 */
+  }
+  const pre = /<pre[^>]*>([\s\S]*?)<\/pre>/i.exec(raw);
+  if (!pre) return null;
+  try {
+    return JSON.parse(decodeHtmlEntities(pre[1]));
   } catch {
     return null;
   }
@@ -386,8 +415,12 @@ function headingMd(raw) {
  */
 function detectLanguage(md) {
   const t = String(md)
+    // 解析器自己加的章节标题（## 题目描述 / ## 输入格式 …）是中文，短英文题会被
+    // 它们抬到中文比例阈值以上（2017–2018 ICPC 系列曾整批误判），先整行剥掉。
+    // 反过来不能剥 ``` 代码块：牛客很多题面整段都包在 <pre> 里（不是代码），
+    // 剥掉会把中文题判成英文。
+    .replace(/^##[^\n]*$/gm, ' ')
     .replace(/\$[^$\n]+?\$/g, ' ')
-    .replace(/```[\s\S]*?```/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[[^\]]*\]\([^)]*\)/g, ' ');
   const cjk = (t.match(/[\u4e00-\u9fff]/g) || []).length;
@@ -406,10 +439,28 @@ function detectLanguage(md) {
 function cleanNowcoderTex(raw) {
   // 牛客的 TeX 常以控制空格 / 换行符结尾（`n\ `、`n\\`）：直接 trim 会留下裸反斜杠，
   // 落盘成 `$n\$`（反斜杠转义掉收尾的 $，公式就废了）。
-  return String(raw || '')
-    .replace(/\s+$/, '')
-    .replace(/\\+$/, '')
-    .trim();
+  return (
+    String(raw || '')
+      .replace(/\s+$/, '')
+      .replace(/\\+$/, '')
+      .trim()
+      // 站点偶尔在**数学模式里**再写一对 `$…$`（多校 / 迁移题：
+      // `\textbf{currently no Lord …, which means no one $a_i$ will appear …}`）。
+      // TeX 里数学模式的 `$` 本身就是非法字符，保留下来只会把外层 `$…$` 提前截断，
+      // 渲染出裸 `$` 与 `a_i` 原文（nc12548pc 实测）。剁掉它，内容仍留在公式里，
+      // 只是恢复成「数学模式里的 a_i」。`\$` 是合法的字面美元符，保留。
+      .replace(/(^|[^\\])\$/g, '$1')
+  );
+}
+
+/**
+ * 只有空白/缩进的「公式」：牛客用它当排版缩进（`$~~~~~~$`、`$\hspace{23pt}$`）。
+ * 保留下来没有信息量，而且相邻公式会拼成 `$~~~~$$x$`，渲染层配对失败后
+ * 把 TeX 漏成可见源码。整块丢掉。
+ */
+function isSpacerTex(tex) {
+  if (!tex) return true;
+  return /^(?:[~\s]|\\[,;:!> ]|\\quad|\\qquad|\\hspace\*?\{[^}]*\})+$/.test(tex);
 }
 
 function normalizeNowcoderKatex($) {
@@ -417,7 +468,7 @@ function normalizeNowcoderKatex($) {
     const el = $(node);
     if (el.find('span.katex').length) return; // 外层容器交给内层处理
     const tex = cleanNowcoderTex(el.find('annotation[encoding="application/x-tex"]').first().text());
-    if (!tex) {
+    if (!tex || isSpacerTex(tex)) {
       el.remove();
       return;
     }
@@ -449,6 +500,10 @@ function normalizeNowcoderEquationAlt($) {
       }
     }
     const clean = cleanNowcoderTex(tex);
+    if (isSpacerTex(clean)) {
+      el.remove();
+      return;
+    }
     if (clean && clean !== rawAlt) el.attr('alt', clean);
   });
 }
@@ -458,7 +513,32 @@ function normalizeNowcoderEquationAlt($) {
  * 「该题目为付费比赛题目，请购买后查看」。这类题不能也不应绕过，直接跳过。
  */
 export function isPaidNowcoderStatement(html) {
-  return /付费比赛|购买后查看/.test(String(html || ''));
+  const t = String(html || '');
+  // 有题面容器就说明是正常题面页（正文里偶尔会提到「付费比赛」），不是付费墙
+  if (t.includes('question-module')) return false;
+  return /付费比赛|购买后查看/.test(t);
+}
+
+/**
+ * 长时间批量抓取的熔断判定（纯函数，便于单测）。
+ * 连续失败 5 场 → 浏览器上下文大概率已坏，重建；连续 20 场 → 停止本轮。
+ */
+export function nextBreakerAction(consecutiveFailures, { rebuildAfter = 5, stopAfter = 20 } = {}) {
+  const n = Number(consecutiveFailures) || 0;
+  if (n >= stopAfter) return 'stop';
+  if (n >= rebuildAfter) return 'rebuild';
+  return 'continue';
+}
+
+/**
+ * 「报名后才能查看题目」：比赛要求先报名（登录+报名）才开放题面，匿名访问只能拿到
+ * 提示页（页面标题就是这几个字）。这类题不绕过，整场记账跳过，避免每轮重试。
+ */
+export function isSignupRequiredStatement(html) {
+  const t = String(html || '');
+  if (t.includes('question-module')) return false;
+  // 「报名后才能查看题目」/「加密比赛，需输入邀请码报名才可提交」都是匿名不可见的提示页
+  return /报名后才能查看题目|报名后查看题目|报名后可查看|邀请码|加密比赛/.test(t);
 }
 
 /**
@@ -470,6 +550,33 @@ export function parseNowcoderStatementHtml(html, url) {
   const $ = loadHtml(html);
   normalizeNowcoderKatex($);
   normalizeNowcoderEquationAlt($);
+  // 两个公式紧挨着时，markdown 里会拼成 `$a$$b$`，中间的 `$$` 会被当成块公式定界符，
+  // 结果 TeX 漏成可见源码（牛客列表常用「缩进公式 + 内容公式」两连）。
+  // 注意两点：① cheerio 的 .next() 跳过文本节点，必须看原始 nextSibling；
+  // ② 两个公式之间常夹着空 `<span>`/`&nbsp;` 包装层，要穿透这些空壳再看。
+  const isEqImg = (n) =>
+    n && n.type === 'tag' && n.name === 'img' && /equation\?tex=/.test(n.attribs?.src || '');
+  $('img[src*="equation?tex="]').each((_, node) => {
+    let sib = node.nextSibling;
+    while (sib) {
+      if (sib.type === 'text') {
+        const data = String(sib.data || '');
+        // 紧跟的文本本身以 `$` 开头（站点把一段 TeX 原样写成文本）→ 也要隔开，
+        // 否则 $a_i$ 与 $1\le n$ 拼成 `$a_i$$1\le n$`。
+        if (data.startsWith('$')) {
+          $(node).after(' ');
+        }
+        break;
+      } else if (isEqImg(sib)) {
+        $(node).after(' ');
+        break;
+      } else if (sib.type === 'tag') {
+        const text = $(sib).text();
+        if (text.replace(/[\s\u00a0]/g, '').length) break;
+      }
+      sib = sib.nextSibling;
+    }
+  });
   const opts = { base: url };
 
   const container = $('div.question-module').first();
@@ -533,12 +640,24 @@ export function parseNowcoderStatementHtml(html, url) {
   if (curNodes.length || curTitle) walk(curTitle, curNodes);
 
   // 牛客用 $\hspace{15pt}$ 作段落缩进，展示无意义，剥离
-  const statementMd = sections
+  let statementMd = sections
     .join('\n\n')
+    // 站点的「备注/说明」偶尔用 Codeforces 风格的 `$$$x$$$` 写内联公式（原样文本，
+    // 没走 KaTeX）。先归一成 `$x$`，否则后面的相邻公式修复会把 `$$$` 拆坏成 `$ $ $`。
+    .replace(/\$\$\$([^$\n]+?)\$\$\$/g, (_, tex) => `$${tex}$`)
     .replace(/\$\\hspace\{\d+pt\}\$/g, '')
     .replace(/[ \t]+$/gm, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+
+  // 站点的 `<div>` 分段会让两个内联公式首尾相接，落成 `$a_i$$1\le n$`；
+  // 渲染层把 `$$` 当块公式定界符，TeX 就漏成可见源码。在 `$$\{`、`$$(` 之外
+  // （即紧邻的第二个 `$` 后面不是 `{`/`(` 时同样处理）统一补一个空格。
+  // 牛客题面里没有合法的 `$$…$$` 块公式（全库 2400+ 题面实测为 0），
+  // 这个改写只影响拼接出来的相邻公式。
+  for (let guard = 0; guard < 5 && /\$[^$\n]+?\$\$/.test(statementMd); guard++) {
+    statementMd = statementMd.replace(/\$([^$\n]+?)\$\$/g, (_, body) => `$${body}$ $`);
+  }
   if (!statementMd && samples.length === 0) throw new Error('empty statement');
 
   // 站点降级渲染（高并发时偶发）会把所有公式写成占位符 `$latex$`：
