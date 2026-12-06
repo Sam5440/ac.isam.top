@@ -1,0 +1,32 @@
+{
+  "id": "P11283",
+  "platform": "luogu",
+  "contestId": "210736",
+  "index": "P11283",
+  "title": "「GFOI Round 2」Turtle and Nediam",
+  "titleZh": "「GFOI Round 2」Turtle and Nediam",
+  "url": "https://www.luogu.com.cn/problem/P11283",
+  "difficulty": null,
+  "tags": [
+    "ST 表",
+    "单调栈"
+  ],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "## 题目描述\n\n对一个元素互不相同的长度 $\\ge 3$ 的正整数序列 $a$，定义 $a$ 的“肿胃数（nediam）”$f(a)$ 为：\n\n- 当 $|a| = 3$ 时，$f(a)$ 为 $a$ 的中位数；\n- 当 $|a| > 3$ 时，取 $a$ 的任意一个长度为 $3$ 的子段 $[a_i, a_{i + 1}, a_{i + 2}]$，记这个子段的中位数为 $x$，$a$ 删掉 $x$ 后的序列为 $b$，$f(a)$ 为所有 $b$ 中 $f(b)$ 的最大值。\n\n乌龟给你一个 $1 \\sim n$ 的排列 $p_1, p_2, \\ldots, p_n$ 和 $m$ 次询问，每次询问给定 $l, r$，你需要求出 $[p_l, p_{l + 1}, \\ldots, p_r]$ 的“肿胃数（nediam）”，即 $f([p_l, p_{l + 1}, \\ldots, p_r])$。\n\n## 输入格式\n\n为了加快读入速度，我们采用以下读入方法。\n\n第一行包含六个正整数 $n, m, seed, A, B, C$。\n\n第二行包含一个排列 $p_1, p_2, \\ldots, p_n$。\n\n接下来的 $m$ 组询问，每组询问你要按照如下的方式生成 $(l, r)$：\n\n```cpp\nunsigned seed, A, B, C;\n\ninline unsigned rnd() {\n\tseed = A * seed * seed + B * seed + C;\n\tseed = seed ^ (seed << 27);\n\tseed = seed ^ (seed >> 19);\n\treturn seed;\n}\n\ninline std::pair<int, int> gen() {\n\tint l, r;\n\tdo {\n\t\tl = rnd() % n + 1;\n\t\tr = rnd() % n + 1;\n\t} while (abs(l - r) < 2);\n\tif (l > r) {\n\t\tstd::swap(l, r);\n\t}\n\treturn std::make_pair(l, r);\n}\n```\n\n每组询问调用一次 `gen()` 生成这组询问的 $(l, r)$。\n\n## 输出格式\n\n为了加快输出速度，我们采用以下输出方法。\n\n设第 $i$ 组询问的答案为 $ans_i$，你需要输出 $(1 \\times ans_1) \\oplus (2 \\times ans_2) \\oplus \\cdots \\oplus (m \\times ans_m)$，其中 $\\oplus$ 为按位异或。\n\n## 说明/提示\n\n#### 【样例解释 #1】\n\n生成的四组询问分别为 $(1, 4), (1, 3), (1, 3), (2, 4)$，答案分别为 $2, 3, 3, 3$，所以你需要输出 $(1 \\times 2) \\oplus (2 \\times 3) \\oplus (3 \\times 3) \\oplus (4 \\times 3) = 2 \\oplus 6 \\oplus 9 \\oplus 12 = 1$。\n\n对于第一组询问，选择子段 $[1, 3, 4]$ 或 $[3, 4, 2]$ 都会使得 $3$ 被删除。删除 $3$ 后的序列为 $[1, 4, 2]$，中位数为 $2$。\n\n#### 【数据范围】\n\n**本题使用捆绑测试。**\n\n| 子任务编号 | $n \\le$ | $m \\le$ | 特殊性质 | 分值 |\n| :-: | :-: | :-: | :-: | :-: |\n| $1$ | $18$ | $100$ | 无 | $9$ |\n| $2$ | $10^6$ | $5 \\times 10^6$ | A | $5$ |\n| $3$ | $10^3$ | $10^4$ | 无 | $19$ |\n| $4$ | $10^5$ | $10^5$ | 无 | $17$ |\n| $5$ | $10^6$ | $10^6$ | B | $15$ |\n| $6$ | $10^6$ | $10^6$ | 无 | $13$ |\n| $7$ | $10^6$ | $5 \\times 10^6$ | 无 | $22$ |\n\n- 特殊性质 A：$p_i = i$；\n- 特殊性质 B：$p$ 从所有 $1 \\sim n$ 的排列中等概率随机生成。\n\n对于所有数据，满足：\n\n- $3 \\le n \\le 10^6$；\n- $1 \\le m \\le 5 \\times 10^6$；\n- $0 \\le seed, A, B, C < 2^{32}$；\n- $p$ 是一个 $1 \\sim n$ 的排列。",
+  "statementZhMd": "## 题目描述\n\n对一个元素互不相同的长度 $\\ge 3$ 的正整数序列 $a$，定义 $a$ 的“肿胃数（nediam）”$f(a)$ 为：\n\n- 当 $|a| = 3$ 时，$f(a)$ 为 $a$ 的中位数；\n- 当 $|a| > 3$ 时，取 $a$ 的任意一个长度为 $3$ 的子段 $[a_i, a_{i + 1}, a_{i + 2}]$，记这个子段的中位数为 $x$，$a$ 删掉 $x$ 后的序列为 $b$，$f(a)$ 为所有 $b$ 中 $f(b)$ 的最大值。\n\n乌龟给你一个 $1 \\sim n$ 的排列 $p_1, p_2, \\ldots, p_n$ 和 $m$ 次询问，每次询问给定 $l, r$，你需要求出 $[p_l, p_{l + 1}, \\ldots, p_r]$ 的“肿胃数（nediam）”，即 $f([p_l, p_{l + 1}, \\ldots, p_r])$。\n\n## 输入格式\n\n为了加快读入速度，我们采用以下读入方法。\n\n第一行包含六个正整数 $n, m, seed, A, B, C$。\n\n第二行包含一个排列 $p_1, p_2, \\ldots, p_n$。\n\n接下来的 $m$ 组询问，每组询问你要按照如下的方式生成 $(l, r)$：\n\n```cpp\nunsigned seed, A, B, C;\n\ninline unsigned rnd() {\n\tseed = A * seed * seed + B * seed + C;\n\tseed = seed ^ (seed << 27);\n\tseed = seed ^ (seed >> 19);\n\treturn seed;\n}\n\ninline std::pair<int, int> gen() {\n\tint l, r;\n\tdo {\n\t\tl = rnd() % n + 1;\n\t\tr = rnd() % n + 1;\n\t} while (abs(l - r) < 2);\n\tif (l > r) {\n\t\tstd::swap(l, r);\n\t}\n\treturn std::make_pair(l, r);\n}\n```\n\n每组询问调用一次 `gen()` 生成这组询问的 $(l, r)$。\n\n## 输出格式\n\n为了加快输出速度，我们采用以下输出方法。\n\n设第 $i$ 组询问的答案为 $ans_i$，你需要输出 $(1 \\times ans_1) \\oplus (2 \\times ans_2) \\oplus \\cdots \\oplus (m \\times ans_m)$，其中 $\\oplus$ 为按位异或。\n\n## 说明/提示\n\n#### 【样例解释 #1】\n\n生成的四组询问分别为 $(1, 4), (1, 3), (1, 3), (2, 4)$，答案分别为 $2, 3, 3, 3$，所以你需要输出 $(1 \\times 2) \\oplus (2 \\times 3) \\oplus (3 \\times 3) \\oplus (4 \\times 3) = 2 \\oplus 6 \\oplus 9 \\oplus 12 = 1$。\n\n对于第一组询问，选择子段 $[1, 3, 4]$ 或 $[3, 4, 2]$ 都会使得 $3$ 被删除。删除 $3$ 后的序列为 $[1, 4, 2]$，中位数为 $2$。\n\n#### 【数据范围】\n\n**本题使用捆绑测试。**\n\n| 子任务编号 | $n \\le$ | $m \\le$ | 特殊性质 | 分值 |\n| :-: | :-: | :-: | :-: | :-: |\n| $1$ | $18$ | $100$ | 无 | $9$ |\n| $2$ | $10^6$ | $5 \\times 10^6$ | A | $5$ |\n| $3$ | $10^3$ | $10^4$ | 无 | $19$ |\n| $4$ | $10^5$ | $10^5$ | 无 | $17$ |\n| $5$ | $10^6$ | $10^6$ | B | $15$ |\n| $6$ | $10^6$ | $10^6$ | 无 | $13$ |\n| $7$ | $10^6$ | $5 \\times 10^6$ | 无 | $22$ |\n\n- 特殊性质 A：$p_i = i$；\n- 特殊性质 B：$p$ 从所有 $1 \\sim n$ 的排列中等概率随机生成。\n\n对于所有数据，满足：\n\n- $3 \\le n \\le 10^6$；\n- $1 \\le m \\le 5 \\times 10^6$；\n- $0 \\le seed, A, B, C < 2^{32}$；\n- $p$ 是一个 $1 \\sim n$ 的排列。",
+  "samples": [
+    {
+      "input": "4 4 114 514 1919 810\n1 3 4 2\n",
+      "output": "1\n"
+    },
+    {
+      "input": "10 100 123456 789123 456789 123456789\n3 9 5 7 6 4 10 8 2 1\n",
+      "output": "142\n"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:34:52.778Z",
+  "translateModel": "官方原文",
+  "source": "EuphoricStar"
+}

@@ -1,0 +1,39 @@
+{
+  "id": "P11725",
+  "platform": "luogu",
+  "contestId": "230332",
+  "index": "P11725",
+  "title": "[JOIG 2025] 修学旅行 / School Trip",
+  "titleZh": "[JOIG 2025] 修学旅行 / School Trip",
+  "url": "https://www.luogu.com.cn/problem/P11725",
+  "difficulty": null,
+  "tags": [
+    "线段树"
+  ],
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\nJOIG 高中有 $3^N$ 名学生，编号从 $1$ 到 $3^N$。\n\nJOIG 高中决定举行一场学校旅行，有两个可能的旅行目的地：阿拉斯加（记为“方案 $\\texttt{A}$”）和玻利维亚（记为“方案 $\\texttt{B}$”）。学生们决定使用以下的流程确定最终的旅行方案：\n\n- 考虑一个长度为 $3^N$ 的字符串 $S$：如果学生 $i\\left(1\\le i\\le 3^N\\right)$ 选择方案 $\\texttt{A}$，那么 $S_i$ 为 $\\texttt{A}$，否则为 $\\texttt{B}$；\n- 执行以下操作 $N$ 次：\n  - 假设当前 $S$ 的长度为 $X$，考虑一个长度为 $\\frac{X}{3}$ 的字符串 $S'$，满足 $S'_j\\left(1\\le j\\le\\frac{X}{3}\\right)$ 为 $S_{3j-2},S_{3j-1},S_{3j}$ 中出现次数较多的字符（$\\texttt{A}$ 或 $\\texttt{B}$）；接着将 $S$ 替换为 $S'$；\n- 所有操作结束之后，$S$ 将成为一个长度为 $1$ 的字符串（要么为 $\\texttt{A}$ 要么为 $\\texttt{B}$）；如果 $S$ 为 $\\texttt{A}$，那么学校最终选取方案 $\\texttt{A}$，否则选取方案 $\\texttt{B}$。\n\n初始时，我们使用一个字符串 $T$ 表示每名学生选择哪个方案：如果学生 $i\\left(1\\le i\\le 3^N\\right)$ 选择方案 $\\texttt{A}$，那么 $T_i$ 为 $\\texttt{A}$，否则为 $\\texttt{B}$。\n\n之后依次发生了 $Q$ 次事件，第 $k(1\\le k\\le Q)$ 次事件中，学生 $p_k\\left(1\\le p_k\\le 3^N\\right)$ 改变了其选择的方案，即若原来他 / 她选择方案 $\\texttt{A}$，那么现在他 / 她选择的方案变为 $\\texttt{B}$，反之亦然。\n\n对于 $k=1,2,\\ldots,Q$，求出第 $k$ 次事件发生后，按照上述流程，学校会选择哪个旅行方案。\n\n## 输入格式\n\n第一行输入两个整数 $N,Q$。\n\n第二行输入一个字符串 $T$。\n\n接下来 $Q$ 行，每行一个整数 $p_k$。\n\n## 输出格式\n\n输出 $Q$ 行，第 $k(1\\le k\\le Q)$ 行一个字符串表示第 $k$ 次事件过后学校选择的旅行方案：如果为 $\\texttt{A}$，那么学校选择方案 $\\texttt{A}$；如果为 $\\texttt{B}$，那么学校选择方案 $\\texttt{B}$。\n\n## 说明/提示\n\n#### 【样例解释 #1】\n\n- 在第 $1$ 次事件发生后，确定方案流程中，$S$ 的变化为 $\\texttt{ABBBBAABB}\\to\\texttt{BBB}\\to\\texttt{B}$，最终选取方案 $\\texttt{B}$；\n- 在第 $2$ 次事件发生后，确定方案流程中，$S$ 的变化为 $\\texttt{ABBBBAAAB}\\to\\texttt{BBA}\\to\\texttt{B}$，最终选取方案 $\\texttt{B}$；\n- 在第 $3$ 次事件发生后，确定方案流程中，$S$ 的变化为 $\\texttt{ABBABAAAB}\\to\\texttt{BAA}\\to\\texttt{A}$，最终选取方案 $\\texttt{A}$。\n\n该样例满足子任务 $2,5$ 的限制。\n\n#### 【样例解释 #2】\n\n该样例满足子任务 $2,4,5$ 的限制。\n\n#### 【样例解释 #3】\n\n该样例满足子任务 $1,2,3,5$ 的限制。\n\n#### 【样例解释 #4】\n\n该样例满足子任务 $2,5$ 的限制。\n\n#### 【数据范围】\n\n- $1\\le N\\le 12$；\n- $1\\le Q\\le 2\\times 10^5$；\n- $T$ 是长度为 $3^N$ 且仅包含大写字母 $\\texttt{A}$ 和 $\\texttt{B}$ 的字符串；\n- $1\\le p_k\\le 3^N(1\\le k\\le Q)$。\n\n#### 【子任务】\n\n1. （$8$ 分）$N=1$；\n2. （$17$ 分）$Q\\le 10$；\n3. （$22$ 分）$p_k\\le 5(1\\le k\\le Q)$；\n4. （$28$ 分）$T$ 中所有字符均为 $\\texttt{A}$ 且之后的修改均满足 $p_k\\ne p_l(1\\le k<l\\le Q)$；\n5. （$25$ 分）无附加限制。",
+  "statementZhMd": "## 题目描述\n\nJOIG 高中有 $3^N$ 名学生，编号从 $1$ 到 $3^N$。\n\nJOIG 高中决定举行一场学校旅行，有两个可能的旅行目的地：阿拉斯加（记为“方案 $\\texttt{A}$”）和玻利维亚（记为“方案 $\\texttt{B}$”）。学生们决定使用以下的流程确定最终的旅行方案：\n\n- 考虑一个长度为 $3^N$ 的字符串 $S$：如果学生 $i\\left(1\\le i\\le 3^N\\right)$ 选择方案 $\\texttt{A}$，那么 $S_i$ 为 $\\texttt{A}$，否则为 $\\texttt{B}$；\n- 执行以下操作 $N$ 次：\n  - 假设当前 $S$ 的长度为 $X$，考虑一个长度为 $\\frac{X}{3}$ 的字符串 $S'$，满足 $S'_j\\left(1\\le j\\le\\frac{X}{3}\\right)$ 为 $S_{3j-2},S_{3j-1},S_{3j}$ 中出现次数较多的字符（$\\texttt{A}$ 或 $\\texttt{B}$）；接着将 $S$ 替换为 $S'$；\n- 所有操作结束之后，$S$ 将成为一个长度为 $1$ 的字符串（要么为 $\\texttt{A}$ 要么为 $\\texttt{B}$）；如果 $S$ 为 $\\texttt{A}$，那么学校最终选取方案 $\\texttt{A}$，否则选取方案 $\\texttt{B}$。\n\n初始时，我们使用一个字符串 $T$ 表示每名学生选择哪个方案：如果学生 $i\\left(1\\le i\\le 3^N\\right)$ 选择方案 $\\texttt{A}$，那么 $T_i$ 为 $\\texttt{A}$，否则为 $\\texttt{B}$。\n\n之后依次发生了 $Q$ 次事件，第 $k(1\\le k\\le Q)$ 次事件中，学生 $p_k\\left(1\\le p_k\\le 3^N\\right)$ 改变了其选择的方案，即若原来他 / 她选择方案 $\\texttt{A}$，那么现在他 / 她选择的方案变为 $\\texttt{B}$，反之亦然。\n\n对于 $k=1,2,\\ldots,Q$，求出第 $k$ 次事件发生后，按照上述流程，学校会选择哪个旅行方案。\n\n## 输入格式\n\n第一行输入两个整数 $N,Q$。\n\n第二行输入一个字符串 $T$。\n\n接下来 $Q$ 行，每行一个整数 $p_k$。\n\n## 输出格式\n\n输出 $Q$ 行，第 $k(1\\le k\\le Q)$ 行一个字符串表示第 $k$ 次事件过后学校选择的旅行方案：如果为 $\\texttt{A}$，那么学校选择方案 $\\texttt{A}$；如果为 $\\texttt{B}$，那么学校选择方案 $\\texttt{B}$。\n\n## 说明/提示\n\n#### 【样例解释 #1】\n\n- 在第 $1$ 次事件发生后，确定方案流程中，$S$ 的变化为 $\\texttt{ABBBBAABB}\\to\\texttt{BBB}\\to\\texttt{B}$，最终选取方案 $\\texttt{B}$；\n- 在第 $2$ 次事件发生后，确定方案流程中，$S$ 的变化为 $\\texttt{ABBBBAAAB}\\to\\texttt{BBA}\\to\\texttt{B}$，最终选取方案 $\\texttt{B}$；\n- 在第 $3$ 次事件发生后，确定方案流程中，$S$ 的变化为 $\\texttt{ABBABAAAB}\\to\\texttt{BAA}\\to\\texttt{A}$，最终选取方案 $\\texttt{A}$。\n\n该样例满足子任务 $2,5$ 的限制。\n\n#### 【样例解释 #2】\n\n该样例满足子任务 $2,4,5$ 的限制。\n\n#### 【样例解释 #3】\n\n该样例满足子任务 $1,2,3,5$ 的限制。\n\n#### 【样例解释 #4】\n\n该样例满足子任务 $2,5$ 的限制。\n\n#### 【数据范围】\n\n- $1\\le N\\le 12$；\n- $1\\le Q\\le 2\\times 10^5$；\n- $T$ 是长度为 $3^N$ 且仅包含大写字母 $\\texttt{A}$ 和 $\\texttt{B}$ 的字符串；\n- $1\\le p_k\\le 3^N(1\\le k\\le Q)$。\n\n#### 【子任务】\n\n1. （$8$ 分）$N=1$；\n2. （$17$ 分）$Q\\le 10$；\n3. （$22$ 分）$p_k\\le 5(1\\le k\\le Q)$；\n4. （$28$ 分）$T$ 中所有字符均为 $\\texttt{A}$ 且之后的修改均满足 $p_k\\ne p_l(1\\le k<l\\le Q)$；\n5. （$25$ 分）无附加限制。",
+  "samples": [
+    {
+      "input": "2 3\nABABBAABB\n3\n8\n4",
+      "output": "B\nB\nA"
+    },
+    {
+      "input": "2 5\nAAAAAAAAA\n1\n2\n7\n8\n5",
+      "output": "A\nA\nA\nB\nB"
+    },
+    {
+      "input": "1 4\nAAB\n3\n1\n2\n3",
+      "output": "A\nA\nB\nB"
+    },
+    {
+      "input": "3 6\nAABABABBABAABABBBBBBAABABAA\n4\n1\n9\n3\n8\n9",
+      "output": "B\nB\nB\nB\nB\nA"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:31:39.420Z",
+  "translateModel": "官方原文",
+  "source": "FFTotoro"
+}

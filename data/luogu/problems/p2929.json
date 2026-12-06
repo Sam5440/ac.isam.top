@@ -4,14 +4,14 @@
   "contestId": null,
   "index": "P2929",
   "title": "[USACO09HOL] Transmission Delay G",
-  "titleZh": null,
+  "titleZh": "传输延迟",
   "url": "https://www.luogu.com.cn/problem/P2929",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 125,
   "statementMd": "## 题目描述\n\nFarmer John has taken to yodeling from the top of the barn in order to communicate with the cows out in the pastures. Being bovine and all, cows can hear binary messages (0's and 1's) but have trouble with perfect communications because FJ's yodeling echoes off the silo. In fact, in a sequence of N (1 <= N <= 2,000) bits, Bessie will always receive a sequence of N bits, with the same number of 0s and 1s, but each 0 or 1 might be delayed.\n\nPrecisely speaking, for a given number D (0 <= D < N), the i-th bit might be heard as the j-th one as long as |i - j| <= D (in other words, no bit appears in a position farther than distance D from its original position). \nConsider the following message as an example: 0110. Four possible messages might be heard if D = 1: 0101, 0110, 1001, and 1010.\n\nGiven the message to be yodeled by FJ, along with two numbers D and K (1 <= K <= 100,000,000), determine the number of different messages that might be heard by Bessie, modulo 100,000,000. Also determine the K-th smallest such message in lexicographical order (in binary representation, with 0 coming before 1). It is guaranteed that K will be no larger than the number of different possible messages.\n\nMEMORY LIMIT: 32 MB\n\nTIME LIMIT: 2 seconds\n\nFEEDBACK: Your first 50 submissions for this problem will be run on some of the official test data, and you will receive a summary of the results.\n\n约翰在屋顶上唱歌，以此来与奶牛们交流。但是奶牛们的听力很奇怪，她们只能听到约翰的歌声变成 $0$ 和 $1$ 构成的信息串时的样子。约翰的声音里有 $N  (1 \\leq N \\leq 2000)$ 个 $0$ 或 $1$，奶牛听到的也是 $N$ 个，而且 $0$ 和 $1$ 的数量不会变化，但是一部分 $0$ 或 $1$ 可能偏离原来的位置，这就是约翰的歌声在传输时发生的“传输延迟”现象。$0$ 或 $1$ 的偏离距离不会超过 $D(O \\leq D < N)$，也就是说某一个码的原本位置和现在的位置之差的绝对值不大于 $D$。\n\n比如，对于 `0110`，$D = 1$，传输延迟发生后可能出现 `0101`，`0110`，`1001`，`1010` 这四种串．\n\n给出约翰歌声的 $01$ 串形式和一个整数 $K(1 \\leq K \\leq10^8)$，请计算传输延迟发生后一共有多少种可能的 $01$ 串，以及其中第 $K$ 大的串是什么。\n\n## 输入格式\n\n\\* Line 1: Three space-separated integers: N, D, and K\n\n\\* Line 2: FJ's binary message, containing exactly N bits\n\n## 输出格式\n\n\\* Line 1: The number of different possible messages that can heard by Bessie, mod 100,000,000\n\n\\* Line 2: The K-th smallest such message (in binary representation)\n\nNote that if your program's first line of output is correct but the second line of output is either missing or wrong, you will receive 40% of the points for that test case.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nFarmer John 开始在谷仓顶上用约德尔唱法唱歌，以便与牧场里的奶牛交流。奶牛毕竟是奶牛，只能听懂由 0 和 1 构成的二进制消息，但由于 FJ 的歌声会在筒仓上产生回声，通信总会受到干扰。具体来说，对于一个长度为 N（1 <= N <= 2,000）的二进制串，Bessie 收到的串长度也一定为 N，其中 0 和 1 的数量分别与原串相同，但每个 0 或 1 都可能发生延迟。\n\n准确地说，给定一个数 D（0 <= D < N），只要 |i - j| <= D，原消息中的第 i 位就可能在接收到的消息中出现在第 j 位（换句话说，每一位与其原位置的距离都不会超过 D）。\n以消息 0110 为例。当 D = 1 时，可能收到的消息共有四种：0101、0110、1001 和 1010。\n\n给定 FJ 要唱出的消息，以及两个数 D 和 K（1 <= K <= 100,000,000），求 Bessie 可能收到的不同消息的数量，对 100,000,000 取模。同时，求出这些消息中字典序第 K 小的消息（二进制表示中，0 排在 1 前面）。保证 K 不超过可能收到的不同消息的数量。\n\n内存限制：32 MB\n\n时间限制：2 秒\n\n反馈：你对本题的前 50 次提交将使用部分正式测试数据进行测试，并向你反馈测试结果摘要。\n\n约翰在屋顶上唱歌，以此来与奶牛们交流。但是奶牛们的听力很奇怪，她们只能听到约翰的歌声变成 $0$ 和 $1$ 构成的信息串时的样子。约翰的声音里有 $N  (1 \\leq N \\leq 2000)$ 个 $0$ 或 $1$，奶牛听到的也是 $N$ 个，而且 $0$ 和 $1$ 的数量不会变化，但是一部分 $0$ 或 $1$ 可能偏离原来的位置，这就是约翰的歌声在传输时发生的“传输延迟”现象。$0$ 或 $1$ 的偏离距离不会超过 $D(O \\leq D < N)$，也就是说某一个码的原本位置和现在的位置之差的绝对值不大于 $D$。\n\n比如，对于 `0110`，$D = 1$，传输延迟发生后可能出现 `0101`，`0110`，`1001`，`1010` 这四种串．\n\n给出约翰歌声的 $01$ 串形式和一个整数 $K(1 \\leq K \\leq10^8)$，请计算传输延迟发生后一共有多少种可能的 $01$ 串，以及其中第 $K$ 大的串是什么。\n\n## 输入格式\n\n\\* 第 1 行：三个以空格分隔的整数：N、D 和 K。\n\n\\* 第 2 行：FJ 的二进制消息，恰好包含 N 位。\n\n## 输出格式\n\n\\* 第 1 行：Bessie 可能收到的不同消息的数量，对 100,000,000 取模。\n\n\\* 第 2 行：这些消息中第 K 小的消息（二进制表示）。\n\n注意，如果程序输出的第一行正确，但第二行缺失或错误，你将获得该测试点 40% 的分数。",
   "samples": [
     {
       "input": "4 1 3 \n0110 \n",
@@ -20,5 +20,7 @@
   ],
   "language": "en",
   "fetchedAt": "2026-12-06T17:33:32.158Z",
-  "source": "FarmerJohn2"
+  "source": "FarmerJohn2",
+  "translatedAt": "2026-12-06T18:06:25.647Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

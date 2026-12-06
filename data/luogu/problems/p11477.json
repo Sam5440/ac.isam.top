@@ -1,0 +1,35 @@
+{
+  "id": "P11477",
+  "platform": "luogu",
+  "contestId": "221600",
+  "index": "P11477",
+  "title": "[COCI 2024/2025 #3] 林卡树 / Stablo",
+  "titleZh": "[COCI 2024/2025 #3] 林卡树 / Stablo",
+  "url": "https://www.luogu.com.cn/problem/P11477",
+  "difficulty": null,
+  "tags": [
+    "最近公共祖先 LCA"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 500,
+  "statementMd": "## 题目背景\n\n译自 [COCI 2024/2025 #3](https://hsin.hr/coci/) T4。$\\texttt{2s,0.5G}$。满分为 $120$。\n\n## 题目描述\n\n给定 $n$ 个节点的有根树，根节点为 $1$。点 $i$ 的点权为 $v_i$。\n\n定义函数 \n\n$$f(y)=\\sum_{x\\in \\operatorname{subtree}(y)} \\operatorname{dist}(x,y)\\cdot v_x$$\n\n其中，$\\operatorname{subtree}(y)$ 表示 $y$ 的子树内所有点构成的集合（包括 $y$），$\\operatorname{dist}(x,y)$ 表示 $x,y$ 之间的最短路径上的边数。换言之，$f(y)$ 是 $y$ 子树内所有点的点权乘以到 $y$ 的距离求和。\n\n有 $q$ 次操作，每次操作给定两个节点 $x,y$。在一次操作中：\n\n- 将 $x$ 的所有儿子接到 $x$ 的父亲上；\n- 将 $x$ 删掉；\n- 令 $y$ 的儿子中，包含 $x$ 的为 $z$。将 $x$ 插入到 $y$ 和 $z$ 之间。\n- 求出 $f(y)$。\n\n保证 $x\\in \\operatorname{subtree}(y)$，且 $x\\neq y$。特别地，若 $y$ 是 $x$ 的父亲，则原树的形态保持不变。\n\n需要注意的是，**操作之间相互独立**。也就是说，每次操作都是在初始形态的树上操作（而不是在上一次操作的基础上操作）。\n\n## 输入格式\n\n第一行，两个正整数 $n,q$。\n\n第二行，$n$ 个正整数 $v_1,v_2,\\cdots,v_n$。\n\n第三行，$(n-1)$ 个正整数 $p_2,\\cdots,p_n$，其中 $p_i$ 表示 $i$ 号节点的父亲。\n\n接下来 $q$ 行，每行两个正整数 $x,y$，描述一次操作。\n\n## 输出格式\n\n输出 $q$ 行，每行一个正整数，表示答案。\n\n## 说明/提示\n\n### 样例解释\n\n样例 $1$ 中，操作后，有 $\\operatorname{dist}(1,3)=1,\\operatorname{dist}(1,2)=2$。所求为 $3+2\\cdot 2=7$。\n\n### 数据范围\n\n\n对于 $100\\%$ 的数据，保证：\n\n- $1\\le n,q\\le 5\\times 10^5$；\n- $1\\le v_i\\le 10^6$；\n- $1\\le p_i\\lt i$；\n- $1\\le x,y\\in n$；\n- $x\\neq y$，$x\\in \\operatorname{subtree}(y)$。\n\n\n| 子任务编号 | $n,q\\le$ |  特殊性质 | 得分 |  \n| :--: | :--: | :--: |:--: | \n| $ 1 $    | $10^3$ |  |   $ 21 $   |  \n| $ 2 $    | $5\\times 10^5$ | A  |  $ 37 $   |  \n| $ 3 $    | $5\\times 10^5$ | B  |  $ 22 $   |  \n| $ 4 $    | $5\\times 10^5$ |  |  $ 40 $   |  \n\n- 特殊性质 A：树的形态是链。换言之，$p_i=i-1$。\n- 特殊性质 B：每个节点最多有 $20$ 个儿子。",
+  "statementZhMd": "## 题目背景\n\n译自 [COCI 2024/2025 #3](https://hsin.hr/coci/) T4。$\\texttt{2s,0.5G}$。满分为 $120$。\n\n## 题目描述\n\n给定 $n$ 个节点的有根树，根节点为 $1$。点 $i$ 的点权为 $v_i$。\n\n定义函数 \n\n$$f(y)=\\sum_{x\\in \\operatorname{subtree}(y)} \\operatorname{dist}(x,y)\\cdot v_x$$\n\n其中，$\\operatorname{subtree}(y)$ 表示 $y$ 的子树内所有点构成的集合（包括 $y$），$\\operatorname{dist}(x,y)$ 表示 $x,y$ 之间的最短路径上的边数。换言之，$f(y)$ 是 $y$ 子树内所有点的点权乘以到 $y$ 的距离求和。\n\n有 $q$ 次操作，每次操作给定两个节点 $x,y$。在一次操作中：\n\n- 将 $x$ 的所有儿子接到 $x$ 的父亲上；\n- 将 $x$ 删掉；\n- 令 $y$ 的儿子中，包含 $x$ 的为 $z$。将 $x$ 插入到 $y$ 和 $z$ 之间。\n- 求出 $f(y)$。\n\n保证 $x\\in \\operatorname{subtree}(y)$，且 $x\\neq y$。特别地，若 $y$ 是 $x$ 的父亲，则原树的形态保持不变。\n\n需要注意的是，**操作之间相互独立**。也就是说，每次操作都是在初始形态的树上操作（而不是在上一次操作的基础上操作）。\n\n## 输入格式\n\n第一行，两个正整数 $n,q$。\n\n第二行，$n$ 个正整数 $v_1,v_2,\\cdots,v_n$。\n\n第三行，$(n-1)$ 个正整数 $p_2,\\cdots,p_n$，其中 $p_i$ 表示 $i$ 号节点的父亲。\n\n接下来 $q$ 行，每行两个正整数 $x,y$，描述一次操作。\n\n## 输出格式\n\n输出 $q$ 行，每行一个正整数，表示答案。\n\n## 说明/提示\n\n### 样例解释\n\n样例 $1$ 中，操作后，有 $\\operatorname{dist}(1,3)=1,\\operatorname{dist}(1,2)=2$。所求为 $3+2\\cdot 2=7$。\n\n### 数据范围\n\n\n对于 $100\\%$ 的数据，保证：\n\n- $1\\le n,q\\le 5\\times 10^5$；\n- $1\\le v_i\\le 10^6$；\n- $1\\le p_i\\lt i$；\n- $1\\le x,y\\in n$；\n- $x\\neq y$，$x\\in \\operatorname{subtree}(y)$。\n\n\n| 子任务编号 | $n,q\\le$ |  特殊性质 | 得分 |  \n| :--: | :--: | :--: |:--: | \n| $ 1 $    | $10^3$ |  |   $ 21 $   |  \n| $ 2 $    | $5\\times 10^5$ | A  |  $ 37 $   |  \n| $ 3 $    | $5\\times 10^5$ | B  |  $ 22 $   |  \n| $ 4 $    | $5\\times 10^5$ |  |  $ 40 $   |  \n\n- 特殊性质 A：树的形态是链。换言之，$p_i=i-1$。\n- 特殊性质 B：每个节点最多有 $20$ 个儿子。",
+  "samples": [
+    {
+      "input": "3 1\n1 2 3\n1 2\n3 1",
+      "output": "7"
+    },
+    {
+      "input": "3 2\n4 5 6\n1 1\n2 1\n3 1",
+      "output": "11\n11"
+    },
+    {
+      "input": "5 3\n2 5 2 2 2\n1 2 3 2\n4 3\n3 2\n5 1",
+      "output": "2\n8\n26"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:33:51.633Z",
+  "translateModel": "官方原文",
+  "source": "Starrykiller"
+}

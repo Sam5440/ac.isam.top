@@ -1,0 +1,25 @@
+{
+  "id": "T566572",
+  "platform": "luogu",
+  "contestId": "223563",
+  "index": "T566572",
+  "title": "「PA Mashup #1」寻踪",
+  "titleZh": "「PA Mashup #1」寻踪",
+  "url": "https://www.luogu.com.cn/problem/T566572",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 2048,
+  "statementMd": "## 题目背景\n\n**特殊的内存限制是交互库的限制导致的，和解法没有关系。**\n\n## 题目描述\n\n**这是一道交互题。**\n\n给定正常数 $n,k,r$。\n\n$n$ 维空间中，有一个整点 $P(p_1,p_2,\\ldots,p_n)$，满足 $p_i\\in [0,r]$。\n\n你有 $k$ 次询问机会，第 $i$ 次询问给定一个整点 $V_i(v_{i,1},v_{i,2},\\ldots,v_{i,n})$，回答为「$\\operatorname{dist}(V_i,P)$ 是/否**严格**小于 $\\operatorname{dist}(V_{i-1},P)$」。**特别地**，$i=1$ 时，答案总为否。\n\n注意，这里的 $\\operatorname{dist}(A,B)$ 表示 $A,B$ 之间的 **Chebyshev 距离**。也就是，$\\displaystyle \\operatorname{dist}(A,B)=\\max_{1\\le i\\le n} |A_i-B_i|$，这里 $A_i$ 表示点 $A$ 坐标在第 $i$ 维上的分量。\n\n利用询问找到点 $P$。\n\n### 实现细节\n\n**注意：本题的 IO 量可能很大。**\n\n读入三个正整数 $n,k,r$。然后开始交互：\n\n- $\\texttt{?}$ $v_{i,1}$ $v_{i,2}$ $\\ldots$ $v_{i,n}$：询问「$\\operatorname{dist}(V_i,P)$ 是/否**严格**小于 $\\operatorname{dist}(V_{i-1},P)$」。\n    - 回答为 $0$，表示答案为否；回答为 $1$，表示答案为是；回答为 $-1$，表示你的程序已经被判为 WA，请**立刻终止程序**。\n        - 特别地，如果这是第一次询问，则（如果询问合法的话）回答总为 $0$。\n    - 你需要保证 $v_{i,j}\\in [0,r]$，且 $v_{i,j}$ 为整数。\n    - 最多可以询问 $k$ 次。\n- $\\texttt{!}$ $p_{1}$ $p_{2}$ $\\ldots$ $p_{n}$：回答 $P$ 的位置。\n    - 回答后，你的程序需要立刻终止，不要输出多余内容。\n\n**每次询问或者回答之后，都要换行并刷新缓冲区。** 以下是一些例子：\n\n- C++：`fflush(stdout)`，`std::cout<<std::endl`；\n- Java：`System.out.flush()`；\n- Pascal：`flush(output)`；\n- Python：`sys.stdout.flush()`。\n\n## 输入格式\n\n见【实现细节】。\n\n## 输出格式\n\n见【实现细节】。\n\n## 说明/提示\n\n- $1\\le n\\le 500$；\n- $k\\ge 100\\cdot n$；\n- $2\\le r\\le 10^9$。",
+  "statementZhMd": "## 题目背景\n\n**特殊的内存限制是交互库的限制导致的，和解法没有关系。**\n\n## 题目描述\n\n**这是一道交互题。**\n\n给定正常数 $n,k,r$。\n\n$n$ 维空间中，有一个整点 $P(p_1,p_2,\\ldots,p_n)$，满足 $p_i\\in [0,r]$。\n\n你有 $k$ 次询问机会，第 $i$ 次询问给定一个整点 $V_i(v_{i,1},v_{i,2},\\ldots,v_{i,n})$，回答为「$\\operatorname{dist}(V_i,P)$ 是/否**严格**小于 $\\operatorname{dist}(V_{i-1},P)$」。**特别地**，$i=1$ 时，答案总为否。\n\n注意，这里的 $\\operatorname{dist}(A,B)$ 表示 $A,B$ 之间的 **Chebyshev 距离**。也就是，$\\displaystyle \\operatorname{dist}(A,B)=\\max_{1\\le i\\le n} |A_i-B_i|$，这里 $A_i$ 表示点 $A$ 坐标在第 $i$ 维上的分量。\n\n利用询问找到点 $P$。\n\n### 实现细节\n\n**注意：本题的 IO 量可能很大。**\n\n读入三个正整数 $n,k,r$。然后开始交互：\n\n- $\\texttt{?}$ $v_{i,1}$ $v_{i,2}$ $\\ldots$ $v_{i,n}$：询问「$\\operatorname{dist}(V_i,P)$ 是/否**严格**小于 $\\operatorname{dist}(V_{i-1},P)$」。\n    - 回答为 $0$，表示答案为否；回答为 $1$，表示答案为是；回答为 $-1$，表示你的程序已经被判为 WA，请**立刻终止程序**。\n        - 特别地，如果这是第一次询问，则（如果询问合法的话）回答总为 $0$。\n    - 你需要保证 $v_{i,j}\\in [0,r]$，且 $v_{i,j}$ 为整数。\n    - 最多可以询问 $k$ 次。\n- $\\texttt{!}$ $p_{1}$ $p_{2}$ $\\ldots$ $p_{n}$：回答 $P$ 的位置。\n    - 回答后，你的程序需要立刻终止，不要输出多余内容。\n\n**每次询问或者回答之后，都要换行并刷新缓冲区。** 以下是一些例子：\n\n- C++：`fflush(stdout)`，`std::cout<<std::endl`；\n- Java：`System.out.flush()`；\n- Pascal：`flush(output)`；\n- Python：`sys.stdout.flush()`。\n\n## 输入格式\n\n见【实现细节】。\n\n## 输出格式\n\n见【实现细节】。\n\n## 说明/提示\n\n- $1\\le n\\le 500$；\n- $k\\ge 100\\cdot n$；\n- $2\\le r\\le 10^9$。",
+  "samples": [
+    {
+      "input": "2 200 2\n\n0\n\n1\n\n1",
+      "output": "\n? 0 0\n\n? 1 1\n\n? 2 2\n\n! 2 2"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:32:32.189Z",
+  "translateModel": "官方原文",
+  "source": "Unofficial Mirror 工作组"
+}

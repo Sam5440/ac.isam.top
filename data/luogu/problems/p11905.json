@@ -1,0 +1,35 @@
+{
+  "id": "P11905",
+  "platform": "luogu",
+  "contestId": "235402",
+  "index": "P11905",
+  "title": "[NHSPC 2023] D. 共同子凸包",
+  "titleZh": "[NHSPC 2023] D. 共同子凸包",
+  "url": "https://www.luogu.com.cn/problem/P11905",
+  "difficulty": null,
+  "tags": [
+    "计算几何"
+  ],
+  "timeLimitMs": 400,
+  "memoryLimitMb": 1024,
+  "statementMd": "## 题目描述\n\n在数学上，一个点集合 $S$ 的**凸包** (convex hull) 定义为包含 $S$ 的最小凸集合，记作 $\\operatorname{Conv}(S)$。在平面上，若 $S$ 为非空有限点集合，则 $\\operatorname{Conv}(S)$ 为一包含内部与边界的最小凸多边形，或其退化形式。另一方面，设 $E_1$ 与 $E_2$ 为平面上的两个点集合。若存在某个二维向量 $\\mathbf{v}$，满足\n$$P \\in E_1 \\iff P+\\mathbf{v} \\in E_2,$$\n则称 $E_1$ 与 $E_2$ 经过平移后重合。\n\n现给定平面上的有限点集合 $S_1$ 与 $S_2$，并考虑它们的非空子集合 $T_1\\subseteq S_1$ 与 $T_2\\subseteq S_2$。已知子凸包 $\\operatorname{Conv}(T_1)$ 与子凸包 $\\operatorname{Conv}(T_2)$ 面积皆大于 $0$ 且经过平移后重合，请求出 $\\operatorname{Conv}(T_1)$ 所有可能的面积。\n\n以下展示两个子凸包平移后重合的例子。\n\n![](https://cdn.luogu.com.cn/upload/image_hosting/0272ygh4.png)\n\n## 输入格式\n\n> $n$ $m$   \n> $x_1$ $y_1$   \n> $x_2$ $y_2$   \n> $\\vdots$   \n> $x_n$ $y_n$   \n> $\\xi_1$ $\\eta_1$   \n> $\\xi_2$ $\\eta_2$   \n> $\\vdots$   \n> $\\xi_m$ $\\eta_m$\n\n* $n$ 代表 $S_1$ 的集合大小。\n* $m$ 代表 $S_2$ 的集合大小。\n* $x_i, y_i$ 代表 $S_1$ 包含点 $(x_i, y_i)$。\n* $\\xi_i, \\eta_i$ 代表 $S_2$ 包含点 $(\\xi_i, \\eta_i)$。\n\n## 输出格式\n\n> $k$   \n> $a_1$   \n> $a_2$   \n> $\\vdots$   \n> $a_k$\n\n* $k$ 代表若子凸包 $\\operatorname{Conv}(T_1)$ 与子凸包 $\\operatorname{Conv}(T_2)$ 经过平移后重合，$\\operatorname{Conv}(T_1)$ 所有可能的非 $0$ 面积数。\n* $a_i$ 为一整数，代表 $\\operatorname{Conv}(T_1)$ 所有可能的非 $0$ 面积中，第 $i$ 小的数的**两倍**。\n\n## 说明/提示\n\n### 测试数据限制\n\n* $3 \\le n \\le 40$。\n* $3 \\le m \\le 40$。\n* $0 \\le x_i \\le 20$。\n* $0 \\le y_i \\le 20$。\n* $0 \\le \\xi_i \\le 20$。\n* $0 \\le \\eta_i \\le 20$。\n* 对任意 $i, j \\in \\{1, 2, \\ldots, n\\}$，若 $i \\ne j$，则 $(x_i, y_i) \\ne (x_j, y_j)$。\n* 对任意 $i, j \\in \\{1, 2, \\ldots, m\\}$，若 $i \\ne j$，则 $(\\xi_i, \\eta_i) \\ne (\\xi_j, \\eta_j)$。\n* 输入的数皆为整数。\n\n### 评分说明\n\n本题共有四组子任务，条件限制如下所示。\n每一组可有一或多个测试数据，该组所有测试数据皆需答对才可获得该组分数。\n\n|  子任务  |  分数  | 额外输入限制 |\n| :------: | :----: | ------------ |\n| 1 | $7$ | 所有可能的非 $0$ 面积必能从 $T_1$ 与 $T_2$ 中各选 $3$ 个点得到 |\n| 2 | $23$ | $n+m \\le 30$ |\n| 3 | $41$ | $S_1 = S_2$ |\n| 4 | $29$ | 无额外限制 |",
+  "statementZhMd": "## 题目描述\n\n在数学上，一个点集合 $S$ 的**凸包** (convex hull) 定义为包含 $S$ 的最小凸集合，记作 $\\operatorname{Conv}(S)$。在平面上，若 $S$ 为非空有限点集合，则 $\\operatorname{Conv}(S)$ 为一包含内部与边界的最小凸多边形，或其退化形式。另一方面，设 $E_1$ 与 $E_2$ 为平面上的两个点集合。若存在某个二维向量 $\\mathbf{v}$，满足\n$$P \\in E_1 \\iff P+\\mathbf{v} \\in E_2,$$\n则称 $E_1$ 与 $E_2$ 经过平移后重合。\n\n现给定平面上的有限点集合 $S_1$ 与 $S_2$，并考虑它们的非空子集合 $T_1\\subseteq S_1$ 与 $T_2\\subseteq S_2$。已知子凸包 $\\operatorname{Conv}(T_1)$ 与子凸包 $\\operatorname{Conv}(T_2)$ 面积皆大于 $0$ 且经过平移后重合，请求出 $\\operatorname{Conv}(T_1)$ 所有可能的面积。\n\n以下展示两个子凸包平移后重合的例子。\n\n![](https://cdn.luogu.com.cn/upload/image_hosting/0272ygh4.png)\n\n## 输入格式\n\n> $n$ $m$   \n> $x_1$ $y_1$   \n> $x_2$ $y_2$   \n> $\\vdots$   \n> $x_n$ $y_n$   \n> $\\xi_1$ $\\eta_1$   \n> $\\xi_2$ $\\eta_2$   \n> $\\vdots$   \n> $\\xi_m$ $\\eta_m$\n\n* $n$ 代表 $S_1$ 的集合大小。\n* $m$ 代表 $S_2$ 的集合大小。\n* $x_i, y_i$ 代表 $S_1$ 包含点 $(x_i, y_i)$。\n* $\\xi_i, \\eta_i$ 代表 $S_2$ 包含点 $(\\xi_i, \\eta_i)$。\n\n## 输出格式\n\n> $k$   \n> $a_1$   \n> $a_2$   \n> $\\vdots$   \n> $a_k$\n\n* $k$ 代表若子凸包 $\\operatorname{Conv}(T_1)$ 与子凸包 $\\operatorname{Conv}(T_2)$ 经过平移后重合，$\\operatorname{Conv}(T_1)$ 所有可能的非 $0$ 面积数。\n* $a_i$ 为一整数，代表 $\\operatorname{Conv}(T_1)$ 所有可能的非 $0$ 面积中，第 $i$ 小的数的**两倍**。\n\n## 说明/提示\n\n### 测试数据限制\n\n* $3 \\le n \\le 40$。\n* $3 \\le m \\le 40$。\n* $0 \\le x_i \\le 20$。\n* $0 \\le y_i \\le 20$。\n* $0 \\le \\xi_i \\le 20$。\n* $0 \\le \\eta_i \\le 20$。\n* 对任意 $i, j \\in \\{1, 2, \\ldots, n\\}$，若 $i \\ne j$，则 $(x_i, y_i) \\ne (x_j, y_j)$。\n* 对任意 $i, j \\in \\{1, 2, \\ldots, m\\}$，若 $i \\ne j$，则 $(\\xi_i, \\eta_i) \\ne (\\xi_j, \\eta_j)$。\n* 输入的数皆为整数。\n\n### 评分说明\n\n本题共有四组子任务，条件限制如下所示。\n每一组可有一或多个测试数据，该组所有测试数据皆需答对才可获得该组分数。\n\n|  子任务  |  分数  | 额外输入限制 |\n| :------: | :----: | ------------ |\n| 1 | $7$ | 所有可能的非 $0$ 面积必能从 $T_1$ 与 $T_2$ 中各选 $3$ 个点得到 |\n| 2 | $23$ | $n+m \\le 30$ |\n| 3 | $41$ | $S_1 = S_2$ |\n| 4 | $29$ | 无额外限制 |",
+  "samples": [
+    {
+      "input": "6 5\n0 2\n1 1\n1 3\n2 3\n3 2\n4 2\n2 0\n2 1\n2 2\n3 1\n5 1",
+      "output": "1\n6"
+    },
+    {
+      "input": "4 4\n0 0\n1 1\n1 2\n2 0\n2 0\n1 2\n1 1\n0 0",
+      "output": "3\n1\n2\n4"
+    },
+    {
+      "input": "4 4\n0 1\n1 1\n1 2\n2 2\n0 1\n1 0\n1 1\n2 0",
+      "output": "0"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-06T18:29:44.444Z",
+  "translateModel": "官方原文",
+  "source": "chen_zhe"
+}
