@@ -1,0 +1,28 @@
+{
+  "id": "103373h",
+  "platform": "cf-gyms",
+  "contestId": 103373,
+  "index": "H",
+  "title": "A Hard Problem",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/103373/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 20000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You are given a simple undirected graph consisting of $n$ nodes and $m$ edges. The nodes are numbered from $1$ to $n$, and the edges are numbered from $1$ to $m$. Node $i$ has a non-negative integer value $V_i$ and the weight $W_{u,v}$ of edge $\\{u, v\\}$ is defined as $\\left\\|V_u\\oplus V_v\\right\\|$ where $\\oplus$ is the exclusive-or operator (equivalent to `^` in C) and $\\|x\\|$ is the number of set bits in the binary representation non-negative integer $x$\n\nThe node values $V_1,V_2,\\dots,V_n$ must satisfy $q$ constraints. Each of the constraints can be represented as a 5-tuple $(t,u,i,v,j)$.\n\n- if $t = 0$, then $getBit(V_u, i) = getBit(V_v, j)$\n- if $t = 1$, then $getBit(V_u, i) \\neq getBit(V_v, j)$\n\nwhere the function $getBit(x, i)$ returns the $(i+1)$-th least significant bit of $x$. For examples, $getBit(11, 0)$ is $1$ and $getBit(11,2)=0$. In the C programming language, $getBit(x, i)$ can be computed by `((x » i) & 1U)` if $x$ is a 32-bit unsigned integer and $i$ is a non-negative integer at most $31$.\n\nUnfortunately, some node values are missing now. Your task is to assign new values to them to minimize $\\sum_{\\{u,v\\} \\in E}W_{u,v}$ without violating any given constraint. Please write a program to help yourself to complete this task.\n\n## Input\n\nThe input consists of five parts. The first part contains one line, and that line contains two positive integers $n$ and $m$. $n$ is the number of nodes, and $m$ is the number of edges. The second part contains $m$ lines. Each of them contains two integers $u$ and $v$, indicating an edge $\\{u, v\\}$ of the given graph. The third part contains one line. That line consists of $n$ space-separated integers $x_1,x_2,\\dots,x_n$. For any $k\\in\\{1,2,\\dots,n\\}$, if the node value $V_k$ is missing, $x_k$ will be `-1`; otherwise, $V_k$ is $x_k$. The fourth part contains one integer $q$, indicating the number of constraints. The fifth part contains $q$ lines, and each of them contains five space-separated integers $t, u, i, v, j$ indicating that $(t, u, i, v, j)$ is a constraint.\n\n- $1 \\le n \\le 1000$\n- $1 \\le m \\le 5000$\n- $-1 \\le V_i \\lt 2^{16}$\n- $0 \\le q \\le 8$\n- $t \\in \\{0, 1\\}$\n- $0 \\le u, v \\lt n$\n- $0 \\le i, j \\lt 16$\n\n## Output\n\nOutput an integer which is the minimum value under the $q$ constraints. If it is not possible to satisfy all the constraints, output `-1`.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "4 4\n1 3\n1 2\n3 2\n0 3\n-1 -1 60091 51514 2\n1 2 0 1 5\n0 2 6 0 15\n",
+      "output": "13\n"
+    },
+    {
+      "input": "3 2\n0 1\n1 2\n-1 -1 -1\n2 1 2 0 1 5\n0 1 5 2 0\n",
+      "output": "-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:31:00.371Z"
+}

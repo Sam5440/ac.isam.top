@@ -1,0 +1,32 @@
+{
+  "id": "103202b",
+  "platform": "cf-gyms",
+  "contestId": 103202,
+  "index": "B",
+  "title": "Whispers of the Old Gods",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/103202/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 8000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Legend has it that the Old Gods' voices are dread whispers that no mere mortal can hope to resist. And now, the time of their awakening draws near. Will you head their whispers at your ear?\n\nWe may represent a whisper by a sequence of digits. And surprisingly, the whispers of the Old Gods can be characterized by a *regular expression* (&lt;regex&gt;). The syntax of a regular expression is shown below (in Backus-Naur form):\n\n```\n<regex> ::= <regex> <regex>\n          | <regex> \"|\" <regex>\n          | <regex> \"+\"\n          | <atomic-regex>\n\n<atomic-regex> ::= <digit>\n                 | \"[\" <digit-sequence> \"]\"\n                 | \"(\" <regex> \")\"\n```\n\nwhere &lt;digit&gt; is any single digit (`0`, `1`, ..., `9`) and &lt;digit-sequence&gt; is any nonempty sequence of digits. In case of any ambiguity, the positive closure (&lt;regex&gt; \"+\") has the highest precedence, which is followed by the concatenation (&lt;regex&gt; &lt;regex&gt;), and the alternation (&lt;regex&gt; \"|\" &lt;regex&gt;) has the lowest precedence. For example, the regular expression 1|23+ should be parsed as (1|(2(3+))).\n\nEvery regular expression $R$ *recognizes* a set of digit strings, denoted $L(R)$, which is defined as follows:\n\n- $L(R_1 R_2) = \\{s \\circ t | s \\in L(R_1), t \\in L(R_2) \\}$, where $R_1$, $R_2$ are regular expressions and $\\circ$ means string concatenation;\n- $L(R_1 | R_2) = L(R_1) \\cup L(R_2) $, where $R_1$, $R_2$ are regular expressions;\n- $L(R +) = \\bigcup_{i=1}^{\\infty} \\{s^i | s \\in L(R) \\}$, where $s^i = s \\circ s^{i-1}$ $(i \\gt 1)$ and $s^1 = s$;\n- the regular expression $d$ (where $d$ is any single digit) recognizes the single digit $d$;\n- the regular expression $[s]$ (where $s$ is any nonempty sequence of digits) recognizes any single digit appearing in $s$;\n- parenthesizing a regular expression doesn't change the set it recognizes, i.e., $L((R)) = L(R)$.\n\nGiven a regular expression describing the whispers of the Old Gods and a whisper you heard last night, you wonder how close is the whisper you heard to the Old Gods'. Specifically, you want to know the minimum number of changes to make it recognized by the regular expression. There are three kinds of changes to the whisper:\n\n- inserting a single digit at any position;\n- removing any single digit;\n- replacing any single digit with any other digit.\n\nFor example, let the regular expression be `(5|6+)[12]3+`, and the sequence of digits you've heard be `4334`. One possible way to make minimum number of changes to make the digit sequence recognized by the regular expression is `4334 -> 54334 -> 52334 -> 5233`.\n\n## Input\n\nThe input contains two lines.\n\nThe first line of the input is the regular expression $R$ characterizing the whispers of the Old Gods, which contains at most $5\\,000$ characters. The regular expression is syntactically correct and contains no character other than digits, `|`, `[`, `]`, `(`, `)`, and `+`.\n\nThe second line is a nonempty digital sequence with at most $10^4$ digits, denoting the whisper you've heard.\n\n## Output\n\nPrint a single integer, denoting the minimum number of changes you could make to the whisper, such that it can be recognized by the regular expression.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "(5|6+)[12]3+\n4334\n",
+      "output": "3\n"
+    },
+    {
+      "input": "[12](3+|4+)+\n2345\n",
+      "output": "1\n"
+    },
+    {
+      "input": "(234|25)+\n2442342523535\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:33:12.051Z"
+}
