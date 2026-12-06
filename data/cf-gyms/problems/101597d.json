@@ -1,0 +1,34 @@
+{
+  "id": "101597d",
+  "platform": "cf-gyms",
+  "contestId": 101597,
+  "index": "D",
+  "title": "Effective network",
+  "titleZh": "高效网络",
+  "url": "https://codeforces.com/gym/101597/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "Quite recently, in a very close galaxy cluster, there was a bunch of planets. As the galaxy expands to a vast space, the only effective way of traveling between them is to use the network of teleporters. Due to technological problems, one can only travel between certain pairs of teleporters, using so-called links. This means that in order to travel from planet $*A*$ to planet $*B*$, one may need to first teleport from $*A*$ to some intermediate planet before reaching $*B*$. The distance between planets $*A*$ and $*B*$ is the minimum number of links required to travel between them. It is guaranteed that one can travel between each pair of planets using a finite number of links, but this number may be quite large for some pairs.\n\nYou are an employee of Teleport GmbH and were tasked to set up terms and conditions for the GA Travel Card such that the customers are happy. In order to do this, you need to select a non-empty subset of planets, called promoted planets, and designate all the links between them (and only those) to be included in the GA. We will call these free links. Thanks to customer survey you know that there are three conditions you need to fulfill:\n\n- There should be at least two promoted planets.\n- It should be possible to travel between any two promoted planets $*A*$ and $*B*$ using only free links\n- The distance between any two promoted planets $*A*$ and $*B*$, using only free links, cannot be larger than $*R* - *K*$, where $*R*$ is the number of promoted planets, and $*K*$ is a fixed constant representing the demands of the customers.\n\nDetermine whether it is possible to find a set of promoted planets, and if so, return one set that satisfies the conditions. If there are multiple solutions, return any of them.\n\n## Input\n\nFirst line contains integers $1 ≤ *N* ≤ 5000$, ![image](https://espresso.codeforces.com/4d0a7b0188e398616d4191ae050199eb9dfc2525.png), $1 ≤ *K* ≤ *N*$ – the number of planets, the number of links, and the height of the demands, respectively.\n\nNext $*M*$ lines contain description of links. Each link is represented by two integers, $1 ≤ *u*_{*i*}, *v*_{*i*} ≤ *N*$, meaning that there is a link between planets $*u*_{*i*}$ and $*v*_{*i*}$. It is guaranteed that no pair occurs more than once, and also that $*u*_{*i*} ≠ *v*_{*i*}$.\n\nIt is guaranteed that one can travel between each pair of planets using a finite number of links.\n\n## Output\n\nIf there is a solution, output two lines: the first containing a single integer $*R*$ – the number of promoted planets. On the second line, print $*R*$ space separated integers, specifying the indices of promoted planets.\n\nIf there is no set of planets that would satisfy the conditions, output a single line containing the integer 0.\n\n## Note\n\nIn the first sample case, we select a set of four planets that are all pairwise connected. As $*R* = 4$ and $*K* = 3$, the conditions are satisfied.\n\nIn the second test case, there is no subset of planets satisfying the conditions.\n\nIn the third case note that the pair of planets $1$ and $5$ would not be a solution, as one cannot travel between them without interchange at a non-promoted planet.",
+  "statementZhMd": "不久前，在一个很近的星系团中，有一群行星。随着星系向广阔的空间扩张，行星之间唯一高效的旅行方式就是使用传送器网络。由于技术问题，人们只能通过所谓的链路，在某些特定的传送器对之间传送。这意味着，要从行星 $*A*$ 前往行星 $*B*$，可能需要先从 $*A*$ 传送到某颗中转行星，才能到达 $*B*$。行星 $*A*$ 与 $*B*$ 之间的距离定义为往返两者所需经过的最少链路数。保证任意两颗行星之间都能通过有限条链路互相到达，但对于某些行星对，这个数量可能相当大。\n\n你是 Teleport GmbH 的一名员工，受命为 GA 旅行卡制定令顾客满意的使用条款。为此，你需要选出一个非空的行星子集，称为优惠行星，并将这些行星之间的所有链路（且仅限这些链路）纳入 GA 旅行卡的使用范围。我们称这些链路为免费链路。通过顾客调查，你得知需要满足以下三个条件：\n\n- 至少有两颗优惠行星。\n- 任意两颗优惠行星 $*A*$ 和 $*B*$ 之间都能仅通过免费链路互相到达。\n- 仅使用免费链路时，任意两颗优惠行星 $*A*$ 和 $*B*$ 之间的距离不能大于 $*R* - *K*$，其中 $*R*$ 是优惠行星的数量，$*K*$ 是表示顾客要求的固定常数。\n\n请判断能否找到一组优惠行星；如果可以，输出一组满足条件的行星。若有多个解，输出任意一个即可。\n\n## 输入格式\n\n第一行包含整数 $1 ≤ *N* ≤ 5000$、![image](https://espresso.codeforces.com/4d0a7b0188e398616d4191ae050199eb9dfc2525.png)、$1 ≤ *K* ≤ *N*$，分别表示行星数量、链路数量和顾客的要求程度。\n\n接下来 $*M*$ 行描述链路。每条链路由两个整数 $1 ≤ *u*_{*i*}, *v*_{*i*} ≤ *N*$ 表示，意味着行星 $*u*_{*i*}$ 和 $*v*_{*i*}$ 之间有一条链路。保证任意一对行星之间的链路至多出现一次，且 $*u*_{*i*} ≠ *v*_{*i*}$。\n\n保证任意两颗行星之间都能通过有限条链路互相到达。\n\n## 输出格式\n\n如果存在解，输出两行：第一行包含一个整数 $*R*$，表示优惠行星的数量。第二行输出 $*R*$ 个以空格分隔的整数，表示优惠行星的编号。\n\n如果不存在满足条件的行星集合，输出一行，包含整数 0。\n\n## 说明\n\n在第一个样例中，我们选择了四颗两两之间都有链路相连的行星。由于 $*R* = 4$ 且 $*K* = 3$，因此满足条件。\n\n在第二个样例中，不存在满足条件的行星子集。\n\n在第三个样例中，请注意，选择行星 $1$ 和 $5$ 并不是一个可行解，因为要在它们之间旅行，必须在某颗非优惠行星上中转。",
+  "samples": [
+    {
+      "input": "7 9 3\n1 3\n1 4\n1 5\n2 5\n3 4\n6 3\n6 1\n4 6\n1 7\n",
+      "output": "4\n1 3 4 6\n"
+    },
+    {
+      "input": "5 4 3\n1 3\n1 2\n3 4\n3 5\n",
+      "output": "0\n"
+    },
+    {
+      "input": "5 6 1\n1 3\n1 2\n3 4\n3 5\n2 3\n5 4\n",
+      "output": "3\n1 3 5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:26:38.839Z",
+  "translatedAt": "2026-12-06T22:28:20.675Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

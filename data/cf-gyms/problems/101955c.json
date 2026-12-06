@@ -1,0 +1,26 @@
+{
+  "id": "101955c",
+  "platform": "cf-gyms",
+  "contestId": 101955,
+  "index": "C",
+  "title": "Insertion Sort",
+  "titleZh": "插入排序",
+  "url": "https://codeforces.com/gym/101955/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Insertion sort is a simple sorting algorithm that builds the final sorted array one item at an iteration.\n\nMore precisely, insertion sort iterates, consuming one input element each repetition, and growing a sorted output list. At each iteration, insertion sort removes one element from the input data, finds the location it belongs within the sorted list, and inserts it there. It repeats until no input elements remain.\n\nThis type of sorting is typically done in-place, by iterating up the array, growing the sorted array behind it. At each array-position, it checks the value there against the largest value in the sorted array (which happens to be next to it, in the previous array-position checked). If larger, it leaves the element in place and moves to the next. If smaller, it finds the correct position within the sorted array, shifts all the larger values up to make a space, and inserts into that correct position.\n\nThe resulting array after $k$ iterations has the property where the first $k$ entries are sorted. In each iteration the first remaining entry of the input is removed, and inserted into the result at the correct position, thus extending the result.\n\nKnuth is an ACM-ICPC master and provides a modified pseudocode implementation about the insertion sort for you. His modified algorithm for an array of sortable items $A$ ($1$-based array) can be expressed as:\n\n![image](https://espresso.codeforces.com/c51c4cab4f906827e34da85733566ec45245713f.png)\n\nHe notes that a permutation of $1$ to $n$ is almost sorted if the length of its longest increasing subsequence is at least $(n - 1)$.\n\nGiven the parameter $k$, you are asked to count the number of distinct permutations of $1$ to $n$ meeting the condition that, after his modified insertion sort, each permutation would become an almost sorted permutation.\n\n## Input\n\nThe input contains several test cases, and the first line contains a positive integer $T$ indicating the number of test cases which is up to $5000$.\n\nFor each test case, the only line contains three integers $n, k$ and $q$ indicating the length of the permutations, the parameter in his implementation and a prime number required for the output respectively, where $1 \\leq n, k \\leq 50$ and $10^8 \\leq q \\leq 10^9$.\n\n## Output\n\nFor each test case, output a line containing \"`Case #x: y`\" (without quotes), where `x` is the test case number starting from $1$, and `y` is the remainder of the number of permutations which meet the requirement divided by $q$.\n\n## Note\n\nIn the first sample case, we can discover $10$ permutations which meet the condition, and they are listed as follows:\n\n- $[1, 2, 3, 4]$;\n- $[1, 2, 4, 3]$;\n- $[1, 3, 2, 4]$;\n- $[1, 3, 4, 2]$;\n- $[1, 4, 2, 3]$;\n- $[2, 1, 3, 4]$;\n- $[2, 3, 1, 4]$;\n- $[2, 3, 4, 1]$;\n- $[3, 1, 2, 4]$;\n- $[4, 1, 2, 3]$.",
+  "statementZhMd": "插入排序是一种简单的排序算法，每次迭代将一个元素加入已排序部分，逐步构建出最终的有序数组。\n\n更具体地说，插入排序在每次迭代中处理一个输入元素，并扩展有序的输出列表。每次迭代时，插入排序从输入数据中取出一个元素，在有序列表中找到它应处的位置，并将其插入。重复这一过程，直到没有剩余的输入元素。\n\n这种排序通常以原地方式进行：从前往后遍历数组，使当前位置之前的有序部分逐步扩展。在数组的每个位置，将该位置的值与有序部分中的最大值进行比较（这个最大值恰好位于它的前一个位置，也就是上一次检查的位置）。如果当前值更大，就将该元素留在原位，继续处理下一个位置。如果当前值更小，则在有序部分中找到它的正确位置，将所有比它大的值向后移动以腾出空间，再将它插入正确的位置。\n\n经过 $k$ 次迭代后，所得数组的前 $k$ 个元素有序。每次迭代都会取出输入中剩余的第一个元素，并将其插入结果中的正确位置，从而扩展已排序部分。\n\nKnuth 是一位 ACM-ICPC 大师，他为你提供了一份修改后的插入排序伪代码。对于一个由可排序元素组成的数组 $A$（下标从 $1$ 开始），他的修改版算法可以表示为：\n\n![image](https://espresso.codeforces.com/c51c4cab4f906827e34da85733566ec45245713f.png)\n\n他指出，如果一个 $1$ 到 $n$ 的排列的最长递增子序列长度至少为 $(n - 1)$，就称这个排列为几乎有序的排列。\n\n给定参数 $k$，请你计算有多少个不同的 $1$ 到 $n$ 的排列满足以下条件：经过他修改后的插入排序后，该排列会变成一个几乎有序的排列。\n\n## 输入格式\n\n输入包含多组测试数据，第一行包含一个正整数 $T$，表示测试数据的组数，最多为 $5000$。\n\n对于每组测试数据，唯一一行包含三个整数 $n, k$ 和 $q$，分别表示排列的长度、他所实现的算法中的参数，以及输出所需的一个质数，其中 $1 \\leq n, k \\leq 50$，$10^8 \\leq q \\leq 10^9$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，格式为「`Case #x: y`」（不含引号），其中 `x` 是从 $1$ 开始的测试数据编号，`y` 是满足要求的排列数量除以 $q$ 所得的余数。\n\n## 说明\n\n在第一组样例中，可以找到 $10$ 个满足条件的排列，列举如下：\n\n- $[1, 2, 3, 4]$;\n- $[1, 2, 4, 3]$;\n- $[1, 3, 2, 4]$;\n- $[1, 3, 4, 2]$;\n- $[1, 4, 2, 3]$;\n- $[2, 1, 3, 4]$;\n- $[2, 3, 1, 4]$;\n- $[2, 3, 4, 1]$;\n- $[3, 1, 2, 4]$;\n- $[4, 1, 2, 3]$.",
+  "samples": [
+    {
+      "input": "4\n4 1 998244353\n4 2 998244353\n4 3 998244353\n4 4 998244353\n",
+      "output": "Case #1: 10\nCase #2: 14\nCase #3: 24\nCase #4: 24\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:05:01.321Z",
+  "translatedAt": "2026-12-06T22:09:23.087Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "101252k",
+  "platform": "cf-gyms",
+  "contestId": 101252,
+  "index": "K",
+  "title": "Wiki Lists",
+  "titleZh": "Wiki 列表",
+  "url": "https://codeforces.com/gym/101252/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 64,
+  "statementMd": "In this task you need to write a small part of wiki-to-HTML translator. You have to deal only with enumerated and regular lists.\n\nWiki dialect in this task defines lists as follows — the character \"`#`\" defines an enumerated list and \"`*`\" defines a regular list. These symbols are called list markers.\n\nWiki-text should be processed line by line. A group of two or more consecutive lines should be treated as elements of the same list (enumerated, or regular) if these lines start with the same list marker symbol.\n\nA group of two or more consecutive list elements should be considered as a nested list if these elements start with the same list marker symbol. This rule should be applied recursively.\n\nHTML equivalent of a wiki-text is formed using the well-known HTML syntax. An enumerated list starts with \"&lt;ol&gt;\", then all list elements are written, and then the list ends with \"&lt;/ol&gt;\". HTML equivalent of a regular list is similar to the one for enumerated list, but it starts with \"&lt;ul&gt;\" and ends with \"&lt;/ul&gt;\". An element of any list is represented by \"&lt;li&gt;\", then the contents of the element are written followed by \"&lt;/li&gt;\".\n\nThe rules given above unambiguously define the way to make HTML from wiki-text. Please refer to the sample tests for clarifications.\n\n## Input\n\nInput contains a wiki-text with no less than $1$ and no more than $1000$ lines. The total length of all input lines is not greater than $1000$ characters. The depth of nested lists is not limited. Input contains only lowercase and uppercase Latin letters, digits, symbols \"`*`\" and \"`#`\", and line breaks. Each line contains at least one character different from \"`*`\" and \"`#`\", so there will be no empty lines in the output.\n\n## Output\n\nPrint HTML equivalent of the given wiki-text to the output. All tags should be placed on separate lines with no spaces.",
+  "statementZhMd": "本题中，你需要编写一个将 wiki 文本转换为 HTML 的转换器的一小部分。你只需要处理有序列表和无序列表。\n\n本题所使用的 Wiki 方言对列表的定义如下：字符 \"`#`\" 表示有序列表，字符 \"`*`\" 表示无序列表。这些符号称为列表标记。\n\n应逐行处理 Wiki 文本。如果连续的两行或更多行以相同的列表标记符号开头，则应将这些行视为同一个列表（有序列表或无序列表）的元素。\n\n如果连续的两个或更多个列表元素以相同的列表标记符号开头，则应将这些元素视为一个嵌套列表。此规则应递归应用。\n\nWiki 文本对应的 HTML 使用常见的 HTML 语法生成。有序列表以 \"&lt;ol&gt;\" 开始，接着写出所有列表元素，最后以 \"&lt;/ol&gt;\" 结束。无序列表对应的 HTML 与有序列表类似，但以 \"&lt;ul&gt;\" 开始，以 \"&lt;/ul&gt;\" 结束。任何列表中的一个元素都表示为 \"&lt;li&gt;\"，接着写出该元素的内容，最后写出 \"&lt;/li&gt;\"。\n\n上述规则唯一确定了将 Wiki 文本转换为 HTML 的方式。请参阅样例以进一步理解。\n\n## 输入格式\n\n输入包含一段 Wiki 文本，行数不少于 $1$ 且不超过 $1000$。所有输入行的总长度不超过 $1000$ 个字符。列表的嵌套深度不限。输入仅包含大小写拉丁字母、数字、符号 \"`*`\" 和 \"`#`\"，以及换行符。每行至少包含一个既不是 \"`*`\" 也不是 \"`#`\" 的字符，因此输出中不会出现空行。\n\n## 输出格式\n\n输出给定 Wiki 文本对应的 HTML。所有标签都应单独占一行，且不含空格。",
+  "samples": [
+    {
+      "input": "FirstLine\n*ItemX\n*ItemY\n#Item1\n#Item2\n*ItemZ\n",
+      "output": "FirstLine\n<ul>\n<li>\nItemX\n</li>\n<li>\nItemY\n</li>\n</ul>\n<ol>\n<li>\nItem1\n</li>\n<li>\nItem2\n</li>\n</ol>\n*ItemZ\n"
+    },
+    {
+      "input": " *ab *x#x *#1 *#2 #3\n",
+      "output": " <ul> <li> ab </li> <li> x#x </li> <li> <ol> <li> 1 </li> <li> 2 </li> </ol> </li> </ul> #3\n"
+    },
+    {
+      "input": " ***1 **2\n",
+      "output": " <ul> <li> <ul> <li> *1 </li> <li> 2 </li> </ul> </li> </ul>\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:32:57.784Z",
+  "translatedAt": "2026-12-06T22:34:19.753Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

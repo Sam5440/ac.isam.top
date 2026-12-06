@@ -1,0 +1,26 @@
+{
+  "id": "102012d",
+  "platform": "cf-gyms",
+  "contestId": 102012,
+  "index": "D",
+  "title": "Rikka with Subsequences",
+  "titleZh": "Rikka 与子序列",
+  "url": "https://codeforces.com/gym/102012/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "For a known sequence, counting subsequences with a certain remarkable property can depict the sequence itself to a certain extent.\n\nNow, Rikka has a sequence $A$ of length $n$ whose elements, denoted by $a_1, a_2, \\cdots, a_n$, are positive integers in $[1, n]$. A bridging relation matrix (BRM) is a $n \\times n$ logical matrix with elements from $\\{0, 1\\}$. Here Rikka defines a Yuta subsequence based on a given BRM, $M = (M_{i, j})_{1 \\le i, j \\le n}$.\n\nRikka calls a subsequence of $A$, denoted by $a_{p_1}, a_{p_2}, \\cdots, a_{p_m}$ with $m\\ge 1$ and $1 \\le p_1 \\lt p_2 \\lt \\cdots \\lt p_m \\le n$, a Yuta subsequence if and only if $M_{a_{p_i}, a_{p_{i + 1}}} = 1$ for $i = 1, 2, \\cdots, m - 1$. Counting the number of different Yuta subsequences has a profound value in data analysis and data recovery.\n\nRikka thinks this task is too simple and she wants to make it look harder and more heuristic. Rikka knows that a Yuta subsequence may appear in the sequence $A$ several times and top programmers may use something like `map<vector<int>, bigInt> cnt` in C++ or `Map<ArrayList<Integer>, BigInteger> cnt` in Java to store all Yuta subsequences and count the numbers.\n\nShe calls the sum of the cubes of the numbers of occurrences for all Yuta subsequences, which is equal to the sum of cubes of all the second elements in `cnt`, the third coefficient of $A$ over $M$.\n\nNow, after showing you the sequence and the BRM, she wants you to calculate the third coefficient of the sequence over the given BRM in modulo $(10^9 + 7)$.\n\n## Input\n\nThe input contains several test cases, and the first line contains a single integer $T$ ($1 \\le T \\le 20$), the number of test cases.\n\nFor each test case, the first line contains a single integer $n$ ($1 \\le n \\le 200$), the length of the sequence $A$.\n\nThe second line contains $n$ integers $a_1, a_2, \\cdots, a_n$ ($1 \\le a_i \\le n$).\n\nThe following $n$ lines describe the given BRM, where each line of them has $n$ characters, and the $j$-th character in the $i$-th line of them is either $0$ or $1$, representing the element $M_{i, j}$.\n\n## Output\n\nFor each test case, output a single line with a single integer, the third coefficient of the given sequence over the given BRM in modulo $(10^9 + 7)$.",
+  "statementZhMd": "对于一个已知序列，统计具有某种特殊性质的子序列的数量，可以在一定程度上刻画该序列本身。\n\n现在，Rikka 有一个长度为 $n$ 的序列 $A$，其元素记为 $a_1, a_2, \\cdots, a_n$，均为 $[1, n]$ 内的正整数。桥接关系矩阵（BRM）是一个 $n \\times n$ 的逻辑矩阵，其元素取自 $\\{0, 1\\}$。Rikka 基于给定的 BRM $M = (M_{i, j})_{1 \\le i, j \\le n}$ 定义了 Yuta 子序列。\n\n对于 $A$ 的一个子序列，记为 $a_{p_1}, a_{p_2}, \\cdots, a_{p_m}$，其中 $m\\ge 1$ 且 $1 \\le p_1 \\lt p_2 \\lt \\cdots \\lt p_m \\le n$，Rikka 称其为 Yuta 子序列，当且仅当对于 $i = 1, 2, \\cdots, m - 1$，均有 $M_{a_{p_i}, a_{p_{i + 1}}} = 1$。统计不同 Yuta 子序列的数量，在数据分析和数据恢复中有着重要价值。\n\nRikka 觉得这个任务太简单了，她想让它看起来更难、更有启发性。Rikka 知道，一个 Yuta 子序列可能在序列 $A$ 中出现多次，而顶尖程序员可能会使用 C++ 中的 `map<vector<int>, bigInt> cnt` 或 Java 中的 `Map<ArrayList<Integer>, BigInteger> cnt` 之类的数据结构，存储所有 Yuta 子序列并统计它们的出现次数。\n\n她将所有 Yuta 子序列各自出现次数的立方之和，也就是 `cnt` 中所有键值对的第二个元素的立方之和，称为 $A$ 关于 $M$ 的三阶系数。\n\n现在，她给出了这个序列和 BRM，希望你计算该序列关于给定 BRM 的三阶系数，并对 $(10^9 + 7)$ 取模。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $T$（$1 \\le T \\le 20$），表示测试数据的组数。\n\n对于每组测试数据，第一行包含一个整数 $n$（$1 \\le n \\le 200$），表示序列 $A$ 的长度。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\cdots, a_n$（$1 \\le a_i \\le n$）。\n\n接下来的 $n$ 行描述给定的 BRM，每行包含 $n$ 个字符。其中，第 $i$ 行的第 $j$ 个字符为 $0$ 或 $1$，表示元素 $M_{i, j}$。\n\n## 输出格式\n\n对于每组测试数据，输出一行一个整数，表示给定序列关于给定 BRM 的三阶系数对 $(10^9 + 7)$ 取模的结果。",
+  "samples": [
+    {
+      "input": "1\n4\n1 2 1 2\n1111\n1111\n1111\n1111\n",
+      "output": "51\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:04:07.774Z",
+  "translatedAt": "2026-12-06T22:09:00.110Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

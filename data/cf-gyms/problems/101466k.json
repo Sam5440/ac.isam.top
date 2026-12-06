@@ -1,0 +1,26 @@
+{
+  "id": "101466k",
+  "platform": "cf-gyms",
+  "contestId": 101466,
+  "index": "K",
+  "title": "Random Numbers",
+  "titleZh": "随机数",
+  "url": "https://codeforces.com/gym/101466/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Tamref love random numbers, but he hates recurrent relations, Tamref thinks that mainstream random generators like the linear congruent generator suck. That's why he decided to invent his own random generator.\n\nAs any reasonable competitive programmer, he loves trees. His generator starts with a tree with numbers on each node. To compute a new random number, he picks a rooted subtree and multiply the values of each node on the subtree. He also needs to compute the number of divisors of the generated number (because of cryptographical applications).\n\nIn order to modify the tree (and hence create different numbers on the future), Tamref decided to perform another query: pick a node, and multiply its value by a given number.\n\nGiven a initial tree $*T*$, where $*T*_{*u*}$ corresponds to the value on the node $*u*$, the operations can be summarized as follows:\n\n- RAND: Given a node $*u*$ compute ![image](https://espresso.codeforces.com/fae25484a1ab5e7f60f04fbc5431a3d7e7fa0f7e.png) and count its divisors, where $*T*(*u*)$ is the set of nodes that belong to the subtree rooted at $*u*$.\n- SEED: Given a node $*u*$ and a number $*x*$, multiply $*T*_{*u*}$ by $*x*$.\n\nTamref is quite busy trying to prove that his method indeed gives integers uniformly distributed, in the meantime, he wants to test his method with a set of queries, and check which numbers are generated. He wants you to write a program that given the tree, and some queries, prints the generated numbers and count its divisors.\n\nTamref has told you that the largest prime factor of both $*T*_{*u*}$ and $*x*$ is at most the Tamref's favourite prime: $13$. He also told you that the root of $*T*$ is always node $0$.\n\n![image](https://espresso.codeforces.com/0c1bf3b177d0efabd12c48542de8778c7ffb5477.png)\n\nThe figure shows the sample test case. The numbers inside the squares are the values on each node of the tree. The subtree rooted at node $1$ is colored. The RAND query for the subtree rooted at node $1$ would generate $14400$, which has 63 divisors.\n\n## Input\n\nThe first line is an integer $*n*$ ($1 ≤ *n* ≤ 10^{5}$), the number of nodes in the tree $*T*$. Then there are $*n* - 1$ lines, each line contains two integers $*u*$ and $*v*$ ($0 ≤ *u*, *v* &lt; *n*$) separated by a single space, it represents that $*u*$ is a parent of $*v*$ in $*T*$. The next line contains $*n*$ integers, where the $*i* - *th*$ integer corresponds to $*T*_{*i*}$ ($1 ≤ *T*_{*i*} ≤ 10^{9}$). The next line contains a number $*Q*$ ($1 ≤ *Q* ≤ 10^{5}$), the number of queries. The final $*Q*$ lines contain a query per line, in the form \"$*RAND*$ $*u*$\" or \"SEED $*u*$ $*x*$\" ($0 ≤ *u* &lt; *n*$, $1 ≤ *x* ≤ 10^{9}$).\n\n## Output\n\nFor each $*RAND*$ query, print one line with the generated number and its number of divisors separated by a space. As this number can be very long, the generated number and its divisors must be printed modulo $10^{9} + 7$.",
+  "statementZhMd": "Tamref 喜欢随机数，但他讨厌递推关系。Tamref 认为，像线性同余生成器这样的主流随机数生成器都很糟糕。因此，他决定发明自己的随机数生成器。\n\n和任何一位合格的算法竞赛选手一样，他喜欢树。他的生成器从一棵每个节点上都有数值的树开始。为了生成一个新的随机数，他选取一棵有根子树，将这棵子树中所有节点的数值相乘。他还需要计算所生成数的约数个数（用于密码学应用）。\n\n为了修改这棵树（从而在之后生成不同的数），Tamref 决定执行另一种操作：选取一个节点，将其数值乘以一个给定的数。\n\n给定一棵初始树 $*T*$，其中 $*T*_{*u*}$ 表示节点 $*u*$ 上的数值，操作可以概括如下：\n\n- RAND：给定一个节点 $*u*$，计算 ![image](https://espresso.codeforces.com/fae25484a1ab5e7f60f04fbc5431a3d7e7fa0f7e.png) 及其约数个数，其中 $*T*(*u*)$ 是以 $*u*$ 为根的子树中的节点集合。\n- SEED：给定一个节点 $*u*$ 和一个数 $*x*$，将 $*T*_{*u*}$ 乘以 $*x*$。\n\nTamref 正忙于证明他的方法确实能够生成均匀分布的整数。与此同时，他想用一组询问来测试自己的方法，看看会生成哪些数。他希望你编写一个程序，给定这棵树和若干询问，输出生成的数及其约数个数。\n\nTamref 告诉你，$*T*_{*u*}$ 和 $*x*$ 的最大质因子都不超过他最喜欢的质数：$13$。他还告诉你，$*T*$ 的根始终是节点 $0$。\n\n![image](https://espresso.codeforces.com/0c1bf3b177d0efabd12c48542de8778c7ffb5477.png)\n\n图中展示了样例测试用例。方框中的数是树上各节点的数值。以节点 $1$ 为根的子树已用颜色标出。对以节点 $1$ 为根的子树执行 RAND 询问会生成 $14400$，它有 63 个约数。\n\n## 输入格式\n\n第一行包含一个整数 $*n*$（$1 ≤ *n* ≤ 10^{5}$），表示树 $*T*$ 的节点数。接下来有 $*n* - 1$ 行，每行包含两个以一个空格分隔的整数 $*u*$ 和 $*v*$（$0 ≤ *u*, *v* &lt; *n*$），表示在 $*T*$ 中，$*u*$ 是 $*v*$ 的父节点。下一行包含 $*n*$ 个整数，其中第 $*i* - *th*$ 个整数为 $*T*_{*i*}$（$1 ≤ *T*_{*i*} ≤ 10^{9}$）。下一行包含一个数 $*Q*$（$1 ≤ *Q* ≤ 10^{5}$），表示询问的数量。最后 $*Q*$ 行每行包含一个询问，形式为“$*RAND*$ $*u*$”或“SEED $*u*$ $*x*$”（$0 ≤ *u* &lt; *n*$，$1 ≤ *x* ≤ 10^{9}$）。\n\n## 输出格式\n\n对于每个 $*RAND*$ 询问，输出一行，包含生成的数及其约数个数，两者用一个空格分隔。由于数值可能非常大，生成的数及其约数个数都必须对 $10^{9} + 7$ 取模后输出。",
+  "samples": [
+    {
+      "input": "8\n0 1\n0 2\n1 3\n2 4\n2 5\n3 6\n3 7\n7 3 10 8 12 14 40 15\n3\nRAND 1\nSEED 1 13\nRAND 1\n",
+      "output": "14400 63\n187200 126\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:31:21.053Z",
+  "translatedAt": "2026-12-06T22:34:17.424Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

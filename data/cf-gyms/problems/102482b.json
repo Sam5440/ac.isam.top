@@ -1,0 +1,30 @@
+{
+  "id": "102482b",
+  "platform": "cf-gyms",
+  "contestId": 102482,
+  "index": "B",
+  "title": "Comma Sprinkler",
+  "titleZh": "逗号喷洒器",
+  "url": "https://codeforces.com/gym/102482/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 8000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/07bf3eee086c2e82aacf98495685af2af9fb33f9.png)\n\nAs practice will tell you, the English rules for comma placement are complex, frustrating, and often ambiguous. Many people, even the English, will, in practice, ignore them, and, apply custom rules, or, no rules, at all.\n\nDoctor Comma Sprinkler solved this issue by developing a set of rules that sprinkles commas in a sentence with no ambiguity and little simplicity. In this problem you will help Dr. Sprinkler by producing an algorithm to automatically apply her rules.\n\nDr. Sprinkler's rules for adding commas to an existing piece of text are as follows:\n\n1. If a word anywhere in the text is preceded by a comma, find all occurrences of that word in the text, and put a comma before each of those occurrences, except in the case where such an occurrence is the first word of a sentence or already preceded by a comma.\n2. If a word anywhere in the text is succeeded by a comma, find all occurrences of that word intext, and put a comma after each of those occurrences, except in the case where such an occurrence is the last word of a sentence or already succeeded by a comma.\n3. Apply rules 1 and 2 repeatedly until no new commas can be added using either of them.\n\nAs an example, consider the text\n\n`please sit spot. sit spot, sit. spot here now here.`\n\nBecause there is a comma after `spot` in the second sentence, a comma should be added after `spot` in the third sentence as well (but not the first sentence, since it is the last word of that sentence). Also, because there is a comma before the word `sit` in the second sentence, one should be added before that word in the first sentence (but no comma is added before the word `sit` beginning the second sentence because it is the first word of that sentence). Finally, notice that once a comma is added after `spot` in the third sentence, there exists a comma before the first occurrence of the word here. Therefore, a comma is also added before the other occurrence of the word here. There are no more commas to be added so the final result is\n\n`please, sit spot. sit spot, sit. spot, here now, here.`\n\n## Input\n\nThe input contains one line of text, containing at least 2 characters and at most 1 000 000 characters. Each character is either a lowercase letter, a comma, a period, or a space. We define a word to be a maximal sequence of letters within the text. The text adheres to the following constraints:\n\n- The text begins with a word.\n- Between every two words in the text, there is either a single space, a comma followed by a space, or a period followed by a space (denoting the end of a sentence and the beginning of a new one).\n- The last word of the text is followed by a period with no trailing space.\n\n## Output\n\nDisplay the result after applying Dr. Sprinkler's algorithm to the original text.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/07bf3eee086c2e82aacf98495685af2af9fb33f9.png)\n\n实践会告诉你，英语中逗号的使用规则复杂、令人头疼，而且常常含糊不清。许多人，甚至英国人，在实际使用中，也会，忽略这些规则，并且，采用自己的规则，或者，根本不用，任何规则。\n\nComma Sprinkler 博士制定了一套规则来解决这个问题。这套规则可以毫无歧义地在句子中撒上逗号，不过也没简单到哪里去。在本题中，你需要帮助 Sprinkler 博士设计一个算法，自动应用她的规则。\n\nSprinkler 博士向已有文本中添加逗号的规则如下：\n\n1. 如果文本中某个单词前面有逗号，就找出该单词在文本中的所有出现位置，并在每个位置的单词前添加逗号；但如果该单词是句子的第一个单词，或者其前面已经有逗号，则不添加。\n2. 如果文本中某个单词后面有逗号，就找出该单词在文本中的所有出现位置，并在每个位置的单词后添加逗号；但如果该单词是句子的最后一个单词，或者其后面已经有逗号，则不添加。\n3. 反复应用规则 1 和规则 2，直到两条规则都无法再添加新的逗号。\n\n例如，考虑以下文本：\n\n`please sit spot. sit spot, sit. spot here now here.`\n\n由于第二句中的 `spot` 后面有逗号，因此第三句中的 `spot` 后面也应添加逗号（但第一句中不添加，因为它是该句的最后一个单词）。此外，由于第二句中的单词 `sit` 前面有逗号，因此第一句中该单词前面也应添加逗号（但第二句开头的单词 `sit` 前面不添加逗号，因为它是该句的第一个单词）。最后，注意到在第三句中的 `spot` 后面添加逗号后，单词 here 第一次出现的位置前面就有了逗号。因此，另一个 here 前面也要添加逗号。此时无法再添加逗号，最终结果为：\n\n`please, sit spot. sit spot, sit. spot, here now, here.`\n\n## 输入格式\n\n输入包含一行文本，长度至少为 2 个字符，至多为 1 000 000 个字符。每个字符都是小写字母、逗号、句点或空格。我们将单词定义为文本中一段极大的连续字母序列。文本满足以下约束：\n\n- 文本以单词开头。\n- 文本中每两个相邻单词之间，要么是一个空格，要么是一个逗号后接一个空格，要么是一个句点后接一个空格（表示一个句子的结束和新句子的开始）。\n- 文本的最后一个单词后面紧跟一个句点，句点后没有空格。\n\n## 输出格式\n\n输出对原文本应用 Sprinkler 博士的算法后得到的结果。",
+  "samples": [
+    {
+      "input": "please sit spot. sit spot, sit. spot here now here.\n",
+      "output": "please, sit spot. sit spot, sit. spot, here now, here.\n"
+    },
+    {
+      "input": "one, two. one tree. four tree. four four. five four. six five.\n",
+      "output": "one, two. one, tree. four, tree. four, four. five, four. six five.\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:22:49.835Z",
+  "translatedAt": "2026-12-06T22:26:30.002Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

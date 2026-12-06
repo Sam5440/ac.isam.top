@@ -1,0 +1,30 @@
+{
+  "id": "102482a",
+  "platform": "cf-gyms",
+  "contestId": 102482,
+  "index": "A",
+  "title": "Catch the Plane",
+  "titleZh": "赶上飞机",
+  "url": "https://codeforces.com/gym/102482/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 10000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Your plane to the ICPC Finals departs in a short time, and the only way to get to the airport is by bus. Unfortunately, some of the bus drivers are considering going on strike, so you do not know whether you can get to the airport on time. Your goal is to plan your journey in such a way as to maximize the probability of catching your plane.\n\nYou have a detailed map of the city, which includes all the bus stations. You are at station 0 and the airport is at station 1. You also have a complete schedule of when each bus leaves its start station and arrives at its destination station. Additionally, for each bus you know the probability that it is actually going to run as scheduled, as opposed to its driver going on strike and taking the bus out of service. Assume all these events are independent. That is, the probability of a given bus running as planned does not change if you know whether any of the other buses run as planned.\n\nIf you arrive before the departure time of a bus, you can transfer to that bus. But if you arrive exactly at the departure time, you will not have enough time to get on the bus. You cannot verify ahead of time whether a given bus will run as planned – you will find out only when you try to get on the bus. So if two or more buses leave a station at the same time, you can try to get on only one of them.\n\n![image](https://espresso.codeforces.com/d6e201d9c4cc62f25667b238bb2f92a2fa409fb2.png)Figure A.1: Bus schedule corresponding to Sample Input 1.\n\nConsider the bus schedule shown in Figure A.1. It lists the start and destination stations of several bus routes along with the departure and arrival times. You have written next to some of these the probability that that route will run. Bus routes with no probability written next to them have a 100% chance of running. You can try catching the first listed bus. If it runs, it will take you straight to the airport, and you can stop worrying. If it does not, things get more tricky. You could get on the second listed bus to station 2. It is certain to leave, but you would be too late to catch the third listed bus which otherwise would have delivered you to the airport on time. The fourth listed bus – which you can catch – has only a 0.1 probability of actually running. That is a bad bet, so it is better to stay at station 0 and wait for the fifth listed bus. If you catch it, you can try to get onto the sixth listed bus to the airport; if that does not run, you still have the chance of returning to station 0 and catching the last listed bus straight to the airport.\n\n## Input\n\nThe first line of input contains two integers $m$ ($1 \\le m \\le 10^6$) and $n$ ($2 \\le n \\le 10^6$), denoting the number of buses and the number of stations in the city. The next line contains one integer $k$ ($1 \\le k \\le 10^{18}$), denoting the time by which you must arrive at the airport.\n\nEach of the next $m$ lines describes one bus. Each line contains integers $a$ and $b$ ($0 \\le a, b \\lt n$, $a \\ne b$), denoting the start and destination stations for the bus. Next are integers $s$ and $t$ ($0 \\le s \\lt t \\le k$), giving the departure time from station $a$ and the arrival time at station $b$. The last value on the line is $p$ ($0 \\le p \\le 1$, with at most $10$ digits after the decimal point), which denotes the probability that the bus will run as planned.\n\n## Output\n\nDisplay the probability that you will catch your plane, assuming you follow an optimal course of action. Your answer must be correct to within an absolute error of $10^{-6}$.",
+  "statementZhMd": "你前往 ICPC 总决赛的航班即将起飞，而前往机场的唯一方式是乘坐公交车。不幸的是，一些公交车司机正在考虑罢工，因此你不知道自己能否准时到达机场。你的目标是规划行程，使赶上飞机的概率最大。\n\n你有一张详细的城市地图，其中标出了所有公交车站。你现在位于 0 号车站，机场位于 1 号车站。你还有一份完整的时刻表，列出了每辆公交车从起点站发车以及到达终点站的时间。此外，对于每辆公交车，你都知道它实际按计划运行的概率；否则，它的司机将罢工，该车也将停运。假设这些事件相互独立。也就是说，即使你知道其他公交车是否按计划运行，某辆公交车按计划运行的概率也不会改变。\n\n如果你在某辆公交车的发车时间之前到达，就可以换乘该车。但如果你恰好在发车时间到达，就来不及上车了。你无法提前确认某辆公交车是否会按计划运行，只有在尝试上车时才能得知。因此，如果有两辆或更多公交车同时从同一车站发车，你只能尝试登上其中一辆。\n\n![image](https://espresso.codeforces.com/d6e201d9c4cc62f25667b238bb2f92a2fa409fb2.png)图 A.1：与样例输入 1 对应的公交时刻表。\n\n考虑图 A.1 中的公交时刻表。它列出了若干公交线路的起点站、终点站以及发车和到达时间。你在其中一些线路旁标注了该线路正常运行的概率。未标注概率的公交线路有 100% 的概率正常运行。你可以尝试乘坐表中的第一辆公交车。如果它正常运行，就会直接将你送到机场，你也就不用再担心了。如果它停运，事情就会变得复杂一些。你可以乘坐表中的第二辆公交车前往 2 号车站。它一定会发车，但你到达时已经来不及赶上表中的第三辆公交车，而第三辆公交车原本可以让你准时到达机场。你能赶上的第四辆公交车实际运行的概率只有 0.1。这并不是一个好的选择，因此最好留在 0 号车站，等待表中的第五辆公交车。如果你乘上了它，就可以尝试换乘表中的第六辆公交车前往机场；如果第六辆公交车停运，你仍有机会返回 0 号车站，乘坐表中的最后一辆公交车直达机场。\n\n## 输入格式\n\n输入的第一行包含两个整数 $m$（$1 \\le m \\le 10^6$）和 $n$（$2 \\le n \\le 10^6$），分别表示公交车的数量和城市中车站的数量。下一行包含一个整数 $k$（$1 \\le k \\le 10^{18}$），表示你最晚必须到达机场的时间。\n\n接下来的 $m$ 行，每行描述一辆公交车。每行包含整数 $a$ 和 $b$（$0 \\le a, b \\lt n$，$a \\ne b$），分别表示该车的起点站和终点站。接着是整数 $s$ 和 $t$（$0 \\le s \\lt t \\le k$），分别表示从车站 $a$ 发车的时间和到达车站 $b$ 的时间。该行的最后一个数为 $p$（$0 \\le p \\le 1$，小数点后最多有 $10$ 位数字），表示该车按计划运行的概率。\n\n## 输出格式\n\n输出在采取最优行动方案的情况下，你能赶上飞机的概率。你的答案的绝对误差不得超过 $10^{-6}$。",
+  "samples": [
+    {
+      "input": "8 4\n1000\n0 1 0 900 0.2\n0 2 100 500 1.0\n2 1 500 700 1.0\n2 1 501 701 0.1\n0 3 200 400 0.5\n3 1 500 800 0.1\n3 0 550 650 0.9\n0 1 700 900 0.1\n",
+      "output": "0.3124\n"
+    },
+    {
+      "input": "4 2\n2\n0 1 0 1 0.5\n0 1 0 1 0.5\n0 1 1 2 0.4\n0 1 1 2 0.2\n",
+      "output": "0.7\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:22:45.943Z",
+  "translatedAt": "2026-12-06T22:26:33.006Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

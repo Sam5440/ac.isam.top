@@ -1,0 +1,26 @@
+{
+  "id": "101252c",
+  "platform": "cf-gyms",
+  "contestId": 101252,
+  "index": "C",
+  "title": "Electrician",
+  "titleZh": "电工",
+  "url": "https://codeforces.com/gym/101252/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 64,
+  "statementMd": "An electrician Vasya has got an assignment to solder $*n*$ wires. His boss specified the requirements precisely, so for each wire Vasya knows exactly where its endpoints should be soldered to. Two identifiers $*a*_{*i*}, *b*_{*i*}$ are given for each wire, meaning that one endpoint of the wire should be soldered to the place $*a*_{*i*}$, and the other endpoint should be soldered to the place $*b*_{*i*}$. It doesn't matter which endpoint will be soldered to which place. Also each wire has two more characteristics $*r*_{*i*}$ and $*p*_{*i*}$, where $*r*_{*i*}$ is its reliability and $*p*_{*i*}$ is its cost.\n\nThe only way for Vasya to express himself in such a rigorous constraints is to choose an order, and solder all wires in this order, one after another. As an experienced electrician Vasya knows what a short circuit is — it occurs when a scheme contains a cycle, in other words when there is more than one simple path over wires from one place to another. So, if a short circuit occurs after a wire is soldered, the least reliable wire in the cycle burns out (you may think that the least reliable wire disappears from the scheme). If there are several least reliable wires in the cycle, the one of them which was soldered earlier burns out. It is clear that after a wire burns out, the scheme doesn't have any cycles.\n\nWhen Vasya is done with soldering, he ends up with a scheme of soldered wires. So, he wants to solder all wires in such an order, that the total cost of wires in a resulting scheme will be as maximal as possible.\n\n## Input\n\nThe first line of input contains a single integer $*n*$ ($1 ≤ *n* ≤ 30000$). Each of the following $*n*$ lines contains four integer numbers $*a*_{*i*}, *b*_{*i*}, *r*_{*i*}, *p*_{*i*}$ ($1 ≤ *a*_{*i*}, *b*_{*i*}, *r*_{*i*}, *p*_{*i*} ≤ 10^{9};*a*_{*i*} ≠ *b*_{*i*}$), where $*a*_{*i*}$ and $*b*_{*i*}$ are identifiers of the places for endpoints of $*i*$-th wire, $*r*_{*i*}$ is the reliability of the wire, and $*p*_{*i*}$ is the cost of the wire. There can be more than one wire between any pair of places.\n\n## Output\n\nPrint the required maximal total cost to the first line of output. Print the order of wires for soldering to the second line, delimiting wire indices with a single space.\n\nYou may print any solution if there are many of them.\n\n## Note\n\nIn the sample test Vasya can choose any order with the only rule: the second wire should be soldered before the first one. If he violates the rule, the total cost will be 4 instead of 5.",
+  "statementZhMd": "电工 Vasya 接到了一项任务，要焊接 $*n*$ 根导线。他的老板明确规定了要求，因此 Vasya 确切地知道每根导线的两个端点应当焊接在哪里。每根导线都给定了两个标识符 $*a*_{*i*}, *b*_{*i*}$，表示导线的一端应焊接到位置 $*a*_{*i*}$，另一端应焊接到位置 $*b*_{*i*}$。至于哪一端焊接到哪个位置，则没有区别。此外，每根导线还有两个属性 $*r*_{*i*}$ 和 $*p*_{*i*}$，其中 $*r*_{*i*}$ 是它的可靠性，$*p*_{*i*}$ 是它的费用。\n\n在如此严格的限制下，Vasya 唯一能自由发挥的地方，就是选择一个顺序，并按照这个顺序逐根焊接所有导线。作为一名经验丰富的电工，Vasya 知道什么是短路——当电路中出现环时，就会发生短路；换句话说，就是两个位置之间存在不止一条由导线组成的简单路径。因此，如果焊接一根导线后发生了短路，环中可靠性最低的导线就会烧断（你可以认为这根可靠性最低的导线会从电路中消失）。如果环中有多根导线的可靠性同为最低，则其中最早焊接的那根会烧断。显然，一根导线烧断后，电路中就不再有环。\n\n当 Vasya 完成全部焊接后，会得到一个由剩余导线组成的电路。他希望选择一个焊接所有导线的顺序，使最终电路中导线的费用总和尽可能大。\n\n## 输入格式\n\n输入的第一行包含一个整数 $*n*$（$1 ≤ *n* ≤ 30000$）。接下来的 $*n*$ 行，每行包含四个整数 $*a*_{*i*}, *b*_{*i*}, *r*_{*i*}, *p*_{*i*}$（$1 ≤ *a*_{*i*}, *b*_{*i*}, *r*_{*i*}, *p*_{*i*} ≤ 10^{9};*a*_{*i*} ≠ *b*_{*i*}$），其中 $*a*_{*i*}$ 和 $*b*_{*i*}$ 是第 $*i*$ 根导线两个端点所连接位置的标识符，$*r*_{*i*}$ 是该导线的可靠性，$*p*_{*i*}$ 是该导线的费用。任意两个位置之间都可能有多根导线。\n\n## 输出格式\n\n第一行输出所求的最大费用总和。第二行输出导线的焊接顺序，导线编号之间用一个空格分隔。\n\n如果有多个解，可以输出任意一个。\n\n## 说明\n\n在样例中，Vasya 可以选择任意顺序，只需满足一个要求：第二根导线必须在第一根导线之前焊接。如果他违反了这一要求，费用总和将是 4，而不是 5。",
+  "samples": [
+    {
+      "input": "4\n10 20 5 3\n20 11 5 2\n10 11 7 1\n1 2 1 1\n",
+      "output": "5\n2 3 1 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:32:27.581Z",
+  "translatedAt": "2026-12-06T22:34:15.789Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

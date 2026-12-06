@@ -1,0 +1,34 @@
+{
+  "id": "101597i",
+  "platform": "cf-gyms",
+  "contestId": 101597,
+  "index": "I",
+  "title": "The Secret",
+  "titleZh": "秘密",
+  "url": "https://codeforces.com/gym/101597/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 64,
+  "statementMd": "The random integer $*y*$ is either zero or one, and the random integer $*x*$ is between $1$ and $*N*$. The value $*y*$ is a secret. We are given an interval ![image](https://espresso.codeforces.com/f5a11466b897983cafd2871dc789a4a510ea3c2e.png), and we need ![image](https://espresso.codeforces.com/8d4cf2feaffa0aee7278900e952c60c1b61b3959.png) to hold at all times in order to guarantee the confidentiality of the secret. (I.e. we want that ![image](https://espresso.codeforces.com/e926d058065e6841a56708f68457216d7ce7f74b.png).)\n\nThe values ![image](https://espresso.codeforces.com/f57703f10508bc08d41996fa8cd4c48c84f98d6f.png) and ![image](https://espresso.codeforces.com/1cb46a9052639e53f11b3982a188e7f42a629e85.png) are known for all $*i*$ between $1$ and $*N*$. Unfortunately, the dependency between $*x*$ and $*y*$ means that someone who learns $*x*$ might be able to compute good bounds on ![image](https://espresso.codeforces.com/158885a60dd44295bd6f21caace80b626ca717db.png). Fortunately, the value of $*x*$ is not yet known. Your goal is to censor the value of $*x*$ such that nobody can learn too much about the value of $*y*$.\n\nTo censor $*x*$ means to partition the set ${1, 2, ..., *N*}$ into equivalence classes $*A*_{1}, ..., *A*_{*M*}$ such that, as soon as $*x*$ is determined, only the index $*i*$ of the unique equivalence class $*A*_{*i*}$ that contains $*x*$ becomes known (instead of the precise value of $*x*$).\n\nYou therefore have to find a partition ![image](https://espresso.codeforces.com/7ff4d0d18ce6198e1f3b3e24def032e541e7f8ef.png) such that for all $*i*$ between $1$ and $*M*$, the confidentiality of the secret is maintained, i.e. ![image](https://espresso.codeforces.com/63e220330de4e8777b82abaf26d2534785459b1a.png).\n\n(Hint: Recall that ![image](https://espresso.codeforces.com/e87a851e2bca5e62691f24748441ce20dca37d2a.png), where ![image](https://espresso.codeforces.com/a05c64252d4e13e88a4bebf1fca3ebd1f52e7824.png) means that both $*A*$ and $*B*$ are true, and ![image](https://espresso.codeforces.com/ba69aab062abf93c565795c9c0c8ea44e0060ec1.png).)\n\nIn case there are multiple solutions, compute an arbitrary solution that maximizes the number of equivalence classes that contain only a single element.\n\n## Input\n\nThe first line of the input contains two space-separated integers $*A*$ and $*B*$ such that $*a*·10^{6} = *A*$ and $*b*·10^{6} = *B*$. The second line of the input contains the single integer $*N*$ ($1 ≤ *N* ≤ 10^{6}$).\n\nThe $*i*$-th of the next $*N*$ lines of the input contains integers $*X*_{*i*}$ and $*Y*_{*i*}$ such that ![image](https://espresso.codeforces.com/3546f98921ac041454949a141796dcf35f2d3f3c.png) and ![image](https://espresso.codeforces.com/099c2be8776da69181ec6bf0682af959632c022e.png).\n\n## Output\n\nIf there is no solution, print the single integer $- 1$.\n\nOtherwise, the first line of the output should contain the size $*M*$ of the partition. The $*i*$-th of the following $*M*$ lines should contain an integer $*K*_{*i*}$, the number of elements of the $*i*$-th equivalence class $*A*_{*i*}$, followed by $*K*_{*i*}$ numbers, the elements of $*A*_{*i*}$.\n\nYou may print the equivalence classes and their elements in any order.",
+  "statementZhMd": "随机整数 $*y*$ 的值为零或一，随机整数 $*x*$ 的取值介于 $1$ 和 $*N*$ 之间。$*y*$ 的值是一个秘密。给定一个区间 ![image](https://espresso.codeforces.com/f5a11466b897983cafd2871dc789a4a510ea3c2e.png)，为了保证秘密不被泄露，我们需要让 ![image](https://espresso.codeforces.com/8d4cf2feaffa0aee7278900e952c60c1b61b3959.png) 始终成立。（也就是说，我们希望 ![image](https://espresso.codeforces.com/e926d058065e6841a56708f68457216d7ce7f74b.png)。）\n\n对于 $1$ 到 $*N*$ 之间的所有 $*i*$，![image](https://espresso.codeforces.com/f57703f10508bc08d41996fa8cd4c48c84f98d6f.png) 和 ![image](https://espresso.codeforces.com/1cb46a9052639e53f11b3982a188e7f42a629e85.png) 的值均已知。不幸的是，由于 $*x*$ 与 $*y*$ 之间存在依赖关系，知道 $*x*$ 的人可能能够计算出 ![image](https://espresso.codeforces.com/158885a60dd44295bd6f21caace80b626ca717db.png) 的较为精确的上下界。幸运的是，$*x*$ 的值尚未被知晓。你的目标是对 $*x*$ 的值进行隐藏处理，使任何人都无法获知关于 $*y*$ 的值的过多信息。\n\n对 $*x*$ 进行隐藏处理，是指将集合 ${1, 2, ..., *N*}$ 划分为若干等价类 $*A*_{1}, ..., *A*_{*M*}$，使得一旦 $*x*$ 被确定，外界只能得知包含 $*x*$ 的唯一等价类 $*A*_{*i*}$ 的下标 $*i*$，而不是 $*x*$ 的确切值。\n\n因此，你需要找到一个划分 ![image](https://espresso.codeforces.com/7ff4d0d18ce6198e1f3b3e24def032e541e7f8ef.png)，使得对于 $1$ 到 $*M*$ 之间的所有 $*i*$，秘密都不会被泄露，即 ![image](https://espresso.codeforces.com/63e220330de4e8777b82abaf26d2534785459b1a.png)。\n\n（提示：回顾公式 ![image](https://espresso.codeforces.com/e87a851e2bca5e62691f24748441ce20dca37d2a.png)，其中 ![image](https://espresso.codeforces.com/a05c64252d4e13e88a4bebf1fca3ebd1f52e7824.png) 表示 $*A*$ 和 $*B*$ 同时成立，并且 ![image](https://espresso.codeforces.com/ba69aab062abf93c565795c9c0c8ea44e0060ec1.png)。）\n\n如果有多个解，请计算任意一个使仅含单个元素的等价类数量最多的解。\n\n## 输入格式\n\n输入的第一行包含两个以空格分隔的整数 $*A*$ 和 $*B*$，满足 $*a*·10^{6} = *A*$ 且 $*b*·10^{6} = *B*$。输入的第二行包含一个整数 $*N*$（$1 ≤ *N* ≤ 10^{6}$）。\n\n接下来 $*N*$ 行中的第 $*i*$ 行包含整数 $*X*_{*i*}$ 和 $*Y*_{*i*}$，满足 ![image](https://espresso.codeforces.com/3546f98921ac041454949a141796dcf35f2d3f3c.png) 且 ![image](https://espresso.codeforces.com/099c2be8776da69181ec6bf0682af959632c022e.png)。\n\n## 输出格式\n\n如果无解，输出一个整数 $- 1$。\n\n否则，输出的第一行应包含划分中等价类的数量 $*M*$。接下来 $*M*$ 行中的第 $*i*$ 行应先包含一个整数 $*K*_{*i*}$，表示第 $*i*$ 个等价类 $*A*_{*i*}$ 中的元素数量，随后输出 $*K*_{*i*}$ 个数，表示 $*A*_{*i*}$ 中的元素。\n\n你可以按任意顺序输出各个等价类及其元素。",
+  "samples": [
+    {
+      "input": "450000 550000\n6\n100000 449999\n100000 550001\n100000 400000\n100000 600000\n300000 500000\n300000 500000\n",
+      "output": "4\n2 1 2\n2 3 4\n1 5\n1 6\n"
+    },
+    {
+      "input": "500000 500000\n5\n200000 500000\n200000 500000\n200000 500000\n200000 500000\n200000 500000\n",
+      "output": "5\n1 1\n1 2\n1 3\n1 4\n1 5\n"
+    },
+    {
+      "input": "228503 520839\n1\n1000000 379204\n",
+      "output": "1\n1 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:26:56.509Z",
+  "translatedAt": "2026-12-06T22:28:26.868Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

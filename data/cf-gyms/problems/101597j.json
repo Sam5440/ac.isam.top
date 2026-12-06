@@ -1,0 +1,26 @@
+{
+  "id": "101597j",
+  "platform": "cf-gyms",
+  "contestId": 101597,
+  "index": "J",
+  "title": "Box Hedge",
+  "titleZh": "黄杨树篱",
+  "url": "https://codeforces.com/gym/101597/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 64,
+  "statementMd": "As a reward of your great performance at SWERC in Paris, you're offered a job to take care of the garden in Versailles.\n\nThe palace complex of Versailles is arranged as follows: The main building is the center of everything. On one side, there is the garden and on the other side there is the village of Versailles. Those two are separated by a straight street of infinite length.\n\nNow to the garden itself. Most of it are flowerbeds and you have full control over them. At certain points, however, there are static attractions (monuments, fountains, small huts, bird cages, etc.). You can't change the positions of those.\n\nYou want to plant a box hedge that surrounds all attractions and contains the minimum area possible (you are very smart and figured that less area means less work).\n\nLet's define the task formally. The garden consists of a grid of $1 × 1$ tiles with coordinates $(*x*, *y*)$, such that $*x*$ is any integer and $*y*$ is any non-negative integer (below the tiles at $*y* = 0$ there is the street). Two tiles are adjacent if they share an edge. We say tile $*a*$ is $*S*$-connected to tile $*b*$ if they both lie in $*S*$ and are either adjacent or $*a*$ is connected to a tile in $*S*$ adjacent to $*b*$. You need to find a set of tiles, called box hedge, such that the following conditions are fulfilled:\n\n- The box hedge is connected, i.e. all tiles of the box hedge are pairwise box-hedge-connected.\n- The box hedge touches the street, i.e. at least one tile of the box hedge has $*y* = 0$.\n- All attractions are surrounded. We define outside tiles as tiles $*S*$-connected to a tile strictly above the highest tile of the box hedge, where $*S*$ are all tiles not part of the box hedge. All tiles which are neither part of the box hedge nor outside are called surrounded.\n\nThe circumference of the box hedge is the number of edges separating outside tiles with the box hedge.\n\nThe size of the box hedge is the number of tiles contained in the box hedge.\n\nThe area is the number of surrounded tiles.\n\nFind a box hedge satisfying the conditions listed above that minimizes the circumference as first priority, its size as second priority and the area as third priority.\n\n## Input\n\nThe first line contains an integer $*N*$, the number of attractions $1 &lt;  = *N* &lt;  = 10^{6}$.\n\nEach of the following $*N*$ lines contains two coordinates $*x*$ and $*y*$ ($- 10^{9} ≤ *x* ≤ 10^{9}$ and $0 ≤ *y* ≤ 10^{9}$).\n\nIt is guaranteed that no two attractions have the same coordinate.\n\n## Output\n\nPrint a single line containing three numbers: the minimum circumference, size and area.\n\n## Note\n\nThe optimal box hedge looks like this (where \"`B`\" means \"box hedge\", \"`A`\" means \"attraction\", \"`.`\" means \"inside, but not attraction\", \"`S`\" means \"street\" and \"`V`\" means \"village\"):\n\n```\n      BBB\n      BAB\n   BBBB.B\n   BA...B\n   B...AB\n   B....B\nSSSSSSSSSSSS\nVVVVVVVVVVVV\nVVVVVVVVVVVV\n```",
+  "statementZhMd": "作为你在巴黎 SWERC 比赛中出色表现的奖励，你获得了一份照料凡尔赛宫花园的工作。\n\n凡尔赛宫建筑群的布局如下：主建筑位于整个建筑群的中心。一侧是花园，另一侧是凡尔赛村庄。花园与村庄之间由一条无限长的笔直街道隔开。\n\n现在来看看花园本身。花园的大部分区域都是花坛，你可以随意改造它们。不过，某些位置上有固定的景观（纪念碑、喷泉、小屋、鸟笼等），你不能改变它们的位置。\n\n你想种植一道黄杨树篱，将所有景观围起来，并使围住的面积尽可能小（你很聪明，意识到面积越小，需要做的工作就越少）。\n\n下面形式化地定义任务。花园由坐标为 $(*x*, *y*)$ 的 $1 × 1$ 方格组成，其中 $*x*$ 可以是任意整数，$*y*$ 可以是任意非负整数（$*y* = 0$ 的方格下方就是街道）。如果两个方格共用一条边，则称它们相邻。如果方格 $*a*$ 和方格 $*b*$ 都属于 $*S*$，并且它们相邻，或者 $*a*$ 与 $*S*$ 中某个和 $*b*$ 相邻的方格连通，则称 $*a*$ 与 $*b*$ 在 $*S*$ 中连通。你需要找出一个称为黄杨树篱的方格集合，使其满足以下条件：\n\n- 黄杨树篱是连通的，即黄杨树篱中的任意两个方格都在黄杨树篱中连通。\n- 黄杨树篱与街道接触，即黄杨树篱中至少有一个方格满足 $*y* = 0$。\n- 所有景观都被围住。令 $*S*$ 为所有不属于黄杨树篱的方格构成的集合。若一个方格在 $*S*$ 中与某个位于黄杨树篱最高方格严格上方的方格连通，则称其为外部方格。所有既不属于黄杨树篱、也不是外部方格的方格，都称为被围住的方格。\n\n黄杨树篱的周长定义为外部方格与黄杨树篱之间的分界边数量。\n\n黄杨树篱的大小定义为黄杨树篱所包含的方格数量。\n\n面积定义为被围住的方格数量。\n\n请找出一道满足上述条件的黄杨树篱，首先最小化周长，其次最小化大小，最后最小化面积。\n\n## 输入格式\n\n第一行包含一个整数 $*N*$，表示景观的数量，$1 &lt;  = *N* &lt;  = 10^{6}$。\n\n接下来的 $*N*$ 行，每行包含两个坐标 $*x*$ 和 $*y*$（$- 10^{9} ≤ *x* ≤ 10^{9}$ 且 $0 ≤ *y* ≤ 10^{9}$）。\n\n保证任意两个景观的坐标都不相同。\n\n## 输出格式\n\n输出一行，包含三个数：最小周长、大小和面积。\n\n## 说明\n\n最优的黄杨树篱如下所示（其中，\"`B`\" 表示“黄杨树篱”，\"`A`\" 表示“景观”，\"`.`\" 表示“内部，但不是景观”，\"`S`\" 表示“街道”，\"`V`\" 表示“村庄”）：\n\n```\n      BBB\n      BAB\n   BBBB.B\n   BA...B\n   B...AB\n   B....B\nSSSSSSSSSSSS\nVVVVVVVVVVVV\nVVVVVVVVVVVV\n```",
+  "samples": [
+    {
+      "input": "3\n2 1\n-1 2\n2 4\n",
+      "output": "18 16 14\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:27:00.203Z",
+  "translatedAt": "2026-12-06T22:28:22.252Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

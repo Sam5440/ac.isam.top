@@ -1,0 +1,30 @@
+{
+  "id": "102482e",
+  "platform": "cf-gyms",
+  "contestId": 102482,
+  "index": "E",
+  "title": "Getting a Jump on Crime",
+  "titleZh": "跳跃打击犯罪",
+  "url": "https://codeforces.com/gym/102482/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Your friend Robin is a superhero. When you first found out about this, you figured \"everybody needs a hobby, and this seems more exciting than stamp collecting\", but now you are really thankful that somebody is doing something about the crime in your hometown.\n\nEvery night, Robin patrols the city by jumping from roof to roof and watching what goes on below. Naturally, superheroes need to respond to crises immediately, so Robin asked you for help in figuring out how to get around your hometown quickly.\n\nYour hometown is built on a square grid, where each block is $w \\times w$ meters. Each block is filled by a single building. The buildings may have different heights (see Figure E.1). To get from one building to another (not necessarily adjacent) building, Robin makes a single jump from the center of the roof of the first building to the center of the roof of the second building. Robin cannot change direction while in the air, but can choose the angle at which to lift off.\n\n![image](https://espresso.codeforces.com/16f374f9a5dfe939e669d698929016051605537f.png)Figure E.1: Cross-section of buildings corresponding to the first sample input. Buildings are shown in black, and the jump from the roof at (1, 1) to the roof at (4, 1) is shown with a green line.\n\nOf course, Robin only wants to perform jumps without colliding with any buildings. Such collisions do little damage to a superhero, but building owners tend to get irritated when someone crashes through their windows. You explain the physics to Robin: \"All your jumps are done with the same initial velocity $v$, which has a horizontal component $v_d$ towards the destination and vertical component $v_h$ upwards,so $v_d^2 + v_h^2 = v^2$. As you travel, your horizontal velocity stays constant ($v_d(t) = v_d$), but your vertical velocity is affected by gravity ($v_h(t) = v_h - t \\cdot g$), where $g = 9.80665 m/s^2$ in your hometown. Naturally, your cape allows you to ignore the effects of air resistance. This allows you to determine your flight path and ...\" at which point you notice that Robin has nodded off – less math, more super-heroing!\n\nSo it falls to you: given a layout of the city and the location of Robin's secret hideout, you need to determine which building roofs Robin can reach, and the minimum number of jumps it takes to get to each roof.\n\nNote that if Robin's jump passes over the corner of a building (where four buildings meet), then the jump needs to be higher than all four adjacent buildings.\n\n## Input\n\nThe input starts with a line containing six integers $d_x, d_y , w, v, l_x , l_y$ . These represent the size $d_x \\times d_y$ of the city grid ($1 \\le dx , dy \\le 20$) in blocks, the width of each building ($1 \\le w \\le 10^3$) in meters, Robin's takeoff velocity ($1 \\le v \\le 10^3$) in meters per second, and the coordinates ($l_x , l_y$) of Robin's secret hideout ($1 \\le l_x \\le d_x$, $1 \\le l_y \\le d_y$).\n\nThe first line is followed by a description of the heights of the buildings in the city grid. The description consists of $d_y$ lines, each containing $d_x$ non-negative integers. The $j^{\\text{th}}$ line contains the heights for buildings $(1, j)$, $(2, j), \\ldots , (d_x , j)$. All heights are given in meters and are at most $10^3$.\n\n## Output\n\nDisplay the minimum number of jumps Robin needs to get from the secret hideout to the roof of each building. If there is no way to reach a building's roof, display `X` instead of the number of jumps. Display the buildings in the same order as given in the input file, split into $d_y$ lines, each containing $d_x$ values.\n\nYou may assume that changing the height of any building by up to $10^{-6}$ would not change the answers.",
+  "statementZhMd": "你的朋友 Robin 是一位超级英雄。刚得知这件事时，你觉得“每个人都需要有点爱好，而这似乎比集邮更刺激”，但现在，你由衷地感激有人正在为打击家乡的犯罪而努力。\n\n每晚，Robin 都会在屋顶之间跳跃，巡视城市，观察下方发生的事情。当然，超级英雄需要立即应对危机，因此 Robin 请你帮忙，想办法在你的家乡快速移动。\n\n你的家乡建在一个正方形网格上，每个街区的大小为 $w \\times w$ 米。每个街区都由一栋建筑占满。建筑的高度可能各不相同（见图 E.1）。要从一栋建筑到达另一栋建筑（不一定相邻），Robin 会从第一栋建筑的屋顶中心起跳，一次跳到第二栋建筑的屋顶中心。Robin 在空中无法改变方向，但可以选择起跳角度。\n\n![image](https://espresso.codeforces.com/16f374f9a5dfe939e669d698929016051605537f.png)图 E.1：第一个样例输入对应的建筑剖面图。建筑用黑色表示，从 (1, 1) 处的屋顶跳到 (4, 1) 处的屋顶的轨迹用绿色曲线表示。\n\n当然，Robin 只想进行不会撞上任何建筑的跳跃。这类碰撞对超级英雄造成的伤害很小，但有人撞破窗户闯进来时，楼主们往往会很恼火。你向 Robin 解释其中的物理原理：“你每次跳跃的初速度大小都相同，为 $v$，它有一个朝向目的地的水平分量 $v_d$，以及一个向上的竖直分量 $v_h$，因此 $v_d^2 + v_h^2 = v^2$。在运动过程中，你的水平速度保持不变（$v_d(t) = v_d$），但竖直速度会受到重力的影响（$v_h(t) = v_h - t \\cdot g$），其中，你的家乡的重力加速度为 $g = 9.80665 m/s^2$。当然，你的披风让你可以忽略空气阻力的影响。这样就能确定你的飞行轨迹，然后……”说到这里，你发现 Robin 已经打起了瞌睡——少讲点数学，多干点超级英雄该干的事！\n\n于是，这项任务就落到了你头上：给定城市的布局和 Robin 的秘密基地的位置，你需要确定 Robin 能到达哪些建筑的屋顶，以及到达每个屋顶所需的最少跳跃次数。\n\n注意，如果 Robin 的跳跃轨迹经过某栋建筑的角点（即四栋建筑交会的地方）的正上方，那么此处的跳跃高度必须高于相邻的全部四栋建筑。\n\n## 输入格式\n\n输入的第一行包含六个整数 $d_x, d_y , w, v, l_x , l_y$。它们分别表示：以街区为单位的城市网格大小 $d_x \\times d_y$（$1 \\le dx , dy \\le 20$），每栋建筑的宽度（$1 \\le w \\le 10^3$），单位为米；Robin 的起跳速度（$1 \\le v \\le 10^3$），单位为米每秒；以及 Robin 的秘密基地的坐标（$l_x , l_y$）（$1 \\le l_x \\le d_x$，$1 \\le l_y \\le d_y$）。\n\n第一行之后是城市网格中各栋建筑高度的描述，共 $d_y$ 行，每行包含 $d_x$ 个非负整数。第 $j^{\\text{th}}$ 行包含建筑 $(1, j)$、$(2, j), \\ldots , (d_x , j)$ 的高度。所有高度均以米为单位，且不超过 $10^3$。\n\n## 输出格式\n\n输出 Robin 从秘密基地到达每栋建筑屋顶所需的最少跳跃次数。如果无法到达某栋建筑的屋顶，则输出 `X` 代替跳跃次数。按输入文件中给出的相同顺序输出各栋建筑的答案，分为 $d_y$ 行，每行包含 $d_x$ 个值。\n\n你可以假定，将任意一栋建筑的高度改变不超过 $10^{-6}$ 都不会改变答案。",
+  "samples": [
+    {
+      "input": "4 1 100 55 1 1\n10 40 60 10\n",
+      "output": "0 1 1 1\n"
+    },
+    {
+      "input": "4 4 100 55 1 1\n0 10 20 30\n10 20 30 40\n20 30 200 50\n30 40 50 60\n",
+      "output": "0 1 1 2\n1 1 1 2\n1 1 X 2\n2 2 2 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:23:01.058Z",
+  "translatedAt": "2026-12-06T22:26:35.972Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
