@@ -60,6 +60,8 @@
 
 ![题库浏览与筛选](./images/guide/02-problems-list.png)
 
+![洛谷题库与五平台筛选](./images/guide/23-luogu-problems.png)
+
 ---
 
 ## 4. 比赛列表与单场比赛详情
@@ -75,6 +77,8 @@
 点击任意比赛进入详情页，可查看本场比赛的完整题目清单、每道题的难度评级与翻译状态，并支持一键导出整场比赛题面（如 PDF）。
 
 ![单场比赛详情](./images/guide/04-contest-detail.png)
+
+![洛谷比赛详情](./images/guide/25-luogu-contest.png)
 
 ### 4.3 历史存量：CF Gym ICPC/CCPC 与牛客历史场次
 
@@ -102,6 +106,8 @@
 - **复制题目 / 原题链接**：右上角支持一键复制题目 Markdown 与跳转原 OJ 网站。
 
 ![题目详情页逐段对照](./images/guide/05-problem-bilingual.png)
+
+![洛谷题面与样例（官方中文原文）](./images/guide/24-luogu-problem-detail.png)
 
 向下滚动至 **样例（Samples）** 区块，输入与输出均支持一键复制；AtCoder 等平台的样例说明会自动翻译并与原文对照展示，方便核对交互过程与特殊边界。
 

@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const OUT_DIR = path.resolve('docs/images/guide');
@@ -17,12 +18,42 @@ fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 
+// 单张目标 < 500KB：deviceScaleFactor=2 的整屏 PNG 常到 500–900KB，
+// 超过阈值时用 sharp 无损重采样到 ≤2000px 宽（页面 1440 宽 @2x=2880，缩到 2000 仍清晰）
+// 并以 png compressionLevel 9 重编码，体积通常砍到一半以下。
+const MAX_BYTES = 500 * 1024;
+const MAX_WIDTH = 2000;
+
+async function compressIfNeeded(filePath) {
+  let size = fs.existsSync(filePath) ? fs.statSync(filePath).size : 0;
+  if (!size) return 0;
+  // 逐级降到阈值内：2000→1600→1400→1200px（对密集设置页/长列表有效，1200px 仍≈1x CSS 密度）
+  for (const width of [MAX_WIDTH, 1600, 1400, 1200]) {
+    if (size <= MAX_BYTES) break;
+    try {
+      const buf = await sharp(filePath)
+        .resize({ width, withoutEnlargement: true })
+        .png({ compressionLevel: 9 })
+        .toBuffer();
+      if (buf.length < size) {
+        fs.writeFileSync(filePath, buf);
+        size = buf.length;
+      }
+    } catch (e) {
+      console.warn('  (compress skip:', path.basename(filePath), '-', String(e?.message || e).slice(0, 80), ')');
+      break;
+    }
+  }
+  return size;
+}
+
 async function shot(page, name, opts = {}) {
   const filePath = path.join(OUT_DIR, name);
   await page.waitForTimeout(opts.wait ?? 600);
   await page.screenshot({ path: filePath, fullPage: opts.fullPage ?? false });
+  const size = await compressIfNeeded(filePath);
   fs.copyFileSync(filePath, path.join(PUBLIC_DIR, name));
-  console.log('Captured:', name);
+  console.log('Captured:', name, `(${(size / 1024).toFixed(0)}KB)`);
 }
 
 try {
@@ -208,6 +239,25 @@ try {
     await goto(`/settings#${hash}`, 900);
     await shot(page, filename);
   }
+
+  // 23-25. 洛谷平台：五平台筛选含洛谷 / 题面·样例·公式 / 比赛详情
+  // 题库页的 ?platform= 过滤是客户端读取 location.search 后异步拉数据，需等到出现洛谷题行
+  await goto('/problems?platform=luogu', 1500);
+  await page
+    .waitForFunction(() => document.querySelectorAll('a[href^="/problems/luogu/"]').length > 0, { timeout: 15000 })
+    .catch(() => {});
+  await page.waitForTimeout(600);
+  await shot(page, '23-luogu-problems.png');
+
+  // 洛谷题面 P3398：等 KaTeX 公式渲染出来（中文官方原文，含样例与说明）
+  await goto('/problems/luogu/P3398', 1200);
+  await page.waitForSelector('.katex', { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  await shot(page, '24-luogu-problem-detail.png');
+
+  // 洛谷比赛详情（题单 + 难度/翻译状态）
+  await goto('/contests/luogu/368856', 1200);
+  await shot(page, '25-luogu-contest.png');
 
   // 22. 移动端首页 (390x844)
   const mobileCtx = await browser.newContext({
