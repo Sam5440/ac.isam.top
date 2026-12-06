@@ -1,0 +1,30 @@
+{
+  "id": "102500b",
+  "platform": "cf-gyms",
+  "contestId": 102500,
+  "index": "B",
+  "title": "Balanced Cut",
+  "titleZh": "平衡裁剪",
+  "url": "https://codeforces.com/gym/102500/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "Professor Anna van Lier is preparing to give a lecture on balanced binary search trees. Recall that these are binary trees with two properties:\n\n- Balanced tree: For every node, the height of its left subtree and the height of its right subtree differ by at most $1$. For instance in the figure, the left and right subtrees of node $7$ have heights $2$ and $1$, respectively. If a node does not have a left (or right) subtree then that subtree is considered to have height $0$.\n- Search tree: Each node has a value. The value of a node is greater than all the values in the left subtree of the node, and smaller than all the values in the right subtree of the node. For instance in the figure, the left subtree of node $7$ contains the values $4$, $5$ and $6$ which are all smaller than $7$.\n\nAnna got a picture of such a tree from a colleague. This tree has $n$ nodes with the values $1$ to $n$. However, it turns out to be too big to fit on her slides so she would like to make it smaller. In particular, she would like to erase some nodes from the tree such that it has exactly $k$ remaining nodes. Whenever she erases a node, she also erases the subtrees of that node. Of course, the resulting tree must still be a balanced binary search tree.\n\nFor pedagogical purposes, Anna would like the node values in her final tree to be small. Therefore, she wants the list of the $k$ remaining node values to be the lexicographically smallest possible. For example, she would prefer a tree containing values $2, 5, 9$ over a tree containing values $2, 6, 7$.\n\nAs Anna is far too busy doing more important things, the task of finding which nodes to erase falls upon one of her teaching assistants, i.e., you.\n\n![image](https://espresso.codeforces.com/c635c9aa70ee0a4a87e7230edcb4b99b5f84b7bf.png) Illustration of Sample Input 2 and its solution.\n\n## Input\n\nThe input consists of:\n\n- One line with two integers $n$ and $k$ ($2 \\leq n \\leq 5 \\cdot 10^{5}$, $1 \\leq k \\leq n - 1$), the number of nodes in the tree and the number of nodes to keep.\n- $n$ lines, the $i$th of which contains an integer $p_i$ ($1\\leq p_i \\leq n$ or $p_i = -1$), the parent of the node with value $i$ or $-1$ if the node with value $i$ is the root.\n\nIt is guaranteed that the given tree is a balanced binary search tree.\n\n## Output\n\nOutput a single line with a binary string of length $n$. The $i$th character should be '`1`' if the node with value $i$ should be kept, and '`0`' if it should be erased.",
+  "statementZhMd": "Anna van Lier 教授正在准备一堂关于平衡二叉搜索树的课。回顾一下，这类二叉树具有以下两个性质：\n\n- 平衡树：对于每个节点，其左子树与右子树的高度之差至多为 $1$。例如，在图中，节点 $7$ 的左、右子树的高度分别为 $2$ 和 $1$。如果一个节点没有左子树（或右子树），则认为该子树的高度为 $0$。\n- 搜索树：每个节点都有一个值。一个节点的值大于其左子树中所有节点的值，并且小于其右子树中所有节点的值。例如，在图中，节点 $7$ 的左子树包含值 $4$、$5$ 和 $6$，它们都小于 $7$。\n\nAnna 从一位同事那里得到了一张这样的树的图片。这棵树有 $n$ 个节点，节点的值为 $1$ 到 $n$。然而，这张图太大，无法放进她的幻灯片，因此她想把树缩小一些。具体来说，她想从树中删除一些节点，使其恰好剩下 $k$ 个节点。每当她删除一个节点时，也会删除该节点的所有子树。当然，得到的树仍然必须是一棵平衡二叉搜索树。\n\n出于教学目的，Anna 希望最终的树中节点的值尽可能小。因此，她希望将剩余的 $k$ 个节点的值按升序排列后，得到的列表的字典序尽可能小。例如，比起包含值 $2, 6, 7$ 的树，她更希望得到包含值 $2, 5, 9$ 的树。\n\nAnna 忙于处理更重要的事情，因此，确定要删除哪些节点的任务就落到了一位助教身上，也就是你。\n\n![image](https://espresso.codeforces.com/c635c9aa70ee0a4a87e7230edcb4b99b5f84b7bf.png) 样例输入 2 及其解的示意图。\n\n## 输入格式\n\n输入包括：\n\n- 一行，包含两个整数 $n$ 和 $k$（$2 \\leq n \\leq 5 \\cdot 10^{5}$，$1 \\leq k \\leq n - 1$），分别表示树中的节点数和要保留的节点数。\n- $n$ 行，其中第 $i$ 行包含一个整数 $p_i$（$1\\leq p_i \\leq n$ 或 $p_i = -1$），表示值为 $i$ 的节点的父节点的值；如果值为 $i$ 的节点是根节点，则为 $-1$。\n\n保证给定的树是一棵平衡二叉搜索树。\n\n## 输出格式\n\n输出一行，包含一个长度为 $n$ 的二进制字符串。如果应当保留值为 $i$ 的节点，则第 $i$ 个字符应为 '`1`'；如果应当删除该节点，则应为 '`0`'。",
+  "samples": [
+    {
+      "input": "3 1\n2\n-1\n2\n",
+      "output": "010\n"
+    },
+    {
+      "input": "8 5\n3\n1\n-1\n5\n7\n5\n3\n7\n",
+      "output": "11101010\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:47:22.178Z",
+  "translatedAt": "2026-12-06T21:54:24.540Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "102219g",
+  "platform": "cf-gyms",
+  "contestId": 102219,
+  "index": "G",
+  "title": "Timeout",
+  "titleZh": "超时",
+  "url": "https://codeforces.com/gym/102219/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 256,
+  "statementMd": "Abu is working on a web application's backend. Like any other server, his server have multiple endpoints for many different purpose. Each of his endpoint is described as multiple tasks, where each task can depend on other tasks. Abu likes to describe his endpoints like this because it is easy and safe to parallelize. For example, let say his endpoint consist of five task, $A, B, C, D$ and $E$. $B$ depends on $A$. $D$ depends on $C$ and $B$. $E$ depends on $D$. Because $A$ and $C$ does not depends on each other they can run at the same time. And when $A$ is completed, $B$ can start running regardless if $C$ have been completed or not. When both $B$ and $C$ have completed, regardless of which one finish first, $D$ can start running.\n\nNow, Abu's server is getting more and more traffic lately and it is important for him to know the runtime of some of his endpoint. He knows you are good at this sort of things, so he ask for your help. Given a description of his system, which consist of multiple endpoints, and a list of query, determine the runtime of the queried endpoint. Each endpoint is described as multiple task which may depends on zero or more other task from the same endpoint. A task can either be a calculation whose runtime will be given, or another endpoint call whose runtime, is the runtime of the specified endpoint, plus a fixed network latency of $1$.\n\nYou are to assume an endpoint will ran all its task as optimally as possible with maximum parallelization. There will not be a cycle in the chain of endpoint calls. In another word, an endpoint $A$ will never call an endpoint $B$ which will call endpoint $A$, or call other endpoint which eventually goes back to $A$.\n\n## Input\n\nThe input starts with an integer $n, m$ $(1 ≤ m ≤ n ≤ 2×10^{4} )$ which is the number of endpoint and number of query. $n$ description of endpoint follows.\n\nEach endpoint description starts with an integer $k$ $(1 ≤ k ≤ 10^{2} )$ which is the number of task for that endpoint. Each task is numbered from $1$ to $k$ and described in order as follows.\n\nEach task description consist of two line. The first line describe the task dependency. The first line starts with an integer $l$ $(0 ≤ l ≤ k)$ which is the number of dependency. The next $l$ integer is the task that the current task depends on. The second line describe the task itself. It consist of two integer that starts with $o$ which is the type of task. If it is $0$ it is a calculation, and the second integer $r$ $(0 ≤ r ≤ 10^{3} )$ is the runtime of the task. If it is a $1$ it is an endpoint call and the second integer $e$ $(1 ≤ e ≤ n)$ is the number for the endpoint.\n\nThe next $m$ line each consist of a single integer $q_{i}$ $(1 ≤ q_{i} ≤ n)$ which is the number for the endpoint that is being queried.\n\n## Output\n\nFor each $q_{i}$, print a line containing a single integer, which is the runtime for that particular endpoint. As the runtime can be very high, modulus each $q_{i}$ by $10^{9} + 7$.\n\n## Note\n\nLarge input file. Do not use slow IO.",
+  "statementZhMd": "Abu 正在开发一个 Web 应用的后端。与其他服务器一样，他的服务器提供了多个用于不同用途的接口。每个接口都由多个任务描述，每个任务可能依赖其他任务。Abu 喜欢用这种方式描述接口，因为这样可以方便、安全地并行执行任务。例如，假设他的某个接口包含五个任务 $A, B, C, D$ 和 $E$。$B$ 依赖 $A$，$D$ 依赖 $C$ 和 $B$，$E$ 依赖 $D$。由于 $A$ 和 $C$ 互不依赖，它们可以同时运行。当 $A$ 完成后，无论 $C$ 是否完成，$B$ 都可以开始运行。当 $B$ 和 $C$ 都完成后，无论它们谁先完成，$D$ 就可以开始运行。\n\n最近，Abu 的服务器流量越来越大，因此，了解某些接口的运行时间对他来说十分重要。他知道你擅长处理这类问题，于是向你寻求帮助。给定由多个接口组成的系统的描述，以及一组查询，请确定每个被查询接口的运行时间。每个接口由多个任务组成，每个任务可能依赖同一接口中的零个或多个其他任务。一个任务可以是一次计算，其运行时间会直接给出；也可以是对另一个接口的调用，其运行时间等于被调用接口的运行时间加上固定为 $1$ 的网络延迟。\n\n你应当假设，每个接口都会尽可能充分地并行执行所有任务，使运行时间最短。接口调用链中不会出现环。换句话说，不会出现接口 $A$ 调用接口 $B$，而 $B$ 又调用接口 $A$，或通过调用其他接口最终再次调用 $A$ 的情况。\n\n## 输入格式\n\n输入首先给出整数 $n, m$ $(1 ≤ m ≤ n ≤ 2×10^{4} )$，分别表示接口的数量和查询的数量。接下来给出 $n$ 个接口的描述。\n\n每个接口的描述首先包含一个整数 $k$ $(1 ≤ k ≤ 10^{2} )$，表示该接口的任务数量。任务编号为 $1$ 到 $k$，并按编号顺序以下述格式给出描述。\n\n每个任务的描述包含两行。第一行描述任务的依赖关系，以一个整数 $l$ $(0 ≤ l ≤ k)$ 开头，表示依赖的任务数量。接下来的 $l$ 个整数表示当前任务所依赖的任务编号。第二行描述任务本身，包含两个整数，其中第一个整数 $o$ 表示任务类型。如果它为 $0$，则该任务是一次计算，第二个整数 $r$ $(0 ≤ r ≤ 10^{3} )$ 表示该任务的运行时间。如果它为 $1$，则该任务是一次接口调用，第二个整数 $e$ $(1 ≤ e ≤ n)$ 表示被调用接口的编号。\n\n接下来的 $m$ 行每行包含一个整数 $q_{i}$ $(1 ≤ q_{i} ≤ n)$，表示被查询接口的编号。\n\n## 输出格式\n\n对于每个 $q_{i}$，输出一行，包含一个整数，表示对应接口的运行时间。由于运行时间可能很大，请将每个 $q_{i}$ 对应的结果对 $10^{9} + 7$ 取模。\n\n## 说明\n\n输入文件较大，请勿使用低效的输入输出方式。",
+  "samples": [
+    {
+      "input": "3 2\n5\n0\n0 100\n1 1\n1 2\n1 1\n1 3\n0\n0 10\n3 2 3 4\n0 1\n1\n0\n0 1000\n2\n0\n0 100\n1 1\n1 2\n1\n2\n",
+      "output": "1203\n1000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:54:54.465Z",
+  "translatedAt": "2026-12-06T21:58:29.458Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

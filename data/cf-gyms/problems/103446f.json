@@ -4,7 +4,7 @@
   "contestId": 103446,
   "index": "F",
   "title": "Kaiji!",
-  "titleZh": null,
+  "titleZh": "开司！",
   "url": "https://codeforces.com/gym/103446/problem/F",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 512,
   "statementMd": "Itou Kaiji, a smart gambler, lost all his money once again and owed Hyodo Kazutaka a huge sum of money, who is very cruel and proposes a game to bet on Kaiji's four fingers!\n\nHyodo has a box with $n$ nearly identical balls in it, where the $i$-th ball has an integer number $a_i(1\\le i \\le n)$ on it, which is the only difference among the balls. At the first, Kaiji will be blindfolded, which means that he cannot see anything, then Hyodo will **arbitrarily** choose two close balls(Formally, assuming that the two chosen balls are $i$ and $j$, there is no $k$ that $(a_i-a_k)(a_j-a_k) \\lt 0$), take them out of the box and put them into Kaiji's two hands. After that, Kaiji has to say \"left hand\" or \"right hand\", and Hyodo will tell him the number on the ball in the claimed hand. Finally, the most important part, Kaiji will answer the size relationship(greater than, less than, or equal to) between the told number and the number on the ball in the other hand. If Kaiji's answer is correct, he will be forgiven the debt, or he will lose his life.\n\nNow, Kaiji needs your help, he wants to know the highest winning probability that can be guaranteed no matter what Hyodo's strategy is.\n\nNote Kaiji will know all the numbers on balls and the whole rule before he is blindfolded.\n\n## Input\n\nThe first line contains one integer $T\\,(1 \\le T \\le 1000)$, denoting the number of test cases.\n\nFor each test case:\n\nOnly one line contains $6$ integer $n\\,(2 \\le n \\le 10^7), a_0, A, B, C\\,(0 \\le a_0, A, B, C \\le 10^9), M\\,(1 \\le M \\le n)$, denoting the number of balls and generate parameters of $a$, where $$a_i = (A \\cdot a_{i - 1}^2 + B \\cdot a_{i - 1} + C) \\!\\!\\mod M + 1 \\;\\; (1 \\le i \\le n)$$\n\nIt is guaranteed that $ \\sum{n} \\le 10^7 $ among all test cases.\n\n## Output\n\nFor each test case:\n\nOutput one line containing one integer, denoting the winning probability modulo $998244353$.\n\nNote that for a rational number $\\frac{p}{q}$ and an integer $k \\, (0 \\le k \\lt P)$, if $kq \\equiv p \\pmod{P}$ holds, we say that $\\frac{p}{q}$ modulo $P$ equals $k$. In this problem, you can assume that there will be exactly one integer which equals the winning probability modulo $998244353$.\n\n## Note\n\nFor the first test case:\n\n$n = 4, \\{a_1, a_2, a_3, a_4\\} = \\{2, 1, 2, 1\\}$, one possible optimal strategy for Kaiji is:\n\nChoose left hand or right hand randomly. Then:\n\n- if the heard number is 1, guess two numbers are equal with a $50\\%$ probability, number on ball in the other hand is greater than number has been told with a $50\\%$ probability.\n- if the heard number is 2, guess two numbers are equal with a $50\\%$ probability, number on ball in the other hand is less than number has been told with a $50\\%$ probability.\n\nUnder this strategy, Kaiji will have a $50\\%$ probability of winning, no matter how Hyodo chooses balls.\n\nHere $499122177 \\times 2 \\equiv 1 \\pmod{998244353}$ and $499122177$ is the only integer which equals $\\frac{1}{2}$ modulo $998244353$, so the answer integer is $499122177$.",
-  "statementZhMd": null,
+  "statementZhMd": "聪明的赌徒伊藤开司又一次输光了所有钱，还欠下了兵藤和尊一大笔债。兵藤十分残忍，提出要以开司的四根手指为赌注进行一场游戏！\n\n兵藤有一个盒子，里面装着 $n$ 个几乎完全相同的球，其中第 $i$ 个球上写着一个整数 $a_i(1\\le i \\le n)$，这是这些球之间唯一的区别。首先，开司会被蒙上双眼，也就是说，他什么都看不见。接着，兵藤会**任意**选出两个数值相邻的球（形式化地，假设选出的两个球为 $i$ 和 $j$，则不存在 $k$ 使得 $(a_i-a_k)(a_j-a_k) \\lt 0$），将它们从盒子中取出，分别放到开司的两只手中。随后，开司必须说出“左手”或“右手”，兵藤会告诉他所指定的那只手中的球上的数字。最后，也是最重要的一步，开司需要回答：被告知的数字与另一只手中的球上的数字之间的大小关系（大于、小于或等于）。如果开司回答正确，他的债务就会被免除；否则，他将失去生命。\n\n现在，开司需要你的帮助。他想知道，无论兵藤采用什么策略，自己能够保证的最高获胜概率是多少。\n\n注意，在被蒙上双眼之前，开司会知道所有球上的数字以及完整的游戏规则。\n\n## 输入格式\n\n第一行包含一个整数 $T\\,(1 \\le T \\le 1000)$，表示测试用例的数量。\n\n对于每个测试用例：\n\n仅有一行，包含 $6$ 个整数 $n\\,(2 \\le n \\le 10^7), a_0, A, B, C\\,(0 \\le a_0, A, B, C \\le 10^9), M\\,(1 \\le M \\le n)$，分别表示球的数量以及 $a$ 的生成参数，其中 $$a_i = (A \\cdot a_{i - 1}^2 + B \\cdot a_{i - 1} + C) \\!\\!\\mod M + 1 \\;\\; (1 \\le i \\le n)$$\n\n保证所有测试用例的 $ \\sum{n} \\le 10^7 $。\n\n## 输出格式\n\n对于每个测试用例：\n\n输出一行，包含一个整数，表示获胜概率对 $998244353$ 取模的结果。\n\n注意，对于一个有理数 $\\frac{p}{q}$ 和一个整数 $k \\, (0 \\le k \\lt P)$，如果 $kq \\equiv p \\pmod{P}$ 成立，则称 $\\frac{p}{q}$ 对 $P$ 取模的结果等于 $k$。在本题中，你可以认为，恰好存在一个整数等于获胜概率对 $998244353$ 取模的结果。\n\n## 说明\n\n对于第一个测试用例：\n\n$n = 4, \\{a_1, a_2, a_3, a_4\\} = \\{2, 1, 2, 1\\}$，开司的一种可能的最优策略如下：\n\n随机选择左手或右手。然后：\n\n- 如果听到的数字是 1，则以 $50\\%$ 的概率猜测两个数字相等，以 $50\\%$ 的概率猜测另一只手中的球上的数字大于被告知的数字。\n- 如果听到的数字是 2，则以 $50\\%$ 的概率猜测两个数字相等，以 $50\\%$ 的概率猜测另一只手中的球上的数字小于被告知的数字。\n\n采用这种策略，无论兵藤如何选择球，开司都有 $50\\%$ 的获胜概率。\n\n这里，$499122177 \\times 2 \\equiv 1 \\pmod{998244353}$，且 $499122177$ 是唯一等于 $\\frac{1}{2}$ 对 $998244353$ 取模结果的整数，因此答案为 $499122177$。",
   "samples": [
     {
       "input": "2\n4 1 0 1 0 2\n4 1 0 1 0 4\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T21:20:40.438Z"
+  "fetchedAt": "2026-12-06T21:20:40.438Z",
+  "translatedAt": "2026-12-06T21:47:26.256Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

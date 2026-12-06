@@ -1,0 +1,26 @@
+{
+  "id": "102028h",
+  "platform": "cf-gyms",
+  "contestId": 102028,
+  "index": "H",
+  "title": "Can You Solve the Harder Problem?",
+  "titleZh": "你能解决更难的问题吗？",
+  "url": "https://codeforces.com/gym/102028/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You are given a sequence $\\textbf{a}$ denoted by $(a_1, a_2, \\cdots, a_n)$. A query with $1 \\leq l \\leq r \\leq n$ is defined as $$Q_{max}(l, r) = \\max\\{a_l, a_{l + 1}, \\cdots, a_r\\}.$$ An easy problem may ask you to calculate the sum of answers for all queries with integers $1 \\leq l \\leq r \\leq n$, but we would like to show you a harder one.\n\nDefine a classifier as a container that stores unique elements. Each element in the classifier has two values, named the key value and the mapped value. The **key value** of each element is a consecutive subsequence of $\\textbf{a}$ and the **mapped value** of that element is an integer indicating the maximum value in the subsequence. The classifier only stores elements with distinct key values, which means extra duplicated elements (with the same key value) would be removed from the classifier.\n\nDenote $S(l, r)$ as $(a_l, a_{l + 1}, \\cdots, a_r)$, a consecutive subsequence of $\\textbf{a}$ meeting the condition that $l$ and $r$ are integers with $1 \\leq l \\leq r \\leq n$. Now we intend to use a classifier $\\textbf{CA}$ to store all the consecutive subsequences $S(l, r)$ of $\\textbf{a}$ with their $Q_{max}(l, r)$. You are asked to determine the **sum of mapped values** in $\\textbf{CA}$.\n\nActually, what we defined above is a map of the form `map<vector<int>, int>` in C++ or `Map<ArrayList<Integer>, Integer>` in Java, so if you are seasoned using these data structures, you may realize that what we intend to do is to insert all possible elements $(S(l, r), Q_{max}(l, r))$ with integers $1 \\leq l \\leq r \\leq n$ into the classifier $\\textbf{CA}$ and then ask you to calculate the sum of mapped values in it.\n\n## Input\n\nThe input contains several test cases, and the first line contains a positive integer $T$ indicating the number of test cases which is up to $1000$.\n\nFor each test case, the first line contains an integer $n$ indicating the number length of the given sequence $\\textbf{a}$, where $1 \\leq n \\leq 2 \\times 10^5$.\n\nThe second line contains $n$ positive integers $a_1, a_2, \\cdots, a_n$ describing the sequence $\\textbf{a}$, where $1 \\leq a_i \\leq 10^6$.\n\nWe guarantee that there are at most $10$ test cases with $n \\gt 1000$.\n\n## Output\n\nFor each test case, output a line containing the sum of mapped values in $\\textbf{CA}$.\n\n## Note\n\nIn the first sample case, the sum of mapped values in $\\textbf{CA}$ is equal to $1 + 2 + 3 + 2 + 3 + 3$.\n\nIn the second sample case, the sum of mapped values in $\\textbf{CA}$ is equal to $2 + 3 + 3 + 3 + 3$.",
+  "statementZhMd": "给定一个序列 $\\textbf{a}$，记为 $(a_1, a_2, \\cdots, a_n)$。对于满足 $1 \\leq l \\leq r \\leq n$ 的查询，定义其答案为 $$Q_{max}(l, r) = \\max\\{a_l, a_{l + 1}, \\cdots, a_r\\}.$$ 一道简单的题目可能会要求你计算所有满足 $1 \\leq l \\leq r \\leq n$ 的整数查询的答案之和，但我们想给你一道更难的题目。\n\n定义一个分类器，它是一个存储互不重复元素的容器。分类器中的每个元素都包含两个值，分别称为键和值。每个元素的**键**是 $\\textbf{a}$ 的一个连续子序列，该元素的**值**是一个整数，表示这个子序列中的最大值。分类器只存储键互不相同的元素，也就是说，多余的重复元素（键相同的元素）会被从分类器中删除。\n\n用 $S(l, r)$ 表示 $(a_l, a_{l + 1}, \\cdots, a_r)$，它是 $\\textbf{a}$ 的一个连续子序列，其中 $l$ 和 $r$ 是满足 $1 \\leq l \\leq r \\leq n$ 的整数。现在，我们打算使用分类器 $\\textbf{CA}$ 存储 $\\textbf{a}$ 的所有连续子序列 $S(l, r)$ 及其对应的 $Q_{max}(l, r)$。请你求出 $\\textbf{CA}$ 中所有元素的**值之和**。\n\n实际上，上面定义的分类器就是 C++ 中形式为 `map<vector<int>, int>` 的映射，或 Java 中形式为 `Map<ArrayList<Integer>, Integer>` 的映射。因此，如果你熟悉这些数据结构，就会明白我们要做的是：将所有满足 $1 \\leq l \\leq r \\leq n$ 的整数对应的元素 $(S(l, r), Q_{max}(l, r))$ 插入分类器 $\\textbf{CA}$，然后请你计算其中所有元素的值之和。\n\n## 输入格式\n\n输入包含多组测试数据，第一行包含一个正整数 $T$，表示测试数据的组数，最多为 $1000$。\n\n对于每组测试数据，第一行包含一个整数 $n$，表示给定序列 $\\textbf{a}$ 的长度，其中 $1 \\leq n \\leq 2 \\times 10^5$。\n\n第二行包含 $n$ 个正整数 $a_1, a_2, \\cdots, a_n$，描述序列 $\\textbf{a}$，其中 $1 \\leq a_i \\leq 10^6$。\n\n保证最多有 $10$ 组测试数据满足 $n \\gt 1000$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含 $\\textbf{CA}$ 中所有元素的值之和。\n\n## 说明\n\n在第一组样例中，$\\textbf{CA}$ 中所有元素的值之和为 $1 + 2 + 3 + 2 + 3 + 3$。\n\n在第二组样例中，$\\textbf{CA}$ 中所有元素的值之和为 $2 + 3 + 3 + 3 + 3$。",
+  "samples": [
+    {
+      "input": "2\n3\n1 2 3\n3\n2 3 3\n",
+      "output": "14\n14\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:01:47.069Z",
+  "translatedAt": "2026-12-06T22:02:42.361Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 103446,
   "index": "I",
   "title": "Steadily Growing Steam",
-  "titleZh": null,
+  "titleZh": "蒸汽渐盛",
   "url": "https://codeforces.com/gym/103446/problem/I",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 512,
   "statementMd": "![image](https://espresso.codeforces.com/220b67232809b62705175f71a0b9d94cc8377a5b.png)\n\nAlice enjoys playing a card game called Steadily Growing Steam (as known as SGS).\n\nIn this game, each player will play different roles and have different skills. Players get cards from the deck and use them to play the game. Each card has a numeric label $t_i$, the point number. In addition, each card has a value $v_i$.\n\nNow Alice is playing this game with Bob. According to the skill of Alice's role, she can have Bob display $n$ cards from the top of the deck. After that, Bob must choose some cards from the $n$ cards and split the chosen cards into two sets that the sum of the cards' point numbers in the two sets are equal. In other words, if one of the sets is $S$ and another is $T$ , $S\\cap T=\\emptyset$ and $\\sum_{i\\in S} t_i=\\sum _{j\\in T}t_j$ (Note that $S\\cup T = \\{1,2,\\cdots n\\}$ is not necessary). Then, Alice gets all of the cards in set $S$ and Bob gets the cards in set $T$.\n\nHowever, according to the skill of Bob's role, before choosing the two sets, he can choose at most $k$ different cards and double their point numbers. In other words, he can choose a sequence $\\{a_1,a_2,\\cdots,a_r\\},\\,(1\\le a_1 \\lt a_2 \\lt \\cdots \\lt a_r\\le n,\\, 0\\le r\\le k)$ and for each $i\\,(1\\le i \\le r)$ , change $t_{a_i}$ into $2t_{a_i}$. After that he can continue choosing the two sets.\n\nAlice and Bob are partners in this game. Now given the $n$ cards from the deck, they want to know the maximum possible sum of the values of the cards they finally get. In other words, determine the maximum $\\sum_{i\\in S \\cup T}v_i$ among all valid schemes(choose cards to double their point numbers, then choose cards and split them into two sets $S,T$ of the same point number sum) and output it.\n\n## Input\n\nThe first line contains two integers $n\\,(1\\le n \\le 100)$ and $k\\,(0\\le k \\le n)$, denoting the number of the displayed cards and the maximum number of cards that Bob can choose to double their point numbers, respectively.\n\nThe $i+1$ line contains two integers $v_i\\,(|v_i|\\le 10^9)$ and $t_i\\,(1\\le t_i \\le 13)$, denoting the value and the point number of the $i$-th card, respectively.\n\n## Output\n\nOutput one line containing one integer, denoting the maximum sum of the value of the cards that Alice or Bob can get.\n\n## Note\n\nOne possible scheme:\n\nDouble $t_1$ and choose that $S=\\{1\\},T=\\{3,4\\}$, where the point number sum are both 2, and the sum of the card values is $10+5+6=21$.",
-  "statementZhMd": null,
+  "statementZhMd": "![image](https://espresso.codeforces.com/220b67232809b62705175f71a0b9d94cc8377a5b.png)\n\nAlice 喜欢玩一款名为“蒸汽渐盛”（简称 SGS）的卡牌游戏。\n\n在这款游戏中，每位玩家会扮演不同的角色，并拥有不同的技能。玩家从牌堆中获取卡牌，并使用这些卡牌进行游戏。每张卡牌都有一个数字标记 $t_i$，称为点数。此外，每张卡牌还有一个价值 $v_i$。\n\n现在 Alice 正在和 Bob 玩这款游戏。根据 Alice 所扮演角色的技能，她可以让 Bob 展示牌堆顶端的 $n$ 张卡牌。随后，Bob 必须从这 $n$ 张卡牌中选出一些，并将选出的卡牌分成两个集合，使两个集合中的卡牌点数之和相等。换句话说，若这两个集合分别为 $S$ 和 $T$，则有 $S\\cap T=\\emptyset$ 且 $\\sum_{i\\in S} t_i=\\sum _{j\\in T}t_j$（注意，不要求 $S\\cup T = \\{1,2,\\cdots n\\}$）。然后，Alice 获得集合 $S$ 中的所有卡牌，Bob 获得集合 $T$ 中的所有卡牌。\n\n不过，根据 Bob 所扮演角色的技能，在选择这两个集合之前，他可以选择至多 $k$ 张不同的卡牌，将它们的点数翻倍。换句话说，他可以选择一个序列 $\\{a_1,a_2,\\cdots,a_r\\},\\,(1\\le a_1 \\lt a_2 \\lt \\cdots \\lt a_r\\le n,\\, 0\\le r\\le k)$，并对每个 $i\\,(1\\le i \\le r)$，将 $t_{a_i}$ 改为 $2t_{a_i}$。之后，他便可以继续选择这两个集合。\n\nAlice 和 Bob 在这款游戏中是搭档。现在给定牌堆中的这 $n$ 张卡牌，他们想知道最终获得的卡牌价值总和最大是多少。换句话说，请在所有合法方案（先选择一些卡牌将其点数翻倍，再选择一些卡牌并将其分成点数之和相等的两个集合 $S,T$）中，求出 $\\sum_{i\\in S \\cup T}v_i$ 的最大值并输出。\n\n## 输入格式\n\n第一行包含两个整数 $n\\,(1\\le n \\le 100)$ 和 $k\\,(0\\le k \\le n)$，分别表示展示的卡牌数量，以及 Bob 最多可以选择多少张卡牌将其点数翻倍。\n\n第 $i+1$ 行包含两个整数 $v_i\\,(|v_i|\\le 10^9)$ 和 $t_i\\,(1\\le t_i \\le 13)$，分别表示第 $i$ 张卡牌的价值和点数。\n\n## 输出格式\n\n输出一行一个整数，表示 Alice 和 Bob 最终获得的卡牌价值总和的最大值。\n\n## 说明\n\n一种可行的方案如下：\n\n将 $t_1$ 翻倍，并选择 $S=\\{1\\},T=\\{3,4\\}$，此时两个集合的点数之和均为 2，卡牌价值总和为 $10+5+6=21$。",
   "samples": [
     {
       "input": "4 1\n10 1\n-5 3\n5 1\n6 1\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T21:20:51.749Z"
+  "fetchedAt": "2026-12-06T21:20:51.749Z",
+  "translatedAt": "2026-12-06T21:47:27.671Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

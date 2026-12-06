@@ -1,0 +1,34 @@
+{
+  "id": "102465e",
+  "platform": "cf-gyms",
+  "contestId": 102465,
+  "index": "E",
+  "title": "Rounding",
+  "titleZh": "四舍五入",
+  "url": "https://codeforces.com/gym/102465/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/e3b69009d6f6d179cb0ef1f1bf97954246fe3a1c.png)\n\nYou decided to stay an extra day in Paris visiting favorite places of Parisians around T'el'ecom ParisTech. You want to collect information about these favorite places, but asking people to fill in surveys is less fun than coding. For this reason, you asked the Parisian Agency for Really Imprecise Surveys to do it for you. You sent them a list of the P places you were interested in.\n\nAfter surveying exactly 10 000 persons and asking them their favorite place (among these P places), the agency has just sent you the results. All persons surveyed answered the question. Unfortunately, the agency rounded the percentage results to the nearest integer, using the following formula: $result = \\lfloor original\\_value + \\frac 12\\rfloor$. In particular, decimal values of $.50$ are rounded up.\n\nBut since $10000$ persons were surveyed, you should have been able to get percentage values precise to the second decimal. What a loss of precision! You want to know the range in which each original result could be.\n\n## Input\n\nThe input comprises several lines:\n\n- The first line consists of an integer $P$.\n- Each of the following $P$ lines consists of the name of a place followed by an integer $i$, separated with a single space.\n\n**Limits**\n\n- $1 \\le P \\le 10 000$;\n- the name of a place is a string of between 1 and 20 characters among Latin alphabet letters ('A' to 'Z' and 'a' to 'z') and the underscore character ('_');\n- no two names are the same;\n- $0 \\le i \\le 100$.\n\n## Output\n\nIf the results given by the agency are not consistent, print a single line with the word IMPOSSIBLE. Otherwise the output should consist of P lines, each of them should consist of the name of a place followed by a single space and two numbers, the smallest and the largest percentage values that place could have had in the original results, as floating-point numbers with two decimals separated with a single space (each number must have at least one digit before the decimal point, even if it is 0, and exactly 2 decimals, even if the trailing ones are 0). The places must be in the same order as in the input.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/e3b69009d6f6d179cb0ef1f1bf97954246fe3a1c.png)\n\n你决定在巴黎多待一天，游览 T'el'ecom ParisTech 周边深受巴黎人喜爱的地点。你想收集有关这些地点的信息，但让人们填写调查问卷可没有写代码有趣。因此，你委托巴黎极不精确调查局来帮你完成这项工作。你向他们发送了一份清单，列出了你感兴趣的 P 个地点。\n\n调查局恰好调查了 10 000 人，询问他们最喜欢的地点（从这 P 个地点中选择），现在刚刚把结果发给了你。所有受访者都回答了这个问题。遗憾的是，调查局使用以下公式，将百分比结果四舍五入到了最接近的整数：$result = \\lfloor original\\_value + \\frac 12\\rfloor$。特别地，小数部分为 $.50$ 的数会向上取整。\n\n但是，既然调查了 $10000$ 人，你本应能得到精确到小数点后两位的百分比。这损失了多少精度啊！你想知道每项原始结果可能落在哪个范围内。\n\n## 输入格式\n\n输入包含若干行：\n\n- 第一行包含一个整数 $P$。\n- 接下来的 $P$ 行，每行包含一个地点的名称和一个整数 $i$，两者之间用一个空格分隔。\n\n**限制**\n\n- $1 \\le P \\le 10 000$；\n- 地点名称是一个长度为 1 到 20 的字符串，由拉丁字母（'A' 到 'Z' 和 'a' 到 'z'）及下划线字符（'_'）组成；\n- 任意两个地点的名称均不相同；\n- $0 \\le i \\le 100$。\n\n## 输出格式\n\n如果调查局给出的结果不可能成立，输出一行 IMPOSSIBLE。否则，输出应包含 P 行，每行依次输出一个地点的名称、一个空格以及两个数，分别表示该地点在原始结果中可能具有的最小百分比和最大百分比。这两个数应以保留两位小数的浮点数形式输出，中间用一个空格分隔（每个数的小数点前必须至少有一位数字，即使该数字为 0；小数点后必须恰好有两位数字，即使末尾的数字为 0）。各地点的顺序必须与输入中的顺序相同。",
+  "samples": [
+    {
+      "input": "4\nCatacombes 32\nCite_Universitaire 22\nArenes_de_Lutece 26\nObservatoire 19\n",
+      "output": "Catacombes 31.53 32.49\nCite_Universitaire 21.53 22.49\nArenes_de_Lutece 25.53 26.49\nObservatoire 18.53 19.49\n"
+    },
+    {
+      "input": "7\nAqueduc_Medicis 11\nParc_Montsouris 40\nPlace_Denfert 10\nHopital_Sainte_Anne 4\nButte_aux_cailles 20\nCite_florale 12\nPrison_de_la_Sante 0\n",
+      "output": "Aqueduc_Medicis 11.06 11.49\nParc_Montsouris 40.06 40.49\nPlace_Denfert 10.06 10.49\nHopital_Sainte_Anne 4.06 4.49\nButte_aux_cailles 20.06 20.49\nCite_florale 12.06 12.49\nPrison_de_la_Sante 0.06 0.49\n"
+    },
+    {
+      "input": "2\nCatacombes 50\nArenes_de_Lutece 49\n",
+      "output": "IMPOSSIBLE\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:58:10.848Z",
+  "translatedAt": "2026-12-06T21:59:58.805Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

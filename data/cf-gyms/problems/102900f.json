@@ -1,0 +1,34 @@
+{
+  "id": "102900f",
+  "platform": "cf-gyms",
+  "contestId": 102900,
+  "index": "F",
+  "title": "Fountains",
+  "titleZh": "喷泉",
+  "url": "https://codeforces.com/gym/102900/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Suppose you and your teammate Mixsx will attend the Namomo Camp. The Namomo Camp will happen in $n$ consecutive days. We name the $i$-th day as day $i$ ($1\\le i\\le n$). The cost of day $i$ is $s_i$.\n\nUnfortunately, the schedule of the Namomo Camp conflicts with Mixsx's final exams. Mixsx has final exams every day between day $L$ and day $R$. The exact value of $L$ and $R$ have not been announced by his college so we assume that every pair of integers $L$ and $R$ satisfying $1\\le L\\le R\\le n$ will be chosen with probability $1/(n(n+1)/2)$. He decides to take all the exams and thus be absent from the Namomo Camp from day $L$ to day $R$. His *loss* will be $\\sum_{i=L}^R s_i$ in this case.\n\nAs Mixsx's teammate, you want Mixsx to give up his final exams and come back to the Namomo Camp. You can prepare $k$ plans before $L$ and $R$ are announced. In the $i$-th plan ($1\\le i\\le k$), you shut the electricity off to his college every day from day $l_i$ to day $r_i$. You can choose the values of $l_i$ and $r_i$ as long as they are two integers satisfying $1\\le l_i\\le r_i\\le n$.\n\nOnce $L$ and $R$ are announced, you can choose a plan $x$ ($1\\le x\\le k$) such that $L\\le l_x\\le r_x\\le R$. Then Mixsx will come back to the Namomo Camp on every day from day $l_x$ to day $r_x$. His loss becomes $\\sum_{i=L}^R s_i-\\sum_{i=l_x}^{r_x} s_i$ in this case. You will choose a plan that minimizes Mixsx's loss. If no plan $x$ satisfies $L\\le l_x\\le r_x\\le R$, Mixsx will attend his final exams normally and his loss is $\\sum_{i=L}^R s_i$.\n\nPlease calculate the minimum possible expected loss $ans_k$ of Mixsx if you choose the $k$ plans optimally. Output $ans_k\\cdot n(n+1)/2$ for every $k$ from $1$ to $n(n+1)/2$.\n\nFormally, given a list of $n$ numbers $s_i$ $(1 \\leq i \\leq n)$, define a loss function $C(L, R) = \\sum_{i=L}^R s_i$. Given an integer $k$ ($1 \\leq k \\leq n (n + 1) / 2$), you should select $2k$ integers $l_1, \\ldots, l_k, r_1,\\ldots, r_k$ satisfying $1\\le l_i\\le r_i\\le n$ for all $1 \\leq i \\leq k$, such that\n\n$$\\sum_{1\\leq L\\leq R\\leq n} \\left[C(L, R) - \\max_{1\\le i\\le k, L \\leq l_i \\leq r_i \\leq R} C(l_i, r_i) \\right]$$\n\nis minimized. ($\\max_{1\\le i\\le k, L \\leq l_i \\leq r_i \\leq R} C(l_i, r_i)$ is defined as $0$ if no $i$ satisfies $1\\le i\\le k$ and $L \\leq l_i \\leq r_i \\leq R$.) Output the minimized value for every integer $k$ in $[1, n(n + 1) / 2]$.\n\n## Input\n\nThe first line contains an integer $n~(1 \\leq n \\leq 9)$. The second line contains $n$ space separated integers $s_i~(1 \\leq s_i \\leq 10^9)$.\n\n## Output\n\nThe output contains $n (n + 1) / 2$ integers in their own lines, the expectations when $k = 1, \\ldots, n (n + 1) / 2$ multiplied by $n (n + 1) / 2$. It can be shown that the results are always integers.\n\n## Note\n\nFor the first test case, we only need to consider the case $k = 1$. We can only choose $l_1=r_1=1$. Then the expected loss is $C(1, 1) - C(1, 1) = 0$ and the result is $0 \\times 1 \\times (2) / 2 = 0$.\n\nFor the third test case, consider the case when $k = 3$. We choose $l_1=r_1=1$, $l_2=r_2=3$ and $l_3=1, r_3=3$. The expected loss is $2$. And the result is $2 \\times 6 = 12$.",
+  "statementZhMd": "假设你和队友 Mixsx 将参加 Namomo Camp。Namomo Camp 将连续举办 $n$ 天。我们将第 $i$ 天称为第 $i$ 天（$1\\le i\\le n$）。第 $i$ 天的费用为 $s_i$。\n\n不幸的是，Namomo Camp 的日程与 Mixsx 的期末考试冲突。Mixsx 从第 $L$ 天到第 $R$ 天每天都有期末考试。他所在的大学尚未公布 $L$ 和 $R$ 的确切值，因此我们假设，满足 $1\\le L\\le R\\le n$ 的每一对整数 $L$ 和 $R$ 都会以 $1/(n(n+1)/2)$ 的概率被选中。他决定参加所有考试，因此将在第 $L$ 天到第 $R$ 天期间缺席 Namomo Camp。在这种情况下，他的*损失*为 $\\sum_{i=L}^R s_i$。\n\n作为 Mixsx 的队友，你希望 Mixsx 放弃期末考试，回到 Namomo Camp。你可以在 $L$ 和 $R$ 公布之前准备 $k$ 个方案。在第 $i$ 个方案（$1\\le i\\le k$）中，你会从第 $l_i$ 天到第 $r_i$ 天，每天切断他所在大学的电力供应。你可以自由选择 $l_i$ 和 $r_i$ 的值，只要它们是满足 $1\\le l_i\\le r_i\\le n$ 的两个整数。\n\n一旦 $L$ 和 $R$ 公布，你就可以选择一个满足 $L\\le l_x\\le r_x\\le R$ 的方案 $x$（$1\\le x\\le k$）。这样，Mixsx 就会在第 $l_x$ 天到第 $r_x$ 天的每一天回到 Namomo Camp。在这种情况下，他的损失变为 $\\sum_{i=L}^R s_i-\\sum_{i=l_x}^{r_x} s_i$。你会选择使 Mixsx 的损失最小的方案。如果没有任何方案 $x$ 满足 $L\\le l_x\\le r_x\\le R$，Mixsx 就会正常参加期末考试，他的损失为 $\\sum_{i=L}^R s_i$。\n\n请计算：如果你最优地选择这 $k$ 个方案，Mixsx 的期望损失最小值 $ans_k$ 是多少。对于从 $1$ 到 $n(n+1)/2$ 的每个 $k$，输出 $ans_k\\cdot n(n+1)/2$。\n\n形式化地，给定一个由 $n$ 个数 $s_i$ $(1 \\leq i \\leq n)$ 组成的序列，定义损失函数 $C(L, R) = \\sum_{i=L}^R s_i$。给定一个整数 $k$（$1 \\leq k \\leq n (n + 1) / 2$），你需要选择 $2k$ 个整数 $l_1, \\ldots, l_k, r_1,\\ldots, r_k$，使得对于所有 $1 \\leq i \\leq k$ 都有 $1\\le l_i\\le r_i\\le n$，并使\n\n$$\\sum_{1\\leq L\\leq R\\leq n} \\left[C(L, R) - \\max_{1\\le i\\le k, L \\leq l_i \\leq r_i \\leq R} C(l_i, r_i) \\right]$$\n\n最小。（如果没有任何 $i$ 满足 $1\\le i\\le k$ 且 $L \\leq l_i \\leq r_i \\leq R$，则将 $\\max_{1\\le i\\le k, L \\leq l_i \\leq r_i \\leq R} C(l_i, r_i)$ 定义为 $0$。）对于 $[1, n(n + 1) / 2]$ 中的每个整数 $k$，输出上述式子的最小值。\n\n## 输入格式\n\n第一行包含一个整数 $n~(1 \\leq n \\leq 9)$。第二行包含 $n$ 个以空格分隔的整数 $s_i~(1 \\leq s_i \\leq 10^9)$。\n\n## 输出格式\n\n输出 $n (n + 1) / 2$ 个整数，每个整数独占一行，分别表示当 $k = 1, \\ldots, n (n + 1) / 2$ 时的最小期望损失乘以 $n (n + 1) / 2$ 的结果。可以证明，结果始终为整数。\n\n## 说明\n\n对于第一个测试用例，我们只需要考虑 $k = 1$ 的情况。我们只能选择 $l_1=r_1=1$。此时期望损失为 $C(1, 1) - C(1, 1) = 0$，结果为 $0 \\times 1 \\times (2) / 2 = 0$。\n\n对于第三个测试用例，考虑 $k = 3$ 的情况。我们选择 $l_1=r_1=1$、$l_2=r_2=3$ 和 $l_3=1, r_3=3$。期望损失为 $2$，结果为 $2 \\times 6 = 12$。",
+  "samples": [
+    {
+      "input": "1\n1\n",
+      "output": "0\n"
+    },
+    {
+      "input": "2\n13 24\n",
+      "output": "26\n13\n0\n"
+    },
+    {
+      "input": "3\n6 4 7\n",
+      "output": "33\n21\n12\n8\n4\n0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:41:00.611Z",
+  "translatedAt": "2026-12-06T21:51:16.057Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

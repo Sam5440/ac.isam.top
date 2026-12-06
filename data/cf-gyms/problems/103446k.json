@@ -4,7 +4,7 @@
   "contestId": 103446,
   "index": "K",
   "title": "Circle of Life",
-  "titleZh": null,
+  "titleZh": "生命之环",
   "url": "https://codeforces.com/gym/103446/problem/K",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "Your friend Lucky is a little elf. Recently, Lucky discovered a magical creature, she named them \"Twinkle\". Lucky has a magical chain of $n$ vertices and $n-1$ edges, where the vertices are connected by the edges one by one. We assume that the vertices are numbered $1$ to $n$ from left to right, and the $i$-th edge connects vertex $i$ and vertex $i+1$. She found that Twinkles could live in the magical chain.\n\nLucky can put some Twinkles on some vertices simultaneously with her magic, but there should be at most one Twinkle in one vertex since the near Twinkles will perish together. Then, every second, each Twinkle will split into two Twinkles simultaneously and they will dash in the opposite directions to the two adjacent vertices.\n\nFormally, a Twinkle in vertex $u$ splits into two Twinkles, the left splited Twinkle and the right splited Twinkle.\n\n- The left splited Twinkle will dash toward the left and reach the vertex $u-1$.\n- The right splited Twinkle will dash toward the right and reach the vertex $u+1$.\n\nBut unluckily, if one side has no vertex, the Twinkle will dash out of the chain and die out(for the left splited Twinkle in vertex $1$ and the right splited Twinkle in vertex $n$). Much more unfortunately, if two Twinkles dash to have a head-on collision (i.e. meet in the same vertex or edge), they will perish together with a tearing crash! Specifically, a crash will happen in two situations:\n\n1. The right splited Twinkle in vertex $i$ and the left splited Twinkle in vertex $i+2$ will crash in vertex $i+1$(assuming that vertex $i+1$ lives no Twinkle).\n2. The right splited Twinkle in vertex $i$ and the left splited Twinkle in vertex $i+1$ will crash in the $i$-th edge.\n\nLucky hopes there's always some Twinkle living on the chain. In addition, in order to be more convenient for Lucky to check the validity, there should be duplicated configurations within $2n$ seconds. Specifically, a configuration can be denoted by a binary string $S$ of length $n$, where $S_i = 1$ iff vertex $i$ lives a Twinkle, and $C_i$ denotes the configuration after $i$ seconds. Your task is to find an initial configuration $C_0$ so that for each $i\\,(0\\le i \\le 2n), C_i \\neq 00\\cdots00$ and that there exist two integers $i,j\\,(0\\le i \\lt j \\le 2n), C_i = C_j$.\n\n## Input\n\nInput one line containing one integer $n\\,(2\\leq n\\leq 123)$, denoting the length of the chain.\n\n## Output\n\nIf there is no solution, just output \"Unlucky\"(without quotes) in one line.\n\nOtherwise, output one line containing one binary string, denoting the initial configuration you found.\n\n## Note\n\nFor the first case, the configurations will change like this: $$10\\rightarrow 01\\rightarrow 10$$ , where $C_0 = C_2$ holds.\n\nFor the second case, the configurations will change like this: $$1000\\rightarrow 0100\\rightarrow 1010\\rightarrow 0001\\rightarrow 0010\\rightarrow 0101\\rightarrow 1000$$ , where $C_0 = C_6$ holds.",
-  "statementZhMd": null,
+  "statementZhMd": "你的朋友 Lucky 是一只小精灵。最近，Lucky 发现了一种神奇的生物，并将它们命名为“Twinkle”。Lucky 有一条由 $n$ 个顶点和 $n-1$ 条边组成的魔法链，顶点由边依次连接。我们将顶点从左到右编号为 $1$ 到 $n$，第 $i$ 条边连接顶点 $i$ 和顶点 $i+1$。她发现，Twinkle 可以在这条魔法链上生存。\n\nLucky 可以使用魔法，同时在一些顶点上放置 Twinkle，但每个顶点上至多只能有一只 Twinkle，因为挤在一起的 Twinkle 会同归于尽。随后，每秒钟，所有 Twinkle 都会同时分裂成两只 Twinkle，并分别向相反方向冲向两个相邻的顶点。\n\n形式化地说，顶点 $u$ 上的一只 Twinkle 会分裂成两只 Twinkle，分别称为向左分裂出的 Twinkle 和向右分裂出的 Twinkle。\n\n- 向左分裂出的 Twinkle 会向左冲，到达顶点 $u-1$。\n- 向右分裂出的 Twinkle 会向右冲，到达顶点 $u+1$。\n\n不幸的是，如果某个方向没有顶点，Twinkle 就会冲出链并消亡（即顶点 $1$ 上向左分裂出的 Twinkle，以及顶点 $n$ 上向右分裂出的 Twinkle）。更不幸的是，如果两只 Twinkle 迎面相撞（即在同一个顶点或同一条边上相遇），它们就会在剧烈的碰撞中同归于尽！具体来说，以下两种情况会发生碰撞：\n\n1. 顶点 $i$ 上向右分裂出的 Twinkle 和顶点 $i+2$ 上向左分裂出的 Twinkle 会在顶点 $i+1$ 相撞（假设顶点 $i+1$ 上没有 Twinkle）。\n2. 顶点 $i$ 上向右分裂出的 Twinkle 和顶点 $i+1$ 上向左分裂出的 Twinkle 会在第 $i$ 条边上相撞。\n\nLucky 希望链上始终有 Twinkle 存活。此外，为了方便 Lucky 检查方案是否合法，链上的状态需要在 $2n$ 秒内出现重复。具体来说，可以用一个长度为 $n$ 的二进制字符串 $S$ 表示一种状态，其中 $S_i = 1$ 当且仅当顶点 $i$ 上有一只 Twinkle，并用 $C_i$ 表示经过 $i$ 秒后的状态。你的任务是找到一个初始状态 $C_0$，使得对于每个 $i\\,(0\\le i \\le 2n), C_i \\neq 00\\cdots00$，并且存在两个整数 $i,j\\,(0\\le i \\lt j \\le 2n), C_i = C_j$。\n\n## 输入格式\n\n输入一行，包含一个整数 $n\\,(2\\leq n\\leq 123)$，表示链的长度。\n\n## 输出格式\n\n如果无解，在一行中输出“Unlucky”（不含引号）。\n\n否则，输出一行，包含一个二进制字符串，表示你找到的初始状态。\n\n## 说明\n\n对于第一个样例，状态会按照如下方式变化：$$10\\rightarrow 01\\rightarrow 10$$，其中 $C_0 = C_2$ 成立。\n\n对于第二个样例，状态会按照如下方式变化：$$1000\\rightarrow 0100\\rightarrow 1010\\rightarrow 0001\\rightarrow 0010\\rightarrow 0101\\rightarrow 1000$$，其中 $C_0 = C_6$ 成立。",
   "samples": [
     {
       "input": "2\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T21:21:01.224Z"
+  "fetchedAt": "2026-12-06T21:21:01.224Z",
+  "translatedAt": "2026-12-06T21:47:32.110Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,26 @@
+{
+  "id": "102006d",
+  "platform": "cf-gyms",
+  "contestId": 102006,
+  "index": "D",
+  "title": "Carnival Slots",
+  "titleZh": "嘉年华落球游戏",
+  "url": "https://codeforces.com/gym/102006/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 256,
+  "statementMd": "You go to the carnival and come across a nice little game. The carnival worker shows you the setup of the game, which can be represented as a 2-dimensional grid $*g*$ with $*r*$ rows and $*c*$ columns. You are given the opportunity to change around the grid and maximize your score before the worker drops several balls into each column.\n\nA cell in the $*i*^{*th*}$ row (from top) and the $*j*^{*th*}$ column (from left) is denoted by ($*i*, *j*$), and can be one of three different types of cells:\n\n1. '.'; a ball that enters this cell will go to cell ($*i* + 1, *j*$).\n2. '\\'; a ball that enters this cell will go to cell ($*i* + 1, *j* + 1$).\n3. '/'; a ball that enters this cell will go to cell ($*i* + 1, *j* - 1$).\n\nYou may change a cell of type $2$ and $3$ to any of the three types, and you can change as many cells as you want. Cells of type $1$ can't be changed.\n\nUnder the grid is aligned $*c*$ buckets, where the $*i*^{*th*}$ bucket is below the $*i*^{*th*}$ column.\n\nEach of the $*c*$ buckets contains a score. For every ball that falls into a bucket, the score on that bucket is added to your total score and that ball stops. A ball that doesn't fall into a bucket gets a score of $0$.\n\nYou are given how many balls the worker will drop into each column. Balls are dropped one after the another such that no two balls will collide. After making the changes, what is the maximum score you can achieve?\n\nYour only condition for the grid $*g*$ is that it's not allowed to have two adjacent cells in one row such that the left one is '\\' and the right one is '/'.\n\n## Input\n\nThe first line of input contains a single integer $*T*$ ($1 ≤ *T* ≤ 5300$), the number of test cases.\n\nThe first line of each test case contains two space-separated integers $*r*$ and $*c*$ ($1 ≤ *r*, *c* ≤ 500$), the dimensions of the grid.\n\nThe following line contains $*c*$ space-separated integers $*b*_{1}$, $*b*_{2}$, $...$, $*b*_{*c*}$ ($0 ≤ *b*_{*i*} ≤ 10^{8}$), where $*b*_{*i*}$ is the number of balls dropped into the $*i*^{*th*}$ column.\n\nEach of the following $*r*$ lines contains $*c*$ characters, representing the grid. Each character is either '.', '\\', or '/'.\n\nThe last line of each test case contains $*c*$ space-separated integers $*s*_{1}$, $*s*_{2}$, $...$, $*s*_{*c*}$ ($0 ≤ *s*_{*i*} ≤ 10^{8}$), where $*s*_{*i*}$ is the score added after one ball drops into the $*i*^{*th*}$ bucket.\n\nThe sum of $*r* × *c*$ over all test cases doesn't exceed $4 × 10^{6}$.\n\n## Output\n\nFor each test case, print on a single line the maximum score possible.",
+  "statementZhMd": "你来到嘉年华，发现了一个有趣的小游戏。工作人员向你展示了游戏装置，它可以表示为一个有 $*r*$ 行、$*c*$ 列的二维网格 $*g*$。在工作人员向每一列投入若干小球之前，你有机会修改网格，使自己的得分最大化。\n\n从上往下第 $*i*^{*th*}$ 行、从左往右第 $*j*^{*th*}$ 列的格子记为 ($*i*, *j*$)，每个格子属于以下三种类型之一：\n\n1. '.'；进入这个格子的小球会移动到格子 ($*i* + 1, *j*$)。\n2. '\\'；进入这个格子的小球会移动到格子 ($*i* + 1, *j* + 1$)。\n3. '/'；进入这个格子的小球会移动到格子 ($*i* + 1, *j* - 1$)。\n\n你可以将类型为 $2$ 或 $3$ 的格子改成这三种类型中的任意一种，修改的格子数量不限。类型为 $1$ 的格子不能修改。\n\n网格下方对齐放置着 $*c*$ 个桶，其中第 $*i*^{*th*}$ 个桶位于第 $*i*^{*th*}$ 列的正下方。\n\n每个桶都有一个分值。每当一个小球落入某个桶时，该桶的分值就会加到你的总得分中，随后这个小球停止移动。没有落入任何桶的小球得分为 $0$。\n\n给定工作人员将向每一列投入的小球数量。小球会依次投入，保证任意两个小球都不会相撞。完成修改后，你能获得的最高总得分是多少？\n\n对网格 $*g*$ 的唯一限制是：同一行中不能出现两个相邻格子，左边的格子为 '\\'，右边的格子为 '/'。\n\n## 输入格式\n\n输入的第一行包含一个整数 $*T*$ ($1 ≤ *T* ≤ 5300$)，表示测试用例的数量。\n\n每个测试用例的第一行包含两个用空格分隔的整数 $*r*$ 和 $*c*$ ($1 ≤ *r*, *c* ≤ 500$)，表示网格的行数和列数。\n\n接下来一行包含 $*c*$ 个用空格分隔的整数 $*b*_{1}$, $*b*_{2}$, $...$, $*b*_{*c*}$ ($0 ≤ *b*_{*i*} ≤ 10^{8}$)，其中 $*b*_{*i*}$ 表示投入第 $*i*^{*th*}$ 列的小球数量。\n\n接下来的 $*r*$ 行，每行包含 $*c*$ 个字符，表示网格。每个字符均为 '.'、'\\' 或 '/'。\n\n每个测试用例的最后一行包含 $*c*$ 个用空格分隔的整数 $*s*_{1}$, $*s*_{2}$, $...$, $*s*_{*c*}$ ($0 ≤ *s*_{*i*} ≤ 10^{8}$)，其中 $*s*_{*i*}$ 表示每个落入第 $*i*^{*th*}$ 个桶的小球所增加的得分。\n\n所有测试用例的 $*r* × *c*$ 之和不超过 $4 × 10^{6}$。\n\n## 输出格式\n\n对于每个测试用例，在单独一行输出能够获得的最高总得分。",
+  "samples": [
+    {
+      "input": "2\n3 3\n1 2 1\n../\n./.\n\\..\n10 5 20\n1 2\n100000000 100000000\n..\n1 100000000\n",
+      "output": "70\n10000000100000000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:02:25.610Z",
+  "translatedAt": "2026-12-06T22:03:26.451Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

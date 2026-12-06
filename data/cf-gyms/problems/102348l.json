@@ -1,0 +1,30 @@
+{
+  "id": "102348l",
+  "platform": "cf-gyms",
+  "contestId": 102348,
+  "index": "L",
+  "title": "Printer",
+  "titleZh": "打印机",
+  "url": "https://codeforces.com/gym/102348/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "A programming bootcamp will be held in Berland. The participants will play contests in a two-storey building. $n$ tables will be arranged in a row on each floor of the building. The tables on each floor are numbered from left to right, starting from one. There is a staircase which allows participants to get from one floor to another. The structure of the building is drawn in the following picture:\n\n![image](https://espresso.codeforces.com/61001b1aa0b2127715130baa919f158f9f40c869.png)\n\nFor each table it is known whether a team will work on this table during the contests.\n\nThe organizers have decided to install a printer, so that participants may print their solutions. To do so, they have to choose a floor where the printer will be placed, and a table on this floor. The printer should be installed on any table (it can be a free table, or a table which some team will use for participation).\n\nLet's denote the inconvenience value for each team. For example, a team $i$ will sit on the floor $f_i$ at the table $a_i$, and the printer is installed on the floor $f_p$ at the table $a_p$. If the printer is installed on the same floor where team $i$ participates (that means, $f_i = f_p$), then the inconvenience for team $i$ is $|a_i - a_p|$. And if the printer is installed on another floor (that means, $f_i \\neq f_p$), then the inconvenience for team $i$ is $a_i + k + a_p$: the team should first go to the exit from the room where they participate ($a_i$ corresponds to it), then reach the other floor using the staircase ($k$ corresponds to it), and walk to the table where the printer is installed ($a_p$ corresponds to it).\n\nThe organizers want to place the printer in such a way that the maximum inconvenience among all teams is minimized. Your task is to help them: tell them the floor and the table where the printer should be placed.\n\n## Input\n\nThe first line contains two integers $n$ and $k$ $(1 \\le n \\le 1\\,000, 1 \\le k \\le 1\\,000$) — the number of tables on each floor and the time it takes to reach the other floor using the staircase, respectively.\n\nThe second line contains a string consisting of $n$ characters, each character is either a zero or a one. This string corresponds to the teams sitting at the tables on the **second** floor. If the $i$-th character is a one, then a team will sit at the $i$-th table on the second floor. Otherwise the $i$-th table will be free.\n\nThe third line contains a string consisting of $n$ characters, each character is either a zero or a one. This string corresponds to the teams sitting at the tables on the **first** floor. If the $i$-th character is a one, then a team will sit at the $i$-th table on the first floor. Otherwise the $i$-th table will be free.\n\nIt is guaranteed that at least one team will participate in the bootcamp (that means, at least one character in these two strings is a one).\n\n## Output\n\nThe first line should contain one integer — the minimum possible maximum inconvenience among all teams.\n\nThe second line should contain two integers — the index of the floor and the index of the table where the printer should be placed. If there are multiple optimal answers, print any of them.\n\n## Note\n\nIn the first example it is possible to place the printer on the first floor on table $1$. Then the inconvenience for the team from the second floor is $3 + 2 + 1 = 6$, and the inconvenience for the team from the first floor is $|1 - 3| = 2$. So the minimum possible maximum inconvenience is $6$.",
+  "statementZhMd": "Berland 将举办一场编程集训营。参赛队伍将在一栋两层楼的建筑内参加比赛。每层楼都将摆放 $n$ 张桌子，排成一行。每层楼的桌子均从左到右从一开始编号。楼内有一段楼梯，参赛队伍可以通过它往返于两层楼之间。建筑的结构如下图所示：\n\n![image](https://espresso.codeforces.com/61001b1aa0b2127715130baa919f158f9f40c869.png)\n\n对于每张桌子，已知比赛期间是否会有队伍使用它。\n\n组织者决定安装一台打印机，供参赛队伍打印解答。为此，他们需要选择打印机所在的楼层，以及该楼层上的一张桌子。打印机可以安装在任意一张桌子上（既可以是空桌，也可以是某支队伍参赛时使用的桌子）。\n\n下面定义每支队伍的不便值。假设队伍 $i$ 坐在第 $f_i$ 层的第 $a_i$ 张桌子旁，而打印机安装在第 $f_p$ 层的第 $a_p$ 张桌子上。如果打印机与队伍 $i$ 位于同一层（即 $f_i = f_p$），那么队伍 $i$ 的不便值为 $|a_i - a_p|$。如果打印机位于另一层（即 $f_i \\neq f_p$），那么队伍 $i$ 的不便值为 $a_i + k + a_p$：队伍需要先走到其所在房间的出口（对应 $a_i$），再通过楼梯到达另一层（对应 $k$），最后走到安装打印机的桌子旁（对应 $a_p$）。\n\n组织者希望选择一个打印机的安装位置，使所有队伍的不便值的最大值尽可能小。你的任务是帮助他们，给出打印机应安装的楼层和桌子编号。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $k$ $(1 \\le n \\le 1\\,000, 1 \\le k \\le 1\\,000$)，分别表示每层楼的桌子数量，以及通过楼梯到达另一层所需的时间。\n\n第二行包含一个长度为 $n$ 的字符串，每个字符均为零或一。该字符串表示**第二层**各张桌子的队伍就座情况。如果第 $i$ 个字符为一，则第二层的第 $i$ 张桌子会有一支队伍就座；否则，第 $i$ 张桌子为空桌。\n\n第三行包含一个长度为 $n$ 的字符串，每个字符均为零或一。该字符串表示**第一层**各张桌子的队伍就座情况。如果第 $i$ 个字符为一，则第一层的第 $i$ 张桌子会有一支队伍就座；否则，第 $i$ 张桌子为空桌。\n\n保证至少有一支队伍参加集训营（即这两个字符串中至少有一个字符为一）。\n\n## 输出格式\n\n第一行输出一个整数，表示所有队伍的不便值的最大值所能达到的最小值。\n\n第二行输出两个整数，表示打印机应安装的楼层编号和桌子编号。如果存在多个最优答案，输出任意一个即可。\n\n## 说明\n\n在第一个样例中，可以将打印机安装在第一层的第 $1$ 张桌子上。此时，第二层队伍的不便值为 $3 + 2 + 1 = 6$，第一层队伍的不便值为 $|1 - 3| = 2$。因此，所有队伍的不便值的最大值所能达到的最小值为 $6$。",
+  "samples": [
+    {
+      "input": "3 2\n001\n001\n",
+      "output": "6\n1 1\n"
+    },
+    {
+      "input": "10 2\n0001011011\n1000000000\n",
+      "output": "7\n2 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:51:34.502Z",
+  "translatedAt": "2026-12-06T21:56:38.837Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "102001j",
+  "platform": "cf-gyms",
+  "contestId": 102001,
+  "index": "J",
+  "title": "Future Generation",
+  "titleZh": "下一代",
+  "url": "https://codeforces.com/gym/102001/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Andi is getting married! He and his partner plan to have $N$ children. To avoid any hassle in the future, Andi wants to decide all their children's name in advance. Specifically, he wants each child to have a name which is lexicographically **larger** than any of his/her older siblings. Of course, his partner also agrees with this idea. String $A$ is lexicographically larger than string $B$ if and only if $B$ is a prefix of $A$ or there exists an index $i$ where $A_i \\gt B_i$ and $A_j = B_j$ for all $j \\lt i$. Note that a proper name can be as short as one character, but it **cannot** be an empty string.\n\nLife is good for Andi, until one day he told his soon-to-be-grandmother-in-law (i.e. his partner's grandma) about this marriage plan. After learning that Andi plans to have $N$ children with her granddaughter, she gave him $N$ names to be used. Moreover, the $i^{th}$ name can only be used for the $i^{th}$ child.\n\nAfter going through a long debate with her grandma, Andi came into an agreement: The $i^{th}$ child's name should be a subsequence of the $i^{th}$ name her grandma gave. A string $A$ is a subsequence of string $B$ if $A$ can be obtained by deleting zero or more characters from $B$ without changing the remaining characters' order, e.g., `ABC` is a subsequence of `DAEBCCB`, but `EFG` is not a subsequence of `FABEGC`.\n\nEven though Andi dislikes the given list of names, he still wants to impress his partner by showing that he can satisfy both her grandma's wish and his own desire (i.e. each child's name is lexicographically larger than any of his/her older siblings). However, Andi wonders, what is the maximum possible total length of their children names?\n\nFor example, let $N = 3$, and the names given by his partner's grandma are $($`KARIM`$,$ `PARBUDI`$,$ `CHANDRA`$)$. Here are several example set of names which satisfies Andi's desire:\n\n- $[\\texttt{AR}, \\texttt{BI}, \\texttt{CRA}]$ with a total length of $2 + 2 + 3 = 7$.\n- $[\\texttt{ARI}, \\texttt{BUDI}, \\texttt{CHANDRA}]$ with a total length of $3 + 4 + 7 = 14$.\n- $[\\texttt{ARIM}, \\texttt{ARUDI}, \\texttt{CHANDRA}]$ with a total length of $4 + 5 + 7 = 16$.\n- $[\\texttt{AIM}, \\texttt{ARBUDI}, \\texttt{CHANDRA}]$ with a total length of $3 + 6 + 7 = 16$.\n- $\\cdots$\n\nAmong all sets of names which satisfy Andi's desire in this example, the maximum total length is $16$. Note that there might be cases where valid set of names cannot be obtained. In such case, you should output `-1`. For example, let $N = 2$ and the names given by his partner's grandma are $($`ZORO`$,$ `ANDI`$)$. In this example, all subsequences of the $2^{nd}$ name are lexicographically smaller than all subsequences of the $1^{st}$ name, thus, no possible valid set of names can be obtained.\n\n## Input\n\nInput begins with a line containing an integer $N$ ($1 \\le N \\le 15$) representing the number of children. The next $N$ lines, each contains a string $S_i$ ($1 \\le |S_i| \\le 15$) representing the $i^{th}$ name given by Andi's soon-to-be-grandmother-in-law. $S_i$ contains only uppercase alphabets ($S_{ij} \\in \\{A-Z\\}$).\n\n## Output\n\nOutput contains an integer in a line representing the maximum possible total length of their children names, or `-1` if no possible valid set of names can be obtained.\n\n## Note\n\n*Explanation for the sample input/output #3*\n\nOne possible solution is $[\\texttt{AVE}, \\texttt{FUN}, \\texttt{IN}, \\texttt{IPC}, \\texttt{JAKARTA}, \\texttt{NTY}, \\texttt{TEEN}]$ with a total length of $3 + 3 + 2 + 3 + 7 + 3 + 4 = 25$.",
+  "statementZhMd": "Andi 要结婚了！他和伴侣计划生育 $N$ 个孩子。为了避免将来麻烦，Andi 想提前为所有孩子取好名字。具体来说，他希望每个孩子的名字的字典序都**大于**其所有哥哥姐姐的名字。当然，他的伴侣也赞同这个想法。当且仅当 $B$ 是 $A$ 的前缀，或者存在一个下标 $i$，使得 $A_i \\gt B_i$ 且对于所有 $j \\lt i$ 都有 $A_j = B_j$ 时，字符串 $A$ 的字典序大于字符串 $B$。注意，一个合法的名字最短可以只有一个字符，但**不能**是空字符串。\n\nAndi 的生活原本十分美好，直到有一天，他把结婚计划告诉了未来的祖母姻亲（即他伴侣的奶奶）。得知 Andi 计划与自己的孙女一起生育 $N$ 个孩子后，她给了他 $N$ 个名字，要求他们使用。此外，第 $i^{th}$ 个名字只能用于第 $i^{th}$ 个孩子。\n\n经过与伴侣的奶奶长时间的争论，Andi 最终与她达成了一致：第 $i^{th}$ 个孩子的名字必须是奶奶给出的第 $i^{th}$ 个名字的子序列。如果从字符串 $B$ 中删除零个或多个字符，且不改变剩余字符的顺序，就能得到字符串 $A$，那么称 $A$ 是 $B$ 的子序列。例如，`ABC` 是 `DAEBCCB` 的子序列，但 `EFG` 不是 `FABEGC` 的子序列。\n\n虽然 Andi 不喜欢这份名字列表，但他仍然想向伴侣展示，自己既能满足她奶奶的愿望，又能实现自己的想法（即每个孩子的名字的字典序都大于其所有哥哥姐姐的名字），以此给伴侣留下好印象。不过，Andi 想知道，所有孩子的名字的总长度最大能是多少？\n\n例如，设 $N = 3$，伴侣的奶奶给出的名字为 $($`KARIM`$,$ `PARBUDI`$,$ `CHANDRA`$)$。下面列出了一些满足 Andi 想法的名字方案：\n\n- $[\\texttt{AR}, \\texttt{BI}, \\texttt{CRA}]$，总长度为 $2 + 2 + 3 = 7$。\n- $[\\texttt{ARI}, \\texttt{BUDI}, \\texttt{CHANDRA}]$，总长度为 $3 + 4 + 7 = 14$。\n- $[\\texttt{ARIM}, \\texttt{ARUDI}, \\texttt{CHANDRA}]$，总长度为 $4 + 5 + 7 = 16$。\n- $[\\texttt{AIM}, \\texttt{ARBUDI}, \\texttt{CHANDRA}]$，总长度为 $3 + 6 + 7 = 16$。\n- $\\cdots$\n\n在这个例子中，所有满足 Andi 想法的名字方案中，总长度的最大值为 $16$。注意，有时可能无法找到合法的名字方案。此时，你应输出 `-1`。例如，设 $N = 2$，伴侣的奶奶给出的名字为 $($`ZORO`$,$ `ANDI`$)$。在这个例子中，第 $2^{nd}$ 个名字的所有子序列的字典序都小于第 $1^{st}$ 个名字的所有子序列，因此无法找到合法的名字方案。\n\n## 输入格式\n\n输入的第一行包含一个整数 $N$ ($1 \\le N \\le 15$)，表示孩子的数量。接下来 $N$ 行，每行包含一个字符串 $S_i$ ($1 \\le |S_i| \\le 15$)，表示 Andi 未来的祖母姻亲给出的第 $i^{th}$ 个名字。$S_i$ 仅包含大写字母（$S_{ij} \\in \\{A-Z\\}$）。\n\n## 输出格式\n\n输出一行，包含一个整数，表示所有孩子的名字的总长度的最大可能值；如果无法找到合法的名字方案，则输出 `-1`。\n\n## 说明\n\n*样例输入输出 #3 的解释*\n\n一种可行方案是 $[\\texttt{AVE}, \\texttt{FUN}, \\texttt{IN}, \\texttt{IPC}, \\texttt{JAKARTA}, \\texttt{NTY}, \\texttt{TEEN}]$，总长度为 $3 + 3 + 2 + 3 + 7 + 3 + 4 = 25$。",
+  "samples": [
+    {
+      "input": "3\nKARIM\nPARBUDI\nCHANDRA\n",
+      "output": "16\n"
+    },
+    {
+      "input": "2\nZORO\nANDI\n",
+      "output": "-1\n"
+    },
+    {
+      "input": "7\nHAVE\nFUN\nIN\nICPC\nJAKARTA\nTWENTY\nEIGHTEEN\n",
+      "output": "25\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:00:08.759Z",
+  "translatedAt": "2026-12-06T22:01:06.642Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "102500d",
+  "platform": "cf-gyms",
+  "contestId": 102500,
+  "index": "D",
+  "title": "Disposable Switches",
+  "titleZh": "可弃用的交换机",
+  "url": "https://codeforces.com/gym/102500/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/9c1e4e34cbf8b0644b9c499106da8d50f2877287.png) Picture by Ted Sakshaug on Flickr, cc by\n\nHaving recently been hired by Netwerc Industries as a network engineer, your first task is to assess their large and dated office network. After mapping out the entire network, which consists of network switches and cables between them, you get a hunch that, not only are some of the switches redundant, some of them are not used at all! Before presenting this to your boss, you decide to make a program to test your claims.\n\nThe data you have gathered consists of the map of the network, as well as the length of each cable. While you do not know the exact time it takes to send a network packet across each cable, you know that it can be calculated as $\\ell / v + c$, where\n\n- $\\ell$ is the length of the cable,\n- $v$ is the propagation speed of the cable, and\n- $c$ is the overhead of transmitting the packet on and off the cable.\n\nYou have not been able to measure $v$ and $c$. The only thing you know about them is that they are real numbers satisfying $v \\gt 0$ and $c \\ge 0$, and that they are the same for all cables. You also know that when a network packet is being transmitted from one switch to another, the network routing algorithms will ensure that the packet takes an optimal path—a path that minimises the total transit time.\n\nGiven the map of the network and the length of each cable, determine which switches could never possibly be part of an optimal path when transmitting a network packet from switch $1$ to switch $n$, no matter what the values of $v$ and $c$ are.\n\n## Input\n\nThe input consists of:\n\n- One line with two integers $n$, $m$ ($2 \\leq n \\leq 2\\,000$, $1 \\leq m \\leq 10^4$), the number of switches and the number of cables in the network. The switches are numbered from $1$ to $n$.\n- $m$ lines, each with three integers $a$, $b$ and $\\ell$ ($1 \\leq a, b \\leq n$, $1\\leq \\ell \\leq 10^9$), representing a network cable of length $\\ell$ connecting switches $a$ and $b$.\n\nThere is at most one cable connecting a given pair of switches, and no cable connects a switch to itself. It is guaranteed that there exists a path between every pair of switches.\n\n## Output\n\nFirst output a line with an integer $k$, the number of switches that could never possibly be part of an optimal path when a packet is transmitted from switch $1$ to switch $n$. Then output a line with $k$ integers, the indices of the $k$ unused switches, in increasing order.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/9c1e4e34cbf8b0644b9c499106da8d50f2877287.png) 图片由 Flickr 上的 Ted Sakshaug 提供，采用 CC BY 许可协议\n\n你最近刚被 Netwerc Industries 聘为网络工程师，首项任务是评估该公司庞大而老旧的办公网络。在绘制出由网络交换机及其之间的线缆构成的整个网络的拓扑图后，你隐约觉得，有些交换机不仅是多余的，甚至根本不会被使用！在向老板汇报之前，你决定编写一个程序来验证自己的判断。\n\n你收集到的数据包括网络拓扑图以及每条线缆的长度。虽然你不知道一个网络数据包通过每条线缆所需的确切时间，但你知道，这个时间可以用 $\\ell / v + c$ 计算，其中\n\n- $\\ell$ 是线缆的长度，\n- $v$ 是信号在线缆中的传播速度，\n- $c$ 是将数据包传入和传出线缆所需的额外时间开销。\n\n你还未能测出 $v$ 和 $c$。你只知道它们是满足 $v \\gt 0$ 和 $c \\ge 0$ 的实数，并且对于所有线缆都相同。你还知道，当一个网络数据包从一台交换机传输到另一台交换机时，网络路由算法会确保数据包沿着一条最优路径传输，即总传输时间最短的路径。\n\n给定网络拓扑图和每条线缆的长度，请确定哪些交换机无论 $v$ 和 $c$ 取何值，都不可能位于从交换机 $1$ 向交换机 $n$ 传输网络数据包的任何一条最优路径上。\n\n## 输入格式\n\n输入包括：\n\n- 一行，包含两个整数 $n$, $m$（$2 \\leq n \\leq 2\\,000$, $1 \\leq m \\leq 10^4$），分别表示网络中交换机的数量和线缆的数量。交换机的编号为 $1$ 到 $n$。\n- $m$ 行，每行包含三个整数 $a$, $b$ 和 $\\ell$（$1 \\leq a, b \\leq n$, $1\\leq \\ell \\leq 10^9$），表示一条连接交换机 $a$ 和 $b$、长度为 $\\ell$ 的网络线缆。\n\n任意一对交换机之间至多有一条线缆，且没有线缆将一台交换机与其自身相连。保证任意两台交换机之间都存在一条路径。\n\n## 输出格式\n\n首先输出一行，包含一个整数 $k$，表示在从交换机 $1$ 向交换机 $n$ 传输数据包时，不可能位于任何一条最优路径上的交换机数量。然后输出一行，包含 $k$ 个整数，按递增顺序给出这 $k$ 台不会被使用的交换机的编号。",
+  "samples": [
+    {
+      "input": "7 8\n1 2 2\n1 3 1\n1 4 3\n2 6 1\n2 7 2\n3 5 1\n4 7 2\n5 7 1\n",
+      "output": "2\n4 6\n"
+    },
+    {
+      "input": "5 6\n1 2 2\n2 3 2\n3 5 2\n1 4 3\n4 5 3\n1 5 6\n",
+      "output": "0\n"
+    },
+    {
+      "input": "5 6\n1 2 2\n2 3 1\n3 5 2\n1 4 3\n4 5 3\n1 5 6\n",
+      "output": "1\n4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:47:29.078Z",
+  "translatedAt": "2026-12-06T21:54:25.522Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

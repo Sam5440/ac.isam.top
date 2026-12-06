@@ -1,0 +1,26 @@
+{
+  "id": "102900m",
+  "platform": "cf-gyms",
+  "contestId": 102900,
+  "index": "M",
+  "title": "Gitignore",
+  "titleZh": "Gitignore",
+  "url": "https://codeforces.com/gym/102900/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Your git project (you don't need to be familiar with git to solve this problem) has some files that should be ignored from synchronizing. You need to calculate the minimum number of lines needed for gitignore.\n\nFormally, your project is a folder. A folder can have files and sub folders. There are no empty folders (i.e. folders without any files or sub folders inside). Initially, the git software will synchronize all the files in your project. However, you can specify some files and folders in the settings (which is called gitignore) to exclude them from synchronizing. For each line in gitignore, you can specify either a file or all the files in a folder. You can **not** ignore the whole project folder (i.e. an empty line in gitignore).\n\nYou are given paths for all the files in the project and whether they should be ignored or shouldn't. Your task is to calculate the minimum number of lines for gitignore.\n\n## Input\n\nThe input contains several test cases. The first line contains a single positive integer $T$ which is the number of test cases. For each test case, you are first given two non-negative numbers $n$ and $m$. And then $n$ non-empty lines of file paths that should be **ignored**, and $m$ non-empty lines of file paths that should **not** be ignored.\n\nThe paths are strings containing lower-cased English alphabets and slashes ('/') only. Slashes are used to separate folders, sub folders and file name. For exapmle, \"a/b/c/d\" indicates folder \"a\" in the project folder, folder \"b\" in folder \"a\", folder \"c\" in \"b\" and file \"d\" in folder \"c\". All the paths are valid, specifically:\n\n- The path is non-empty and it always indicates a file (i.e. the path does not end with a slash).\n- The path does not start with a slash.\n- Folder names and file names are non-empty (i.e. there are no consecutive slashes).\n- File paths are always unique (i.e. all the paths in a test case are different).\n- In a folder, no sub folders and files share the same names. For example, there won't be two files \"a/b/a\" and \"a/b/a/d\" in one test case. However, files \"a/b/a\" and \"a/b/b\" are allowed.\n\n$1\\leq n+m\\leq 100$ holds and in the whole input there are no more than $1,000$ characters in file paths (i.e. the sum of lengths of file path strings in the whole input file is no more than $1,000$).\n\n## Output\n\n$T$ lines of non-negative integers, the minimum number of gitignore lines for each test case.\n\n## Note\n\nIn the first sample test case, the corresponding gitignore file contains $2$ lines: a folder line \"data/\" and a file name \"model\".\n\nIn the second sample test case, the corresponding gitignore file contains $3$ file lines: \"data/train\", \"data/test\" and \"model\".",
+  "statementZhMd": "你的 git 项目中有一些文件不应参与同步（解决本题不需要熟悉 git）。你需要计算 gitignore 至少需要多少行。\n\n形式化地说，你的项目是一个文件夹。文件夹中可以包含文件和子文件夹。不存在空文件夹（即内部既没有文件，也没有子文件夹的文件夹）。最初，git 软件会同步项目中的所有文件。不过，你可以在设置（称为 gitignore）中指定一些文件和文件夹，将它们排除在同步范围之外。gitignore 的每一行可以指定一个文件，或指定一个文件夹中的所有文件。你**不能**忽略整个项目文件夹（即在 gitignore 中使用空行）。\n\n给定项目中所有文件的路径，以及每个文件是否应被忽略。你的任务是计算 gitignore 至少需要多少行。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个正整数 $T$，表示测试数据的组数。对于每组测试数据，首先给出两个非负整数 $n$ 和 $m$。接下来 $n$ 个非空行给出应被**忽略**的文件路径，再接下来 $m$ 个非空行给出**不应**被忽略的文件路径。\n\n路径是仅包含小写英文字母和斜杠（'/'）的字符串。斜杠用于分隔文件夹、子文件夹和文件名。例如，\"a/b/c/d\" 表示项目文件夹中的文件夹 \"a\"、文件夹 \"a\" 中的文件夹 \"b\"、文件夹 \"b\" 中的文件夹 \"c\"，以及文件夹 \"c\" 中的文件 \"d\"。所有路径均合法，具体来说：\n\n- 路径非空，且始终指向一个文件（即路径不以斜杠结尾）。\n- 路径不以斜杠开头。\n- 文件夹名和文件名均非空（即不存在连续的斜杠）。\n- 文件路径互不相同（即同一组测试数据中的所有路径都不同）。\n- 同一文件夹中的子文件夹和文件不能重名。例如，同一组测试数据中不会同时存在两个文件 \"a/b/a\" 和 \"a/b/a/d\"。不过，允许同时存在文件 \"a/b/a\" 和 \"a/b/b\"。\n\n满足 $1\\leq n+m\\leq 100$，且整个输入中所有文件路径的字符总数不超过 $1,000$（即整个输入文件中所有文件路径字符串的长度之和不超过 $1,000$）。\n\n## 输出格式\n\n输出 $T$ 行非负整数，每行表示对应测试数据中 gitignore 所需的最少行数。\n\n## 说明\n\n在第一组样例测试数据中，对应的 gitignore 文件包含 $2$ 行：一行指定文件夹 \"data/\"，另一行指定文件名 \"model\"。\n\n在第二组样例测试数据中，对应的 gitignore 文件包含 $3$ 行，分别指定文件 \"data/train\"、\"data/test\" 和 \"model\"。",
+  "samples": [
+    {
+      "input": "2\n3 0\ndata/train\ndata/test\nmodel\n3 1\ndata/train\ndata/test\nmodel\ndata/sample\n",
+      "output": "2\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:41:27.261Z",
+  "translatedAt": "2026-12-06T21:51:18.607Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

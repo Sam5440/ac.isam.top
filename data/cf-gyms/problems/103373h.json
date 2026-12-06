@@ -4,7 +4,7 @@
   "contestId": 103373,
   "index": "H",
   "title": "A Hard Problem",
-  "titleZh": null,
+  "titleZh": "一道难题",
   "url": "https://codeforces.com/gym/103373/problem/H",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 20000,
   "memoryLimitMb": 1024,
   "statementMd": "You are given a simple undirected graph consisting of $n$ nodes and $m$ edges. The nodes are numbered from $1$ to $n$, and the edges are numbered from $1$ to $m$. Node $i$ has a non-negative integer value $V_i$ and the weight $W_{u,v}$ of edge $\\{u, v\\}$ is defined as $\\left\\|V_u\\oplus V_v\\right\\|$ where $\\oplus$ is the exclusive-or operator (equivalent to `^` in C) and $\\|x\\|$ is the number of set bits in the binary representation non-negative integer $x$\n\nThe node values $V_1,V_2,\\dots,V_n$ must satisfy $q$ constraints. Each of the constraints can be represented as a 5-tuple $(t,u,i,v,j)$.\n\n- if $t = 0$, then $getBit(V_u, i) = getBit(V_v, j)$\n- if $t = 1$, then $getBit(V_u, i) \\neq getBit(V_v, j)$\n\nwhere the function $getBit(x, i)$ returns the $(i+1)$-th least significant bit of $x$. For examples, $getBit(11, 0)$ is $1$ and $getBit(11,2)=0$. In the C programming language, $getBit(x, i)$ can be computed by `((x » i) & 1U)` if $x$ is a 32-bit unsigned integer and $i$ is a non-negative integer at most $31$.\n\nUnfortunately, some node values are missing now. Your task is to assign new values to them to minimize $\\sum_{\\{u,v\\} \\in E}W_{u,v}$ without violating any given constraint. Please write a program to help yourself to complete this task.\n\n## Input\n\nThe input consists of five parts. The first part contains one line, and that line contains two positive integers $n$ and $m$. $n$ is the number of nodes, and $m$ is the number of edges. The second part contains $m$ lines. Each of them contains two integers $u$ and $v$, indicating an edge $\\{u, v\\}$ of the given graph. The third part contains one line. That line consists of $n$ space-separated integers $x_1,x_2,\\dots,x_n$. For any $k\\in\\{1,2,\\dots,n\\}$, if the node value $V_k$ is missing, $x_k$ will be `-1`; otherwise, $V_k$ is $x_k$. The fourth part contains one integer $q$, indicating the number of constraints. The fifth part contains $q$ lines, and each of them contains five space-separated integers $t, u, i, v, j$ indicating that $(t, u, i, v, j)$ is a constraint.\n\n- $1 \\le n \\le 1000$\n- $1 \\le m \\le 5000$\n- $-1 \\le V_i \\lt 2^{16}$\n- $0 \\le q \\le 8$\n- $t \\in \\{0, 1\\}$\n- $0 \\le u, v \\lt n$\n- $0 \\le i, j \\lt 16$\n\n## Output\n\nOutput an integer which is the minimum value under the $q$ constraints. If it is not possible to satisfy all the constraints, output `-1`.",
-  "statementZhMd": null,
+  "statementZhMd": "给定一个由 $n$ 个顶点和 $m$ 条边组成的简单无向图。顶点编号为 $1$ 到 $n$，边编号为 $1$ 到 $m$。顶点 $i$ 具有一个非负整数值 $V_i$，边 $\\{u, v\\}$ 的权值 $W_{u,v}$ 定义为 $\\left\\|V_u\\oplus V_v\\right\\|$，其中 $\\oplus$ 是按位异或运算符（等价于 C 语言中的 `^`），$\\|x\\|$ 表示非负整数 $x$ 的二进制表示中值为 1 的位数。\n\n顶点值 $V_1,V_2,\\dots,V_n$ 必须满足 $q$ 个约束。每个约束都可以用一个五元组 $(t,u,i,v,j)$ 表示。\n\n- 若 $t = 0$，则 $getBit(V_u, i) = getBit(V_v, j)$\n- 若 $t = 1$，则 $getBit(V_u, i) \\neq getBit(V_v, j)$\n\n其中，函数 $getBit(x, i)$ 返回 $x$ 从最低位起的第 $(i+1)$ 位。例如，$getBit(11, 0)$ 为 $1$，而 $getBit(11,2)=0$。在 C 语言中，如果 $x$ 是一个 32 位无符号整数，且 $i$ 是不超过 $31$ 的非负整数，则可以通过 `((x » i) & 1U)` 计算 $getBit(x, i)$。\n\n不幸的是，现在有些顶点值缺失了。你的任务是为这些顶点赋予新值，在不违反任何给定约束的前提下，使 $\\sum_{\\{u,v\\} \\in E}W_{u,v}$ 最小。请编写程序完成这一任务。\n\n## 输入格式\n\n输入由五部分组成。第一部分包含一行，这一行包含两个正整数 $n$ 和 $m$。$n$ 是顶点数，$m$ 是边数。第二部分包含 $m$ 行，每行包含两个整数 $u$ 和 $v$，表示给定图中的一条边 $\\{u, v\\}$。第三部分包含一行，这一行包含 $n$ 个以空格分隔的整数 $x_1,x_2,\\dots,x_n$。对于任意 $k\\in\\{1,2,\\dots,n\\}$，如果顶点值 $V_k$ 缺失，则 $x_k$ 为 `-1`；否则，$V_k$ 为 $x_k$。第四部分包含一个整数 $q$，表示约束的数量。第五部分包含 $q$ 行，每行包含五个以空格分隔的整数 $t, u, i, v, j$，表示 $(t, u, i, v, j)$ 是一个约束。\n\n- $1 \\le n \\le 1000$\n- $1 \\le m \\le 5000$\n- $-1 \\le V_i \\lt 2^{16}$\n- $0 \\le q \\le 8$\n- $t \\in \\{0, 1\\}$\n- $0 \\le u, v \\lt n$\n- $0 \\le i, j \\lt 16$\n\n## 输出格式\n\n输出一个整数，表示满足这 $q$ 个约束时边权之和的最小值。如果无法满足所有约束，输出 `-1`。",
   "samples": [
     {
       "input": "4 4\n1 3\n1 2\n3 2\n0 3\n-1 -1 60091 51514 2\n1 2 0 1 5\n0 2 6 0 15\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T21:31:00.371Z"
+  "fetchedAt": "2026-12-06T21:31:00.371Z",
+  "translatedAt": "2026-12-06T21:49:15.328Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,34 @@
+{
+  "id": "102001g",
+  "platform": "cf-gyms",
+  "contestId": 102001,
+  "index": "G",
+  "title": "Go Make It Complete",
+  "titleZh": "让网络变完全",
+  "url": "https://codeforces.com/gym/102001/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Andi has a network $G$ with $N$ machines and $M$ links; each link connects exactly two different machines. Due to some circumstances, Andi has to make his network \"complete\", i.e. every machine is directly linked to every other machine. This means Andy has to add a new link between any pair of machines which are not already directly linked.\n\nIn order to accomplish his goal, Andi outsources the work to a company, Go. Go accepts any work order on a network $G$ with a requested integer $k$, i.e. $go(G,k)$. The way Go works: First, it creates a list $L$ containing **all** pair of machines which are **not** yet directly linked. Then, Go evaluates each pair of machines $(a,b)$ from $L$ and create a new link between them if $\\delta_a + \\delta_b \\ge k$. Note that $\\delta_a$ is the degree of machine $a$, i.e. the number of links $a$ has at the time of evaluation. Similarly, $\\delta_b$ is for machine $b$.\n\nThe problem with Go's procedure is it evaluates each pair of machines in the order appeared in $L$. For example, let $G$ be a network with $N = 4$ machines (machine $1$, $2$, $3$, and $4$) and $M = 3$ links; the links are $\\{(1, 2), (2, 3), (3, 4)\\}$. The degree of each machine before a work order is requested is: $\\delta_1 = 1$, $\\delta_2 = 2$, $\\delta_3 = 2$, $\\delta_4 = 1$, or simply can be written as $[1, 2, 2, 1]$. Let say a work order with $k = 3$ is requested ($go(G,3)$).\n\nConsider these two lists:\n\n- $L_1 = ((1,4),(1,3),(2,4))$.  The final result is a network with $5$ links, which is not complete as it misses the $(1,4)$ link.\n- Evaluate $(1,4)$ and don't create a new link since $\\delta_1 + \\delta_4 = 1 + 1 = 2$. The degree is still $[1, 2, 2, 1]$.\n  - Evaluate $(1,3)$ and create a new link since $\\delta_1 + \\delta_3 = 1 + 2 = 3$. The degree becomes $[2, 2, 3, 1]$.\n  - Evaluate $(2,4)$ and create a new link since $\\delta_2 + \\delta_4 = 2 + 1 = 3$. The degree becomes $[2, 3, 3, 2]$.\n- $L_2 = ((2,4),(1,3),(1,4))$.  The final result is a network with $6$ links and complete.\n- Evaluate $(2,4)$ and create a new link since $\\delta_2 + \\delta_4 = 2 + 1 = 3$. The degree becomes $[1, 3, 2, 2]$.\n  - Evaluate $(1,3)$ and create a new link since $\\delta_1 + \\delta_3 = 1 + 2 = 3$. The degree becomes $[2, 3, 3, 2]$.\n  - Evaluate $(1,4)$ and create a new link since $\\delta_1 + \\delta_4 = 2 + 2 = 4$. The degree becomes $[3, 3, 3, 3]$.\n\nAs we can see, $L_2$ produces a complete network, while $L_1$ is not.\n\nOrdering a work to Go can be very expensive with lower $k$, thus, Andi has to make $k$ as high as possible while maintaining the possibility that a complete network can be achieved with $k$. In other words, Andi wants the highest $k$ such that there exists $L$ such that $go(G,k)$ can produce a complete network, and for any $j$ ($j \\gt k$), there is no valid $L$ for $go(G,j)$ which can produce a complete network. Your task in this problem is to find such $k$.\n\n## Input\n\nInput begins with a line containing two integers: $N$ $M$ ($2 \\le N \\le 500$; $0 \\le M \\lt \\frac{N \\times (N - 1)}{2}$) representing the number of machines and the number existing links, respectively. The machines are numbered from $1$ to $N$. The next $M$ lines, each contains two integers: $a_i$ $b_i$ ($1 \\le a_i \\lt b_i \\le N$) representing an existing link connecting machine $a_i$ and $b_i$. You are guaranteed that each pair $(a_i, b_i)$ will appear at most once in the input.\n\n## Output\n\nOutput contains an integer $k$ in a line, as requested.\n\n## Note\n\n*Explanation for the sample input/output #2*\n\nAndi's network has no link at all at the beginning. To make his network complete, Andi has to order $go(G,0)$.",
+  "statementZhMd": "Andi 有一个包含 $N$ 台机器和 $M$ 条链路的网络 $G$，每条链路恰好连接两台不同的机器。由于某些原因，Andi 必须使他的网络变为“完全网络”，也就是说，每台机器都与其他所有机器直接相连。这意味着 Andi 必须在每对尚未直接相连的机器之间添加一条新链路。\n\n为了实现这个目标，Andi 将这项工作外包给了 Go 公司。Go 接受针对网络 $G$、指定整数 $k$ 的工作订单，记为 $go(G,k)$。Go 的工作方式如下：首先，创建一个列表 $L$，其中包含**所有尚未**直接相连的机器对。然后，Go 依次检查 $L$ 中的每对机器 $(a,b)$，如果 $\\delta_a + \\delta_b \\ge k$，就在它们之间添加一条新链路。注意，$\\delta_a$ 是机器 $a$ 的度数，即检查时 $a$ 所连接的链路数量。类似地，$\\delta_b$ 表示机器 $b$ 的度数。\n\nGo 的处理过程存在一个问题：它会按照机器对在 $L$ 中出现的顺序逐一检查。例如，设 $G$ 是一个包含 $N = 4$ 台机器（机器 $1$、$2$、$3$ 和 $4$）以及 $M = 3$ 条链路的网络，链路为 $\\{(1, 2), (2, 3), (3, 4)\\}$。下单前，各台机器的度数为：$\\delta_1 = 1$、$\\delta_2 = 2$、$\\delta_3 = 2$、$\\delta_4 = 1$，也可以简写为 $[1, 2, 2, 1]$。假设下达了一个 $k = 3$ 的工作订单（$go(G,3)$）。\n\n考虑以下两个列表：\n\n- $L_1 = ((1,4),(1,3),(2,4))$。最终得到的网络有 $5$ 条链路，由于缺少链路 $(1,4)$，它不是完全网络。\n- 检查 $(1,4)$，由于 $\\delta_1 + \\delta_4 = 1 + 1 = 2$，不添加新链路。度数仍为 $[1, 2, 2, 1]$。\n  - 检查 $(1,3)$，由于 $\\delta_1 + \\delta_3 = 1 + 2 = 3$，添加一条新链路。度数变为 $[2, 2, 3, 1]$。\n  - 检查 $(2,4)$，由于 $\\delta_2 + \\delta_4 = 2 + 1 = 3$，添加一条新链路。度数变为 $[2, 3, 3, 2]$。\n- $L_2 = ((2,4),(1,3),(1,4))$。最终得到的网络有 $6$ 条链路，是完全网络。\n- 检查 $(2,4)$，由于 $\\delta_2 + \\delta_4 = 2 + 1 = 3$，添加一条新链路。度数变为 $[1, 3, 2, 2]$。\n  - 检查 $(1,3)$，由于 $\\delta_1 + \\delta_3 = 1 + 2 = 3$，添加一条新链路。度数变为 $[2, 3, 3, 2]$。\n  - 检查 $(1,4)$，由于 $\\delta_1 + \\delta_4 = 2 + 2 = 4$，添加一条新链路。度数变为 $[3, 3, 3, 3]$。\n\n可以看到，$L_2$ 能得到完全网络，而 $L_1$ 不能。\n\n向 Go 下单时，$k$ 越小，费用可能越高，因此 Andi 希望在仍有可能得到完全网络的前提下，让 $k$ 尽可能大。换句话说，Andi 想找到最大的 $k$，使得存在某个 $L$，能让 $go(G,k)$ 得到完全网络；而对于任意 $j$（$j \\gt k$），都不存在能让 $go(G,j)$ 得到完全网络的合法列表 $L$。你的任务就是求出这个 $k$。\n\n## 输入格式\n\n输入第一行包含两个整数：$N$ $M$（$2 \\le N \\le 500$；$0 \\le M \\lt \\frac{N \\times (N - 1)}{2}$），分别表示机器数量和已有链路数量。机器编号为 $1$ 到 $N$。接下来的 $M$ 行，每行包含两个整数：$a_i$ $b_i$（$1 \\le a_i \\lt b_i \\le N$），表示一条连接机器 $a_i$ 和 $b_i$ 的已有链路。保证每对 $(a_i, b_i)$ 在输入中至多出现一次。\n\n## 输出格式\n\n输出一行，包含一个整数 $k$，表示题目要求的答案。\n\n## 说明\n\n*样例输入/输出 #2 的解释*\n\nAndi 的网络最初没有任何链路。要使网络变为完全网络，Andi 必须下达订单 $go(G,0)$。",
+  "samples": [
+    {
+      "input": "4 3\n1 2\n2 3\n3 4\n",
+      "output": "3\n"
+    },
+    {
+      "input": "5 0\n",
+      "output": "0\n"
+    },
+    {
+      "input": "5 2\n1 2\n3 4\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:59:56.844Z",
+  "translatedAt": "2026-12-06T22:01:04.162Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

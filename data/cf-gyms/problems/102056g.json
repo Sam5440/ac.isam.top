@@ -1,0 +1,26 @@
+{
+  "id": "102056g",
+  "platform": "cf-gyms",
+  "contestId": 102056,
+  "index": "G",
+  "title": "Omnipotent … Garland",
+  "titleZh": "万能的……花环",
+  "url": "https://codeforces.com/gym/102056/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Rikka finally fell asleep on the top of the lunar tower. She dreamed about LCR's unique garland which she had always treated with great interest. The garland is made of $n$ flowers of two types: *Bauhinia Blakeana* and *Cerasus Yedoensis*. For convenience, we use abbreviations to call them \"B\" and \"C\". The $n$ flowers form a ring, that is, each flower has an integer index in $[0, n)$ such that the flowers $i$ and $((i + 1) \\bmod n)$ are adjacent.\n\nRikka has chosen two magic positive integers $m,k$. Now she wants to divide the garland into $m$ shorter ones such that the length of each sub-garland is a multiple of $k$, flowers in each sub-garland keep in order as they used to be in the garland, and there exist two distinct \"B\"s in each sub-garland that are adjacent. You need to answer if there exist valid partitions, and if so, output any of them.\n\nFormally, let $t[i]~(i = 0, 1, \\dots, n - 1)$ be the type of the flower with index $i$ (either \"B\" or \"C\"). A sub-garland containing $c$ flowers can be described as an ascending sequence $A=\\{A_0, A_1, \\dots, A_{c - 1}\\}~(A_i \\lt A_{i + 1}, i = 0, 1, \\dots, c - 2)$, which represents the indices in the original garland of those flowers. We also regard $A$ as the set of all items in the sequence $A$. Rikka wants to find $m$ sequences $S_1, S_2, \\dots, S_m$ such that $\\cup_{i = 1}^{m} {S_i} = \\{0, 1, \\dots , n-1\\}$, $\\sum_{i = 1}^{m} {\\lvert S_i \\rvert} = n$, and for $i = 1, 2, \\dots, m$, $\\lvert S_i \\rvert$ is a multiple of $k$ and there exists $x, y~(x, y \\in \\mathbb{Z})$ meeting the conditions:\n\n- $0 \\le x, y \\lt \\lvert S_i \\rvert$\n- $x \\neq y$\n- $x \\equiv (y + 1) \\pmod{\\lvert S_i \\rvert}$\n- $t[{S_i}_x] = t[{S_i}_y] =$ \"B\"\n\n## Input\n\nThe first line contains an integer $T~(1\\le T\\le 10^5)$, the number of test cases. Then $T$ test cases follow.\n\nThe input format of each test case is as follows:\n\nThe first line contains three integers $n, m, k~(1\\le n, m, k\\le 10^6)$, the length of the garland, the number of sub-garlands and the factor of sub-garlands' lengths.\n\nThe second line contains a string $t$ of length $n$, where the $i$-th character is either \"B\" or \"C\", representing $t[i]~(i=0, 1, \\dots, n-1)$, the type of the flower $i$.\n\nIt is guaranteed that the sum of $n$ in all test cases is at most $10^6$.\n\n## Output\n\nAnswer each test case in order. For each test case, the output format is as follows:\n\nThe first line contains a string \"Yes\" or \"No\" (without the quotation marks). Output \"Yes\" if there exists a valid partition, or \"No\" otherwise.\n\nIf the answer is \"Yes\", output the sub-garlands in the following $m$ lines. In each line, the first integer is the length of that sub-garland $\\lvert S_i \\rvert$. The following $\\lvert S_i \\rvert$ integers are the indices in the original garland of the flowers in it, in ascending order.",
+  "statementZhMd": "Rikka 终于在月之塔顶睡着了。她梦见了 LCR 那个独特的花环，她一直对它十分感兴趣。这个花环由 $n$ 朵花组成，花有两种：*红花羊蹄甲*和*染井吉野樱*。为方便起见，我们分别将它们简称为“B”和“C”。这 $n$ 朵花围成一个环，也就是说，每朵花都有一个位于 $[0, n)$ 内的整数编号，且花 $i$ 与花 $((i + 1) \\bmod n)$ 相邻。\n\nRikka 选定了两个神奇的正整数 $m,k$。现在，她想把这个花环分成 $m$ 个较短的花环，使得每个子花环的长度都是 $k$ 的倍数，每个子花环中的花都保持它们在原花环中的相对顺序，并且每个子花环中都存在两朵不同且相邻的“B”。你需要判断是否存在合法的划分方案，如果存在，输出任意一种方案。\n\n形式化地，令 $t[i]~(i = 0, 1, \\dots, n - 1)$ 表示编号为 $i$ 的花的种类（“B”或“C”）。一个包含 $c$ 朵花的子花环可以用一个递增序列 $A=\\{A_0, A_1, \\dots, A_{c - 1}\\}~(A_i \\lt A_{i + 1}, i = 0, 1, \\dots, c - 2)$ 描述，序列中的元素表示这些花在原花环中的编号。我们也将 $A$ 视为由序列 $A$ 中所有元素组成的集合。Rikka 想找到 $m$ 个序列 $S_1, S_2, \\dots, S_m$，使得 $\\cup_{i = 1}^{m} {S_i} = \\{0, 1, \\dots , n-1\\}$、$\\sum_{i = 1}^{m} {\\lvert S_i \\rvert} = n$，并且对于 $i = 1, 2, \\dots, m$，$\\lvert S_i \\rvert$ 是 $k$ 的倍数，且存在 $x, y~(x, y \\in \\mathbb{Z})$ 满足以下条件：\n\n- $0 \\le x, y \\lt \\lvert S_i \\rvert$\n- $x \\neq y$\n- $x \\equiv (y + 1) \\pmod{\\lvert S_i \\rvert}$\n- $t[{S_i}_x] = t[{S_i}_y] =$ “B”\n\n## 输入格式\n\n第一行包含一个整数 $T~(1\\le T\\le 10^5)$，表示测试用例的数量。接下来是 $T$ 个测试用例。\n\n每个测试用例的输入格式如下：\n\n第一行包含三个整数 $n, m, k~(1\\le n, m, k\\le 10^6)$，分别表示花环的长度、子花环的数量，以及每个子花环的长度必须是其倍数的整数。\n\n第二行包含一个长度为 $n$ 的字符串 $t$，其中第 $i$ 个字符为“B”或“C”，表示 $t[i]~(i=0, 1, \\dots, n-1)$，即花 $i$ 的种类。\n\n保证所有测试用例的 $n$ 之和不超过 $10^6$。\n\n## 输出格式\n\n按顺序回答每个测试用例。对于每个测试用例，输出格式如下：\n\n第一行输出字符串“Yes”或“No”（不含引号）。如果存在合法的划分方案，输出“Yes”，否则输出“No”。\n\n如果答案为“Yes”，在接下来的 $m$ 行中输出各个子花环。每行的第一个整数为该子花环的长度 $\\lvert S_i \\rvert$。接下来的 $\\lvert S_i \\rvert$ 个整数按递增顺序给出其中各朵花在原花环中的编号。",
+  "samples": [
+    {
+      "input": "4\n6 2 2\nBBCCBB\n6 2 3\nBBCCBB\n4 4 1\nBBBB\n12 2 3\nBBCCBCCBBCCC\n",
+      "output": "Yes\n2 0 1\n4 2 3 4 5\nYes\n3 0 1 2\n3 3 4 5\nNo\nYes\n6 0 1 2 3 5 6\n6 4 7 8 9 10 11\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:57:24.584Z",
+  "translatedAt": "2026-12-06T21:58:51.289Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

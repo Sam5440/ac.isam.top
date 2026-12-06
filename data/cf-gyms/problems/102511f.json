@@ -1,0 +1,30 @@
+{
+  "id": "102511f",
+  "platform": "cf-gyms",
+  "contestId": 102511,
+  "index": "F",
+  "title": "Directing Rainfall",
+  "titleZh": "引导雨水",
+  "url": "https://codeforces.com/gym/102511/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 15000,
+  "memoryLimitMb": 256,
+  "statementMd": "Porto and the nearby Douro Valley are famous for producing port wine. Wine lovers from all over the world come here to enjoy this sweet wine where it is made. The International Consortium of Port Connoisseurs (ICPC) is organizing tours to the vineyards that are upstream on the Douro River. To make visits more pleasurable for tourists, the ICPC has recently installed sun tarps above the vineyards. The tarps protect tourists from sunburn when strolling among the vines and sipping on a vintage port.\n\nUnfortunately, there is a small problem with the tarps. Grapes need sunlight and water to grow. While the tarps let through enough sunlight, they are entirely waterproof. This means that rainwater might not reach the vineyards below. If nothing is done, this year's wine harvest is in peril!\n\nThe ICPC wants to solve their problem by puncturing the tarps so that they let rainwater through to the vineyards below. Since there is little time to waste before the rainy season starts, the ICPC wants to make the minimum number of punctures that achieve this goal.\n\nWe will consider a two-dimensional version of this problem. The vineyard to be watered is an interval on the $x$-axis, and the tarps are modeled as line segments above the $x$-axis. The tarps are slanted, that is, not parallel to the $x$- or $y$-axes (see Figure F.1 for an example). Rain falls straight down from infinitely high. When any rain falls on a tarp, it flows toward the tarp's lower end and falls off from there, unless there is a puncture between the place where the rain falls and the tarp's lower end—in which case the rain will fall through the puncture instead. After the rain falls off a tarp, it continues to fall vertically. This repeats until the rain hits the ground (the $x$-axis).\n\n![image](https://espresso.codeforces.com/219051686c8afc4aa14c5063b27c17c2dcb46c5d.png)Figure F.1: Illustration of Sample Input 1.\n\nFor legal reasons you have to ensure that at least some of the rain that reaches the vineyard originated from directly above the vineyard. This is to prevent any vineyard from stealing all their rain from neighboring vineyards (see the second sample input for an example).\n\n## Input\n\nThe first line of input contains three integers $l$, $r$ and $n$, where ($l, r$) ($0 \\le l \\lt r \\le 10^9$) is the interval representing the vineyard and $n$ ($0 \\le n \\le 5 \\cdot 10^5$) is the number of tarps. Each of the following $n$ lines describes a tarp and contains four integers $x_1 , y_1, x_2 , y_2$ , where $(x_1, y_1)$ is the position of the tarp's lower end and $(x_2 , y_2)$ is the position of the higher end $(0 \\le x_1, x_2 \\le 10^9, x_1 \\ne x_2$, and $0 \\lt y_1 \\lt y_2 \\le 10^9$). The $x$-coordinates given in the input ($l$, $r$, and the values of $x_1$ and $x_2$ for all tarps) are all distinct. The tarps described in the input will not intersect, and no endpoint of a tarp will lie on another tarp.\n\n## Output\n\nOutput the smallest number of punctures that need to be made to get some rain falling from above the vineyard to the vineyard.",
+  "statementZhMd": "波尔图及其附近的杜罗河谷以出产波特酒而闻名。来自世界各地的葡萄酒爱好者来到这里，在产地品尝这种甜葡萄酒。国际波特酒鉴赏家联盟（ICPC）正在组织游客参观杜罗河上游的葡萄园。为了让游客的游览更加惬意，ICPC 最近在葡萄园上方安装了遮阳篷布。游客漫步在葡萄藤间、品尝陈年波特酒时，这些篷布可以保护他们免受晒伤。\n\n不幸的是，这些篷布带来了一个小问题。葡萄的生长需要阳光和水。虽然篷布能够透过足够的阳光，但它们完全不透水。这意味着雨水可能无法到达下方的葡萄园。如果不采取措施，今年的葡萄酒酿造原料收成就岌岌可危了！\n\nICPC 希望通过在篷布上打孔来解决这个问题，让雨水能够穿过篷布，到达下方的葡萄园。雨季即将开始，时间紧迫，因此 ICPC 希望用尽可能少的孔达到这一目的。\n\n我们考虑这个问题的二维版本。需要浇灌的葡萄园是 $x$ 轴上的一个区间，篷布则用 $x$ 轴上方的线段表示。篷布都是倾斜的，也就是说，它们既不平行于 $x$ 轴，也不平行于 $y$ 轴（示例见图 F.1）。雨水从无限高处竖直落下。当雨水落到一块篷布上时，会沿着篷布流向其较低的一端，并从那里落下；但如果雨水落到篷布的位置与篷布较低端之间有孔，雨水就会从孔中落下。雨水离开篷布后，会继续竖直下落。这个过程不断重复，直到雨水落到地面（即 $x$ 轴）上。\n\n![image](https://espresso.codeforces.com/219051686c8afc4aa14c5063b27c17c2dcb46c5d.png)图 F.1：样例输入 1 的示意图。\n\n出于法律方面的原因，你必须确保到达葡萄园的雨水中，至少有一部分来自该葡萄园的正上方。这是为了防止某个葡萄园的全部雨水都是从相邻葡萄园偷来的（示例见第二个样例输入）。\n\n## 输入格式\n\n输入的第一行包含三个整数 $l$、$r$ 和 $n$，其中（$l, r$）（$0 \\le l \\lt r \\le 10^9$）是表示葡萄园的区间，$n$（$0 \\le n \\le 5 \\cdot 10^5$）是篷布的数量。接下来的 $n$ 行每行描述一块篷布，包含四个整数 $x_1 , y_1, x_2 , y_2$，其中 $(x_1, y_1)$ 是篷布较低端的位置，$(x_2 , y_2)$ 是较高端的位置（$0 \\le x_1, x_2 \\le 10^9, x_1 \\ne x_2$，且 $0 \\lt y_1 \\lt y_2 \\le 10^9$）。输入中给出的所有 $x$ 坐标（$l$、$r$，以及所有篷布的 $x_1$ 和 $x_2$）均互不相同。输入所描述的篷布互不相交，且任何篷布的端点都不会位于另一块篷布上。\n\n## 输出格式\n\n输出为了让一部分从葡萄园正上方落下的雨水到达该葡萄园，最少需要打多少个孔。",
+  "samples": [
+    {
+      "input": "10 20 5\n32 50 12 60\n30 60 8 70\n25 70 0 80\n15 30 28 40\n5 20 14 25\n",
+      "output": "2\n"
+    },
+    {
+      "input": "2 4 2\n3 2 0 3\n5 2 1 5\n",
+      "output": "1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:55:39.947Z",
+  "translatedAt": "2026-12-06T21:58:00.679Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

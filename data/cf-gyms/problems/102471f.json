@@ -1,0 +1,26 @@
+{
+  "id": "102471f",
+  "platform": "cf-gyms",
+  "contestId": 102471,
+  "index": "F",
+  "title": "Game",
+  "titleZh": "游戏",
+  "url": "https://codeforces.com/gym/102471/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Alice and Bob are playing *Luzhanqi*. Each of them has a *permutation* of the following $24$ pieces:\n\n- one Field Marshal, order 9\n- one General, order 8\n- two Major Generals, order 7\n- two Brigadier Generals, order 6\n- two Colonels, order 5\n- two Majors, order 4\n- three Captains, order 3\n- three Lieutenants, order 2\n- three Engineers, order 1\n- two Bombs\n- three Landmines\n\nTo determine the winner, we repeat the following process until someone wins the game or the game ends in a draw:\n\n- If both permutations are empty, the game ends in a draw.\n- If Alice's permutation is empty, Bob wins the game.\n- If Bob's permutation is empty, Alice wins the game.\n- Let the first piece in Alice's permutation be $A$ and the first piece in Bob's permutation be $B$. The following is the outcome of the battle between $A$ and $B$:\n- If $A$ and $B$ are the same types of pieces, or if one of $A$ and $B$ is Bomb, they are both removed.\n  - Otherwise, if one of $A$ and $B$ is Landmine and the other is Engineer, the Landmine is removed and the Engineer stays alive.\n  - Otherwise, if one of $A$ and $B$ is Landmine and the other's order is greater than 1, the Landmine stays alive and the other one is removed.\n  - Otherwise, we compare the order of $A$ and $B$ and the piece with smaller order is removed.\n\nBob knows Alice's permutation in advance and can decide his permutation based on that information. After Bob deciding his permutation, Alice can swap two pieces in Bob's permutation. Can Bob construct a permutation that wins against Alice's permutation no matter which pair of pieces she swaps?\n\n## Input\n\nThe first line contains one integer $T$ denoting the number of test cases ($1\\le T\\le 100$).\n\nEach of the next $T$ lines contains $24$ integers denoting Alice's permutation:\n\n- $40$ represents Field Marshal\n- $39$ represents General\n- $38$ represents Major Generals\n- $37$ represents Brigadier Generals\n- $36$ represents Colonels\n- $35$ represents Majors\n- $34$ represents Captains\n- $33$ represents Lieutenants\n- $32$ represents Engineers\n- $31$ represents Landmines\n- $30$ represents Bombs\n\nIt is guaranteed that all permutations are chosen uniformly at random and contains exactly the $24$ pieces described in the statement.\n\n## Output\n\nOutput one line for each test case.\n\nIf Bob cannot construct the required permutation, print $-1$.\n\nOtherwise, print $24$ integers representing Bob's permutation in the same format as in the input. If there are multiple solutions, print any. Bob's permutation must contain exactly the $24$ pieces described in the statement.\n\n## Note\n\nNote that the sample input and sample output contain wrapped lines to fit in the width of page.",
+  "statementZhMd": "Alice 和 Bob 正在玩*陆战棋*。他们各自拥有由以下 $24$ 枚棋子组成的一个*排列*：\n\n- 1 枚司令，等级为 9\n- 1 枚军长，等级为 8\n- 2 枚师长，等级为 7\n- 2 枚旅长，等级为 6\n- 2 枚团长，等级为 5\n- 2 枚营长，等级为 4\n- 3 枚连长，等级为 3\n- 3 枚排长，等级为 2\n- 3 枚工兵，等级为 1\n- 2 枚炸弹\n- 3 枚地雷\n\n为了决出胜负，重复以下过程，直到某一方获胜或游戏以平局结束：\n\n- 如果双方的排列都为空，则游戏以平局结束。\n- 如果 Alice 的排列为空，则 Bob 获胜。\n- 如果 Bob 的排列为空，则 Alice 获胜。\n- 设 Alice 排列中的第一枚棋子为 $A$，Bob 排列中的第一枚棋子为 $B$。$A$ 与 $B$ 的对战结果如下：\n- 如果 $A$ 和 $B$ 是同一种棋子，或者 $A$ 和 $B$ 中有一枚是炸弹，则两枚棋子均被移除。\n  - 否则，如果 $A$ 和 $B$ 中一枚是地雷，另一枚是工兵，则地雷被移除，工兵存活。\n  - 否则，如果 $A$ 和 $B$ 中一枚是地雷，另一枚的等级大于 1，则地雷存活，另一枚棋子被移除。\n  - 否则，比较 $A$ 和 $B$ 的等级，等级较低的棋子被移除。\n\nBob 事先知道 Alice 的排列，并且可以据此决定自己的排列。在 Bob 决定自己的排列后，Alice 可以交换 Bob 排列中的两枚棋子。Bob 能否构造一个排列，使得无论 Alice 交换哪一对棋子，他都能战胜 Alice？\n\n## 输入格式\n\n第一行包含一个整数 $T$，表示测试用例的数量（$1\\le T\\le 100$）。\n\n接下来 $T$ 行，每行包含 $24$ 个整数，表示 Alice 的排列：\n\n- $40$ 表示司令\n- $39$ 表示军长\n- $38$ 表示师长\n- $37$ 表示旅长\n- $36$ 表示团长\n- $35$ 表示营长\n- $34$ 表示连长\n- $33$ 表示排长\n- $32$ 表示工兵\n- $31$ 表示地雷\n- $30$ 表示炸弹\n\n保证所有排列均为均匀随机选取，且恰好包含题目描述中的 $24$ 枚棋子。\n\n## 输出格式\n\n对于每个测试用例，输出一行。\n\n如果 Bob 无法构造出满足要求的排列，输出 $-1$。\n\n否则，输出 $24$ 个整数，以与输入相同的格式表示 Bob 的排列。如果有多种解，输出任意一种。Bob 的排列必须恰好包含题目描述中的 $24$ 枚棋子。\n\n## 说明\n\n请注意，样例输入和样例输出中的部分行进行了折行，以适应页面宽度。",
+  "samples": [
+    {
+      "input": "4\n40 39 38 38 37 37 36 36 35 35 34 34\n 34 33 33 33 32 32 32 31 31 31 30 30\n34 31 36 33 31 39 37 38 35 32 32 35\n 36 31 34 32 38 40 30 33 30 34 33 37\n37 30 40 38 36 38 32 34 36 35 37 32\n 34 33 31 30 33 31 35 34 33 39 31 32\n30 33 32 39 37 38 35 40 34 30 31 37\n 31 33 31 33 34 32 36 36 35 34 32 38\n",
+      "output": "34 36 30 39 33 38 37 31 34 30 33 35\n 38 31 37 33 40 31 35 32 32 36 32 34\n34 32 32 38 40 33 33 30 31 34 31 35\n 37 32 34 36 33 31 38 30 36 37 35 39\n38 33 32 31 36 34 30 34 33 40 32 37\n 38 30 37 35 33 35 32 31 34 31 39 36\n37 34 33 36 34 35 31 38 32 38 31 32\n 37 30 30 31 33 36 32 33 40 39 34 35\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:46:39.965Z",
+  "translatedAt": "2026-12-06T21:54:48.143Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

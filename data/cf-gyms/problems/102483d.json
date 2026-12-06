@@ -1,0 +1,30 @@
+{
+  "id": "102483d",
+  "platform": "cf-gyms",
+  "contestId": 102483,
+  "index": "D",
+  "title": "Date Pickup",
+  "titleZh": "约会接人",
+  "url": "https://codeforces.com/gym/102483/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 256,
+  "statementMd": "Richard and Janet are going on their first date. Richard has offered to meet her at home with his bicycle and Janet tells him she will call when she is ready in $10$ to $20$ minutes. But Richard is an impatient person; while he could wait at home for Janet's signal, he might also leave early and travel around the neighbourhood for a bit, in order to minimise the time it takes him to reach her once she calls. Due to his impatience, once Richard is on his bicycle, he does not want to ride any slower than the legal speed limit, stop at intersections, or wait outside Janet's house (but he does not mind passing by Janet's house and returning to it later).\n\nGiven the directed graph representing the neighbourhood around Richard's and Janet's houses, Richard wants to devise a route around the neighbourhood (after an optional waiting period at his own house) which minimises the time that Janet has to wait in the worst case. He can travel for as long as he likes and visit each intersection as many times as he likes.\n\nJanet will call Richard as soon as she is ready, and at that point, Richard will take the shortest path to her that he can. Richard does not know exactly when Janet will be ready, but he knows it will be in somewhere between $a$ and $b$ minutes (not necessarily at a whole minute).\n\nIf Richard is passing through an intersection at the exact same instant Janet calls, the call is considered to happen before he chooses what to do at the intersection. For example, if he is passing by Janet's house at the moment she calls, he can immediately stop there and she does not have to wait for him at all.\n\nIt could happen that Janet never has to wait for $w$ minutes, but that she might have to wait for $w - \\epsilon$ minutes for arbitrarily small $\\epsilon \\gt 0$, if she calls Richard at some inopportune moment (say, nanoseconds after he has left an intersection). In this case, we still define the worst-case waiting time to be $w$.\n\n## Input\n\nThe input consists of:\n\n- One line with two integers $a$, $b$ ($0 \\le a \\le b \\le 10^{12}$), indicating that Janet will be ready in at least $a$ minutes and at most $b$ minutes.\n- One line with two integers $n$, $m$ ($2 \\le n \\le m \\le 10^5$), the number of intersections and the number of roads in the neighbourhood. The intersections are numbered from $1$ to $n$.\n- $m$ lines, each with three integers $u$, $v$ and $t$ ($1 \\le u,v \\le n$, $1 \\le t \\le 10^6$), indicating that there is a one-way road from intersection $u$ to intersection $v$, and that it takes Richard exactly $t$ minutes to travel along this road.\n\nRichard's house is at intersection $1$ and Janet's house is at intersection $n$. It is guaranteed that it is possible to travel from Richard's house to Janet's house, and that it is possible to exit each intersection through at least one road, even if that road just loops back to the same intersection.\n\n## Output\n\nOutput the time Janet has to wait in the worst case assuming she will be ready in at least $a$ minutes and at most $b$ minutes and Richard plans his route optimally.\n\nIt can be shown that the worst-case waiting time is always an integer.",
+  "statementZhMd": "Richard 和 Janet 即将进行他们的第一次约会。Richard 提出骑自行车去 Janet 家接她，Janet 告诉他，她会在 $10$ 到 $20$ 分钟内准备好，到时会打电话通知他。但 Richard 是个急性子；虽然他可以在家里等待 Janet 的通知，但他也可以提前出发，在附近骑上一会儿，以便尽可能缩短接到电话后赶到她家的时间。由于性子急，Richard 一旦骑上自行车，就不愿以低于法定限速的速度骑行，也不愿在路口停车或在 Janet 家门外等待（不过，他并不介意经过 Janet 家后再返回）。\n\n给定一张表示 Richard 和 Janet 家附近街区的有向图，Richard 想规划一条在街区内骑行的路线（出发前可以先在自己家里等待一段时间），使最坏情况下 Janet 的等待时间最短。他可以骑行任意长的时间，也可以任意多次经过每个路口。\n\nJanet 一准备好就会给 Richard 打电话，此时 Richard 会沿着他能走的最短路径前往她家。Richard 不知道 Janet 究竟何时会准备好，但他知道这个时刻在 $a$ 到 $b$ 分钟之间（不一定是整数分钟）。\n\n如果 Janet 打来电话的那一刻，Richard 恰好经过一个路口，则视为他先接到电话，再决定在该路口如何行进。例如，如果她打来电话时，他恰好经过 Janet 家，那么他可以立即在那里停下，她完全不需要等待。\n\n可能出现这样的情况：Janet 的等待时间永远不会达到 $w$ 分钟，但如果她在某个不巧的时刻给 Richard 打电话（例如，他刚离开一个路口几纳秒后），那么对于任意小的 $\\epsilon \\gt 0$，她都有可能需要等待 $w - \\epsilon$ 分钟。在这种情况下，我们仍将最坏情况下的等待时间定义为 $w$。\n\n## 输入格式\n\n输入包括：\n\n- 一行，包含两个整数 $a$, $b$（$0 \\le a \\le b \\le 10^{12}$），表示 Janet 最早在 $a$ 分钟后、最晚在 $b$ 分钟后准备好。\n- 一行，包含两个整数 $n$, $m$（$2 \\le n \\le m \\le 10^5$），分别表示街区中的路口数和道路数。路口编号为 $1$ 到 $n$。\n- $m$ 行，每行包含三个整数 $u$, $v$ 和 $t$（$1 \\le u,v \\le n$, $1 \\le t \\le 10^6$），表示有一条从路口 $u$ 通往路口 $v$ 的单向道路，Richard 沿这条道路骑行恰好需要 $t$ 分钟。\n\nRichard 的家位于路口 $1$，Janet 的家位于路口 $n$。保证可以从 Richard 家到达 Janet 家，并且每个路口都至少有一条可以驶出的道路，即使这条道路只是回到该路口自身的自环。\n\n## 输出格式\n\n假设 Janet 最早在 $a$ 分钟后、最晚在 $b$ 分钟后准备好，且 Richard 最优地规划路线，输出最坏情况下 Janet 需要等待的时间。\n\n可以证明，最坏情况下的等待时间总是整数。",
+  "samples": [
+    {
+      "input": "10 20\n3 5\n1 3 7\n2 1 1\n2 3 2\n2 3 5\n3 2 4\n",
+      "output": "6\n"
+    },
+    {
+      "input": "4 10\n5 7\n1 4 6\n4 5 5\n4 5 3\n5 5 30\n1 2 1\n2 3 1\n3 2 1\n",
+      "output": "5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:58:56.013Z",
+  "translatedAt": "2026-12-06T21:59:46.357Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

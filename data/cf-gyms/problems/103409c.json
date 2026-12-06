@@ -4,7 +4,7 @@
   "contestId": 103409,
   "index": "C",
   "title": "AC Automaton",
-  "titleZh": null,
+  "titleZh": "AC 自动机",
   "url": "https://codeforces.com/gym/103409/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 10000,
   "memoryLimitMb": 512,
   "statementMd": "JB is trying to get more \"AC\" on problems with his AC Automaton.\n\nThe AC Automaton is a rooted tree with $n$ nodes and node 1 as root. Each node $i$ except the root has its unique parent $p_i$ and a character $s_i$ on it, which is one of '`A`', '`C`', or '`?`'. A node $x$ is called an ancestor of $y$ if and only if $x = p_y$ or $x$ is an ancestor of $p_y$. The number of \"AC\" JB can get equal to the number of ordered pairs $(x,y)$ that $x$ is an ancestor of $y$, $s_x = $ '`A`' and $s_y = $ '`C`'. JB can replace '`?`' arbitrarily with '`A`' or '`C`'. His goal is to get more \"AC\" after replacing all '`?`'.\n\nHowever, the problem always changes. JB will change his AC Automaton $q$ times. Each time he will modify the character on one of the nodes $x$ to one of '`A`', '`C`', or '`?`' (the character will possibly not change). JB wants you to answer the maximum number of \"AC\" he can get if he replaces all '`?`' on his AC Automaton after each modification. Note that JB **will not** actually modify the AC Automaton while calculating the maximum number of \"AC\". You can refer to the sample to help you understand.\n\n## Input\n\nThe first line contains two integers $n$ and $q$ ($1\\le n, q\\le 300\\ 000$).\n\nThe second line contains a string consisting of $n$ characters, representing the characters on each node. It's guaranteed that the characters in the string is one of '`A`', '`C`', and '`?`'.\n\nThe third line contains $n - 1$ integers, the $i$-th integer $p_i$ ($1\\le p_i \\le i$) represents the parent of node $i+1$.\n\nThe next $q$ lines describe the modifications. The $i$-th of the following line consists one integer $x$ ($1\\le x\\le n$) and a character $y$ ($y\\in \\{$'`A`', '`C`', '`?`'$\\})$, representing one modification.\n\n## Output\n\nOutput $q$ lines.\n\nIn the $i$-th line, output one integer representing the maximum number of \"AC\" after the $i$-th modification.\n\n## Note\n\nAfter the first modification, one of the best way of replacing characters is \"`ACCCC`\", and there are $4$ pairs $(1,2),(1,3),(1,4),$ and $(1,5)$.\n\nAfter the second modification, one of the best way of replacing characters is \"`ACCAC`\", and there are $3$ pairs $(1,2),(1,3),$ and $(1,5)$.\n\nAfter the third modification, one of the best way of replacing characters is \"`AACAC`\", and there are $3$ pairs $(1,3),(2,3),$ and $(1,5)$.",
-  "statementZhMd": null,
+  "statementZhMd": "JB 正尝试用他的 AC 自动机在题目中获得更多的“AC”。\n\n这棵 AC 自动机是一棵有 $n$ 个节点、以节点 1 为根的有根树。除根节点外，每个节点 $i$ 都有唯一的父节点 $p_i$，并带有一个字符 $s_i$，字符为 '`A`'、'`C`' 或 '`?`'。当且仅当 $x = p_y$，或 $x$ 是 $p_y$ 的祖先时，称节点 $x$ 是节点 $y$ 的祖先。JB 能获得的“AC”数量等于满足以下条件的有序对 $(x,y)$ 的数量：$x$ 是 $y$ 的祖先，$s_x = $ '`A`' 且 $s_y = $ '`C`'。JB 可以将 '`?`' 任意替换为 '`A`' 或 '`C`'。他的目标是在替换所有 '`?`' 后获得尽可能多的“AC”。\n\n然而，问题总是在变化。JB 将对他的 AC 自动机进行 $q$ 次修改。每次，他会将某个节点 $x$ 上的字符修改为 '`A`'、'`C`' 或 '`?`' 之一（字符也可能保持不变）。JB 希望你在每次修改后，回答将 AC 自动机上的所有 '`?`' 替换后，他最多能获得多少个“AC”。注意，JB 在计算“AC”数量的最大值时，**不会**真正修改 AC 自动机。你可以参考样例来帮助理解。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $q$（$1\\le n, q\\le 300\\ 000$）。\n\n第二行包含一个由 $n$ 个字符组成的字符串，表示每个节点上的字符。保证字符串中的字符均为 '`A`'、'`C`' 或 '`?`'。\n\n第三行包含 $n - 1$ 个整数，第 $i$ 个整数 $p_i$（$1\\le p_i \\le i$）表示节点 $i+1$ 的父节点。\n\n接下来的 $q$ 行描述修改。其中第 $i$ 行包含一个整数 $x$（$1\\le x\\le n$）和一个字符 $y$（$y\\in \\{$'`A`'、'`C`'、'`?`'$\\})$），表示一次修改。\n\n## 输出格式\n\n输出 $q$ 行。\n\n第 $i$ 行输出一个整数，表示第 $i$ 次修改后最多能获得的“AC”数量。\n\n## 说明\n\n第一次修改后，一种最优的字符替换方案是“`ACCCC`”，共有 $4$ 个有序对：$(1,2),(1,3),(1,4),$ 和 $(1,5)$。\n\n第二次修改后，一种最优的字符替换方案是“`ACCAC`”，共有 $3$ 个有序对：$(1,2),(1,3),$ 和 $(1,5)$。\n\n第三次修改后，一种最优的字符替换方案是“`AACAC`”，共有 $3$ 个有序对：$(1,3),(2,3),$ 和 $(1,5)$。",
   "samples": [
     {
       "input": "5 3\nAC??C\n1 2 2 1\n1 ?\n4 A\n2 ?\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T21:29:46.207Z"
+  "fetchedAt": "2026-12-06T21:29:46.207Z",
+  "translatedAt": "2026-12-06T21:48:43.556Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

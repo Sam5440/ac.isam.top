@@ -4,7 +4,7 @@
   "contestId": 103373,
   "index": "G",
   "title": "Garden Park",
-  "titleZh": null,
+  "titleZh": "花园公园",
   "url": "https://codeforces.com/gym/103373/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 5000,
   "memoryLimitMb": 1024,
   "statementMd": "In the Garden park, there are $n$ places of interest (numbered from $1$ to $n$) and $n-1$ trails (numbered from 1 to $n-1$) connecting the places of interest. For every $i\\in\\{1,2,\\dots,n-1\\}$, trail $i$ has two ends at place $a_i$ and place $b_i$, and the trail does not pass any place of interest except its ends. Moreover, the trails do not have any intersection except the ends.\n\nTo protect the garden, visitors may only walk along the trails (in any direction) and inside the places of interest. For any pair of places of interest $(x, y)$ where $x\\neq y$, there exists a sequence of trails $s_1,s_2,\\dots,s_k$ satisfying the following conditions.\n\n- Place $x$ is an end of trail $s_1$.\n- Place $y$ is an end of trail $s_k$.\n- For $1\\le i \\lt k$, trail $s_i$ and trail $s_{i+1}$ have a common end.\n- If place $z$ is the common end of trails $s_i$ and $s_{i+1}$ for some $i\\in\\{1,\\dots,k-1\\}$, then $z$ cannot be a common end of any other pairs of trails in $s_1,\\dots,s_k$.\n\nIn other words, a visitor move from $x$ to $y$ by walking along the trails $s_1,s_2,\\dots,s_k$ without visiting a place of interest twice. Such a sequence is called a simple path from $x$ to $y$.\n\nThe administration division of the park plans to host an event in the park. It puts labels on the trails. For trail $t$, the label on $t$ is an integer $\\ell(t)$, and a visitor can learn $\\ell(t)$ by walking through trail $t$. A simple path $s_1,s_2,\\dots,s_k$ from $x$ to $y$ is with strictly increasing labels if $\\ell(s_1) \\lt \\ell(s_2) \\lt \\cdots \\lt \\ell(s_k)$. By reporting $m$ distinct simple paths with strictly increasing labels to the administration division, a visitor may win $m$ free tickets for future visits.\n\nYour friend George just visited the park, and learned all labels on the trails. He wants to win free tickets for future visits with you. Please write a program to compute the number of distinct simple paths with strictly increasing labels in the garden park.\n\n## Input\n\nThe first line contains one integers $n$ . The $(i + 1)$-th line contains three integers $a_{i}, b_{i}, c_{i}$. Trail $i$ connects place $a_i$ and $b_i$, and the label $\\ell(i)$ on trail $i$ is $c_i$.\n\n- $1 \\le n \\le 2\\times 10^5$\n- $1\\le a_i\\le n$ for $i\\in \\{1,2,\\dots,n\\}$.\n- $1\\le b_i\\le n$ for $i\\in \\{1,2,\\dots,n\\}$.\n- $0\\le c_i\\le 10^9$ for $i\\in \\{1,2,\\dots,n\\}$.\n- $a_i\\neq b_i$ for $i\\in \\{1,2,\\dots,n\\}$.\n\n## Output\n\nOutput the number of distinct simple paths with strictly increasing labels in the garden park.",
-  "statementZhMd": null,
+  "statementZhMd": "花园公园内有 $n$ 个景点（编号为 $1$ 到 $n$）和连接这些景点的 $n-1$ 条步道（编号为 1 到 $n-1$）。对于每个 $i\\in\\{1,2,\\dots,n-1\\}$，步道 $i$ 的两个端点分别位于景点 $a_i$ 和景点 $b_i$，且这条步道除了两个端点外，不经过任何其他景点。此外，步道之间除端点外没有任何交点。\n\n为了保护花园，游客只能沿步道行走（可以沿任一方向），或在景点内部行走。对于任意一对满足 $x\\neq y$ 的景点 $(x, y)$，都存在一个步道序列 $s_1,s_2,\\dots,s_k$，满足以下条件。\n\n- 景点 $x$ 是步道 $s_1$ 的一个端点。\n- 景点 $y$ 是步道 $s_k$ 的一个端点。\n- 对于 $1\\le i \\lt k$，步道 $s_i$ 和步道 $s_{i+1}$ 有一个公共端点。\n- 如果对于某个 $i\\in\\{1,\\dots,k-1\\}$，景点 $z$ 是步道 $s_i$ 和 $s_{i+1}$ 的公共端点，那么 $z$ 不能是 $s_1,\\dots,s_k$ 中任何其他一对步道的公共端点。\n\n换句话说，游客可以沿着步道 $s_1,s_2,\\dots,s_k$ 从 $x$ 走到 $y$，且不会重复经过任何景点。这样的序列称为从 $x$ 到 $y$ 的一条简单路径。\n\n公园管理部门计划在公园内举办一场活动。管理部门在步道上设置了标签。对于步道 $t$，其标签是一个整数 $\\ell(t)$，游客走过步道 $t$ 后就能得知 $\\ell(t)$。如果从 $x$ 到 $y$ 的一条简单路径 $s_1,s_2,\\dots,s_k$ 满足 $\\ell(s_1) \\lt \\ell(s_2) \\lt \\cdots \\lt \\ell(s_k)$，则称这条路径的标签严格递增。游客向管理部门报告 $m$ 条不同的标签严格递增的简单路径，就可以赢得 $m$ 张供日后游览使用的免费门票。\n\n你的朋友 George 刚刚游览了公园，并得知了所有步道上的标签。他想赢取免费门票，以便日后和你一起游览。请编写一个程序，计算花园公园中有多少条不同的标签严格递增的简单路径。\n\n## 输入格式\n\n第一行包含一个整数 $n$。第 $(i + 1)$ 行包含三个整数 $a_{i}, b_{i}, c_{i}$。步道 $i$ 连接景点 $a_i$ 和 $b_i$，步道 $i$ 上的标签 $\\ell(i)$ 为 $c_i$。\n\n- $1 \\le n \\le 2\\times 10^5$\n- $1\\le a_i\\le n$，其中 $i\\in \\{1,2,\\dots,n\\}$。\n- $1\\le b_i\\le n$，其中 $i\\in \\{1,2,\\dots,n\\}$。\n- $0\\le c_i\\le 10^9$，其中 $i\\in \\{1,2,\\dots,n\\}$。\n- $a_i\\neq b_i$，其中 $i\\in \\{1,2,\\dots,n\\}$。\n\n## 输出格式\n\n输出花园公园中不同的标签严格递增的简单路径的数量。",
   "samples": [
     {
       "input": "3\n1 2 3\n2 3 7\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T21:30:56.983Z"
+  "fetchedAt": "2026-12-06T21:30:56.983Z",
+  "translatedAt": "2026-12-06T21:49:15.529Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,30 @@
+{
+  "id": "102511b",
+  "platform": "cf-gyms",
+  "contestId": 102511,
+  "index": "B",
+  "title": "Beautiful Bridges",
+  "titleZh": "美丽的桥梁",
+  "url": "https://codeforces.com/gym/102511/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 10000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/8d8189ee1a806722c5a857d842db23189161bd02.png)\n\nWhat connects us all? Well, it is often bridges. Since ancient times, people have been building bridges for roads, for trains, for pedestrians, and as aqueducts to transport water. It is humanity's way of not taking inconvenient geography for an answer.\n\nThe company Arch Bridges Construction (ABC) specializes in—you guessed it—the construction of arch bridges. This classical style of bridge is supported by pillars that extend from the ground below the bridge. Arches between pillars distribute the bridge's weight onto the adjacent pillars.\n\nThe bridges built by ABC often have pillars spaced at irregular intervals. For aesthetic reasons, ABC's bridges always have semicircular arches, as illustrated in Figure B.1. However, while a bridge arch can touch the ground, it cannot extend below the ground. This makes some pillar placements impossible.\n\n![image](https://espresso.codeforces.com/caf54a9ff5cfd938ec373688d4f8c0e92ad41bb8.png)Figure B.1: Bridge examples.\n\nGiven a ground profile and a desired bridge height $h$, there are usually many ways of building an arch bridge. We model the ground profile as a piecewise-linear function described by $n$ key points $(x_1, y_1), (x_2 , y_2), \\ldots , (x_n , y_n)$, where the $x$-coordinate of a point is the position along the bridge, and the $y$-coordinate is the elevation of the ground above sea level at this position along the bridge. The first and last pillars must be built at the first and last key points, and any intermediate pillars can be built only at these key points. The cost of a bridge is the cost of its pillars (which is proportional to their heights) plus the cost of its arches (which is proportional to the amount of material used). So a bridge with $k$ pillars of heights $h_1 , \\ldots , h_k$ that are separated by horizontal distances $d_1, \\ldots , d_{k-1}$ has a total cost of $$ \\alpha\\cdot \\sum_{i=1}^{k} h_i + \\beta\\cdot \\sum_{i=1}^{k-1}d_i^2 $$ for some given constants $\\alpha$ and $\\beta$. ABC wants to construct each bridge at the lowest possible cost.\n\n## Input\n\nThe first line of input contains four integers $n, h, \\alpha$, and $\\beta$, where $n$ ($2 \\le n \\le 10^4$) is the number of points describing the ground profile, $h$ ($1 \\le h \\le 10^5$) is the desired height of the bridge above sea level, and $\\alpha, \\beta (1 \\le \\alpha, \\beta \\le 10^4)$ are the cost factors as described earlier. Then follow $n$ lines, the $i^{\\text{th}}$ of which contains two integers $x_i$, $y_i$ ($0 \\le x_1 \\lt x_2 \\lt \\ldots \\lt x_n \\le 10^5$ and $0 \\le y_i \\lt h$), describing the ground profile.\n\n## Output\n\nOutput the minimum cost of building a bridge from horizontal position $x_1$ to $x_n$ at height $h$ above sea level. If it is impossible to build any such bridge, output `impossible`.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/8d8189ee1a806722c5a857d842db23189161bd02.png)\n\n是什么将我们彼此连接？往往是桥梁。自古以来，人们就建造桥梁，供车辆、火车和行人通行，也建造渡槽来输送水。这是人类不向不便的地理条件妥协的方式。\n\nArch Bridges Construction（ABC）公司专门从事——你猜对了——拱桥的建造。这种经典样式的桥梁由从桥下地面向上延伸的桥墩支撑。桥墩之间的拱将桥梁的重量分散到相邻的桥墩上。\n\nABC 建造的桥梁，其桥墩间距往往并不相等。出于美观考虑，ABC 的桥梁始终采用半圆形的拱，如图 B.1 所示。然而，桥拱虽然可以接触地面，却不能延伸到地面以下。因此，某些桥墩布置方案是不可行的。\n\n![image](https://espresso.codeforces.com/caf54a9ff5cfd938ec373688d4f8c0e92ad41bb8.png)图 B.1：桥梁示例。\n\n给定地形轮廓和期望的桥梁高度 $h$，通常有多种建造拱桥的方案。我们将地形轮廓建模为一个分段线性函数，由 $n$ 个关键点 $(x_1, y_1), (x_2 , y_2), \\ldots , (x_n , y_n)$ 描述，其中，一个点的 $x$ 坐标表示沿桥梁方向的位置，$y$ 坐标表示该位置的地面海拔。第一座和最后一座桥墩必须分别建在第一个和最后一个关键点处，中间的桥墩也只能建在这些关键点处。桥梁的造价由桥墩的费用（与其高度成正比）和桥拱的费用（与所用材料的数量成正比）组成。因此，一座有 $k$ 座桥墩的桥梁，若桥墩高度分别为 $h_1 , \\ldots , h_k$，相邻桥墩之间的水平距离分别为 $d_1, \\ldots , d_{k-1}$，则其总造价为 $$ \\alpha\\cdot \\sum_{i=1}^{k} h_i + \\beta\\cdot \\sum_{i=1}^{k-1}d_i^2 $$，其中 $\\alpha$ 和 $\\beta$ 是给定的常数。ABC 希望以尽可能低的造价建造每一座桥梁。\n\n## 输入格式\n\n输入的第一行包含四个整数 $n, h, \\alpha$ 和 $\\beta$，其中 $n$（$2 \\le n \\le 10^4$）是描述地形轮廓的点数，$h$（$1 \\le h \\le 10^5$）是期望的桥梁海拔高度，$\\alpha, \\beta (1 \\le \\alpha, \\beta \\le 10^4)$ 是前文所述的造价系数。接下来有 $n$ 行，其中第 $i^{\\text{th}}$ 行包含两个整数 $x_i$、$y_i$（$0 \\le x_1 \\lt x_2 \\lt \\ldots \\lt x_n \\le 10^5$ 且 $0 \\le y_i \\lt h$），用于描述地形轮廓。\n\n## 输出格式\n\n输出在海拔高度 $h$ 处，建造一座从水平位置 $x_1$ 延伸到 $x_n$ 的桥梁所需的最低造价。如果无法建造这样的桥梁，输出 `impossible`。",
+  "samples": [
+    {
+      "input": "5 60 18 2\n0 0\n20 20\n30 10\n50 30\n70 20\n",
+      "output": "6460\n"
+    },
+    {
+      "input": "4 10 1 1\n0 0\n1 9\n9 9\n10 0\n",
+      "output": "impossible\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:55:25.626Z",
+  "translatedAt": "2026-12-06T21:57:59.727Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

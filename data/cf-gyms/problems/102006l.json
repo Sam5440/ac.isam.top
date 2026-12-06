@@ -1,0 +1,26 @@
+{
+  "id": "102006l",
+  "platform": "cf-gyms",
+  "contestId": 102006,
+  "index": "L",
+  "title": "Sad Meals",
+  "titleZh": "悲伤的饭菜",
+  "url": "https://codeforces.com/gym/102006/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "*Based on a sad story.*\n\nMr. Light is living abroad and unfortunately, he doesn't know how to cook much meals. The day he learns how to cook a new meal, he will cook that meal for that day. Starting from the next day and assuming he now knows how to cook $*x*$ meals, he will then start circulating between them, cooking one meal per day in the order he learned them in; from 1 to $*x*$ then back to 1 again, until he learns a new meal. On day 1, Mr. Light learns how to cook the first meal.\n\nFor example, here is a valid sequence of meals he ate during the span of his first 15 days, assuming he learned to cook a new meal on days 1, 3, 7, and 9:\n\n![image](https://espresso.codeforces.com/8326210e52a36b8a597e81584e18229e647ced10.png)\n\nHere is an invalid sequence, since he never learned how to cook his third meal:\n\n![image](https://espresso.codeforces.com/ac3802cae4dfef283cc8153b81ce74d0af1f7f12.png)\n\nNote that it is possible for Mr. Light to learn new meals in consecutive days (check the second sample test).\n\nYou will be given the meals he cooked on his first $*n*$ days, except that some of them will be missing. Can you figure out the minimum number of meals he could have learned in those $*n*$ days? Also output a valid sequence with the missing numbers filled with a valid meal he could have cooked that day.\n\n## Input\n\nThe first line of input contains a single integer $*T*$ ($1 ≤ *T* ≤ 4096$), the number of test cases.\n\nThe first line of each test case contains a single integer $*n*$ ($2 ≤ *n* ≤ 10^{5}$), the number of days.\n\nThe next line contains $*n*$ space-separated integers $*v*_{1}$, $*v*_{2}$, $...$, $*v*_{*n*}$ ($0 ≤ *v*_{*i*} ≤ *n*)$, where $*v*_{*i*}$ is equal to the meal number he ate on the $*i*^{*th*}$ day if $*v*_{*i*} &gt; 0$. Otherwise if $*v*_{*i*} = 0$, the meal number is missing on that day. It is guaranteed that $*v*_{1} = 1$, and there's at least one missing number.\n\nIt is guaranteed that for each test case, there is at least one way to fill the missing numbers to make a valid sequence.\n\nThe sum of $*n*$ over all test cases doesn't exceed $6 × 10^{6}$.\n\n## Output\n\nFor each test case, output the minimum number of meals $*k*$ Mr. Light could have learned, on the first line.\n\nOne the second line, output $*n*$ space-separated integers $*d*_{1}$, $*d*_{2}$, $...$, $*d*_{*n*}$ ($1 ≤ *d*_{*i*} ≤ *k*$), where $*d*_{*i*}$ is a valid meal he could have cooked on the $*i*^{*th*}$ day. The non-zero numbers from input must not change.\n\nIf there's more than one valid way to fill the missing meals, print any of them.",
+  "statementZhMd": "*改编自一个悲伤的故事。*\n\nLight 先生生活在国外，不幸的是，他会做的菜并不多。每当他学会一道新菜，他当天就会做这道菜。从第二天开始，假设此时他会做 $*x*$ 道菜，他就会按照学会这些菜的顺序，每天做一道，依次从第 1 道做到第 $*x*$ 道，再回到第 1 道，如此循环，直到他学会一道新菜。第 1 天，Light 先生学会了做第一道菜。\n\n例如，假设他在第 1、3、7、9 天学会了做一道新菜，那么下面是他前 15 天所吃菜肴的一种合法序列：\n\n![image](https://espresso.codeforces.com/8326210e52a36b8a597e81584e18229e647ced10.png)\n\n下面的序列则不合法，因为他从未学会做第三道菜：\n\n![image](https://espresso.codeforces.com/ac3802cae4dfef283cc8153b81ce74d0af1f7f12.png)\n\n注意，Light 先生可以连续几天都学会一道新菜（参见第二个样例）。\n\n给定他前 $*n*$ 天所做的菜，其中有些记录缺失。你能求出在这 $*n*$ 天内，他最少可能学会了多少道菜吗？同时，请输出一个合法序列，将每个缺失的编号填为他当天可能做的一道菜的编号。\n\n## 输入格式\n\n输入的第一行包含一个整数 $*T*$（$1 ≤ *T* ≤ 4096$），表示测试用例的数量。\n\n每个测试用例的第一行包含一个整数 $*n*$（$2 ≤ *n* ≤ 10^{5}$），表示天数。\n\n接下来一行包含 $*n*$ 个以空格分隔的整数 $*v*_{1}$、$*v*_{2}$、$...$、$*v*_{*n*}$（$0 ≤ *v*_{*i*} ≤ *n*)$）。当 $*v*_{*i*} &gt; 0$ 时，$*v*_{*i*}$ 表示他在第 $*i*^{*th*}$ 天吃的菜的编号；当 $*v*_{*i*} = 0$ 时，表示这一天的菜肴编号缺失。保证 $*v*_{1} = 1$，且至少有一个编号缺失。\n\n保证对于每个测试用例，都至少存在一种填补缺失编号的方式，使序列合法。\n\n所有测试用例的 $*n*$ 之和不超过 $6 × 10^{6}$。\n\n## 输出格式\n\n对于每个测试用例，第一行输出 Light 先生最少可能学会的菜肴数量 $*k*$。\n\n第二行输出 $*n*$ 个以空格分隔的整数 $*d*_{1}$、$*d*_{2}$、$...$、$*d*_{*n*}$（$1 ≤ *d*_{*i*} ≤ *k*$），其中 $*d*_{*i*}$ 表示他在第 $*i*^{*th*}$ 天可能做的一道菜的编号，且整个序列必须合法。输入中的非零编号不得更改。\n\n如果有多种合法的填补方式，输出任意一种即可。",
+  "samples": [
+    {
+      "input": "2\n4\n1 1 0 3\n9\n1 0 1 0 0 0 2 0 5\n",
+      "output": "3\n1 1 2 3\n5\n1 2 1 3 4 1 2 3 5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:02:54.170Z",
+  "translatedAt": "2026-12-06T22:03:25.937Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

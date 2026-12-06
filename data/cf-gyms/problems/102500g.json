@@ -1,0 +1,30 @@
+{
+  "id": "102500g",
+  "platform": "cf-gyms",
+  "contestId": 102500,
+  "index": "G",
+  "title": "Gnoll Hypothesis",
+  "titleZh": "豺狼人假说",
+  "url": "https://codeforces.com/gym/102500/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are a huge fan of the RPG The Eldest Scrolls: Earthrim and know all of the game's internal mechanics. For instance, when spawning a new monster, each of the $n$ different types of monsters in the game has some fixed probability of appearing, and you know exactly what this probability distribution over monster types is.\n\nHowever, in the latest update the developers seem to have changed the way monsters are spawned. After some testing and reverse engineering, you realise that instead of spawning all $n$ types of monsters, each spawn location only has a spawn pool of $k$ monster types. These spawn pools are chosen randomly at the start of the game, independently for each spawn location, with every monster type having the same chance of being chosen for the spawn pool. And apparently a developer was lazy with adjusting the spawn chances. Instead of normalising the spawn chances of the $k$ chosen types, the developer decided that if a type of monster is not chosen, its spawn chance is added to the next chosen monster type in the list of types (and if monster types at the end of the list are not chosen, their spawn chances are added to the first chosen monster type in the list). For example, the figure shows a small example with $n=5$ monsters, a possible random choice of $k=3$ of those monsters, and the resulting spawn probabilities for those $3$ monsters.\n\nAfter the update, some monster types seem to appear less often than before, and some more often (for instance now there seem to be Gnolls all over the place). You believe that the new spawning logic may be responsible for this by having changed the effective spawn chances of the monsters. In order to test this hypothesis, you decide to compute these effective spawn chances after the update.\n\n![image](https://espresso.codeforces.com/e9606710de802d15338625e0af328209dfa68265.png) Sample Input 1 and one possible spawn pool with adjusted spawn chances.\n\n## Input\n\nThe input consists of:\n\n- One line with two integers $n$ and $k$ ($1 \\le k \\le n \\le 500$), the number of different types of monsters and the number of monsters that are randomly chosen for the spawn pool of each spawn location.\n- One line with $n$ real numbers $s_1, s_2, \\ldots, s_n$ ($s_i \\ge 0$ for each $i$, $\\sum^{n}_{j=1}s_j = 100$), where $s_i$ is the spawn chance in percent for the $i$th type in the list of monster types. Every real number has at most six digits after the decimal point.\n\n## Output\n\nOutput a single line containing $n$ real numbers, the effective spawn chance in percent of each type of monster. The $i$th number in your output should correspond to the $i$th type of monster. Your answers should have an absolute or relative error of at most $10^{-6}$.",
+  "statementZhMd": "你是角色扮演游戏《上古卷轴：地际》的忠实玩家，对游戏的内部机制了如指掌。例如，每次生成一只新怪物时，游戏中的 $n$ 种怪物各自都有固定的出现概率，而你清楚地知道这些怪物类型的概率分布。\n\n然而，在最近的一次更新中，开发者似乎改变了怪物的生成方式。经过一些测试和逆向工程，你发现，每个怪物生成点只能生成一个包含 $k$ 种怪物的候选池中的怪物，而不再能够生成全部 $n$ 种怪物。这些候选池在游戏开始时随机选定，各个生成点独立选择，且每种怪物被选入候选池的概率相同。而且，某位开发者在调整生成概率时似乎偷了懒。他没有对选中的 $k$ 种怪物的生成概率进行归一化，而是决定：如果某种怪物未被选中，就将它的生成概率加到类型列表中位于它之后的第一种被选中的怪物上（如果列表末尾的怪物类型未被选中，则将它们的生成概率加到列表中第一种被选中的怪物上）。例如，下图展示了一个包含 $n=5$ 种怪物的小例子，其中随机选中了 $k=3$ 种怪物，并给出了这 $3$ 种怪物调整后的生成概率。\n\n更新后，有些怪物似乎比以前更少出现了，而有些则更常出现（例如，现在似乎到处都是豺狼人）。你认为，这可能是新的生成机制改变了怪物的实际生成概率所致。为了验证这一假说，你决定计算更新后各类怪物的实际生成概率。\n\n![image](https://espresso.codeforces.com/e9606710de802d15338625e0af328209dfa68265.png) 样例输入 1，以及一种可能的怪物候选池和调整后的生成概率。\n\n## 输入格式\n\n输入包括：\n\n- 一行，包含两个整数 $n$ 和 $k$（$1 \\le k \\le n \\le 500$），分别表示怪物类型的总数，以及每个生成点随机选入候选池的怪物类型数量。\n- 一行，包含 $n$ 个实数 $s_1, s_2, \\ldots, s_n$（对于每个 $i$，都有 $s_i \\ge 0$，且 $\\sum^{n}_{j=1}s_j = 100$），其中 $s_i$ 表示怪物类型列表中第 $i$ 种怪物的生成概率，以百分数表示。每个实数的小数点后最多有六位数字。\n\n## 输出格式\n\n输出一行，包含 $n$ 个实数，表示每种怪物的实际生成概率，以百分数表示。输出中的第 $i$ 个数应对应第 $i$ 种怪物。答案的绝对误差或相对误差不得超过 $10^{-6}$。",
+  "samples": [
+    {
+      "input": "5 3\n1 25 39 12 23\n",
+      "output": "8.7 17.6 31 21.4 21.3\n"
+    },
+    {
+      "input": "3 2\n2.019 87.51234 10.46866\n",
+      "output": "4.835553333333 59.01456 36.14988666667\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:47:41.225Z",
+  "translatedAt": "2026-12-06T21:54:24.520Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

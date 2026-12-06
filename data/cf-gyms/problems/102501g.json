@@ -1,0 +1,26 @@
+{
+  "id": "102501g",
+  "platform": "cf-gyms",
+  "contestId": 102501,
+  "index": "G",
+  "title": "Swapping Places",
+  "titleZh": "交换位置",
+  "url": "https://codeforces.com/gym/102501/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/ba54e1dd0dda9d917d528a7b8fec9fd338d88012.png)\n\nAnimals are waiting in a line, in a quarantine zone, before they can enter a hunting-free area, where they will find an easier life.\n\nWhen entering the quarantine zone, animals have to check in with a guard. The guard writes down the animal species, and then the animal is allowed to join the end of the line, in the last position. At the other end of the line, animals have to check out: when the animal in the first position in the line is finally allowed to enter the hunting-free area, another guard writes down the animal species. Thus, each guard maintains a list of animal species, written down in the chronological order in which the animals have checked in or out. A total of $N$ animals, representing $S$ species, have checked in (and, therefore, checked out).\n\nHowever, animals may enter the waiting line and leave it in different orders. Indeed, some animal species are friends with each other, and thus two animals from such species, if they occupy adjacent places in the line may accept to switch their places.\n\nYou have a list of those pairs of animal species that may accept to switch their places when being in adjacent positions in the line: this list contains L pairs. You were handed out the check-in list maintained by the first guard. Depending on which animals decided to switch places, several check-out lists might be possible. Among all those possible lists, which one comes first in alphabetical order?\n\n## Input\n\nThe input consists of the following lines:\n\n- Line 1 contains three space-separated integers $S$, $L$ and $N$. $S$ is the number of animal species, $L$ is the number of pairs of species that are friends with each other, and $N$ is the number of animals that entered the waiting line.\n- Line $i + 2$, for $0 \\le i \\lt S$, contains the name of one of the represented species: this name is made of a single word, with uppercase letters between \"A\" and \"Z\", and contains between 1 and 20 letters.\n- Line $i + S + 2$, for $0 \\le i \\lt L$, contains two space-separated species names $A$ and $B$ describing that $A$ and $B$ are friends with each other.\n- Line $S + L + 2$ represents the check-in list, and it contains $N$ space-separated species names: for all $1 \\le k \\le N$, the $k$th word is the name of the species of the animal that entered the line in $k$th position.\n\n**Limits**\n\n- $1 \\le S \\le 200$;\n- $0 \\le L \\le 10000$;\n- $1 \\le N \\le 100000$.\n\n## Output\n\nThe output should contain a single line containing $N$ words $w_0,\\ldots, w_{N-1}$, separated by spaces: the list $w_0,\\ldots, w_{N-1}$ must be, among all the possible check-out lists, the one that comes first in alphabetical order.\n\n## Note\n\n**Sample Explanation**\n\nThe six possible orderings at check-out, sorted in (increasing) alphabetical order, are:\n\n1. ANT ANTILOPE CAT CAT CAT ANT\n2. ANT CAT ANTILOPE CAT CAT ANT\n3. ANT CAT CAT ANTILOPE CAT ANT\n4. ANT CAT CAT CAT ANT ANTILOPE\n5. ANT CAT CAT CAT ANTILOPE ANT\n6. ANTILOPE ANT CAT CAT CAT ANT",
+  "statementZhMd": "![image](https://espresso.codeforces.com/ba54e1dd0dda9d917d528a7b8fec9fd338d88012.png)\n\n动物们正在隔离区内排队，等待进入禁猎区，在那里它们将过上更轻松的生活。\n\n进入隔离区时，动物必须向一名守卫登记。守卫记下动物的物种后，该动物便可以加入队尾，排在最后一个位置。在队伍的另一端，动物离开时也需要登记：当排在队首的动物终于获准进入禁猎区时，另一名守卫会记下它的物种。因此，每名守卫都保存着一份动物物种列表，按动物进入或离开的时间顺序记录。共有 $N$ 只动物办理了进入登记（因此也都办理了离开登记），它们分属 $S$ 个物种。\n\n然而，动物进入和离开队伍的顺序可能不同。这是因为某些动物物种彼此友好，因此，来自这两个物种的两只动物如果在队伍中位置相邻，就可能同意交换位置。\n\n你有一份列表，列出了在队伍中相邻时可能同意交换位置的动物物种对，其中包含 L 对物种。你还拿到了第一名守卫记录的进入列表。根据哪些动物决定交换位置，可能会产生多种离开列表。在所有可能的离开列表中，字典序最小的是哪一个？\n\n## 输入格式\n\n输入由以下各行组成：\n\n- 第 1 行包含三个以空格分隔的整数 $S$、$L$ 和 $N$。$S$ 是动物物种数，$L$ 是彼此友好的物种对数，$N$ 是进入队伍的动物数量。\n- 第 $i + 2$ 行（$0 \\le i \\lt S$）包含其中一个物种的名称：该名称是一个仅由大写字母 \"A\" 到 \"Z\" 组成的单词，长度为 1 到 20 个字母。\n- 第 $i + S + 2$ 行（$0 \\le i \\lt L$）包含两个以空格分隔的物种名称 $A$ 和 $B$，表示 $A$ 和 $B$ 彼此友好。\n- 第 $S + L + 2$ 行表示进入列表，包含 $N$ 个以空格分隔的物种名称：对于所有 $1 \\le k \\le N$，第 $k$ 个单词是第 $k$ 个进入队伍的动物所属物种的名称。\n\n**数据范围**\n\n- $1 \\le S \\le 200$；\n- $0 \\le L \\le 10000$；\n- $1 \\le N \\le 100000$。\n\n## 输出格式\n\n输出一行，包含 $N$ 个以空格分隔的单词 $w_0,\\ldots, w_{N-1}$：列表 $w_0,\\ldots, w_{N-1}$ 必须是所有可能的离开列表中字典序最小的一个。\n\n## 说明\n\n**样例解释**\n\n所有六种可能的离开顺序，按字典序从小到大排列如下：\n\n1. ANT ANTILOPE CAT CAT CAT ANT\n2. ANT CAT ANTILOPE CAT CAT ANT\n3. ANT CAT CAT ANTILOPE CAT ANT\n4. ANT CAT CAT CAT ANT ANTILOPE\n5. ANT CAT CAT CAT ANTILOPE ANT\n6. ANTILOPE ANT CAT CAT CAT ANT",
+  "samples": [
+    {
+      "input": "3 2 6\nANTILOPE\nCAT\nANT\nCAT ANTILOPE\nANTILOPE ANT\nANT CAT CAT ANTILOPE CAT ANT\n",
+      "output": "ANT ANTILOPE CAT CAT CAT ANT\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:45:51.285Z",
+  "translatedAt": "2026-12-06T21:53:05.309Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

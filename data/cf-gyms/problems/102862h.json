@@ -1,0 +1,30 @@
+{
+  "id": "102862h",
+  "platform": "cf-gyms",
+  "contestId": 102862,
+  "index": "H",
+  "title": "Optimize DFS",
+  "titleZh": "优化 DFS",
+  "url": "https://codeforces.com/gym/102862/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given a tree with $n$ vertices. Every vertex $v$ has two values $a_v$ and $b_v$. You have to process $q$ queries of types:\n\n1. Given $v$ and $x$, assign $a_v = x$;\n2. Given $v$, print $a_v$;\n3. Given $v$, implement the following procedure efficiently:First, create an array $\\text{used}[1\\ldots n]$ filled with `false` initially. Then run the function $\\text{DFS}(v)$:\\\nDFS(v):\\\n{\\\nused[v] = true;\\\nfor u from 1 to n do\\\n{\\\nif (u and v are connected by an edge)\\\nand (used[u] == false)\\\nand (a[v] + b[u] == a[u] + b[v]) then\\\n{\\\nDFS(u);\\\n}\\\n}\\\na[v] = b[v];\\\n}\\\n\nNote that the array $\\text{used}$ is independent for each query of the 3rd type.\n\n## Input\n\nThe first line contains two integers $1 \\leq n, q \\leq 5 \\cdot 10^5 $. The second line contains $n$ integers, where the $i$-th is the initial value of $a_i$ ($0 \\leq a_i \\leq 5\\cdot10^5$). The third line contains $n$ integers, where the $i$-th is the value of $b_i$ ($0 \\leq b_i \\leq 5\\cdot10^5$).\n\nEach of the next $n-1$ lines describes an edge of the tree. The $i$-th line contains two integers $u_i$ and $v_i$ ($1 \\leq u_i, v_i \\leq n$, $u_i \\neq v_i$), the indices of the vertices connected by the $i$-th edge. It is guaranteed that the given graph is a tree.\n\nThe next $q$ lines contain the description of the queries. The $i$-th query starts with an integer $t_i$ ($1 \\leq t_i \\leq 3$) that denotes the type of the query. If $t_i = 1$, then two integers $v_i$ and $x_i$ follow ($1 \\leq v_i \\leq n$, $0 \\leq x_i \\leq 5\\cdot10^5$). Otherwise only $v_i$ is given.\n\n## Output\n\nFor each query of the 2nd type output one integer, the value $a_v$.",
+  "statementZhMd": "给定一棵有 $n$ 个顶点的树。每个顶点 $v$ 都有两个值 $a_v$ 和 $b_v$。你需要处理 $q$ 次以下类型的询问：\n\n1. 给定 $v$ 和 $x$，将 $a_v = x$；\n2. 给定 $v$，输出 $a_v$；\n3. 给定 $v$，高效地执行以下过程：首先，创建一个数组 $\\text{used}[1\\ldots n]$，初始时所有元素均为 `false`。然后运行函数 $\\text{DFS}(v)$：\\\nDFS(v):\\\n{\\\nused[v] = true;\\\nfor u from 1 to n do\\\n{\\\nif (u 与 v 之间有一条边)\\\nand (used[u] == false)\\\nand (a[v] + b[u] == a[u] + b[v]) then\\\n{\\\nDFS(u);\\\n}\\\n}\\\na[v] = b[v];\\\n}\\\n\n注意，每次第 3 类询问所使用的数组 $\\text{used}$ 都是相互独立的。\n\n## 输入格式\n\n第一行包含两个整数 $1 \\leq n, q \\leq 5 \\cdot 10^5 $。第二行包含 $n$ 个整数，其中第 $i$ 个整数是 $a_i$ 的初始值（$0 \\leq a_i \\leq 5\\cdot10^5$）。第三行包含 $n$ 个整数，其中第 $i$ 个整数是 $b_i$ 的值（$0 \\leq b_i \\leq 5\\cdot10^5$）。\n\n接下来的 $n-1$ 行，每行描述树的一条边。第 $i$ 行包含两个整数 $u_i$ 和 $v_i$（$1 \\leq u_i, v_i \\leq n$，$u_i \\neq v_i$），表示第 $i$ 条边连接的两个顶点的编号。保证给定的图是一棵树。\n\n接下来的 $q$ 行描述询问。第 $i$ 次询问以一个整数 $t_i$（$1 \\leq t_i \\leq 3$）开头，表示询问的类型。如果 $t_i = 1$，则后面还有两个整数 $v_i$ 和 $x_i$（$1 \\leq v_i \\leq n$，$0 \\leq x_i \\leq 5\\cdot10^5$）。否则，后面仅给出 $v_i$。\n\n## 输出格式\n\n对于每次第 2 类询问，输出一个整数，即 $a_v$ 的值。",
+  "samples": [
+    {
+      "input": "2 6\n20 102\n10 90\n1 2\n2 1\n2 2\n1 2 100\n3 1\n2 1\n2 2\n",
+      "output": "20\n102\n10\n90\n"
+    },
+    {
+      "input": "6 6\n20 30 30 60 60 70\n10 20 30 40 50 60\n1 2\n2 4\n2 5\n1 3\n3 6\n1 3 40\n3 1\n2 1\n2 6\n2 2\n2 4\n",
+      "output": "10\n60\n20\n60\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:43:06.088Z",
+  "translatedAt": "2026-12-06T21:51:54.555Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

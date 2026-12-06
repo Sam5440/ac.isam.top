@@ -1,0 +1,30 @@
+{
+  "id": "102465k",
+  "platform": "cf-gyms",
+  "contestId": 102465,
+  "index": "K",
+  "title": "Dishonest Driver",
+  "titleZh": "不诚实的司机",
+  "url": "https://codeforces.com/gym/102465/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/89ca9a18461b97de82c53002a2e28c0b39d936dc.png)\n\nWhen you arrived at Charles de Gaulle airport, you naively accepted a ride to Paris by an unauthorized driver who offered you \"competitive prices\". The end result was a disaster: not only was the price extremely high, but the driver made the trip much longer than necessary in order to justify that price.\n\nYou noticed the scam because you were traveling several times by the same place: indeed, you have such a good memory that you can remember very well the path you followed, including each of the loops that your scammer forced you to take.\n\nNow, you are at the police station to file a complaint against this driver and an officer asks you to tell your story. She even asks you to give all the details of the path you took. Because you do not want to lose yet another couple of hours in doing so, you decide to give a compressed version of it.\n\nSuppose you remember you traveled through places A, B, C, D, A, B, C, D. In this case, you prefer telling the officer \"I followed twice the path ABCD\", rather than \"I followed the path ABCDABCD\". Given that your path repeated the same sequence of places, this will significantly shorten your statement, without missing any detail.\n\nMore precisely, you have to write a program that takes as input the list of places you traveled through, and which returns the size of the shortest compressed form of this path. Such a compressed path can either be:\n\n- a single place through which you traveled, called an \"atomic path\";\n- the concatenation of two compressed paths;\n- the repetition of a compressed path, i.e., $(\\text{C})^n$, meaning that you traveled through the path described by C, $n$ times in a row.\n\nThe size of a compressed path is defined as the number of atomic paths it contains.\n\n## Input\n\nThe input consists of two lines:\n\n- The first line contains one integer, $N$, the length of the path.\n- The second line contains the path, described as a string of size $N$. Each location is described by an alphanumeric character: either a digit (from '0' to '9'), a lowercase letter (from 'a' to 'z') or an uppercase letter (from 'A' to 'Z').\n\n**Limits**\n\n$0 \\lt N \\le 700$.\n\n## Output\n\nThe output should consist of a single line, whose content is an integer, the size of the shortest compressed path.\n\n## Note\n\n**Sample Explanation 1**\n\nThe shortest compressed form of the path is $(((a)^3 b)^2 (c)^2 d)^2$. The atomic paths it contains are $a$, $b$, $c$ and $d$. Hence, it has size 4.\n\n**Sample Explanation 2**\n\nThe shortest compressed form of the path is $(a)^2 ba$. The atomic paths it contains are $a$, $b$, and $a$. Hence, it has size 3.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/89ca9a18461b97de82c53002a2e28c0b39d936dc.png)\n\n抵达戴高乐机场后，你天真地接受了一名无营运资质的司机的邀请，乘坐他的车前往巴黎。他声称自己的价格“很有竞争力”。结果却糟透了：不仅车费高得离谱，司机还故意绕了很远的路，好让这个价格显得合理。\n\n你发现了这场骗局，因为你曾多次经过同一个地方：你的记忆力非常好，能够清楚地记住自己走过的路线，包括这个骗子强迫你绕过的每一个圈。\n\n现在，你来到警察局投诉这名司机，一名警官请你讲述事情的经过。她甚至要求你详细描述所走的整条路线。你不想再为此浪费几个小时，于是决定用压缩后的形式来描述路线。\n\n假设你记得自己依次经过了 A、B、C、D、A、B、C、D。在这种情况下，你更愿意告诉警官“我沿着路线 ABCD 走了两遍”，而不是“我沿着路线 ABCDABCD 行驶”。由于路线中重复出现了同一段地点序列，这样既能显著缩短你的陈述，又不会遗漏任何细节。\n\n具体来说，你需要编写一个程序，输入你依次经过的地点列表，返回这条路线最短压缩形式的大小。压缩路线可以是以下形式之一：\n\n- 你经过的单个地点，称为“原子路线”；\n- 两条压缩路线的拼接；\n- 一条压缩路线的重复，即 $(\\text{C})^n$，表示你连续 $n$ 次走过 C 所描述的路线。\n\n压缩路线的大小定义为其中包含的原子路线的数量。\n\n## 输入格式\n\n输入包含两行：\n\n- 第一行包含一个整数 $N$，表示路线的长度。\n- 第二行包含一个长度为 $N$ 的字符串，描述这条路线。每个地点用一个字母或数字字符表示：可以是数字（从 '0' 到 '9'）、小写字母（从 'a' 到 'z'）或大写字母（从 'A' 到 'Z'）。\n\n**数据范围**\n\n$0 \\lt N \\le 700$。\n\n## 输出格式\n\n输出一行，包含一个整数，表示最短压缩路线的大小。\n\n## 说明\n\n**样例 1 解释**\n\n这条路线的最短压缩形式为 $(((a)^3 b)^2 (c)^2 d)^2$。其中包含的原子路线为 $a$、$b$、$c$ 和 $d$。因此，它的大小为 4。\n\n**样例 2 解释**\n\n这条路线的最短压缩形式为 $(a)^2 ba$。其中包含的原子路线为 $a$、$b$ 和 $a$。因此，它的大小为 3。",
+  "samples": [
+    {
+      "input": "22\naaabaaabccdaaabaaabccd\n",
+      "output": "4\n"
+    },
+    {
+      "input": "4\naaba\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:58:32.813Z",
+  "translatedAt": "2026-12-06T22:00:13.566Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

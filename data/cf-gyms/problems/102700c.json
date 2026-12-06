@@ -1,0 +1,34 @@
+{
+  "id": "102700c",
+  "platform": "cf-gyms",
+  "contestId": 102700,
+  "index": "C",
+  "title": "Cipher count",
+  "titleZh": "密钥计数",
+  "url": "https://codeforces.com/gym/102700/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 512,
+  "statementMd": "The Vigenère cipher is a very famous method for encrypting messages using polyalphabetic substitution, this method is a generalization of Cesar's cipher or ROT cipher, which do shifts of the letter over an alphabet. Formally, Vigenère works as follows:\n\nLet $\\Sigma$ be the alphabet of size $a$, which can be mapped to numbers $0,1,...,a-1$. let $m = m_1m_2...m_n$ be a message of size $n$, using the letters from $\\Sigma$, and $k = k_1k_2...k_t$ the key of size $t$, using also letters from $\\Sigma$. To encrypt, we concatenate $k$ to itself multiple times until it has size $n$, then we shift each letter in $m$ some positions to the right in the alphabet according to the letter of the repeated key, i.e. for each letter $m_i$ we take the letter in the alphabet that is $k_i$ positions to the right cyclically. To decrypt, we do the same procedure but shifting the letters to the left instead.\n\nFor example, take the 26 letters of the English alphabet from A to Z, where A is mapped to 0, B is mapped to 1, and so on, Z is mapped to 25. We want to encrypt the message $m=$ MESSAGE of size 7 using the key $k=$ KEY of size 3, first we concatenate $k$ multiple times until its size is 7, obtaining KEYKEYK. Then we shift each letter in $m$ in the alphabet according to the repeated key. For instance, the first M in the message is shifted K positions (10 positions) in the alphabet mapping it to the letter W. Note that the shifting is cyclic, therefore after letter Z goes letter A. The whole encryption process look like this:\n\n![image](https://espresso.codeforces.com/6eafd2d374cd2a7b0e0b4a9a63b5b0c016f8c4fc.png)\n\nNote that Vigenère cipher, as most symmetric ciphers, depends only on the key. Thus, if an attacker is able to get the correct key, the attacker could read every encrypted juicy message.\n\nNow, an attacker knows the size of the alphabet $a$ and the maximum size of the key. What is the minimum number of keys the attacker has to try, to be sure to get a key which can decrypt any message sent by the sender?\n\n## Input\n\nThe input consists of 2 numbers $a$ ($1 \\leq a \\leq 10^3$) and $k$ ($1 \\leq k \\leq 5*10^6$) — The size of the alphabet and the maximum size of the key, respectively.\n\n## Output\n\nPrint one single number, the number of keys the attacker should try to be sure he (or she) can decrypt correctly any message.\n\nAs this number can be very large print it modulo $10^9 + 7$.\n\n## Note\n\nFor the first sample, consider the English alphabet of size a = 26 and a maximum key size k = 1. The attacker has to try 26 possible keys: a, b, c,..., z.\n\nFor the second sample, consider the binary alphabet {0, 1} of size a = 2 and a maximum key size k = 2. The attacker can decrypt any message after trying only 4 keys: 0, 1, 01 and 10. Note that it is not necessary to try key 00, as any message encrypted with key 00 can be decrypted with key 0, it is not necessary to try key 11 neither.",
+  "statementZhMd": "维吉尼亚密码是一种非常著名的消息加密方法，采用多表替换。它是凯撒密码或 ROT 密码的推广，后两者通过将字母在字母表中平移来加密。形式化地说，维吉尼亚密码的工作方式如下：\n\n设 $\\Sigma$ 是大小为 $a$ 的字母表，其中的字符可以映射到数字 $0,1,...,a-1$。设 $m = m_1m_2...m_n$ 是长度为 $n$ 的消息，由 $\\Sigma$ 中的字母组成；$k = k_1k_2...k_t$ 是长度为 $t$ 的密钥，同样由 $\\Sigma$ 中的字母组成。加密时，将 $k$ 重复拼接到自身，直到长度达到 $n$，然后根据重复后的密钥，将 $m$ 中的每个字母在字母表中向右平移若干位置。也就是说，对于每个字母 $m_i$，取字母表中从它出发循环向右移动 $k_i$ 个位置后得到的字母。解密时执行相同的过程，但改为向左平移。\n\n例如，取英文字母表中从 A 到 Z 的 26 个字母，其中 A 映射到 0，B 映射到 1，依此类推，Z 映射到 25。我们想用长度为 3 的密钥 $k=$ KEY 加密长度为 7 的消息 $m=$ MESSAGE。首先，将 $k$ 重复拼接，直到长度达到 7，得到 KEYKEYK。然后根据重复后的密钥，将 $m$ 中的每个字母在字母表中平移。例如，消息中的第一个 M 在字母表中平移 K 个位置（即 10 个位置），变为字母 W。注意，平移是循环进行的，因此字母 Z 之后是字母 A。整个加密过程如下图所示：\n\n![image](https://espresso.codeforces.com/6eafd2d374cd2a7b0e0b4a9a63b5b0c016f8c4fc.png)\n\n注意，与大多数对称密码一样，维吉尼亚密码仅依赖于密钥。因此，如果攻击者能够获得正确的密钥，就能读取所有加密后的有价值的消息。\n\n现在，一名攻击者知道字母表的大小 $a$ 和密钥的最大长度。攻击者最少需要尝试多少个密钥，才能保证找到一个可以解密发送者所发送的任意消息的密钥？\n\n## 输入格式\n\n输入包含两个数 $a$（$1 \\leq a \\leq 10^3$）和 $k$（$1 \\leq k \\leq 5*10^6$），分别表示字母表的大小和密钥的最大长度。\n\n## 输出格式\n\n输出一个整数，表示攻击者为了保证能够正确解密任意消息而需要尝试的密钥数量。\n\n由于这个数可能非常大，请输出它对 $10^9 + 7$ 取模后的结果。\n\n## 说明\n\n对于第一个样例，考虑大小 a = 26 的英文字母表，密钥的最大长度为 k = 1。攻击者必须尝试 26 个可能的密钥：a、b、c、……、z。\n\n对于第二个样例，考虑大小 a = 2 的二进制字母表 {0, 1}，密钥的最大长度为 k = 2。攻击者只需尝试 4 个密钥：0、1、01 和 10，就能解密任意消息。注意，无须尝试密钥 00，因为任何使用密钥 00 加密的消息都可以用密钥 0 解密；同样，也无须尝试密钥 11。",
+  "samples": [
+    {
+      "input": "26 1\n",
+      "output": "26\n"
+    },
+    {
+      "input": "2 2\n",
+      "output": "4\n"
+    },
+    {
+      "input": "1 3\n",
+      "output": "1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:44:36.769Z",
+  "translatedAt": "2026-12-06T21:52:33.757Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

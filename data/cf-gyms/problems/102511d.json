@@ -1,0 +1,30 @@
+{
+  "id": "102511d",
+  "platform": "cf-gyms",
+  "contestId": 102511,
+  "index": "D",
+  "title": "Circular DNA",
+  "titleZh": "环状 DNA",
+  "url": "https://codeforces.com/gym/102511/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "You have an internship with a bioinformatics research group studying DNA. A single strand of DNA consists of many genes, which fall into different categories called gene types. Gene types are delimited by specific nucleotide sequences known as gene markers. Each gene type $i$ has a unique start marker $\\mathtt{s}_i$ and a unique end marker $\\mathtt{e}_i$. After many dirty jobs (growing bacteria, cell extraction, protein engineering, and so on), your research group can convert DNA into a form consisting of only the gene markers, removing all the genetic material lying between the markers.\n\nYour research group came up with the interesting hypothesis that gene interpretation depends on whether the markers of some gene types form properly nested structures. To decide whether markers of gene type $i$ form a proper nesting in a given sequence of markers $w$, one needs to consider the subsequence of $w$ containing only the markers of gene type $i$ ($\\mathtt{s}_i$ and $\\mathtt{e}_i$), leaving none of them out. The following (and only the following) are considered to be properly nested structures:\n\n- $\\mathtt{s}_i \\mathtt{e}_i$\n- $\\mathtt{s}_i N \\mathtt{e}_i$, where $N$ is a properly nested structure\n- $AB$, where $A$ and $B$ are properly nested structures\n\nGiven your computing background, you were assigned to investigate this property, but there is one further complication. Your group is studying a specific type of DNA called circular DNA, which is DNA that forms a closed loop. To study nesting in circular DNA, it is necessary to cut the loop at some location, which results in a unique sequence of markers (the direction of reading is fixed by molecular properties). Whether a gene type $i$ forms a proper nesting now also depends on where the circular DNA is cut. Your task is to find the cutting location that maximizes the number of gene types that form a properly nested structure. Figure D.1 shows an example corresponding to Sample Input 1. The indicated cut results in the markers for gene type 1 being properly nested.\n\n![image](https://espresso.codeforces.com/01f126566bdd0fd2f589ada1e03d2ea864c9daf2.png)Figure D.1: Illustration of Sample Input 1 with its optimal cutting location.\n\n## Input\n\nThe first line of input contains an integer $n$ ($1 \\le n \\le 10^6$), the length of the DNA. The next line contains the DNA sequence, that is, $n$ markers. Each marker is a character $c$ followed by an integer $i$, where $c \\in \\{\\mathtt{s}, \\mathtt{e}\\}$ specifies whether it is a start or an end marker and $i$ ($1 \\le i \\le 10^6$) is the gene type of the marker. The given DNA sequence has been obtained from the circular DNA by cutting at an arbitrary location.\n\n## Output\n\nOutput one line with two integers $p$ and $m$, where $p$ is the cutting position that maximizes the number of different gene types that form a proper nesting, and $m$ is this maximum number of gene types. The DNA is cut just before the $p^{\\text{th}}$ input marker (for instance, the cut shown in Figure D.1 has $p = 3$). If more than one cutting position yields the same maximum value of $m$, output the smallest $p$ that does so.",
+  "statementZhMd": "你在一个研究 DNA 的生物信息学研究小组实习。一条 DNA 单链由许多基因组成，这些基因分属不同的类别，称为基因类型。每种基因类型都由特定的核苷酸序列作为边界，这些序列称为基因标记。每种基因类型 $i$ 都有一个独有的起始标记 $\\mathtt{s}_i$ 和一个独有的结束标记 $\\mathtt{e}_i$。经过许多脏活累活（培养细菌、细胞提取、蛋白质工程等），你的研究小组能够去除标记之间的所有遗传物质，将 DNA 转化为仅由基因标记组成的形式。\n\n你的研究小组提出了一个有趣的假设：基因的解读取决于某些基因类型的标记是否构成正确嵌套的结构。要判断基因类型 $i$ 的标记在给定标记序列 $w$ 中是否构成正确嵌套，需要考虑由 $w$ 中基因类型 $i$ 的所有标记（$\\mathtt{s}_i$ 和 $\\mathtt{e}_i$）组成的子序列，不能遗漏其中任何一个标记。以下结构（且仅有以下结构）被认为是正确嵌套的结构：\n\n- $\\mathtt{s}_i \\mathtt{e}_i$\n- $\\mathtt{s}_i N \\mathtt{e}_i$，其中 $N$ 是一个正确嵌套的结构\n- $AB$，其中 $A$ 和 $B$ 都是正确嵌套的结构\n\n鉴于你的计算机背景，你被安排研究这一性质，但还有一个额外的难点。你的小组正在研究一种特殊的 DNA，称为环状 DNA，即形成闭环的 DNA。要研究环状 DNA 中的嵌套结构，必须在某个位置切开这个环，从而得到一个唯一确定的标记序列（读取方向由分子性质决定）。此时，基因类型 $i$ 是否构成正确嵌套，还取决于环状 DNA 的切割位置。你的任务是找到一个切割位置，使得构成正确嵌套结构的基因类型数量最多。图 D.1 展示了与样例输入 1 对应的例子。在图示位置切割后，基因类型 1 的标记构成正确嵌套。\n\n![image](https://espresso.codeforces.com/01f126566bdd0fd2f589ada1e03d2ea864c9daf2.png)图 D.1：样例输入 1 及其最优切割位置示意图。\n\n## 输入格式\n\n输入的第一行包含一个整数 $n$（$1 \\le n \\le 10^6$），表示 DNA 的长度。下一行包含 DNA 序列，即 $n$ 个标记。每个标记由一个字符 $c$ 后接一个整数 $i$ 组成，其中 $c \\in \\{\\mathtt{s}, \\mathtt{e}\\}$ 表示它是起始标记还是结束标记，$i$（$1 \\le i \\le 10^6$）表示该标记的基因类型。给定的 DNA 序列是在任意位置切开环状 DNA 后得到的。\n\n## 输出格式\n\n输出一行，包含两个整数 $p$ 和 $m$，其中 $p$ 是使构成正确嵌套的不同基因类型数量最多的切割位置，$m$ 是这一最大基因类型数量。切割发生在输入的第 $p^{\\text{th}}$ 个标记之前（例如，图 D.1 所示的切割位置为 $p = 3$）。如果有多个切割位置都能得到相同的最大值 $m$，则输出其中最小的 $p$。",
+  "samples": [
+    {
+      "input": "9\ne1 e1 s1 e2 s1 s2 e42 e1 s1\n",
+      "output": "3 1\n"
+    },
+    {
+      "input": "8\ns1 s1 e3 e1 s3 e1 e3 s3\n",
+      "output": "8 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:55:32.448Z",
+  "translatedAt": "2026-12-06T21:58:00.002Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "102501e",
+  "platform": "cf-gyms",
+  "contestId": 102501,
+  "index": "E",
+  "title": "Pixels",
+  "titleZh": "像素",
+  "url": "https://codeforces.com/gym/102501/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/9fe202b37d643ba76cac43c4e3c10e32c10e25f9.png)\n\nThere are various ways to protect wildlife. One is to make posters that will inspire people, and that is the job of artists. Some of those people that need to be inspired are geeks, and that is why some artists focus on pixel art.\n\nAn artist prepared a pixel art drawing for depicting animals in black and white. These drawings should be displayed on a gigantic pixelated, rectangular screen, with $K$ rows (ordered from $0$ to $K - 1$, from top to bottom) and $L$ columns (ordered from $0$ to $L - 1$, from left to right): displaying drawings on such screens is your job.\n\nWhen you initialize the screen, it displays only white pixels. Then, its pixels should be controlled individually by switches, and pressing the switch of a pixel $P$ ought to change the color of $P$, either from black to white or from white to black. However, the screen has a defect: pressing the switch of the pixel $P$ also changes the color of those pixels that have an edge in common with $P$, i.e., those pixels that are adjacent horizontally or vertically (but not diagonally). Yet, it might still be possible that, by adequately choosing which switches you press, even this defective screen can display the drawing you were handed.\n\nCan you manage to display that drawing? If yes, which set of switches should you press?\n\n## Input\n\n- Line 1 contains two integers $K$ and $L$, separated by spaces.\n- For all $i$ such that $0 \\le i \\lt K$, line $i + 2$ contains $L$ symbols \"B\" or \"W\", separated by spaces: if the $j$-th symbol (with $0 \\le j \\lt L$) is a \"B\", then the pixel that will be displayed on row $i$ and column $j$ should be black; otherwise, it should be a white pixel.\n\nLimits\n\n- $1 \\le K \\times L \\le 100 000$.\n\n## Output\n\nIf there is no way to display the desired drawing by pressing switches, your output should contain one line with the word \"IMPOSSIBLE\" and nothing else. Otherwise, your output should contain $K$ lines, each one containing $L$ symbols \"A\" or \"P\" and separated by spaces:\n\n- For all $i$ and $j$ such that $0 \\le i \\lt K$ and $0 \\le j \\lt L$, if the $j$-th symbol on line $i + 1$ is a \"P\", then you should press the switch associated with the pixel on row $i$ and column $j$; otherwise, you should avoid that switch.\n\n## Note\n\nNote that the order in which switches are pressed is not important, and that it is never necessary to press twice the same switch. Thus, a solution can be fully described by the set of switches pressed. There might be several solutions, i.e., several adequate sets of switches. In that case, your output should just represent one such solution.\n\n**Sample Explanation 1**\n\nWhenever you press a switch, the colors of both pixels changes. Hence, they always have the same color, and the drawing cannot be displayed.\n\n**Sample Explanation 2** You can indeed check that, if you press the switches associated to the red pixels of the left picture, you will obtain the picture depicted on the right.\n\n![image](https://espresso.codeforces.com/a7a2a988fedd33afeccd328d558000ed5cf487fb.png)",
+  "statementZhMd": "![image](https://espresso.codeforces.com/9fe202b37d643ba76cac43c4e3c10e32c10e25f9.png)\n\n保护野生动物的方式有很多。其中一种是制作能够激励人们的海报，而这正是艺术家们的工作。需要受到激励的人中有一些是极客，因此，一些艺术家专注于像素艺术。\n\n一位艺术家创作了一幅用黑白两色描绘动物的像素画。这些画需要显示在一块巨大的矩形像素屏幕上，屏幕有 $K$ 行（从上到下编号为 $0$ 到 $K - 1$）和 $L$ 列（从左到右编号为 $0$ 到 $L - 1$）：你的工作就是在这样的屏幕上显示这些画。\n\n屏幕初始化时，所有像素都是白色的。之后，每个像素都应由各自的开关独立控制，按下像素 $P$ 的开关应当使 $P$ 的颜色翻转，即从黑色变为白色，或从白色变为黑色。然而，这块屏幕存在缺陷：按下像素 $P$ 的开关时，还会使所有与 $P$ 共用一条边的像素的颜色翻转，也就是与它水平或竖直相邻的像素（不包括对角相邻的像素）。不过，只要恰当地选择要按下的开关，即使是这块有缺陷的屏幕，也仍然有可能显示出交给你的画。\n\n你能成功显示这幅画吗？如果可以，应该按下哪些开关？\n\n## 输入格式\n\n- 第 1 行包含两个整数 $K$ 和 $L$，以空格分隔。\n- 对于所有满足 $0 \\le i \\lt K$ 的 $i$，第 $i + 2$ 行包含 $L$ 个以空格分隔的符号 \"B\" 或 \"W\"：如果第 $j$ 个符号（其中 $0 \\le j \\lt L$）为 \"B\"，则第 $i$ 行、第 $j$ 列的像素应显示为黑色；否则，该像素应显示为白色。\n\n数据范围\n\n- $1 \\le K \\times L \\le 100 000$。\n\n## 输出格式\n\n如果无法通过按下开关来显示所需的画，则仅输出一行，内容为单词 \"IMPOSSIBLE\"。否则，输出 $K$ 行，每行包含 $L$ 个以空格分隔的符号 \"A\" 或 \"P\"：\n\n- 对于所有满足 $0 \\le i \\lt K$ 和 $0 \\le j \\lt L$ 的 $i$ 和 $j$，如果第 $i + 1$ 行的第 $j$ 个符号为 \"P\"，则应按下第 $i$ 行、第 $j$ 列像素所对应的开关；否则，不应按下该开关。\n\n## 说明\n\n注意，按下开关的顺序并不重要，而且没有必要按下同一个开关两次。因此，一个方案可以完全由所按下的开关集合来描述。可能存在多个方案，即多个符合要求的开关集合。在这种情况下，只需输出其中任意一个方案。\n\n**样例 1 解释**\n\n每次按下一个开关，两个像素的颜色都会翻转。因此，它们的颜色始终相同，无法显示所需的画。\n\n**样例 2 解释** 你可以验证，按下左图中红色像素所对应的开关后，就会得到右图所示的画。\n\n![image](https://espresso.codeforces.com/a7a2a988fedd33afeccd328d558000ed5cf487fb.png)",
+  "samples": [
+    {
+      "input": "1 2\nB W\n",
+      "output": "IMPOSSIBLE\n"
+    },
+    {
+      "input": "5 22\nB B B W B W W W B W B B B W B B B B W B B B\nB W W W B W W W B W B W W W B W W B W B W W\nB B B W B W B W B W B B B W B B B B W B W W\nW W B W B W B W B W B W W W B W B W W B W W\nB B B W W B W B W W B B B W B W W B W B B B\n",
+      "output": "A P P A P P A A P A A P P P A A P A P A P A\nA P P A P A P P A P A P A A A A A P P P A A\nA P P A P P A A A P P A A P P A A P A P A A\nA A A A A A P P A P P P A A P A A P P P P A\nA P A A A A P A P P P A P A P P A P P P A P\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:45:44.150Z",
+  "translatedAt": "2026-12-06T21:52:59.577Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

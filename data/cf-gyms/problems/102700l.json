@@ -1,0 +1,34 @@
+{
+  "id": "102700l",
+  "platform": "cf-gyms",
+  "contestId": 102700,
+  "index": "L",
+  "title": "Lonely day",
+  "titleZh": "孤独的一天",
+  "url": "https://codeforces.com/gym/102700/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "Graduations at UNAL are coming and due to the quarantine and to avoid crowds, each student was scheduled to go individually to pick up their diploma on the UNAL campus.\n\nToday it's Vitor's time, he is dressed in a fancy suit and ready to go. Let's imagine the university as a grid of $N$ x $M$ cells, where the lower-left corner is $(1, 1)$ and the upper-right corner is $(N, M)$. Each cell has one of the following characters:\n\n- **\".\"** represents a clean cell. Vitor can step on it without ruining his suit\n- **\"X\"** represents a dirty cell. Vitor can't step on it because it will ruin his suit.\n- **\"S\"** represents the starting cell, where Vitor is at the beginning. It is also a clean cell. (There will be exactly one cell with this letter).\n- **\"E\"** represents the final cell, where Vitor will receive his diploma. It is also a clean cell. (There will be exactly one cell with this letter).\n\nVitor can walk only through clean cells and for each step he can go from one to another cell if they share a side. However, UNAL keeps some secrets, one of them is the existence of tunnels that can take him from one cell to another cell in one step and keep him clean, isn't that magical? More precisely, a clean cell $(x_{1}, y_{1})$ is connected with another clean cell $(x_{2}, y_{2})$ by a tunnel if and only if the following conditions are met:\n\n- $x_{1} = x_{2}$ **OR** $y_{1} = y_{2}$.\n- When $x_{1} = x_{2}$, each cell $(x_{1}, y)$ must be a dirty cell, for all valid $y$ in $min(y_{1}, y_{2}) \\lt y \\lt max(y_{1}, y_{2})$.\n- When $y_{1} = y_{2}$, each cell $(x, y_{1})$ must be a dirty cell, for all valid $x$ in $min(x_{1}, x_{2}) \\lt x \\lt max(x_{1}, x_{2})$.\n\nVitor wants to reach his destination as soon as possible and remain clean at all times. He is asking you to help him accomplish this.\n\n## Input\n\nThe first line contains two integers $N$ and $M$ $(2 \\leq N, M \\leq 2000)$ separated by a space.\n\nThe following $N$ lines, each will contain a string with $M$ characters.\n\n## Output\n\nIf there is no way to reach the destination print $-1$.\n\nOtherwise, the output will consist of two lines. The first line will be an integer $X$ where $X$ is the minimum number of steps that will take Vitor to reach his destination. The second line will be a string with length X where the ith character describe the direction that Vitor should take in the ith step. The string only contains these characters:\n\n- \"L\" describes a step from (x, y) to (a, y) where a &lt; x\n- \"R\" describes a step from (x, y) to (a, y) where a &gt; x\n- \"D\" describes a step from (x, y) to (x, b) where b &lt; y\n- \"U\" describes a step from (x, y) to (x, b) where b &gt; y\n\nPrint the smallest lexicographical solution if there is more than one.",
+  "statementZhMd": "UNAL 的毕业典礼即将到来。由于隔离措施，为了避免人群聚集，学校安排每位学生单独前往 UNAL 校园领取毕业证书。\n\n今天轮到 Vitor 了，他穿上了一套考究的西装，准备出发。我们将大学校园看作一个由 $N$ x $M$ 个格子组成的网格，其中左下角为 $(1, 1)$，右上角为 $(N, M)$。每个格子中都有以下字符之一：\n\n- **\".\"** 表示干净的格子。Vitor 可以踏入其中，不会弄脏西装。\n- **\"X\"** 表示脏格子。Vitor 不能踏入其中，否则会弄脏西装。\n- **\"S\"** 表示起点，即 Vitor 最初所在的格子。它也是一个干净的格子。（恰好有一个格子包含这个字母。）\n- **\"E\"** 表示终点，即 Vitor 领取毕业证书的格子。它也是一个干净的格子。（恰好有一个格子包含这个字母。）\n\nVitor 只能经过干净的格子，每一步可以从一个格子移动到与其共边的另一个格子。不过，UNAL 隐藏着一些秘密，其中之一就是存在一些隧道，能够让他一步从一个格子到达另一个格子，并且保持衣服干净，是不是很神奇？更准确地说，两个干净的格子 $(x_{1}, y_{1})$ 和 $(x_{2}, y_{2})$ 之间存在隧道，当且仅当满足以下条件：\n\n- $x_{1} = x_{2}$ **或** $y_{1} = y_{2}$。\n- 当 $x_{1} = x_{2}$ 时，对于所有满足 $min(y_{1}, y_{2}) \\lt y \\lt max(y_{1}, y_{2})$ 的合法 $y$，格子 $(x_{1}, y)$ 都必须是脏格子。\n- 当 $y_{1} = y_{2}$ 时，对于所有满足 $min(x_{1}, x_{2}) \\lt x \\lt max(x_{1}, x_{2})$ 的合法 $x$，格子 $(x, y_{1})$ 都必须是脏格子。\n\nVitor 希望尽快到达目的地，并始终保持衣服干净。他请你帮助他实现这个目标。\n\n## 输入格式\n\n第一行包含两个整数 $N$ 和 $M$ $(2 \\leq N, M \\leq 2000)$，以一个空格分隔。\n\n接下来 $N$ 行，每行包含一个长度为 $M$ 的字符串。\n\n## 输出格式\n\n如果无法到达目的地，输出 $-1$。\n\n否则，输出两行。第一行输出一个整数 $X$，表示 Vitor 到达目的地所需的最少步数。第二行输出一个长度为 X 的字符串，其中第 i 个字符表示 Vitor 在第 i 步应当移动的方向。字符串仅包含以下字符：\n\n- \"L\" 表示从 (x, y) 移动到 (a, y)，其中 a &lt; x\n- \"R\" 表示从 (x, y) 移动到 (a, y)，其中 a &gt; x\n- \"D\" 表示从 (x, y) 移动到 (x, b)，其中 b &lt; y\n- \"U\" 表示从 (x, y) 移动到 (x, b)，其中 b &gt; y\n\n如果有多个解，输出字典序最小的解。",
+  "samples": [
+    {
+      "input": "3 3\nS..\n...\n..E\n",
+      "output": "4\nDDRR\n"
+    },
+    {
+      "input": "3 3\nSX.\nXXX\nXXE\n",
+      "output": "2\nRD\n"
+    },
+    {
+      "input": "2 2\nSX\nXE\n",
+      "output": "-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:45:09.978Z",
+  "translatedAt": "2026-12-06T21:52:50.974Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

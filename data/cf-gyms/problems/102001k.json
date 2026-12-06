@@ -1,0 +1,34 @@
+{
+  "id": "102001k",
+  "platform": "cf-gyms",
+  "contestId": 102001,
+  "index": "K",
+  "title": "Boomerangs",
+  "titleZh": "回旋镖",
+  "url": "https://codeforces.com/gym/102001/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 256,
+  "statementMd": "Let $G=(V,E)$ be a simple undirected graph with $N$ vertices and $M$ edges, where $V = \\{1, \\dots, N\\}$. A tuple $\\langle u,v,w \\rangle$ is called as boomerang in $G$ if and only if $\\{(u,v), (v,w)\\} \\subseteq E$ and $u \\ne w$; in other words, a boomerang consists of two edges which share a common vertex.\n\nGiven $G$, your task is to find as many disjoint boomerangs as possible in $G$. A set $S$ contains disjoint boomerangs if and only if each edge in $G$ only appears at most once (in one boomerang) in $S$. You may output any valid disjoint boomerangs, but the number of disjoint boomerangs should be maximum.\n\nFor example, consider a graph $G = (V,E)$ of $N = 5$ vertices and $M = 7$ edges where $E = \\{(1,2)$, $(1,4)$, $(2,3)$, $(2,4)$, $(2,5)$, $(3,4)$, $(3,5)\\}$.\n\n![image](https://espresso.codeforces.com/eb513f5e61398825f03e0a4026c8e434344283de.png)\n\nThe maximum number of disjoint boomerangs in this example graph is $3$. One example set containing the $3$ disjoint boomerangs is $\\{\\langle 4,1,2 \\rangle, \\langle 4,3,2 \\rangle, \\langle 2,5,3 \\rangle\\}$; no set can contain more than $3$ disjoint boomerangs in this example.\n\n## Input\n\nInput begins with a line containing two integers: $N$ $M$ ($1 \\le N, M \\le 100000$), representing the number of vertices and the number edges in $G$, respectively. The next $M$ lines, each contains two integers: $u_i$ $v_i$ ($1 \\le u_i \\lt v_i \\le N$), representing the edge $(u_i, v_i)$ in $G$. You may safely assume that each edge appears at most once in the given list.\n\n## Output\n\nThe first line of output contains an integer: $K$, representing the maximum number of disjoint boomerangs in $G$. The next $K$ lines, each contains three integers: $u$ $v$ $w$ (each separated by a single space), representing a boomerang $\\langle u,v,w \\rangle$. All boomerangs in the output should be disjoint. If there is more than one valid solution, you can output any of them.",
+  "statementZhMd": "设 $G=(V,E)$ 是一个有 $N$ 个顶点和 $M$ 条边的简单无向图，其中 $V = \\{1, \\dots, N\\}$。当且仅当 $\\{(u,v), (v,w)\\} \\subseteq E$ 且 $u \\ne w$ 时，称三元组 $\\langle u,v,w \\rangle$ 为 $G$ 中的一个回旋镖。换言之，一个回旋镖由两条具有公共顶点的边组成。\n\n给定 $G$，你的任务是在 $G$ 中找出尽可能多的互不重叠的回旋镖。当且仅当 $G$ 中的每条边在集合 $S$ 中至多出现一次（属于其中的一个回旋镖）时，称 $S$ 中的回旋镖互不重叠。你可以输出任意一组合法的、互不重叠的回旋镖，但回旋镖的数量必须最多。\n\n例如，考虑一个有 $N = 5$ 个顶点和 $M = 7$ 条边的图 $G = (V,E)$，其中 $E = \\{(1,2)$, $(1,4)$, $(2,3)$, $(2,4)$, $(2,5)$, $(3,4)$, $(3,5)\\}$。\n\n![image](https://espresso.codeforces.com/eb513f5e61398825f03e0a4026c8e434344283de.png)\n\n在这个示例图中，互不重叠的回旋镖的最大数量为 $3$。一个包含 $3$ 个互不重叠的回旋镖的集合是 $\\{\\langle 4,1,2 \\rangle, \\langle 4,3,2 \\rangle, \\langle 2,5,3 \\rangle\\}$；在这个例子中，不存在包含超过 $3$ 个互不重叠的回旋镖的集合。\n\n## 输入格式\n\n输入的第一行包含两个整数：$N$ $M$（$1 \\le N, M \\le 100000$），分别表示 $G$ 中的顶点数和边数。接下来的 $M$ 行，每行包含两个整数：$u_i$ $v_i$（$1 \\le u_i \\lt v_i \\le N$），表示 $G$ 中的一条边 $(u_i, v_i)$。保证每条边在给定的列表中至多出现一次。\n\n## 输出格式\n\n输出的第一行包含一个整数：$K$，表示 $G$ 中互不重叠的回旋镖的最大数量。接下来的 $K$ 行，每行包含三个整数：$u$ $v$ $w$（相邻整数之间用一个空格分隔），表示一个回旋镖 $\\langle u,v,w \\rangle$。输出的所有回旋镖必须互不重叠。如果存在多个合法解，你可以输出其中任意一个。",
+  "samples": [
+    {
+      "input": "5 7\n1 2\n1 4\n2 3\n2 4\n2 5\n3 4\n3 5\n",
+      "output": "3\n4 1 2\n4 3 2\n2 5 3\n"
+    },
+    {
+      "input": "4 6\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n",
+      "output": "3\n1 2 3\n1 3 4\n1 4 2\n"
+    },
+    {
+      "input": "3 3\n1 2\n1 3\n2 3\n",
+      "output": "1\n2 1 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T22:00:12.598Z",
+  "translatedAt": "2026-12-06T22:01:05.207Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

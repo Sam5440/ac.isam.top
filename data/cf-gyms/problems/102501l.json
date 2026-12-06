@@ -1,0 +1,30 @@
+{
+  "id": "102501l",
+  "platform": "cf-gyms",
+  "contestId": 102501,
+  "index": "L",
+  "title": "River Game",
+  "titleZh": "河流游戏",
+  "url": "https://codeforces.com/gym/102501/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/7d4039fd57c35ec3f9b43c850868bcd472ddbe92.png)\n\nTogether with an ornithologist friend, you are spending hours bird-watching in wetlands, waiting for a rare bird that you want to take a picture of.\n\nIn order to kill time, you devised a little game. The wetland is represented by an $N \\times N$ grid made of 3 types of squares: firm ground, wet zone, and protected zone.\n\nConnected wet zone squares form wet areas, which are maximal sets of wet zone squares such that we can go from any square of the area to any other square of the area by a path of connected wet zone squares. Two squares are considered connected when they share one edge, so that squares not on the border of the grid are connected to 4 other squares. Each wet area must be connected to both the left and right sides of the grid, and does not contain more than $2N$ wet zone squares. Two wet zone squares that belong to two different wet areas will always be at distance at least 3 from each other, the distance being counted by moving horizontally or vertically on the grid. For example, in the two examples below, the blue squares are at distance 3 from one another.\n\n![image](https://espresso.codeforces.com/f33e8ce40f00df4d8453e80e4f0b002745bacd67.png)\n\nOne after the other, you and your friend will each take turns placing a camera on the wetland with the following constraints:\n\n- The camera must be on a firm ground square.\n- The camera must be adjacent to a wet zone square so that you can take bird photos.\n- The camera must not be on a protected zone square.\n- There cannot be two cameras on the same square.\n- No two cameras adjacent to the same wet area can be adjacent (again, the notion of adjacency means sharing an edge).\n\nThe first player who cannot place a camera anymore loses the game. Assuming both players play optimally, will the first player win or lose?\n\n## Input\n\nThe input consists of the following lines:\n\n- on the first line, the integer $N$;\n- on the next $N$ lines, a string representing a row of the grid: \"*\" represents a wet zone square, \".\" represents a firm ground square and \"x\" represents a protected square.\n\n**Limits**\n\nThe input satisfies $1 \\le N \\le 10$.\n\n## Output\n\nThe four words \"First player will win\" if the first player wins the game provided both players play optimally, or \"Second player will win\" otherwise.\n\n## Note\n\n**Sample Explanation 1**\n\nThe first player can place a camera in three possible places: if he places a camera in the left or right position, then the second player can place one in the other position and wins the game. On the other hand, if the first player places a camera in the middle, the second player cannot place another camera and loses.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/7d4039fd57c35ec3f9b43c850868bcd472ddbe92.png)\n\n你和一位鸟类学家朋友在湿地里花上数小时观察鸟类，等待一只你想拍摄的珍稀鸟类出现。\n\n为了打发时间，你们设计了一个小游戏。湿地用一个 $N \\times N$ 的网格表示，其中的格子分为 3 种：坚实地面、潮湿格和保护区。\n\n相连的潮湿格构成湿地区域。每个湿地区域都是一个极大的潮湿格集合，其中任意两个格子之间都可以通过一条由相连的潮湿格组成的路径到达。两个格子共用一条边时，视为相连，因此不在网格边界上的格子都与另外 4 个格子相连。每个湿地区域都必须同时与网格的左边界和右边界相接，且包含的潮湿格不超过 $2N$ 个。属于不同湿地区域的任意两个潮湿格之间的距离始终至少为 3，其中距离按在网格上沿水平方向或竖直方向移动的步数计算。例如，在下面的两个例子中，蓝色格子之间的距离均为 3。\n\n![image](https://espresso.codeforces.com/f33e8ce40f00df4d8453e80e4f0b002745bacd67.png)\n\n你和朋友轮流在湿地上放置一台相机，放置时须满足以下条件：\n\n- 相机必须放在坚实地面格上。\n- 相机必须与一个潮湿格相邻，以便拍摄鸟类。\n- 相机不能放在保护区格上。\n- 同一个格子上不能放置两台相机。\n- 与同一个湿地区域相邻的任意两台相机不能彼此相邻（这里的相邻同样指共用一条边）。\n\n第一个无法继续放置相机的玩家输掉游戏。假设双方都采用最优策略，先手会获胜还是失败？\n\n## 输入格式\n\n输入由以下各行组成：\n\n- 第一行包含整数 $N$；\n- 接下来的 $N$ 行，每行包含一个字符串，表示网格的一行：\"*\" 表示潮湿格，\".\" 表示坚实地面格，\"x\" 表示保护区格。\n\n**数据范围**\n\n输入满足 $1 \\le N \\le 10$。\n\n## 输出格式\n\n如果双方都采用最优策略时先手获胜，输出这四个单词 \"First player will win\"，否则输出 \"Second player will win\"。\n\n## 说明\n\n**样例 1 解释**\n\n先手有三个位置可以放置相机：如果他将相机放在左侧或右侧的位置，后手就可以在另一侧的位置放置相机并获胜。反之，如果先手将相机放在中间，后手就无法再放置相机，从而输掉游戏。",
+  "samples": [
+    {
+      "input": "3\n...\n...\n***\n",
+      "output": "First player will win\n"
+    },
+    {
+      "input": "10\n**********\n*.x.*.....\n*...*.....\n*****.....\n..........\n..........\nxx******..\n***x...*..\n..*...x*.x\n..********\n",
+      "output": "Second player will win\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:46:09.595Z",
+  "translatedAt": "2026-12-06T21:53:15.437Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

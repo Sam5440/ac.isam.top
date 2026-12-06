@@ -1,0 +1,30 @@
+{
+  "id": "102500j",
+  "platform": "cf-gyms",
+  "contestId": 102500,
+  "index": "J",
+  "title": "Jackdaws And Crows",
+  "titleZh": "寒鸦与乌鸦",
+  "url": "https://codeforces.com/gym/102500/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/b48d7e5dacdbbdc68dcff2f528183222eaeab1ae.png)A Clattering of Jackdaws by Dun.can on flickr, cc by\n\nNick is a bird watcher and often visits the forum \"CrowFinders\" to discuss his hobby with like-minded people. CrowFinders has a voting system where users can upvote or downvote comments, which increases or decreases their score by $1$. This means that each comment can end up with any integer score (including negative scores). Once when Nick was browsing a heated discussion about the classification of jackdaws as crows, he found something very pleasing: a chain of comments that alternated between positive and negative scores. But a few days later, he found that the comment chain was no longer alternating. Now Nick wants to make it alternating again.\n\nA comment chain is alternating if the scores $s_1, s_2, \\ldots, s_n$ of the comments all are non-zero, and every pair of adjacent scores $s_i$, $s_{i+1}$ have opposite signs. In particular, a single comment with a non-zero score or even a comment chain without any comment is an alternating comment chain.\n\nThere are two operations Nick can do to make the comment chain alternating:\n\n1. Create a fake account and upvote/downvote some of the comments. This increases/decreases their respective scores by $1$. Each fake account can only upvote/downvote each comment at most once, but it can vote on any subset of the comments. It takes $c$ seconds to create an account and use it to vote (regardless of how many comments are upvoted/downvoted).\n2. Report one specific comment to remove it from the chain. Thinking of convincing reasons for the report takes $r$ seconds. (Nick is an excellent arguer, so once the report is filed, the comment is guaranteed to be removed.)\n\nNick can apply these operations in any order, any number of times. How fast can he make the comment chain alternating?\n\nFor example, consider Sample Input 1 below, where the scores in the comment chain are $8, 8, 2, -2$, and it takes Nick $10$ seconds to create an account and $50$ seconds to file a report for one comment. In this case it is optimal to first create $3$ fake accounts and use them to upvote the fourth comment and downvote the third, followed by reporting the first comment. This results in the scores $8, -1, 1$, which is an alternating chain. The time used for this is $80$ seconds.\n\n## Input\n\nThe input consists of:\n\n- One line with three integers $n$, $c$, and $r$ ($1 \\leq n \\leq 5\\cdot 10^5$, $1 \\leq c,r \\leq 10^9$), the number of comments in the chain, the time it takes to create a fake account and the time it takes to report one comment respectively.\n- One line with $n$ integers $s_1, \\ldots, s_n$ ($-10^9 \\leq s_i \\leq 10^9$ for all $i$), the current score of each comment in the chain.\n\n## Output\n\nOutput the smallest time to make the comment chain alternating by applying the operations above.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/b48d7e5dacdbbdc68dcff2f528183222eaeab1ae.png)《一群寒鸦》，由 flickr 用户 Dun.can 拍摄，采用 CC BY 许可协议\n\nNick 是一名观鸟爱好者，经常访问“CrowFinders”论坛，与志同道合的人讨论自己的爱好。CrowFinders 有一套投票系统，用户可以对评论点赞或点踩，使其分数增加或减少 $1$。因此，每条评论的分数可以是任意整数（包括负数）。有一次，Nick 在浏览一场关于寒鸦是否应归为乌鸦的激烈讨论时，发现了一件令他十分愉悦的事：有一串评论的分数正负交替。但几天后，他发现这串评论的分数不再正负交替了。现在，Nick 想让它重新变为正负交替的评论串。\n\n如果一串评论的分数 $s_1, s_2, \\ldots, s_n$ 均非零，且每对相邻分数 $s_i$, $s_{i+1}$ 都异号，那么就称这串评论是交替的。特别地，仅包含一条分数非零的评论的评论串，甚至不包含任何评论的空评论串，也都是交替的。\n\nNick 可以进行以下两种操作，使评论串变为交替的：\n\n1. 创建一个小号，并对其中一些评论点赞或点踩。这会使相应评论的分数增加或减少 $1$。每个小号最多只能对每条评论点赞或点踩一次，但可以对任意子集的评论进行投票。创建一个小号并用它投票需要 $c$ 秒（与点赞或点踩的评论数量无关）。\n2. 举报某一条评论，将其从评论串中删除。想出有说服力的举报理由需要 $r$ 秒。（Nick 非常善于辩论，因此只要提交举报，该评论就一定会被删除。）\n\nNick 可以按任意顺序执行任意多次这些操作。他最少需要多少时间，才能使评论串变为交替的？\n\n例如，考虑下面的样例输入 1，其中评论串的分数为 $8, 8, 2, -2$，Nick 创建一个小号需要 $10$ 秒，举报一条评论需要 $50$ 秒。在这种情况下，最优方案是先创建 $3$ 个小号，用它们对第四条评论点赞、对第三条评论点踩，然后举报第一条评论。这样得到的分数为 $8, -1, 1$，形成了一个交替的评论串。总共耗时 $80$ 秒。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含三个整数 $n$, $c$, $r$（$1 \\leq n \\leq 5\\cdot 10^5$, $1 \\leq c,r \\leq 10^9$），分别表示评论串中的评论数量、创建一个小号所需的时间，以及举报一条评论所需的时间。\n- 一行，包含 $n$ 个整数 $s_1, \\ldots, s_n$（对所有 $i$，均有 $-10^9 \\leq s_i \\leq 10^9$），表示评论串中每条评论当前的分数。\n\n## 输出格式\n\n输出通过上述操作使评论串变为交替的所需的最少时间。",
+  "samples": [
+    {
+      "input": "4 10 50\n8 8 2 -2\n",
+      "output": "80\n"
+    },
+    {
+      "input": "6 100 33\n5 -13 0 0 -12 0\n",
+      "output": "132\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:47:51.487Z",
+  "translatedAt": "2026-12-06T21:54:46.358Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "102483e",
+  "platform": "cf-gyms",
+  "contestId": 102483,
+  "index": "E",
+  "title": "Equality Control",
+  "titleZh": "公平性控制",
+  "url": "https://codeforces.com/gym/102483/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "In programming contest circles, one of the most important roles is that of the Chief Equality Officer (CEO). This person is responsible for making sure that every team has an equal chance of winning the contest. Since last year's NWERC the current CEO, Gregor, has thought at length about how to make the contest even more fair and equal.\n\nHis answer is to introduce a new programming language as the only one allowed for submissions. This way, no team will be disadvantaged by not having mastered any of the allowed languages. This language is called Balloon, short for Building A Long List Of Ordinary Numbers. Its only data type is the list of integers. To keep the language fast, it contains only four instructions:\n\n- `[x$_1$,...,x$_n$]` is the constructor for lists. It returns the integers inside the brackets in their given order.\n- `concat(<Expr$_1$>,<Expr$_2$>)` returns a list of all the integers returned when evaluating the expression `<Expr$_1$>` followed by all of the integers returned when evaluating `<Expr$_2$>`.\n- `shuffle(<Expr>)` returns a list of all the integers returned by `<Expr>`, rearranged according to a uniformly random permutation, i.e., each permutation of the elements is used with equal probability.\n- `sorted(<Expr>)` returns a list of all the integers returned by `<Expr>`, rearranged into non-decreasing order.\n\nAs an example, consider the first expression of Sample Input 1. The two shuffle exressions both take the list `[1,2]` as input and return one of the lists `[1,2]` and `[2,1]`, each with probability $0.5$ (independently of each other). The outer concat operator takes the two returned lists as its input and returns their concatenation. I.e., it returns one of the lists `[1,2,1,2]`, `[1,2,2,1]`, `[2,1,1,2]`, and `[2,1,2,1]`, each with probability $0.25$.\n\nNaturally, we cannot use byte-by-byte output comparison any more when teams submit their solutions in Balloon, as its output is probabilistic. The judge server instead has to check whether a submitted program is equivalent to the sample solution created by the judges. Two programs are equivalent if for any list $L$ of integers, both programs have an equal probability of returning $L$.\n\nIt is your task to determine whether two given Balloon programs are equivalent.\n\n## Input\n\nThe input consists of:\n\n- One line containing a string `A`, the first program.\n- One line containing a string `B`, the second program.\n\nEach program is a syntactically valid Balloon program with between $3$ and $10^6$ characters, and contains neither spacing nor empty lists (i.e., the strings \"` `\" or \"`[]`\" do not occur in the input).\n\nEach integer in each program is greater than $0$ and less than $10^{9}$.\n\n## Output\n\nIf the two programs are equivalent, output \"`equal`\", otherwise output \"`not equal`\".",
+  "statementZhMd": "在程序设计竞赛圈中，最重要的角色之一就是首席公平官（Chief Equality Officer，简称 CEO）。这个人负责确保每支队伍都有同等的机会赢得比赛。自去年的 NWERC 以来，现任 CEO Gregor 一直在深入思考如何让比赛更加公平、平等。\n\n他的答案是引入一种新的编程语言，并规定提交程序只能使用这一种语言。这样，就不会有队伍因为未能熟练掌握某种允许使用的语言而处于劣势。这种语言叫作 Balloon，是 Building A Long List Of Ordinary Numbers（构建一个由普通数字组成的长列表）的缩写。它唯一的数据类型是整数列表。为了保证语言运行迅速，它只包含以下四条指令：\n\n- `[x$_1$,...,x$_n$]` 是列表的构造器。它按照给定顺序返回方括号中的整数。\n- `concat(<Expr$_1$>,<Expr$_2$>)` 返回一个列表，其中先是表达式 `<Expr$_1$>` 求值后返回的所有整数，接着是 `<Expr$_2$>` 求值后返回的所有整数。\n- `shuffle(<Expr>)` 返回一个列表，其中包含 `<Expr>` 返回的所有整数，并按照均匀随机选取的排列重新排列，即元素的每一种排列被采用的概率相同。\n- `sorted(<Expr>)` 返回一个列表，其中包含 `<Expr>` 返回的所有整数，并按非递减顺序重新排列。\n\n例如，考虑样例输入 1 中的第一个表达式。两个 shuffle 表达式都以列表 `[1,2]` 为输入，并各自以 $0.5$ 的概率返回列表 `[1,2]` 或 `[2,1]`（两者相互独立）。外层的 concat 运算符将这两个返回的列表作为输入，并返回它们拼接后的列表。也就是说，它以各 $0.25$ 的概率返回列表 `[1,2,1,2]`、`[1,2,2,1]`、`[2,1,1,2]` 和 `[2,1,2,1]` 中的一个。\n\n显然，当队伍使用 Balloon 提交程序时，我们不能再逐字节比较输出，因为程序的输出具有随机性。评测服务器必须改为检查提交的程序是否与评委编写的标准程序等价。如果对于任意整数列表 $L$，两个程序返回 $L$ 的概率都相同，那么这两个程序就是等价的。\n\n你的任务是判断给定的两个 Balloon 程序是否等价。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含一个字符串 `A`，表示第一个程序。\n- 一行，包含一个字符串 `B`，表示第二个程序。\n\n每个程序都是语法合法的 Balloon 程序，长度在 $3$ 到 $10^6$ 个字符之间，且不包含空格或空列表（即输入中不会出现字符串“` `”或“`[]`”）。\n\n每个程序中的每个整数都大于 $0$ 且小于 $10^{9}$。\n\n## 输出格式\n\n如果两个程序等价，输出“`equal`”，否则输出“`not equal`”。",
+  "samples": [
+    {
+      "input": "concat(shuffle([1,2]),shuffle([1,2]))\nshuffle([1,2,1,2])\n",
+      "output": "not equal\n"
+    },
+    {
+      "input": "sorted(concat([3,2,1],[4,5,6]))\n[1,2,3,4,5,6]\n",
+      "output": "equal\n"
+    },
+    {
+      "input": "concat(sorted([4,3,2,1]),shuffle([1]))\nconcat(concat([1,2,3],shuffle([4])),sorted([1]))\n",
+      "output": "equal\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T21:58:59.600Z",
+  "translatedAt": "2026-12-06T21:59:47.460Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
