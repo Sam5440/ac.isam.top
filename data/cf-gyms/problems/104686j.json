@@ -4,7 +4,7 @@
   "contestId": 104686,
   "index": "J",
   "title": "Mortgage",
-  "titleZh": null,
+  "titleZh": "住房抵押贷款",
   "url": "https://codeforces.com/gym/104686/problem/J",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "Andrej is a typical modern student, dreaming to buy a house one day. Since buying real property is no piece of cake, he is planning out his life and trying to figure out exactly how and when he will be able to afford one. To buy a house, he aims to take a mortgage loan that will then need to be paid back in multiple payments over the course of several months. For each of the next $n$ months of his life, he will earn the income $a_i$ that can be spent on the mortgage (other costs have already been accounted for, hence $a_i$ can be negative). He is now looking at a list of various properties and mortgage loans and is trying to figure out which of them he can afford.\n\nSuppose that he takes a mortgage that involves paying $x$ units of money over the course of $k$ months, starting in month $i$, and ending in month $i+k-1$. Each of these months, he needs to be able to pay $x$ units of money. If he has any leftover income in month $i$, i.e. $a_i \\gt x$, he can save the rest and use it towards some of the future payments (same for any leftover money in months $i+1$ to $i+k-1$). However, he cannot count on saving any money prior to month $i$, regardless of the income in those months. He will spend it all on his current rent and avocado toast.\n\nYou are given the list of Andrej's income for the next $n$ months and a list of $m$ different time intervals. The $i$-th time interval is defined by two numbers, $s_i$, and $k_i$. The mortgage loan starts on the month $s_i$ and lasts for $k_i$ months, i.e. the last payment is done on the month $s_i+k_i-1$. For each of the time intervals, determine what the largest monthly payment that Andrej can afford is.\n\n## Input\n\nThe first line contains two integers, $n$ and $m$, the number of months, and the number of different time intervals, respectively. The second line contains $n$ space-separated integers, $a_1, \\ldots, a_n$, Andrej's income over the next $n$ months. This is followed by $m$ lines describing different time intervals, each line containing two space-separated integers $s_i$ and $k_i$.\n\n**Input limits**\n\n- $1 \\leq n,m \\leq 2\\cdot 10^5$\n- $-10^9 \\leq a_i \\leq 10^9$\n- $1 \\leq s_i \\leq n; \\forall i$\n- $1 \\leq k_i$ and $s_i+k_i-1 \\leq n; \\forall i$\n\n## Output\n\nPrint out $m$ lines, one for each time interval. Print out the largest integer amount of monthly payment that Andrej can afford to pay for the $i$-th mortgage. If the number is strictly smaller than 0, print \"`stay with parents`\" (without quotation marks).\n\n## Note\n\nFor the first interval, a monthly payment of $4$ units is the largest Andrej can afford. For a monthly payment of $5$, he would run out of money for his final payment. Negative income on month $6$ means that Andrej cannot afford any mortgage for interval $4$, regardless of its size.",
-  "statementZhMd": null,
+  "statementZhMd": "Andrej 是一名典型的现代学生，梦想着有一天能买一套房子。由于购置房产并非易事，他正在规划自己的人生，试图弄清楚自己究竟要如何、何时才能买得起房。为了买房，他打算申请住房抵押贷款，然后在接下来的若干个月内分期偿还。在未来的 $n$ 个月中，他每个月都有 $a_i$ 的收入可用于偿还贷款（其他开销已经扣除，因此 $a_i$ 可能为负数）。现在，他正在查看各种房产和住房抵押贷款的清单，想知道自己能负担得起哪些。\n\n假设他申请了一笔住房抵押贷款，需要从第 $i$ 个月开始，到第 $i+k-1$ 个月结束，在 $k$ 个月内每月偿还 $x$ 单位的钱。在这些月份中，他每个月都必须能够支付 $x$ 单位的钱。如果第 $i$ 个月的收入有结余，即 $a_i \\gt x$，他可以把剩下的钱存起来，用于之后的还款（第 $i+1$ 个月至第 $i+k-1$ 个月的结余也同样可以存起来）。但是，无论第 $i$ 个月之前的收入有多少，他都不能指望在此之前存下任何钱。他会把那些钱全部花在当前的房租和牛油果吐司上。\n\n给定 Andrej 未来 $n$ 个月的收入，以及 $m$ 个不同的时间区间。第 $i$ 个时间区间由两个数 $s_i$ 和 $k_i$ 定义。贷款从第 $s_i$ 个月开始，持续 $k_i$ 个月，即最后一次还款在第 $s_i+k_i-1$ 个月进行。对于每个时间区间，求 Andrej 能负担得起的最大月还款额。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$，分别表示月份数和不同时间区间的数量。第二行包含 $n$ 个以空格分隔的整数 $a_1, \\ldots, a_n$，表示 Andrej 未来 $n$ 个月的收入。接下来有 $m$ 行，描述不同的时间区间，每行包含两个以空格分隔的整数 $s_i$ 和 $k_i$。\n\n**输入限制**\n\n- $1 \\leq n,m \\leq 2\\cdot 10^5$\n- $-10^9 \\leq a_i \\leq 10^9$\n- $1 \\leq s_i \\leq n; \\forall i$\n- $1 \\leq k_i$ 且 $s_i+k_i-1 \\leq n; \\forall i$\n\n## 输出格式\n\n输出 $m$ 行，每个时间区间对应一行。输出 Andrej 对于第 $i$ 笔住房抵押贷款能负担得起的最大整数月还款额。如果这个数严格小于 0，则输出 \"`stay with parents`\"（不含引号）。\n\n## 说明\n\n对于第一个区间，Andrej 能负担得起的最大月还款额为 $4$ 单位。如果月还款额为 $5$，他将没有足够的钱支付最后一期还款。第 $6$ 个月的收入为负数，这意味着对于第 $4$ 个区间，无论还款额是多少，Andrej 都无法负担任何住房抵押贷款。",
   "samples": [
     {
       "input": "9 5\n6 1 10 9 5 -2 3 1 -1\n3 6\n1 4\n3 3\n6 1\n8 2\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T20:31:52.801Z"
+  "fetchedAt": "2026-12-06T20:31:52.801Z",
+  "translatedAt": "2026-12-06T20:35:06.120Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -4,7 +4,7 @@
   "contestId": 104065,
   "index": "E",
   "title": "Hammer to Fall",
-  "titleZh": null,
+  "titleZh": "锤子从天而降",
   "url": "https://codeforces.com/gym/104065/problem/E",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 1024,
   "statementMd": "Boboland is a beautiful country with $n$ cities and $m$ two-way roads, ruled by King Bobo. A two-way road $(u,v,w)$ connects city $u$ and city $v$ with distance $w$. It is guaranteed that for each city in Boboland, at least one road connects to it.\n\nThere were $a_i$ residents in the $i$-th city, living a happy and peaceful life until the day came when it began to fall hammers! Specifically, every day hammers will start to fall on exactly one city of Boboland, causing all residents in that city to die.\n\nAs the king of Boboland, Bobo needs to deal with this situation. But unfortunately, he doesn't know why this disaster would happen, and he can't figure out a way so that the hammer would eventually stop falling. Despite this, he figured out the following \"dynamic zero-casualty policy\": it is OK as long as when the hammer falls on some city someday, all residents in that city have already been transferred to some other city so that no death is incurred.\n\nAfter talking with the prophet in Boboland, Bobo has gained the following information: in the upcoming $q$ days, hammers will fall on cities $b_1,b_2,...,b_q$ in order. At any time, Bobo can arrange to transfer any single resident at some city $u$ to some adjacent city $v$ with cost $w$ if a road $(u,v,w)$ exists. Multiple residents can be transferred simultaneously. Also, any resident can be transferred multiple times.\n\nBobo wants to ensure no resident dies after the $q$ days, using as little cost as possible. But, as always, a king never does the counting by himself, so you have to calculate the minimum cost to achieve the goal.\n\nSince the answer might be large, you should output the answer modulo $998\\,244\\,353$. Note that your minimization target is still the cost before modulo, not after.\n\n## Input\n\nThe first line contains three integers $n,m,q$ $(2 \\leq n \\leq 10^5, 1\\leq m,q\\leq 10^5)$, denoting the number of cities in Boboland, the number of roads in Boboland, and the length of information from the prophet, respectively.\n\nThe second line contains $n$ integers $a_1,a_2,...,a_n$ $(1\\leq a_i\\leq 10^9)$, denoting the number of residents in each city.\n\nThe $m$ lines follow, each line containing $3$ integers $u,v,w$ $(1\\leq u,v\\leq n,u\\neq v,1\\leq w\\leq 10^9)$, denoting a two-way road $(u,v,w)$ in Boboland. It is guaranteed that for each city in Boboland, at least one road connects to it.\n\nThe next line contains $q$ integers $b_1,b_2,...,b_q$ $(1\\leq b_i\\leq n)$, denoting the city on which the hammer will fall in the upcoming $q$ days, in order.\n\n## Output\n\nOutput an integer in one line, denoting the minimum cost to achieve Bobo's goal, modulo $998\\,244\\,353$.\n\n## Note\n\nFor the first sample test, an optimal arrangement is to transfer the only resident at city $3$ to city $2$ at the beginning of the second day and then transfer the two residents at city $2$ to city $1$ at the beginning of the third day. The total cost is $10\\cdot 1+1\\cdot 2=12$.",
-  "statementZhMd": null,
+  "statementZhMd": "<statement>\nBoboland 是一个美丽的国家，由 Bobo 国王统治，拥有 $n$ 座城市和 $m$ 条双向道路。一条双向道路 $(u,v,w)$ 连接城市 $u$ 和城市 $v$，长度为 $w$。保证 Boboland 的每座城市都至少与一条道路相连。\n\n第 $i$ 座城市原本有 $a_i$ 名居民，过着幸福而平静的生活，直到某一天，天空开始降下锤子！具体来说，每天恰好会有一座 Boboland 的城市遭到锤子袭击，导致该城市中的所有居民死亡。\n\n作为 Boboland 的国王，Bobo 必须应对这一局面。但不幸的是，他不知道这场灾难为何会发生，也想不出让锤子最终停止落下的方法。尽管如此，他还是制定了如下“动态零伤亡政策”：只要在某天锤子落到某座城市时，该城市中的所有居民都已转移到其他城市，就不会有人死亡，这样就可以了。\n\n与 Boboland 的先知交谈后，Bobo 获得了以下信息：在接下来的 $q$ 天中，锤子将依次落在城市 $b_1,b_2,...,b_q$。在任意时刻，如果存在道路 $(u,v,w)$，Bobo 就可以安排将城市 $u$ 中的任意一名居民转移到相邻城市 $v$，费用为 $w$。多名居民可以同时转移，同一名居民也可以被多次转移。\n\nBobo 希望以尽可能少的费用，确保在这 $q$ 天过后没有居民死亡。但一如既往，国王从不亲自计算，因此你需要求出达成这一目标所需的最小费用。\n\n由于答案可能很大，你需要输出答案对 $998\\,244\\,353$ 取模后的结果。注意，你要最小化的仍然是取模前的费用，而不是取模后的值。\n\n## 输入格式\n\n第一行包含三个整数 $n,m,q$ $(2 \\leq n \\leq 10^5, 1\\leq m,q\\leq 10^5)$，分别表示 Boboland 的城市数量、道路数量以及先知提供的信息所涵盖的天数。\n\n第二行包含 $n$ 个整数 $a_1,a_2,...,a_n$ $(1\\leq a_i\\leq 10^9)$，表示每座城市的居民数量。\n\n接下来 $m$ 行，每行包含 $3$ 个整数 $u,v,w$ $(1\\leq u,v\\leq n,u\\neq v,1\\leq w\\leq 10^9)$，表示 Boboland 中的一条双向道路 $(u,v,w)$。保证 Boboland 的每座城市都至少与一条道路相连。\n\n接下来一行包含 $q$ 个整数 $b_1,b_2,...,b_q$ $(1\\leq b_i\\leq n)$，依次表示接下来 $q$ 天中锤子将落在哪座城市。\n\n## 输出格式\n\n输出一行一个整数，表示达成 Bobo 的目标所需的最小费用对 $998\\,244\\,353$ 取模后的结果。\n\n## 说明\n\n对于第一个样例，一种最优安排是：在第二天开始时，将城市 $3$ 中唯一的居民转移到城市 $2$，然后在第三天开始时，将城市 $2$ 中的两名居民转移到城市 $1$。总费用为 $10\\cdot 1+1\\cdot 2=12$。\n</statement>",
   "samples": [
     {
       "input": "3 2 2\n1 1 1\n2 3 10\n1 2 1\n3 2\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T20:32:27.546Z"
+  "fetchedAt": "2026-12-06T20:32:27.546Z",
+  "translatedAt": "2026-12-06T20:37:39.005Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }
