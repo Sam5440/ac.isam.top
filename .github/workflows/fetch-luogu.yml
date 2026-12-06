@@ -1,0 +1,108 @@
+# 洛谷（luogu）抓取 —— 独立工作流，刻意不并入每小时主管道 fetch.yml。
+#
+# 为什么独立：
+#   1) 洛谷题号是全局递增的 P1000+，补库是一次长跑（本轮目标 3500 题），塞进每小时
+#      的 fetch.yml 会挤掉三平台的增量和翻译预算（translate-limit 是硬上限，产出的
+#      LLM 费用会因撞 job 时间上限、commit 步骤走不到而全部丢失）。
+#   2) 洛谷抓取走 Playwright 匿名浏览器并自带游标（.cache/luogu-state.json，已
+#      gitignore），跑不完就下轮从断点继续；独立 workflow 的失败与重跑不会影响主
+#      管道的小时级节奏。
+#   3) 本工作流**不做翻译**：洛谷题面为服务端中文（官方原文，抓取时直接写
+#      statementZhMd），英文题（少数 P 题有英文版）由每小时 fetch.yml 的 AI 翻译
+#      阶段统一处理（scripts/fetch.mjs 的翻译平台列表已含 luogu）。
+#
+# 预算：--problems 默认 30 分钟 + --contests 15 分钟，加上 npm ci 与 Playwright
+# 安装，最坏约 50 分钟，timeout 60 分钟留余量。--minutes 到点脚本自动存档退出，
+# 未完成的题号下一轮继续（断点续跑，绝不删除已有完整数据）。
+#
+# 注意：数据提交信息必须带 [skip ci]（让 GitHub Actions 不再重复跑 npm test +
+# build），但**绝不能加 [vercel skip]** —— 数据是构建期事实，跳过 Vercel 构建等于
+# 让站点停在旧快照（见 AGENTS.md §5 与 §6 第 16 条）。
+name: Fetch luogu data
+
+on:
+  schedule:
+    # 每日一次（UTC 02:13 = 北京 10:13，与 fetch.yml 的 23 分、cf-gyms 的 20:47
+    # 错峰，规避 GitHub 定时任务高峰丢弃）。
+    - cron: "13 2 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "完整题面目标总数（P1000 起递增，已完整的题计入目标）"
+        default: "3500"
+      contest_pages:
+        description: "比赛列表翻页数（每页已结束公开赛）"
+        default: "10"
+      problem_budget:
+        description: "比赛题面额外抓取上限（题）"
+        default: "200"
+      minutes:
+        description: "题目阶段时间预算（分钟，到点存档退出，下轮续跑）"
+        default: "30"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-luogu
+  cancel-in-progress: false
+
+jobs:
+  fetch-luogu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium (洛谷匿名抓取需要真实浏览器)
+        run: npx playwright install --with-deps chromium
+
+      # xvfb-run 给有头浏览器留一个显示（脚本默认 headless；设 LUOGU_HEADLESS=0
+      # 调试时不必再改命令）。不装 poppler-utils：洛谷没有 PDF 题面。
+      - name: Fetch luogu problems (cursor-based, resumable)
+        run: |
+          xvfb-run -a node scripts/fetch-luogu.mjs \
+            --problems \
+            --target "${{ github.event.inputs.target || '3500' }}" \
+            --minutes "${{ github.event.inputs.minutes || '30' }}"
+
+      # 比赛阶段只翻列表页 + 补少量题面，预算固定 15 分钟；短跑用 headless 即可。
+      - name: Fetch luogu contests
+        run: |
+          node scripts/fetch-luogu.mjs \
+            --contests \
+            --pages "${{ github.event.inputs.contest_pages || '10' }}" \
+            --problem-budget "${{ github.event.inputs.problem_budget || '200' }}" \
+            --minutes "15"
+
+      - name: Commit & push data updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No data changes — skip commit."
+          else
+            git commit -m "data: luogu fetch $(date -u +%FT%TZ) [skip ci]"
+            # push 前先 rebase（与 fetch.yml 同款范式）：checkout 与 push 之间的窗口内
+            # 任何人工 push / 其它数据工作流的提交都会让本轮抓取成果丢失。重试 3 次。
+            for i in 1 2 3; do
+              if git push origin HEAD:main; then
+                echo "push ok (attempt $i)"
+                exit 0
+              fi
+              echo "push conflict, rebase and retry ($i/3)"
+              git fetch origin main
+              git pull --rebase --autostash origin main || exit 1
+            done
+            echo "push failed after 3 attempts"
+            exit 1
+          fi

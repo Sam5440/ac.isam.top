@@ -29,7 +29,9 @@ concurrency:
 jobs:
   fetch-gyms:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # 增量（38 分钟题面预算）+ ICPC/CCPC backlog（15 分钟）+ 两次 verify，
+    # 最坏约 60 分钟，留 10 分钟给安装与提交。
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
 
@@ -68,6 +70,31 @@ jobs:
             --max-problem-pages "${{ github.event.inputs.max_problem_pages || '300' }}" \
             --minutes "${{ github.event.inputs.minutes || '35' }}"
 
+      # ICPC/CCPC 20 年真题 backlog：--title-match 只处理标题命中 icpc|ccpc 的 gym，
+      # 并跳过 standings 准入判定；--since 2006-01-01 覆盖 ICPC/CCPC 区域赛起点；
+      # --no-sweep 省掉 ID 探测预算，专跑题面。断点续跑靠同一份 .attempts.json
+      # 失败账本，跑不完下一轮接着补。
+      # continue-on-error：backlog 未清零时这一步可能因网络/质询中途失败，但已抓到的
+      # 题面必须照常提交（下面的 commit 步骤不能被它挡掉）。
+      - name: Fetch ICPC/CCPC backlog
+        continue-on-error: true
+        env:
+          CF_HEADLESS: "0"
+          TRANSLATE_BASE_URL: ${{ secrets.TRANSLATE_BASE_URL }}
+          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+          TRANSLATE_MODEL: ${{ secrets.TRANSLATE_MODEL }}
+          PDF_FORMAT_BASE_URL: ${{ secrets.PDF_FORMAT_BASE_URL }}
+          PDF_FORMAT_API_KEY: ${{ secrets.PDF_FORMAT_API_KEY }}
+          PDF_FORMAT_MODEL: ${{ secrets.PDF_FORMAT_MODEL }}
+          CF_HANDLE: ${{ secrets.CF_HANDLE }}
+          CF_PASSWORD: ${{ secrets.CF_PASSWORD }}
+        run: |
+          xvfb-run -a node scripts/fetch-cf-gyms.mjs --mode problems \
+            --title-match 'icpc|ccpc' \
+            --since 2006-01-01 \
+            --no-sweep \
+            --minutes 15
+
       - name: Commit & push data updates
         run: |
           git config user.name "github-actions[bot]"
@@ -95,3 +122,15 @@ jobs:
       # 提交后校验：缺漏会让 job 变红（数据已落地，缺口在下一轮自动重试/repair）
       - name: Verify completeness (fail on gaps)
         run: node scripts/fetch-cf-gyms.mjs --mode verify
+
+      # ICPC/CCPC backlog 的独立校验：只对 --title-match 命中集合报缺口。
+      # backlog 尚未清零（约 400 场，每日 15 分钟预算要跑很久），所以这里
+      # continue-on-error: true —— 上面的严格 verify 仍然只管原增量集合，保持
+      # 「零缺漏」的失败语义不被这次新增长跑稀释。
+      # 待 backlog 清零后应去掉 continue-on-error，让它也变成硬门。
+      - name: Verify ICPC/CCPC backlog
+        continue-on-error: true
+        run: |
+          node scripts/fetch-cf-gyms.mjs --mode verify \
+            --title-match 'icpc|ccpc' \
+            --since 2006-01-01

@@ -1,8 +1,8 @@
 # AC 题库 · ac.yslsy.top
 
-**AtCoder / Codeforces / Codeforces Gyms / 牛客竞赛的自动抓取中文题库**：完整题面、样例数据、难度分级，AI 翻译为简体中文，随 GitHub Actions 持续更新，部署于 Vercel。
+**AtCoder / Codeforces / Codeforces Gyms / 牛客竞赛 / 洛谷的自动抓取中文题库**：完整题面、样例数据、难度分级，AI 翻译为简体中文，随 GitHub Actions 持续更新，部署于 Vercel。
 
-> 当前收录 **16,000+ 道题目 / 4,800+ 场比赛**（四平台合计，随 CI 每小时增长）。UI 与工程结构参考 [ys_problem_web](https://github.com/Sam5440/ys_problem_web)（[ysdaily.isam.top](https://ysdaily.isam.top/)）。
+> 当前收录 **26,000+ 道题目 / 6,000+ 场比赛**（五平台合计，随 CI 每日增长）。UI 与工程结构参考 [ys_problem_web](https://github.com/Sam5440/ys_problem_web)（[ysdaily.isam.top](https://ysdaily.isam.top/)）。
 >
 > 📖 **新手必看**：查看带有完整图文细节的 **[完整使用教程（docs/GUIDE.md）](docs/GUIDE.md)**，3 分钟快速上手读题、编译对拍、AI 助手、模拟赛与离线使用。
 
@@ -12,7 +12,8 @@
 
 ### 题库与比赛
 - **题库**（`/problems`）：全部收录题目，按平台 / 难度带 / 关键词筛选，服务端分页
-- **比赛**（`/contests`）：ABC / ARC / AGC、Codeforces Div. 1–4 / Div. 1+2、Codeforces Gym、牛客周赛 / 小白月赛 / 练习赛 / 挑战赛；按类型与站点分组筛选，50 条/页分页；进入单场查看题目清单
+- **比赛**（`/contests`）：ABC / ARC / AGC、Codeforces Div. 1–4 / Div. 1+2、Codeforces Gym、牛客周赛 / 小白月赛 / 练习赛 / 挑战赛、洛谷公开赛；按类型与站点分组筛选，50 条/页分页；进入单场查看题目清单
+- **五平台**：AtCoder / Codeforces / CF Gyms / 牛客 / 洛谷。洛谷与牛客为服务端中文官方题面（来源芯片「官方中文」），其余平台走 AI 翻译；CF Gym 另按标题匹配持续抓取 ICPC / CCPC 近二十年真题，牛客历史场次由独立工作流逐轮补齐题面
 - **比赛日历**（`/calendar`）：基于 Clist API 的周网格月历（前 N 天 / 后 M 天），勾选站点筛选，比赛开始时间本地化展示
 - **题目页**（`/problems/[platform]/[id]`）：
   - 完整题面**逐段对照**翻译：CI 存档 AI 译文 + 访客浏览器本机实时机器翻译（DeepL / 有道 / 彩云 / 讯飞，3s 节流轮转，IndexedDB 缓存）+ **AI 外置**（用户自己的 OpenAI 兼容接口，Key 仅存本机），每段标注来源芯片
@@ -48,14 +49,17 @@
 | --- | --- | --- | --- |
 | AtCoder (ABC/ARC/AGC) | [kenkoooo](https://kenkoooo.com/atcoder/) `resources/*.json` | `atcoder.jp/contests/{cid}/tasks/{pid}?lang=en`（HTTP 抓取） | problem-models 实验难度 ⌀ |
 | Codeforces | [CF API](https://codeforces.com/api) `contest.list` / `problemset.problems` | `codeforces.com/contest/{id}/problems`（**Playwright 真实 Chromium** 过 Cloudflare） | CF rating |
-| Codeforces Gyms（`data/cf-gyms`） | `codeforces.com/gyms/page/N` 全列表扫描 + **ID 区间逐个补扫**（隐藏 gym 也不漏） | gym 页面题面链接为权威集合逐题抓取；PDF 题面提取文字入库 | 未评级（准入规则见下） |
-| 牛客竞赛（官方赛） | `ac.nowcoder.com/acm/contest/vip-index?topCategoryFilter=13`（HTML 内嵌 `data-json`） | `problem-list` JSON + `/acm/contest/{cid}/{index}` 服务端渲染题面（`equation?tex=` SVG 公式还原为 `$…$`） | 未评级 |
+| Codeforces Gyms（`data/cf-gyms`） | `codeforces.com/gyms/page/N` 全列表扫描 + **ID 区间逐个补扫**（隐藏 gym 也不漏） | gym 页面题面链接为权威集合逐题抓取；PDF 题面提取文字入库；另有每日 `--title-match 'icpc\|ccpc' --since 2006-01-01` 定向回填 ICPC/CCPC 真题 | 未评级（准入规则见下） |
+| 牛客竞赛（官方赛） | `ac.nowcoder.com/acm/contest/vip-index?topCategoryFilter=13`（HTML 内嵌 `data-json`）；历史场次经 `vip-end-index` 列表 + contest id 探测补齐 | `problem-list` JSON + `/acm/contest/{cid}/{index}` 服务端渲染题面（`equation?tex=` SVG 公式还原为 `$…$`）；历史题面由每日工作流分轮补 | 未评级 |
+| 洛谷（`data/luogu`） | 匿名 Playwright（首次访问让挑战 cookie 落地），题号从 P1000 起递增探测 + 比赛列表翻页 | `luogu.com.cn/problem/P{n}` 服务端渲染中文题面（官方原文直接入库） | 未评级 |
 
 **Gym 拉取准入**（两条规则，判定持久化在 `contests.json` 的 `pullDecision` / `reuseOf`）：① 题名唯一命中站内 Codeforces 题库 → 只存 `reuseOf` 存根复用原题面，不重复保存；② gym 官方发起或任一题 standings 通过人数 > 100，二者都不满足的场次不拉题面。
 
-**完整性契约**（cf-gyms 零缺漏四层保障）：列表全扫 → ID 区间补扫（`100001..最大+25`）→ 题面失败进 `.attempts.json` 重试账本 → `--mode verify` 枚举一切缺失并以退出码 1 告警，缺漏永远可见不静默。
+**完整性契约**（cf-gyms 零缺漏四层保障）：列表全扫 → ID 区间补扫（`100001..最大+25`）→ 题面失败进 `.attempts.json` 重试账本 → `--mode verify` 枚举一切缺失并以退出码 1 告警，缺漏永远可见不静默。**ICPC/CCPC 定向补齐**用 `--title-match` 显式覆盖准入规则 ②（标题命中即视为准入），并支持 `--since` 按年份下限过滤；该判定只对当次运行生效、不落盘，`--mode verify` 同样接受这两个参数（只对命中集合报缺口）。
 
-牛客题面为中文，抓取时直接存为译文（来源芯片显示「官方中文」），不消耗 AI 翻译额度。
+牛客与洛谷题面为中文，抓取时直接存为译文（来源芯片显示「官方中文」），不消耗 AI 翻译额度；洛谷带英文原版的少量题目仍会走 AI 翻译。
+
+**历史存量持续补齐**：CF Gym 的 ICPC/CCPC 真题、牛客历史官方赛与其题面分别由两个每日工作流分轮抓取，跑不完存档退出、下一轮从断点继续，因此题库数量会随时间增长而非一次性到位。
 
 浏览器端编译器：C++ 运行时构建期经 codeload 自 `Sam5440/ys_problem_web` 的 `data/runtime` 分支注入 `public/compiler/`（同一维护者的构建）；Python 走 jsDelivr CDN + Cache API。
 
@@ -99,11 +103,13 @@ lib/
   changelog.js              # 站点更新日志（设置页「关于」的唯一来源）
   view-history.js tags.js contest-type.js platforms.js toast.js settings-io.js
 scripts/
-  fetch.mjs                 # ★ 主数据管道（AtCoder/CF/牛客 抓取 + 回填 + AI 翻译 + 索引）
-  fetch-cf-gyms.mjs         # ★ cf-gyms 抓取（列表全扫/ID 补扫/题面/verify 完整性校验）
+  fetch.mjs                 # ★ 主数据管道（AtCoder/CF/牛客 抓取 + 回填 + AI 翻译 + 索引，翻译含洛谷）
+  fetch-cf-gyms.mjs         # ★ cf-gyms 抓取（列表全扫/ID 补扫/题面/verify；--title-match 定向 ICPC/CCPC）
+  fetch-luogu.mjs           # ★ 洛谷抓取（题号递增补库 + 比赛题单，游标在 .cache/luogu-state.json）
+  nowcoder-history.mjs      # ★ 牛客历史场次/开始时间/题面补齐（--scan --times --statements，断点续跑）
   build-index.mjs           # 重建 data/index.json
   fetch-runtime.mjs         # 构建期下载浏览器 C++ 编译运行时到 public/compiler/
-  lib/                      # 抓取子模块（atcoder/cf/nowcoder/html2md/llm/translate/store/http/ci-log）
+  lib/                      # 抓取子模块（atcoder/cf/nowcoder/luogu/html2md/llm/translate/store/http/ci-log）
   cf_gyms_ui.py translate-web.py refetch-nowcoder.mjs backfill-all.mjs # 辅助工具
 data/                       # 提交进仓库的数据（构建期读取，勿手改）
   {platform}/contests.json + problems/{id}.json
@@ -113,7 +119,9 @@ test/                       # node --test 单元测试（纯函数 + 注入，�
 e2e/                        # Playwright 视觉验证脚本
 .github/workflows/
   fetch.yml                 # 每小时主管道（三平台抓取+翻译 → gym 尾阶段回填+翻译）
-  fetch-cf-gyms.yml         # 每天 20:47 UTC cf-gyms 大批量回填 + verify 校验
+  fetch-cf-gyms.yml         # 每天 20:47 UTC cf-gyms 增量 + ICPC/CCPC backlog + verify 校验
+  fetch-luogu.yml           # 每天 02:13 UTC 洛谷题库补库 + 比赛题单
+  nowcoder-history.yml      # 每天 03:37 UTC 牛客历史场次 / 开始时间 / 题面补齐
   ci.yml                    # PR 检查（单测 + 构建）
 ```
 
@@ -144,6 +152,17 @@ npm test                             # 单元测试（node --test）
 node scripts/fetch-cf-gyms.mjs               # 增量
 node scripts/fetch-cf-gyms.mjs --mode verify # 完整性校验（缺漏退出码 1）
 node scripts/fetch-cf-gyms.mjs --mode status # 进度统计
+# 只抓标题命中 ICPC/CCPC 的 gym（跳过 standings 准入）
+node scripts/fetch-cf-gyms.mjs --mode problems --title-match 'icpc|ccpc' --since 2006-01-01 --no-sweep --minutes 15
+
+# 洛谷（独立管线，游标在 .cache/luogu-state.json，断点续跑）
+node scripts/fetch-luogu.mjs --problems --target 3500 --minutes 30
+node scripts/fetch-luogu.mjs --contests --pages 10 --problem-budget 200 --minutes 15
+node scripts/fetch-luogu.mjs --status
+
+# 牛客历史场次 / 开始时间 / 题面补齐（断点续跑）
+node scripts/nowcoder-history.mjs --scan --times --statements --budget 1500 --minutes 45
+node scripts/nowcoder-history.mjs --status
 ```
 
 `.env.local`（已 gitignore）：
@@ -160,8 +179,10 @@ CLIST_API_KEY=…                                            # 仅本地/CI 抓�
 
 | Workflow | 频率 | 内容 |
 | --- | --- | --- |
-| `fetch.yml` | 每小时（cron `23 * * * *`） | 抓取 Clist 前 30 天～后 60 天日程快照 → 扫描最近 3 场 ABC / 1 场 ARC / 1 场 AGC / 3 场 CF / 2 场牛客，抓新比赛全部题面 → 回填 10 道历史题面 → AI 翻译（并发 4，失败下次重试，单次上限 120）→ **cf-gyms 尾阶段**：小预算 gym 题面回填（10 分钟 / 60 页）+ gym 缺译题面 CI 翻译（上限 40，gym 题默认走 CI 翻译）→ 重建索引 → 有变更则 bot 提交推送 |
-| `fetch-cf-gyms.yml` | 每天 20:47 UTC | cf-gyms 增量：新赛列表 + ID 补扫 + 题面回填（38 分钟预算，到点存档退出续跑无缝） |
+| `fetch.yml` | 每小时（cron `23 * * * *`） | 抓取 Clist 前 30 天～后 60 天日程快照 → 扫描最近 3 场 ABC / 1 场 ARC / 1 场 AGC / 3 场 CF / 2 场牛客，抓新比赛全部题面 → 回填 10 道历史题面 → AI 翻译（并发 4，失败下次重试，单次上限 120，含洛谷英文题）→ **cf-gyms 尾阶段**：小预算 gym 题面回填（10 分钟 / 60 页）+ gym 缺译题面 CI 翻译（上限 40，gym 题默认走 CI 翻译）→ 重建索引 → 有变更则 bot 提交推送 |
+| `fetch-cf-gyms.yml` | 每天 20:47 UTC | cf-gyms 增量：新赛列表 + ID 补扫 + 题面回填（35 分钟预算）→ **ICPC/CCPC backlog**（`--title-match 'icpc\|ccpc' --since 2006-01-01 --no-sweep`，15 分钟，失败不阻断提交）→ 提交 → 严格 verify（原增量集合，缺漏退出码 1）+ ICPC/CCPC 独立 verify（尚未清零，暂不阻断） |
+| `fetch-luogu.yml` | 每天 02:13 UTC | 洛谷题库补库（P1000 起递增，`--target` 默认 3500，30 分钟）+ 比赛列表与题单（10 页 / 200 题 / 15 分钟）；题面为中文原文直接入库，不跑翻译，英文题交由每小时主管道 |
+| `nowcoder-history.yml` | 每天 03:37 UTC | 牛客历史补齐：`--scan` 枚举历史官方赛 → `--times` 补开始时间 → `--statements` 补题面（`--budget` 默认 1500、`--minutes` 默认 45），断点续跑 |
 | `ci.yml` | push / PR | `npm test` + `npm run build` |
 
 每轮定时抓取 CI 分页读取 Clist 后只更新一次 `data/clist.json`，失败保留上一份。快照随 Vercel 构建打包，比赛日历与首页未来比赛在本地筛选；进入页面、调整日期或切换站点都不会请求 `/api/contests/clist` 或 Clist 上游。新部署生效后使用新快照。
@@ -216,7 +237,7 @@ vercel --prod
 
 ## 声明
 
-题面与样例版权归 AtCoder / Codeforces / 牛客及各出题人所有；中文翻译由 AI 生成，仅供学习交流。
+题面与样例版权归 AtCoder / Codeforces / 牛客 / 洛谷及各出题人所有；中文翻译由 AI 生成，仅供学习交流。
 `/ci` → 展开运行和作业 →「查看完整过程日志」读取 `ci-logs` 分支的 `jobs/<jobId>.log`，支持搜索、阶段筛选和用量解析。`archive-logs.yml` 在三个业务工作流结束后用自带的 `GITHUB_TOKEN` 下载 GitHub 已脱敏的输出并写入文本文件。该孤儿分支只存日志，因此在根目录带一份 `vercel.json`（`ignoreCommand: "exit 0"`），加上 main 的 `git.deploymentEnabled: { "ci-logs": false }`，保证归档 push 不会触发 Vercel 构建，也不会再报 `NEXT_NO_VERSION`。查看归档无需配置 Vercel 凭据。要补录旧运行，可执行 `gh workflow run archive-logs.yml -f run_id=<运行ID>`。GitHub 已清理或未生成的日志无法补录。可选的 `CI_LOG_READ_TOKEN`（仅本仓库 Actions: Read）只用于未归档日志的兼容回退。
 
 CI 翻译会把逐次请求的服务商 `usage` 存入 `ci-log.json`，并写入作业日志的 `[ai-usage]` 行。缓存命中率为缓存命中的输入 token 除以该请求的全部输入 token；历史未记录、服务商未报告或输入为零时显示「未知」。

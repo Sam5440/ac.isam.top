@@ -1,0 +1,91 @@
+# 牛客历史比赛 / 题面补齐 —— 独立工作流，与每小时主管道 fetch.yml 分离。
+#
+# 为什么独立：
+#   1) 主管道只扫「最近 N 场牛客官方赛」的新题面（--nc 默认 2），历史存量
+#      （1424 场官方赛、总计 7577 题，其中约 2400 题题面待补）靠这条单独的长跑
+#      管线慢慢磨平；塞进 fetch.yml 会挤掉当场比赛与翻译预算。
+#   2) 脚本是匿名 Playwright，自带断点：游标与失败账本写在
+#      .cache/nowcoder-history/（已 gitignore）。--minutes 到点或 SIGTERM 时保存
+#      游标退出，下一轮从断点继续（scan → times → statements 顺序执行）。
+#   3) --statements 只补缺失题面：已完整的题跳过，失败不动旧文件，所以每日重复
+#      运行不会覆盖已有数据，也不消耗 AI 翻译额度（牛客题面本身就是中文官方原文）。
+#
+# 预算：--budget 默认 1500 题、--minutes 默认 45，加 npm ci 与 Playwright 安装，
+# 最坏约 55 分钟，timeout 60 分钟。不加 xvfb-run：nowcoder-browser.mjs 默认
+# headless，CI 无需显示服务。
+#
+# 注意：提交信息带 [skip ci]（只为跳过 GitHub Actions 的重复测试与构建），
+# **绝不能加 [vercel skip]** —— 数据提交必须触发 Vercel 重新构建，否则站点会停在
+# 旧快照（见 AGENTS.md §5 与 §6 第 16 条）。
+name: Fetch nowcoder history
+
+on:
+  schedule:
+    # 每日一次（UTC 03:37 = 北京 11:37，与 02:13 的洛谷、20:47 的 cf-gyms 错峰）。
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "本轮最多补多少道题面（已完整的题跳过、不计入）"
+        default: "1500"
+      minutes:
+        description: "本轮时间预算（分钟，到点保存游标退出，下轮续跑）"
+        default: "45"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nowcoder-history
+  cancel-in-progress: false
+
+jobs:
+  nowcoder-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium (牛客匿名抓取，headless)
+        run: npx playwright install --with-deps chromium
+
+      # 三种模式一起跑：先枚举历史官方赛（补充 contests.json），再给缺开始时间的
+      # 场次补时间，最后按时间倒序补题面（--budget 限题数）。
+      - name: Scan history + fill times + backfill statements
+        run: |
+          node scripts/nowcoder-history.mjs \
+            --scan --times --statements \
+            --budget "${{ github.event.inputs.budget || '1500' }}" \
+            --minutes "${{ github.event.inputs.minutes || '45' }}"
+
+      - name: Commit & push data updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No data changes — skip commit."
+          else
+            git commit -m "data: nowcoder history $(date -u +%FT%TZ) [skip ci]"
+            # push 前先 rebase（与 fetch.yml 同款范式）：checkout 与 push 之间的窗口内
+            # 任何人工 push / 其它数据工作流的提交都会让本轮补题成果丢失。重试 3 次。
+            for i in 1 2 3; do
+              if git push origin HEAD:main; then
+                echo "push ok (attempt $i)"
+                exit 0
+              fi
+              echo "push conflict, rebase and retry ($i/3)"
+              git fetch origin main
+              git pull --rebase --autostash origin main || exit 1
+            done
+            echo "push failed after 3 attempts"
+            exit 1
+          fi
