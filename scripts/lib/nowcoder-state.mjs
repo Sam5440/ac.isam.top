@@ -288,7 +288,8 @@ export function readAccessState({
   const mergedFromCache = accessChanged(base, merged);
   const source = fromData ? 'data' : hasLegacy ? 'legacy-cache' : 'default';
 
-  if (persist && (mergedFromCache || !fromData)) {
+  // 只有并集带来新条目时才落盘：`--status` 不该凭空在仓库里创建空账本
+  if (persist && mergedFromCache) {
     merged.updatedAt = new Date().toISOString();
     writeJson(statePath, merged);
   }

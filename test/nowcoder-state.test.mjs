@@ -5,10 +5,17 @@ import os from 'node:os';
 import path from 'node:path';
 
 import {
+  ACCESS_STATE_PATH,
   DEFAULT_FLOOR,
   HISTORY_STATE_PATH,
+  accessChanged,
+  accessCounts,
+  mergeAccess,
   mergeRefetchedProblem,
   mergeState,
+  normalizeAccess,
+  readAccessState,
+  writeAccessState,
   normalizeState,
   planContest,
   readHistoryState,
@@ -169,4 +176,97 @@ test('mergeRefetchedProblem: 重抓只换题面，已有机器译文原样保留
   assert.equal(mergeRefetchedProblem(prev, zhNext).statementZhMd, '新原文');
   // 没有任何旧记录
   assert.deepEqual(mergeRefetchedProblem(null, next), next);
+});
+
+test('normalizeAccess: 旧版数组 / 脏输入都归成 {id: {at, reason}}', () => {
+  // 旧版格式就是 id 字符串数组
+  const legacy = normalizeAccess({ paid: ['133885', '133884', 'oops', ''], signup: ['142090'] });
+  assert.deepEqual(Object.keys(legacy.paid).sort(), ['133884', '133885']);
+  assert.equal(legacy.paid['133885'].at, null);
+  assert.deepEqual(Object.keys(legacy.signup), ['142090']);
+
+  // 空 / null / 半截 JSON
+  const empty = normalizeAccess(null);
+  assert.equal(empty.format, 'ac-nowcoder-access-state');
+  assert.deepEqual([empty.paid, empty.signup, empty.empty], [{}, {}, {}]);
+  assert.deepEqual(normalizeAccess({ empty: { '19305': { at: '2026-12-06T17:26:18.120Z', reason: '空题单' } } }).empty['19305'], {
+    at: '2026-12-06T17:26:18.120Z',
+    reason: '空题单',
+  });
+});
+
+test('mergeAccess: 三类账本求并集（幂等，不丢原因/时间）', () => {
+  const a = normalizeAccess({ paid: { 133885: { at: '2026-01-01T00:00:00Z', reason: 'paid-contest' } } });
+  const b = normalizeAccess({
+    paid: { 133885: { at: '2026-02-02T00:00:00Z' }, 133884: { at: null } },
+    signup: { 142090: {} },
+  });
+  const merged = mergeAccess(a, b);
+  assert.deepEqual(Object.keys(merged.paid).sort(), ['133884', '133885']);
+  assert.equal(merged.paid['133885'].at, '2026-01-01T00:00:00Z', '保留先出现的时间');
+  assert.equal(merged.paid['133885'].reason, 'paid-contest');
+  assert.deepEqual(Object.keys(merged.signup), ['142090']);
+
+  // 幂等：再并一次不变
+  assert.deepEqual(mergeAccess(merged, merged), merged);
+  assert.equal(accessChanged(merged, mergeAccess(merged, b)), false);
+  assert.equal(accessChanged(merged, mergeAccess(merged, normalizeAccess({ paid: ['133886'] }))), true);
+});
+
+test('readAccessState: 优先仓库文件，缺失时从 .cache 三个旧账本迁移并落盘', () => {
+  const dir = tmp();
+  const statePath = path.join(dir, 'access-state.json');
+  const legacyPaths = {
+    paid: path.join(dir, 'paid.json'),
+    signup: path.join(dir, 'signup.json'),
+    empty: path.join(dir, 'empty-contests.json'),
+  };
+
+  // 全缺 → 默认空账本，不写盘
+  const none = readAccessState({ statePath, legacyPaths });
+  assert.equal(none.source, 'default');
+  assert.equal(fs.existsSync(statePath), false);
+  assert.deepEqual(accessCounts(none.state), { paid: 0, signup: 0, empty: 0 });
+
+  // 只有 .cache 旧账本（两种旧格式：数组 + {id:{at}}）→ 迁移成一份仓库文件
+  fs.writeFileSync(legacyPaths.paid, JSON.stringify(['133885', '133884']));
+  fs.writeFileSync(legacyPaths.signup, JSON.stringify(['142090']));
+  fs.writeFileSync(legacyPaths.empty, JSON.stringify({ 19305: { at: '2026-12-06T17:26:18.120Z', reason: 'empty' } }));
+  const migrated = readAccessState({ statePath, legacyPaths });
+  assert.equal(migrated.source, 'legacy-cache');
+  assert.equal(migrated.migrated, true);
+  assert.deepEqual(accessCounts(migrated.state), { paid: 2, signup: 1, empty: 1 });
+  assert.ok(fs.existsSync(statePath), '迁移后仓库文件必须存在');
+
+  // 之后以仓库文件为准；旧账本继续追加时求并集（幂等，不会互相覆盖）
+  fs.writeFileSync(legacyPaths.paid, JSON.stringify(['133886']));
+  const again = readAccessState({ statePath, legacyPaths });
+  assert.equal(again.source, 'data');
+  assert.equal(again.migrated, false);
+  assert.deepEqual(accessCounts(again.state), { paid: 3, signup: 1, empty: 1 });
+  assert.deepEqual(accessCounts(readAccessState({ statePath, legacyPaths }).state), { paid: 3, signup: 1, empty: 1 });
+});
+
+test('writeAccessState: 原子写 + 体积可控（275 条 < 50KB）', () => {
+  const dir = tmp();
+  const statePath = path.join(dir, 'access-state.json');
+  const paid = {};
+  for (let i = 0; i < 188; i++) paid[String(130000 + i)] = { at: '2026-12-06T18:26:00.000Z', reason: 'paid-contest' };
+  const signup = {};
+  for (let i = 0; i < 73; i++) signup[String(110000 + i)] = { at: '2026-12-06T18:26:00.000Z', reason: 'signup-required' };
+  const empty = {};
+  for (let i = 0; i < 14; i++) empty[String(18000 + i)] = { at: '2026-12-06T18:26:00.000Z', reason: 'empty problem-list' };
+
+  const written = writeAccessState({ paid, signup, empty }, { statePath });
+  assert.deepEqual(accessCounts(written), { paid: 188, signup: 73, empty: 14 });
+  const raw = fs.readFileSync(statePath, 'utf8');
+  assert.ok(Buffer.byteLength(raw) < 50 * 1024, `账本应 < 50KB，实际 ${Buffer.byteLength(raw)}B`);
+  assert.deepEqual(accessCounts(readAccessState({ statePath, legacyPaths: {} }).state), { paid: 188, signup: 73, empty: 14 });
+});
+
+test('ACCESS_STATE_PATH 指向仓库内 data/nowcoder/access-state.json', () => {
+  assert.equal(
+    path.relative(process.cwd(), ACCESS_STATE_PATH),
+    path.join('data', 'nowcoder', 'access-state.json'),
+  );
 });
