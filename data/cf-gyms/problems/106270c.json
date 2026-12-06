@@ -4,7 +4,7 @@
   "contestId": 106270,
   "index": "C",
   "title": "Gas Reservoir",
-  "titleZh": null,
+  "titleZh": "天然气藏",
   "url": "https://codeforces.com/gym/106270/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "Consider a three-dimensional grid of size $X \\times Y \\times Z$, representing underground layers. The $(x, y)$ plane corresponds to the horizontal surface, while the $z$-axis represents depth below the surface, with $z = 0$ denoting the topmost layer.\n\nEach cell of the grid is of exactly one of the following two types:\n\n- **Rock**: denoted by the character '#'.\n- **Gas**: denoted by the character '.', where each gas cell contains exactly $1$ unit of gas.\n\nA **reservoir** is defined as a maximal connected component of gas cells. Two gas cells are considered adjacent if and only if they share a common face. More formally, a gas cell with coordinates $(x, y, z)$ is adjacent to another gas cell if their coordinates differ by exactly $1$ in one of the three dimensions and are equal in the other two dimensions; that is, the adjacent coordinates are $(x \\pm 1, y, z)$, $(x, y \\pm 1, z)$, or $(x, y, z \\pm 1)$.\n\nYou may dig a borehole from the surface. A **borehole** is defined by choosing a surface coordinate $(x, y)$ and drilling vertically downward through all depths from the top layer $(z = 0)$ to the bottom layer $(z = Z - 1)$.\n\nDuring drilling, the drill passes through both rock and gas cells. Whenever the drill encounters a gas cell, it immediately collects the entire reservoir containing that cell. Drilling continues downward and may intersect multiple reservoirs at different depths. Each reservoir is collected at most once, even if the drill intersects it multiple times within the same vertical column. Each gas cell contributes exactly $1$ unit to the total collected gas.\n\nThus, drilling a borehole at surface coordinates $(x, y)$ collects the total amount of gas contained in all distinct reservoirs that include at least one gas cell in the vertical column $(x, y, 0), (x, y, 1), \\dots, (x, y, Z - 1)$.\n\nYour task is to determine the maximum total amount of gas that can be collected by drilling a single borehole at an optimal choice of surface coordinates $(x, y)$.\n\n## Input\n\nThe first line of the input contains a single integer $T (1 \\le T \\le 10)$ — the number of test cases.\n\nThe first line of each test case is a blank line. The second line of each test case contains three space-separated integers $X$, $Y$ and $Z$ $(1 \\le X, Y, Z \\le 50)$ — the dimensions of the grid. The third line of each test case is a blank line. Then follow $Z$ layers, from top ($z = 0$) to bottom ($z = Z - 1$).\n\nEach layer consists of $X$ lines, each containing a string of length $Y$, consisting only '#' (rock) and '.' (gas). Consecutive layers are separated by a blank line.\n\n## Output\n\nFor each test case, output a single integer in a line — the maximum total number of gas units that can be collected by drilling exactly one borehole.",
-  "statementZhMd": null,
+  "statementZhMd": "<statement>\n考虑一个大小为 $X \\times Y \\times Z$ 的三维网格，表示地下岩层。$(x, y)$ 平面对应水平地表，$z$ 轴表示地表以下的深度，其中 $z = 0$ 表示最上层。\n\n网格中的每个单元格恰好属于以下两种类型之一：\n\n- **岩石**：用字符 '#' 表示。\n- **天然气**：用字符 '.' 表示，每个天然气单元格恰好含有 $1$ 单位天然气。\n\n**气藏**定义为天然气单元格构成的一个极大连通分量。当且仅当两个天然气单元格共用一个面时，认为它们相邻。更形式化地说，坐标为 $(x, y, z)$ 的天然气单元格与另一个天然气单元格相邻，当且仅当它们的坐标在三个维度中的某一个维度上恰好相差 $1$，而在另外两个维度上相同；也就是说，相邻单元格的坐标为 $(x \\pm 1, y, z)$、$(x, y \\pm 1, z)$ 或 $(x, y, z \\pm 1)$。\n\n你可以从地表钻一个钻孔。一个**钻孔**由所选的地表坐标 $(x, y)$ 确定，并从最上层 $(z = 0)$ 竖直向下钻至最下层 $(z = Z - 1)$，贯穿所有深度。\n\n钻探过程中，钻头会穿过岩石和天然气单元格。每当钻头遇到一个天然气单元格时，就会立即采集该单元格所属气藏中的全部天然气。钻探会继续向下进行，并可能在不同深度穿过多个气藏。每个气藏最多只会被采集一次，即使钻头在同一竖直列中多次穿过该气藏也是如此。每个天然气单元格为采集总量贡献恰好 $1$ 单位天然气。\n\n因此，在地表坐标 $(x, y)$ 处钻孔，采集到的天然气总量为所有不同气藏所含的天然气总量之和，其中每个气藏都至少包含竖直列 $(x, y, 0), (x, y, 1), \\dots, (x, y, Z - 1)$ 中的一个天然气单元格。\n\n你的任务是确定：通过最优地选择地表坐标 $(x, y)$ 并仅钻一个钻孔，最多能够采集多少单位天然气。\n\n## 输入格式\n\n输入的第一行包含一个整数 $T (1 \\le T \\le 10)$，表示测试用例的数量。\n\n每个测试用例的第一行是一个空行。第二行包含三个以空格分隔的整数 $X$、$Y$ 和 $Z$ $(1 \\le X, Y, Z \\le 50)$，表示网格的尺寸。第三行是一个空行。接下来按从最上层（$z = 0$）到最下层（$z = Z - 1$）的顺序给出 $Z$ 层。\n\n每层由 $X$ 行组成，每行包含一个长度为 $Y$ 的字符串，且仅由 '#'（岩石）和 '.'（天然气）组成。相邻两层之间用一个空行分隔。\n\n## 输出格式\n\n对于每个测试用例，在单独一行输出一个整数，表示恰好钻一个钻孔所能采集到的天然气单位数的最大值。\n</statement>",
   "samples": [
     {
       "input": "2\n\n2 2 3\n\n.#\n#.\n\n..\n..\n\n##\n#.\n\n1 2 2\n\n.#\n\n#.\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:44:51.646Z"
+  "fetchedAt": "2026-12-06T17:44:51.646Z",
+  "translatedAt": "2026-12-06T18:25:00.985Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

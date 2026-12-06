@@ -1,0 +1,30 @@
+{
+  "id": "106017c",
+  "platform": "cf-gyms",
+  "contestId": 106017,
+  "index": "C",
+  "title": "Aboreo Warehouse",
+  "titleZh": "Aboreo 仓库",
+  "url": "https://codeforces.com/gym/106017/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 800,
+  "memoryLimitMb": 256,
+  "statementMd": "You are responsible for a company that produces and distributes Aboreo, an alcoholic beverage valued for the variety in its oplo degree, a component that provides sweetness. Using specialized rays, it is possible to precisely modify the oplo degree of stored bottles. You must develop a system to simulate the state of a warehouse where Aboreo bottles are stored and modified. Initially, the warehouse is empty. A total of $q$ operations will be performed on the warehouse, each in one of the following forms:\n\n1. '1 x' (Add bottle): A new bottle with an oplo degree of $x$ ($1 \\leq x \\leq 10^8$) is added to the warehouse.\n\n2. '2 x' (Increase oplo): The oplo degree of each bottle in the warehouse increases by $x$ ($-10^8 \\leq x \\leq 10^8$). If the oplo degree of the $j$-th bottle was $v_j$ before the operation, it becomes $v_j + x$ afterward.\n\n3. '3 p q' (Multiply oplo): The oplo degree of each bottle is multiplied by $\\frac{p}{q}$ ($-10^8 \\leq p, q \\leq 10^8$, $q \\neq 0$, $p \\neq 0$). If the oplo degree of the $j$-th bottle was $v_j$ before the operation, it becomes $v_j \\cdot \\frac{p}{q}$ afterward.\n\n4. '4 j' (Query degree): Print the oplo degree of the bottle added in operation $j$ ($1 \\leq j \\leq i$), considering all operations performed up to that point.\n\nNotes:\n\n- The oplo degree may become extremely large, small, negative, or non-integer after operations. - For queries (type 4), it is guaranteed that the oplo degree of the queried bottle is an integer $0 \\leq v \\leq 10^8$, avoiding precision issues\n\nImplement an algorithm that performs this simulation efficiently.\n\n## Input\n\nThe input begins with an integer $q$ indicating the number of operations to perform ($2 \\leq q \\leq 10^5$). This is followed by $q$ lines, each describing an operation in one of the following formats:\n\n- '1 x': Add a new bottle with oplo degree $x$ ($1 \\leq x \\leq 10^8$).\n\n- '2 x': Increase the oplo degree of all bottles by $x$ ($-10^8 \\leq x \\leq 10^8$).\n\n- '3 p q': Multiply the oplo degree of all bottles by $\\frac{p}{q}$ ($-10^8 \\leq p, q \\leq 10^8$, $q \\neq 0$, $p \\neq 0$).\n\n- '4 j': Query the oplo degree of the bottle added in operation $j$ ($1 \\leq j \\leq i$, where $i$ is the current operation number).\n\nAdditional constraints:\n\n- There will be at least one operation of type 4 (query). - For type 4 operations, the oplo degree of the queried bottle is guaranteed to be an integer $0 \\leq v \\leq 10^8$. Additionally, operation $j$ is always of type 1 (add bottle).\n\n## Output\n\nFor each operation of type '4 j', print a single line containing an integer representing the oplo degree of the bottle added in operation $j$, after applying all operations up to that point.\n\n## Note\n\nIn the first example, the following operations are performed in this order:\n\n- A bottle arrives with an oplo degree of $3$.\n\n- The oplo degree of all bottles is multiplied by $\\frac{1}{2}$. The bottle added in the first operation now has an oplo degree of $\\frac{3}{2}$.\n\n- A bottle arrives with an oplo degree of $1$.\n\n- The oplo degree of all bottles is increased by $1$.\n\n- The oplo degree of all bottles is multiplied by $4$.\n\n- Finally, the oplo degree of the bottle added in the first operation and the bottle added in the third operation must be printed.",
+  "statementZhMd": "你负责一家生产和销售 Aboreo 的公司。Aboreo 是一种酒精饮料，因其 oplo 度数的多样性而备受青睐，oplo 是一种提供甜味的成分。利用特殊射线，可以精确地改变库存瓶装酒的 oplo 度数。你需要开发一个系统，模拟存放和调整 Aboreo 瓶装酒的仓库状态。最初，仓库为空。仓库将依次进行共 $q$ 次操作，每次操作属于以下形式之一：\n\n1. '1 x'（添加瓶装酒）：向仓库中添加一瓶 oplo 度数为 $x$（$1 \\leq x \\leq 10^8$）的酒。\n\n2. '2 x'（增加 oplo 度数）：将仓库中每瓶酒的 oplo 度数增加 $x$（$-10^8 \\leq x \\leq 10^8$）。如果第 $j$ 瓶酒在操作前的 oplo 度数为 $v_j$，则操作后变为 $v_j + x$。\n\n3. '3 p q'（将 oplo 度数乘以一个数）：将每瓶酒的 oplo 度数乘以 $\\frac{p}{q}$（$-10^8 \\leq p, q \\leq 10^8$，$q \\neq 0$，$p \\neq 0$）。如果第 $j$ 瓶酒在操作前的 oplo 度数为 $v_j$，则操作后变为 $v_j \\cdot \\frac{p}{q}$。\n\n4. '4 j'（查询度数）：输出第 $j$ 次操作中添加的那瓶酒在执行完截至当前的所有操作后的 oplo 度数（$1 \\leq j \\leq i$）。\n\n说明：\n\n- 经过操作后，oplo 度数可能变得极大、极小、为负数或非整数。 - 对于查询操作（第 4 类），保证被查询的酒的 oplo 度数为整数，且满足 $0 \\leq v \\leq 10^8$，从而避免精度问题。\n\n请实现一个算法，高效地完成上述模拟。\n\n## 输入格式\n\n输入的第一行包含一个整数 $q$，表示要执行的操作次数（$2 \\leq q \\leq 10^5$）。接下来有 $q$ 行，每行按以下格式之一描述一次操作：\n\n- '1 x'：添加一瓶 oplo 度数为 $x$（$1 \\leq x \\leq 10^8$）的酒。\n\n- '2 x'：将所有瓶装酒的 oplo 度数增加 $x$（$-10^8 \\leq x \\leq 10^8$）。\n\n- '3 p q'：将所有瓶装酒的 oplo 度数乘以 $\\frac{p}{q}$（$-10^8 \\leq p, q \\leq 10^8$，$q \\neq 0$，$p \\neq 0$）。\n\n- '4 j'：查询第 $j$ 次操作中添加的那瓶酒的 oplo 度数（$1 \\leq j \\leq i$，其中 $i$ 为当前操作的编号）。\n\n附加约束：\n\n- 至少有一次第 4 类操作（查询）。 - 对于第 4 类操作，保证被查询的酒的 oplo 度数为整数，且满足 $0 \\leq v \\leq 10^8$。此外，第 $j$ 次操作一定是第 1 类操作（添加瓶装酒）。\n\n## 输出格式\n\n对于每次 '4 j' 操作，输出一行，包含一个整数，表示第 $j$ 次操作中添加的那瓶酒在执行完截至当前的所有操作后的 oplo 度数。\n\n## 说明\n\n在第一个样例中，依次执行以下操作：\n\n- 添加一瓶 oplo 度数为 $3$ 的酒。\n\n- 将所有瓶装酒的 oplo 度数乘以 $\\frac{1}{2}$。此时，第一次操作中添加的那瓶酒的 oplo 度数为 $\\frac{3}{2}$。\n\n- 添加一瓶 oplo 度数为 $1$ 的酒。\n\n- 将所有瓶装酒的 oplo 度数增加 $1$。\n\n- 将所有瓶装酒的 oplo 度数乘以 $4$。\n\n- 最后，需要输出第一次操作中添加的那瓶酒和第三次操作中添加的那瓶酒的 oplo 度数。",
+  "samples": [
+    {
+      "input": "7\n1 3\n3 1 2\n1 1\n2 1\n3 4 1\n4 1\n4 3\n",
+      "output": "10\n8\n"
+    },
+    {
+      "input": "4\n1 1\n2 -6\n3 3 -5\n4 1\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:25:26.334Z",
+  "translatedAt": "2026-12-06T18:43:17.701Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

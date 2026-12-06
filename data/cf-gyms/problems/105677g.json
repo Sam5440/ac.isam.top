@@ -1,0 +1,34 @@
+{
+  "id": "105677g",
+  "platform": "cf-gyms",
+  "contestId": 105677,
+  "index": "G",
+  "title": "Guess How the Ballet Will End",
+  "titleZh": "猜猜芭蕾舞将如何结束",
+  "url": "https://codeforces.com/gym/105677/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 2048,
+  "statementMd": "![image](https://espresso.codeforces.com/b6e1113baa38274895f52afcf105392b79d8c034.png)\n\nIn ancient Greek theater, the chorus would often dance.\n\nThe dances were a pleasure to watch; all the dancers on stage executed the same movements at the same time, going across the theater, left to right or right to left. Of course, no dancer could ever go past the borders of the scene. So if the instructions would have made them fall off the scene, they would simply have carried out the move until they reached the border and then stayed there until the next move. For instance, if the move said 5 steps to the right but the dancer only had space for two steps, he/she would have taken those two steps and would then have waited on the border for the next move.\n\nYou are excavating a theater and have found extraordinarily well-preserved papyri detailing the sequence of moves the dancers would make during many theater plays, a real treasure trove. The initial positions of the dancers is not known to you, since you have only found the papyri with the moves, and the rest of the instructions and the rest of the plays have been lost.\n\nThe instructions are a sequence of numbers, telling all the dancers to dance 3 steps to the left, 5 steps to the right, etc., all carrying out the same move at the same time.\n\nAdding a coordinate system to the scene, each dancer $i$ starts at the position $(X_i, i)$ and a move only impacts their $X$ coordinate (each dancer dances on his/her own line), so they cannot bump into each other. They also all move at the same speed; moving by $n$ steps means the same change of X coordinate for all dancers, unless they hit the borders as explained above.\n\nYou have figured out that in some cases, because some dancers may need to cut some movements short due to the borders, it may happen that they will all end up in a perfect line (all at the same X position) at the end of the dance. There are so many papyri that you have decided to write a program to find out if this is the case. Maybe you will learn interesting things about Greek dancing, depending on the number of plays where all the dancers end up all aligned.\n\nOf course, you don't know the starting positions of the dancers, nor their number (only that they were at least a dozen), but you think there are some cases where your program will be able to tell for sure that the dancers end up all aligned at the same X position and if so, where.\n\n## Input\n\nOn the first two lines of the input:\n\n- $R$, an integer, the length of the scene. The valid X positions of the dancers range from 0 (left of the scene) to R (right of the scene). Going beyond that would make the dancers fall of the scene.\n- $N$, the number of movements the dancers shall carry out.\n\nOn the third line, $N$ integers $d_{i}$, separated by spaces, the signed lengths of the moves the dancers shall carry out (a positive number means the dancer is moving to the right, a negative number that he/she is moving to the left).\n\n## Output\n\nIf you can be sure that all the dancers will end up being aligned at the same X position, a single integer, corresponding to the position (distance from the left of the scene) where all the dancers will end up at the end of the moves.\n\nOtherwise, output the string `uncertain` .\n\n**Limits**\n\n- $1 \\leq R \\leq 10,000,000,000$\n- $1 \\leq N \\leq 1000$\n- $-10,000,000,000 \\leq d_i \\leq 10,000,000,000$",
+  "statementZhMd": "![image](https://espresso.codeforces.com/b6e1113baa38274895f52afcf105392b79d8c034.png)\n\n在古希腊戏剧中，合唱队经常会跳舞。\n\n这些舞蹈令人赏心悦目：舞台上的所有舞者都会同时做出相同的动作，从左向右或从右向左横穿舞台。当然，任何舞者都不能越过舞台的边界。因此，如果按照指令移动会使他们跌下舞台，他们就只会移动到边界处，然后停在那里，直到下一个动作开始。例如，如果某个动作要求向右走 5 步，但一名舞者向右只能走两步，那么他／她就会走这两步，然后在边界处等待下一个动作。\n\n你正在发掘一座剧场，并发现了一批保存得格外完好的纸莎草纸，上面详细记录了舞者在许多戏剧表演中所做的动作序列，真是一座宝库。你不知道舞者的初始位置，因为你只找到了记载动作的纸莎草纸，其余的说明和剧本都已遗失。\n\n这些指令是一个数字序列，要求所有舞者向左跳 3 步、向右跳 5 步，等等，所有人都在同一时间执行相同的动作。\n\n在舞台上建立坐标系，每名舞者 $i$ 的起始位置为 $(X_i, i)$，每个动作只会影响其 $X$ 坐标（每名舞者都在各自的直线上跳舞），因此他们不会相互碰撞。他们的移动速度也都相同；移动 $n$ 步意味着所有舞者的 X 坐标变化量相同，除非他们像上面所述的那样碰到了边界。\n\n你发现，在某些情况下，由于一些舞者可能因边界而无法完成整个动作，所有舞者可能会在舞蹈结束时恰好排成一条直线（即所有人的 X 坐标相同）。纸莎草纸实在太多了，于是你决定编写一个程序来判断是否会出现这种情况。根据最终所有舞者排成一条直线的剧目数量，也许你能了解到一些有关希腊舞蹈的趣事。\n\n当然，你不知道舞者的初始位置，也不知道他们的人数（只知道至少有十二人），但你认为，在某些情况下，你的程序能够确定所有舞者最终必然具有相同的 X 坐标，并且在这种情况下，还能确定这个坐标是多少。\n\n## 输入格式\n\n输入的前两行分别为：\n\n- $R$，一个整数，表示舞台的长度。舞者的合法 X 坐标范围为 0（舞台左端）到 R（舞台右端）。超出这个范围就会使舞者跌下舞台。\n- $N$，表示舞者需要执行的动作数量。\n\n第三行包含 $N$ 个以空格分隔的整数 $d_{i}$，表示舞者需要执行的各个动作的带符号移动距离（正数表示向右移动，负数表示向左移动）。\n\n## 输出格式\n\n如果你能确定所有舞者最终必然具有相同的 X 坐标，则输出一个整数，表示执行完所有动作后所有舞者最终所在的位置（即距舞台左端的距离）。\n\n否则，输出字符串 `uncertain`。\n\n**限制**\n\n- $1 \\leq R \\leq 10,000,000,000$\n- $1 \\leq N \\leq 1000$\n- $-10,000,000,000 \\leq d_i \\leq 10,000,000,000$",
+  "samples": [
+    {
+      "input": "100\n2\n110 -20\n",
+      "output": "80\n"
+    },
+    {
+      "input": "100\n1\n50\n",
+      "output": "uncertain\n"
+    },
+    {
+      "input": "100\n8\n50 30 -40 10 -30 -50 30 -10\n",
+      "output": "20\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:58:19.349Z",
+  "translatedAt": "2026-12-06T19:08:12.408Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

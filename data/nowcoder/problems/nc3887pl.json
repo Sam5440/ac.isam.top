@@ -4,14 +4,14 @@
   "contestId": "3887",
   "index": "L",
   "title": "Code Breaking",
-  "titleZh": null,
+  "titleZh": "破解密码",
   "url": "https://ac.nowcoder.com/acm/contest/3887/L",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 32,
   "statementMd": "## 题目描述\n\nThe cows keep getting in trouble by taking rides on Farmer John's tractor,\\\nso he has hidden the keys to the tractor in a fancy new safe in his\\\noffice. Undeterred, the cows have vowed to try and break into this safe.\n\nThe safe is protected by a rather complicated passcode system. The passcode\\\nentry system is arranged as a rooted tree of N (1 &lt;= N &lt;= 20,000) nodes,\\\neach of which requires a digit between 0 and 9. The nodes are indexed 0..N-1.\n\nThe only information that the cows have is that certain sequences of length\\\n5 do not occur along particular paths upwards through the tree.\n\nFor instance, suppose the tree is the following (rooted at A):\n\nA &lt;- B &lt;- C &lt;- D &lt;- E\\\n^\\\n|\\\nF\n\nThe cows might know that the sequence 01234 does not occur starting at F,\\\nand that the sequence 91234 does not occur starting at E. This information\\\nrules out 19 possible passcodes: all those of the form\n\n4 &lt;- 3 &lt;- 2 &lt;- 1 &lt;- *\\\n^\\\n|\\\n0\n\nor\n\n4 &lt;- 3 &lt;- 2 &lt;- 1 &lt;- 9\\\n^\\\n|\\\n*\n\nwhich gives 19 once we account for the fact that\n\n4 &lt;- 3 &lt;- 2 &lt;- 1 &lt;- 9\\\n^\\\n|\\\n0\n\nappears twice.\n\nGiven M (1 &lt;= M &lt;= 50,000) length-5 sequences, together with their starting\\\nnodes in the tree, help the cows figure out how many passcodes have been\\\nruled out. You should compute your answer modulo 1234567.\n\n## 输入格式\n\n```\n* Line 1: Two space-separated integers, N and M.\n\n* Lines 2..N: Line i+1 contains a single integer p(i), denoting the\nparent of node i in the tree (0 <= p(i) < i).\n\n* Lines N+1..N+M: Line N+i describes the ith sequence known not to\noccur in the code.  The line will contain v(i) and s(i)\nseparated by a space, where v(i) is the starting node of the\nsequence, and s(i) is a 5-digit string known not to occur\nstarting at v(i) and proceeding upward in the tree.  It is\nguaranteed that the root is at least 4 steps upward from v(i).\n```\n\n## 输出格式\n\n```\n* Line 1: A single integer giving the number of ruled-out\nconfigurations, modulo 1234567.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n奶牛们总是偷偷开 Farmer John 的拖拉机，惹出各种麻烦，\\\n于是他把拖拉机的钥匙藏进了办公室里一个精巧的新保险箱。\\\n奶牛们并未因此退缩，发誓要设法打开这个保险箱。\n\n保险箱采用了一套相当复杂的密码系统。密码\\\n输入系统由一棵包含 N（1 &lt;= N &lt;= 20,000）个节点的有根树组成，\\\n每个节点都需要填入一个 0 到 9 之间的数字。节点编号为 0..N-1。\n\n奶牛们掌握的唯一信息是：某些长度为\\\n5 的序列不会出现在树中某些特定的向上路径上。\n\n例如，假设这棵树如下所示（以 A 为根）：\n\nA &lt;- B &lt;- C &lt;- D &lt;- E\\\n^\\\n|\\\nF\n\n奶牛们可能知道，从 F 开始向上不会出现序列 01234，\\\n从 E 开始向上不会出现序列 91234。这些信息\\\n排除了 19 种可能的密码，也就是所有形如\n\n4 &lt;- 3 &lt;- 2 &lt;- 1 &lt;- *\\\n^\\\n|\\\n0\n\n或\n\n4 &lt;- 3 &lt;- 2 &lt;- 1 &lt;- 9\\\n^\\\n|\\\n*\n\n的密码。考虑到下面这种密码\n\n4 &lt;- 3 &lt;- 2 &lt;- 1 &lt;- 9\\\n^\\\n|\\\n0\n\n被计算了两次，因此共有 19 种。\n\n给定 M（1 &lt;= M &lt;= 50,000）个长度为 5 的序列及其在树中的起始\\\n节点，请帮助奶牛们计算有多少种密码已被\\\n排除。答案对 1234567 取模。\n\n## 输入格式\n\n```\n* Line 1: Two space-separated integers, N and M.\n\n* Lines 2..N: Line i+1 contains a single integer p(i), denoting the\nparent of node i in the tree (0 <= p(i) < i).\n\n* Lines N+1..N+M: Line N+i describes the ith sequence known not to\noccur in the code.  The line will contain v(i) and s(i)\nseparated by a space, where v(i) is the starting node of the\nsequence, and s(i) is a 5-digit string known not to occur\nstarting at v(i) and proceeding upward in the tree.  It is\nguaranteed that the root is at least 4 steps upward from v(i).\n```\n\n## 输出格式\n\n```\n* Line 1: A single integer giving the number of ruled-out\nconfigurations, modulo 1234567.\n```",
   "samples": [
     {
       "input": "6 2\n0\n1\n2\n3\n3\n4 01234\n5 91234",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:51:56.578Z"
+  "fetchedAt": "2026-12-06T17:51:56.578Z",
+  "translatedAt": "2026-12-06T20:00:17.756Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

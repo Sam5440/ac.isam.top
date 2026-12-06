@@ -1,0 +1,26 @@
+{
+  "id": "106017d",
+  "platform": "cf-gyms",
+  "contestId": 106017,
+  "index": "D",
+  "title": "Cuantos trujos?",
+  "titleZh": "有多少个 Trujo？",
+  "url": "https://codeforces.com/gym/106017/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "A mapping company is testing a new signal simulation system. They have placed $N$ signal towers at different positions on a flat map. Each tower is located at coordinates $(x_i, y_i)$, where $1 \\le x_i, y_i \\le 2 \\cdot 10^5$, all $y_i$ values are distinct and all $x_i$ values are distinct as well, additionally, there are no three colinear points.\n\nTo analyze signal interference, the company draws a virtual line between every pair of towers. These lines are extended downward, and the engineers are interested in how these lines affect positions on a distant horizontal scan line at $y = -10^{18}$.\n\nThey define a function $f(x)$ for real numbers $x$, which represents interference at horizontal position $x$ on the scan line. Initially, $f(x) = 0$ for all $x$.\n\nThen, for every pair of towers $i \\lt j$, the following process is applied:\n\n- Consider the directed line from point $i$ to point $j$.\n- For a fixed real number $x$, consider the point $(x, -10^{18})$.\n- If this point is on or to the left of the line (remember that the line is directed from point $i$ to point $j$), then update $f(x) := f(x) \\oplus a$.\n  - If it is to the right of the line, then update $f(x) := f(x) \\oplus b$.\n\nHere, $\\oplus$ denotes the bitwise XOR operation.\n\nAfter processing all pairs, the function $f(x)$ becomes piecewise constant: the real line is divided into a number of intervals where $f(x)$ has the same value. We define a **Trujo** as any such interval where $f(x) = 0$.\n\nYour task is to count how many **Trujos** appear on the real number line.\n\n## Input\n\nThe first line contains three integers $N$, $a$, and $b$ $(2 \\le N \\le 2 \\cdot 10^5,\\ 0 \\le a,b \\le 10^9)$.\n\nThe next $N$ lines each contain two integers $x_i$, $y_i$ $(1 \\le x_i, y_i \\le 4 \\cdot 10^5)$. All $y_i$ values are distinct and all $x_i$ values are distinct, additionally, there are no three colinear points.\n\n## Output\n\nPrint one integer — the number of **Trujos**, i.e., the number of intervals on the real number line where $f(x) = 0$.",
+  "statementZhMd": "<statement>\n一家地图测绘公司正在测试一种新的信号模拟系统。他们在一张平面地图的不同位置放置了 $N$ 座信号塔。每座信号塔的坐标为 $(x_i, y_i)$，其中 $1 \\le x_i, y_i \\le 2 \\cdot 10^5$，所有 $y_i$ 互不相同，所有 $x_i$ 也互不相同，此外，任意三点均不共线。\n\n为了分析信号干扰，公司在每对信号塔之间绘制一条虚拟直线。这些直线向下延伸，工程师们关注这些直线对远处一条位于 $y = -10^{18}$ 的水平扫描线上各位置的影响。\n\n他们对实数 $x$ 定义函数 $f(x)$，表示扫描线上横坐标为 $x$ 的位置处的干扰。最初，对于所有 $x$，都有 $f(x) = 0$。\n\n然后，对于每对信号塔 $i \\lt j$，执行以下操作：\n\n- 考虑从点 $i$ 指向点 $j$ 的有向直线。\n- 对于一个固定的实数 $x$，考虑点 $(x, -10^{18})$。\n- 如果该点位于直线上或直线左侧（注意，直线的方向是从点 $i$ 指向点 $j$），则更新 $f(x) := f(x) \\oplus a$。\n  - 如果该点位于直线右侧，则更新 $f(x) := f(x) \\oplus b$。\n\n这里，$\\oplus$ 表示按位异或运算。\n\n处理完所有点对后，函数 $f(x)$ 成为分段常数函数：实数轴被划分为若干个区间，在每个区间内，$f(x)$ 的值保持不变。我们将其中满足 $f(x) = 0$ 的每个区间称为一个 **Trujo**。\n\n你的任务是统计实数轴上有多少个 **Trujo**。\n\n## 输入格式\n\n第一行包含三个整数 $N$、$a$ 和 $b$ $(2 \\le N \\le 2 \\cdot 10^5,\\ 0 \\le a,b \\le 10^9)$。\n\n接下来 $N$ 行，每行包含两个整数 $x_i$、$y_i$ $(1 \\le x_i, y_i \\le 4 \\cdot 10^5)$。所有 $y_i$ 互不相同，所有 $x_i$ 也互不相同，此外，任意三点均不共线。\n\n## 输出格式\n\n输出一个整数，表示 **Trujo** 的数量，即实数轴上满足 $f(x) = 0$ 的区间数量。\n</statement>",
+  "samples": [
+    {
+      "input": "4 7 12\n1 7\n7 5\n3 10\n4 9\n",
+      "output": "4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:25:39.543Z",
+  "translatedAt": "2026-12-06T18:43:10.734Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

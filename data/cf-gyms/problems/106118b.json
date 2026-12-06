@@ -1,0 +1,30 @@
+{
+  "id": "106118b",
+  "platform": "cf-gyms",
+  "contestId": 106118,
+  "index": "B",
+  "title": "Balloon Trip",
+  "titleZh": "气球之旅",
+  "url": "https://codeforces.com/gym/106118/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Summer vacation has arrived, and Nobita is once again dreaming of an exciting adventure. Instead of studying for exams or doing homework, he imagines drifting peacefully in a hot-air balloon across the mountains that stretch endlessly beyond his town. Of course, when it comes to turning dreams into reality, there is only one person he can rely on: Doraemon.\n\nThe mountains Nobita wants to cross are arranged in a straight line, and each one has a specific height. For convenience, Doraemon numbers the mountains from $1$ to $n$, and Nobita writes down their current heights in a notebook. The height of the mountain $i$ is $a_i$. At first glance, the plan seems simple: launch the balloon at one mountain, then float to the next, and keep going until the desired destination.\n\nBut the balloon journey is not smooth. Each time the balloon moves from one mountain to the next, the balloon must rise or sink to match the new height. The *effort* required is the difference of the two mountain heights. If the next mountain is nearly the same height as the current one, the balloon moves gently. If the difference is large, the balloon struggles and the journey becomes more costly. Nobita quickly realizes that calculating the total effort for a long trip is not easy at all.\n\nDoraemon, seeing Nobita's frustration, pulls out yet another gadget from his pocket. This one has the power to increase the heights of an entire stretch of mountains all at once. With just a flick, Doraemon can make a group of mountains taller. Naturally, Nobita becomes excited because this means he can reshape the mountains before planning his balloon routes. But now the situation is even more complex: the mountain heights are changing, and Nobita still wants to know the cost of his planned trips.\n\nYou are given a sequence of operations, describing either Doraemon's gadget use or Nobita's trip queries. There are two types of operations:\n\n1. *Gadget Boost*: Written as `1 l r x` — Doraemon uses his gadget to adjust every mountain between $l$ and $r$ (inclusive). Each of these mountains has its height increased by $x$.\n2. *Trip Query*: Written as `2 l r` — Nobita imagines starting at mountain $l$, then floating to $l+1$, then to $l+2$, and so on until reaching mountain $r$. The cost of this trip is the sum of the efforts required for each step. Nobita wants to know this total value after all changes so far have been applied.\n\nYour task is to follow this summer adventure, processing every operation in the given order. When Nobita asks about a trip, you must calculate and report the correct cost at that moment.\n\n## Input\n\nThe first line of input contains two integers $n$ and $q$ ($1 \\le n,q \\le 3 \\cdot 10^5$) — the number of mountains and the number of queries.\n\nThe second line of input contains n integers $a_1,\\dots ,a_n$ ($1 \\le a_i \\le 10^9$) — the height of the mountains.\n\nThe next q lines contain query descriptions. Each of them contains integers $t, l, r$ and may contain $x$ ($1 \\le t_i \\le 2, 1 \\le l \\le r \\le n, 1 \\le x_i \\le 10^9$). Here $t = 1$ corresponds to the gadget boost and $t = 2$ corresponds to the trip query.\n\nIt's guaranteed that the input will contain at least one trip query.\n\n## Output\n\nFor each trip query, print the answer.",
+  "statementZhMd": "暑假到了，大雄又一次憧憬起激动人心的冒险。他没有复习备考，也没有做作业，而是想象着自己乘坐热气球，悠然飘过小镇外绵延不绝的群山。当然，要把梦想变成现实，他能依靠的只有一个人：哆啦A梦。\n\n大雄想要穿越的山峰排成一条直线，每座山峰都有一定的高度。为了方便起见，哆啦A梦将这些山峰从 $1$ 到 $n$ 编号，大雄则把它们当前的高度记在笔记本上。第 $i$ 座山峰的高度为 $a_i$。乍看之下，计划似乎很简单：从一座山峰上放飞气球，然后飘向下一座山峰，一直前进，直到到达目的地。\n\n然而，气球之旅并非一帆风顺。每当气球从一座山峰移动到下一座山峰时，都必须上升或下降，以适应新的高度。所需的*代价*为两座山峰高度之差的绝对值。如果下一座山峰与当前山峰的高度相近，气球就能平稳地移动；如果高度相差很大，气球移动起来就会很吃力，旅程的代价也会更高。大雄很快意识到，计算一段长途旅行的总代价一点也不容易。\n\n看到大雄苦恼的样子，哆啦A梦又从口袋里掏出了一件道具。这件道具能够一次性增加一整段山峰的高度。只需轻轻一挥，哆啦A梦就能让一组山峰变高。大雄自然兴奋不已，因为这意味着他可以在规划气球路线之前改变山峰的高度。但现在情况变得更加复杂：山峰的高度不断变化，而大雄仍然想知道计划中的旅程需要多少代价。\n\n给定一系列操作，每个操作描述哆啦A梦使用道具，或大雄询问旅程代价。操作分为以下两种：\n\n1. *道具增高*：格式为 `1 l r x` —— 哆啦A梦使用道具，调整从 $l$ 到 $r$（包含两端）的每座山峰。这些山峰的高度均增加 $x$。\n2. *旅程询问*：格式为 `2 l r` —— 大雄设想从第 $l$ 座山峰出发，依次飘向第 $l+1$ 座、第 $l+2$ 座山峰，直到到达第 $r$ 座山峰。这段旅程的代价是每一步所需代价之和。大雄想知道，在此前所有修改生效后，这个总值是多少。\n\n你的任务是跟随这场暑期冒险，按照给定顺序处理每个操作。每当大雄询问一段旅程时，你都必须计算并输出当时正确的代价。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $q$（$1 \\le n,q \\le 3 \\cdot 10^5$）—— 分别表示山峰的数量和操作的数量。\n\n输入的第二行包含 n 个整数 $a_1,\\dots ,a_n$（$1 \\le a_i \\le 10^9$）—— 表示各座山峰的高度。\n\n接下来的 q 行描述各个操作。每行包含整数 $t, l, r$，还可能包含 $x$（$1 \\le t_i \\le 2, 1 \\le l \\le r \\le n, 1 \\le x_i \\le 10^9$）。其中，$t = 1$ 表示道具增高操作，$t = 2$ 表示旅程询问。\n\n保证输入中至少包含一次旅程询问。\n\n## 输出格式\n\n对于每次旅程询问，输出答案。",
+  "samples": [
+    {
+      "input": "5 6\n5 1 4 4 7\n2 1 5\n1 2 4 3\n2 1 5\n2 3 3\n1 3 5 2\n2 2 4\n",
+      "output": "10\n4\n0\n5\n"
+    },
+    {
+      "input": "10 9\n9 3 18 11 17 19 10 7 10 18\n1 1 2 10\n1 6 8 8\n2 2 9\n1 9 9 10\n1 6 10 15\n1 2 7 4\n2 1 10\n1 1 4 14\n2 3 8\n",
+      "output": "45\n68\n56\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:15:42.273Z",
+  "translatedAt": "2026-12-06T18:40:01.249Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

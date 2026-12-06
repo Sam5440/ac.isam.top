@@ -1,0 +1,26 @@
+{
+  "id": "105386a",
+  "platform": "cf-gyms",
+  "contestId": 105386,
+  "index": "A",
+  "title": "Two-star Contest",
+  "titleZh": "二星比赛",
+  "url": "https://codeforces.com/gym/105386/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Education experts are going to rate $n$ contests due to whatever reasons. The experts have already decided on the rating of each contest, where the $i$-th contest is rated as a $s_i$-star contest.\n\nIt is said that each contest is rated according to $m$ properties, where the $j$-th property of the $i$-th contest is indicated as $p_{i, j}$, whose value ranges from $0$ to $k$ (both inclusive). The score of a contest is calculated as the sum of all its $m$ properties. That is, let $v_i$ be the score of the $i$-th contest, we have $v_i = \\sum\\limits_{j=1}^m p_{i, j}$.\n\nIt would be natural for a contest with more stars to have a higher score. The experts require that, for any two contests $1 \\le i, j \\le n$, if $s_i \\gt s_j$, then there must be $v_i \\gt v_j$. Unfortunately, the experts forgot to collect values for some (or even all) properties of some contests. As the assistant of the experts, you're required to fill in the missing values so that the constraint stated above holds for any two contests.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ indicating the number of test cases. For each test case:\n\nThe first line contains three integers $n$, $m$, and $k$ ($2 \\le n \\le 4 \\times 10^5$, $1 \\le m \\le 4 \\times 10^5$, $n \\times m \\le 4 \\times 10^5$, $1 \\le k \\le 10^9$) indicating the number of contests, the number of properties of each contest, and the upper bound of the value of each property.\n\nFor the following $n$ lines, the $i$-th line first contains an integer $s_i$ ($1 \\le s_i \\le 10^9$) indicating the number of stars the $i$-th contest is rated. Then $m$ integers $p_{i, 1}, p_{i, 2}, \\cdots, p_{i, m}$ follow ($-1 \\le p_{i, j} \\le k$). If $p_{i, j} = -1$ then the value of the $j$-th property of the $i$-th contest is missing and it is your quest to fill it in; Otherwise if $p_{i, j} \\ge 0$ then the value of the $j$-th property of the $i$-th contest is given and you should not change it.\n\nIt's guaranteed that the sum of $n \\times m$ of all test cases will not exceed $4 \\times 10^5$.\n\n## Output\n\nFor each test case:\n\nIf it is possible to fill in all the missing properties while satisfying the constraint, first output `Yes` in one line. Then output $n$ lines where the $i$-th line contains $m$ integers $q_{i, 1}, q_{i, 2}, \\cdots, q_{i, m}$ ($0 \\le q_{i, j} \\le k$) separated by a space, indicating the $m$ properties of the $i$-th contest after you fill in the missing values. If $p_{i, j} = -1$ then $q_{i, j}$ should be the value you fill in; Otherwise if $p_{i, j} \\ge 0$ then $q_{i, j} = p_{i, j}$. If there are multiple valid answers, you can output any of them.\n\nIf it is not possible to satisfy the constraint, just output `No` in one line.\n\n## Note\n\nFor the second sample test case, even if we fill the only $-1$ with the maximum possible value $10$, the score of the first contest is still only $15$, which is not larger than the score $30$ of the second contest.",
+  "statementZhMd": "教育专家们出于某些原因，准备为 $n$ 场比赛评定星级。专家们已经确定了每场比赛的星级，其中第 $i$ 场比赛被评为 $s_i$ 星比赛。\n\n据说，每场比赛的星级都是根据 $m$ 项属性评定的，其中第 $i$ 场比赛的第 $j$ 项属性记为 $p_{i, j}$，其取值范围为 $0$ 到 $k$（包含两端）。一场比赛的得分为其全部 $m$ 项属性值之和。也就是说，设 $v_i$ 为第 $i$ 场比赛的得分，则有 $v_i = \\sum\\limits_{j=1}^m p_{i, j}$。\n\n星级更高的比赛理应有更高的得分。专家们要求，对于任意两场比赛 $1 \\le i, j \\le n$，如果 $s_i \\gt s_j$，就必须有 $v_i \\gt v_j$。不幸的是，专家们忘记收集某些比赛的部分（甚至全部）属性值。作为专家们的助手，你需要补全这些缺失的值，使任意两场比赛都满足上述条件。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $T$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含三个整数 $n$、$m$ 和 $k$（$2 \\le n \\le 4 \\times 10^5$，$1 \\le m \\le 4 \\times 10^5$，$n \\times m \\le 4 \\times 10^5$，$1 \\le k \\le 10^9$），分别表示比赛的数量、每场比赛的属性数量，以及每项属性值的上限。\n\n接下来 $n$ 行，第 $i$ 行首先包含一个整数 $s_i$（$1 \\le s_i \\le 10^9$），表示第 $i$ 场比赛被评定的星级。随后是 $m$ 个整数 $p_{i, 1}, p_{i, 2}, \\cdots, p_{i, m}$（$-1 \\le p_{i, j} \\le k$）。如果 $p_{i, j} = -1$，则表示第 $i$ 场比赛的第 $j$ 项属性值缺失，需要由你补全；否则，若 $p_{i, j} \\ge 0$，则表示第 $i$ 场比赛的第 $j$ 项属性值已经给定，你不能修改它。\n\n保证所有测试数据的 $n \\times m$ 之和不超过 $4 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据：\n\n如果可以补全所有缺失的属性值并满足条件，首先在一行中输出 `Yes`。然后输出 $n$ 行，其中第 $i$ 行包含 $m$ 个用空格分隔的整数 $q_{i, 1}, q_{i, 2}, \\cdots, q_{i, m}$（$0 \\le q_{i, j} \\le k$），表示补全后第 $i$ 场比赛的 $m$ 项属性值。如果 $p_{i, j} = -1$，则 $q_{i, j}$ 应为你填入的值；否则，若 $p_{i, j} \\ge 0$，则必须有 $q_{i, j} = p_{i, j}$。如果有多个合法答案，你可以输出其中任意一个。\n\n如果无法满足条件，只需在一行中输出 `No`。\n\n## 说明\n\n对于第二组样例测试数据，即使将唯一的 $-1$ 填为允许的最大值 $10$，第一场比赛的得分仍然只有 $15$，并不大于第二场比赛的得分 $30$。",
+  "samples": [
+    {
+      "input": "5\n3 4 5\n5 1 3 -1 -1\n2 -1 5 -1 5\n3 3 -1 -1 4\n2 3 10\n10000 5 0 -1\n1 10 10 10\n2 3 10\n10 1 2 3\n100 4 5 6\n2 3 10\n100 1 2 3\n10 4 5 6\n2 3 10000\n100 -1 -1 -1\n1 -1 -1 -1\n",
+      "output": "Yes\n1 3 5 4\n0 5 0 5\n3 3 2 4\nNo\nYes\n1 2 3\n4 5 6\nNo\nYes\n2024 5 26\n11 45 14\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:42:40.346Z",
+  "translatedAt": "2026-12-06T20:03:45.572Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

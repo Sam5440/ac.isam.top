@@ -1,0 +1,26 @@
+{
+  "id": "105486i",
+  "platform": "cf-gyms",
+  "contestId": 105486,
+  "index": "I",
+  "title": "Good Partitions",
+  "titleZh": "良好划分",
+  "url": "https://codeforces.com/gym/105486/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Lawliet has a sequence of numbers of length $n$, denoted as $a_1, a_2, \\ldots, a_n$, and he wants to determine how many good partitions exist.\n\nA partition size $k$ is considered a good partition size if it satisfies $1 \\leq k \\leq n$ and, after dividing the sequence $a$ into parts by partition size, each resulting sub-sequence is non-decreasing. The partitioning method is as follows:\n\n- The sequence $a$ is divided into $\\lceil \\frac{n}{k} \\rceil$ parts.\n- For the $i$-th part ($1 \\leq i \\leq \\lceil \\frac{n}{k} \\rceil - 1$), the elements are $a_{(i - 1) \\times k + 1}, a_{(i - 1) \\times k + 2}, \\ldots, a_{i \\times k}$.\n- For the $\\lceil \\frac{n}{k} \\rceil$-th part, the elements are $a_{(\\lceil \\frac{n}{k} \\rceil - 1) \\times k + 1}, \\ldots, a_n$. Note that the length of the last part may be less than $k$.\n\nLawliet finds this problem too simple, so he will make $q$ modifications. Each modification provides two positive integers $p$ and $v$, indicating that the value of $a_p$ will be changed to $v$.\n\nYour task is to help Lawliet calculate the number of good partition sizes before any modifications and after each modification.\n\n## Input\n\nThe first line contains an integer $T$ ($1\\le T \\le 10$), representing the number of test cases.\n\nFor each test case, the first line contains two integers $n$ ($1 \\le n \\le 2 \\cdot 10^5$) and $q$ ($1 \\le q \\le 2 \\cdot 10^5$), representing the length of the sequence and the number of modifications.\n\nThe second line contains $n$ integers, representing the sequence $a_1, a_2, \\ldots, a_n$ ($1\\le a_i\\le 2\\cdot 10^9$).\n\nThe following $q$ lines each contain two integers $p$ ($1 \\le p \\le n$) and $v$ ($1 \\le v \\le 2 \\cdot 10^9$), indicating that the element at the $p$-th position in the sequence will be modified to $v$.\n\nIt is guaranteed that the sum of $n$ and the sum of $q$ over all test cases do not exceed $2\\cdot 10^5$, respectively.\n\n## Output\n\nFor each test case, output $q + 1$ lines, representing the number of good partition sizes before any modifications and after each modification.\n\n## Note\n\nInitially, the only good partition size is $k = 1$.\n\nAfter the first modification, the sequence becomes $[4, 5, 2, 6, 1]$. Both $k = 1$ and $k = 2$ are good partition sizes.\n\nAfter the second modification, the sequence becomes $[4, 5, 5, 6, 1]$. The good partition sizes are $k = 1$, $k = 2$, and $k = 4$.",
+  "statementZhMd": "Lawliet 有一个长度为 $n$ 的数列，记为 $a_1, a_2, \\ldots, a_n$，他想知道有多少种良好划分。\n\n若划分大小 $k$ 满足 $1 \\leq k \\leq n$，且将数列 $a$ 按此大小划分后，得到的每一段子序列都单调不降，则称 $k$ 为良好划分大小。划分方法如下：\n\n- 将数列 $a$ 划分为 $\\lceil \\frac{n}{k} \\rceil$ 段。\n- 对于第 $i$ 段（$1 \\leq i \\leq \\lceil \\frac{n}{k} \\rceil - 1$），其中的元素为 $a_{(i - 1) \\times k + 1}, a_{(i - 1) \\times k + 2}, \\ldots, a_{i \\times k}$。\n- 对于第 $\\lceil \\frac{n}{k} \\rceil$ 段，其中的元素为 $a_{(\\lceil \\frac{n}{k} \\rceil - 1) \\times k + 1}, \\ldots, a_n$。注意，最后一段的长度可能小于 $k$。\n\nLawliet 觉得这个问题太简单了，因此他将进行 $q$ 次修改。每次修改给出两个正整数 $p$ 和 $v$，表示将 $a_p$ 的值改为 $v$。\n\n你的任务是帮助 Lawliet 计算在任何修改之前以及每次修改之后，良好划分大小的数量。\n\n## 输入格式\n\n第一行包含一个整数 $T$（$1\\le T \\le 10$），表示测试用例的数量。\n\n对于每个测试用例，第一行包含两个整数 $n$（$1 \\le n \\le 2 \\cdot 10^5$）和 $q$（$1 \\le q \\le 2 \\cdot 10^5$），分别表示数列的长度和修改次数。\n\n第二行包含 $n$ 个整数，表示数列 $a_1, a_2, \\ldots, a_n$（$1\\le a_i\\le 2\\cdot 10^9$）。\n\n接下来的 $q$ 行，每行包含两个整数 $p$（$1 \\le p \\le n$）和 $v$（$1 \\le v \\le 2 \\cdot 10^9$），表示将数列中第 $p$ 个位置的元素修改为 $v$。\n\n保证所有测试用例的 $n$ 之和与 $q$ 之和分别不超过 $2\\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出 $q + 1$ 行，分别表示在任何修改之前以及每次修改之后，良好划分大小的数量。\n\n## 说明\n\n初始时，唯一的良好划分大小是 $k = 1$。\n\n第一次修改后，数列变为 $[4, 5, 2, 6, 1]$。$k = 1$ 和 $k = 2$ 都是良好划分大小。\n\n第二次修改后，数列变为 $[4, 5, 5, 6, 1]$。良好划分大小为 $k = 1$、$k = 2$ 和 $k = 4$。",
+  "samples": [
+    {
+      "input": "1\n5 2\n4 3 2 6 1\n2 5\n3 5\n",
+      "output": "1\n2\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:19:33.806Z",
+  "translatedAt": "2026-12-06T19:35:35.918Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

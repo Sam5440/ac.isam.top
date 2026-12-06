@@ -4,14 +4,14 @@
   "contestId": "65439",
   "index": "J",
   "title": "Pointer Analysis",
-  "titleZh": null,
+  "titleZh": "指针分析",
   "url": "https://ac.nowcoder.com/acm/contest/65439/J",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nPointer analysis, which aims to figure out which objects accessible via a specific pointer variable in a program during the execution, is one of the fundamental parts of static program analysis. Now we want you to perform the context-insensitive pointer analysis on the test data.\n\nA program contains 26 objects denoted by lowercase letters and each object has 26 member variables (a.k.a. fields, which are pointers that may point to some objects) denoted by lowercase letters as well. Meanwhile, there are 26 global pointers in the programs designated by uppercase letters.\n\nThere are four kinds of statements in a program. We use [Variable] to represent the name of a pointer, [Field] to represent the name of a member variable, and [Object] to represent an object.\n\n|   | Format | Example | Description |\n| --- | --- | --- | --- |\n| Allocation | [Variable] = [Object] | A = x | pointer A can point to object x (i.e., x is accessible via A) |\n| Assignment | [Variable] = [Variable] | A = B | pointer A can point to every object accessible via B |\n| Store | [Variable].[Field] = [Variable] | A.f = B | for every object o accessible via A, the member variable f of o can point to every object accesible via B |\n| Load | [Variable] = [Variable].[Field] | A = B.f | for every object o accessible via B, A can point to every object accessible via the member variable f of o |\n\nThe context-insensitive pointer analysis assumes that statements of the program will be executed in any order for a sufficient number of times. For example, in the following two programs, both A and B can point to the object x and object o. The reason for that is, in the real world, the exact execution order and execution times of statements are difficult to predict.\n\n| First Program | Second Program |\n| --- | --- |\n| A = o A = x B = A | B = A A = x A = o |\n\nNow you are asked to perform a context-insensitive pointer analysis on a given program consists of N statements, and for each pointer, output the objects it can point to.\n\n## 输入格式\n\nThe first line of the input contains one integer N $(1 \\le N \\le 200)$, representing the number of statements in the program. There is exactly one space before and after the equal sign ‘=’.\n\nEach of the following N lines contains one statement.\n\n## 输出格式\n\n```\nThe output should contains 26 lines.\n\nIn the i-th line, output the name of the i-th pointer (which is the i-th uppercase letter) followed by a colon ‘:’ and a space, and then list the objects accessible via this pointer in alphabetical order.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n指针分析旨在确定程序执行过程中，通过某个特定指针变量可以访问哪些对象，是静态程序分析的基础组成部分之一。现在，我们希望你对测试数据进行上下文无关的指针分析。\n\n一个程序中包含 26 个对象，用小写字母表示。每个对象都有 26 个成员变量（也称为字段，它们是可以指向某些对象的指针），同样用小写字母表示。此外，程序中还有 26 个全局指针，用大写字母表示。\n\n程序中有四种语句。我们用 [Variable] 表示指针名，用 [Field] 表示成员变量名，用 [Object] 表示对象。\n\n|   | 格式 | 示例 | 描述 |\n| --- | --- | --- | --- |\n| 分配 | [Variable] = [Object] | A = x | 指针 A 可以指向对象 x（即通过 A 可以访问 x） |\n| 赋值 | [Variable] = [Variable] | A = B | 指针 A 可以指向通过 B 能够访问的每个对象 |\n| 存储 | [Variable].[Field] = [Variable] | A.f = B | 对于通过 A 能够访问的每个对象 o，o 的成员变量 f 可以指向通过 B 能够访问的每个对象 |\n| 加载 | [Variable] = [Variable].[Field] | A = B.f | 对于通过 B 能够访问的每个对象 o，A 可以指向通过 o 的成员变量 f 能够访问的每个对象 |\n\n上下文无关的指针分析假定，程序中的语句会以任意顺序执行足够多次。例如，在下面两个程序中，A 和 B 都可以指向对象 x 和对象 o。这是因为在实际情况中，很难预测语句的确切执行顺序和执行次数。\n\n| 第一个程序 | 第二个程序 |\n| --- | --- |\n| A = o A = x B = A | B = A A = x A = o |\n\n现在，给定一个由 N 条语句组成的程序，请对其进行上下文无关的指针分析，并对每个指针输出它可以指向的对象。\n\n## 输入格式\n\n输入的第一行包含一个整数 N $(1 \\le N \\le 200)$，表示程序中的语句数。等号 ‘=’ 的前后各恰有一个空格。\n\n接下来的 N 行，每行包含一条语句。\n\n## 输出格式\n\n```\nThe output should contains 26 lines.\n\nIn the i-th line, output the name of the i-th pointer (which is the i-th uppercase letter) followed by a colon ‘:’ and a space, and then list the objects accessible via this pointer in alphabetical order.\n```",
   "samples": [
     {
       "input": "5\nB.f = A\nC = B.f\nC = x\nA = o\nB = o",
@@ -27,5 +27,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:35:37.792Z"
+  "fetchedAt": "2026-12-06T17:35:37.792Z",
+  "translatedAt": "2026-12-06T18:35:07.421Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

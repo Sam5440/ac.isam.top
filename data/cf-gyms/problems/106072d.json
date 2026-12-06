@@ -1,0 +1,26 @@
+{
+  "id": "106072d",
+  "platform": "cf-gyms",
+  "contestId": 106072,
+  "index": "D",
+  "title": "Arcane Behemoths",
+  "titleZh": "奥术巨兽",
+  "url": "https://codeforces.com/gym/106072/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "You have $N$ Arcane Behemoths, each with an attack value $A_i$.\n\nYou may choose any non-empty subsequence of Behemoths and sell them one by one. Whenever you sell a Behemoth, each remaining unsold Behemoth in the subsequence increases its attack value by the attack value of the Behemoth you just sold.\n\nThe value of a subsequence is the maximum attack value the last remaining Behemoth can achieve, if the other Behemoths in the subsequence are sold in an optimal order.\n\nYour task is to compute the sum of values over all non-empty subsequences of the sequence. Print the result modulo $998244353$.\n\n## Input\n\nThe first line contains a single integer $T$ ($1 \\leq T \\leq 2 \\times 10^5$) — the number of test cases.\n\nFor each test case, the first line contains an integer $N$ ($1 \\leq N \\leq 2 \\times 10^5$) — the number of Behemoths.\n\nThe second line contains $N$ integers $A_1, A_2, \\ldots, A_N$ $(0 \\leq A_i  \\lt  998244353)$ — the initial attack values of the Behemoths.\n\nIt is guaranteed that $\\sum N \\leq 2\\times 10^5$ over all test cases.\n\n## Output\n\nFor each test case, print a single integer — the sum of values over all non-empty subsequences modulo $998244353$.\n\n## Note\n\nConsider the subsequences of $[1,2,3]$:\n\n- $[1]$ → only one Behemoth remains, value = $1$.\n- $[2]$ → value = $2$.\n- $[3]$ → value = $3$.\n- $[1,2]$: sell the larger Behemoth $2$ first, leave $1$ → final attack = $1+2=3$.\n- $[1,3]$: sell $3$ first, leave $1$ → final attack = $1+3=4$.\n- $[2,3]$: sell $3$ first, leave $2$ → final attack = $2+3=5$.\n- $[1,2,3]$:\n- Step 1: sell $3$ → remaining sequence $[1+3,2+3] = [4,5]$.\n  - Step 2: sell $2$ (now $5$) → add its attack to remaining $4$, final attack = $4+5=9$.\n  - Thus, the value of this subsequence is $9$.\n\nFinally, summing all values: $1+2+3+3+4+5+9 = 27$.",
+  "statementZhMd": "<statement>\n你有 $N$ 只奥术巨兽，每只巨兽的攻击力为 $A_i$。\n\n你可以选择巨兽序列的任意一个非空子序列，并将其中的巨兽逐一出售。每当你出售一只巨兽时，该子序列中每只尚未出售的巨兽的攻击力都会增加，增加量等于刚刚出售的巨兽的攻击力。\n\n一个子序列的价值定义为：以最优顺序出售其中的其他巨兽后，最后剩下的那只巨兽所能达到的最大攻击力。\n\n你的任务是计算该序列所有非空子序列的价值之和。输出结果对 $998244353$ 取模后的值。\n\n## 输入格式\n\n第一行包含一个整数 $T$ ($1 \\leq T \\leq 2 \\times 10^5$) —— 测试用例的数量。\n\n对于每个测试用例，第一行包含一个整数 $N$ ($1 \\leq N \\leq 2 \\times 10^5$) —— 巨兽的数量。\n\n第二行包含 $N$ 个整数 $A_1, A_2, \\ldots, A_N$ $(0 \\leq A_i  \\lt  998244353)$ —— 各只巨兽的初始攻击力。\n\n保证所有测试用例的 $\\sum N \\leq 2\\times 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一个整数 —— 所有非空子序列的价值之和对 $998244353$ 取模后的值。\n\n## 说明\n\n考虑 $[1,2,3]$ 的各个子序列：\n\n- $[1]$ → 只剩一只巨兽，价值为 $1$。\n- $[2]$ → 价值为 $2$。\n- $[3]$ → 价值为 $3$。\n- $[1,2]$：先出售攻击力较大的巨兽 $2$，留下 $1$ → 最终攻击力为 $1+2=3$。\n- $[1,3]$：先出售 $3$，留下 $1$ → 最终攻击力为 $1+3=4$。\n- $[2,3]$：先出售 $3$，留下 $2$ → 最终攻击力为 $2+3=5$。\n- $[1,2,3]$：\n- 第 1 步：出售 $3$ → 剩余序列为 $[1+3,2+3] = [4,5]$。\n  - 第 2 步：出售 $2$（当前攻击力为 $5$）→ 将其攻击力加到剩余巨兽的攻击力 $4$ 上，最终攻击力为 $4+5=9$。\n  - 因此，这个子序列的价值为 $9$。\n\n最后，将所有价值相加：$1+2+3+3+4+5+9 = 27$。\n</statement>",
+  "samples": [
+    {
+      "input": "3\n3\n1 2 3\n6\n1 1 4 5 1 4\n3\n998244350 998244351 998244352\n",
+      "output": "27\n1266\n998244328\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:19:29.731Z",
+  "translatedAt": "2026-12-06T18:41:40.614Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

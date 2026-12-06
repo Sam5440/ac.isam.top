@@ -1,0 +1,30 @@
+{
+  "id": "104671d",
+  "platform": "cf-gyms",
+  "contestId": 104671,
+  "index": "D",
+  "title": "Formless Canvas",
+  "titleZh": "无形画布",
+  "url": "https://codeforces.com/gym/104671/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given a drawing on the XY-coordinate plane consisting of $a + b$ infinitely long lines and $c$ **non-overlapping** rectangles. $a$ of the lines are parallel to the x-axis, and $b$ of them are parallel to the y-axis. The lines and rectangles in this drawing partition the plane into some finite number of regions.\n\nA *coloring* of the drawing is an assignment of a single color to each region. A coloring is considered valid if no two adjacent regions share the same color. Two regions are adjacent if there are infinitely many points in the intersection of their borders. In other words, the regions must be next to each other, and share more than a corner.\n\nA *coloring statement* is a sequence of integers $k, s_1, s_2, ..., s_k$. A coloring statement is considered valid if there exists a coloring of the drawing that uses $k$ colors, has $s_1$ regions colored using the first color, has $s_2$ regions colored using the second color, and so on.\n\nYour task is to find the lexicographically smallest valid coloring statement.\n\nA sequence $a_1, a_2, ..., a_n$ is lexicographically smaller than another sequence $b_1, b_2, ..., b_m$ if either $n \\lt m$ and $a_i = b_i$ for all $1 \\leq i \\leq n$, or if there exists an $i$ such that $a_i \\lt b_i$ and $a_j = b_j$ for all $j \\lt i$.\n\n## Input\n\nThe first line of input consists of three space-separated integers $a$, $b$, and $c$ $(1 \\leq a, b, c \\leq 10^5)$.\n\nThe second line of input consists of $a$ space-separated integers $y_1, y_2, ..., y_a$ $(-10^9 \\leq y_i \\leq 10^9)$. These values represent the y-coordinates of the lines parallel to the x-axis.\n\nThe third line of input consists of $b$ space-separated integers $x_1, x_2, ..., x_b$ $(-10^9 \\leq x_i \\leq 10^9)$. These values represent the x-coordinates of the lines parallel to the y-axis.\n\nThe following $c$ lines each consist of four space-separated integers $x_1, y_1, x_2, y_2$ $(-10^9 \\leq x_1 \\lt x_2 \\leq 10^9, -10^9 \\leq y_1 \\lt y_2 \\leq 10^9)$ describing each rectangle. $(x_1, y_1)$ are the coordinates of the bottom-left corner of the rectangle, and $(x_2, y_2)$ are the coordinates of the top-right corner.\n\n**Every rectangle has at least one horizontal and vertical line passing through it. Among any two rectangles, the intersection of their areas, including borders, is empty.**\n\n**It is guaranteed that all of the x-coordinates among all objects are distinct. The same is true for all of the y-coordinates.**\n\n## Output\n\nOn the first and only line, output an integer $k$, followed by a space, followed by $k$ space-separated integers $s_1, s_2, ..., s_k$.\n\n## Note\n\nThe first sample test case can be colored as shown in following figure:\n\n![image](https://espresso.codeforces.com/425aad3a12235b780be4c5de5b2c388a31813f9c.png)\n\nIt uses $2$ colors, has $4$ regions colored orange, and another $4$ regions colored blue. It can be proven that no fewer colors than $2$ colors can be used, and that if $2$ colors are used, any color must be used at least $4$ times.\n\nOne solution to the second sample test case looks like this:\n\n![image](https://espresso.codeforces.com/1fbe06aa80b88b2a297a37565c71e6abf59715dd.png)",
+  "statementZhMd": "在 XY 坐标平面上，给定一幅由 $a + b$ 条无限长直线和 $c$ 个**互不重叠**的矩形组成的图形。其中，$a$ 条直线平行于 x 轴，$b$ 条直线平行于 y 轴。这些直线和矩形将平面划分为有限个区域。\n\n对这幅图形的一种*染色*，是指为每个区域指定一种颜色。如果任意两个相邻区域的颜色都不同，则称该染色合法。如果两个区域的边界交集中有无穷多个点，则称这两个区域相邻。换句话说，这两个区域必须彼此相接，且不能仅在一个角点处接触。\n\n一个*染色方案描述*是一个整数序列 $k, s_1, s_2, ..., s_k$。如果存在一种使用 $k$ 种颜色的合法染色，使得恰有 $s_1$ 个区域使用第一种颜色，恰有 $s_2$ 个区域使用第二种颜色，依此类推，则称该染色方案描述合法。\n\n你的任务是求出字典序最小的合法染色方案描述。\n\n如果满足以下任一条件，则称序列 $a_1, a_2, ..., a_n$ 的字典序小于另一个序列 $b_1, b_2, ..., b_m$：$n \\lt m$，且对于所有 $1 \\leq i \\leq n$ 都有 $a_i = b_i$；或者存在一个 $i$，使得 $a_i \\lt b_i$，且对于所有 $j \\lt i$ 都有 $a_j = b_j$。\n\n## 输入格式\n\n输入的第一行包含三个以空格分隔的整数 $a$、$b$ 和 $c$ $(1 \\leq a, b, c \\leq 10^5)$。\n\n输入的第二行包含 $a$ 个以空格分隔的整数 $y_1, y_2, ..., y_a$ $(-10^9 \\leq y_i \\leq 10^9)$。这些数值表示平行于 x 轴的直线的 y 坐标。\n\n输入的第三行包含 $b$ 个以空格分隔的整数 $x_1, x_2, ..., x_b$ $(-10^9 \\leq x_i \\leq 10^9)$。这些数值表示平行于 y 轴的直线的 x 坐标。\n\n接下来的 $c$ 行，每行包含四个以空格分隔的整数 $x_1, y_1, x_2, y_2$ $(-10^9 \\leq x_1 \\lt x_2 \\leq 10^9, -10^9 \\leq y_1 \\lt y_2 \\leq 10^9)$，描述一个矩形。$(x_1, y_1)$ 是矩形左下角的坐标，$(x_2, y_2)$ 是矩形右上角的坐标。\n\n**每个矩形都至少有一条水平直线和一条竖直直线穿过。任意两个矩形所占的区域（包括边界）的交集均为空。**\n\n**保证所有对象中的所有 x 坐标互不相同，所有 y 坐标也互不相同。**\n\n## 输出格式\n\n在唯一一行中输出一个整数 $k$，随后输出一个空格，再输出 $k$ 个以空格分隔的整数 $s_1, s_2, ..., s_k$。\n\n## 说明\n\n第一个样例可以按照下图所示的方式染色：\n\n![image](https://espresso.codeforces.com/425aad3a12235b780be4c5de5b2c388a31813f9c.png)\n\n这种染色使用了 $2$ 种颜色，其中 $4$ 个区域被染成橙色，另外 $4$ 个区域被染成蓝色。可以证明，使用的颜色数不能少于 $2$，并且在使用 $2$ 种颜色时，每种颜色都必须至少使用 $4$ 次。\n\n第二个样例的一种解如下图所示：\n\n![image](https://espresso.codeforces.com/1fbe06aa80b88b2a297a37565c71e6abf59715dd.png)",
+  "samples": [
+    {
+      "input": "1 1 1\n0\n0\n-1 -1 1 1\n",
+      "output": "2 4 4\n"
+    },
+    {
+      "input": "2 2 1\n-1 1\n-1 1\n-2 -2 2 2\n",
+      "output": "2 8 9\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:55:46.519Z",
+  "translatedAt": "2026-12-06T20:13:37.367Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

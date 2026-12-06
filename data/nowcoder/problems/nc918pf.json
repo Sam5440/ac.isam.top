@@ -4,14 +4,14 @@
   "contestId": "918",
   "index": "F",
   "title": "Cow Hopscotch",
-  "titleZh": null,
+  "titleZh": "奶牛跳房子",
   "url": "https://ac.nowcoder.com/acm/contest/918/F",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 32,
   "statementMd": "## 题目描述\n\nThe cows have reverted to their childhood and are playing a game similar to human hopscotch. Their hopscotch game features a line of N (3 &lt;= N &lt;= 250,000) squares conveniently labeled 1..N that are chalked onto the grass.\n\nLike any good game, this version of hopscotch has prizes! Square i is labeled with some integer monetary value  $V_i$ (-2,000,000,000 &lt;= $V_i$ &lt;= 2,000,000,000). The cows play the game to see who can earn the most money.\n\nThe rules are fairly simple:\n\n* A cow starts at square '0' (located just before square 1; it has no monetary value).\n\n* She then executes a potentially empty sequence of jumps toward square N. Each square she lands on can be a maximum of K (2 &lt;= K &lt;= N) squares from its predecessor square (i.e., from square 1, she can jump outbound to squares 2 or 3 if K==2).\n\n* Whenever she wishes, the cow turns around and jumps back towards square 0, stopping when she arrives there. In addition to the restrictions above (including the K limit), two additional restrictions apply:\n\n* She is not allowed to land on any square she touched on her outbound trip (except square 0, of course).\n\n* Except for square 0, the squares she lands on during the return trip must directly precede squares she landed on during the outbound trip (though she might make some larger leaps that skip potential return squares altogether).\n\nShe earns an amount of money equal to the sum of the monetary values of all the squares she jumped on. Find the largest amount of cash a cow can earn.\n\n```\nBy way of example, consider this six-box cow-hopscotch course where K has the value 3:\nSquare Num:    0      1      2      3      4      5      6\n             +---+  +---+  +---+  +---+  +---+  +---+  +---+\n             |///|--|   |--|   |--|   |--|   |--|   |--|   |\n             +---+  +---+  +---+  +---+  +---+  +---+  +---+\n     Value:    -      0      1      2     -3      4      5\nOne (optimal) sequence Bessie could jump (shown with respective bracketed monetary values) is: 1[0], 3[2], 6[5], 5[4], 2[1], 0[0] would yield a monetary total of 0+2+5+4+1+0=12.\nIf Bessie jumped a sequence beginning with 0, 1, 2, 3, 4, ... then she would be unable to return since she could not legally jump back to an untouched square.\n```\n\n## 输入格式\n\n* Line 1: Two space separated integers: N and K\\\n* Lines 2..N+1: Line i+1 contains a single integer: $V_i$\n\n## 输出格式\n\n```\n* Line 1: A single line with a single integer that is the maximum amount of money a cow can earn\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n奶牛们仿佛回到了童年，正在玩一种类似于人类跳房子的游戏。她们在草地上用粉笔画出一排 N（3 &lt;= N &lt;= 250,000）个格子，依次编号为 1..N。\n\n好玩的游戏当然少不了奖励，这个版本的跳房子也不例外！第 i 个格子上标有一个整数金额 $V_i$（-2,000,000,000 &lt;= $V_i$ &lt;= 2,000,000,000）。奶牛们要比一比谁能赚到最多的钱。\n\n游戏规则相当简单：\n\n* 奶牛从格子 '0' 出发（它位于格子 1 的前面，没有金额）。\n\n* 然后，她朝格子 N 的方向进行若干次跳跃，也可以一次都不跳。每次落脚的格子与起跳格子的编号之差最多为 K（2 &lt;= K &lt;= N）（例如，当 K==2 时，她可以从格子 1 向前跳到格子 2 或 3）。\n\n* 奶牛可以随时转身，向格子 0 的方向跳回，并在到达格子 0 时停止。除了上述限制（包括 K 的限制）外，返程还需遵守以下两项限制：\n\n* 她不能落在去程中踩过的任何格子上（当然，格子 0 除外）。\n\n* 除格子 0 外，返程中落脚的每个格子都必须紧挨在某个去程中落脚的格子之前（不过，她可以跳得更远，从而完全跳过一些可供返程落脚的格子）。\n\n她赚到的金额等于所有落脚格子上的金额之和。求一头奶牛最多能赚到多少钱。\n\n```\nBy way of example, consider this six-box cow-hopscotch course where K has the value 3:\nSquare Num:    0      1      2      3      4      5      6\n             +---+  +---+  +---+  +---+  +---+  +---+  +---+\n             |///|--|   |--|   |--|   |--|   |--|   |--|   |\n             +---+  +---+  +---+  +---+  +---+  +---+  +---+\n     Value:    -      0      1      2     -3      4      5\nOne (optimal) sequence Bessie could jump (shown with respective bracketed monetary values) is: 1[0], 3[2], 6[5], 5[4], 2[1], 0[0] would yield a monetary total of 0+2+5+4+1+0=12.\nIf Bessie jumped a sequence beginning with 0, 1, 2, 3, 4, ... then she would be unable to return since she could not legally jump back to an untouched square.\n```\n\n## 输入格式\n\n* 第 1 行：两个以空格分隔的整数：N 和 K\\\n* 第 2..N+1 行：第 i+1 行包含一个整数：$V_i$\n\n## 输出格式\n\n```\n* Line 1: A single line with a single integer that is the maximum amount of money a cow can earn\n```",
   "samples": [
     {
       "input": "6 3 \n0 \n1 \n2 \n-3 \n4 \n5 \n",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:58:34.627Z"
+  "fetchedAt": "2026-12-06T17:58:34.627Z",
+  "translatedAt": "2026-12-06T20:23:04.928Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

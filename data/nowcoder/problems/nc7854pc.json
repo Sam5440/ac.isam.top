@@ -4,14 +4,14 @@
   "contestId": "7854",
   "index": "C",
   "title": "Harder Satisfiability",
-  "titleZh": null,
+  "titleZh": "更难的可满足性问题",
   "url": "https://ac.nowcoder.com/acm/contest/7854/C",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nA fully quantified boolean 2-CNF formula is a formula in the following form: *Q*<sub>1</sub>*x*<sub>1</sub>…*Q<sub>n</sub>x<sub>n</sub>* *F*(*x*<sub>1</sub>, …, *x<sub>n</sub>*). Each *Q<sub>i</sub>* is one of two quantifiers: a universal quantifier ∀ (“for all”), or an existential quantifier ∃ (“exists”); and *F* is a conjunction (boolean AND) of *m* clauses *s*∨*t* (boolean OR), where *s* and *t* are some variables (not necessarily different) with or without negation. This formula has no free variables, so it evaluates to either true or false. We can evaluate a given fully quantified formula with a simple recursive algorithm:\n\n1. If there are no quantifiers, return the remaining expression’s value of true or false.\n2. Otherwise, recursively evaluate formulas: *F*<sub>*z*</sub> = *Q*<sub>2</sub>*x*<sub>2</sub>…*Q<sub>n</sub>x<sub>n</sub>* *F*(*z*, *x*<sub>2</sub>, …, *x<sub>n</sub>*) for *z* = 0, 1.\n3. If *Q*<sub>1</sub> = ∃ return *F*<sub>0</sub>∨*F*<sub>1</sub>; otherwise if *Q*<sub>1</sub> = ∀ return *F*<sub>0</sub>∧*F*<sub>1</sub>.\n\n## 输入格式\n\n```\nThe first line of the input contains a single integer t (1 ≤ t ≤ 105) — the number of test cases.\nThe first line of a test case contains two integers n and m (1 ≤ n, m ≤ 105) — the number of variables and the number of clauses in F. The next line contains a string s with n characters describing the quantifiers. If si = ‘A’ then Qi is a universal quantifier ∀, otherwise if si = ‘E’ then si is an existential quantifier ∃.\nNext m lines describe clauses in F. Each line contains two integers ui and vi (−n ≤ ui, vi ≤ n; ui, vi ≠ 0). If ui ≥ 1 then the first variable in the i-th clause is x[ui]. Otherwise, if ui ≤ −1 then the first variable is !x[−ui], i.e. negation of x[−ui]. The second variable in the i-th clause is similarly described by vi.\nThe sum of values of n for all test cases does not exceed 105; the sum of values of m does not exceed 105.\n```\n\n## 输出格式\n\n```\nFor each test case output “TRUE” if the given formula is true or “FALSE” otherwise.\n```\n\n## 说明\n\n```\nAuthor: Andrey Stankevich\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n一个完全量化的布尔 2-CNF 公式具有如下形式：*Q*<sub>1</sub>*x*<sub>1</sub>…*Q<sub>n</sub>x<sub>n</sub>* *F*(*x*<sub>1</sub>, …, *x<sub>n</sub>*)。每个 *Q<sub>i</sub>* 是以下两种量词之一：全称量词 ∀（“对于所有”）或存在量词 ∃（“存在”）；*F* 则是 *m* 个形如 *s*∨*t*（布尔或）的子句的合取（布尔与），其中 *s* 和 *t* 是某个变量或其否定，二者不一定不同。这个公式不含自由变量，因此其值为真或假。我们可以使用一个简单的递归算法求出给定完全量化公式的值：\n\n1. 如果没有量词，则返回剩余表达式的真值。\n2. 否则，分别对 *z* = 0, 1，递归求出公式 *F*<sub>*z*</sub> = *Q*<sub>2</sub>*x*<sub>2</sub>…*Q<sub>n</sub>x<sub>n</sub>* *F*(*z*, *x*<sub>2</sub>, …, *x<sub>n</sub>*) 的值。\n3. 如果 *Q*<sub>1</sub> = ∃，则返回 *F*<sub>0</sub>∨*F*<sub>1</sub>；否则，若 *Q*<sub>1</sub> = ∀，则返回 *F*<sub>0</sub>∧*F*<sub>1</sub>。\n\n## 输入格式\n\n```\nThe first line of the input contains a single integer t (1 ≤ t ≤ 105) — the number of test cases.\nThe first line of a test case contains two integers n and m (1 ≤ n, m ≤ 105) — the number of variables and the number of clauses in F. The next line contains a string s with n characters describing the quantifiers. If si = ‘A’ then Qi is a universal quantifier ∀, otherwise if si = ‘E’ then si is an existential quantifier ∃.\nNext m lines describe clauses in F. Each line contains two integers ui and vi (−n ≤ ui, vi ≤ n; ui, vi ≠ 0). If ui ≥ 1 then the first variable in the i-th clause is x[ui]. Otherwise, if ui ≤ −1 then the first variable is !x[−ui], i.e. negation of x[−ui]. The second variable in the i-th clause is similarly described by vi.\nThe sum of values of n for all test cases does not exceed 105; the sum of values of m does not exceed 105.\n```\n\n## 输出格式\n\n```\nFor each test case output “TRUE” if the given formula is true or “FALSE” otherwise.\n```\n\n## 说明\n\n```\nAuthor: Andrey Stankevich\n```",
   "samples": [
     {
       "input": "3\n2 2\nAE\n1 -2\n-1 2\n2 2\nEA\n1 -2\n-1 2\n3 2\nAEA\n1 -2\n-1 -3",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:48:09.020Z"
+  "fetchedAt": "2026-12-06T17:48:09.020Z",
+  "translatedAt": "2026-12-06T19:30:52.414Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

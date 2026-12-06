@@ -1,0 +1,26 @@
+{
+  "id": "104821l",
+  "platform": "cf-gyms",
+  "contestId": 104821,
+  "index": "L",
+  "title": "Elevator",
+  "titleZh": "电梯",
+  "url": "https://codeforces.com/gym/104821/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "There are $n$ groups of parcels waiting to be delivered. There are $c_i$ parcels in the $i$-th group, where each parcel has the same weight of $w_i$ ($w_i$ is either $1$ or $2$) and should be delivered to the $f_i$-th floor.\n\nThere is an elevator which can carry parcels with a maximum total weight of $k$ ($k$ is even) for each ride. The elevator will start from the ground floor and move gradually towards the hightest floor $h$ where a parcel in the elevator should be delivered and finally move back to the ground floor, costing $h$ units of electric power for that ride.\n\nMore formally, let $(w, f)$ be a parcel whose weight is $w$ and should be delivered to the $f$-th floor. A multiset (a set which allows duplicated elements) of parcels $\\mathbb{P}$ can be delivered in the same ride if $\\sum\\limits_{(w, f) \\in \\mathbb{P}} w \\le k$. This ride will cost $\\max\\limits_{(w, f) \\in \\mathbb{P}} f$ units of electric power.\n\nWhat's the minimum total units of electric power needed to deliver all parcels?\n\nNote that each ride can contain parcels from different groups and each group of parcels can be delivered through multiple rides. You can treat this problem as if there are a total of $\\sum\\limits_{i=1}^n c_i$ parcels to be delivered, just that some parcels may have the same weight and the same destination.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ indicating the number of test cases. For each test case:\n\nThe first line contains two integers $n$ and $k$ ($1 \\le n \\le 10^5$, $2 \\le k \\le 2 \\times 10^{10}$, $k$ is even) indicating the number of groups and the capacity of the elevator.\n\nFor the following $n$ lines, the $i$-th line contains three integers $c_i$, $w_i$ and $f_i$ ($1 \\le c_i \\le 10^5$, $w_i \\in \\{1, 2\\}$, $1 \\le f_i \\le 10^5$) indicating the number of parcels in the $i$-th group, the weight of each parcel and the destination of the parcels.\n\nIt's guaranteed that the sum of $n$ over all test cases does not exceed $3 \\times 10^5$.\n\n## Output\n\nFor each test case output one line containing one integer indicating the minimum total units of electric power needed to deliver all parcels.\n\n## Note\n\nFor the first sample test case we can follow this strategy:\n\n- In the first ride, deliver parcel $(2, 6)$, $(2, 6)$ and $(2, 5)$. This ride costs $6$ units of electric power.\n- In the second ride, deliver parcel $(1, 8)$, $(1, 7)$, $(2, 6)$ and $(2, 5)$. This ride costs $8$ units of electric power.\n- In the third ride, deliver parcel $(2, 5)$, $(2, 5)$ and $(2, 5)$. This ride costs $5$ units of electric power.\n- In the fourth ride, deliver parcel $(2, 5)$ and $(2, 5)$. This ride costs $5$ units of electric power.\n\nThe total units of electric power is $6 + 8 + 5 + 5 = 24$. It can be proven that this is the minimum total units of electric power needed.\n\nFor the second sample test case, all parcels can be delivered in the same ride.",
+  "statementZhMd": "有 $n$ 组包裹等待运送。第 $i$ 组有 $c_i$ 个包裹，每个包裹的重量均为 $w_i$（$w_i$ 为 $1$ 或 $2$），且都需要送到第 $f_i$ 层。\n\n有一部电梯，每趟最多可以运送总重量为 $k$（$k$ 为偶数）的包裹。每趟电梯从地面层出发，逐层上行，直到到达本趟所载包裹需要送达的最高楼层 $h$，最后返回地面层。这一趟消耗 $h$ 单位电能。\n\n形式化地，用 $(w, f)$ 表示一个重量为 $w$、需要送到第 $f$ 层的包裹。若包裹的多重集（允许元素重复的集合）$\\mathbb{P}$ 满足 $\\sum\\limits_{(w, f) \\in \\mathbb{P}} w \\le k$，则这些包裹可以在同一趟中运送。这一趟消耗 $\\max\\limits_{(w, f) \\in \\mathbb{P}} f$ 单位电能。\n\n运送所有包裹所需消耗的电能总量最少是多少？\n\n注意，每趟可以运送来自不同组的包裹，同一组包裹也可以分多趟运送。你可以将本题视为共有 $\\sum\\limits_{i=1}^n c_i$ 个包裹需要运送，只是其中一些包裹的重量和目的楼层相同。\n\n## 输入格式\n\n有多组测试数据。输入的第一行包含一个整数 $T$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含两个整数 $n$ 和 $k$（$1 \\le n \\le 10^5$，$2 \\le k \\le 2 \\times 10^{10}$，$k$ 为偶数），表示包裹的组数和电梯的载重上限。\n\n接下来的 $n$ 行中，第 $i$ 行包含三个整数 $c_i$、$w_i$ 和 $f_i$（$1 \\le c_i \\le 10^5$，$w_i \\in \\{1, 2\\}$，$1 \\le f_i \\le 10^5$），表示第 $i$ 组的包裹数量、每个包裹的重量以及包裹的目的楼层。\n\n保证所有测试数据的 $n$ 之和不超过 $3 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含一个整数，表示运送所有包裹所需消耗的最少电能总量。\n\n## 说明\n\n对于第一组样例测试数据，可以采用如下策略：\n\n- 第一趟运送包裹 $(2, 6)$、$(2, 6)$ 和 $(2, 5)$。这一趟消耗 $6$ 单位电能。\n- 第二趟运送包裹 $(1, 8)$、$(1, 7)$、$(2, 6)$ 和 $(2, 5)$。这一趟消耗 $8$ 单位电能。\n- 第三趟运送包裹 $(2, 5)$、$(2, 5)$ 和 $(2, 5)$。这一趟消耗 $5$ 单位电能。\n- 第四趟运送包裹 $(2, 5)$ 和 $(2, 5)$。这一趟消耗 $5$ 单位电能。\n\n消耗的电能总量为 $6 + 8 + 5 + 5 = 24$。可以证明，这是所需消耗的最少电能总量。\n\n对于第二组样例测试数据，所有包裹都可以在同一趟中运送。",
+  "samples": [
+    {
+      "input": "2\n4 6\n1 1 8\n7 2 5\n1 1 7\n3 2 6\n8 1200000\n100000 1 100000\n100000 1 12345\n100000 2 100000\n100000 2 12345\n100000 1 100000\n100000 1 12345\n100000 2 100000\n100000 2 12345\n",
+      "output": "24\n100000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:53:28.652Z",
+  "translatedAt": "2026-12-06T20:12:05.717Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

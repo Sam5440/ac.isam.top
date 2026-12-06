@@ -4,14 +4,14 @@
   "contestId": "35146",
   "index": "J",
   "title": "Papers",
-  "titleZh": null,
+  "titleZh": "论文",
   "url": "https://ac.nowcoder.com/acm/contest/35146/J",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nAlan has a large number of papers to write. Being a good student majoring in Computer Science, his brain is powerful enough to write at most $m$ papers at the same time.\n\nAt any time, Alan can start to write a new paper if the number of papers he has started but not yet finished is less than $m$. Once he starts to write a new paper in the $x$-th hour, he will use the next $a_k$ consecutive hours to complete it. In other words, he will finish this new paper in the $(x+a_k)$-th hour, where $k$ is the number of papers that Alan has started and has not yet finished (doesn't include the new paper) and $a_0,a_1, \\cdots, a_{m-1}$ is a non-decreasing array.\n\nFor example, if Alan needs to write $5$ papers and $m=3,a_0=2,a_1=4,a_2=5$. Define an array $t=\\{t_1,t_2,\\cdots,t_k\\}$ as the time when the paper will be completed for the $k$ papers he is writing currently. One possible strategy can be described as follows:\n\n1. At first, Alan begins to write $2$ papers, so that $t=\\{2,4\\}$.\n2. At the end of the first hour, Alan begins to write the third paper, so that $t=\\{2,4,1+5\\}$.\n3. At the end of the second hour, Alan finishes his first paper, so $t$ becomes $\\{4,6\\}$. At the same time, he begins to write his fourth paper, so $t=\\{4,6,2+5\\}$.\n4. At the end of the fourth hour, Alan finishes his second paper, so $t$ becomes $\\{6,7\\}$. At the same time, he begins to write his fifth paper, so $t=\\{6,7,4+5\\}$.\n5. At the end of the sixth hour, Alan finishes his third paper, so $t$ becomes $\\{7,9\\}$.\n6. At the end of the seventh hour, Alan finishes his fourth paper, so $t$ becomes $\\{9\\}$.\n7. At the end of the ninth hour, Alan finishes his fifth paper, so $t$ becomes $\\{\\}$.\n\nSo, it takes $9$ hours for Alan to finish all his $5$ papers if he takes such action.\n\nDoesn't know how many papers he needs to write, Alan will ask you $q$ times and each time he will give you a positive integer $n$, which is the number of papers. To finish his homework as fast as possible and then go to play the computer games, Alan wants to know the minimum time he needs. You must tell him how many hours he needs to complete all his papers if his strategy is optimal.\n\n## 输入格式\n\nThe first line of the input contains a single integer $m$ $(1\\le m\\le 400)$, denoting the number of papers that Alice can write at the same time.The second line contains $m$ integers $a_0,a_1\\cdots a_{m-1}$ $(1\\le a_i\\le 10^6)$, where $a_i$ denotes the number of hours it will take Alice to finish this paper if he has $i$ started and not finished papers currently. **It is guaranteed that** $\\forall i\\in[1,m-1]\\cap \\mathbb{Z},a_{i-1}\\le a_i$.The third line contains a single integer $q$ $(1\\le q\\le 5\\times 10^5)$, denoting the number of queries.For the next $q$ lines, each line contains a single integer $n$ $(1\\le n\\le 10^{12})$, indicating the number of papers he needs to finish.\n\n## 输出格式\n\nFor each query, output a single integer, indicating the minimum number of hours that Alice needs if he wants to finish all his $n$ papers.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nAlan 有许多论文要写。作为一名优秀的计算机科学专业学生，他的大脑足够强大，最多可以同时撰写 $m$ 篇论文。\n\n在任意时刻，如果 Alan 已经开始但尚未完成的论文数量小于 $m$，他就可以开始撰写一篇新论文。如果他在第 $x$ 个小时开始撰写一篇新论文，就需要用接下来连续的 $a_k$ 个小时完成它。换句话说，他将在第 $(x+a_k)$ 个小时完成这篇新论文，其中 $k$ 是 Alan 已经开始但尚未完成的论文数量（不包括这篇新论文），而 $a_0,a_1, \\cdots, a_{m-1}$ 是一个非递减数组。\n\n例如，假设 Alan 需要撰写 $5$ 篇论文，且 $m=3,a_0=2,a_1=4,a_2=5$。定义数组 $t=\\{t_1,t_2,\\cdots,t_k\\}$，表示他当前正在撰写的 $k$ 篇论文各自的完成时刻。一种可行的策略如下：\n\n1. 最初，Alan 开始撰写 $2$ 篇论文，此时 $t=\\{2,4\\}$。\n2. 第一个小时结束时，Alan 开始撰写第三篇论文，此时 $t=\\{2,4,1+5\\}$。\n3. 第二个小时结束时，Alan 完成了第一篇论文，因此 $t$ 变为 $\\{4,6\\}$。同时，他开始撰写第四篇论文，此时 $t=\\{4,6,2+5\\}$。\n4. 第四个小时结束时，Alan 完成了第二篇论文，因此 $t$ 变为 $\\{6,7\\}$。同时，他开始撰写第五篇论文，此时 $t=\\{6,7,4+5\\}$。\n5. 第六个小时结束时，Alan 完成了第三篇论文，因此 $t$ 变为 $\\{7,9\\}$。\n6. 第七个小时结束时，Alan 完成了第四篇论文，因此 $t$ 变为 $\\{9\\}$。\n7. 第九个小时结束时，Alan 完成了第五篇论文，因此 $t$ 变为 $\\{\\}$。\n\n因此，如果采用上述策略，Alan 需要 $9$ 个小时才能完成全部 $5$ 篇论文。\n\n由于不知道自己需要撰写多少篇论文，Alan 将向你询问 $q$ 次，每次给出一个正整数 $n$，表示论文数量。为了尽快完成作业，然后去玩电脑游戏，Alan 想知道他所需的最短时间。你必须告诉他，在采用最优策略的情况下，完成全部论文需要多少个小时。\n\n## 输入格式\n\n输入的第一行包含一个整数 $m$ $(1\\le m\\le 400)$，表示 Alice 可以同时撰写的论文数量。第二行包含 $m$ 个整数 $a_0,a_1\\cdots a_{m-1}$ $(1\\le a_i\\le 10^6)$，其中 $a_i$ 表示当 Alice 当前有 $i$ 篇已经开始但尚未完成的论文时，完成一篇新论文所需的小时数。**保证** $\\forall i\\in[1,m-1]\\cap \\mathbb{Z},a_{i-1}\\le a_i$。第三行包含一个整数 $q$ $(1\\le q\\le 5\\times 10^5)$，表示询问次数。接下来 $q$ 行，每行包含一个整数 $n$ $(1\\le n\\le 10^{12})$，表示他需要完成的论文数量。\n\n## 输出格式\n\n对于每次询问，输出一个整数，表示 Alice 完成全部 $n$ 篇论文所需的最少小时数。",
   "samples": [
     {
       "input": "3\n2 4 5\n2\n3\n5",
@@ -25,5 +25,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:40:20.844Z"
+  "fetchedAt": "2026-12-06T17:40:20.844Z",
+  "translatedAt": "2026-12-06T18:55:40.095Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

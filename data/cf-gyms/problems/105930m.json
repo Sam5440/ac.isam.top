@@ -1,0 +1,26 @@
+{
+  "id": "105930m",
+  "platform": "cf-gyms",
+  "contestId": 105930,
+  "index": "M",
+  "title": "Triangulation",
+  "titleZh": "三角剖分",
+  "url": "https://codeforces.com/gym/105930/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "There are $n$ points placed at equal distances on a circle, numbered from $1$ to $n$ in clockwise direction starting from a certain point. Let $d$ be the length of arc between two neighboring points.\n\nBaoBao draws $(2n - 3)$ chords on the circle, each connecting two of the $n$ points. It's guaranteed that no two chords connect the same pair of points, and no two chords intersect inside the circle (excluding the border). It's easy to see that, these chords form $(n - 2)$ triangles. These triangles are called a triangulation of the circle.\n\nBaoBao likes the triangulation a lot, so he records the $(n - 2)$ triangles on a piece of paper. The $i$-th triangle is recorded as three integers $k_{i, 1}, k_{i, 2}, k_{i, 3}$, where $k_{i, j} \\times d$ is the length of the shortest arc between the $j$-th vertex and its next vertex on the $i$-th triangle. For $j = 1$ and $j = 2$, its next vertex is the $(j + 1)$-th vertex. For $j = 3$, its next vertex is the $1$-st vertex.\n\nSeveral days later, when BaoBao wants to admire the triangulation again, he finds with dismay that all chords are erased by his roommate DreamGrid, so he has to recover the triangulation according to the paper. Your task is to help BaoBao determine $v_{i, j}$ for all $1 \\le i \\le n$ and $1 \\le j \\le 3$, meaning that the $j$-th vertex of the $i$-th triangle is the $v_{i, j}$-th point on the circle. It is possible that BaoBao recorded the wrong information, in this case you should tell BaoBao that such triangulation does not exist.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ ($1 \\le T \\le 10^4$), indicating the number of test cases. For each test case:\n\nThe first line contains an integer $n$ ($3 \\le n \\le 2 \\times 10^5$), indicating the number of points on the circle.\n\nFor the following $(n - 2)$ lines, the $i$-th line contains three integers $k_{i, 1}, k_{i, 2}, k_{i, 3}$ ($1 \\le k_{i, j} \\le \\lfloor\\frac{n}{2}\\rfloor$), where $k_{i, j} \\times d$ is the length of the shortest arc between the $j$-th vertex and its next vertex on the $i$-th triangle.\n\nIt's guaranteed that the sum of $n$ of all test cases will not exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case:\n\n- If such triangulation exists, first output `Yes` in one line. Then output $(n - 2)$ lines, where the $i$-th line contains three integers $v_{i, 1}, v_{i, 2}, v_{i, 3}$ separated by a space, meaning that the $j$-th vertex of the $i$-th triangle is the $v_{i, j}$-th point on the circle. If there are multiple valid answers, you can output any of them.\n- If such triangulaton does not exist, just output `No` in one line.\n\n## Note\n\nThe first and the third sample test cases are illustrated below.\n\n![image](https://espresso.codeforces.com/c8c8318fd791c28a7276782ccc2d266017f19564.png)",
+  "statementZhMd": "<statement>\n在一个圆上等距放置了 $n$ 个点，从某个点开始沿顺时针方向依次编号为 $1$ 到 $n$。设相邻两点之间的弧长为 $d$。\n\nBaoBao 在圆上画了 $(2n - 3)$ 条弦，每条弦都连接这 $n$ 个点中的两个点。保证任意两条弦连接的点对不同，且任意两条弦都不在圆的内部（不包括边界）相交。不难看出，这些弦构成了 $(n - 2)$ 个三角形。这些三角形称为该圆的一个三角剖分。\n\nBaoBao 非常喜欢这个三角剖分，于是他把这 $(n - 2)$ 个三角形记录在一张纸上。第 $i$ 个三角形被记录为三个整数 $k_{i, 1}, k_{i, 2}, k_{i, 3}$，其中 $k_{i, j} \\times d$ 表示第 $i$ 个三角形的第 $j$ 个顶点与其下一个顶点之间的最短弧长。当 $j = 1$ 或 $j = 2$ 时，下一个顶点是第 $(j + 1)$ 个顶点；当 $j = 3$ 时，下一个顶点是第 $1$ 个顶点。\n\n几天后，BaoBao 想再次欣赏这个三角剖分，却沮丧地发现所有弦都被他的室友 DreamGrid 擦掉了，因此他只能根据纸上的记录恢复这个三角剖分。你的任务是帮助 BaoBao 确定所有 $1 \\le i \\le n$、$1 \\le j \\le 3$ 对应的 $v_{i, j}$，表示第 $i$ 个三角形的第 $j$ 个顶点是圆上编号为 $v_{i, j}$ 的点。BaoBao 也有可能记录了错误的信息，在这种情况下，你应当告诉 BaoBao 这样的三角剖分不存在。\n\n## 输入格式\n\n有多组测试数据。输入的第一行包含一个整数 $T$（$1 \\le T \\le 10^4$），表示测试数据的组数。对于每组测试数据：\n\n第一行包含一个整数 $n$（$3 \\le n \\le 2 \\times 10^5$），表示圆上点的数量。\n\n接下来的 $(n - 2)$ 行中，第 $i$ 行包含三个整数 $k_{i, 1}, k_{i, 2}, k_{i, 3}$（$1 \\le k_{i, j} \\le \\lfloor\\frac{n}{2}\\rfloor$），其中 $k_{i, j} \\times d$ 表示第 $i$ 个三角形的第 $j$ 个顶点与其下一个顶点之间的最短弧长。\n\n保证所有测试数据的 $n$ 之和不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据：\n\n- 如果存在这样的三角剖分，首先在一行中输出 `Yes`。然后输出 $(n - 2)$ 行，其中第 $i$ 行包含三个用空格分隔的整数 $v_{i, 1}, v_{i, 2}, v_{i, 3}$，表示第 $i$ 个三角形的第 $j$ 个顶点是圆上编号为 $v_{i, j}$ 的点。如果存在多个合法答案，你可以输出其中任意一个。\n- 如果不存在这样的三角剖分，只需在一行中输出 `No`。\n\n## 说明\n\n第一组和第三组样例测试数据如下图所示。\n\n![image](https://espresso.codeforces.com/c8c8318fd791c28a7276782ccc2d266017f19564.png)\n</statement>",
+  "samples": [
+    {
+      "input": "3\n3\n1 1 1\n4\n1 1 1\n1 2 1\n6\n3 1 2\n1 2 1\n1 3 2\n1 2 1\n",
+      "output": "Yes\n3 2 1\nNo\nYes\n2 5 4\n1 2 6\n6 5 2\n3 2 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:38:50.982Z",
+  "translatedAt": "2026-12-06T19:06:12.518Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "105459g",
+  "platform": "cf-gyms",
+  "contestId": 105459,
+  "index": "G",
+  "title": "Welcome to Join the Online Meeting!",
+  "titleZh": "欢迎加入线上会议！",
+  "url": "https://codeforces.com/gym/105459/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You want to organize an online meeting on MeLink with $n$ participants numbered form $1$ to $n$. Each of these $n$ participants knows at least one other participant besides themselves, and the acquaintance relationship is mutual.\n\nThe organization process of the meeting is as follows: First, one person creates the meeting and joins it. Then, members who have already joined the meeting can invite some of their acquaintances who are not yet in the meeting, until all $n$ participants are present. However, there are $k$ participants who are currently busy debugging code; these people can be invited to the meeting but cannot create the meeting or invite others.\n\nYou want to determine if it is possible to get all $n$ participants into the meeting. If it is possible, determine an inviting plan.\n\n## Input\n\nThe first line contains three integers $n, m, k$ ($2 \\le n \\le 2 \\times 10^5$, $1 \\le m \\le \\min\\{5 \\times 10^5, \\frac{n(n-1)}{2}\\}$, $0 \\le k \\le n$), representing the number of participants, the number of acquaintance relationships, and the number of participants currently busy.\n\nThe second line contains $k$ integers $a_1, \\ldots, a_k$ ($1 \\le a_i \\le n$), where the $i$-th integer represents that participant $a_i$ is busy. These integers are all distinct. If $k=0$, this line will be empty, but not omitted.\n\nThe next $m$ lines each contain two integers $p_i$ and $q_i$ ($1 \\le p_i, q_i \\le n$, $p_i \\neq q_i$), indicating that $p_i$ and $q_i$ know each other. The acquaintance relationships are mutual. It is guaranteed that the same acquaintance relationship will not appear more than once, and that every participant knows at least one other person.\n\n## Output\n\nIf it is impossible to organize a meeting with all $n$ participants, output $\\texttt{No}$ in the first line.\n\nIf it is possible, output $\\texttt{Yes}$ in the first line. Then, in the second line, output an integer $t$ ($1 \\le t \\le n$), representing the number of steps required to organize the meeting.\n\nIn the following $t$ lines, each line describes one step of organizing the meeting. In the $j$-th line, first output an integer $x_j$ ($1 \\leq x_j \\leq n$). If $j=1$, $x_j$ represents the participant who creates the meeting; otherwise, $x_j$ must be a participant who has already joined the meeting. All $x_j$ must be distinct. Next, output an integer $y_j$ ($1 \\leq y_j \\leq n$), representing the number of participants invited by $x_j$ in this step. Finally, output $y_j$ integers $z_l$ ($1 \\leq z_l \\leq n$), representing the participants invited by $x_j$. All $z_l$ must be distinct, and no participant can be invited more than once during the entire process.\n\nYou do not need to minimize $t$; any valid plan is acceptable.",
+  "statementZhMd": "你想在 MeLink 上组织一场线上会议，共有 $n$ 名参与者，编号为 $1$ 到 $n$。这 $n$ 名参与者中的每个人都至少认识一名其他参与者，且认识关系是相互的。\n\n会议的组织过程如下：首先，由一人创建会议并加入。随后，已经加入会议的成员可以邀请一些自己认识且尚未加入会议的人，直到全部 $n$ 名参与者都加入会议。然而，有 $k$ 名参与者目前正忙于调试代码；这些人可以被邀请加入会议，但不能创建会议或邀请其他人。\n\n你需要判断是否能够让全部 $n$ 名参与者加入会议。如果可以，请给出一种邀请方案。\n\n## 输入格式\n\n第一行包含三个整数 $n, m, k$（$2 \\le n \\le 2 \\times 10^5$，$1 \\le m \\le \\min\\{5 \\times 10^5, \\frac{n(n-1)}{2}\\}$，$0 \\le k \\le n$），分别表示参与者人数、认识关系的数量以及目前正忙的参与者人数。\n\n第二行包含 $k$ 个整数 $a_1, \\ldots, a_k$（$1 \\le a_i \\le n$），其中第 $i$ 个整数表示参与者 $a_i$ 正忙。这些整数互不相同。如果 $k=0$，这一行为空行，但不会省略。\n\n接下来 $m$ 行，每行包含两个整数 $p_i$ 和 $q_i$（$1 \\le p_i, q_i \\le n$，$p_i \\neq q_i$），表示 $p_i$ 和 $q_i$ 互相认识。认识关系是相互的。保证同一对认识关系不会重复出现，且每名参与者都至少认识一名其他人。\n\n## 输出格式\n\n如果无法组织一场让全部 $n$ 名参与者加入的会议，在第一行输出 $\\texttt{No}$。\n\n如果可以，在第一行输出 $\\texttt{Yes}$。然后在第二行输出一个整数 $t$（$1 \\le t \\le n$），表示组织会议所需的步骤数。\n\n接下来 $t$ 行，每行描述组织会议的一个步骤。在第 $j$ 行，首先输出一个整数 $x_j$（$1 \\leq x_j \\leq n$）。如果 $j=1$，$x_j$ 表示创建会议的参与者；否则，$x_j$ 必须是已经加入会议的参与者。所有 $x_j$ 必须互不相同。接着，输出一个整数 $y_j$（$1 \\leq y_j \\leq n$），表示 $x_j$ 在这一步邀请的人数。最后，输出 $y_j$ 个整数 $z_l$（$1 \\leq z_l \\leq n$），表示 $x_j$ 邀请的参与者。所有 $z_l$ 必须互不相同，且在整个过程中，任何参与者都不能被邀请超过一次。\n\n你不需要最小化 $t$；任何合法方案均可。",
+  "samples": [
+    {
+      "input": "4 5 2\n3 4\n1 2\n1 3\n2 3\n3 4\n2 4\n",
+      "output": "Yes\n2\n1 2 2 3\n2 1 4\n"
+    },
+    {
+      "input": "4 5 3\n2 4 3\n1 2\n1 3\n2 3\n3 4\n2 4\n",
+      "output": "No\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:23:05.604Z",
+  "translatedAt": "2026-12-06T19:36:13.964Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

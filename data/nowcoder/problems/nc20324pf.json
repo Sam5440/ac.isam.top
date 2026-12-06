@@ -4,14 +4,14 @@
   "contestId": "20324",
   "index": "F",
   "title": "Sum Of Digit",
-  "titleZh": null,
+  "titleZh": "数位和",
   "url": "https://ac.nowcoder.com/acm/contest/20324/F",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 5000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nEddy likes to play with digits. However, as you may know, Eddy is a programmer not a normal human. Thus, he likes to play with hexadecimal digits(base 16) instead of decimal digits(base 10). One day, he found that sum of digits($\\texttt{SOD}$) is very interesting. Then, he invents following function.\n\n$\\texttt{func SOD(v):}$\\\n$\\texttt{  if v<16: return v}$\\\n$\\texttt{  return SOD(sum of digits of v in hexadecimal)}$\n\nAfter playing with $\\texttt{SOD}$ several times, Eddy found that for one integer, the computation is too easy to make him happy. Thus, Eddy generates a string of hexadecimal digits S, and takes some subsegment(consecutive digits) of it. Then, Eddy takes all the non-empty subsequence(not necessary consecutive digits) from the subsegment as the inputs of the $\\texttt{SOD}$ function. It becomes a little challenging for Eddy now. But, Eddy is still not satisfied. He wants to change the string sometimes and keeps taking some subsegments as queries. Now, it's really a problem for Eddy. You, as one of the friends of Eddy, come to rescue him and are going to compute the answer for him.\n\nSince the number of outputs would be too many(which will be equal to the number of non-empty subsequences), you are only required to compute the number of each output and report the number $(\\sum (\\text{number of outputs being }i) \\times 1021^i) \\mod 10^9+7(1000000007)$ to Eddy.\n\nFor example, the hexadecimal string S equals $\\texttt{12345}$. Eddy takes the subsegment [1,1] which is $\\texttt{1}$. All the non-empty subsequence is $[\\texttt{1}]$. Thus, the answer will be $\\sum 1 \\times 1021^1 \\mod 10^9+7 = 1021$.\n\nIf Eddy takes the subsegment [1,3] which is $\\texttt{123}$. All the non-empty subsequence is $[\\texttt{1}, \\texttt{2}, \\texttt{3}, \\texttt{12}, \\texttt{13}, \\texttt{23}, \\texttt{123}]$. Then, the answer will be 267411465.\n\n## 输入格式\n\nFirst line of input contains two space-separated integer N, Q indicating the length of hexadecimal digits S and number of operations Eddy will take.\n\nSecond line of input contains a string S indicating the hexadecimal string Eddy generates.\n\nFollowing Q lines, each line will be one of following form:\\\n$1\\texttt{ }p\\texttt{ }c$: changing p-th digit of S into c.\\\n$2\\texttt{ }l\\texttt{ }r$: taking the subsegment [l, r] and compute the answer.\n\n1≤ N,Q≤ 10<sup>5</sup>\\\n|S|=N, length of S will be N\\\ncharacter of S will be hexadecimal digit($\\texttt{0123456789ABCDEF}$)\\\n1≤ p ≤ N, c will be hexadecimal digit\\\n1≤ l ≤ r≤ N\n\n## 输出格式\n\nFor each second type operation($2\\texttt{ }l\\texttt{ }r$), output one line indicating the corresponding answer.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nEddy 喜欢玩数字。不过，你可能也知道，Eddy 是一名程序员，而不是普通人。因此，他喜欢玩十六进制数字（以 16 为基数），而不是十进制数字（以 10 为基数）。一天，他发现数位和（$\\texttt{SOD}$）非常有趣，于是定义了如下函数。\n\n$\\texttt{func SOD(v):}$\\\n$\\texttt{  if v<16: return v}$\\\n$\\texttt{  return SOD(sum of digits of v in hexadecimal)}$\n\n玩了几次 $\\texttt{SOD}$ 之后，Eddy 发现，只对一个整数进行计算实在太简单，无法让他尽兴。于是，Eddy 生成了一个十六进制数字串 S，并从中取出一个子段（连续的数字）。然后，Eddy 将这个子段的所有非空子序列（数字不一定连续）分别作为 $\\texttt{SOD}$ 函数的输入。现在，这对 Eddy 来说有了一点挑战。但 Eddy 仍然不满足。他还想不时修改这个字符串，并不断选取一些子段进行询问。这下，对 Eddy 来说真是个难题了。作为 Eddy 的朋友之一，你前来帮助他，准备替他计算答案。\n\n由于输出结果的数量太多（等于非空子序列的数量），你只需要统计每种输出结果出现的次数，并将 $(\\sum (\\text{number of outputs being }i) \\times 1021^i) \\mod 10^9+7(1000000007)$ 的值告诉 Eddy，其中求和项中的次数表示输出结果为 i 的次数。\n\n例如，十六进制字符串 S 为 $\\texttt{12345}$。Eddy 选取子段 [1,1]，即 $\\texttt{1}$。所有非空子序列为 $[\\texttt{1}]$。因此，答案为 $\\sum 1 \\times 1021^1 \\mod 10^9+7 = 1021$。\n\n如果 Eddy 选取子段 [1,3]，即 $\\texttt{123}$，所有非空子序列为 $[\\texttt{1}, \\texttt{2}, \\texttt{3}, \\texttt{12}, \\texttt{13}, \\texttt{23}, \\texttt{123}]$。此时，答案为 267411465。\n\n## 输入格式\n\n输入第一行包含两个以空格分隔的整数 N, Q，分别表示十六进制数字串 S 的长度，以及 Eddy 要进行的操作次数。\n\n输入第二行包含一个字符串 S，表示 Eddy 生成的十六进制数字串。\n\n接下来 Q 行，每行采用以下形式之一：\\\n$1\\texttt{ }p\\texttt{ }c$：将 S 的第 p 个数字修改为 c。\\\n$2\\texttt{ }l\\texttt{ }r$：选取子段 [l, r] 并计算答案。\n\n1≤ N,Q≤ 10<sup>5</sup>\\\n|S|=N，即 S 的长度为 N\\\nS 中的字符均为十六进制数字（$\\texttt{0123456789ABCDEF}$）\\\n1≤ p ≤ N，c 为十六进制数字\\\n1≤ l ≤ r≤ N\n\n## 输出格式\n\n对于每个第二类操作（$2\\texttt{ }l\\texttt{ }r$），输出一行，表示对应的答案。",
   "samples": [
     {
       "input": "5 2\n12345\n2 1 1\n2 1 3",
@@ -23,5 +23,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:43:08.997Z"
+  "fetchedAt": "2026-12-06T17:43:08.997Z",
+  "translatedAt": "2026-12-06T19:14:47.386Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

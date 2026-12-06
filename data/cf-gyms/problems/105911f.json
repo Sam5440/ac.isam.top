@@ -1,0 +1,26 @@
+{
+  "id": "105911f",
+  "platform": "cf-gyms",
+  "contestId": 105911,
+  "index": "F",
+  "title": "Caloric Difference",
+  "titleZh": "热量差",
+  "url": "https://codeforces.com/gym/105911/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Red Dragon Dew's master believes that she has been eating too much recently, causing her to wobble when taking off and reducing her cruising time. Therefore, he ordered her to control her caloric intake.\n\nOver the next $n$ days, suppose that on the $i$-th day, Dew consumed $r_i$ calories and metabolized $c_i$ grams of mass. According to the characteristics of her dragon species, the mass loss should be $c_i = p \\times c_{i-1} + (1 - p) \\times r_{i-1}$, where the parameters $r_0$, $c_0$, and $p$ ($0  \\lt  p  \\lt  1$) have been measured by her master.\n\nOf course, Red Dragon Dew indicated that she would not fully obey commands from her \"cook\" . She stated that over the next $n$ days, there are $k$ days when she will have indulgent meals. The caloric intake on these $k$ days is predetermined, and the daily caloric intake must be within the range $[L, R]$, i.e. all $r_i$ should in range $[L,R]$.\n\nGiven these conditions, Dew wants to arrange the days without indulgent meals to maximize the difference between the total caloric consumption and intake over the next $n$ days, i.e. $\\max\\sum_{i=1}^n (c_i-r_i)$.\n\n## Input\n\nEach test case consists of multiple test cases. The first line contains the number of test cases $T$ ($1 \\leq T \\leq 10000$). The description of the test cases follows:\n\nThe first line contains two integers $n$ and $k$ ($1 \\leq k \\leq n \\leq 10^5$, $1 \\leq \\sum n \\leq 2 \\times 10^5$), indicating that there are $n$ days ahead, and $k$ days have predetermined caloric intake.\n\nThe second line contains five real numbers $r_0$, $c_0$, $p$, $L$, and $R$ ($1 \\leq L \\leq r_0 \\leq R \\leq 10^9$, $0  \\lt  p  \\lt  1$, $1 \\leq c_0 \\leq 10^9$), representing the parameters mentioned above.\n\nThe next $k$ lines, each containing an integer $p_i$ ($1 \\leq p_i \\leq n$, $\\forall i \\neq j, p_i \\neq p_j$) and a real number $v_i$ ($L \\leq v_i \\leq R$), indicating that $r_{p_i}$ is fixed at $v_i$.\n\nEnsure that all input real numbers have at most $6$ decimal places.\n\n## Output\n\nFor each test case, output the maximum value of $\\sum_{i=1}^n (c_i - r_i)$.\n\nYour answer is considered correct if its absolute or relative difference to the correct answer is at most $10^{-6}$.\n\nMore formally, let $a$ be your answer and $b$ be the correct answer. Your output is considered correct if $\\frac{\\left|a-b\\right|}{\\max(1,b)} \\le 10^{-6}$.\n\n## Note\n\nFor the first testcase, one optimal possible $r=[5, 4, 5, 1]$ and its corresponding $c=[6, 5.5, 4.75, 4.875]$.",
+  "statementZhMd": "红龙 Dew 的主人认为，她最近吃得太多，导致起飞时摇摇晃晃，巡航时间也变短了。因此，他命令她控制热量摄入。\n\n在接下来的 $n$ 天里，假设 Dew 在第 $i$ 天摄入了 $r_i$ 的热量，并通过代谢减轻了 $c_i$ 克体重。根据她所属龙种的特性，体重的减少量应满足 $c_i = p \\times c_{i-1} + (1 - p) \\times r_{i-1}$，其中参数 $r_0$、$c_0$ 和 $p$（$0  \\lt  p  \\lt  1$）已经由她的主人测得。\n\n当然，红龙 Dew 表示，她不会完全服从自己的“厨师”的命令。她声明，在接下来的 $n$ 天中，有 $k$ 天她要放纵地大吃一顿。这 $k$ 天的热量摄入已经确定，而每天的热量摄入都必须在 $[L, R]$ 范围内，即所有 $r_i$ 都应在 $[L,R]$ 范围内。\n\n在这些条件下，Dew 想要安排其余日子的热量摄入，使接下来 $n$ 天的热量消耗总量与摄入总量之差最大，即 $\\max\\sum_{i=1}^n (c_i-r_i)$。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含测试数据组数 $T$（$1 \\leq T \\leq 10000$）。每组测试数据的描述如下：\n\n第一行包含两个整数 $n$ 和 $k$（$1 \\leq k \\leq n \\leq 10^5$，$1 \\leq \\sum n \\leq 2 \\times 10^5$），表示接下来共有 $n$ 天，其中有 $k$ 天的热量摄入已经确定。\n\n第二行包含五个实数 $r_0$、$c_0$、$p$、$L$ 和 $R$（$1 \\leq L \\leq r_0 \\leq R \\leq 10^9$，$0  \\lt  p  \\lt  1$，$1 \\leq c_0 \\leq 10^9$），表示上述参数。\n\n接下来的 $k$ 行，每行包含一个整数 $p_i$（$1 \\leq p_i \\leq n$，$\\forall i \\neq j, p_i \\neq p_j$）和一个实数 $v_i$（$L \\leq v_i \\leq R$），表示 $r_{p_i}$ 固定为 $v_i$。\n\n保证输入中的所有实数最多有 $6$ 位小数。\n\n## 输出格式\n\n对于每组测试数据，输出 $\\sum_{i=1}^n (c_i - r_i)$ 的最大值。\n\n如果你的答案与正确答案的绝对误差或相对误差不超过 $10^{-6}$，则会被判定为正确。\n\n形式化地，设你的答案为 $a$，正确答案为 $b$。如果 $\\frac{\\left|a-b\\right|}{\\max(1,b)} \\le 10^{-6}$，则你的输出会被判定为正确。\n\n## 说明\n\n对于第一组测试数据，一种可能的最优方案为 $r=[5, 4, 5, 1]$，对应的 $c=[6, 5.5, 4.75, 4.875]$。",
+  "samples": [
+    {
+      "input": "2\n3 2\n5 6 0.5 1 10\n1 4\n2 5\n5 2\n10 5 0.5 3 12\n1 4\n3 6\n",
+      "output": "5.1250000000\n7.9062500000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:52:50.644Z",
+  "translatedAt": "2026-12-06T19:06:31.507Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

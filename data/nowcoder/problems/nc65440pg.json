@@ -4,14 +4,14 @@
   "contestId": "65440",
   "index": "G",
   "title": "Game SET",
-  "titleZh": null,
+  "titleZh": "SET 游戏",
   "url": "https://ac.nowcoder.com/acm/contest/65440/G",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\n$\\textbf{SET}$ is a real-time card game designed by Marsha Falco in 1974 and published by Set Enterprises in 1991. The deck consists of 81 unique cards that vary in four features across three possibilities for each kind of feature: number of shapes (one, two, or three), shape (diamond, squiggle, or oval), shading (solid, striped, or open), and color (red, green, or purple). Each possible combination of features (e.g. a card with $\\texttt{[three][diamond][striped][green]}$) appears as a card precisely once in the deck.\n\nIn the game, certain combinations of three cards are said to make up a $\\textbf{set}$. For each one of the four categories of features --- color, number, shape, and shading --- the three cards must display that feature as a) either all the same, or b) all different. Put another way: For each feature the three cards must avoid having two cards showing one version of the feature and the remaining card showing a different version.\n\nFor example,\\\n$\\texttt{[three][diamond][solid][red]}$\\\n$\\texttt{[two][squiggle][solid][green]}$\\\n$\\texttt{[one][oval][solid][purple]}$\\\nform a $\\textbf{set}$, because the shadings of the three cards are all the same, while the numbers, the colors, and the shapes among the three cards are all different.\n\nThere are some special cards which called Wild cards. Some values of a Wild card's features can be wild, i.e they can take any value the player chooses. For example, $\\texttt{[*][diamond][solid][red]}$ can be regarded as $\\texttt{[one][diamond][solid][red]}$, $\\texttt{[two][diamond][solid][red]}$ or $\\texttt{[three][diamond][solid][red]}$.\n\nYou're given $\\mathbf{N}$ unique cards, you need to find any valid $\\textbf{set}$. Each card is used at most once.\n\n## 输入格式\n\nThe first line of the input gives the numbers of test cases, $\\mathbf{T}$. $\\mathbf{T}$ test cases follow.\\\nEach test case consists of one line with one integer $\\mathbf{N}$ as described above.\\\nThe i-th of the next $\\mathbf{N}$ lines describes the i-th card. It contains four categories features, in the format of $``\\texttt{[<number>][<shape>][<shading>][<color>]}''$. The \"*\" means wild value for that feature.\n\nThere are no identical cards.\n\n$1 \\leq \\mathbf{T} \\leq 1000$.\n\n$1 \\leq \\mathbf{N} \\leq 256$.\n\n## 输出格式\n\nFor each test case, print $``Case\\ \\#x:\\ -1''$ if they can not make up a $\\textbf{set}$,\\\notherwise, print $``Case\\ \\#x:\\ y1\\ y2\\ y3''$, where x is the test case number (starting from 1) and y1 y2 y3 are the indexes of cards (starting from 1) that can make up a $\\textbf{set}$. If there are several solutions, output any of them.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n$\\textbf{SET}$ 是一款由 Marsha Falco 于 1974 年设计、Set Enterprises 于 1991 年发行的实时纸牌游戏。一副牌由 81 张互不相同的牌组成，每张牌具有四种属性，每种属性各有三种可能的取值：图案数量（一个、两个或三个）、形状（菱形、波浪形或椭圆形）、填充方式（实心、条纹或空心）以及颜色（红色、绿色或紫色）。每种可能的属性组合（例如 $\\texttt{[three][diamond][striped][green]}$）在整副牌中都恰好出现一次。\n\n在游戏中，某些由三张牌组成的组合被称为一个 $\\textbf{set}$。对于颜色、数量、形状和填充方式这四种属性中的每一种，这三张牌的对应属性都必须满足：a) 全部相同，或 b) 两两不同。换句话说，对于任意一种属性，都不能出现其中两张牌的取值相同，而剩下一张牌的取值不同的情况。\n\n例如，\\\n$\\texttt{[three][diamond][solid][red]}$\\\n$\\texttt{[two][squiggle][solid][green]}$\\\n$\\texttt{[one][oval][solid][purple]}$\\\n构成一个 $\\textbf{set}$，因为这三张牌的填充方式全部相同，而图案数量、颜色和形状都分别两两不同。\n\n有一些特殊的牌，称为万能牌。万能牌的某些属性可以是通配值，即玩家可以任意选择这些属性的取值。例如，$\\texttt{[*][diamond][solid][red]}$ 可以被视为 $\\texttt{[one][diamond][solid][red]}$、$\\texttt{[two][diamond][solid][red]}$ 或 $\\texttt{[three][diamond][solid][red]}$。\n\n给定 $\\mathbf{N}$ 张互不相同的牌，你需要找出任意一个合法的 $\\textbf{set}$。每张牌至多使用一次。\n\n## 输入格式\n\n输入的第一行给出测试用例的数量 $\\mathbf{T}$。接下来是 $\\mathbf{T}$ 组测试用例。\\\n每组测试用例的第一行包含一个整数 $\\mathbf{N}$，含义如上所述。\\\n接下来的 $\\mathbf{N}$ 行中，第 i 行描述第 i 张牌。每行包含四种属性，格式为 $``\\texttt{[<number>][<shape>][<shading>][<color>]}''$。其中，\"*\" 表示该属性的取值为通配值。\n\n不存在完全相同的牌。\n\n$1 \\leq \\mathbf{T} \\leq 1000$。\n\n$1 \\leq \\mathbf{N} \\leq 256$。\n\n## 输出格式\n\n对于每组测试用例，如果无法组成一个 $\\textbf{set}$，输出 $``Case\\ \\#x:\\ -1''$；\\\n否则，输出 $``Case\\ \\#x:\\ y1\\ y2\\ y3''$，其中 x 为测试用例编号（从 1 开始），y1 y2 y3 为能够组成一个 $\\textbf{set}$ 的三张牌的编号（从 1 开始）。如果存在多个解，输出任意一个即可。",
   "samples": [
     {
       "input": "3\n3\n[three][diamond][solid][red]\n[two][*][solid][*]\n[two][*][*][red]\n5\n[one][diamond][open][red]\n[two][squiggle][solid][red]\n[two][squiggle][*][red]\n[two][diamond][solid][red]\n[three][diamond][*][red]\n6\n[one][diamond][open][red]\n[two][squiggle][*][green]\n[two][squiggle][solid][green]\n[two][diamond][solid][green]\n[three][diamond][*][red]\n[*][*][*][*]",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:35:34.294Z"
+  "fetchedAt": "2026-12-06T17:35:34.294Z",
+  "translatedAt": "2026-12-06T18:34:02.191Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

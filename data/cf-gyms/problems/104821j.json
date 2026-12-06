@@ -1,0 +1,26 @@
+{
+  "id": "104821j",
+  "platform": "cf-gyms",
+  "contestId": 104821,
+  "index": "J",
+  "title": "Suffix Structure",
+  "titleZh": "后缀结构",
+  "url": "https://codeforces.com/gym/104821/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "For a string $u = u_1 \\dots u_n$, let $\\mathrm{pre}(u, i)$ be the prefix $u_1 \\dots u_i$. In particular, $\\mathrm{pre}(u, 0)$ is empty string.\n\nFor two strings $u = u_1 \\dots u_n$ and $v = v_1 \\dots v_m$, let $u+v$ be the concatenation $u_1 \\dots u_n v_1 \\dots v_m$.\n\nYou are given a string $t=t_1 \\dots t_m$ of length $m$ and a tree $T$ with $(n + 1)$ vertices labeled with $0, 1, \\dots, n$ rooted at vertex $0$. Each edge is associated with a character. Please note that in this problem, the alphabet may contain more than $26$ characters.\n\nConsider the following function $$f(i,j) = \\max\\{d(x) \\mid s_x\\text{ is a suffix of }s_i+ \\mathrm{pre}(t,j)\\}$$ where $s_i$ be the concatenation of characters on the shortest path from root to vertex $i$ and $d(i)$ be the number of edges on the shortest path from the root to vertex $i$.\n\nYour task is to compute the values of $g_1, g_2, \\dots, g_m$ where $g_j=\\sum\\limits_{i=1}^{n} f(i,j)$.\n\nNote that $s_0$ is the empty string and empty string is a suffix of any string.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ indicating the number of test cases. For each test case:\n\nThe first line contains two integers $n$ and $m$ ($1 \\le n, m \\le 2 \\times 10^5$).\n\nThe second line contains $n$ integers $p_1, p_2, \\dots, p_n$ ($0 \\le p_i \\lt i$) where $p_i$ indicates the parent of vertex $i$.\n\nThe third line contains $n$ integers $c_1, c_2, \\dots, c_n$ ($1 \\le c_i \\le n$) where $c_i$ indicates that the edge from vertex $p_i$ to vertex $i$ is associated with the $c_i$-th character from the alphabet. It is guaranteed that $p_i \\ne p_j$ or $c_i \\ne c_j$ for all $i \\ne j$.\n\nThe fourth line contains $m$ integers $t_1, t_2, \\dots, t_m$ ($1 \\le t_i \\le n$) where $t_i$ is the $i$-th character of string $t$.\n\nIt is guaranteed that neither the sum of $n$ nor the sum of $m$ will exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case output one line containing $m$ integers $g_1, g_2, \\dots, g_m$ separated by a space.\n\nPlease, DO NOT output extra spaces at the end of each line, or your solution may be considered incorrect!\n\n## Note\n\nLet's calculate $f(11, 1)$ and $f(11, 2)$ in the first sample test case to help you further understand. We have $s_{11} = \\{3, 2, 1\\}$ so $s_{11} + \\text{pre}(t, 1) = \\{3, 2, 1, 3\\}$. As $s_6 = \\{2, 1, 3\\}$ is its longest suffix existing in the tree, $f(11, 1) = d(6) = 3$. Also $s_{11} + \\text{pre}(t, 2) = \\{3, 2, 1, 3, 2\\}$ and $s_3 = \\{1, 3, 2\\}$ is its longest suffix existing in the tree, so $f(11, 2) = d(3) = 3$.",
+  "statementZhMd": "对于字符串 $u = u_1 \\dots u_n$，定义 $\\mathrm{pre}(u, i)$ 为其前缀 $u_1 \\dots u_i$。特别地，$\\mathrm{pre}(u, 0)$ 为空串。\n\n对于两个字符串 $u = u_1 \\dots u_n$ 和 $v = v_1 \\dots v_m$，定义 $u+v$ 为它们拼接得到的字符串 $u_1 \\dots u_n v_1 \\dots v_m$。\n\n给定一个长度为 $m$ 的字符串 $t=t_1 \\dots t_m$，以及一棵有 $(n + 1)$ 个顶点的树 $T$，顶点编号为 $0, 1, \\dots, n$，以顶点 $0$ 为根。每条边都对应一个字符。请注意，本题中的字符集可能包含超过 $26$ 个字符。\n\n考虑以下函数：$$f(i,j) = \\max\\{d(x) \\mid s_x\\text{ is a suffix of }s_i+ \\mathrm{pre}(t,j)\\}$$ 其中，$s_i$ 表示将从根到顶点 $i$ 的最短路径上的字符依次拼接得到的字符串，$d(i)$ 表示从根到顶点 $i$ 的最短路径上的边数。\n\n你的任务是计算 $g_1, g_2, \\dots, g_m$ 的值，其中 $g_j=\\sum\\limits_{i=1}^{n} f(i,j)$。\n\n注意，$s_0$ 为空串，且空串是任意字符串的后缀。\n\n## 输入格式\n\n输入包含多组测试用例。输入的第一行包含一个整数 $T$，表示测试用例的数量。对于每组测试用例：\n\n第一行包含两个整数 $n$ 和 $m$（$1 \\le n, m \\le 2 \\times 10^5$）。\n\n第二行包含 $n$ 个整数 $p_1, p_2, \\dots, p_n$（$0 \\le p_i \\lt i$），其中 $p_i$ 表示顶点 $i$ 的父节点。\n\n第三行包含 $n$ 个整数 $c_1, c_2, \\dots, c_n$（$1 \\le c_i \\le n$），其中 $c_i$ 表示从顶点 $p_i$ 到顶点 $i$ 的边对应字符集中的第 $c_i$ 个字符。保证对于所有 $i \\ne j$，均有 $p_i \\ne p_j$ 或 $c_i \\ne c_j$。\n\n第四行包含 $m$ 个整数 $t_1, t_2, \\dots, t_m$（$1 \\le t_i \\le n$），其中 $t_i$ 是字符串 $t$ 的第 $i$ 个字符。\n\n保证所有测试用例的 $n$ 之和与 $m$ 之和均不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出一行，包含 $m$ 个整数 $g_1, g_2, \\dots, g_m$，以空格分隔。\n\n请勿在每行末尾输出多余的空格，否则你的答案可能会被判为错误！\n\n## 说明\n\n下面计算第一组样例中的 $f(11, 1)$ 和 $f(11, 2)$，以帮助你进一步理解题意。由于 $s_{11} = \\{3, 2, 1\\}$，因此 $s_{11} + \\text{pre}(t, 1) = \\{3, 2, 1, 3\\}$。它在树中存在的最长后缀为 $s_6 = \\{2, 1, 3\\}$，所以 $f(11, 1) = d(6) = 3$。同样，$s_{11} + \\text{pre}(t, 2) = \\{3, 2, 1, 3, 2\\}$，它在树中存在的最长后缀为 $s_3 = \\{1, 3, 2\\}$，所以 $f(11, 2) = d(3) = 3$。",
+  "samples": [
+    {
+      "input": "2\n11 3\n0 1 2 0 4 5 4 6 0 9 10\n1 3 2 2 1 3 4 1 3 2 1\n3 2 4\n5 16\n0 0 0 1 4\n1 2 3 2 2\n2 1 3 3 2 1 3 2 1 3 2 2 1 1 2 1\n",
+      "output": "17 26 22\n8 5 5 5 5 5 5 5 5 5 5 5 5 5 10 5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:53:21.805Z",
+  "translatedAt": "2026-12-06T20:12:03.717Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

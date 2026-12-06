@@ -4,14 +4,14 @@
   "contestId": "80999",
   "index": "F",
   "title": "Parenthesis sequence",
-  "titleZh": null,
+  "titleZh": "括号序列",
   "url": "https://ac.nowcoder.com/acm/contest/80999/F",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 6000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nYou are given a $01$ sequence $a_1a_2\\dots a_n$representing a parenthesis sequence. When $a_i=1$, it means there is a left parenthesis(in $i$-th position. When $a_i=0$, it means there is a right parenthesis)in $i$-th position. There is also a weight sequence $b_1, b_2, \\dots, b_n$.\n\nFor a given parenthesis sequence, you get a unique sequence by deleting substring()until no matching parenthesis left. We call it as the unmatched parenthesis sequence. For example, the parenthesis sequence is)(()(, its unmatched parenthesis sequence is)((, where the position is $1, 2, 5$.\n\nThere are $m$ operations in three types:\n\n- 1 x y, change $a_x$ to $1-a_x$, and $b_x$ to $y$.\n- 2 l r, For those $i$ such that $a_i$ is an unmatched parenthesis in $a[l\\dots r]$, you are asked to calculate the $\\texttt{max}$ and $\\texttt{NAND}$ of all $b_i$. You only need to output the $\\texttt{xor}$ of the two results. Assume $\\texttt{max} = 0$ and $\\texttt{NAND} = 2^{32} - 1$ if there's no such $i$.   For two unsigned int $a,b$, $\\texttt{NAND}$ of them is~(a&b)(in C++ code). For a sequence $b_1, b_2, \\dots, b_n$, $\\texttt{NAND}$ are computed from left to right. That is, $c_0=2^{32}-1, c_{i}=\\texttt{NAND}(c_{i-1}, b_i)$. The result is $c_n$.\n- 3 l r, swap $a[l\\dots r]$ with $a[r+1\\dots n]$, swap $b[l\\dots r]$ with $b[r+1\\dots n]$.\n\n## 输入格式\n\nThe first line contains two integers $n, m(1\\leq n\\leq 2\\times 10^6, 1\\leq m\\leq 2\\times 10^5)$.\\\nEach line of the following n lines contains two integers $a_i, b_i(0\\leq a_i \\leq 1, 0\\leq b_i\\leq 10^9)$.\\\nEach line of the following m lines contains an operation : $1~x~y~(1\\leq x\\leq n, 0\\leq y\\leq 10^9)$, $2~l~r~(1\\leq l\\leq r\\leq n)$, $3~l~r~(1\\leq l\\leq r\\leq n)$.\n\n## 输出格式\n\n```\nFor each of the second operation, output the answer.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n给定一个表示括号序列的 $01$ 序列 $a_1a_2\\dots a_n$。当 $a_i=1$ 时，表示第 $i$ 个位置是左括号 (；当 $a_i=0$ 时，表示第 $i$ 个位置是右括号 )。此外，还有一个权值序列 $b_1, b_2, \\dots, b_n$。\n\n对于一个给定的括号序列，不断删除子串 ()，直到不存在可匹配的括号，最终会得到一个唯一的序列。我们称其为未匹配括号序列。例如，括号序列 )(()( 的未匹配括号序列为 )((，这些括号在原序列中的位置为 $1, 2, 5$。\n\n共有 $m$ 次操作，分为以下三种类型：\n\n- 1 x y，将 $a_x$ 改为 $1-a_x$，并将 $b_x$ 改为 $y$。\n- 2 l r，对于所有满足 $a_i$ 是 $a[l\\dots r]$ 中未匹配括号的位置 $i$，计算对应的所有 $b_i$ 的 $\\texttt{max}$ 和 $\\texttt{NAND}$。你只需输出这两个结果的 $\\texttt{xor}$。如果不存在这样的 $i$，则规定 $\\texttt{max} = 0$ 且 $\\texttt{NAND} = 2^{32} - 1$。对于两个无符号整数 $a,b$，它们的 $\\texttt{NAND}$ 为 ~(a&b)（C++ 表达式）。对于序列 $b_1, b_2, \\dots, b_n$，$\\texttt{NAND}$ 按照从左到右的顺序计算。即 $c_0=2^{32}-1, c_{i}=\\texttt{NAND}(c_{i-1}, b_i)$，结果为 $c_n$。\n- 3 l r，交换 $a[l\\dots r]$ 与 $a[r+1\\dots n]$，并交换 $b[l\\dots r]$ 与 $b[r+1\\dots n]$。\n\n## 输入格式\n\n第一行包含两个整数 $n, m(1\\leq n\\leq 2\\times 10^6, 1\\leq m\\leq 2\\times 10^5)$。\\\n接下来 n 行，每行包含两个整数 $a_i, b_i(0\\leq a_i \\leq 1, 0\\leq b_i\\leq 10^9)$。\\\n接下来 m 行，每行包含一个操作：$1~x~y~(1\\leq x\\leq n, 0\\leq y\\leq 10^9)$、$2~l~r~(1\\leq l\\leq r\\leq n)$ 或 $3~l~r~(1\\leq l\\leq r\\leq n)$。\n\n## 输出格式\n\n```\nFor each of the second operation, output the answer.\n```",
   "samples": [
     {
       "input": "10 10\n0 1\n1 9\n1 2\n0 5\n1 1\n0 6\n1 1\n0 4\n0 8\n1 7\n2 5 7\n3 1 10\n1 1 3\n2 1 3\n3 2 9\n3 4 10\n3 7 8\n1 10 2\n3 3 4\n2 5 7",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:33:04.806Z"
+  "fetchedAt": "2026-12-06T17:33:04.806Z",
+  "translatedAt": "2026-12-06T18:32:23.559Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

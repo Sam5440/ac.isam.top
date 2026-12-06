@@ -1,0 +1,26 @@
+{
+  "id": "106118n",
+  "platform": "cf-gyms",
+  "contestId": 106118,
+  "index": "N",
+  "title": "Nobita's Homework! Help Me Doraemon",
+  "titleZh": "大雄的作业！哆啦A梦，帮帮我",
+  "url": "https://codeforces.com/gym/106118/problem/N",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 256,
+  "statementMd": "Nobita has once again forgotten his homework. This time, Ajarn Nat asked him to design a special grid. Luckily, Doraemon pulls out a grid-maker-from-anywhere gadget that instantly creates such a grid.\n\nThe rules of the grid-maker-from-anywhere are as follows:\n\n- Nobita gives Doraemon two sequences $a$ and $b$ of equal length $n$.\n- The first element is always the same, i.e., $a_1=b_1$.\n- Doraemon's gadget uses these to construct a square grid with $n$ rows and $n$ columns.\n- Let $f(i,j)$ denote the number on the cell at row $i$ and column $j$, the value of $f(i,j)$ is defined as follows:\n- $f(1, 1) = a_1 = b_1$\n  - $f(i, 1) = a_i$ for all $2 \\le i \\le n$.\n  - $f(1, j) = b_j$ for all $2 \\le j \\le n$.\n  - $f(i, j) = f(i-1, j-1)$ for all $2 \\le i,j \\le n$.\n\nAfter the grid is built, Ajarn Nat provides Nobita with another sequence $x$ of length $n$. For each row $i$ of the grid, the gadget aligns $x$ with that row and computes the value $ y_i = \\sum\\limits_{j=1}^{n} f(i,j)\\cdot x_j $\n\nCollecting all $y_i$ for all $1 \\le i \\le n$ forms a new sequence $y$ of length $n$. Nobita must report this sequence $y$ to finally complete his homework.\n\n## Input\n\nThe first line contains an integer $n$ ($1 \\leq n \\leq 10^5$).\n\nThe second line contains $n$ integers $a_1, a_2, \\dots, a_n$ ($0 \\leq a_i  \\lt  100$).\n\nThe third line contains $n$ integers $b_1, b_2, \\dots, b_n$ ($0 \\leq b_i  \\lt  100$).\n\nThe fourth line contains $n$ integers $x_1, x_2, \\dots, x_n$ ($0 \\leq x_i  \\lt  100$).\n\nIt is guaranteed that $a_1 = b_1$.\n\n## Output\n\nA single line consists of $n$ integers — the sequence $y$.\n\n## Note\n\nFrom $a = [1, 3, 5, 7]$ and $b = [1, 2, 4, 8]$, the gadget constructs the following grid.\n\n| $1$ | $2$ | $4$ | $8$ |\n| --- | --- | --- | --- |\n| $3$ | $1$ | $2$ | $4$ |\n| $5$ | $3$ | $1$ | $2$ |\n| $7$ | $5$ | $3$ | $1$ |\n\nThe sequence is $x=[1,4,1,2]$.\n\n- The gadget aligns $x$ with the first row, $y_1 = 1 \\cdot 1 + 2 \\cdot4 + 4 \\cdot 1 + 8 \\cdot 2 = 29$.\n- The gadget aligns $x$ with the second row, $y_2 = 3 \\cdot 1 + 1 \\cdot 4 + 2 \\cdot 1 + 4 \\cdot 2 = 17$.\n- The gadget aligns $x$ with the third row, $y_3 = 5 \\cdot 1 + 3 \\cdot 4 + 1 \\cdot 1 + 2 \\cdot 2 = 22$.\n- The gadget aligns $x$ with the fourth row, $y_4 = 7 \\cdot 1 + 5 \\cdot 4 + 3 \\cdot 1 + 1 \\cdot 2 = 32$.",
+  "statementZhMd": "<statement>\n大雄又一次忘了做作业。这次，Nat 老师要求他设计一个特殊的网格。幸运的是，哆啦A梦拿出了一个随处造网格道具，可以立即生成这样的网格。\n\n随处造网格道具的规则如下：\n\n- 大雄给哆啦A梦两个长度均为 $n$ 的序列 $a$ 和 $b$。\n- 两个序列的首个元素总是相同，即 $a_1=b_1$。\n- 哆啦A梦的道具利用这两个序列构造一个 $n$ 行 $n$ 列的正方形网格。\n- 令 $f(i,j)$ 表示第 $i$ 行、第 $j$ 列单元格中的数，$f(i,j)$ 的值定义如下：\n- $f(1, 1) = a_1 = b_1$\n  - 对于所有 $2 \\le i \\le n$，有 $f(i, 1) = a_i$。\n  - 对于所有 $2 \\le j \\le n$，有 $f(1, j) = b_j$。\n  - 对于所有 $2 \\le i,j \\le n$，有 $f(i, j) = f(i-1, j-1)$。\n\n网格构造完成后，Nat 老师又给了大雄一个长度为 $n$ 的序列 $x$。对于网格的每一行 $i$，道具将 $x$ 与该行对齐，并计算 $ y_i = \\sum\\limits_{j=1}^{n} f(i,j)\\cdot x_j $\n\n将所有 $1 \\le i \\le n$ 对应的 $y_i$ 收集起来，就得到了一个长度为 $n$ 的新序列 $y$。大雄必须给出这个序列 $y$，才能最终完成作业。\n\n## 输入格式\n\n第一行包含一个整数 $n$（$1 \\leq n \\leq 10^5$）。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\dots, a_n$（$0 \\leq a_i  \\lt  100$）。\n\n第三行包含 $n$ 个整数 $b_1, b_2, \\dots, b_n$（$0 \\leq b_i  \\lt  100$）。\n\n第四行包含 $n$ 个整数 $x_1, x_2, \\dots, x_n$（$0 \\leq x_i  \\lt  100$）。\n\n保证 $a_1 = b_1$。\n\n## 输出格式\n\n输出一行，包含 $n$ 个整数，表示序列 $y$。\n\n## 说明\n\n根据 $a = [1, 3, 5, 7]$ 和 $b = [1, 2, 4, 8]$，道具构造出如下网格。\n\n| $1$ | $2$ | $4$ | $8$ |\n| --- | --- | --- | --- |\n| $3$ | $1$ | $2$ | $4$ |\n| $5$ | $3$ | $1$ | $2$ |\n| $7$ | $5$ | $3$ | $1$ |\n\n给定的序列为 $x=[1,4,1,2]$。\n\n- 道具将 $x$ 与第一行对齐，得到 $y_1 = 1 \\cdot 1 + 2 \\cdot4 + 4 \\cdot 1 + 8 \\cdot 2 = 29$。\n- 道具将 $x$ 与第二行对齐，得到 $y_2 = 3 \\cdot 1 + 1 \\cdot 4 + 2 \\cdot 1 + 4 \\cdot 2 = 17$。\n- 道具将 $x$ 与第三行对齐，得到 $y_3 = 5 \\cdot 1 + 3 \\cdot 4 + 1 \\cdot 1 + 2 \\cdot 2 = 22$。\n- 道具将 $x$ 与第四行对齐，得到 $y_4 = 7 \\cdot 1 + 5 \\cdot 4 + 3 \\cdot 1 + 1 \\cdot 2 = 32$。\n</statement>",
+  "samples": [
+    {
+      "input": "4\n1 3 5 7\n1 2 4 8\n1 4 1 2\n",
+      "output": "29 17 22 32\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:17:10.171Z",
+  "translatedAt": "2026-12-06T18:40:45.588Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "105540d",
+  "platform": "cf-gyms",
+  "contestId": 105540,
+  "index": "D",
+  "title": "The Emperor",
+  "titleZh": "皇帝",
+  "url": "https://codeforces.com/gym/105540/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "**Note: This is the inverse version of problem \"The Empress\" with differences in constraints.**\n\nCapoo invented an interesting language named Push-Pop. This language is an interpreted language. The interpreter starts with an empty stack with infinite capacity and reads the first instruction of the custom program. There are only two kinds of instructions in this language:\n\n- `POP a GOTO x; PUSH b GOTO y`If the top element of the stack is $a$, then pop the stack once and transfer the control flow to the $x$-th instruction (which means the next instruction will be the $x$-th). Otherwise, push an element $b$ into the stack and transfer the control flow to the $y$-th instruction.\n- `HALT; PUSH b GOTO y`If the stack is empty, halt the whole program after executing this instruction. Otherwise, push an element $b$ into the stack and transfer the control flow to the $y$-th instruction.\n\nCapoo wants to upgrade the naive interpreter to deal with more instructions. Given a program of **at most $1024$ instructions**, calculate the number of steps the program would execute before halting.\n\n## Input\n\nThe first line contains an integer $n$ ($1\\le n\\le 1024$), followed by $n$ lines containing one instruction each. It is guaranteed that $1\\le a,b\\le 1024,~ 1\\le x,y\\le n$ for each instruction.\n\n## Output\n\nPrint $-1$ if the program will never halt, or the number of instructions would execute, **modulo $998\\,244\\,353$**.\n\n## Note\n\nKey differences in constraints comparing to \"The Empress\":\n\n- $n \\leq 1024$;\n- The answer may not exist (program never halts), in which case report $-1$;\n- For every program that will halt, print the result **modulo $998\\,244\\,353$**.",
+  "statementZhMd": "**说明：本题是题目「The Empress」的逆向版本，约束条件有所不同。**\n\nCapoo 发明了一种有趣的语言，名为 Push-Pop。这是一种解释型语言。解释器从一个容量无限的空栈开始，读取自定义程序的第一条指令。这种语言只有以下两种指令：\n\n- `POP a GOTO x; PUSH b GOTO y`如果栈顶元素为 $a$，则弹出栈顶元素，并将控制流转移到第 $x$ 条指令（即下一条执行的指令为第 $x$ 条）。否则，将元素 $b$ 压入栈中，并将控制流转移到第 $y$ 条指令。\n- `HALT; PUSH b GOTO y`如果栈为空，则在执行这条指令后终止整个程序。否则，将元素 $b$ 压入栈中，并将控制流转移到第 $y$ 条指令。\n\nCapoo 想要升级这个朴素的解释器，使其能够处理更多指令。给定一个**至多包含 $1024$ 条指令**的程序，计算该程序终止前会执行多少步。\n\n## 输入格式\n\n第一行包含一个整数 $n$（$1\\le n\\le 1024$），接下来 $n$ 行，每行包含一条指令。保证每条指令都满足 $1\\le a,b\\le 1024,~ 1\\le x,y\\le n$。\n\n## 输出格式\n\n如果程序永远不会终止，输出 $-1$；否则，输出程序执行的指令数，**对 $998\\,244\\,353$ 取模**。\n\n## 说明\n\n与「The Empress」相比，约束条件的主要区别如下：\n\n- $n \\leq 1024$；\n- 答案可能不存在（程序永远不会终止），此时输出 $-1$；\n- 对于每个会终止的程序，输出的结果均需**对 $998\\,244\\,353$ 取模**。",
+  "samples": [
+    {
+      "input": "1\nHALT; PUSH 1 GOTO 1\n",
+      "output": "1\n"
+    },
+    {
+      "input": "5\nPOP 1 GOTO 2; PUSH 1 GOTO 2\nHALT; PUSH 1 GOTO 3\nPOP 1 GOTO 4; PUSH 2 GOTO 4\nPOP 1 GOTO 2; PUSH 2 GOTO 4\nHALT; PUSH 99 GOTO 4\n",
+      "output": "5\n"
+    },
+    {
+      "input": "1\nPOP 1 GOTO 1; PUSH 1 GOTO 1\n",
+      "output": "-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:20:48.762Z",
+  "translatedAt": "2026-12-06T19:34:20.129Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

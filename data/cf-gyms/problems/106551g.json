@@ -4,7 +4,7 @@
   "contestId": 106551,
   "index": "G",
   "title": "The Meaning of the World",
-  "titleZh": null,
+  "titleZh": "世界的意义",
   "url": "https://codeforces.com/gym/106551/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "*The meaning of the world must lie outside the world All things in the world are as they are and happen as they happen There is no value in the world —— Tractatus Logico-Philosophicus*\n\nFengmi gives you a string $s$ of length $n$, consisting only of '`(`' and '`)`'.\n\nYou need to support $q$ operations:\n\n1. Flip the $k$-th bracket, i.e., change '`(`' to '`)`' and '`)`' to '`(`'.\n2. Query the length of the longest valid parentheses substring in the interval $[l,r]$.\n\nFormally, you need to compute:\n\n$$f(l,r) = \\max (\\left\\{ j - i + 1 \\mid l \\le i \\le j \\le r \\land \\text{valid}(i,j) \\right\\}\\cup \\{0\\})$$\n\nwhere $\\text{valid}(i,j)$ indicates that the substring $s[i..j]$ is a valid parentheses sequence.\n\nIn this problem, a valid parentheses sequence is defined as follows:\n\n1. The empty sequence is a valid sequence.\n2. If $A$ is a valid sequence, then `(`$A$`)` is also a valid sequence.\n3. If $A$ and $B$ are both valid sequences, then $AB$ is also a valid sequence.\n\n## Input\n\nThe first line contains two integers $n$ and $q$ ($1 \\le n, q \\le 2 \\times 10^5$) — the length of the bracket string and the number of operations.\n\nThe second line contains a string $s$ of length $n$, consisting only of the characters '`(`' and '`)`'. The given string is not guaranteed to be a valid parentheses sequence.\n\nThe next $q$ lines each describe one of the following two operations:\n\n- `1 k` ($1 \\le k \\le n$): flip the $k$-th bracket.\n- `2 l r` ($1 \\le l \\le r \\le n$): query the length of the longest valid parentheses substring in the interval $[l,r]$.\n\n## Output\n\nFor each operation of type $2$, output a single integer on its own line — the answer.\n\n## Note\n\n**Sample 1:**\n\n- Initial string: `()(()())`.\n- First query on interval $[1,8]$: the longest valid parentheses substring is `()(()())` (positions $1-8$), length $8$.\n- Flip the $4$th bracket: `()())())`.\n- Second query on interval $[1,8]$: the longest valid parentheses substring is `()()` (positions $1-4$), length $4$.\n- Flip the $7$th bracket: `()())(()`.\n- Third query on interval $[1,8]$: the longest valid parentheses substring is `()()` (positions $1-4$), length $4$.\n\n**Sample 2:**\n\n- Initial string: `(()())(()())`.\n- First query on interval $[1,12]$: the longest valid parentheses substring is the entire string, length $12$.\n- Flip the $3$rd bracket: `(((())(()())`.\n- Second query on interval $[1,12]$: the longest valid parentheses substring is `(())(()())` (positions $3-12$), length $10$.\n- Flip the $8$th bracket: `(((())())())`.\n- Third query on interval $[1,12]$: the longest valid parentheses substring is `(((())())())` (positions $1-12$), length $12$.\n- Fourth query on interval $[4,9]$: the longest valid parentheses substring is `()` (positions $4-5$), length $2$.",
-  "statementZhMd": null,
+  "statementZhMd": "*世界的意义必定在世界之外 世界中的一切事物如其所是地存在，如其所发生地发生 世界中不存在价值 ——《逻辑哲学论》*\n\nFengmi 给你一个长度为 $n$ 的字符串 $s$，其中仅包含 '`(`' 和 '`)`'。\n\n你需要支持 $q$ 次操作：\n\n1. 翻转第 $k$ 个括号，即将 '`(`' 改为 '`)`'，将 '`)`' 改为 '`(`'。\n2. 查询区间 $[l,r]$ 内最长合法括号子串的长度。\n\n形式化地，你需要计算：\n\n$$f(l,r) = \\max (\\left\\{ j - i + 1 \\mid l \\le i \\le j \\le r \\land \\text{valid}(i,j) \\right\\}\\cup \\{0\\})$$\n\n其中，$\\text{valid}(i,j)$ 表示子串 $s[i..j]$ 是合法括号序列。\n\n本题中，合法括号序列定义如下：\n\n1. 空序列是合法括号序列。\n2. 如果 $A$ 是合法括号序列，那么 `(`$A$`)` 也是合法括号序列。\n3. 如果 $A$ 和 $B$ 都是合法括号序列，那么 $AB$ 也是合法括号序列。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $q$（$1 \\le n, q \\le 2 \\times 10^5$）——括号字符串的长度和操作次数。\n\n第二行包含一个长度为 $n$ 的字符串 $s$，其中仅包含字符 '`(`' 和 '`)`'。给定的字符串不保证是合法括号序列。\n\n接下来 $q$ 行，每行描述以下两种操作之一：\n\n- `1 k`（$1 \\le k \\le n$）：翻转第 $k$ 个括号。\n- `2 l r`（$1 \\le l \\le r \\le n$）：查询区间 $[l,r]$ 内最长合法括号子串的长度。\n\n## 输出格式\n\n对于每次类型为 $2$ 的操作，输出一个整数表示答案，独占一行。\n\n## 说明\n\n**样例 1：**\n\n- 初始字符串：`()(()())`。\n- 第一次查询区间 $[1,8]$：最长合法括号子串为 `()(()())`（位置 $1-8$），长度为 $8$。\n- 翻转第 $4$ 个括号：`()())())`。\n- 第二次查询区间 $[1,8]$：最长合法括号子串为 `()()`（位置 $1-4$），长度为 $4$。\n- 翻转第 $7$ 个括号：`()())(()`。\n- 第三次查询区间 $[1,8]$：最长合法括号子串为 `()()`（位置 $1-4$），长度为 $4$。\n\n**样例 2：**\n\n- 初始字符串：`(()())(()())`。\n- 第一次查询区间 $[1,12]$：最长合法括号子串为整个字符串，长度为 $12$。\n- 翻转第 $3$ 个括号：`(((())(()())`。\n- 第二次查询区间 $[1,12]$：最长合法括号子串为 `(())(()())`（位置 $3-12$），长度为 $10$。\n- 翻转第 $8$ 个括号：`(((())())())`。\n- 第三次查询区间 $[1,12]$：最长合法括号子串为 `(((())())())`（位置 $1-12$），长度为 $12$。\n- 第四次查询区间 $[4,9]$：最长合法括号子串为 `()`（位置 $4-5$），长度为 $2$。",
   "samples": [
     {
       "input": "8 5\n()(()())\n2 1 8\n1 4\n2 1 8\n1 7\n2 1 8\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:34:37.621Z"
+  "fetchedAt": "2026-12-06T17:34:37.621Z",
+  "translatedAt": "2026-12-06T18:23:06.977Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

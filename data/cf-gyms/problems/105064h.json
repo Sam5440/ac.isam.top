@@ -1,0 +1,30 @@
+{
+  "id": "105064h",
+  "platform": "cf-gyms",
+  "contestId": 105064,
+  "index": "H",
+  "title": "Tree Scoring",
+  "titleZh": "树上得分",
+  "url": "https://codeforces.com/gym/105064/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 8000,
+  "memoryLimitMb": 256,
+  "statementMd": "Given a rooted tree on $n$ vertices with values $a_1, \\dots, a_n$ written on the vertices, we define the score of a vertex as the product of $a_u$ for all vertices $u$ in the subtree of $v$.\n\nHowever, you've lost the tree and just the values remain. All you remember is the following,\n\n- the tree had $n$ vertices labelled from $1$ to $n$,\n- the tree was rooted at the vertex with label $1$,\n- for every non-root vertex, its parent had a strictly smaller label.\n\nEven though there are $(n - 1)!$ such trees possible, you try to compute the score of each vertex using just this information.\n\nOutput the expected score, modulo $998\\,244\\,353$, of each vertex on uniformly randomly sampling a tree satisfying the above constraints.\n\nFormally, let $M = 998\\,244\\,353$. It can be shown that the expected score can be expressed as an irreducible fraction $\\frac{p}{q}$, where $p$ and $q$ are integers and $q \\not \\equiv 0 \\pmod{M}$. Output the integer equal to $p \\cdot q^{-1} \\bmod M$. In other words, output an integer $x$ such that $0 \\le x \\lt M$ and $x \\cdot q \\equiv p \\pmod{M}$.\n\n## Input\n\nThe first line contains an integer $n$ ($2 \\le n \\le 2 \\times 10^5$), the size of the lost tree.\n\nThe second line contains $n$ space-separated integers $a_1, \\dots, a_n$ ($0 \\le a_i \\lt 998\\,244\\,353$), $a_i$ being the value written on the $i$-th vertex.\n\n## Output\n\nOutput $n$ integers, the expected score of the vertices $1, 2, \\dots, n$ in that order.\n\n## Note\n\nIn sample 2, the following 6 trees are possible\n\n![image](https://espresso.codeforces.com/f68c791c7976ed9fa43a18599900e77ec6174384.png)\n\nGoing from left to right, the scores in each case are as follows\n\n1. $[24, 24, 12, 4]$\n2. $[24, 24, 3, 4]$\n3. $[24, 6, 3, 4]$\n4. $[24, 2, 12, 4]$\n5. $[24, 8, 3, 4]$\n6. $[24, 2, 3, 4]$\n\nSumming up and dividing by $6$ we get the expected scores of $[24, 11, 6, 4]$.",
+  "statementZhMd": "给定一棵有 $n$ 个顶点的有根树，顶点上分别写有数值 $a_1, \\dots, a_n$。我们定义顶点 $v$ 的得分为其子树中所有顶点 $u$ 上的数值 $a_u$ 的乘积。\n\n然而，你丢失了这棵树，只剩下这些数值。你只记得以下信息：\n\n- 这棵树有 $n$ 个顶点，编号为 $1$ 到 $n$；\n- 这棵树的根是编号为 $1$ 的顶点；\n- 对于每个非根顶点，其父节点的编号都严格小于它的编号。\n\n尽管满足条件的树有 $(n - 1)!$ 棵，你仍试图仅凭这些信息计算每个顶点的得分。\n\n从满足上述条件的所有树中等概率随机选取一棵，输出每个顶点的期望得分对 $998\\,244\\,353$ 取模的结果。\n\n形式化地，令 $M = 998\\,244\\,353$。可以证明，期望得分可以表示为最简分数 $\\frac{p}{q}$，其中 $p$ 和 $q$ 为整数，且 $q \\not \\equiv 0 \\pmod{M}$。输出等于 $p \\cdot q^{-1} \\bmod M$ 的整数。换言之，输出一个整数 $x$，使得 $0 \\le x \\lt M$ 且 $x \\cdot q \\equiv p \\pmod{M}$。\n\n## 输入格式\n\n第一行包含一个整数 $n$（$2 \\le n \\le 2 \\times 10^5$），表示丢失的树的顶点数。\n\n第二行包含 $n$ 个以空格分隔的整数 $a_1, \\dots, a_n$（$0 \\le a_i \\lt 998\\,244\\,353$），其中 $a_i$ 是第 $i$ 个顶点上写的数值。\n\n## 输出格式\n\n输出 $n$ 个整数，依次表示顶点 $1, 2, \\dots, n$ 的期望得分。\n\n## 说明\n\n在样例 2 中，可能的树共有以下 6 棵：\n\n![image](https://espresso.codeforces.com/f68c791c7976ed9fa43a18599900e77ec6174384.png)\n\n从左到右，各棵树中顶点的得分如下：\n\n1. $[24, 24, 12, 4]$\n2. $[24, 24, 3, 4]$\n3. $[24, 6, 3, 4]$\n4. $[24, 2, 12, 4]$\n5. $[24, 8, 3, 4]$\n6. $[24, 2, 3, 4]$\n\n将这些得分分别求和再除以 $6$，得到期望得分为 $[24, 11, 6, 4]$。",
+  "samples": [
+    {
+      "input": "2\n4 2\n",
+      "output": "8 2\n"
+    },
+    {
+      "input": "4\n1 2 3 4\n",
+      "output": "24 11 6 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:45:54.939Z",
+  "translatedAt": "2026-12-06T20:10:33.969Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

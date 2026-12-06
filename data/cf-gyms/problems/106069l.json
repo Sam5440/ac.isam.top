@@ -1,0 +1,34 @@
+{
+  "id": "106069l",
+  "platform": "cf-gyms",
+  "contestId": 106069,
+  "index": "L",
+  "title": "Land of the Golden Butterflies",
+  "titleZh": "黄金蝴蝶之乡",
+  "url": "https://codeforces.com/gym/106069/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "The lord has vanished without a trace.\n\nInside a secluded castle, the royal family gathered to claim his inheritance. One by one, they perished—locked rooms, vanished alibis, headless corpses—until only two remained: **Ange** and **Beatrice**.\n\nThe lord's will was sealed within an epitaph. It was said that whoever deciphered it would become the rightful heir. Ange solved the riddle... but only a moment too late. At the end of the path, Beatrice was already waiting with a smile.\n\nThe inheritance is the family estate: a convex polygon within which stand two ancient landmarks. Yet Beatrice, in her magnanimity, offered Ange a chance to share the rule. The land will be divided by the following ritual:\n\n- A chord of the polygon is chosen uniformly at random. A chord is a straight line connecting **two non-adjacent vertices** of the polygon.\n- If at least one of the landmarks lies on the chord, or both landmarks fall on the same region after the partition, the chord is discarded and another is drawn.\n- Once a valid chord is found, the polygon is divided into two subregions.\n\nBeatrice, having arrived first, always claims the larger half. Ange receives the smaller one.\n\nYour task is to compute the **expected difference** in area between Beatrice's region and Ange's region.\n\nLet $P = 10\\,000\\,000\\,019$. **P is a prime number.** It can be shown that the answer can be expressed as an irreducible fraction $\\frac{x}{y}$ where $x$ and $y$ are integers and $y \\not\\equiv 0 \\pmod P$. Output the integer equal to $x\\cdot y^{-1} \\pmod P$. In other words, output such an integer $a$ that $0 \\le a  \\lt  P$ and $a\\cdot y=x \\pmod P$.\n\n## Input\n\nThe first line contains a single integer $N$ — the number of vertices of the polygon $(3 \\leq N \\leq 10^5)$.\n\nEach of the next $N$ lines contains two integers $x_i, y_i$ $(-10^9 \\leq x_i, y_i \\leq 10^9)$, representing the coordinates of the polygon's vertices, given in **clockwise order**. The polygon is guaranteed to be **convex** , and no three consecutive vertices are collinear.\n\nThe last line contains four integers $x_p, y_p, x_q ,y_q$ $(-10^9 \\leq x_p, y_p, x_q ,y_q \\leq 10^9)$, representing the coordinates of the two landmarks, one at $(x_p,y_p)$ and another at $(x_q,y_q)$, which both are guaranteed to lie **strictly inside** the polygon.\n\n## Output\n\nPrint the answer modulo $10\\,000\\,000\\,019$ in a single line. If it is impossible to select the chord to fit the criteria, print $-1$.\n\n## Note\n\nThe polygon in the first test case can be visualized as follows:\n\n![image](https://espresso.codeforces.com/4e17ec5718d78baf16b3ba2baaf5a9ca36c4b825.png) Figure L.1: The polygon showing the two landmarks (inside points) and all chords that successfully separate them.\n\nDepending on the language, the **expected difference** or other intermediate values can exceed the range of 32-bit or even 64-bit integers in worst cases. To avoid overflow:\n\n- **C++**: use `__int128`.\n- **Java** and **Kotlin**: use `BigInteger` from `java.math`.",
+  "statementZhMd": "领主消失得无影无踪。\n\n在一座与世隔绝的城堡中，王室成员齐聚一堂，争夺他的遗产。他们接连死去——密室、消失的不在场证明、无头尸体——直到最后只剩下两人：**Ange** 和 **Beatrice**。\n\n领主的遗嘱封藏于一篇碑文之中。据说，谁能解开碑文的谜题，谁就能成为合法的继承人。Ange 解开了谜题……却还是晚了一步。在道路的尽头，Beatrice 早已微笑着等候。\n\n这份遗产是家族的领地：一个凸多边形，其中坐落着两处古老的地标。不过，宽宏大量的 Beatrice 给了 Ange 一个共同统治的机会。领地将按照以下仪式划分：\n\n- 从多边形的所有弦中等概率随机选择一条。弦是连接多边形**两个不相邻顶点**的直线段。\n- 如果至少有一处地标位于弦上，或者划分后两处地标位于同一区域，则舍弃这条弦并重新选择。\n- 找到一条合法的弦后，将多边形划分为两个子区域。\n\n由于 Beatrice 先一步到达，她总是拿走面积较大的那一部分。Ange 则得到面积较小的那一部分。\n\n你的任务是计算 Beatrice 的区域与 Ange 的区域之间的**面积差的期望值**。\n\n令 $P = 10\\,000\\,000\\,019$。**P 是一个质数。** 可以证明，答案可以表示为最简分数 $\\frac{x}{y}$，其中 $x$ 和 $y$ 为整数，且 $y \\not\\equiv 0 \\pmod P$。输出等于 $x\\cdot y^{-1} \\pmod P$ 的整数。换言之，输出一个整数 $a$，满足 $0 \\le a  \\lt  P$ 且 $a\\cdot y=x \\pmod P$。\n\n## 输入格式\n\n第一行包含一个整数 $N$，表示多边形的顶点数 $(3 \\leq N \\leq 10^5)$。\n\n接下来 $N$ 行，每行包含两个整数 $x_i, y_i$ $(-10^9 \\leq x_i, y_i \\leq 10^9)$，表示多边形各顶点的坐标，按**顺时针顺序**给出。保证多边形是**凸多边形**，且任意三个连续顶点不共线。\n\n最后一行包含四个整数 $x_p, y_p, x_q ,y_q$ $(-10^9 \\leq x_p, y_p, x_q ,y_q \\leq 10^9)$，表示两处地标的坐标，分别为 $(x_p,y_p)$ 和 $(x_q,y_q)$。保证两处地标均**严格位于**多边形内部。\n\n## 输出格式\n\n在一行中输出答案对 $10\\,000\\,000\\,019$ 取模后的结果。如果无法选出满足条件的弦，输出 $-1$。\n\n## 说明\n\n第一个测试用例中的多边形如下图所示：\n\n![image](https://espresso.codeforces.com/4e17ec5718d78baf16b3ba2baaf5a9ca36c4b825.png) 图 L.1：多边形、两处地标（内部的点），以及所有能够将它们分开的弦。\n\n根据所使用的语言，在最坏情况下，**面积差的期望值**或其他中间值可能超出 32 位甚至 64 位整数的表示范围。为避免溢出：\n\n- **C++**：使用 `__int128`。\n- **Java** 和 **Kotlin**：使用 `java.math` 中的 `BigInteger`。",
+  "samples": [
+    {
+      "input": "7\n0 0\n-1 2\n1 5\n5 4\n6 1\n5 -1\n2 -2\n3 4 3 1\n",
+      "output": "11\n"
+    },
+    {
+      "input": "6\n0 5\n4 3\n6 0\n2 -1\n0 0\n-1 3\n1 0 0 1\n",
+      "output": "5000000010\n"
+    },
+    {
+      "input": "3\n10 0\n0 0\n5 10\n3 1 7 3\n",
+      "output": "-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:21:22.728Z",
+  "translatedAt": "2026-12-06T18:42:27.041Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

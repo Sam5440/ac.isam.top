@@ -4,14 +4,14 @@
   "contestId": "42105",
   "index": "I",
   "title": "Indeterministic Expression",
-  "titleZh": null,
+  "titleZh": "不确定表达式",
   "url": "https://ac.nowcoder.com/acm/contest/42105/I",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nFor the scope of this problem, an indeterministic expression refers to an expression with no fixed value, but with uncertainties. Such uncertainties are caused by variables (i.e., symbols) with unknown values.\n\nExamples of deterministic expression:\n\n```\n2*3*5*(7+11)\n2022+5-14\n998244353\n```\n\nExamples of indeterministic expression:\n\n```\na+b\nx*233+42\n(x+y)*(z-1)\nq+q+q+q+q+q\n```\n\nFormally, the grammar describing a valid indeterministic expression is as below:\n\n```\nE ::= E '+' T | E '-' T | T\nT ::= T '*' F | F\nF ::= '(' E ')' | S | N\n```\n\nHere, S stands for symbol, which is a single lower-case Latin letter (a-z). N stands for numeric literal, which is one or several digits, **without** leading sign (+ or -) or leading zero.\n\nOperations have standard priority. Multiply has the higher priority than plus and minus. Operations are left associative. Please also note that divide (/) is not supported for the scope of this problem.\n\n## 输入格式\n\nThe input starts with an integer $T$ ($1 \\le T \\le 100$), the number of test cases.\n\nFor each test case, the first line contains an integer $n$ ($1 \\le n \\le 4$), denoting the number of random variables.\n\nIn the next $n$ lines, the $i$-th line starts with a single lower-case Latin letter $s_i$, and an integer $k_i$ ($1 \\le k_i \\le 10$), which is the number of distinct possible values followed. $s_1, s_2, \\ldots, s_n$ are all different. Then $k_i$ pairs of integers and real numbers $v_{i,1},p_{i,1},\\ldots,v_{i,k_i},p_{i,k_i}$ ($0 \\le v_{i,j} \\le 10^9$, $0 < p_{i,j} \\le 1$). Each of $p_{i,j}$ must have 6 digits after their decimal points, and $\\sum_{j=1}^{k_i} p_{i,j} = 1$. These pairs define a probability mass function: $P_{s_i} (v_{i,j}) = p_{i,j}$. In other words, the variable $s_i$ has probability $p_{i,j}$ to take the value $v_{i,j}$ ($1 \\le j \\le k_i$).\n\nThe final line of each test case is a valid indeterministic expression, consisting of lower-case letters that has appeared in the previous $n$ lines, digits, signs including +, -, *, (, ) . There is no extra space or other invisible characters. Each variable listed previously must appear in the expression at least once. The numeric literals appearing in the expression are all non-negative integers and never exceed $10^9$.\n\nWe guarantee that the sum of expression lengths from all test cases does not exceed $1000$.\n\n## 输出格式\n\nFor each test case, output the expected value of the expression modulo $998~244~353$. It can be shown that the answer can be represented as $\\frac{P}{Q}$ such that $P$ and $Q$ are coprime integers and $Q \\not\\equiv 0 \\pmod {998~244~353}$. Print the value of $(P \\cdot Q^{-1}) \\bmod 998~244~353$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n在本题中，不确定表达式是指没有固定值、其值具有不确定性的表达式。这种不确定性来自取值未知的变量（即符号）。\n\n确定表达式的示例：\n\n```\n2*3*5*(7+11)\n2022+5-14\n998244353\n```\n\n不确定表达式的示例：\n\n```\na+b\nx*233+42\n(x+y)*(z-1)\nq+q+q+q+q+q\n```\n\n形式化地，合法的不确定表达式由以下文法描述：\n\n```\nE ::= E '+' T | E '-' T | T\nT ::= T '*' F | F\nF ::= '(' E ')' | S | N\n```\n\n其中，S 表示符号，是一个小写拉丁字母（a-z）。N 表示数值字面量，由一个或多个数字组成，**不带**前导正负号（+ 或 -），也不含前导零。\n\n运算遵循通常的优先级。乘法的优先级高于加法和减法。所有运算均为左结合。另请注意，本题不支持除法（/）。\n\n## 输入格式\n\n输入的第一行包含一个整数 $T$ ($1 \\le T \\le 100$)，表示测试用例的数量。\n\n对于每个测试用例，第一行包含一个整数 $n$ ($1 \\le n \\le 4$)，表示随机变量的数量。\n\n接下来 $n$ 行中，第 $i$ 行以一个小写拉丁字母 $s_i$ 和一个整数 $k_i$ ($1 \\le k_i \\le 10$) 开头，其中 $k_i$ 表示随后给出的不同可能取值的数量。$s_1, s_2, \\ldots, s_n$ 两两不同。随后给出 $k_i$ 对整数和实数 $v_{i,1},p_{i,1},\\ldots,v_{i,k_i},p_{i,k_i}$ ($0 \\le v_{i,j} \\le 10^9$, $0 < p_{i,j} \\le 1$)。每个 $p_{i,j}$ 的小数点后恰有 6 位，且 $\\sum_{j=1}^{k_i} p_{i,j} = 1$。这些数对定义了一个概率质量函数：$P_{s_i} (v_{i,j}) = p_{i,j}$。换言之，变量 $s_i$ 以概率 $p_{i,j}$ 取值 $v_{i,j}$ ($1 \\le j \\le k_i$)。\n\n每个测试用例的最后一行是一个合法的不确定表达式，由前 $n$ 行中出现过的小写字母、数字以及 +、-、*、(、) 这些符号组成，不含多余空格或其他不可见字符。此前列出的每个变量都必须在表达式中至少出现一次。表达式中的数值字面量均为非负整数，且不超过 $10^9$。\n\n保证所有测试用例的表达式长度之和不超过 $1000$。\n\n## 输出格式\n\n对于每个测试用例，输出表达式的期望值对 $998~244~353$ 取模的结果。可以证明，答案可以表示为 $\\frac{P}{Q}$，其中 $P$ 和 $Q$ 是互质整数，且 $Q \\not\\equiv 0 \\pmod {998~244~353}$。请输出 $(P \\cdot Q^{-1}) \\bmod 998~244~353$ 的值。",
   "samples": [
     {
       "input": "2\n2\na 2 1 0.500000 2 0.500000\nb 2 1 0.300000 2 0.700000\na+b\n3\nx 1 42 1.000000\ny 3 4 0.333333 6 0.333333 8 0.333334\nz 2 233 0.570000 250 0.430000\nx*1+(x+y)*(z-z)",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:38:15.640Z"
+  "fetchedAt": "2026-12-06T17:38:15.640Z",
+  "translatedAt": "2026-12-06T18:49:42.045Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

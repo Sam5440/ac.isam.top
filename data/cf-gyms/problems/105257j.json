@@ -1,0 +1,30 @@
+{
+  "id": "105257j",
+  "platform": "cf-gyms",
+  "contestId": 105257,
+  "index": "J",
+  "title": "Prime Guess II",
+  "titleZh": "质数猜测 II",
+  "url": "https://codeforces.com/gym/105257/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "MCPlayer542 had a hard time trying to prepare a mysterious prime number.\n\nHe then invented a geniusstupid way to do it, and named it \"prime score\".\n\nHe prepared $n$ different numbers $a_1,\\ a_2,\\ \\ldots,\\ a_n$ as tests, and defined the \"prime score\" $score(x,l,r)$ as follows:\n\n$$score(x,l,r)=\\sum_{i=l}^r{f(x,a_i)}$$ where $$f(x,y)=\\left\\{\\begin{array}{rcl}u-y, & x=1 \\\\ u, & 1 \\lt x\\le y,\\ \\gcd(x,y)=1 \\\\ -x\\cdot y, & x\\neq 1,\\ \\gcd(x,y)=x \\\\ 0, & \\text{otherwise}. \\end{array}\\right.$$\n\nIt can be seen that the \"prime score\" of a prime number is usually higher but it still doesn't help.\n\nSo MCPlayer542 is angry, now his only plan is to run a brute-force on the test and get a sum of score $\\sum_{i=1}^{10^6}{score(i,l,r)}$. He will test $q$ times, given $u$ and $l$ for each test, where $u$ is an argument to the function $f(x,y)$.\n\nFor each query, he wants to know the maximum sum of score that can be obtained and the minimum $r$ to get the maximum sum of score.\n\n## Input\n\nThe first line contains two integers $n,\\ q$ ($1\\le n,\\ q\\le 5\\times 10^5$) — the number of tests and the number of queries, separated by a single space.\n\nThe second line contains $n$ integers $a_1,\\ a_2,\\ \\ldots,\\ a_n$ ($1\\le a_i\\le 10^6$) — the value of each test, separated by single spaces.\n\nEach of the following $q$ lines contains two integers $u_i,\\ l_i$ ($1\\le u_i \\le 1.8\\times 10^7,\\ 1\\le l_i\\le n$), separated by a single space, denotes a query.\n\n## Output\n\nFor every query, output two integers separated by a single space — the maximum sum of score and the minimum $r_i$ ($l_i\\le r_i\\le n$) to get the maximum sum of score.\n\n## Note\n\nIn the first query of Sample 1, $u_1=14,\\ l_1=4$. If we choose $r_1=6$, the final sum of score is $\\sum_{i=1}^{10^6}{score(i,4,6)}$. We can see that:\n\n- $score(1,4,6)=13+9+11=33$;\n- $score(2,4,6)=0+14+14=28$;\n- $score(3,4,6)=0+14-9=5$;\n- $score(4,4,6)=0+14+0=14$;\n- $score(5,4,6)=0-25+0=-25$;\n- for any other $i$, we have $score(i,4,6)=0+0+0=0$.\n\nTherefore, the sum of scores for $r_1=6$ is $33+28+5+14-25=55$.\n\nIt can be shown that a larger sum of scores cannot be obtained for any other value of $r_1$, so the answer is $55$ and the minimum $r_1$ to get the sum is $6$.",
+  "statementZhMd": "MCPlayer542 为了准备一个神秘的质数而伤透了脑筋。\n\n于是，他发明了一种天才又愚蠢的方法，并将其命名为“质数得分”。\n\n他准备了 $n$ 个不同的数 $a_1,\\ a_2,\\ \\ldots,\\ a_n$ 作为测试，并将“质数得分” $score(x,l,r)$ 定义如下：\n\n$$score(x,l,r)=\\sum_{i=l}^r{f(x,a_i)}$$ 其中 $$f(x,y)=\\left\\{\\begin{array}{rcl}u-y, & x=1 \\\\ u, & 1 \\lt x\\le y,\\ \\gcd(x,y)=1 \\\\ -x\\cdot y, & x\\neq 1,\\ \\gcd(x,y)=x \\\\ 0, & \\text{otherwise}. \\end{array}\\right.$$\n\n可以看出，质数的“质数得分”通常较高，但这仍然没有什么帮助。\n\n于是 MCPlayer542 生气了，现在他唯一的计划就是对这些测试进行暴力枚举，计算得分总和 $\\sum_{i=1}^{10^6}{score(i,l,r)}$。他将进行 $q$ 次测试，每次给定 $u$ 和 $l$，其中 $u$ 是函数 $f(x,y)$ 的一个参数。\n\n对于每次询问，他想知道能够得到的最大得分总和，以及取得该最大得分总和时最小的 $r$。\n\n## 输入格式\n\n第一行包含两个整数 $n,\\ q$ ($1\\le n,\\ q\\le 5\\times 10^5$)，分别表示测试的数量和询问的数量，以一个空格分隔。\n\n第二行包含 $n$ 个整数 $a_1,\\ a_2,\\ \\ldots,\\ a_n$ ($1\\le a_i\\le 10^6$)，表示每个测试的数值，相邻整数之间以一个空格分隔。\n\n接下来的 $q$ 行，每行包含两个整数 $u_i,\\ l_i$ ($1\\le u_i \\le 1.8\\times 10^7,\\ 1\\le l_i\\le n$)，以一个空格分隔，表示一次询问。\n\n## 输出格式\n\n对于每次询问，输出两个整数，以一个空格分隔，分别表示最大得分总和，以及取得该最大得分总和时最小的 $r_i$ ($l_i\\le r_i\\le n$)。\n\n## 说明\n\n在样例 1 的第一次询问中，$u_1=14,\\ l_1=4$。如果选择 $r_1=6$，最终的得分总和为 $\\sum_{i=1}^{10^6}{score(i,4,6)}$。可以看出：\n\n- $score(1,4,6)=13+9+11=33$；\n- $score(2,4,6)=0+14+14=28$；\n- $score(3,4,6)=0+14-9=5$；\n- $score(4,4,6)=0+14+0=14$；\n- $score(5,4,6)=0-25+0=-25$；\n- 对于其他任意 $i$，都有 $score(i,4,6)=0+0+0=0$。\n\n因此，当 $r_1=6$ 时，得分总和为 $33+28+5+14-25=55$。\n\n可以证明，取其他任何 $r_1$ 都无法得到更大的得分总和，因此答案为 $55$，取得该得分总和时最小的 $r_1$ 为 $6$。",
+  "samples": [
+    {
+      "input": "10 7\n10 9 2 1 5 3 10 10 1 8\n14 4\n17 5\n13 10\n16 1\n12 4\n16 6\n16 3\n",
+      "output": "55 6\n60 6\n-68 10\n-58 6\n41 6\n20 6\n79 6\n"
+    },
+    {
+      "input": "6 8\n3 7 7 10 8 9\n21 1\n20 4\n21 3\n21 5\n21 1\n21 2\n21 2\n21 5\n",
+      "output": "170 3\n-100 4\n70 3\n-27 6\n170 3\n140 3\n140 3\n-27 6\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:39:55.736Z",
+  "translatedAt": "2026-12-06T20:09:07.202Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

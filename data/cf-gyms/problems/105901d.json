@@ -1,0 +1,26 @@
+{
+  "id": "105901d",
+  "platform": "cf-gyms",
+  "contestId": 105901,
+  "index": "D",
+  "title": "Odd and Even",
+  "titleZh": "奇数与偶数",
+  "url": "https://codeforces.com/gym/105901/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Given an integer sequence $A = a_1, a_2, \\cdots, a_k$ of length $k$, you can split it into several non-empty contiguous subarrays such that each element belongs to exactly one subarray. For each subarray, we calculate the sum of its elements. Let $p$ be the number of subarrays with an odd sum, and $q$ be the number of subarrays with an even sum.\n\nYou need to answer $m$ queries about this sequence. Each query is denoted as an integer $r$, and you need to find the maximum possible values of $p$ and $q$ under the condition that $p + q = r$, respectively.\n\nAs sequence $A$ might be long, we'll describe it in run-length encoding. More formally, given $n$ pairs of integers $(v_1, l_1), (v_2, l_2), \\cdots, (v_n, l_n)$, sequence $A$ is derived as follows: starting from an empty sequence, first append $v_1$ to the back of the sequence $l_1$ times, then append $v_2$ to the back of the sequence $l_2$ times, ..., finally append $v_n$ to the back of the sequence $l_n$ times. See the explanation of the sample test case below for an example.\n\n## Input\n\nThere is only one test case in each test file.\n\nThe first line contains two integers $n$ and $m$ ($1 \\le n, m \\le 2 \\times 10^5$), indicating the length of the run-length encoding of the sequence, and the number of queries.\n\nFor the following $n$ lines, the $i$-th line contains two integers $v_i$ and $l_i$ ($1 \\le v_i, l_i \\le 10^9$). Therefore, the length of sequence $A$ can be calculated as $k = \\sum\\limits_{i = 1}^n l_i$. It is guaranteed that $v_i \\ne v_{i + 1}$ for all $1 \\le i \\lt n$.\n\nFor the following $m$ lines, the $i$-th line contains an integer $r_i$ ($1 \\le r_i \\le k$), indicating the $i$-th query.\n\n## Output\n\nFor each query, output one line containing two integers separated by a space, indicating the maximum possible values of $p$ and $q$ under the condition that $p + q = r$, respectively.\n\n## Note\n\nFor the sample test case, $A = 5, 5, 5, 2, 2, 7$.\n\nFor the second query, we need to split the sequence into $2$ contiguous subarrays.\n\n- To maximize the number of subarrays with odd sums, we can split $A$ into $5, 5, 5 \\,|\\, 2, 2, 7$. Both subarrays have odd sums, so the maximum possible $p$ is $2$.\n- To maximize the number of subarrays with even sums, we can split $A$ into $5, 5 \\,|\\, 5, 2, 2, 7$. Both subarrays have even sums, so the maximum possible $q$ is $2$.\n\nFor the fifth query, we need to split the sequence into $5$ contiguous subarrays.\n\n- To maximize the number of subarrays with odd sums, we can split $A$ into $5 \\,|\\, 5 \\,|\\, 5 \\,|\\, 2, 2 \\,|\\, 7$, where $4$ of them have odd sums, so the maximum possible $p$ is $4$.\n- To maximize the number of subarrays with even sums, we can split $A$ into $5, 5 \\,|\\, 5 \\,|\\, 2 \\,|\\, 2 \\,|\\, 7$, where $3$ of them have even sums, so the maximum possible $q$ is $3$.",
+  "statementZhMd": "给定一个长度为 $k$ 的整数序列 $A = a_1, a_2, \\cdots, a_k$，你可以将其划分为若干个非空连续子数组，使得每个元素恰好属于一个子数组。对于每个子数组，计算其中所有元素的和。设元素和为奇数的子数组个数为 $p$，元素和为偶数的子数组个数为 $q$。\n\n你需要回答关于该序列的 $m$ 次询问。每次询问给出一个整数 $r$，你需要分别求出在 $p + q = r$ 的条件下，$p$ 和 $q$ 各自可能达到的最大值。\n\n由于序列 $A$ 可能很长，我们使用游程编码来描述它。形式化地，给定 $n$ 对整数 $(v_1, l_1), (v_2, l_2), \\cdots, (v_n, l_n)$，序列 $A$ 按如下方式生成：从一个空序列开始，先在序列末尾添加 $l_1$ 个 $v_1$，然后在序列末尾添加 $l_2$ 个 $v_2$，……，最后在序列末尾添加 $l_n$ 个 $v_n$。具体例子见下方的样例说明。\n\n## 输入格式\n\n每个测试文件中只有一组测试数据。\n\n第一行包含两个整数 $n$ 和 $m$（$1 \\le n, m \\le 2 \\times 10^5$），分别表示序列的游程编码长度和询问次数。\n\n接下来 $n$ 行，第 $i$ 行包含两个整数 $v_i$ 和 $l_i$（$1 \\le v_i, l_i \\le 10^9$）。因此，序列 $A$ 的长度为 $k = \\sum\\limits_{i = 1}^n l_i$。保证对于所有 $1 \\le i \\lt n$，均有 $v_i \\ne v_{i + 1}$。\n\n接下来 $m$ 行，第 $i$ 行包含一个整数 $r_i$（$1 \\le r_i \\le k$），表示第 $i$ 次询问。\n\n## 输出格式\n\n对于每次询问，输出一行，包含两个用空格分隔的整数，分别表示在 $p + q = r$ 的条件下，$p$ 和 $q$ 各自可能达到的最大值。\n\n## 说明\n\n对于样例，$A = 5, 5, 5, 2, 2, 7$。\n\n对于第二次询问，我们需要将序列划分为 $2$ 个连续子数组。\n\n- 为了使元素和为奇数的子数组个数最多，可以将 $A$ 划分为 $5, 5, 5 \\,|\\, 2, 2, 7$。两个子数组的元素和均为奇数，因此 $p$ 的最大可能值为 $2$。\n- 为了使元素和为偶数的子数组个数最多，可以将 $A$ 划分为 $5, 5 \\,|\\, 5, 2, 2, 7$。两个子数组的元素和均为偶数，因此 $q$ 的最大可能值为 $2$。\n\n对于第五次询问，我们需要将序列划分为 $5$ 个连续子数组。\n\n- 为了使元素和为奇数的子数组个数最多，可以将 $A$ 划分为 $5 \\,|\\, 5 \\,|\\, 5 \\,|\\, 2, 2 \\,|\\, 7$，其中有 $4$ 个子数组的元素和为奇数，因此 $p$ 的最大可能值为 $4$。\n- 为了使元素和为偶数的子数组个数最多，可以将 $A$ 划分为 $5, 5 \\,|\\, 5 \\,|\\, 2 \\,|\\, 2 \\,|\\, 7$，其中有 $3$ 个子数组的元素和为偶数，因此 $q$ 的最大可能值为 $3$。",
+  "samples": [
+    {
+      "input": "3 6\n5 3\n2 2\n7 1\n1\n2\n3\n4\n5\n6\n",
+      "output": "0 1\n2 2\n2 1\n4 2\n4 3\n4 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:57:10.385Z",
+  "translatedAt": "2026-12-06T19:07:09.139Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

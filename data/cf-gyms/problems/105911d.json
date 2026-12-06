@@ -1,0 +1,30 @@
+{
+  "id": "105911d",
+  "platform": "cf-gyms",
+  "contestId": 105911,
+  "index": "D",
+  "title": "Virtuous Pope",
+  "titleZh": "高洁的教皇",
+  "url": "https://codeforces.com/gym/105911/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "*\"Take this, DIO! 20-meter radius Emerald Splash—!\"*\n\nThe Stardust Crusaders, after overcoming countless obstacles and repelling waves of enemies, finally arrived in Egypt for their ultimate confrontation with Dio. Facing Dio, their strategy involved Joseph Joestar and Kakyoin engaging in tactical retreats while fighting, while Kujo Jotaro and Polnareff pursued from the rear, forming a pincer attack. Amidst the chaos, Kakyoin devised a plan to uncover the abilities of Dio's Stand \"The World\", by setting traps across nearby structures.\n\nAs Dio pursued Kakyoin, he became ensnared in the barrier deployed by Kakyoin's Hierophant Green. The ensuing confrontation unleashed a concentrated barrage of Emerald Splash attacks...\n\nKakyoin has deployed a barrier of \"Hierophant Green\" within a cuboid region. For calculation purposes, we place the cuboid in a Cartesian coordinate system, with one vertex at the origin $(0,0,0)$ and the opposite vertex at $(a,b,c)$, where $a$, $b$, and $c$ represent the length, width, and height of the cuboid respectively. The barrier contains several tentacles, each defined as a line segment from $(x_1,y_1,z_1)$ to $(x_2,y_2,z_2)$, where both endpoints lie on the boundary of the cuboid.\n\nDio may appear at any position within the cuboid (including boundaries). According to the plan, Dio will execute a single attack by generating an infinitely large plane perpendicular to one of the coordinate axes ($x-$, $y-$, or $z-$ axis) and centered at his position. All tentacles intersecting Dio's attack range (i.e., there exists a point that lies on both the tentacle and Dio's attack plane) will be severed. Each severed tentacle will launch an Emerald Splash attack against Dio exactly once.\n\nKakyoin wants to determine: What is the maximum number of Emerald Splash attacks Dio could receive considering all possible positions he might occupy and all valid attack directions after the barrier is deployed?\n\n**Formalized statement**: Given $n$ line segments in three-dimensional space with their endpoints restricted to a given cuboid, determine the maximum number of segments intersected by any plane that is perpendicular to one of the coordinate axes. A line segment is considered to intersect a plane if and only if there exists a point that lies on both the line segment and the plane.\n\n## Input\n\nThe first line contains four integers $n,a,b,c$ ($1 \\leq n \\leq 10^5,1 \\leq a, b, c \\leq 10^9$):\n\n- $n$: number of \"Hierophant Green\" 's tentacles;\n- $a$, $b$, $c$: dimensions of the cuboid (length, width, height).\n\nThe next $n$ lines each contain six integers $x_1,y_1,z_1,x_2,y_2,z_2$ ($0 \\leq x_1, x_2 \\leq a,0 \\leq y_1, y_2 \\leq b,0 \\leq z_1, z_2 \\leq c$), describing coordinates of the two endpoints $(x_1,y_1,z_1)$ and $(x_2,y_2,z_2)$ for each tentacle. All endpoints lie on the cuboid's surface.\n\n## Output\n\nOutput a single integer: the maximum number of Emerald Splash attacks Dio could receive.\n\n## Note\n\nFor Sample 1: When Dio's attack plane is set to $x=1$, he will receive 3 Emerald Splash attacks.\n\nFor Sample 2: When Dio's attack plane is $x=0$, he will receive 3 attacks.",
+  "statementZhMd": "*“接招吧，DIO！半径二十米的绿宝石水花——！”*\n\n星尘十字军一行克服了无数艰难险阻，击退了一波又一波的敌人，终于抵达埃及，与迪奥展开最终决战。面对迪奥，他们采取了这样的战术：乔瑟夫·乔斯达与花京院边战边退，空条承太郎与波鲁那雷夫则从后方追击，形成夹击之势。混战之中，花京院想出了一个计划：在附近的建筑物上布下陷阱，以查明迪奥的替身“世界”的能力。\n\n迪奥追击花京院时，踏入了花京院的“绿色法皇”布下的结界。随之而来的交锋引发了密集的绿宝石水花攻击……\n\n花京院在一个长方体区域内布下了“绿色法皇”的结界。为便于计算，我们将这个长方体置于笛卡尔坐标系中，使其一个顶点位于原点 $(0,0,0)$，与之相对的顶点位于 $(a,b,c)$，其中 $a$、$b$、$c$ 分别表示长方体的长、宽、高。结界中有若干条触手，每条触手用一条从 $(x_1,y_1,z_1)$ 到 $(x_2,y_2,z_2)$ 的线段表示，两个端点均位于长方体的边界上。\n\n迪奥可能出现在长方体内的任意位置（包括边界）。按照计划，迪奥会发动一次攻击：以自身所在位置为中心，生成一个垂直于某条坐标轴（$x-$、$y-$ 或 $z-$ 轴）的无限大平面。所有与迪奥的攻击范围相交的触手（即存在一个点同时位于触手和迪奥的攻击平面上）都会被切断。每条被切断的触手都会恰好向迪奥发动一次绿宝石水花攻击。\n\n花京院想知道：结界布置完成后，考虑迪奥所有可能出现的位置和所有合法的攻击方向，迪奥最多会受到多少次绿宝石水花攻击？\n\n**形式化题意**：给定三维空间中的 $n$ 条线段，其端点均限制在给定的长方体上，求一个垂直于某条坐标轴的平面最多能与多少条线段相交。当且仅当存在一个点同时位于线段和平面上时，认为该线段与该平面相交。\n\n## 输入格式\n\n第一行包含四个整数 $n,a,b,c$（$1 \\leq n \\leq 10^5,1 \\leq a, b, c \\leq 10^9$）：\n\n- $n$：“绿色法皇”的触手数量；\n- $a$、$b$、$c$：长方体的尺寸（长、宽、高）。\n\n接下来 $n$ 行，每行包含六个整数 $x_1,y_1,z_1,x_2,y_2,z_2$（$0 \\leq x_1, x_2 \\leq a,0 \\leq y_1, y_2 \\leq b,0 \\leq z_1, z_2 \\leq c$），描述每条触手的两个端点 $(x_1,y_1,z_1)$ 和 $(x_2,y_2,z_2)$ 的坐标。所有端点都位于长方体表面上。\n\n## 输出格式\n\n输出一个整数，表示迪奥最多会受到的绿宝石水花攻击次数。\n\n## 说明\n\n对于样例 1：当迪奥的攻击平面为 $x=1$ 时，他会受到 3 次绿宝石水花攻击。\n\n对于样例 2：当迪奥的攻击平面为 $x=0$ 时，他会受到 3 次攻击。",
+  "samples": [
+    {
+      "input": "3 2 2 2\n1 1 0 1 1 2\n1 0 1 1 2 1\n0 1 1 2 1 1\n",
+      "output": "3\n"
+    },
+    {
+      "input": "4 10 4 10\n0 4 6 6 4 4\n10 2 10 8 4 4\n0 4 0 2 4 0\n0 0 10 0 2 10\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:52:35.639Z",
+  "translatedAt": "2026-12-06T19:06:23.146Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

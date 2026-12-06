@@ -4,14 +4,14 @@
   "contestId": "3732",
   "index": "F",
   "title": "Game",
-  "titleZh": null,
+  "titleZh": "游戏",
   "url": "https://ac.nowcoder.com/acm/contest/3732/F",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nAlice and Bob are playing $\\textit{Luzhanqi}$. Each of them has a $\\textit{permutation}$ of the following ${24}$ pieces:\n\n- one Field Marshal, order 9\n- one General, order 8\n- two Major Generals, order 7\n- two Brigadier Generals, order 6\n- two Colonels, order 5\n- two Majors, order 4\n- three Captains, order 3\n- three Lieutenants, order 2\n- three Engineers, order 1\n- two Bombs\n- three Landmines\n\nTo determine the winner, we repeat the following process until someone wins the game or the game ends in a draw:\n\n- If both permutations are empty, the game ends in a draw.\n- If Alice's permutation is empty, Bob wins the game.\n- If Bob's permutation is empty, Alice wins the game.\n- Let the first piece in Alice's permutation be ${A}$ and the first piece in Bob's permutation be ${B}$. The following is the outcome of the battle between ${A}$ and ${B}$:\n\n1. If ${A}$ and ${B}$ are the same types of pieces, or if one of ${A}$ and ${B}$ is Bomb, they are both removed.\n2. Otherwise, if one of ${A}$ and ${B}$ is Landmine and the other is Engineer, the Landmine is removed and the Engineer stays alive.\n3. Otherwise, if one of ${A}$ and ${B}$ is Landmine and the other's order is greater than 1, the Landmine stays alive and the other one is removed.\n4. Otherwise, we compare the order of ${A}$ and ${B}$ and the piece with smaller order is removed.\n\nBob knows Alice's permutation in advance and can decide his permutation based on that information. After Bob deciding his permutation, Alice can swap two pieces in Bob's permutation. Can Bob construct a permutation that wins against Alice's permutation no matter which pair of pieces she swaps?\n\n## 输入格式\n\nThe first line contains one integer ${T}$ denoting the number of test cases ($1\\le T\\le 100$).\\\nEach of the next ${T}$ lines contains ${24}$ integers denoting Alice's permutation:\\\n• ${40}$ represents Field Marshal\\\n• ${39}$ represents General\\\n• ${38}$ represents Major Generals\\\n• ${37}$ represents Brigadier Generals\\\n• ${36}$ represents Colonels\\\n• ${35}$ represents Majors\\\n• ${34}$ represents Captains\\\n• ${33}$ represents Lieutenants\\\n• ${32}$ represents Engineers\\\n• ${31}$ represents Landmines\\\n• ${30}$ represents Bombs\\\nIt is guaranteed that all permutations are chosen uniformly at random and contains exactly the ${24}$ pieces described in the statement.\n\n## 输出格式\n\nOutput one line for each test case.\\\nIf Bob cannot construct the required permutation, print ${-1}$.\\\nOtherwise, print ${24}$ integers representing Bob's permutation in the same format as in the input. If there are multiple solutions, print any. Bob's permutation must contain exactly the ${24}$ pieces described in the statement.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nAlice 和 Bob 正在玩 $\\textit{Luzhanqi}$。他们各自拥有由以下 ${24}$ 枚棋子组成的一个$\\textit{permutation}$（排列）：\n\n- 一枚司令，等级为 9\n- 一枚军长，等级为 8\n- 两枚师长，等级为 7\n- 两枚旅长，等级为 6\n- 两枚团长，等级为 5\n- 两枚营长，等级为 4\n- 三枚连长，等级为 3\n- 三枚排长，等级为 2\n- 三枚工兵，等级为 1\n- 两枚炸弹\n- 三枚地雷\n\n为了决出胜负，重复执行以下过程，直到某一方获胜或游戏以平局结束：\n\n- 如果双方的排列都为空，游戏以平局结束。\n- 如果 Alice 的排列为空，则 Bob 获胜。\n- 如果 Bob 的排列为空，则 Alice 获胜。\n- 设 Alice 排列中的第一枚棋子为 ${A}$，Bob 排列中的第一枚棋子为 ${B}$。${A}$ 与 ${B}$ 的对战结果如下：\n\n1. 如果 ${A}$ 和 ${B}$ 是同一种棋子，或者 ${A}$ 和 ${B}$ 中有一枚是炸弹，则两枚棋子都被移除。\n2. 否则，如果 ${A}$ 和 ${B}$ 中一枚是地雷，另一枚是工兵，则地雷被移除，工兵保留。\n3. 否则，如果 ${A}$ 和 ${B}$ 中一枚是地雷，另一枚的等级大于 1，则地雷保留，另一枚棋子被移除。\n4. 否则，比较 ${A}$ 和 ${B}$ 的等级，移除等级较低的棋子。\n\nBob 事先知道 Alice 的排列，并且可以据此决定自己的排列。在 Bob 确定自己的排列后，Alice 可以交换 Bob 排列中的两枚棋子。Bob 能否构造一个排列，使得无论 Alice 交换哪一对棋子，他都能战胜 Alice 的排列？\n\n## 输入格式\n\n第一行包含一个整数 ${T}$，表示测试用例的数量（$1\\le T\\le 100$）。\\\n接下来的 ${T}$ 行，每行包含 ${24}$ 个整数，表示 Alice 的排列：\\\n• ${40}$ 表示司令\\\n• ${39}$ 表示军长\\\n• ${38}$ 表示师长\\\n• ${37}$ 表示旅长\\\n• ${36}$ 表示团长\\\n• ${35}$ 表示营长\\\n• ${34}$ 表示连长\\\n• ${33}$ 表示排长\\\n• ${32}$ 表示工兵\\\n• ${31}$ 表示地雷\\\n• ${30}$ 表示炸弹\\\n保证所有排列均为均匀随机选取，且恰好包含题目描述中的 ${24}$ 枚棋子。\n\n## 输出格式\n\n对于每个测试用例，输出一行。\\\n如果 Bob 无法构造出满足要求的排列，输出 ${-1}$。\\\n否则，输出 ${24}$ 个整数，表示 Bob 的排列，格式与输入相同。如果有多个解，输出任意一个即可。Bob 的排列必须恰好包含题目描述中的 ${24}$ 枚棋子。",
   "samples": [
     {
       "input": "4\n40 39 38 38 37 37 36 36 35 35 34 34 34 33 33 33 32 32 32 31 31 31 30 30\n34 31 36 33 31 39 37 38 35 32 32 35 36 31 34 32 38 40 30 33 30 34 33 37\n37 30 40 38 36 38 32 34 36 35 37 32 34 33 31 30 33 31 35 34 33 39 31 32\n30 33 32 39 37 38 35 40 34 30 31 37 31 33 31 33 34 32 36 36 35 34 32 38",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:52:35.510Z"
+  "fetchedAt": "2026-12-06T17:52:35.510Z",
+  "translatedAt": "2026-12-06T20:01:07.821Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

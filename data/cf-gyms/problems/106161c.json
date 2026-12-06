@@ -1,0 +1,26 @@
+{
+  "id": "106161c",
+  "platform": "cf-gyms",
+  "contestId": 106161,
+  "index": "C",
+  "title": "Crossing River",
+  "titleZh": "过河",
+  "url": "https://codeforces.com/gym/106161/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Panda is a boatman who operates a boat on a river. The boat can carry at most one passenger at a time.\n\nOne day, there are $n$ people who want to cross from the left bank of the river to the right bank. Their arrival times at the left riverbank are $a_1, a_2, \\dots, a_n$. There are also $m$ people who want to cross from the right bank to the left bank. Their arrival times at the right riverbank are $b_1, b_2, \\dots, b_m$. A passenger can only board the boat at or after their arrival time.\n\nThe boat takes exactly $k$ units of time to cross the river, whether it has a passenger or not. Panda can choose the boat's starting position (left or right bank). The goal is to find a crossing schedule that minimizes the time when the very last of the $n+m$ people reaches the opposite bank destination. You should also help Panda determine the complete crossing schedule.\n\n## Input\n\nThe first line contains three integers $n,m,k$ ($1\\le n,m \\le 10^5$, $1\\le k\\le 10^9$), denoting the number of people starting on the left, the number of people starting on the right, and the time for a single crossing.\n\nThe second line contains $n$ integers $a_1,a_2,\\dots,a_n$ ($1\\le a_i \\le 10^9$), which are the arrival times for the people on the left bank.\n\nThe third line contains $m$ integers $b_1,b_2,\\dots,b_m$ ($1\\le b_i \\le 10^9$), which are the arrival times for the people on the right bank.\n\n## Output\n\nThe first line should contain one integer $T$, representing the minimum possible time the last passenger reaches their destination.\n\nThe following $n+m$ lines should describe the crossing schedule **in chronological order**. The $i$-th line contains three integers $t_i,tp_i,id_i$ ($0\\le t_i\\le T$, $tp_i\\in\\{0,1\\}$), indicating that at time $t_i$, the passenger with index $id_i$ from the left bank ($tp_i=0$) or the right bank ($tp_i=1$) gets on the boat. When $tp_i=0$, you must ensure that $1\\le id_i\\le n$ and $t_i \\ge a_{id_i}$; when $tp_i=1$, you must ensure that $1\\le id_i\\le m$ and $t_i \\ge b_{id_i}$. Moreover, you must ensure that $t_1  \\lt  t_2  \\lt  \\dots  \\lt  t_{n + m}$ and $T = \\max_i({t_i} + k)$.\n\nFor a valid schedule, every one of the $n+m$ people must successfully board the boat and reach the opposite bank. The time between two consecutive boarding times must be at least $k$, that is, $t_i-t_{i-1}\\ge k$ for all $1  \\lt  i \\le n+m$. If two consecutive people board from the same bank ($tp_i=tp_{i-1}$), the time between their boarding must be at least $2k$, that is, $t_i-t_{i-1}\\ge 2k$.",
+  "statementZhMd": "Panda 是一名船夫，在河上驾驶一艘船。这艘船每次最多只能搭载一名乘客。\n\n一天，有 $n$ 个人想从河的左岸前往右岸。他们到达左岸的时间分别为 $a_1, a_2, \\dots, a_n$。另有 $m$ 个人想从右岸前往左岸。他们到达右岸的时间分别为 $b_1, b_2, \\dots, b_m$。乘客只能在到达河岸时或之后上船。\n\n无论是否搭载乘客，船每次过河都恰好需要 $k$ 个单位时间。Panda 可以选择船的初始位置（左岸或右岸）。目标是找到一种过河方案，使这 $n+m$ 个人中最后一人到达对岸的时间尽可能早。你还需要帮助 Panda 确定完整的过河方案。\n\n## 输入格式\n\n第一行包含三个整数 $n,m,k$（$1\\le n,m \\le 10^5$，$1\\le k\\le 10^9$），分别表示从左岸出发的人数、从右岸出发的人数，以及单次过河所需的时间。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\dots,a_n$（$1\\le a_i \\le 10^9$），表示左岸各乘客的到达时间。\n\n第三行包含 $m$ 个整数 $b_1,b_2,\\dots,b_m$（$1\\le b_i \\le 10^9$），表示右岸各乘客的到达时间。\n\n## 输出格式\n\n第一行输出一个整数 $T$，表示最后一名乘客到达目的地的最早可能时间。\n\n接下来的 $n+m$ 行应**按时间先后顺序**描述过河方案。第 $i$ 行包含三个整数 $t_i,tp_i,id_i$（$0\\le t_i\\le T$，$tp_i\\in\\{0,1\\}$），表示在时刻 $t_i$，左岸（$tp_i=0$）或右岸（$tp_i=1$）编号为 $id_i$ 的乘客上船。当 $tp_i=0$ 时，必须保证 $1\\le id_i\\le n$ 且 $t_i \\ge a_{id_i}$；当 $tp_i=1$ 时，必须保证 $1\\le id_i\\le m$ 且 $t_i \\ge b_{id_i}$。此外，还必须保证 $t_1  \\lt  t_2  \\lt  \\dots  \\lt  t_{n + m}$ 且 $T = \\max_i({t_i} + k)$。\n\n在一个合法方案中，这 $n+m$ 个人都必须成功上船并到达对岸。相邻两次上船时间的间隔必须至少为 $k$，即对于所有 $1  \\lt  i \\le n+m$，都有 $t_i-t_{i-1}\\ge k$。如果相邻两名乘客从同一侧河岸上船（$tp_i=tp_{i-1}$），则他们上船时间的间隔必须至少为 $2k$，即 $t_i-t_{i-1}\\ge 2k$。",
+  "samples": [
+    {
+      "input": "5 5 2\n2 1 13 19 11\n12 18 19 7 8\n",
+      "output": "25\n5 0 2\n7 1 4\n9 0 1\n11 1 5\n13 0 5\n15 1 1\n17 0 3\n19 1 2\n21 0 4\n23 1 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:13:59.856Z",
+  "translatedAt": "2026-12-06T18:39:23.108Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

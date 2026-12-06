@@ -4,14 +4,14 @@
   "contestId": "80999",
   "index": "E",
   "title": "Game",
-  "titleZh": null,
+  "titleZh": "游戏",
   "url": "https://ac.nowcoder.com/acm/contest/80999/E",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nThere are n columns of blocks standing in a row. The i-th column has $a_i$ blocks in the beginning. Each block has size $1\\times 1\\times 1$. Define (x,y) represent the block at column x and is the y-th block from bottom to top. You can perform one operation:\\\n- Push one block to the left, that means you choose one block which has no block at its right and make it move to the left. Because of the friction, the block above it will also move to the left, and because the blocks cannot intersect, the block at its left will move to the left either. This will cause a chain reaction. After every block moved, if some blocks hang in the air, then it will fall because of gravitation. Note that the blocks at column 1 can't move to the left, so if a movement will cause a block at column 1 move, you can't perform this operation.\n\nFormally, let $b_i$ be the number of blocks in the i-th column now, then you can choose block (x,y) that satisfy $b_x\\geq y$ and $b_{x+1}<y$ (or x=n ). let l be the greatest position that satisfies $1\\leq l<x$ and $b_l<y$, then you can perform this operation as long as l exists. Then for all blocks (i,j) that satisfy $l< i\\leq x$ and $j\\geq y$, it moves to (i-1,j). After that, for blocks (x,y) (y&gt;1) that there are no blocks in (x,y-1), it moves to (x,y-1). Repeat doing it until no blocks satisfy the condition.\n\n![image](https://uploadfiles.nowcoder.com/images/20200809/329343_1596986352254_E347C2BEA8CEDD3BB15D00541D0076CF)\n\n![image](https://uploadfiles.nowcoder.com/images/20200809/329343_1596986364553_E27C0E6AF3F884E005FAE44BB4699B71)\n\n![image](https://uploadfiles.nowcoder.com/images/20200809/329343_1596986374049_21A10E668E6994E6DA6C22EC53C00B36)\n\nThis shows an operation that pushes the block at (6,4), and the value of l is 3.\\\nThe goal of the game is to minimize the height of blocks. You need to operate any times of the operation and minimize $\\max\\limits_{i=1}^n b_i$, where $b_i$ represents the number of blocks in the end. Output the minimize value.\n\n## 输入格式\n\nThe first line contains one integer T $(1\\leq T\\leq 100000)$ — the number of test cases.\\\nThe first line of each test case contains only one integer $n(1\\leq n\\leq 10^5)$ — the number of columns of blocks in the game.\\\nThe second line of each test case contains n integers $a_1,a_2,\\dots,a_n (1\\leq a_i\\leq 10^9)$ — the number of blocks in each column at the beginning.\\\nThe sum of n over all test cases does not exceed $2\\cdot 10^5$.\n\n## 输出格式\n\nPrint T integers — for each test case output the minimum value of $\\max\\limits_{i=1}^n b_i$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n有 n 列积木排成一行。初始时，第 i 列有 $a_i$ 块积木。每块积木的大小均为 $1\\times 1\\times 1$。用 (x,y) 表示第 x 列从下往上数第 y 块积木。你可以进行如下操作：\\\n- 将一块积木向左推，即选择一块右侧没有积木的积木，使其向左移动。由于摩擦力的作用，它上方的积木也会向左移动；又由于积木之间不能重叠，它左侧的积木也会向左移动。这会引发连锁反应。所有积木移动完毕后，如果有积木悬空，它们就会因重力而下落。注意，第 1 列的积木不能向左移动，因此，如果某次操作会导致第 1 列的积木移动，就不能进行该操作。\n\n形式化地，设 $b_i$ 表示当前第 i 列的积木数量。你可以选择一块满足 $b_x\\geq y$ 且 $b_{x+1}<y$（或 x=n）的积木 (x,y)。设 l 为满足 $1\\leq l<x$ 且 $b_l<y$ 的最大位置，只要这样的 l 存在，就可以进行此次操作。随后，所有满足 $l< i\\leq x$ 且 $j\\geq y$ 的积木 (i,j) 都会移动到 (i-1,j)。之后，对于满足 y&gt;1 且 (x,y-1) 处没有积木的积木 (x,y)，将其移动到 (x,y-1)。重复这一过程，直到没有积木满足该条件。\n\n![image](https://uploadfiles.nowcoder.com/images/20200809/329343_1596986352254_E347C2BEA8CEDD3BB15D00541D0076CF)\n\n![image](https://uploadfiles.nowcoder.com/images/20200809/329343_1596986364553_E27C0E6AF3F884E005FAE44BB4699B71)\n\n![image](https://uploadfiles.nowcoder.com/images/20200809/329343_1596986374049_21A10E668E6994E6DA6C22EC53C00B36)\n\n上图展示了一次推动 (6,4) 处积木的操作，其中 l 的值为 3。\\\n游戏的目标是使积木的最大高度尽可能小。你可以进行任意次上述操作，使 $\\max\\limits_{i=1}^n b_i$ 最小，其中 $b_i$ 表示操作结束后第 i 列的积木数量。输出这个最小值。\n\n## 输入格式\n\n第一行包含一个整数 T $(1\\leq T\\leq 100000)$，表示测试用例的数量。\\\n每个测试用例的第一行仅包含一个整数 $n(1\\leq n\\leq 10^5)$，表示游戏中积木的列数。\\\n每个测试用例的第二行包含 n 个整数 $a_1,a_2,\\dots,a_n (1\\leq a_i\\leq 10^9)$，表示初始时每列的积木数量。\\\n所有测试用例的 n 之和不超过 $2\\cdot 10^5$。\n\n## 输出格式\n\n输出 T 个整数，每个测试用例输出 $\\max\\limits_{i=1}^n b_i$ 的最小值。",
   "samples": [
     {
       "input": "2\n4\n2 3 5 6\n8\n2 1 1 4 4 6 2 3",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:33:04.805Z"
+  "fetchedAt": "2026-12-06T17:33:04.805Z",
+  "translatedAt": "2026-12-06T18:32:20.914Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

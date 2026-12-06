@@ -4,14 +4,14 @@
   "contestId": "3886",
   "index": "C",
   "title": "The Triangle",
-  "titleZh": null,
+  "titleZh": "三角形",
   "url": "https://ac.nowcoder.com/acm/contest/3886/C",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 2000,
   "memoryLimitMb": 32,
   "statementMd": "## 题目描述\n\nFor her spectacular milk output for the previous month, Farmer John has awarded Bessie a prize -- with a twist. He has given her a triangular grid with N (1 &lt;= N &lt;= 700) rows (whose lengths vary from 1 through N, of course). Row i of the the grid has i values labeled $v_{ij}$ (-1,000,000,000 &lt;= $v_{ij}$ &lt;= 1,000,000,000) where j is in the range 1..i.\\\nBessie chooses a sub-triangle whose side length is at least K (1 &lt;= K &lt;= 20; 1 &lt;= K &lt;= N) within the triangular grid. The sub-triangle is another triangular grid which might be oriented the same as the original triangle or might be 'upside down' with its shorter rows on the bottom instead of the top.\\\nAfter she chooses her sub-triangle, Farmer John will take the average of all the numbers in the sub-triangle, discarding the digits to the right of the decimal point, and give her that many gold coins (or take that many gold coins from her if the number is negative). Naturally, Bessie would like to maximize her prize (or minimize her loss). Help her solve this problem.\n\nBy way of example, Bessie is given this triangular grid with N = 3 rows and must choose a sub-triangle with a side length of at least K = 2. A graphical representation of the triangle is shown below:\n\n```\n    / \\\n   / 5 \\\n  /-8 4\\\n /2 -3 6\\\n ---------\n```\n\nShe could choose any of five valid sub-triangles (one of which is the entire original triangle):\n\n```\n     /\\\n    / \\         / \\        / \\         / \\        /5 \\\n   / 5 \\       / \\5\\      / 5 \\       / 5/\\      /----\\\n  /-8 4\\     /-8 \\4\\    /-8 4\\     /-8/ 4\\    /\\-8 4/\\\n /2 -3 6\\   / 2 -3\\6\\  /-------\\   / 2/-3 6\\  / 2\\-3/6 \\\n ---------   --------- -2 -3 6 ---------  ----------\n  entire      lower        top          lower     upside\n triangle     left                      right      down\n```\n\nThe one that is lined below is the one with the highest average:\n\n```\n    / \\\n   / 5/\\\n  /-8/ 4\\\n / 2/-3 6\\\n ---------\n```\n\nThe average of this sub-triangle is (4+6-3)/3, which is about\n\n2.3333...; without the fraction, the answer is 2.\n\nHelp Bessie calculate the maximum amount of coins which she could receive.\n\n## 输入格式\n\n* Line 1: Two space-separated integers: N and K\\\n* Lines 2..N+1: Line i+1 will contain i space-separated integers: $v_{ij}$\n\n## 输出格式\n\n```\n* Line 1: The maximum number of coins that Bessie can receive (or, if negative, the best she can do for her loss).\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n由于 Bessie 上个月的产奶量十分出色，Farmer John 决定给她一份奖励——不过，领取奖励的方式有些特别。他给了她一个有 N（1 &lt;= N &lt;= 700）行的三角形网格（各行的长度自然依次为 1 到 N）。网格的第 i 行有 i 个数，记为 $v_{ij}$（-1,000,000,000 &lt;= $v_{ij}$ &lt;= 1,000,000,000），其中 j 的范围为 1..i。\\\nBessie 要在这个三角形网格中选择一个边长至少为 K（1 &lt;= K &lt;= 20；1 &lt;= K &lt;= N）的子三角形。子三角形也是一个三角形网格，其朝向可以与原三角形相同，也可以“上下颠倒”，即较短的行位于下方而非上方。\\\n选定子三角形后，Farmer John 会计算其中所有数的平均值，舍去小数部分，然后给她相应数量的金币（如果结果为负数，则从她那里拿走相应数量的金币）。Bessie 自然希望获得尽可能多的奖励（或使损失尽可能少）。请帮助她解决这个问题。\n\n例如，Bessie 得到了下面这个 N = 3 行的三角形网格，并且必须选择一个边长至少为 K = 2 的子三角形。该三角形如下图所示：\n\n```\n    / \\\n   / 5 \\\n  /-8 4\\\n /2 -3 6\\\n ---------\n```\n\n她可以选择以下五个合法子三角形中的任意一个（其中一个就是整个原三角形）：\n\n```\n     /\\\n    / \\         / \\        / \\         / \\        /5 \\\n   / 5 \\       / \\5\\      / 5 \\       / 5/\\      /----\\\n  /-8 4\\     /-8 \\4\\    /-8 4\\     /-8/ 4\\    /\\-8 4/\\\n /2 -3 6\\   / 2 -3\\6\\  /-------\\   / 2/-3 6\\  / 2\\-3/6 \\\n ---------   --------- -2 -3 6 ---------  ----------\n  entire      lower        top          lower     upside\n triangle     left                      right      down\n```\n\n下图中用线标出的子三角形具有最大的平均值：\n\n```\n    / \\\n   / 5/\\\n  /-8/ 4\\\n / 2/-3 6\\\n ---------\n```\n\n这个子三角形的平均值为 (4+6-3)/3，约为\n\n2.3333...；舍去小数部分后，答案为 2。\n\n请帮助 Bessie 计算她最多能获得多少枚金币。\n\n## 输入格式\n\n* 第 1 行：两个用空格分隔的整数：N 和 K\\\n* 第 2..N+1 行：第 i+1 行包含 i 个用空格分隔的整数：$v_{ij}$\n\n## 输出格式\n\n```\n* Line 1: The maximum number of coins that Bessie can receive (or, if negative, the best she can do for her loss).\n```",
   "samples": [
     {
       "input": "3 2 \n5 \n-8 4 \n2 -3 6 \n",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:51:58.109Z"
+  "fetchedAt": "2026-12-06T17:51:58.109Z",
+  "translatedAt": "2026-12-06T20:00:22.097Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

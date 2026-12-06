@@ -1,0 +1,34 @@
+{
+  "id": "106167e",
+  "platform": "cf-gyms",
+  "contestId": 106167,
+  "index": "E",
+  "title": "Excursion to Porvoo",
+  "titleZh": "波尔沃一日游",
+  "url": "https://codeforces.com/gym/106167/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "It is a lovely summer day, and Alice wants to do a day trip. She lives in Tampere, and wants to travel to Porvoo to enjoy the Old Town and the surrounding nature. Alice does not only love travelling, but also planning.\n\nShe has created a map of the most beautiful paths to Porvoo. On her trip she needs to visit $n$ cities in order, where Tampere is the first city and Porvoo is the last city. The cities are connected by roads, with each road connecting two consecutive cities, and there is always at least one road between each pair of consecutive cities.\n\nWhen driving from one city to the next, Alice needs to choose which road to take. Some of these roads have a tarmac surface, while others are just gravel roads and some roads have bridges which will not support vehicles that are too heavy. For each road it is known how long it takes to traverse it and what is the maximal weight of vehicles that can safely drive on it.\n\n![image](https://espresso.codeforces.com/61848941bc9df511f972fda3d6a8311e78fb9159.png)  Illustration of the second sample input. The red path from Tampere to Porvoo is the optimal choice for a car of weight $31$.\n\nAlice collects many different cars of different weights, but she is not sure yet which car she will use for the day trip. As she wants to enjoy as much time in Porvoo as possible, she wants you to help her find the minimal travel time for each car.\n\n## Input\n\nThe input consists of:\n\n- Two integers $n$ and $m$ $(2 \\leq n \\leq 10^5, n - 1 \\leq m \\leq 10^5)$, the number of cities and the number of connections, respectively. The cities are numbered from $1$ to $n$, Tampere is city $1$, and Porvoo is city $n$.\n- $m$ lines, each containing three integers $i$, $d$ and $c$ $(1 \\leq i  \\lt  n, 1   \\leq d \\leq 10^4, 1 \\leq c \\leq 10^6)$, which each describe a connection between city $i$ and city $i + 1$ which takes $d$ minutes to traverse and can can be used by vehicles of weight $c$ kilograms or less.\n- One integer $q$ $(1 \\leq q \\leq 10^5)$, the number of cars that Alice has collected.\n- $q$ lines, where the $i$th line contains one integer $w_i$ $(1 \\leq   w_i \\leq 10^6)$, the weight of the $i$th car in kilograms.\n\nThere is at least one connection from city $i$ to city $i+1$ for each $i$ ($1 \\le i  \\lt  n$).\n\n## Output\n\nOutput $q$ lines, where the $i$th line describes the shortest time in minutes Alice needs to drive to get from Tampere to Porvoo with the $i$th car. If there is no feasible path for the $i$th car, output `impossible`.",
+  "statementZhMd": "这是一个美好的夏日，Alice 想来一次一日游。她住在坦佩雷，想前往波尔沃，欣赏那里的老城区和周边的自然风光。Alice 不仅喜欢旅行，也喜欢规划行程。\n\n她绘制了一张地图，标出了通往波尔沃的最美路线。旅途中，她需要按顺序经过 $n$ 座城市，其中坦佩雷是第一座城市，波尔沃是最后一座城市。城市之间由道路连接，每条道路都连接两座相邻的城市，且每对相邻城市之间都至少有一条道路。\n\n从一座城市开车前往下一座城市时，Alice 需要选择走哪条道路。有些道路铺有柏油路面，有些则只是碎石路，还有些道路上有桥梁，无法承受过重的车辆。对于每条道路，已知通过它所需的时间，以及能够安全通行的车辆的最大重量。\n\n![image](https://espresso.codeforces.com/61848941bc9df511f972fda3d6a8311e78fb9159.png)  第二个样例输入的示意图。对于重量为 $31$ 的汽车，从坦佩雷到波尔沃的红色路径是最优选择。\n\nAlice 收藏了许多重量各不相同的汽车，但她还没决定这次一日游要开哪一辆。为了能在波尔沃尽可能多地游玩，她希望你帮她求出每辆汽车所需的最短行驶时间。\n\n## 输入格式\n\n输入包含以下内容：\n\n- 两个整数 $n$ 和 $m$ $(2 \\leq n \\leq 10^5, n - 1 \\leq m \\leq 10^5)$，分别表示城市数量和道路数量。城市编号为 $1$ 到 $n$，坦佩雷是城市 $1$，波尔沃是城市 $n$。\n- $m$ 行，每行包含三个整数 $i$、$d$ 和 $c$ $(1 \\leq i  \\lt  n, 1   \\leq d \\leq 10^4, 1 \\leq c \\leq 10^6)$，描述一条连接城市 $i$ 和城市 $i + 1$ 的道路，通过它需要 $d$ 分钟，重量不超过 $c$ 千克的车辆可以通行。\n- 一个整数 $q$ $(1 \\leq q \\leq 10^5)$，表示 Alice 收藏的汽车数量。\n- $q$ 行，其中第 $i$ 行包含一个整数 $w_i$ $(1 \\leq   w_i \\leq 10^6)$，表示第 $i$ 辆汽车的重量，单位为千克。\n\n对于每个 $i$（$1 \\le i  \\lt  n$），城市 $i$ 和城市 $i+1$ 之间都至少有一条道路。\n\n## 输出格式\n\n输出 $q$ 行，其中第 $i$ 行表示 Alice 驾驶第 $i$ 辆汽车从坦佩雷到波尔沃所需的最短时间，单位为分钟。如果第 $i$ 辆汽车没有可行的路径，输出 `impossible`。",
+  "samples": [
+    {
+      "input": "2 2\n1 100 300\n1 1 30\n5\n400\n500\n300\n20\n1\n",
+      "output": "impossible\nimpossible\n100\n1\n1\n"
+    },
+    {
+      "input": "5 7\n1 200 30\n2 200 31\n3 200 32\n4 200 33\n1 5000 33\n2 5000 33\n3 5000 33\n3\n30\n31\n33\n",
+      "output": "800\n5600\n15200\n"
+    },
+    {
+      "input": "2 3\n1 3 3\n1 4 2\n1 2 1\n3\n1\n3\n2\n",
+      "output": "2\n3\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:12:17.769Z",
+  "translatedAt": "2026-12-06T18:37:51.073Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

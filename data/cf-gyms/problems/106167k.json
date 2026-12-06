@@ -1,0 +1,38 @@
+{
+  "id": "106167k",
+  "platform": "cf-gyms",
+  "contestId": 106167,
+  "index": "K",
+  "title": "Killjoys' Conference",
+  "titleZh": "扫兴者的会议",
+  "url": "https://codeforces.com/gym/106167/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The General Counsel for Peaceful Congregations (GCPC) has a very, very stressful job. Almost every day they are approached by someone who has to organise a meeting whose attendees do not really get along. More specifically, in any group of attendees there may be several pairs of people who are known to dislike each other. Nevertheless people sometimes need to meet, so the general strategy of the GCPC is to split up the meeting attendees into two groups. These groups will then meet in different rooms and GCPC employees will deliver messages back and forth between the two rooms. Let's call these two rooms the East and the West room – for no particular reason. To ensure peaceful and productive meetings, the GCPC assigns people to the East and West room such that no two people in each room dislike each other.\n\nOver time, the process of assigning people to the East and West rooms has become a bit tedious, so you decided to undertake a little experiment. Some of the GCPC's clients schedule the same meeting with the exact same people every year. To keep things interesting, you want to use a new assignment of people to the East and West rooms for each meeting. If the editions of the meeting are numbered starting from $1$, what is the number of the first meeting where you are forced to reuse an assignment of people that you have already used before? Note that simply swapping the rooms, i.e. assigning the people from the East room to the West room and vice versa, is not considered a different assignment – after all, the same people will meet. Since your investigation will almost certainly only be of an academic nature, you are not interested in the exact value. It will suffice to find the remainder when dividing the result by a given odd prime number $p$.\n\n## Input\n\nThe input consists of:\n\n- One line with three integers $n$, $m$ and $p$ ($1 \\le n \\le 10^6$, $0 \\le m \\le 10^6$, $3 \\le p \\le 10^9$), where $n$ is the number of people attending the meeting, $m$ is the number of known dislikes between them and $p$ is an odd prime number. The attendees of the meeting are numbered from $1$ to $n$, inclusive.\n- $m$ lines, each with two integers $a$ and $b$ ($1 \\le a,b \\le n, a \\neq b$), specifying that attendees $a$ and $b$ dislike each other.\n\n## Output\n\nOutput one integer, the number of the first edition where an assignment must re-occur. Output this number modulo $p$. If it is impossible to assign the people to the East and West rooms such that no two people disliking each other are placed in the same room, output `impossible`.\n\n## Note\n\nIn the first sample, you could use the following room assignments:\n\n|   | East | West |\n| --- | --- | --- |\n| Year 1 | 1,3 | 2,4 |\n| Year 2 | 1,4 | 2,3 |\n| Year 3 | 2,4 | 1,3 |\n\nIn the third year the groups are the same as in the first year, and there is no set of assignments that avoids repetitions this for longer than that.\n\nIn the second sample, an optimal set of assignments is given as follows:\n\n|   | East | West |\n| --- | --- | --- |\n| Year 1 | 1,3,5 | 2,4 |\n| Year 2 | 1,4,5 | 2,3 |\n| Year 3 | 2,4,5 | 1,3 |\n| Year 4 | 2,3,5 | 1,4 |\n| Year 5 | 1,3,5 | 2,4 |",
+  "statementZhMd": "和平集会总顾问（GCPC）的工作压力非常、非常大。几乎每天都有人找上门来，请他们帮忙组织一场与会者之间并不融洽的会议。具体来说，在任意一群与会者中，都可能有若干对已知互相讨厌的人。然而，人们有时又不得不开会，因此 GCPC 的一般策略是将与会者分成两组。这两组人分别在不同的房间里开会，GCPC 的员工则在两个房间之间来回传递消息。姑且将这两个房间称为东厅和西厅，并没有什么特别的理由。为了确保会议和平且高效，GCPC 会将人们分配到东厅和西厅，使得每个房间内都不存在互相讨厌的两个人。\n\n久而久之，将人们分配到东厅和西厅的过程变得有些单调，于是你决定做一个小实验。GCPC 的一些客户每年都会召集完全相同的一群人，召开同样的会议。为了增添趣味，你希望每次会议都采用一种新的房间分配方案。如果会议从第 $1$ 届开始编号，那么第一次被迫重复使用先前某种分配方案的会议是第几届？注意，仅仅交换两个房间，即让东厅的人去西厅、西厅的人去东厅，并不算一种不同的分配方案——毕竟，聚在一起的还是同样的人。由于你的研究几乎肯定只是学术性质的，因此你并不关心精确的数值，只需求出结果除以给定奇素数 $p$ 的余数即可。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含三个整数 $n$、$m$ 和 $p$（$1 \\le n \\le 10^6$，$0 \\le m \\le 10^6$，$3 \\le p \\le 10^9$），其中 $n$ 是与会人数，$m$ 是已知互相讨厌的人员对数，$p$ 是一个奇素数。与会者的编号为 $1$ 到 $n$。\n- $m$ 行，每行包含两个整数 $a$ 和 $b$（$1 \\le a,b \\le n, a \\neq b$），表示与会者 $a$ 和 $b$ 互相讨厌。\n\n## 输出格式\n\n输出一个整数，表示第一次必须重复使用某种分配方案的会议届数。输出该数对 $p$ 取模后的结果。如果无法将人们分配到东厅和西厅，使得互相讨厌的两个人不在同一个房间，则输出 `impossible`。\n\n## 说明\n\n在第一个样例中，可以采用以下房间分配方案：\n\n|   | 东厅 | 西厅 |\n| --- | --- | --- |\n| 第 1 年 | 1,3 | 2,4 |\n| 第 2 年 | 1,4 | 2,3 |\n| 第 3 年 | 2,4 | 1,3 |\n\n第三年的分组与第一年相同，并且不存在能够在更长时间内避免重复的分配方案序列。\n\n在第二个样例中，一组最优的分配方案如下：\n\n|   | 东厅 | 西厅 |\n| --- | --- | --- |\n| 第 1 年 | 1,3,5 | 2,4 |\n| 第 2 年 | 1,4,5 | 2,3 |\n| 第 3 年 | 2,4,5 | 1,3 |\n| 第 4 年 | 2,3,5 | 1,4 |\n| 第 5 年 | 1,3,5 | 2,4 |",
+  "samples": [
+    {
+      "input": "4 2 11\n1 2\n3 4\n",
+      "output": "3\n"
+    },
+    {
+      "input": "5 2 3\n1 2\n3 4\n",
+      "output": "2\n"
+    },
+    {
+      "input": "3 3 11\n1 2\n2 3\n3 1\n",
+      "output": "impossible\n"
+    },
+    {
+      "input": "100 0 13\n",
+      "output": "9\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:13:04.072Z",
+  "translatedAt": "2026-12-06T18:38:19.443Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

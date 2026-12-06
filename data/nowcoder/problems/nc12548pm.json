@@ -4,14 +4,14 @@
   "contestId": "12548",
   "index": "M",
   "title": "Stone Games",
-  "titleZh": null,
+  "titleZh": "石子游戏",
   "url": "https://ac.nowcoder.com/acm/contest/12548/M",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 4000,
   "memoryLimitMb": 1024,
   "statementMd": "## 题目描述\n\nThere are $n$ piles of stones, the $i$-th of which contains $s_i$ stones. The tiles are numbered from $1$ to $n$. Rika and Satoko are playing a game on it.\n\nDuring each round of the game, Rika chooses some piles from all $n$ piles. Let denote the set of all chosen piles as $S$. Satoko then writes a non-negative integer $x$. If Rika takes some piles from $S$ with the number of stones among all the taken piles equal to $x$, she wins the game, while otherwise (Rika cannot find such piles) Satoko wins the game. Note that each tile can be taken at most once during a round, and it is possible that Rika does not pick up any tile (when $x=0$).\n\nThere are $Q$ rounds of game in total, and for the $i$-th round of game Rika will let $S$ be the set of all piles with index between $l_i$ and $r_i$. For each round, Satoko wonders the minimum integer $x$ she can write to win the game. As you are a master of programming, it is your turn to solve the problem!\n\n## 输入格式\n\nThe first line of input contains two integers $n$ and $Q$, where $n(1\\leq n\\leq 10^6)$ is the number of tiles and $Q(1\\leq Q\\leq 10^5)$ is the number of the rounds of the games.The second line contains $n$ integers $s_1,...,s_n$, the $i$-th of which, $s_i(1\\leq s_i\\leq 10^9)$, indicates the number of stones in the tile with index $i$.Satoko wants you to compute the answers immediately after Rika chooses the interval, so she uses the following method to encrypt the input. The $i$-th of the next $Q$ lines contains two integers $l_i',r_i'(1\\leq l_i', r_i'\\leq n)$. The chosen index range for the $i$-th round, $l_i,r_i$, can be computed by the following formula:\\\n$l_i = \\min\\{ (l_i'+ans_{i-1}) \\bmod n+1, (r_i'+ans_{i-1}) \\bmod n+1 \\}$ $r_i = \\max\\{ (l_i'+ans_{i-1}) \\bmod n+1, (r_i'+ans_{i-1}) \\bmod n+1 \\}$\\\nwhere $ans_i$ denotes the answer for the $i$-th round of the game (and thus $ans_{i-1}$ is the answer for the previous round). You can assume that $ans_0=0$. It is clear that under the given constraints, $1\\leq l_i\\leq r_i\\leq n$ holds.\n\n## 输出格式\n\nOutput $Q$ lines, the $i$-th of which contains a single integer $ans_i$, denoting the minimum integer $x$ Satoko can choose to win the $i$-th round of the game.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n有 $n$ 堆石子，其中第 $i$ 堆有 $s_i$ 颗石子。石堆的编号为 $1$ 到 $n$。Rika 和 Satoko 正在这些石堆上进行游戏。\n\n每轮游戏中，Rika 从全部 $n$ 堆石子中选出一些石堆。记所有选中的石堆构成的集合为 $S$。随后，Satoko 写下一个非负整数 $x$。如果 Rika 能从 $S$ 中取出一些石堆，使取出的所有石堆中的石子总数恰好为 $x$，那么她就获胜；否则（Rika 无法找到这样的石堆），Satoko 获胜。注意，每轮中每堆石子至多被取出一次，Rika 也可以不取任何石堆（当 $x=0$ 时）。\n\n游戏共进行 $Q$ 轮。在第 $i$ 轮游戏中，Rika 将选择所有编号在 $l_i$ 到 $r_i$ 之间的石堆作为集合 $S$。对于每一轮，Satoko 都想知道她能写下的、使自己获胜的最小整数 $x$。作为编程高手，现在轮到你来解决这个问题了！\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $Q$，其中 $n(1\\leq n\\leq 10^6)$ 表示石堆的数量，$Q(1\\leq Q\\leq 10^5)$ 表示游戏的轮数。第二行包含 $n$ 个整数 $s_1,...,s_n$，其中第 $i$ 个整数 $s_i(1\\leq s_i\\leq 10^9)$ 表示编号为 $i$ 的石堆中的石子数量。Satoko 希望你在 Rika 选定区间后立即计算出答案，因此她使用以下方法对输入进行加密。接下来的 $Q$ 行中，第 $i$ 行包含两个整数 $l_i',r_i'(1\\leq l_i', r_i'\\leq n)$。第 $i$ 轮选定的编号区间 $l_i,r_i$ 可通过以下公式计算：\\\n$l_i = \\min\\{ (l_i'+ans_{i-1}) \\bmod n+1, (r_i'+ans_{i-1}) \\bmod n+1 \\}$ $r_i = \\max\\{ (l_i'+ans_{i-1}) \\bmod n+1, (r_i'+ans_{i-1}) \\bmod n+1 \\}$\\\n其中，$ans_i$ 表示第 $i$ 轮游戏的答案（因此，$ans_{i-1}$ 表示上一轮的答案）。你可以认为 $ans_0=0$。显然，在给定的约束条件下，$1\\leq l_i\\leq r_i\\leq n$ 成立。\n\n## 输出格式\n\n输出 $Q$ 行，其中第 $i$ 行包含一个整数 $ans_i$，表示 Satoko 在第 $i$ 轮游戏中能够选择的、使自己获胜的最小整数 $x$。",
   "samples": [
     {
       "input": "5 5\n1 4 2 1 6\n1 3\n2 1\n2 4\n1 4\n3 4",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:59:27.042Z"
+  "fetchedAt": "2026-12-06T17:59:27.042Z",
+  "translatedAt": "2026-12-06T19:21:05.884Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

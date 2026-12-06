@@ -4,14 +4,14 @@
   "contestId": "11253",
   "index": "I",
   "title": "Penguins",
-  "titleZh": null,
+  "titleZh": "企鹅",
   "url": "https://ac.nowcoder.com/acm/contest/11253/I",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nLovely penguins is a tiny game in which the player controls two penguins.\n\n![image](https://uploadfiles.nowcoder.com/images/20210707/364716_1625620790751/91C0597153AF3443F962C4926492C593?x-oss-process=image/resize,p_51)\n\nThe game holds in two $20 \\times 20$ grids (the left one and the right one), and each has some blocked places.\n\nWe number the grid in $x^{th}$ row (starting from the up), $y^{th}$ column (starting from the left) ${(x,y)}$.\n\nThe penguins move in four directions: up, down, left, right, exactly one step once. If its way is blocked, or it reaches the border, then this movement is omitted.\n\nThe player also moves the penguins in four directions, but the behavior of the two penguins is mirrored:\n\n1. L : left penguin moves to left, right penguin moves to right.\n2. R : left penguin moves to right, right penguin moves to left.\n3. U : both move upwards.\n4. D : both move downwards.\n\nAn operation can be omitted on one penguin but works on another.\n\nThe left penguin starts from ${(20,20)}$ and wants to move to ${(1,20)}$.The right penguin starts from ${(20,1)}$ and wants to move to ${(1,1)}$.If both penguin reach there destination, thay win the game.\n\nFind out the shortest way to win the game.If there are many shortest ways to win, find the one with minimum lexicographical order(D&lt;L&lt;R&lt;U).\n\n**Note: When one penguin reaches the ****destination ****and the other does not, the penguin that has reached the ****destination**** may still move out of the ****destination****.**\n\n## 输入格式\n\n```\nThe input consists of 20 lines, each line contains 41 characters, describing the grids, separated by a space.\n\n'.' means the grid is empty.\n\n'#' means the grid is blocked.\n```\n\n## 输出格式\n\n```\nOutput 22 lines.\n\nThe first line contains the least number of steps to win the game.\n\nThe second line contains a string consisting of 'L','R','U','D', describing a way to win.\n\nThere may be many ways to win, output the one with minimum lexicographical order.\n\nThen output 20 lines, describing the track of the two penguins, mark the track with character 'A', and print as input.\n```\n\n## 说明\n\n```\nIt's guaranteed that there always exists a way to win, and the penguins' initial position is not blocked.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n《可爱的企鹅》是一款小型游戏，玩家需要控制两只企鹅。\n\n![image](https://uploadfiles.nowcoder.com/images/20210707/364716_1625620790751/91C0597153AF3443F962C4926492C593?x-oss-process=image/resize,p_51)\n\n游戏在两个 $20 \\times 20$ 的网格（左侧网格和右侧网格）中进行，每个网格中都有一些障碍格。\n\n我们用 ${(x,y)}$ 表示从上往下第 $x$ 行、从左往右第 $y$ 列的格子。\n\n企鹅可以向上、下、左、右四个方向移动，每次恰好移动一格。如果前方有障碍，或者已经到达网格边界，则本次移动无效。\n\n玩家也可以让企鹅向四个方向移动，但两只企鹅的移动方向互为镜像：\n\n1. L：左侧企鹅向左移动，右侧企鹅向右移动。\n2. R：左侧企鹅向右移动，右侧企鹅向左移动。\n3. U：两只企鹅都向上移动。\n4. D：两只企鹅都向下移动。\n\n同一次操作可能对一只企鹅无效，但对另一只企鹅有效。\n\n左侧企鹅从 ${(20,20)}$ 出发，目标是到达 ${(1,20)}$。右侧企鹅从 ${(20,1)}$ 出发，目标是到达 ${(1,1)}$。如果两只企鹅都到达各自的目标位置，则游戏获胜。\n\n请找出获胜所需的最短操作序列。如果有多种最短方案，请找出字典序最小的一种（D&lt;L&lt;R&lt;U）。\n\n**注意：当一只企鹅到达目标位置，而另一只企鹅尚未到达时，已经到达目标位置的企鹅仍然可以离开目标位置。**\n\n## 输入格式\n\n```\n输入共 20 行，每行包含 41 个字符，描述两个网格，中间以空格分隔。\n\n'.' 表示空格子。\n\n'#' 表示障碍格。\n```\n\n## 输出格式\n\n```\n输出 22 行。\n\n第一行包含获胜所需的最少步数。\n\n第二行输出一个由 'L'、'R'、'U'、'D' 组成的字符串，表示一种获胜方案。\n\n如果有多种方案，输出字典序最小的一种。\n\n接下来输出 20 行，描述两只企鹅的移动轨迹。用字符 'A' 标记轨迹，格式与输入相同。\n```\n\n## 说明\n\n```\n保证一定存在获胜方案，且企鹅的初始位置不是障碍格。\n```",
   "samples": [
     {
       "input": "#................... .............##...#.\n.................... .......#.....#.....#\n.........#...#.#.... ...#....#...........\n#........#.......... ...#..#.............\n........#......#.... ..#.#......#.#.....#\n......#.#..#.#....#. .......##.....##...#\n....#...........#..# ....................\n.##................. ...........#..#...#.\n.....#.#........#.#. #.........#.#.......\n.................... ..#....#..........#.\n....#.#..........#.. .#.........#..#..#..\n.........#.......#.. ..#.................\n...#..#......#...#.. ......#.............\n...........#...#.... ....................\n..##..#.#....#..#... ..............#...#.\n.#..#...#.#.....##.. .........#.#...#....\n.#.........#........ ..............#.#...\n..##.#........#...#. ##..................\n....##.#............ .......#.....#......\n..........##........ .#..#.#...........#.",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:44:39.106Z"
+  "fetchedAt": "2026-12-06T17:44:39.106Z",
+  "translatedAt": "2026-12-06T19:23:51.151Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

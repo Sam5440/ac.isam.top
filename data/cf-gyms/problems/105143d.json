@@ -1,0 +1,30 @@
+{
+  "id": "105143d",
+  "platform": "cf-gyms",
+  "contestId": 105143,
+  "index": "D",
+  "title": "ICPC",
+  "titleZh": "ICPC",
+  "url": "https://codeforces.com/gym/105143/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Mystia's Izakaya has held a new edition of the International Championship of Portion Consumption (ICPC). Although Mystia did not allocate spots for Whitejade House University (WHU) for destroying the venue in the previous year, the university still sent a team to participate, led by Yuyuko.\n\nOn a long table, there are $n$ seats arranged in a row, with the $i$-th seat from left to right having a dish with a portion size of $a_i$. Yuyuko starts at the $s$-th seat, and at the end of each second, she can move to any seat adjacent to her current seat (she can also choose to stay at her current seat). Any dish on a seat she reaches will be consumed by her.\n\nYuyuko wants to know the maximum total portion size of the dishes she can consume. You need to calculate the maximum total portion size of the dishes Yuyuko can consume if she starts from the $s$-th seat and moves for $t$ seconds, for all positive integers $s,t$ that satisfy $1 \\le s \\le n, 1 \\le t \\le 2n$.\n\n## Input\n\nThe first line contains one integer $n$ ($1 \\le n \\le 5000$).\n\nThe second line contains $n$ integers $a_1, a_2, \\ldots, a_n$ ($0 \\le a_i \\le 10^9$).\n\n## Output\n\nLet $F_{i,j}$ represent the maximum total portion size of the dishes that Yuyuko can consume starting from seat $i$ and moving for $j$ seconds. To verify that you have calculated values of all $F_{i,j}$ for $1 \\le i \\le n, 1 \\le j \\le 2n$, please output an integer $\\bigoplus\\limits_{i=1}^n \\left(i + \\bigoplus\\limits_{j=1}^{2n} j \\cdot F_{i,j}\\right)$.\n\nHere, $\\bigoplus$ denotes the bitwise XOR operation. Specifically, if $a \\oplus b$ represents the bitwise XOR of two non-negative integers $a$ and $b$, then $\\bigoplus\\limits_{i=1}^n x_i = x_1 \\oplus x_2 \\oplus \\ldots \\oplus x_n$ (where $x_1, x_2, \\ldots, x_n$ are non-negative integers).\n\nThis output method is only to reduce the amount of program output and is unrelated to the solution of the problem.\n\n## Note\n\nIn the first example, values of $F_{i,j}$ are\n\n$F=\\begin{bmatrix} 3 & 6 & 6 & 6 & 6 & 6 \\\\ 5 & 5 & 6 & 6 & 6 & 6 \\\\ 5 & 6 & 6 & 6 & 6 & 6 \\\\ \\end{bmatrix}$\n\nIn the second example, values of $F_{i,j}$ are\n\n$F=\\begin{bmatrix} 9 & 10 & 13 & 13 & 21 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 9 & 9 & 10 & 14 & 14 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 4 & 10 & 12 & 13 & 14 & 14 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 4 & 11 & 13 & 13 & 13 & 14 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 8 & 8 & 11 & 13 & 14 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 8 & 11 & 12 & 14 & 21 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ \\end{bmatrix}$",
+  "statementZhMd": "米斯蒂娅的夜雀食堂举办了新一届国际食量锦标赛（ICPC）。尽管白玉楼大学（WHU）因去年破坏了比赛场地而未获米斯蒂娅分配的参赛名额，该校仍派出了一支由幽幽子带领的队伍参赛。\n\n一张长桌旁有排成一行的 $n$ 个座位，从左往右第 $i$ 个座位上放着一道分量为 $a_i$ 的菜肴。幽幽子从第 $s$ 个座位出发，每秒结束时，她可以移动到与当前座位相邻的任意一个座位（也可以选择留在当前座位）。她到达的座位上的菜肴都会被她吃掉。\n\n幽幽子想知道，她能吃掉的菜肴的总分量最大是多少。对于所有满足 $1 \\le s \\le n, 1 \\le t \\le 2n$ 的正整数 $s,t$，你需要计算她从第 $s$ 个座位出发、移动 $t$ 秒所能吃掉的菜肴的最大总分量。\n\n## 输入格式\n\n第一行包含一个整数 $n$（$1 \\le n \\le 5000$）。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$（$0 \\le a_i \\le 10^9$）。\n\n## 输出格式\n\n令 $F_{i,j}$ 表示幽幽子从第 $i$ 个座位出发、移动 $j$ 秒所能吃掉的菜肴的最大总分量。为了验证你已经计算出所有满足 $1 \\le i \\le n, 1 \\le j \\le 2n$ 的 $F_{i,j}$ 的值，请输出一个整数 $\\bigoplus\\limits_{i=1}^n \\left(i + \\bigoplus\\limits_{j=1}^{2n} j \\cdot F_{i,j}\\right)$。\n\n这里，$\\bigoplus$ 表示按位异或运算。具体来说，若 $a \\oplus b$ 表示两个非负整数 $a$ 和 $b$ 的按位异或结果，则 $\\bigoplus\\limits_{i=1}^n x_i = x_1 \\oplus x_2 \\oplus \\ldots \\oplus x_n$（其中 $x_1, x_2, \\ldots, x_n$ 均为非负整数）。\n\n这种输出方式仅用于减少程序的输出量，与本题的解法无关。\n\n## 说明\n\n在第一个样例中，$F_{i,j}$ 的值为\n\n$F=\\begin{bmatrix} 3 & 6 & 6 & 6 & 6 & 6 \\\\ 5 & 5 & 6 & 6 & 6 & 6 \\\\ 5 & 6 & 6 & 6 & 6 & 6 \\\\ \\end{bmatrix}$\n\n在第二个样例中，$F_{i,j}$ 的值为\n\n$F=\\begin{bmatrix} 9 & 10 & 13 & 13 & 21 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 9 & 9 & 10 & 14 & 14 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 4 & 10 & 12 & 13 & 14 & 14 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 4 & 11 & 13 & 13 & 13 & 14 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 8 & 8 & 11 & 13 & 14 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ 8 & 11 & 12 & 14 & 21 & 21 & 21 & 21 & 21 & 21 & 21 & 21 \\\\ \\end{bmatrix}$",
+  "samples": [
+    {
+      "input": "3\n1 2 3\n",
+      "output": "61\n"
+    },
+    {
+      "input": "6\n7 2 1 3 0 8\n",
+      "output": "59\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:44:44.212Z",
+  "translatedAt": "2026-12-06T20:10:09.519Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

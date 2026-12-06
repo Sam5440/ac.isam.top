@@ -1,0 +1,34 @@
+{
+  "id": "106167d",
+  "platform": "cf-gyms",
+  "contestId": 106167,
+  "index": "D",
+  "title": "Decrypting Zodiac",
+  "titleZh": "解密十二宫",
+  "url": "https://codeforces.com/gym/106167/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 10000,
+  "memoryLimitMb": 1024,
+  "statementMd": "![image](https://espresso.codeforces.com/ea1d6209312cb8a4b935dba97694f0bc10c0a952.png)\n\n— Original message from Zodiac\n\nIn the late 1960s, a serial killer committed his monstrous deeds. He was neither caught nor was he identified and due to a series of cryptic letters he sent to the press he was called Zodiac. It was assumed that those letters contain the killer's real name, but even to this day not all of them have been decrypted. One of the reasons for this is that the encrypted messages contain mistakes. It is not known if Zodiac made those mistakes on purpose to make the decryption harder.\n\nFor one of his first letters he used the following two step encryption scheme.$^{\\text{∗}}$ First, he applied a Caesar cipher which means that he replaced each letter with the one that comes $k$ steps later in the alphabet, where $k$ is a fixed number between 0 and 25 inclusive. Note that for this step it is assumed that after `z` the alphabet starts again with `a`. In the second step, he cut the message into two parts at an arbitrary position and swapped the parts. It is allowed for one of the two parts to be empty, in which case the message did not change during this second step.\n\nNormally, a simple brute force search could be used to decrypt the message. However, to do this, one needs to automatically check if a message makes sense. Since Zodiac might have made some mistakes during the first step of the encryption, this is not easy to decide.\n\nFor this reason, you decided to try another approach. You want to try meaningful candidate sentences and encrypt them and then count how many mistakes would be required to make them match with Zodiac's encrypted message.\n\n$^{\\text{∗}}$He did in fact not.\n\n## Input\n\nThe input consists of:\n\n- One line with a single integer $n$ $(1\\leq n \\leq 1.5\\cdot10^5)$, the length of the messages.\n- Two lines each with one string of length $n$. The first string is the encrypted message and the second string is your guess for the decrypted message.\n\nBoth strings consist of lowercase letters `a`-`z` only.\n\n## Output\n\nOutput a single integer, the minimal number of mistakes Zodiac must have made during the encryption, assuming you correctly guessed the decrypted message.\n\n## Note\n\nIn the first sample the message can be encrypted by Caesar shifting each letter by four, resulting in `dshmeg`. After this, all letters match except for the second and sixth. In the second example we can Caesar shift by zero, then split the message in the middle and swap both halves. After this, there is only a single mismatch: $\\texttt{s}\\leftrightarrow{}\\texttt{c}$. In the third example the message can be encrypted by Caesar shifting by three in the first step, resulting in the message `wklvlvdvdpsoh`. Then, the first two letters can be cut off and swapped with the rest of the string to create `lvlvdvdpsohwk`. After this, only two letters will differ: $\\texttt{p}\\leftrightarrow{}\\texttt{q}$ and $\\texttt{n}\\leftrightarrow{}\\texttt{h}$.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/ea1d6209312cb8a4b935dba97694f0bc10c0a952.png)\n\n——十二宫杀手的原始信息\n\n20 世纪 60 年代末，一名连环杀手犯下了骇人听闻的罪行。他既未被捕，身份也未被查明。由于他向报社寄出了一系列神秘的密码信，人们称他为“十二宫杀手”。人们曾认为这些信件中包含杀手的真实姓名，但直到今天，仍有部分信件尚未被破译。其中一个原因是，加密信息中存在错误。目前尚不清楚十二宫杀手是否故意制造这些错误，以增加破译难度。\n\n在他最早的几封信中，有一封使用了如下两步加密方案。$^{\\text{∗}}$ 首先，他使用凯撒密码，也就是将每个字母替换为字母表中位于其后 $k$ 个位置的字母，其中 $k$ 是一个介于 0 和 25 之间（含两端）的固定整数。注意，在这一步中，字母表被视为在 `z` 之后从 `a` 重新开始。第二步，他在任意位置将信息切分为两部分，并交换这两部分的位置。允许其中一部分为空，此时第二步不会改变信息。\n\n通常，只需简单的暴力枚举就能破译这条信息。然而，要这样做，就需要自动判断一条信息是否有意义。由于十二宫杀手可能在加密的第一步中犯了一些错误，这并不容易判断。\n\n因此，你决定尝试另一种方法。你想尝试一些有意义的候选句子，将它们加密，然后计算至少需要出现多少处错误，才能使加密结果与十二宫杀手的加密信息一致。\n\n$^{\\text{∗}}$事实上，他并没有这样做。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含一个整数 $n$ $(1\\leq n \\leq 1.5\\cdot10^5)$，表示信息的长度。\n- 两行，每行包含一个长度为 $n$ 的字符串。第一个字符串是加密信息，第二个字符串是你猜测的解密后信息。\n\n两个字符串都仅由小写字母 `a`-`z` 组成。\n\n## 输出格式\n\n输出一个整数，表示在你正确猜出解密后信息的前提下，十二宫杀手在加密过程中至少犯了多少处错误。\n\n## 说明\n\n在第一个样例中，可以先将信息中的每个字母按凯撒密码偏移四位，得到 `dshmeg`。此时，除第二个和第六个字母外，其他字母均匹配。在第二个样例中，可以先按凯撒密码偏移零位，再从中间将信息切分，并交换前后两半。此时，只有一处不匹配：$\\texttt{s}\\leftrightarrow{}\\texttt{c}$。在第三个样例中，可以在第一步中按凯撒密码偏移三位，得到信息 `wklvlvdvdpsoh`。然后，将前两个字母切下，与字符串的剩余部分交换位置，得到 `lvlvdvdpsohwk`。此时，只有两处字母不同：$\\texttt{p}\\leftrightarrow{}\\texttt{q}$ 和 $\\texttt{n}\\leftrightarrow{}\\texttt{h}$。",
+  "samples": [
+    {
+      "input": "6\ndrhmex\nzodiac\n",
+      "output": "2\n"
+    },
+    {
+      "input": "8\ndicepara\nparadise\n",
+      "output": "1\n"
+    },
+    {
+      "input": "13\nlvlvdvdqsonwk\nthisisasample\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:12:10.330Z",
+  "translatedAt": "2026-12-06T18:37:51.037Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

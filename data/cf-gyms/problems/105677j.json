@@ -1,0 +1,30 @@
+{
+  "id": "105677j",
+  "platform": "cf-gyms",
+  "contestId": 105677,
+  "index": "J",
+  "title": "Recovering the Tablet",
+  "titleZh": "修复泥板",
+  "url": "https://codeforces.com/gym/105677/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 2048,
+  "statementMd": "![image](https://espresso.codeforces.com/4a9be73eff766d2402b689bc2ab4d317e87d8625.png)\n\nA long time ago, before our modern civilization arose and before any of you were born, was the year -1966 (3961 Before SWERC). During this dark period, there were no streaming services nor any programming contests. Thus, to entertain themselves, humans had rudimentary games that they played on clay tablets.\n\nThis year, a mysterious game was created: Kakurus. We know close to nothing about Kakurus (the Internet Archive had not yet been created), except for a few rules described on an artifact you have discovered:\n\n1. The game is played on a $M \\times N$ grid;\n2. Each cell is either black or white;\n3. White cells are originally empty, but you will have to put an integer from $1$ to $9$ (inclusive) inside each white cell;\n4. **Horizontal constraint**: A black cell can contain an integer corresponding to the sum of the consecutive white cells to its right (until the first black cell or the limit of the grid);\n5. **Vertical constraint**: A black cell can contain an integer corresponding to the sum of the consecutive white cells below it (until the first black cell or the limit of the grid).\n\nNote that the last two rules are independent from each other: a black cell can have $0$, $1$ or $2$ integers inside it. **Note also that no constraint is placed on repetitions of numbers.** Finally, since we want this problem to be interesting, every white cell is covered by exactly one vertical constraint and by exactly one horizontal constraint.\n\nAt the bottom of your artifact lies a grid of Kakurus. It is already filled, but not necessarily with a correct solution – probably a deterioration due to the age of this antique artifact. Can you find a valid solution that is as close as possible to this proposed solution?\n\nIf the number you write on a white cell is $X$ and the value of the proposed solution for this cell is $T$, then the closeness score is $|X-T|$. The final closeness score of the grid is the sum of all closeness scores of the cells. Your objective is to find the minimum closeness score that can be achieved.\n\n## Input\n\nThe first line of the input consists of three integers, $M$, $N$ and $S$, respectively the number of lines and columns of this grid, and the number of sum constraints.\n\nThen, $M$ lines follow. The $i$th of these lines only contains digits from $0$ to $9$. The $j$th character equals $0$ if and only if the cell at line $i$ and column $j$ ($1 \\leq i \\leq M$, $1 \\leq j \\leq N$) is black, and otherwise is equal to the value of this cell (which is thus white) in the proposed solution.\n\nThen $S$ lines follow. Each line is of the form $c\\ i\\ j\\ s$ where $c$ is equal to either `H` or `V`, $1 \\leq i \\leq M$, $1 \\leq j \\leq N$ and $s$ is an integer between 1 and 135, inclusive. The sum of the consecutive white cells at the right of (when $c=$ `H`) or below (when $c=$ `V`) the cell at line $i$ and column $j$ must be equal to $s$ in your solution.\n\nIt is guaranted that every white cell is covered by exactly one vertical and one horizontal constraint.\n\n## Output\n\nIf the grid has no solution, you must output `IMPOSSIBLE`. Otherwise, your output should consist of the minimum closeness score that can be achieved.\n\n**Limits**\n\n- $1 \\leq M \\leq 16$;\n- $1 \\leq N \\leq 16$.\n- $0 \\leq S \\leq 2 \\times M \\times N$",
+  "statementZhMd": "![image](https://espresso.codeforces.com/4a9be73eff766d2402b689bc2ab4d317e87d8625.png)\n\n很久以前，在现代文明兴起之前，也在你们所有人出生之前，那一年是公元 -1966 年（SWERC 纪元前 3961 年）。在那个黑暗的时代，既没有流媒体服务，也没有编程竞赛。因此，人们只能在泥板上玩一些简单的游戏来娱乐自己。\n\n这一年，一款神秘的游戏诞生了：Kakurus。我们对 Kakurus 几乎一无所知（那时互联网档案馆还未建立），只知道你发现的一件文物上记载的几条规则：\n\n1. 游戏在一个 $M \\times N$ 的网格上进行；\n2. 每个格子要么是黑格，要么是白格；\n3. 白格最初是空的，你需要在每个白格中填入一个从 $1$ 到 $9$（含两端）的整数；\n4. **横向约束**：黑格中可以包含一个整数，表示它右侧连续白格中的数字之和（直到遇到第一个黑格或网格边界为止）；\n5. **纵向约束**：黑格中可以包含一个整数，表示它下方连续白格中的数字之和（直到遇到第一个黑格或网格边界为止）。\n\n注意，最后两条规则彼此独立：一个黑格中可以有 $0$、$1$ 或 $2$ 个整数。**还要注意，数字可以重复，没有任何限制。**最后，为了让这道题更有趣，每个白格都恰好受一个纵向约束和一个横向约束限制。\n\n在这件文物的底部，有一个 Kakurus 网格。它已经填好了数字，但不一定是正确的解——这可能是这件古老文物因年代久远而受损所致。你能找到一个与这个给定解尽可能接近的合法解吗？\n\n如果你在某个白格中填入的数字为 $X$，而给定解中该格的值为 $T$，那么这个格子的接近度得分为 $|X-T|$。网格的最终接近度得分是所有格子的接近度得分之和。你的目标是求出能够达到的最小接近度得分。\n\n## 输入格式\n\n输入的第一行包含三个整数 $M$、$N$ 和 $S$，分别表示网格的行数、列数以及求和约束的数量。\n\n接下来有 $M$ 行。其中第 $i$ 行仅包含数字 $0$ 到 $9$。当且仅当第 $i$ 行第 $j$ 列（$1 \\leq i \\leq M$，$1 \\leq j \\leq N$）的格子是黑格时，第 $j$ 个字符为 $0$；否则，该字符表示给定解中这个格子（此时为白格）的值。\n\n接下来有 $S$ 行。每行的形式为 $c\\ i\\ j\\ s$，其中 $c$ 为 `H` 或 `V`，$1 \\leq i \\leq M$，$1 \\leq j \\leq N$，$s$ 是一个介于 1 到 135 之间（含两端）的整数。在你的解中，第 $i$ 行第 $j$ 列的格子右侧（当 $c=$ `H` 时）或下方（当 $c=$ `V` 时）连续白格中的数字之和必须等于 $s$。\n\n保证每个白格都恰好受一个纵向约束和一个横向约束限制。\n\n## 输出格式\n\n如果该网格无解，输出 `IMPOSSIBLE`。否则，输出能够达到的最小接近度得分。\n\n**数据范围**\n\n- $1 \\leq M \\leq 16$；\n- $1 \\leq N \\leq 16$。\n- $0 \\leq S \\leq 2 \\times M \\times N$",
+  "samples": [
+    {
+      "input": "4 4 7\n0000\n0032\n0233\n0204\nH 3 1 9\nV 1 3 6\nH 2 2 5\nV 2 2 5\nV 1 4 9\nH 4 1 2\nH 4 3 4\n",
+      "output": "1\n"
+    },
+    {
+      "input": "3 4 5\n0000\n0012\n0345\nH 2 2 3\nH 3 1 12\nV 2 2 3\nV 1 3 5\nV 1 4 6\n",
+      "output": "IMPOSSIBLE\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:58:30.280Z",
+  "translatedAt": "2026-12-06T19:08:24.696Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,14 +4,14 @@
   "contestId": "4370",
   "index": "L",
   "title": "Light It Down",
-  "titleZh": null,
+  "titleZh": "熄灭灯泡",
   "url": "https://ac.nowcoder.com/acm/contest/4370/L",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 10000,
   "memoryLimitMb": 1024,
   "statementMd": "## 题目描述\n\nYou are given a tree with $\\mathbf{N}$ nodes.\\\nThe tree's nodes are numbered ${1}$ through $\\mathbf{N}$ and its edges are numbered ${1}$ through $\\mathbf{N-1}$.\\\nEach edge is associated with a distance.\\\nThere are $\\mathbf{M}$ lightbulbs, numbered from $\\mathbf{1}$ to $\\mathbf{M}$. For each lightbulb ${i}$ you are given an integer $p_i$ - the node number where the lightbulb is, and no two lightbulbs in the same node. Each lightbulb can either be ON or OFF. Each input case will contain the initial state.\\\nYou're starting from node $\\mathbf{S}$, and need to turn off all lightbulbs. And we can guarantee that there is no lightbulb at the starting point $\\mathbf{S}$, and there is no more than one lightbulb in one node.\\\nYou can repeat the following operation until all lightbulbs are OFF:\\\nIf you are currently located in node ${u}$, you will randomly select a new node ${v}$ with equal probability from {v: $v \\ne u$, ${v}$ should have no lightbulb if ${u}$ has a lightbulb}. Then you will move to node ${v}$ by the shortest path and flip (ON $\\rightarrow$ OFF, OFF $\\rightarrow$ ON) the lightbulb in ${v}$ if node ${v}$ has lightbulb.\\\nYour task is to compute the expected total distance to light down all lightbulbs.\n\n## 输入格式\n\nThe first line of the input gives the number of test case, $\\mathbf{T}$ ($1 \\leq \\mathbf{T} \\leq 10$). $\\mathbf{T}$ test cases follow.\\\nFor each case, the first line contains three integers $\\mathbf{N}$, $\\mathbf{M}$, and $\\mathbf{S}$ ($1 \\leq \\mathbf{N} \\leq 100,000$; $1 \\leq \\mathbf{M}  \\lt \\mathbf{N}$; $1 \\leq \\mathbf{S} \\leq \\mathbf{N}$) -- the number of nodes, the number of lightbulbs, and the start position.\\\nThe i-th line of the next $\\mathbf{N-1}$ lines describes the i-th edge: three integers u, v, w ($1 \\leq u, v \\leq \\mathbf{N}$; $u \\ne v$; $1 \\leq w \\le 100,000$) denotes an edge between u and v with distance w.\\\nThe i-th line of the next $\\mathbf{M}$ lines contains two integers $p_i$ ($1 \\leq p_i \\leq \\mathbf{N}$; $p_i \\ne \\mathbf{S}$) and $s_i$ ($0 \\leq s_i \\leq 1$) -- the positions of the i-th lightbulb and the initial states of the i-th lightbulb, where 1 means ON and 0 mean OFF.\n\n## 输出格式\n\nFor each test case, output one line containing \"Case #x: y\", where x is the test case number (starting from 1) and y is answer modulo $(10^9 + 7)$. More specifically, if the answer can be formed as an irreducible fraction $\\frac{A}{B}$, then $\\text{y}$  will be $(A \\cdot B^{-1}) \\bmod (10^9 + 7)$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n给定一棵有 $\\mathbf{N}$ 个顶点的树。\\\n树的顶点编号为 ${1}$ 到 $\\mathbf{N}$，边编号为 ${1}$ 到 $\\mathbf{N-1}$。\\\n每条边都有一个对应的长度。\\\n有 $\\mathbf{M}$ 个灯泡，编号为 $\\mathbf{1}$ 到 $\\mathbf{M}$。对于每个灯泡 ${i}$，给定一个整数 $p_i$，表示该灯泡所在的顶点编号，且任意两个灯泡都不在同一个顶点上。每个灯泡有亮和灭两种状态。每组输入都会给出所有灯泡的初始状态。\\\n你从顶点 $\\mathbf{S}$ 出发，需要熄灭所有灯泡。保证起点 $\\mathbf{S}$ 上没有灯泡，且每个顶点上至多有一个灯泡。\\\n你可以重复执行以下操作，直到所有灯泡都熄灭：\\\n如果你当前位于顶点 ${u}$，则从集合 {v: $v \\ne u$，若 ${u}$ 上有灯泡，则 ${v}$ 上必须没有灯泡} 中等概率随机选择一个新的顶点 ${v}$。随后，你沿最短路径移动到顶点 ${v}$；如果顶点 ${v}$ 上有灯泡，则切换该灯泡的状态（亮 $\\rightarrow$ 灭，灭 $\\rightarrow$ 亮）。\\\n你的任务是计算熄灭所有灯泡所需移动的总距离的期望值。\n\n## 输入格式\n\n输入的第一行给出测试用例的数量 $\\mathbf{T}$（$1 \\leq \\mathbf{T} \\leq 10$）。接下来是 $\\mathbf{T}$ 组测试用例。\\\n对于每组测试用例，第一行包含三个整数 $\\mathbf{N}$、$\\mathbf{M}$ 和 $\\mathbf{S}$（$1 \\leq \\mathbf{N} \\leq 100,000$；$1 \\leq \\mathbf{M}  \\lt \\mathbf{N}$；$1 \\leq \\mathbf{S} \\leq \\mathbf{N}$），分别表示顶点数、灯泡数和起始位置。\\\n接下来的 $\\mathbf{N-1}$ 行中，第 i 行描述第 i 条边：包含三个整数 u, v, w（$1 \\leq u, v \\leq \\mathbf{N}$；$u \\ne v$；$1 \\leq w \\le 100,000$），表示 u 和 v 之间有一条长度为 w 的边。\\\n接下来的 $\\mathbf{M}$ 行中，第 i 行包含两个整数 $p_i$（$1 \\leq p_i \\leq \\mathbf{N}$；$p_i \\ne \\mathbf{S}$）和 $s_i$（$0 \\leq s_i \\leq 1$），分别表示第 i 个灯泡的位置和初始状态，其中 1 表示亮，0 表示灭。\n\n## 输出格式\n\n对于每组测试用例，输出一行，格式为 \"Case #x: y\"，其中 x 为测试用例编号（从 1 开始），y 为答案对 $(10^9 + 7)$ 取模后的结果。具体而言，如果答案可以表示为最简分数 $\\frac{A}{B}$，那么 $\\text{y}$ 为 $(A \\cdot B^{-1}) \\bmod (10^9 + 7)$。",
   "samples": [
     {
       "input": "3\n3 2 1\n1 2 1\n1 3 1\n2 1\n3 1\n3 1 1\n1 2 1\n1 3 1\n2 1\n3 1 3\n1 2 1\n1 3 1\n2 1",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:52:09.091Z"
+  "fetchedAt": "2026-12-06T17:52:09.091Z",
+  "translatedAt": "2026-12-06T19:58:55.525Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

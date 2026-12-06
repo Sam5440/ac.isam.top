@@ -1,0 +1,30 @@
+{
+  "id": "105383d",
+  "platform": "cf-gyms",
+  "contestId": 105383,
+  "index": "D",
+  "title": "Disbursement on Quarantine Policy",
+  "titleZh": "隔离政策支出",
+  "url": "https://codeforces.com/gym/105383/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The 2019 novel coronavirus, COVID-19, can be transmitted between humans through water droplets and close contact. The transmission is especially easy and fast in relatively crowded or confined spaces, such as airplanes or trains. If someone is infected with COVID-19, then passengers occupying the adjacent seats will be infected easily.\n\n—\"Quarantine Policy,\" 2023 ICPC Taoyuan Regional Contest, Problem D\n\nThere is a train with $n$ rows, and there are $m$ seats per row. All seats are occupied. For some passengers, we know they are being infected with COVID-19 or not. However, for other passengers, we are not sure about their status, and we assume each of them has $\\frac{1}{2}$ chance being infected with COVID-19, independent from each other.\n\nAll infected passengers need to be quarantined for $d_0$ days. All passengers that are not infected, but edge-adjacent to any infected passenger, need to be quarantined for $d_1$ days. All passengers that are not infected, not edge-adjacent to any infected passenger, but corner-adjacent to any infected passenger, need to be quarantined for $d_2$ days.\n\nThe passengers need to stay in the hotel during quarantine. According to the regulations, the government needs to pay for the hotel. As an accountant of the government, you are asked to evaluate the expected total number of days the passengers need to be quarantined, which indicates the expected total cost on paying for the hotel.\n\nFor example, suppose $n = 4$, $m = 4$, $d_0 = 15$, $d_1 = 7$, $d_2 = 3$. The third passenger in the third row is infected, and we don't know whether the second passenger in the first row is infected or not. Other 14 passengers are not infected.\n\nIf the second passenger in the first row is infected, then the total number of days of quarantine is $91$:\n\n7 15 7 0\\\n3 7 7 3\\\n0 7 15 7\\\n0 3 7 3\n\nIf that passenger is not infected, then the total number of days of quarantine is $55$:\n\n0 0 0 0\\\n0 3 7 3\\\n0 7 15 7\\\n0 3 7 3\n\nSo the expected total number of days of quarantine is $\\frac{91 + 55}{2} = 73$.\n\n## Input\n\nThe first line contains five integers $n$, $m$, $d_0$, $d_1$ and $d_2$. The following $n$ lines contain $m$ characters each. The $j$-th character of the $i$-th line represents the passenger occupying the $j$-th seat of the $i$-th row. Each character is one of '`V`', '`.`', or '`?`'. '`V`' means an infected passenger, '`.`' means a not infected passenger, and '`?`' means a passenger that has $\\frac{1}{2}$ chance being infected.\n\n**Technical Specification**\n\n- $1 \\le n \\le 100$\n- $1 \\le m \\le 100$\n- $0 \\le d_2 \\le d_1 \\le d_0 \\le 100$\n\n## Output\n\nThe expected total number of days the passengers need to be quarantined, modulo $10^9+ 7$. It can be proved that the answer can be represented by a rational number $\\frac{p}{q}$ where $q$ is not a multiple of $10^9 + 7$. Then you need to print $p \\times q^{-1}$ modulo $10^9 + 7$, where $q^{-1}$ means the multiplicative inverse of $q$ modulo $10^9+7$.\n\nNote: If $x\\times q\\equiv 1\\mod 10^9+7$, then $x$ is the multiplicative inverse of $q$ modulo $10^9+7$.",
+  "statementZhMd": "2019 年新型冠状病毒 COVID-19 可以通过飞沫和密切接触在人与人之间传播。在飞机、火车等相对拥挤或封闭的空间中，病毒尤其容易迅速传播。如果有人感染了 COVID-19，那么坐在相邻座位上的乘客就很容易被感染。\n\n——“Quarantine Policy”，2023 ICPC 桃园区域赛 D 题\n\n一列火车有 $n$ 排座位，每排有 $m$ 个座位，所有座位均有乘客。对于部分乘客，我们已知他们是否感染了 COVID-19。但对于其他乘客，我们不确定他们的感染情况，并假设他们每人都有 $\\frac{1}{2}$ 的概率感染 COVID-19，且彼此独立。\n\n所有已感染的乘客都需要隔离 $d_0$ 天。所有未感染但座位与任意一名已感染乘客的座位共边相邻的乘客，都需要隔离 $d_1$ 天。所有未感染、座位不与任何已感染乘客的座位共边相邻，但与至少一名已感染乘客的座位对角相邻的乘客，都需要隔离 $d_2$ 天。\n\n乘客在隔离期间需要入住酒店。根据规定，政府需要支付酒店费用。作为政府的会计，你需要计算所有乘客隔离天数总和的期望值，以此衡量政府支付酒店费用的期望总支出。\n\n例如，假设 $n = 4$、$m = 4$、$d_0 = 15$、$d_1 = 7$、$d_2 = 3$。第三排的第三名乘客已感染，而我们不知道第一排的第二名乘客是否感染。其余 14 名乘客均未感染。\n\n如果第一排的第二名乘客已感染，那么隔离天数的总和为 $91$：\n\n7 15 7 0\\\n3 7 7 3\\\n0 7 15 7\\\n0 3 7 3\n\n如果该乘客未感染，那么隔离天数的总和为 $55$：\n\n0 0 0 0\\\n0 3 7 3\\\n0 7 15 7\\\n0 3 7 3\n\n因此，隔离天数总和的期望值为 $\\frac{91 + 55}{2} = 73$。\n\n## 输入格式\n\n第一行包含五个整数 $n$、$m$、$d_0$、$d_1$ 和 $d_2$。接下来的 $n$ 行，每行包含 $m$ 个字符。第 $i$ 行的第 $j$ 个字符表示坐在第 $i$ 排第 $j$ 个座位上的乘客。每个字符均为 '`V`'、'`.`' 或 '`?`' 之一。'`V`' 表示已感染的乘客，'`.`' 表示未感染的乘客，'`?`' 表示有 $\\frac{1}{2}$ 的概率感染的乘客。\n\n**约束条件**\n\n- $1 \\le n \\le 100$\n- $1 \\le m \\le 100$\n- $0 \\le d_2 \\le d_1 \\le d_0 \\le 100$\n\n## 输出格式\n\n输出所有乘客隔离天数总和的期望值，对 $10^9+ 7$ 取模。可以证明，答案可以表示为有理数 $\\frac{p}{q}$，其中 $q$ 不是 $10^9 + 7$ 的倍数。你需要输出 $p \\times q^{-1}$ 对 $10^9 + 7$ 取模的结果，其中 $q^{-1}$ 表示 $q$ 在模 $10^9+7$ 意义下的乘法逆元。\n\n说明：如果 $x\\times q\\equiv 1\\mod 10^9+7$，那么 $x$ 就是 $q$ 在模 $10^9+7$ 意义下的乘法逆元。",
+  "samples": [
+    {
+      "input": "4 4 15 7 3\n.?..\n....\n..V.\n....\n",
+      "output": "73\n"
+    },
+    {
+      "input": "2 2 1 1 1\n??\n??\n",
+      "output": "750000009\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:36:53.974Z",
+  "translatedAt": "2026-12-06T20:05:15.354Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

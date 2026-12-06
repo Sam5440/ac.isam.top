@@ -4,14 +4,14 @@
   "contestId": "11257",
   "index": "K",
   "title": "Starch Cat",
-  "titleZh": null,
+  "titleZh": "淀粉猫",
   "url": "https://ac.nowcoder.com/acm/contest/11257/K",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 12000,
   "memoryLimitMb": 1024,
   "statementMd": "## 题目描述\n\nChen is a cute cat. She loves Starch very much. Today She would like to steal some.\n\nChen lives in a village. The houses in the village connect as a tree. The house marked $i$ stores $a_i$ kg starch. She will only steal the houses on the shortest path from the house marked $u$ to the house marked $v$. To avoid being caught, for every house in this graph, if Chen chooses to steal the house marked $p$, every house directly connected with the house marked $p$ won't be stolen.\n\nNow, you should answer Chen how much starch she can steal at most?\n\nBecause the amount of queries is too large, you need to use the random number generator as follows. We use $lastans$ to represent the answer to the last query. You need to update $lastans$ after each query.\n\nThe random number generator will cost no more than 500ms.\n\n```\nstruct Rand{\n    unsigned int n,seed;\n    Rand(unsigned int n,unsigned int seed)\n    :n(n),seed(seed){}\n    int get(long long lastans){\n        seed ^= seed << 13;\n        seed ^= seed >> 17;\n        seed ^= seed << 5;\n        return (seed^lastans)%n+1;\n    }\n};\n```\n\nFor the $j^{th}$ query, you need to use the generator to get $3$ integers $u_j,v_j,x_j$. And you should calculate the answer $ans_j$. After that, use $ans_j$ to update $lastans$. The following code is for reference.\n\n```\nlong long lastans=0,ans=0;\nconstexpr int P=998244353;\nRand rand(n,seed);\nfor(int i=0;i<m;i++){\n    int u=rand.get(lastans);\n    int v=rand.get(lastans);\n    int x=rand.get(lastans);\n    lastans=query(u,v);//calculate the answer\n    ans=(ans+lastans%P*x)%P;\n}\n//print 'ans'\n```\n\n## 输入格式\n\nThe first line contains $3$ integers $n,m,seed(1 \\le n \\le 5\\cdot 10^5,1 \\le m \\le 10^7),1 \\le seed \\le 2^{31}-1$. $n$ is the number of houses.$m$ is the number of queries.\\\nThe second line contains $n$ integers. The $i^{th}$ integer is $a_i(1 \\le a_i \\le 10^9)$.\\\nThe third line contains $n-1$ integers. The $i^{th}$ integer $f_i$ represents to the house marked $i+1$ is connected to house marked $f_i$. It is guaranteed that the houses connect as a tree.\\\nThen, you need to use $n$ and $seed$ to initialize the generator.\\\nFor the $j^{th}$ query, you need to use the generator to get $3$ integers $u_j,v_j,x_j$. And you should calculate the answer $ans_j$. After that, use $ans_j$ to update $lastans$. You can refer to the second code in the description.\n\n## 输出格式\n\nOnly one integer, $\\sum{ans_j \\cdot x_j}\\pmod{998244353}$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nChen 是一只可爱的猫。她非常喜欢淀粉，今天她想偷一些淀粉。\n\nChen 住在一个村庄里，村庄中的房屋连接成一棵树。编号为 $i$ 的房屋中存有 $a_i$ 千克淀粉。她只会偷取从编号为 $u$ 的房屋到编号为 $v$ 的房屋的最短路径上的房屋。为了避免被抓住，如果 Chen 选择偷取编号为 $p$ 的房屋，那么所有与编号为 $p$ 的房屋直接相连的房屋都不能被偷取。\n\n现在，请你告诉 Chen，她最多能偷到多少淀粉？\n\n由于询问数量过多，你需要使用如下随机数生成器。我们用 $lastans$ 表示上一次询问的答案。每次询问后，你都需要更新 $lastans$。\n\n随机数生成器的耗时不会超过 500ms。\n\n```\nstruct Rand{\n    unsigned int n,seed;\n    Rand(unsigned int n,unsigned int seed)\n    :n(n),seed(seed){}\n    int get(long long lastans){\n        seed ^= seed << 13;\n        seed ^= seed >> 17;\n        seed ^= seed << 5;\n        return (seed^lastans)%n+1;\n    }\n};\n```\n\n对于第 $j^{th}$ 次询问，你需要使用生成器生成 $3$ 个整数 $u_j,v_j,x_j$，并计算答案 $ans_j$。之后，用 $ans_j$ 更新 $lastans$。以下代码可供参考。\n\n```\nlong long lastans=0,ans=0;\nconstexpr int P=998244353;\nRand rand(n,seed);\nfor(int i=0;i<m;i++){\n    int u=rand.get(lastans);\n    int v=rand.get(lastans);\n    int x=rand.get(lastans);\n    lastans=query(u,v);//calculate the answer\n    ans=(ans+lastans%P*x)%P;\n}\n//print 'ans'\n```\n\n## 输入格式\n\n第一行包含 $3$ 个整数 $n,m,seed(1 \\le n \\le 5\\cdot 10^5,1 \\le m \\le 10^7),1 \\le seed \\le 2^{31}-1$。$n$ 表示房屋数量，$m$ 表示询问数量。\\\n第二行包含 $n$ 个整数，其中第 $i^{th}$ 个整数为 $a_i(1 \\le a_i \\le 10^9)$。\\\n第三行包含 $n-1$ 个整数，其中第 $i^{th}$ 个整数 $f_i$ 表示编号为 $i+1$ 的房屋与编号为 $f_i$ 的房屋相连。保证这些房屋连接成一棵树。\\\n接下来，你需要使用 $n$ 和 $seed$ 初始化生成器。\\\n对于第 $j^{th}$ 次询问，你需要使用生成器生成 $3$ 个整数 $u_j,v_j,x_j$，并计算答案 $ans_j$。之后，用 $ans_j$ 更新 $lastans$。你可以参考题目描述中的第二段代码。\n\n## 输出格式\n\n仅输出一个整数，即 $\\sum{ans_j \\cdot x_j}\\pmod{998244353}$。",
   "samples": [
     {
       "input": "5 3 1\n2 1 1 2 2\n1 1 2 2",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:44:29.375Z"
+  "fetchedAt": "2026-12-06T17:44:29.375Z",
+  "translatedAt": "2026-12-06T19:22:38.217Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -4,14 +4,14 @@
   "contestId": "3404",
   "index": "I",
   "title": "Slowing down",
-  "titleZh": null,
+  "titleZh": "减速",
   "url": "https://ac.nowcoder.com/acm/contest/3404/I",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 32,
   "statementMd": "## 题目描述\n\nEvery day each of Farmer John's N (1 &lt;= N &lt;= 100,000) cows conveniently numbered 1..N move from the barn to her private pasture. The pastures are organized as a tree, with the barn being on pasture 1. Exactly N-1 cow unidirectional paths connect the pastures; directly connected pastures have exactly one path. Path i connects pastures $A_i$ and $B_i$ (1 &lt;= $A_i$ &lt;= N; 1 &lt;= $B_i$ &lt;= N).\\\nCow i has a private pasture $P_i$ (1 &lt;= $P_i$ &lt;= N). The barn's small door lets only one cow exit at a time; and the patient cows wait until their predecessor arrives at her private pasture. First cow 1 exits and moves to pasture $P_1$. Then cow 2 exits and goes to pasture $P_2$, and so on.\n\nWhile cow i walks to $P_i$ she might or might not pass through a pasture that already contains an eating cow. When a cow is present in a pasture, cow i walks slower than usual to prevent annoying her friend.\n\n```\nConsider the following pasture network, where the number between parentheses indicates the pastures' owner.\n        1 (3)\n       / \\\n  (1) 4   3 (5)\n     / \\\n(2) 2   5 (4)\n\nFirst, cow 1 walks to her pasture:\n        1 (3)\n       / \\\n  [1] 4*  3 (5)\n     / \\\n(2) 2   5 (4)\n\nWhen cow 2 moves to her pasture, she first passes into the barn's pasture, pasture 1. Then she sneaks around cow 1 in pasture 4 before arriving at her own pasture.\n        1 (3)\n       / \\\n  [1] 4*  3 (5)\n     / \\\n[2] 2*  5 (4)\n\nCow 3 doesn't get far at all -- she lounges in the barn's pasture, #1.\n        1* [3]\n       / \\\n  [1] 4*  3 (5)\n     / \\\n[2] 2*  5 (4)\n\nCow 4 must slow for pasture 1 and 4 on her way to pasture 5:\n        1* [3]\n       / \\\n  [1] 4*  3 (5)\n     / \\\n[2] 2*  5* [4]\n\nCow 5 slows for cow 3 in pasture 1 and then enters her own private pasture:\n        1* [3]\n       / \\\n  [1] 4*  3*[5]\n     / \\\n[2] 2*  5* [4]\n```\n\nFJ would like to know how many times each cow has to slow down.\n\n## 输入格式\n\n* Line 1: Line 1 contains a single integer: N\\\n* Lines 2..N: Line i+1 contains two space-separated integers: $A_i$ and $B_i$\\\n* Lines N+1..N+N: line N+i contains a single integer: $P_i$\n\n## 输出格式\n\n```\n* Lines 1..N: Line i contains the number of times cow i has to slow down.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n每天，Farmer John 的 N (1 &lt;= N &lt;= 100,000) 头奶牛都会从牛棚前往各自的专属牧场，奶牛的编号为 1..N。牧场构成一棵树，牛棚位于牧场 1。恰好有 N-1 条供奶牛通行的单向路径连接这些牧场；直接相连的两个牧场之间恰好有一条路径。路径 i 连接牧场 $A_i$ 和 $B_i$ (1 &lt;= $A_i$ &lt;= N; 1 &lt;= $B_i$ &lt;= N)。\\\n奶牛 i 的专属牧场是 $P_i$ (1 &lt;= $P_i$ &lt;= N)。牛棚的小门每次只能让一头奶牛出去；奶牛们会耐心等待，直到前一头奶牛到达其专属牧场后才出发。首先，奶牛 1 走出牛棚，前往牧场 $P_1$。然后，奶牛 2 走出牛棚，前往牧场 $P_2$，依此类推。\n\n奶牛 i 前往 $P_i$ 时，可能会经过已经有奶牛在吃草的牧场，也可能不会。当某个牧场中已有奶牛时，奶牛 i 就会放慢脚步，以免打扰同伴。\n\n```\nConsider the following pasture network, where the number between parentheses indicates the pastures' owner.\n        1 (3)\n       / \\\n  (1) 4   3 (5)\n     / \\\n(2) 2   5 (4)\n\nFirst, cow 1 walks to her pasture:\n        1 (3)\n       / \\\n  [1] 4*  3 (5)\n     / \\\n(2) 2   5 (4)\n\nWhen cow 2 moves to her pasture, she first passes into the barn's pasture, pasture 1. Then she sneaks around cow 1 in pasture 4 before arriving at her own pasture.\n        1 (3)\n       / \\\n  [1] 4*  3 (5)\n     / \\\n[2] 2*  5 (4)\n\nCow 3 doesn't get far at all -- she lounges in the barn's pasture, #1.\n        1* [3]\n       / \\\n  [1] 4*  3 (5)\n     / \\\n[2] 2*  5 (4)\n\nCow 4 must slow for pasture 1 and 4 on her way to pasture 5:\n        1* [3]\n       / \\\n  [1] 4*  3 (5)\n     / \\\n[2] 2*  5* [4]\n\nCow 5 slows for cow 3 in pasture 1 and then enters her own private pasture:\n        1* [3]\n       / \\\n  [1] 4*  3*[5]\n     / \\\n[2] 2*  5* [4]\n```\n\nFJ 想知道每头奶牛需要减速多少次。\n\n## 输入格式\n\n* 第 1 行：包含一个整数：N\\\n* 第 2..N 行：第 i+1 行包含两个以空格分隔的整数：$A_i$ 和 $B_i$\\\n* 第 N+1..N+N 行：第 N+i 行包含一个整数：$P_i$\n\n## 输出格式\n\n```\n* Lines 1..N: Line i contains the number of times cow i has to slow down.\n```",
   "samples": [
     {
       "input": "5 \n1 4 \n5 4 \n1 3 \n2 4 \n4 \n2 \n1 \n5 \n3 \n",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:52:50.200Z"
+  "fetchedAt": "2026-12-06T17:52:50.200Z",
+  "translatedAt": "2026-12-06T20:16:00.821Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

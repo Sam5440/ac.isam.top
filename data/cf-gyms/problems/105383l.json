@@ -1,0 +1,38 @@
+{
+  "id": "105383l",
+  "platform": "cf-gyms",
+  "contestId": 105383,
+  "index": "L",
+  "title": "Lexicopolis",
+  "titleZh": "字典序之城",
+  "url": "https://codeforces.com/gym/105383/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Welcome to Lexicopolis, the ancient city of legends and treasures. The city is famous for its intricate network of one-way roads. There are $n$ intersections and $m$ one-way roads connecting the intersections. People can only travel from intersection $u_i$ to intersection $v_i$ along road $i$, and road $i$ is associated with a magical number $w_i$. A path of length $k$ from intersection $s$ to $t$ is a sequence of roads $e_1, e_2, \\ldots, e_k$ that allows travel from intersection $s$ to intersection $t$. A path is lexicographically smaller than another path if at the first road where they have different magic numbers (not index), the number on the first path is smaller than the number on the second path.\n\nIt is rumored that the tourist who figures out the lexicographically smallest path of length $k$ from intersection $s$ to intersection $t$ can receive a gift from the Lexicopolis government. Please write a program to find the lexicographicall smallest path of length $k$ from intersection $s$ to $t$. If it is impossible to travel from intersection $s$ to $t$ with exactly $k$ roads, output `-1`.\n\n## Input\n\nThe first line contains six integers $n,m,s,t,x,k$. $n$ is the number of intersections. $m$ is the number of roads. $s$ is the starting intersection and $t$ is the ending intersection. $x$ is a number that will be used for outputting the answer. $k$ is the length of path. The $i$-th of the $m$ following lines contains three integers $u_i$, $v_i$ and $w_i$. That means road $i$ is from intersection $u_i$ to intersection $v_i$ and associated with magic number $w_i$.\n\n**Technical Specification**\n\n- $2\\le n\\le 50$\n- $1\\le m\\le n^2-n$\n- $1\\le u_i \\le n$ for $i\\in\\{1,2,\\dots,m\\}$\n- $1\\le v_i \\le n$ for $i\\in\\{1,2,\\dots,m\\}$\n- $1\\le w_i \\le 10^9$ for $i\\in\\{1,2,\\dots,m\\}$\n- $u_i \\neq v_i$ for $i\\in\\{1,2,\\dots,m\\}$\n- $(u_i,v_i)\\neq (u_j,v_j)$ for $i\\neq j$\n- $1\\le s \\le n$\n- $1\\le t \\le n$\n- $1\\le k\\le 10^9$\n- $1\\le x\\le 10^9$\n\n## Output\n\nIf there is no path of length $k$ from intersection $s$ to $t$, output `-1`. Otherwise, assume such a path exists. Consider the lexicographically smallest path $e_1, e_2, \\dots, e_k$, and output $\\sum_{i=1}^k w_{e_i} x^{k-i}$ modulo $10^9 + 7$, where $x$ is the number provided as the fifth value in the first line of the input.",
+  "statementZhMd": "欢迎来到 Lexicopolis，这是一座充满传说与宝藏的古城。这座城市以错综复杂的单向道路网络而闻名。城中有 $n$ 个路口，以及连接这些路口的 $m$ 条单向道路。沿着道路 $i$，人们只能从路口 $u_i$ 前往路口 $v_i$，并且道路 $i$ 对应一个魔法数 $w_i$。从路口 $s$ 到路口 $t$ 的一条长度为 $k$ 的路径，是一个道路序列 $e_1, e_2, \\ldots, e_k$，沿此序列可以从路口 $s$ 到达路口 $t$。比较两条路径的字典序时，找到它们的魔法数（而非道路编号）首次不同的位置，若第一条路径在该位置的魔法数较小，则第一条路径的字典序较小。\n\n传说，找出从路口 $s$ 到路口 $t$ 的长度为 $k$ 的字典序最小路径的游客，可以获得 Lexicopolis 市政府赠送的礼物。请编写程序，找出从路口 $s$ 到路口 $t$ 的长度为 $k$ 的字典序最小路径。如果无法恰好经过 $k$ 条道路从路口 $s$ 到达路口 $t$，则输出 `-1`。\n\n## 输入格式\n\n第一行包含六个整数 $n,m,s,t,x,k$。$n$ 是路口数量，$m$ 是道路数量，$s$ 是起点路口，$t$ 是终点路口，$x$ 是用于输出答案的一个数，$k$ 是路径长度。接下来 $m$ 行中的第 $i$ 行包含三个整数 $u_i$、$v_i$ 和 $w_i$，表示道路 $i$ 从路口 $u_i$ 通向路口 $v_i$，对应的魔法数为 $w_i$。\n\n**技术规格**\n\n- $2\\le n\\le 50$\n- $1\\le m\\le n^2-n$\n- $1\\le u_i \\le n$，其中 $i\\in\\{1,2,\\dots,m\\}$\n- $1\\le v_i \\le n$，其中 $i\\in\\{1,2,\\dots,m\\}$\n- $1\\le w_i \\le 10^9$，其中 $i\\in\\{1,2,\\dots,m\\}$\n- $u_i \\neq v_i$，其中 $i\\in\\{1,2,\\dots,m\\}$\n- $(u_i,v_i)\\neq (u_j,v_j)$，其中 $i\\neq j$\n- $1\\le s \\le n$\n- $1\\le t \\le n$\n- $1\\le k\\le 10^9$\n- $1\\le x\\le 10^9$\n\n## 输出格式\n\n如果不存在从路口 $s$ 到路口 $t$ 的长度为 $k$ 的路径，输出 `-1`。否则，设字典序最小的路径为 $e_1, e_2, \\dots, e_k$，输出 $\\sum_{i=1}^k w_{e_i} x^{k-i}$ 对 $10^9 + 7$ 取模的结果，其中 $x$ 是输入第一行的第五个数。",
+  "samples": [
+    {
+      "input": "3 6 1 3 10 4\n1 2 2\n2 1 1\n1 3 1\n3 1 2\n2 3 1\n3 2 2\n",
+      "output": "1211\n"
+    },
+    {
+      "input": "3 6 1 3 10 5\n1 2 2\n2 1 1\n1 3 1\n3 1 2\n2 3 1\n3 2 2\n",
+      "output": "12121\n"
+    },
+    {
+      "input": "6 7 5 6 10 10\n1 2 1\n2 4 2\n3 4 1\n4 5 3\n5 3 5\n4 6 2\n6 5 1\n",
+      "output": "121513477\n"
+    },
+    {
+      "input": "6 7 1 6 123 2\n1 2 1000000000\n2 4 2\n3 4 3\n4 5 4\n5 3 1\n4 6 2\n6 5 1\n",
+      "output": "-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:37:22.777Z",
+  "translatedAt": "2026-12-06T20:05:34.867Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

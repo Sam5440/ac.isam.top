@@ -4,7 +4,7 @@
   "contestId": 106270,
   "index": "H",
   "title": "Optimal Balancing Strategy",
-  "titleZh": null,
+  "titleZh": "最优平衡策略",
   "url": "https://codeforces.com/gym/106270/problem/H",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 1024,
   "statementMd": "You are given an array of positive integers $A$ of size $n$. In one operation, you may perform the following:\n\n- Choose any indices $i, j$ such that $1 \\le i, j \\le n$,\n- Choose a positive integer $p$ that divides $A_i$, formally, $p \\mid A_i$,\n- Update $A_i := \\frac{A_i}{p}$,\n- Update $A_j := A_j \\cdot p$.\n\nEach of the operation has a cost of $p$.\n\nAfter performing the operation any number of times (possibly zero), the final array must satisfy the following requirements, one from each of your three friends:\n\n- Muhaimin wants at least $a$ elements to be **evenly even**. A positive integer is called evenly even if it has no odd prime factor.\n- Noshin wants at least $b$ elements to be **oddly odd**. A positive integer is called oddly odd if it has no even prime factor.\n- Osman wants the whole array to be **balanced**. An array is called balanced if each element of the array is either evenly even, or oddly odd, or both. For example, [4, 27] is a balanced array, while [6, 9] is not.\n\nDetermine the minimum total cost required to satisfy all three requirements. It can be proved that it is always possible to satisfy all three requirements.\n\n## Input\n\nThe first line of the input contains a single integer $t$ $(1 \\le t \\le 500)$ — the number of test cases.\n\nThe first line of each test case contains three space-separated integers $n$, $a$ and $b$ $(2 \\le n \\le 2 \\cdot 10^5, 1 \\le a, \\space b \\le (n - 1), 2 \\le a + b \\le n)$ — the size of the array, the minimum required number of evenly even elements and the minimum required number of oddly odd elements respectively.\n\nThe third line of each test case contains $n$ integers $A_1, A_2, \\dots, A_n$ $(1 \\le A_i \\le 10^6)$ — the elements of the array initially.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, print a single integer in a line — the minimum total cost required to make the array balanced with at least $a$ evenly even and at least $b$ oddly odd elements.\n\n## Note\n\nIn the second test case, we can choose $i = 2$, $j = 1$ and $p = 4$ (divide $A_2$ by $4$ and multiply $A_1$ by $4$), resulting in the array $[32, 1, 4]$.\n\nOther possible final arrays with the same minimum cost are:\n\n- $[8, 1, 16]$\n- $[32, 4, 1]$\n- $[8, 16, 1]$",
-  "statementZhMd": null,
+  "statementZhMd": "给定一个长度为 $n$ 的正整数数组 $A$。每次操作，你可以执行以下步骤：\n\n- 选择任意下标 $i, j$，满足 $1 \\le i, j \\le n$；\n- 选择一个能整除 $A_i$ 的正整数 $p$，即 $p \\mid A_i$；\n- 更新 $A_i := \\frac{A_i}{p}$；\n- 更新 $A_j := A_j \\cdot p$。\n\n每次操作的代价为 $p$。\n\n执行任意次操作（也可以不执行）后，最终的数组必须满足你的三位朋友各自提出的以下要求：\n\n- Muhaimin 希望至少有 $a$ 个元素是**纯偶数**。如果一个正整数没有奇素因子，就称它为纯偶数。\n- Noshin 希望至少有 $b$ 个元素是**纯奇数**。如果一个正整数没有偶素因子，就称它为纯奇数。\n- Osman 希望整个数组是**平衡的**。如果数组中的每个元素都是纯偶数、纯奇数，或同时属于两者，就称这个数组是平衡的。例如，[4, 27] 是平衡数组，而 [6, 9] 不是。\n\n求满足这三个要求所需的最小总代价。可以证明，总能满足这三个要求。\n\n## 输入格式\n\n输入的第一行包含一个整数 $t$ $(1 \\le t \\le 500)$，表示测试用例的数量。\n\n每个测试用例的第一行包含三个以空格分隔的整数 $n$、$a$ 和 $b$ $(2 \\le n \\le 2 \\cdot 10^5, 1 \\le a, \\space b \\le (n - 1), 2 \\le a + b \\le n)$，分别表示数组的长度、要求的纯偶数元素的最少数量，以及要求的纯奇数元素的最少数量。\n\n每个测试用例的第三行包含 $n$ 个整数 $A_1, A_2, \\dots, A_n$ $(1 \\le A_i \\le 10^6)$，表示数组的初始元素。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一行一个整数，表示使数组平衡，且至少包含 $a$ 个纯偶数元素和 $b$ 个纯奇数元素所需的最小总代价。\n\n## 说明\n\n在第二个测试用例中，我们可以选择 $i = 2$、$j = 1$ 和 $p = 4$（将 $A_2$ 除以 $4$，并将 $A_1$ 乘以 $4$），得到数组 $[32, 1, 4]$。\n\n其他具有相同最小代价的可能最终数组有：\n\n- $[8, 1, 16]$\n- $[32, 4, 1]$\n- $[8, 16, 1]$",
   "samples": [
     {
       "input": "3\n8 3 3\n6 10 12 14 18 20 22 24\n3 1 1\n8 4 4\n5 2 3\n2 3 5 8 13\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:45:29.030Z"
+  "fetchedAt": "2026-12-06T17:45:29.030Z",
+  "translatedAt": "2026-12-06T18:25:26.956Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,30 @@
+{
+  "id": "104671g",
+  "platform": "cf-gyms",
+  "contestId": 104671,
+  "index": "G",
+  "title": "Segment Tree Tutorial",
+  "titleZh": "线段树教程",
+  "url": "https://codeforces.com/gym/104671/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 512,
+  "statementMd": "You are given an $n$-dimensional hypercube with side length $10^5$. The hypercube contains $(10^5)^n$ cells, each of which is labeled with a unique $n$-integer tuple $(p_1, p_2, ..., p_n)$ such that for all $i$, $1 \\leq p_i \\leq 10^5$. Additionally, each cell contains a single integer, which is initially set to $0$.\n\nYour task is to process $q$ of the following two types of queries:\n\n- `ADD` $(l_1, r_1), (l_2, r_2), ..., (l_n, r_n), x$: For all cells labelled $(p_1, p_2, ..., p_n)$ such that for all $i$, $l_i \\leq p_i \\leq r_i$, increment the value they each contain by $x$.\n- `SUM` $(l_1, r_1), (l_2, r_2), ..., (l_n, r_n)$: Compute the sum of all integers held by cells labelled $(p_1, p_2, ..., p_n)$ such that for all $i$, $l_i \\leq p_i \\leq r_i$. Since the sum can be large, please output it modulo $998244353$.\n\n**It is guaranteed that for all queries, for all $i$, $l_i$ and $r_i$ have been picked uniformly at random from all $\\binom{10^5 + 1}{2}$ possible choices.**\n\n## Input\n\nThe first line of input consists of two space-separated integers $n$ and $q$ $(1 \\leq n \\leq 500, 1 \\leq q \\leq 3000)$.\n\nThe next $q$ lines each consist of a query, which is described by one of the following:\n\n- The string `ADD` followed by a space, followed by $2n + 1$ space-separated integers $l_1, r_1, l_2, r_2, ..., l_n, r_n, x$ $(1 \\leq l_i \\leq r_i \\leq 10^5, 0 \\leq x \\lt 998244353)$.\n- The string `SUM` followed by a space, followed by $2n$ space-separated integers $l_1, r_1, l_2, r_2, ..., l_n, r_n$ $(1 \\leq l_i \\leq r_i \\leq 10^5)$.\n\n**It is guaranteed that for all queries, for all $i$, $l_i$ and $r_i$ have been picked uniformly at random from all $\\binom{10^5 + 1}{2}$ possible choices.**\n\n## Output\n\nIf there are $k$ `SUM` queries, output $k$ lines. The $i$th line should contain the answer to the $i$th `SUM` query, modulo $998244353$.\n\n## Note\n\nIn the first sample test case, the answer to the first `SUM` query is $0$ since no `ADD` queries have occurred yet.\n\nThe answer to the second `SUM` query is also $0$, since no `ADD` queries have modified the values of the cells in that region.\n\nThe answer to the third `SUM` query is $(13698 - 10847 + 1) \\cdot 67 = 191084$.",
+  "statementZhMd": "给定一个边长为 $10^5$ 的 $n$ 维超立方体。该超立方体包含 $(10^5)^n$ 个单元格，每个单元格都用一个唯一的 $n$ 元整数元组 $(p_1, p_2, ..., p_n)$ 标记，其中对于所有 $i$，都有 $1 \\leq p_i \\leq 10^5$。此外，每个单元格中存有一个整数，初始值均为 $0$。\n\n你的任务是处理 $q$ 次以下两种类型的询问：\n\n- `ADD` $(l_1, r_1), (l_2, r_2), ..., (l_n, r_n), x$：对于所有标记为 $(p_1, p_2, ..., p_n)$ 且对所有 $i$ 都满足 $l_i \\leq p_i \\leq r_i$ 的单元格，将其中存储的整数加上 $x$。\n- `SUM` $(l_1, r_1), (l_2, r_2), ..., (l_n, r_n)$：计算所有标记为 $(p_1, p_2, ..., p_n)$ 且对所有 $i$ 都满足 $l_i \\leq p_i \\leq r_i$ 的单元格中存储的整数之和。由于总和可能很大，请输出其对 $998244353$ 取模的结果。\n\n**保证对于所有询问中的每个 $i$，$l_i$ 和 $r_i$ 都是从全部 $\\binom{10^5 + 1}{2}$ 种可能的取值组合中等概率随机选取的。**\n\n## 输入格式\n\n输入的第一行包含两个以空格分隔的整数 $n$ 和 $q$ $(1 \\leq n \\leq 500, 1 \\leq q \\leq 3000)$。\n\n接下来 $q$ 行，每行包含一次询问，格式为以下两种之一：\n\n- 字符串 `ADD`，后接一个空格，再接 $2n + 1$ 个以空格分隔的整数 $l_1, r_1, l_2, r_2, ..., l_n, r_n, x$ $(1 \\leq l_i \\leq r_i \\leq 10^5, 0 \\leq x \\lt 998244353)$。\n- 字符串 `SUM`，后接一个空格，再接 $2n$ 个以空格分隔的整数 $l_1, r_1, l_2, r_2, ..., l_n, r_n$ $(1 \\leq l_i \\leq r_i \\leq 10^5)$。\n\n**保证对于所有询问中的每个 $i$，$l_i$ 和 $r_i$ 都是从全部 $\\binom{10^5 + 1}{2}$ 种可能的取值组合中等概率随机选取的。**\n\n## 输出格式\n\n如果共有 $k$ 次 `SUM` 询问，则输出 $k$ 行。第 $i$ 行应包含第 $i$ 次 `SUM` 询问的答案对 $998244353$ 取模的结果。\n\n## 说明\n\n在第一个样例中，第一次 `SUM` 询问的答案为 $0$，因为此前尚未进行任何 `ADD` 询问。\n\n第二次 `SUM` 询问的答案也为 $0$，因为此前没有任何 `ADD` 询问修改过该区域内单元格的值。\n\n第三次 `SUM` 询问的答案为 $(13698 - 10847 + 1) \\cdot 67 = 191084$。",
+  "samples": [
+    {
+      "input": "1 5\nSUM 80990 92828\nADD 73356 82192 15\nSUM 4355 39641\nADD 10847 85692 67\nSUM 10750 13698\n",
+      "output": "0\n0\n191084\n"
+    },
+    {
+      "input": "2 6\nADD 59731 94993 24909 93877 2273\nSUM 26347 68751 34850 79984\nADD 7811 91704 14253 48118 12634\nSUM 57180 64491 33935 67473\nADD 18494 42024 70782 71906 13972\nADD 65552 83196 57079 87722 7732\n",
+      "output": "108608724\n208434911\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:55:57.353Z",
+  "translatedAt": "2026-12-06T20:13:41.609Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "104757e",
+  "platform": "cf-gyms",
+  "contestId": 104757,
+  "index": "E",
+  "title": "Prof. Fumblemore and the Collatz Conjecture",
+  "titleZh": "Fumblemore 教授与 Collatz 猜想",
+  "url": "https://codeforces.com/gym/104757/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 64,
+  "statementMd": "The ***Collatz function***, C($n$), on positive integers is:\n\n$n$/2 if $n$ is even and 3$n$+1 if $n$ is odd\n\nThe ***Collatz sequence***, CS($n$), of a positive integer, $n$, is the sequence\n\nCS($n$) = $n$, C($n$), C(C($n$)), C(C(C($n$))), ...\n\nFor example, CS(12) = 12, 6, 3, 10, 5, 16, 8, 4, 2, 1, 4, 2, 1, ...\n\nThe ***Collatz Conjecture*** (also known as the *3n+1 problem*) is that CS($n$) for every positive integer $n$ eventually ends repeating the sequence 4, 2, 1. To date, the status of this conjecture is still unknown. No proof has been given and no counterexample has been found up to very large values.\n\nProf. Fumblemore wants to study the problem using *Collatz sequence types*. The *Collatz sequence type* (CST) of an integer $n$, CST($n$) is a sequence of letters E and O (for even and odd) which describe the parity of the values in CS($n$) up to but not including the first power of 2. So,\n\nCST(12) = EEOEO\n\nNote that\n\nCS(908) = 908, 454, 227, 682, 341, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 3, 2, ...\n\nso 12 and 908 have the same CST.\n\nProf. Fumblemore needs a program which allows him to enter a sequence of E's and O's and returns the **smallest** integer $n$ for which the given sequence is CST($n$).\n\nNotes:\n\n- E's are even numbers which are not powers of 2,\n- O's are odd numbers greater than 1.\n- The last letter in a sequence must be an O (if C($n$) is a power of 2, so is $n$)\n- There can not be two O's in succession (C(odd) = even)\n- Since, Prof. Fumblemore does not type well, you must check that the input sequence is valid before attempting to find $n$. That is, the sequence contains only E's and O's, ends in O and no two O's are adjacent.\n\n## Input\n\nInput consists of one line containing a string of up to 50 letters composed of E's and O's.\n\n## Output\n\nThere is one line of output that consists of the string `INVALID` if the input line is invalid, or a single decimal integer, $n$, such that $n$ is the *smallest* integer for which CST($n$) is the input sequence. Input will be chosen such that ${n} \\le 2^{47}$.",
+  "statementZhMd": "定义在正整数上的 ***Collatz 函数*** C($n$) 如下：\n\n若 $n$ 为偶数，则为 $n$/2；若 $n$ 为奇数，则为 3$n$+1。\n\n正整数 $n$ 的 ***Collatz 序列*** CS($n$) 是如下序列：\n\nCS($n$) = $n$, C($n$), C(C($n$)), C(C(C($n$))), ...\n\n例如，CS(12) = 12, 6, 3, 10, 5, 16, 8, 4, 2, 1, 4, 2, 1, ...\n\n***Collatz 猜想***（也称为 *3n+1 问题*）指出，对于每个正整数 $n$，CS($n$) 最终都会进入 4, 2, 1 的循环。迄今为止，这一猜想仍未得到解决：既没有人给出证明，也没有人在已检验的极大数值范围内找到反例。\n\nFumblemore 教授希望通过 *Collatz 序列类型*来研究这个问题。整数 $n$ 的 *Collatz 序列类型*（CST）记为 CST($n$)，它是一个由字母 E 和 O（分别表示偶数和奇数）组成的序列，描述 CS($n$) 中首次出现 2 的幂之前的各项的奇偶性，不包含首次出现的 2 的幂。因此，\n\nCST(12) = EEOEO\n\n注意，\n\nCS(908) = 908, 454, 227, 682, 341, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 3, 2, ...\n\n所以 12 和 908 的 CST 相同。\n\nFumblemore 教授需要一个程序，让他输入一个由 E 和 O 组成的序列，并返回使给定序列等于 CST($n$) 的**最小**整数 $n$。\n\n说明：\n\n- E 表示不是 2 的幂的偶数，\n- O 表示大于 1 的奇数。\n- 序列的最后一个字母必须是 O（如果 C($n$) 是 2 的幂，那么 $n$ 也是）。\n- 不能有两个连续的 O（C(奇数) = 偶数）。\n- 由于 Fumblemore 教授不擅长打字，你必须先检查输入序列是否合法，再尝试寻找 $n$。也就是说，序列只能包含 E 和 O，以 O 结尾，且不能有两个相邻的 O。\n\n## 输入格式\n\n输入仅一行，包含一个长度不超过 50 的字符串，由 E 和 O 组成。\n\n## 输出格式\n\n输出仅一行。如果输入行不合法，输出字符串 `INVALID`；否则输出一个十进制整数 $n$，使得 $n$ 是满足 CST($n$) 等于输入序列的*最小*整数。输入保证 ${n} \\le 2^{47}$。",
+  "samples": [
+    {
+      "input": "EEOEO\n",
+      "output": "12\n"
+    },
+    {
+      "input": "EEOOEO\n",
+      "output": "INVALID\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:53:59.173Z",
+  "translatedAt": "2026-12-06T20:12:47.738Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

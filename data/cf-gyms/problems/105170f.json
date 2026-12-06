@@ -1,0 +1,26 @@
+{
+  "id": "105170f",
+  "platform": "cf-gyms",
+  "contestId": 105170,
+  "index": "F",
+  "title": "Best Player",
+  "titleZh": "最佳选手",
+  "url": "https://codeforces.com/gym/105170/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "The 17th Culinary Combat Professional Contest (CCPC) has ended, and the event organizers will select the best player of this competition.\n\nThere are $n$ players numbered from $1$ to $n$ who participated in this competition and played a total of $m$ 1 vs 1 duels:\n\n- The opponents in the $i$-th duel are players $a_i$ and $b_i$;\n- Each duel consists of a first half and a second half:\n- In the first half of the duel, the score of player $a_i$ is $x_i$, and the score of player $b_i$ is $y_i$;\n  - In the second half of the duel, the exact scores of the two players $a_i$ and $b_i$ are uncertain now, but the sum of the scores is $z_i$;\n  - A player's score in a duel equals to the sum of the first half score and the second half score. In other words, in the $i$-th duel, the possible scores for $a_i$ and $b_i$ are $x_i + p_i$ and $y_i + q_i$ respectively, where $0 \\leq p_i,q_i \\leq z_i, p_i + q_i = z_i$.\n\nNote that all scores are non-negative integers, and each player has participated in at least one duel.\n\nA player's final score is: the **maximum** score achieved in duels he participated. A player will win the best player award if and only if his final score is **strictly** larger than any other player's final score.\n\nDue to the uncertainty of the scores in the second half of the $m$ duels, the best player may also be different. Please find all the players who could possibly be the best player.\n\n## Input\n\nThe input contains multiple testcases.\n\nThe first line contains a single integer $t$ ($1\\leq t\\leq 10^5$), denoting the number of testcases.\n\nFor each testcase:\n\nThe first line contains two integers $n$, $m$ ($2 \\leq n \\leq 2 \\times 10^5$, $1 \\leq m \\leq 2 \\times 10^5$), denoting the number of players and duels.\n\nThe $i$-th of the next $m$ lines contains $5$ integers $a_i$, $b_i$, $x_i$, $y_i$, $z_i$ ($1 \\leq a_i, b_i \\leq n$, $a_i \\neq b_i$, $0 \\leq x_i, y_i, z_i \\leq 10^5$), of which meanings are described above. It is guaranteed that each player participates in at least one duel.\n\nIt is guaranteed that neither the sum of $n$ nor the sum of $m$ over all test cases exceeds $2\\times 10^5$.\n\n## Output\n\nFor each testcase:\n\nThe first line output a single integer $k$, denoting the number of players who could possibly be the best player.\n\nThe second line output $k$ integers listed in **ascending order**, denoting the player numbers who could possibly be the best player. Specially, when $k=0$ either output an empty line or not will be considered correct.\n\n## Note\n\nIn the first testcase of the example, all three players could possibly be the best player. Player $1$ can be the best player only in the following case:\n\n- In the first duel, player $1$ scores $2 + 6 = 8$, player 2 scores $3 + 0 = 3$;\n- In the second duel, player $2$ scores $6 + 1 = 7$, player $3$ scores $6 + 1 = 7$.\n\nIn this case, player $1$'s final score is $8$, player $2$'s final score is $\\max(3, 7) = 7$, and player $3$'s final score is $7$, so player $1$ is the best player.",
+  "statementZhMd": "<statement>\n第 17 届烹饪对抗职业竞赛（CCPC）已经结束，赛事组织方将评选出本次比赛的最佳选手。\n\n共有 $n$ 名编号为 $1$ 到 $n$ 的选手参加了本次比赛，他们共进行了 $m$ 场一对一对决：\n\n- 第 $i$ 场对决的双方是选手 $a_i$ 和 $b_i$；\n- 每场对决分为上半场和下半场：\n- 在上半场中，选手 $a_i$ 的得分为 $x_i$，选手 $b_i$ 的得分为 $y_i$；\n  - 在下半场中，两名选手 $a_i$ 和 $b_i$ 的具体得分目前尚不确定，但他们的得分之和为 $z_i$；\n  - 一名选手在一场对决中的得分等于其上半场得分与下半场得分之和。也就是说，在第 $i$ 场对决中，$a_i$ 和 $b_i$ 的得分可能分别为 $x_i + p_i$ 和 $y_i + q_i$，其中 $0 \\leq p_i,q_i \\leq z_i, p_i + q_i = z_i$。\n\n注意，所有得分均为非负整数，且每名选手都至少参加了一场对决。\n\n一名选手的最终得分为：他所参加的所有对决中的**最高**得分。当且仅当一名选手的最终得分**严格**大于其他所有选手的最终得分时，他才能获得最佳选手奖。\n\n由于这 $m$ 场对决的下半场得分尚不确定，最佳选手也可能不同。请找出所有有可能成为最佳选手的选手。\n\n## 输入格式\n\n输入包含多组测试数据。\n\n第一行包含一个整数 $t$（$1\\leq t\\leq 10^5$），表示测试数据的组数。\n\n对于每组测试数据：\n\n第一行包含两个整数 $n$, $m$（$2 \\leq n \\leq 2 \\times 10^5$, $1 \\leq m \\leq 2 \\times 10^5$），表示选手人数和对决场数。\n\n接下来的 $m$ 行中，第 $i$ 行包含 $5$ 个整数 $a_i$, $b_i$, $x_i$, $y_i$, $z_i$（$1 \\leq a_i, b_i \\leq n$, $a_i \\neq b_i$, $0 \\leq x_i, y_i, z_i \\leq 10^5$），含义如上所述。保证每名选手都至少参加了一场对决。\n\n保证所有测试数据中 $n$ 的总和与 $m$ 的总和均不超过 $2\\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据：\n\n第一行输出一个整数 $k$，表示有可能成为最佳选手的选手人数。\n\n第二行按**升序**输出 $k$ 个整数，表示所有有可能成为最佳选手的选手编号。特别地，当 $k=0$ 时，输出或不输出空行均视为正确。\n\n## 说明\n\n在样例的第一组测试数据中，三名选手都有可能成为最佳选手。选手 $1$ 只有在以下情况下才能成为最佳选手：\n\n- 在第一场对决中，选手 $1$ 得分为 $2 + 6 = 8$，选手 2 得分为 $3 + 0 = 3$；\n- 在第二场对决中，选手 $2$ 得分为 $6 + 1 = 7$，选手 $3$ 得分为 $6 + 1 = 7$。\n\n此时，选手 $1$ 的最终得分为 $8$，选手 $2$ 的最终得分为 $\\max(3, 7) = 7$，选手 $3$ 的最终得分为 $7$，因此选手 $1$ 是最佳选手。\n</statement>",
+  "samples": [
+    {
+      "input": "2\n3 2\n1 2 2 3 6\n2 3 6 6 2\n4 4\n1 2 2 4 1\n2 3 2 3 0\n3 4 4 1 2\n1 4 1 1 1\n",
+      "output": "3\n1 2 3\n2\n2 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:44:00.173Z",
+  "translatedAt": "2026-12-06T20:09:55.294Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 106178,
   "index": "D",
   "title": "Displaying Decimals",
-  "titleZh": null,
+  "titleZh": "显示小数",
   "url": "https://codeforces.com/gym/106178/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 5000,
   "memoryLimitMb": 1024,
   "statementMd": "After the BRICS group introduced the International Common Payment Currency (ICPC), all currencies (like real, peso, dollar, etc.) are now defined by their values in ICPCs.\n\nTo help people navigate this new world order, you decided to create a website to compute the conversion rates between currencies. The website handles $N$ currencies, numbered from $1$ to $N$. Each currency $i$ has an associated integer value $A_i$, indicating that one unit of currency $i$ is worth $A_i$ ICPCs.\n\nThe website works as follows: the user selects a source currency $i$, then they select a target currency $j$ (it might be that $j=i$), and the website displays the conversion rate between them, that is, the exact decimal representation of $\\frac{A_i}{A_j}$.\n\nTo deal with repeating decimals, you decided to display only the first period (represented by a line above it, when it exists). Thus, the quotient $\\frac{4}{4} = 1$ requires $1$ digit to be displayed, $\\frac{4}{3} = 1.\\overline{3}$ needs $2$ digits, $\\frac{41}{4} = 10.25$ uses $4$ digits, and $\\frac{3}{14} = 0.2\\overline{142857}$ takes $8$ digits.\n\nYour website has been running successfully for quite some time. As part of your performance analytics, you want to compute the expected display size of conversion rate pages.\n\nGiven the values $A_1, A_2, \\ldots, A_N$, you must compute the expected number of digits needed to display the quotient $\\frac{A_i}{A_j}$, when $i$ and $j$ are chosen uniformly at random between $1$ and $N$.\n\n## Input\n\nThe first line contains an integer $N$ ($1 \\le N \\le 10^5$) indicating the number of currencies.\n\nThe second line contains $N$ integers $A_1, A_2, \\ldots, A_N$ ($1 \\le A_i \\le 10^5$ for $i = 1, 2, \\ldots, N$), where $A_i$ is the value of one unit of currency $i$ expressed in ICPCs.\n\n## Output\n\nThe expected number of digits needed to display the quotient $\\frac{A_i}{A_j}$, when $i$ and $j$ are chosen uniformly at random between $1$ and $N$, can be expressed as an irreducible fraction $P/Q$, with $Q$ and $M = 998244353$ coprime. Let $Q^{-1}$ be the modular multiplicative inverse of $Q$ modulo $M$, that is, $Q \\cdot Q^{-1} \\equiv 1 \\pmod{M}$. Output a single line with the integer $P \\cdot Q^{-1} \\bmod M$.\n\n## Note\n\n**Explanation for example 1**\n\nThe table below shows the number of digits needed to display the quotients row$/$column, each of them with probability $\\frac{1}{9}$.\n\n|   | **15** | **36** | **14** |\n| --- | --- | --- | --- |\n| **15** | 1 | 4 | 8 |\n| **36** | 2 | 1 | 7 |\n| **14** | 3 | 3 | 1 |\n\nFor example, $\\frac{14}{36} = 0.3\\overline{8}$ requires $3$ digits. The expected number of digits is $\\frac{30}{9} = \\frac{10}{3}$, that is, $P=10$ and $Q=3$. Since $Q^{-1}=332748118$, the final answer to be printed is $P \\cdot Q^{-1} \\bmod M= 10 \\cdot 332748118 \\bmod 998244353 = 332748121$.",
-  "statementZhMd": null,
+  "statementZhMd": "自金砖国家集团推出国际通用支付货币（ICPC）以来，所有货币（如雷亚尔、比索、美元等）的价值都以 ICPC 为单位定义。\n\n为了帮助人们适应这一新的世界秩序，你决定创建一个网站，用于计算不同货币之间的汇率。该网站支持 $N$ 种货币，编号为 $1$ 到 $N$。每种货币 $i$ 都有一个对应的整数价值 $A_i$，表示一单位货币 $i$ 价值 $A_i$ ICPC。\n\n网站的工作方式如下：用户先选择一种源货币 $i$，再选择一种目标货币 $j$（可以有 $j=i$），随后网站显示两者之间的汇率，即 $\\frac{A_i}{A_j}$ 的精确十进制表示。\n\n为了处理循环小数，你决定只显示循环节的第一次出现（如果存在循环节，则在其上方加一条横线表示）。因此，商 $\\frac{4}{4} = 1$ 需要显示 $1$ 个数字，$\\frac{4}{3} = 1.\\overline{3}$ 需要 $2$ 个数字，$\\frac{41}{4} = 10.25$ 需要 $4$ 个数字，而 $\\frac{3}{14} = 0.2\\overline{142857}$ 需要 $8$ 个数字。\n\n你的网站已经成功运行了相当长的一段时间。作为性能分析的一部分，你希望计算汇率页面显示数字个数的期望值。\n\n给定数值 $A_1, A_2, \\ldots, A_N$，你需要计算：当 $i$ 和 $j$ 均从 $1$ 到 $N$ 中等概率随机选取时，显示商 $\\frac{A_i}{A_j}$ 所需数字个数的期望值。\n\n## 输入格式\n\n第一行包含一个整数 $N$（$1 \\le N \\le 10^5$），表示货币的种数。\n\n第二行包含 $N$ 个整数 $A_1, A_2, \\ldots, A_N$（对于 $i = 1, 2, \\ldots, N$，有 $1 \\le A_i \\le 10^5$），其中 $A_i$ 表示以 ICPC 为单位的一单位货币 $i$ 的价值。\n\n## 输出格式\n\n当 $i$ 和 $j$ 均从 $1$ 到 $N$ 中等概率随机选取时，显示商 $\\frac{A_i}{A_j}$ 所需数字个数的期望值可以表示为最简分数 $P/Q$，其中 $Q$ 与 $M = 998244353$ 互质。设 $Q^{-1}$ 为 $Q$ 在模 $M$ 意义下的乘法逆元，即 $Q \\cdot Q^{-1} \\equiv 1 \\pmod{M}$。输出一行，包含整数 $P \\cdot Q^{-1} \\bmod M$。\n\n## 说明\n\n**样例 1 解释**\n\n下表给出了显示各个商“行$/$列”所需的数字个数，每个商出现的概率均为 $\\frac{1}{9}$。\n\n|   | **15** | **36** | **14** |\n| --- | --- | --- | --- |\n| **15** | 1 | 4 | 8 |\n| **36** | 2 | 1 | 7 |\n| **14** | 3 | 3 | 1 |\n\n例如，$\\frac{14}{36} = 0.3\\overline{8}$ 需要 $3$ 个数字。数字个数的期望值为 $\\frac{30}{9} = \\frac{10}{3}$，即 $P=10$ 且 $Q=3$。由于 $Q^{-1}=332748118$，最终应输出的答案为 $P \\cdot Q^{-1} \\bmod M= 10 \\cdot 332748118 \\bmod 998244353 = 332748121$。",
   "samples": [
     {
       "input": "3\n15 36 14\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:48:14.343Z"
+  "fetchedAt": "2026-12-06T17:48:14.343Z",
+  "translatedAt": "2026-12-06T18:26:31.904Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

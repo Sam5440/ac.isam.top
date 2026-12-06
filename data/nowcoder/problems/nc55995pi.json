@@ -4,14 +4,14 @@
   "contestId": "55995",
   "index": "I",
   "title": "Investigating Legions",
-  "titleZh": null,
+  "titleZh": "调查军团",
   "url": "https://ac.nowcoder.com/acm/contest/55995/I",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 4000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nZYB likes to read detective novels and detective cartoons. One day he is immersed in such story:\n\nAs a spy of country B, you have been lurking in country A for many years. There are $n$ troops and $m$ legions in country A, and each troop belongs to only one legion. Your task is to investigate which legion each troop belongs to.\n\nOne day, you intercept a top secret message--a paper which records all the pairwise relationship between troops. You can learn from the paper that whether troop ${i}$ and troop ${j}$ belongs to the same legion for each ${(i,j)}$. However, each piece of data has a independent probability of $\\frac{1}{S}$ being reversed.\\\nFormally, the troop is numbered from ${0}$ to ${n-1}$, and the region is numbered from ${0}$ to  ${m-1}$. You are given $\\frac{n(n-1)}{2}$ boolean numbers, indicating whether  ${i}$ and ${j}$ belong to the same region (1 for yes and 0 for no). However, every number will be reversed(i.e., 0 to 1 and 1 to 0) in a probablity of $\\frac{1}{S}$. You can assume that the data is generated like this:\n\n![image](https://uploadfiles.nowcoder.com/images/20200712/329337_1594561720084_BE43A133BEC0035B8542772489F20BCC)\n\n***be[i]*** means the region that troop ${i}$ belongs to. ***rand()*** can be considered as a uniform random function. i.e., select a integer from interval $[0, \\mathrm{lcm}(m, S)-1]$ with equal probability.\n\nNote that you have already known ${n}$ and ${S}$, but you don't know the exact value of $m$. Please help country B construct the original data.\n\n## 输入格式\n\nThe input contains multiple cases. The first line of the input contains a single integer $T\\ (1 \\le T \\le 100)$, the number of cases.\n\nFor each case, the first line of the input contains two integers ${n,S}$ ($30 \\le n \\le 300,20 \\le S \\le 100$), denoting the number of troops and the integer parameter to generate data. There is a binary string (i.e. the string only contains '0' and '1') with length $\\frac{n(n-1)}{2}$ in the next line, decribing the pairwise relationship. It is arrayed like this: $(0,1),(0,2)...(0,n-1),(1,2) \\dots (n-3,n-1),(n-2,n-1)$.\n\n${m}$ is not given but it is guaranteed that $1 \\le m \\le \\lfloor \\frac{n}{30} \\rfloor$. And the sum of ${n}$ over ${T}$ cases doesn't exceed ${1200}$.\n\n## 输出格式\n\nFor each case, output  integers seperated by space, the $i$-th integer describes be[i]. The value of be[i] is meaningless, so please output the solution with the smallest lexicographical order. For example, if there are 4 troops and 2 regions ${\\{0,3\\},\\{1,2\\}}$, you should output $0 \\ 1 \\ 1 \\ 0$.\n\n## 说明\n\nThe sample input does not follow the input format, and it won't appear in the final test. The parameter is ${n=10,m=2,S=20}$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nZYB 喜欢看侦探小说和侦探漫画。有一天，他沉浸在这样一个故事中：\n\n作为 B 国的一名间谍，你已经在 A 国潜伏了多年。A 国有 $n$ 支部队和 $m$ 个军团，每支部队只属于一个军团。你的任务是调查每支部队属于哪个军团。\n\n一天，你截获了一份绝密情报——一张记录了所有部队两两之间关系的纸。对于每一对 ${(i,j)}$，你都可以从纸上得知部队 ${i}$ 和部队 ${j}$ 是否属于同一个军团。然而，每条数据都有独立的 $\\frac{1}{S}$ 的概率被取反。\\\n形式化地，部队的编号为 ${0}$ 到 ${n-1}$，军团的编号为 ${0}$ 到 ${m-1}$。给定 $\\frac{n(n-1)}{2}$ 个布尔值，表示 ${i}$ 和 ${j}$ 是否属于同一个军团（1 表示是，0 表示否）。然而，每个数都有 $\\frac{1}{S}$ 的概率被取反（即 0 变为 1，1 变为 0）。你可以认为数据按照如下方式生成：\n\n![image](https://uploadfiles.nowcoder.com/images/20200712/329337_1594561720084_BE43A133BEC0035B8542772489F20BCC)\n\n***be[i]*** 表示部队 ${i}$ 所属的军团。***rand()*** 可以视为一个均匀随机函数，即以相同的概率从区间 $[0, \\mathrm{lcm}(m, S)-1]$ 中选取一个整数。\n\n注意，你已经知道 ${n}$ 和 ${S}$，但不知道 $m$ 的确切值。请帮助 B 国还原原始数据。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $T\\ (1 \\le T \\le 100)$，表示测试数据的组数。\n\n对于每组测试数据，第一行包含两个整数 ${n,S}$（$30 \\le n \\le 300,20 \\le S \\le 100$），分别表示部队的数量和生成数据所用的整数参数。下一行包含一个长度为 $\\frac{n(n-1)}{2}$ 的二进制字符串（即仅包含 '0' 和 '1' 的字符串），描述部队两两之间的关系。其排列顺序如下：$(0,1),(0,2)...(0,n-1),(1,2) \\dots (n-3,n-1),(n-2,n-1)$。\n\n输入不提供 ${m}$，但保证 $1 \\le m \\le \\lfloor \\frac{n}{30} \\rfloor$。所有 ${T}$ 组测试数据的 ${n}$ 之和不超过 ${1200}$。\n\n## 输出格式\n\n对于每组测试数据，输出用空格分隔的整数，其中第 $i$ 个整数表示 be[i]。be[i] 的具体编号没有意义，因此请输出字典序最小的方案。例如，如果有 4 支部队和 2 个军团 ${\\{0,3\\},\\{1,2\\}}$，则应输出 $0 \\ 1 \\ 1 \\ 0$。\n\n## 说明\n\n样例输入不符合输入格式，也不会出现在最终测试数据中。其参数为 ${n=10,m=2,S=20}$。",
   "samples": [
     {
       "input": "1\n10 20\n101110101010101010100010010101010100101010010",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:36:53.918Z"
+  "fetchedAt": "2026-12-06T17:36:53.918Z",
+  "translatedAt": "2026-12-06T18:46:13.895Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

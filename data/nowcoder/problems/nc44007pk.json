@@ -4,14 +4,14 @@
   "contestId": "44007",
   "index": "K",
   "title": "PathMaker",
-  "titleZh": null,
+  "titleZh": "探路者",
   "url": "https://ac.nowcoder.com/acm/contest/44007/K",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 5000,
   "memoryLimitMb": 768,
   "statementMd": "## 题目描述\n\nThere is a classic RPG called Pathmaker: Kingfinder, and you can't get enough of this game. Now you're challenging one of the most difficult lords in the game - the Goblin King.\n\nDue to the drain from previous battles, you have $H$ blood points remaining and can only release two skills, which can attack and defend, respectively. Fortunately, these skills have enough remaining that you can consider them used an unlimited number of times. At any moment when your blood point is less than or equal to 0, you will die.\n\nThere are $n$ turns in total, each turn you act first and the Goblin King acts second. The Goblin King always attacks you once with damage of $a_i$ and one of the attributes fire, ice, wind, or earth, represented by a number $b_i(0\\leq b_i \\leq 3)$. You can and can only unleash one of the two skills you have.\n\nThe attack skill always deals $A$ damage, but the probability of hitting varies from turn to turn. Taking into account complications such as movement and terrain limitations of both sides, this probability is $p_i$ in the $i_{th}$ turn.\n\nThe defense skill has $4$ limits $D_{0},D_{1},D_{2},D_{3}$, and it operates as follows: each time you are attacked, you first completely cancel out the damage you took this time, and then make a decision: if for a certain attribute $i$, the XOR sum $S_i$ of the cumulative damage of that attribute already canceled by this skill is not less than $D_{i}$, it will end immediately; otherwise it remains. Formally, this means that $∃ _{0\\leq i\\leq 3} D_{i}\\leq S_i$ is satisfied. If you take a certain attack without a still valid defense skill, your blood will be reduced by $a_i$. When you die, the entire round there after will not be played. Please notice that **even if you have a defense skill still in effect , you can unleash one more defense skill. At this point the previous skill is considered to have ended early and the XOR and will start accumulating again.**\n\nYou now want to know what is the maximum expected damage you can deal to a monster before $n$ turns are all over, or before you die. The answer is modulo $998244353$.\n\n## 输入格式\n\nThe first row of three positive integers, $n,A,H$ ($1\\leq n \\leq 10^5,1\\leq A < 998244353,1\\leq H \\leq 500$), represents the number of rounds, the damage of the attack skill, and your blood level, respectively.\n\nThe second line of $n$ positive integers, $a_i(1\\leq a_i\\leq 500)$, represents the damage of the lord's attack on the $n_{th}$ turn.\n\nThe third line, $n$ positive integer $b_i(0\\leq b_i \\leq 3)$, indicates the attribute of the $n$ rounds of lord attacks.\n\nThe fourth line, $n$ positive integer $p'_i(0\\leq p'_i\\leq 20)$, represents the probability of hitting your attack skill in the $n$ rounds. The exact probability $p_i=\\frac{p'_i}{20}$ .\n\nThe fifth row of four positive integers, $D_{i}(1\\leq D_i \\leq 500)$, expresses the $4$ limit for the defense skill.\n\n## 输出格式\n\nA positive integer on a line that represents the remainder of the maximum expected damage to the lord, modulo $998244353$ .",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n有一款经典 RPG 游戏，名叫《探路者：寻王者》，你对这款游戏爱不释手。现在，你正在挑战游戏中最难对付的领主之一——哥布林王。\n\n由于此前战斗的消耗，你只剩下 $H$ 点生命值，并且只能施放两个技能，分别用于攻击和防御。幸运的是，这两个技能的剩余使用次数足够多，可以视为能够无限次使用。在任何时刻，只要你的生命值小于等于 0，你就会死亡。\n\n战斗共有 $n$ 个回合，每回合你先行动，哥布林王后行动。哥布林王每回合都会攻击你一次，造成 $a_i$ 点伤害，攻击属性为火、冰、风、土中的一种，用数字 $b_i(0\\leq b_i \\leq 3)$ 表示。你必须且只能施放所拥有的两个技能中的一个。\n\n攻击技能命中时总会造成 $A$ 点伤害，但每回合的命中概率不同。考虑到双方的移动、地形限制等复杂因素，第 $i_{th}$ 回合的命中概率为 $p_i$。\n\n防御技能有 $4$ 个阈值 $D_{0},D_{1},D_{2},D_{3}$，其作用方式如下：每次你受到攻击时，先完全抵消本次受到的伤害，然后进行判断：如果存在某种属性 $i$，使得本次技能至今抵消的所有该属性伤害的异或和 $S_i$ 不小于 $D_{i}$，则技能立即结束；否则，技能继续生效。形式化地说，结束条件为满足 $∃ _{0\\leq i\\leq 3} D_{i}\\leq S_i$。如果你受到某次攻击时没有仍在生效的防御技能，你的生命值就会减少 $a_i$。当你死亡后，后续所有回合都不会再进行。请注意，**即使你已有一个仍在生效的防御技能，也可以再次施放防御技能。此时，之前的技能视为提前结束，异或和将重新开始累计。**\n\n现在，你想知道在全部 $n$ 个回合结束或你死亡之前，你对怪物造成的伤害的最大期望值是多少。答案对 $998244353$ 取模。\n\n## 输入格式\n\n第一行包含三个正整数 $n,A,H$（$1\\leq n \\leq 10^5,1\\leq A < 998244353,1\\leq H \\leq 500$），分别表示回合数、攻击技能的伤害和你的生命值。\n\n第二行包含 $n$ 个正整数 $a_i(1\\leq a_i\\leq 500)$，表示领主在第 $n_{th}$ 回合的攻击伤害。\n\n第三行包含 $n$ 个正整数 $b_i(0\\leq b_i \\leq 3)$，表示领主在这 $n$ 个回合中攻击的属性。\n\n第四行包含 $n$ 个正整数 $p'_i(0\\leq p'_i\\leq 20)$，表示这 $n$ 个回合中你的攻击技能的命中概率。确切的概率为 $p_i=\\frac{p'_i}{20}$。\n\n第五行包含四个正整数 $D_{i}(1\\leq D_i \\leq 500)$，表示防御技能的 $4$ 个阈值。\n\n## 输出格式\n\n输出一行一个正整数，表示对领主造成的最大期望伤害对 $998244353$ 取模的结果。",
   "samples": [
     {
       "input": "4 1 1\n1 2 3 2\n0 0 0 1\n1 1 10 10\n3 1 10 10",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:38:05.063Z"
+  "fetchedAt": "2026-12-06T17:38:05.063Z",
+  "translatedAt": "2026-12-06T18:48:30.987Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

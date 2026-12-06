@@ -4,14 +4,14 @@
   "contestId": "18713",
   "index": "K",
   "title": "Scholomance Academy",
-  "titleZh": null,
+  "titleZh": "通灵学园",
   "url": "https://ac.nowcoder.com/acm/contest/18713/K",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 4000,
   "memoryLimitMb": 1024,
   "statementMd": "## 题目描述\n\nAs a student of the Scholomance Academy, you are studying a course called \\textit{Machine Learning}. You are currently working on your course project: training a binary classifier.\n\nA binary classifier is an algorithm that predicts the classes of instances, which may be positive $({+})$ or negative $({-})$. A typical binary classifier consists of a scoring function ${S}$ that gives a score for every instance and a threshold $\\theta$ that determines the category. Specifically, if the score of an instance $S(x) \\geq \\theta$, then the instance ${x}$ is classified as positive; otherwise, it is classified as negative. Clearly, choosing different thresholds may yield different classifiers.\n\nOf course, a binary classifier may have misclassification: it could either classify a positive instance as negative (false negative) or classify a negative instance as positive (false positive).\n\n![image](https://uploadfiles.nowcoder.com/images/20210720/365488_1626789952857/FE07EEE1F0268775C646E844B05BFF2D)\n\nGiven a dataset and a classifier, we may define the true positive rate (${TPR}$) and the false positive rate (${FPR}$) as follows:\n\n${TPR} = \\frac{\\# {TP}} {\\# {TP} + \\# {FN}}, \\quad\\\n{FPR} = \\frac{\\# {FP}} {\\# {TN} + \\# {FP}}$\n\nwhere $\\# TP$ is the number of true positives in the dataset; $\\# FP, \\#TN, \\#FN$ are defined likewise.\n\nNow you have trained a scoring function, and you want to evaluate the performance of your classifier. The classifier may exhibit different TPR and FPR if we change the threshold $\\theta$. Let ${TPR}(\\theta), FPR(\\theta)$ be the ${TPR, FPR}$ when the threshold is $\\theta$, define the ${area\\;under\\;curve}$ (${AUC}$) as\\\n${AUC} = \\int_{0}^{1} \\max_{\\theta \\in \\mathbb{R}} \\{TPR(\\theta)|FPR(\\theta) \\leq r\\} d r$\\\nwhere the integrand, called ${receiver\\;operating\\;characteristic}$ (ROC), means the maximum possible of ${TPR}$ given that $FPR \\leq r$.\n\nGiven the actual classes and predicted scores of the instances in a dataset, can you compute the ${AUC}$ of your classifier?\n\nFor example, consider the third test data. If we set threshold $\\theta = 30$, there are 3 true positives, 2 false positives, 2 true negatives, and 1 false negative; hence, ${TPR}(30) = 0.75$ and ${FPR}(30) = 0.5$. Also, as $\\theta$ varies, we may plot the ROC curve and compute the AUC accordingly, as shown in Figure 1.\n\n## 输入格式\n\nThe first line contains a single integer ${n}$ $(2 \\leq n \\leq 10^6)$, the number of instances in the dataset. Then follow ${n}$ lines, each line containing a character $c \\in \\{{+},{-}\\}$ and an integer ${s}$ $(1 \\leq s \\leq 10^9)$, denoting the actual class and the predicted score of an instance.\n\nIt is guaranteed that there is at least one instance of either class.\n\n## 输出格式\n\nPrint the ${AUC}$ of your classifier within an absolute error of no more than $10^{-9}$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n作为通灵学园的一名学生，你正在学习一门名为 \\textit{机器学习} 的课程。目前，你正在完成课程项目：训练一个二分类器。\n\n二分类器是一种预测样本类别的算法，样本的类别可以是正类 $({+})$ 或负类 $({-})$。典型的二分类器由一个为每个样本打分的评分函数 ${S}$ 和一个决定类别的阈值 $\\theta$ 组成。具体来说，如果某个样本的得分 $S(x) \\geq \\theta$，则将样本 ${x}$ 判为正类；否则，将其判为负类。显然，选择不同的阈值可能会得到不同的分类器。\n\n当然，二分类器可能会出现误分类：它可能将正类样本判为负类（假负例），也可能将负类样本判为正类（假正例）。\n\n![image](https://uploadfiles.nowcoder.com/images/20210720/365488_1626789952857/FE07EEE1F0268775C646E844B05BFF2D)\n\n给定一个数据集和一个分类器，我们可以如下定义真正例率（${TPR}$）和假正例率（${FPR}$）：\n\n${TPR} = \\frac{\\# {TP}} {\\# {TP} + \\# {FN}}, \\quad\\\n{FPR} = \\frac{\\# {FP}} {\\# {TN} + \\# {FP}}$\n\n其中，$\\# TP$ 是数据集中真正例的数量；$\\# FP, \\#TN, \\#FN$ 分别表示假正例、真负例和假负例的数量。\n\n现在，你已经训练好了一个评分函数，并希望评估分类器的性能。改变阈值 $\\theta$ 时，分类器的 TPR 和 FPR 可能会随之改变。设 ${TPR}(\\theta), FPR(\\theta)$ 为阈值取 $\\theta$ 时的 ${TPR, FPR}$，定义曲线下面积 ${area\\;under\\;curve}$（${AUC}$）为：\\\n${AUC} = \\int_{0}^{1} \\max_{\\theta \\in \\mathbb{R}} \\{TPR(\\theta)|FPR(\\theta) \\leq r\\} d r$\\\n其中，被积函数称为受试者工作特征 ${receiver\\;operating\\;characteristic}$（ROC），表示在 $FPR \\leq r$ 的条件下，${TPR}$ 能达到的最大值。\n\n给定数据集中各个样本的真实类别和预测得分，你能计算出分类器的 ${AUC}$ 吗？\n\n例如，考虑第三组测试数据。如果设置阈值 $\\theta = 30$，则有 3 个真正例、2 个假正例、2 个真负例和 1 个假负例，因此 ${TPR}(30) = 0.75$，${FPR}(30) = 0.5$。此外，随着 $\\theta$ 的变化，我们可以绘制出 ROC 曲线，并据此计算 AUC，如图 1 所示。\n\n## 输入格式\n\n第一行包含一个整数 ${n}$ $(2 \\leq n \\leq 10^6)$，表示数据集中样本的数量。接下来有 ${n}$ 行，每行包含一个字符 $c \\in \\{{+},{-}\\}$ 和一个整数 ${s}$ $(1 \\leq s \\leq 10^9)$，分别表示一个样本的真实类别和预测得分。\n\n保证两种类别都至少有一个样本。\n\n## 输出格式\n\n输出分类器的 ${AUC}$，绝对误差不得超过 $10^{-9}$。",
   "samples": [
     {
       "input": "3\n+ 2\n- 3\n- 1",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:59:48.419Z"
+  "fetchedAt": "2026-12-06T17:59:48.419Z",
+  "translatedAt": "2026-12-06T19:16:32.237Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

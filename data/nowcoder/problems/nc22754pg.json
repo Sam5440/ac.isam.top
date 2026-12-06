@@ -4,14 +4,14 @@
   "contestId": "22754",
   "index": "G",
   "title": "Problem G. road",
-  "titleZh": null,
+  "titleZh": "道路",
   "url": "https://ac.nowcoder.com/acm/contest/22754/G",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 2000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nThere is an undirected graph $G$ with $n$points and $m$ edges.\n\nwhere the point set is $V$and the edge set is $E$. And edge weighted value.\n\nNote that a **not-simple path** of $v_1 \\to v_c$ is $path(v_1, v_2, ..., v_{c - 1}, v_c)$，where $v_i$ represents the number of the $i$ th passing point in the path.\n\nWhen a **not-simple path** $path (v _ 1, v _ 2, ..., v _ {c-1}, v _ c)$ meets the following two conditions, it is legal:\n\nfor$\\forall i \\in [1, c]$，there is$v_i \\in V$。       for $\\forall i \\in [1, c)$，there is $(v_i, v_{i + 1}) \\in E$。    Now there are $Q$inquiries. Each inquiry will give three values $S, T, k$, which you need to find out:  $\\sum\\limits_{|path(S, ..., T)| = k} \\left(\\bigoplus\\limits_{i = 1}^k w(v_i, v_{i + 1})\\right)$\\\nIn this problem：      $|path(v_1, v_2, ..., v_{c - 1}, v_c)| = c - 1$ Is the number of edges that the path passes through.       $w(u, v)$ Represents the weight of an edge from $u$ to $v$.       $\\bigoplus$ Represents bitwise xor.    Simply put, you need to find \" the sum of bitwise xor sums of all non-simple paths from $S$to $T$, and the number of edges is exactly $k$\". \\\nThe answer is modulo $10^9 + 7.$\n\n## 输入格式\n\nTwo integers $n, m$ in the first line represent the number of points and edges of the graph.\\\nNext $m$ lines, each line contains two integers $u, v, w$, representing an edge$(u, v, w)$.\\\nThe next line is an integer $Q$, indicating the number of inquiries.\\\nNext $Q$ lines, each line with three integers $S, T, k$, represent an inquiry.\\\n$1 \\leq n \\leq 30 ， 1 \\leq m \\leq \\frac{n \\cdot (n + 1)}{2}$\\\n$1 \\leq u, v \\leq n， 1 \\leq w \\leq 10^9， 1 \\leq Q \\leq 30， 1 \\leq S, T \\leq n， 1 \\leq k \\leq 10^9$\\\nEnsure that there is no self-ring and no double edge.\n\n## 输出格式\n\nThere are $T$ lines in total, each line contains an integer, and the integer in the $i$ line represents the answer of the $i$ th inquiry.",
-  "statementZhMd": null,
+  "statementZhMd": "<statement>\n## 题目描述\n\n有一张包含 $n$ 个顶点和 $m$ 条边的无向图 $G$。\n\n其顶点集为 $V$，边集为 $E$，每条边都有一个权值。\n\n定义从 $v_1 \\to v_c$ 的一条**非简单路径**为 $path(v_1, v_2, ..., v_{c - 1}, v_c)$，其中 $v_i$ 表示路径经过的第 $i$ 个顶点的编号。\n\n一条**非简单路径** $path (v _ 1, v _ 2, ..., v _ {c-1}, v _ c)$ 满足以下两个条件时，称其为合法路径：\n\n对于 $\\forall i \\in [1, c]$，有 $v_i \\in V$。对于 $\\forall i \\in [1, c)$，有 $(v_i, v_{i + 1}) \\in E$。现在有 $Q$ 次询问。每次询问给出三个值 $S, T, k$，你需要求出：$\\sum\\limits_{|path(S, ..., T)| = k} \\left(\\bigoplus\\limits_{i = 1}^k w(v_i, v_{i + 1})\\right)$\\\n在本题中：$|path(v_1, v_2, ..., v_{c - 1}, v_c)| = c - 1$ 表示路径经过的边数。$w(u, v)$ 表示从 $u$ 到 $v$ 的边的权值。$\\bigoplus$ 表示按位异或。简单来说，你需要求出“所有从 $S$ 到 $T$ 且恰好经过 $k$ 条边的非简单路径上，各条路径的边权异或和之和”。\\\n答案对 $10^9 + 7.$ 取模。\n\n## 输入格式\n\n第一行包含两个整数 $n, m$，表示图的顶点数和边数。\\\n接下来 $m$ 行，每行包含两个整数 $u, v, w$，表示一条边 $(u, v, w)$。\\\n接下来一行包含一个整数 $Q$，表示询问次数。\\\n接下来 $Q$ 行，每行包含三个整数 $S, T, k$，表示一次询问。\\\n$1 \\leq n \\leq 30 ， 1 \\leq m \\leq \\frac{n \\cdot (n + 1)}{2}$\\\n$1 \\leq u, v \\leq n， 1 \\leq w \\leq 10^9， 1 \\leq Q \\leq 30， 1 \\leq S, T \\leq n， 1 \\leq k \\leq 10^9$\\\n保证图中没有自环和重边。\n\n## 输出格式\n\n共输出 $T$ 行，每行包含一个整数，第 $i$ 行的整数表示第 $i$ 次询问的答案。\n</statement>",
   "samples": [
     {
       "input": "4 6\n1 2 1\n1 3 1\n1 4 4\n2 3 5\n2 4 1\n3 4 4\n3\n1 4 1\n1 4 2\n1 4 3",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:42:28.057Z"
+  "fetchedAt": "2026-12-06T17:42:28.057Z",
+  "translatedAt": "2026-12-06T19:11:06.181Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

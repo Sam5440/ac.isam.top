@@ -4,14 +4,14 @@
   "contestId": "886",
   "index": "H",
   "title": "Train Driver",
-  "titleZh": null,
+  "titleZh": "火车司机",
   "url": "https://ac.nowcoder.com/acm/contest/886/H",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 8000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nIt's time for training! WJJ, DYX and ZZH from the team Nonsense Time want to find a place in BUAA (shorten for Beihang University) to hold their team training. BUAA can be regarded as an undirected connected graph G = (V, E) with n nodes as places and m edges as routes, where the length of each edge is 1.\n\nSince there is no fixed place in BUAA for programming competition training, they have to find a meeting place and make training at that place. They always want to minimize the total distance they need to consume from their previous locations to the meeting place so that they save more energy for training.\n\nHowever, their previous locations are not always fixed as well. As we know, each of DYX and ZZH is always at one of the places they usually stay at, such as dormitory, canteen, etc., but WJJ may be at anywhere inside BUAA! They constantly need to estimate the total distance they would consume, so they build a statistic model for themselves.\n\nIn this model, DYX may show up with equal probability at a node randomly chosen from the set A, ZZH may show up with equal probability at a node randomly chosen from the set B, and WJJ may show up with equal probability at a node randomly chosen from BUAA. When they want training, they will find a place to meet such that the total distance can be minimized.\n\nAs the coach of Nonsense Time, please help them to calculate the expected minimum total distance based on this model.\n\n## 输入格式\n\nThere are multiple test cases. The first line contains an integer T ($1 \\leq T \\leq 5$), indicating the number of test cases. Test cases are given in the following.\n\nFor each test case, the first line contains two integers n, m ($1 \\leq n, m \\leq 100000$), representing the number of nodes and the number of edges in BUAA respectively.\n\nEach of the next m lines contains two integers u, v ($1 \\leq u, v \\leq n$), representing an undirected edge between the u-th node and the v-th one.\n\nThe next line begins with an integer $S_A$ ($1 \\leq S_A \\leq \\min \\lbrace n, 20 \\rbrace$), indicating the size of the set A, and then $S_A$ distinct integers follow, representing the indices of nodes in the set A.\n\nThe last line begins with an integer $S_B$ ($1 \\leq S_B \\leq \\min \\lbrace n, 20 \\rbrace$), indicating the size of the set B, and then $S_B$ distinct integers follow, representing the indices of nodes in the set B.\n\nWe ensure that each given index is ranged from 1 to n.\n\n## 输出格式\n\n```\nFor each test case, output \"Case #x: y\" in one line (without quotes), where x indicates the case number starting from 1, and y denotes the irreducible fraction form of the answer to this test case. Note that the denominator should be omitted when it equals 1.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n训练时间到了！Nonsense Time 队的 WJJ、DYX 和 ZZH 想在 BUAA（北京航空航天大学的简称）找一个地方进行团队训练。BUAA 可以看作一张无向连通图 G = (V, E)，其中 n 个节点表示地点，m 条边表示路线，每条边的长度均为 1。\n\n由于 BUAA 没有固定的程序设计竞赛训练场地，他们必须找一个集合地点，并在那里进行训练。他们总是希望从各自原先所在的位置到集合地点的总路程尽可能短，以便节省更多精力用于训练。\n\n然而，他们原先所在的位置也并不固定。我们知道，DYX 和 ZZH 各自总是待在自己常去的某个地点，例如宿舍、食堂等，但 WJJ 可能出现在 BUAA 的任何地方！他们经常需要估计自己要走的总路程，因此为此建立了一个统计模型。\n\n在这个模型中，DYX 等概率地出现在从集合 A 中随机选出的一个节点上，ZZH 等概率地出现在从集合 B 中随机选出的一个节点上，而 WJJ 等概率地出现在从 BUAA 中随机选出的一个节点上。当他们要进行训练时，会选择一个使总路程最短的地点集合。\n\n作为 Nonsense Time 队的教练，请你根据这个模型，帮助他们计算最小总路程的期望值。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 T（$1 \\leq T \\leq 5$），表示测试数据的组数。接下来给出各组测试数据。\n\n对于每组测试数据，第一行包含两个整数 n, m（$1 \\leq n, m \\leq 100000$），分别表示 BUAA 中节点的数量和边的数量。\n\n接下来的 m 行，每行包含两个整数 u, v（$1 \\leq u, v \\leq n$），表示第 u 个节点与第 v 个节点之间有一条无向边。\n\n接下来的一行以一个整数 $S_A$（$1 \\leq S_A \\leq \\min \\lbrace n, 20 \\rbrace$）开头，表示集合 A 的大小，随后给出 $S_A$ 个互不相同的整数，表示集合 A 中节点的编号。\n\n最后一行以一个整数 $S_B$（$1 \\leq S_B \\leq \\min \\lbrace n, 20 \\rbrace$）开头，表示集合 B 的大小，随后给出 $S_B$ 个互不相同的整数，表示集合 B 中节点的编号。\n\n保证给出的所有节点编号均在 1 到 n 之间。\n\n## 输出格式\n\n```\nFor each test case, output \"Case #x: y\" in one line (without quotes), where x indicates the case number starting from 1, and y denotes the irreducible fraction form of the answer to this test case. Note that the denominator should be omitted when it equals 1.\n```",
   "samples": [
     {
       "input": "2\n4 4\n1 2\n2 3\n1 3\n1 4\n2 1 2\n2 3 4\n3 3\n1 2\n2 3\n1 3\n3 1 2 3\n3 1 2 3\n",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:54:18.486Z"
+  "fetchedAt": "2026-12-06T17:54:18.486Z",
+  "translatedAt": "2026-12-06T20:24:27.668Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

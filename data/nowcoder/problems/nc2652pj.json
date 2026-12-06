@@ -4,14 +4,14 @@
   "contestId": "2652",
   "index": "J",
   "title": "Driving Out the Piggies",
-  "titleZh": null,
+  "titleZh": "赶走小猪",
   "url": "https://ac.nowcoder.com/acm/contest/2652/J",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 32,
   "statementMd": "## 题目描述\n\nThe Cows have constructed a randomized stink bomb for the purpose of driving away the Piggies. The Piggy civilization consists of N (2 &lt;= N &lt;= 300) Piggy cities conveniently numbered 1..N connected by M (1 &lt;= M &lt;= 44,850) bidirectional roads specified by their distinct endpoints $A_j$ and $B_j$ (1 &lt;= $A_j$ &lt;= N; 1 &lt;= $B_j$ &lt;= N). Piggy city 1 is always connected to at least one other city.\\\nThe stink bomb is deployed in Piggy city 1. Each hour (including the first one), it has a P/Q (1 &lt;= P &lt;= 1,000,000; 1 &lt;= Q &lt;= 1,000,000; P &lt;= Q) chance of polluting the city it occupies. If it does not go off, it chooses a random road out of the city and follows it until it reaches a new city. All roads out of a city are equally likely to be chosen.\\\nBecause of the random nature of the stink bomb, the Cows are wondering which cities are most likely to be polluted. Given a map of the Piggy civilization and the probability that the stink bomb detonates in a given hour, compute for each city the probability that it will be polluted.\\\nFor example, suppose that the Piggie civilization consists of two cities connected together and that the stink bomb, which starts in city 1, has a probability of 1/2 of detonating each time it enters a city:\\\n1--2 We have the following possible paths for the stink bomb (where the last entry is the ending city):\\\n1: 1 2: 1-2 3: 1-2-1\\\n4: 1-2-1-2\\\n5: 1-2-1-2-1\\\netc. To find the probability that the stink bomb ends at city 1, we can add up the probabilities of taking the 1st, 3rd, 5th, ... paths above (specifically, every odd-numbered path in the above list). The probability of taking path number k is exactly (1/2)^k - the bomb must not remain in its city for k - 1 turns (each time with a probability of 1 - 1/2 = 1/2) and then land in the last city (probability 1/2).\\\nSo our probability of ending in city 1 is represented by the sum 1/2 + (1/2)^3 + (1/2)^5 + ... . When we sum these terms infinitely, we will end up with exactly 2/3 as our probability, approximately 0.666666667. This means the probability of landing in city 2 is 1/3, approximately 0.333333333.\n\n## 输入格式\n\n* Line 1: Four space separated integers: N, M, P, and Q\\\n* Lines 2..M+1: Line i+1 describes a road with two space separated integers: $A_j$ and $B_j$\n\n## 输出格式\n\n```\n* Lines 1..N: On line i, print the probability that city i will be destroyed as a floating point number. An answer with an absolute error of at most 10^-6 will be accepted (note that you should output at least 6 decimal places for this to take effect).\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n奶牛们制造了一枚随机臭气弹，用来赶走小猪。小猪文明由 N（2 &lt;= N &lt;= 300）座城市组成，编号为 1..N。这些城市之间有 M（1 &lt;= M &lt;= 44,850）条双向道路，每条道路由两个不同的端点 $A_j$ 和 $B_j$（1 &lt;= $A_j$ &lt;= N；1 &lt;= $B_j$ &lt;= N）描述。小猪的 1 号城市保证至少与另一座城市相连。\\\n臭气弹被放置在小猪的 1 号城市。每个小时（包括第一个小时），它都有 P/Q（1 &lt;= P &lt;= 1,000,000；1 &lt;= Q &lt;= 1,000,000；P &lt;= Q）的概率引爆，污染它所在的城市。如果没有引爆，它就会随机选择一条从当前城市出发的道路，沿着这条道路到达另一座城市。从同一座城市出发的所有道路被选中的概率相等。\\\n由于臭气弹的行为具有随机性，奶牛们想知道哪些城市最有可能被污染。给定小猪文明的地图，以及臭气弹每个小时引爆的概率，请计算每座城市被污染的概率。\\\n例如，假设小猪文明只有两座相互连通的城市，臭气弹从 1 号城市出发，每次进入一座城市时都有 1/2 的概率引爆：\\\n1--2 臭气弹可能经过以下路径（其中最后一个数字表示最终停留的城市）：\\\n1: 1 2: 1-2 3: 1-2-1\\\n4: 1-2-1-2\\\n5: 1-2-1-2-1\\\n以此类推。要计算臭气弹最终停留在 1 号城市的概率，可以将上述第 1、3、5、……条路径的概率相加，也就是将列表中所有奇数编号路径的概率相加。经过第 k 条路径的概率恰好为 (1/2)^k：臭气弹必须在前 k - 1 轮中都没有在当前城市引爆（每次的概率都是 1 - 1/2 = 1/2），然后在最后一座城市引爆（概率为 1/2）。\\\n因此，最终停留在 1 号城市的概率可以表示为 1/2 + (1/2)^3 + (1/2)^5 + ...。将这些项无限相加，得到的概率恰好是 2/3，约为 0.666666667。这也意味着最终停留在 2 号城市的概率是 1/3，约为 0.333333333。\n\n## 输入格式\n\n* 第 1 行：四个以空格分隔的整数：N、M、P 和 Q\\\n* 第 2..M+1 行：第 i+1 行用两个以空格分隔的整数 $A_j$ 和 $B_j$ 描述一条道路\n\n## 输出格式\n\n```\n* Lines 1..N: On line i, print the probability that city i will be destroyed as a floating point number. An answer with an absolute error of at most 10^-6 will be accepted (note that you should output at least 6 decimal places for this to take effect).\n```",
   "samples": [
     {
       "input": "2 1 1 2 \n1 2",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:53:01.624Z"
+  "fetchedAt": "2026-12-06T17:53:01.624Z",
+  "translatedAt": "2026-12-06T20:16:45.492Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

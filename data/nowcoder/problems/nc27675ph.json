@@ -4,14 +4,14 @@
   "contestId": "27675",
   "index": "H",
   "title": "Nearest Point",
-  "titleZh": null,
+  "titleZh": "最近点",
   "url": "https://ac.nowcoder.com/acm/contest/27675/H",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 3000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nNearest point is a classical problem in computational geometry. Given a set $S$ of $n$ points $p_1, . . . , p_n, p_j$ is the nearest point of pi if $(1) j \\neq i$ , and $(2)$ for any other point $p_k (k\\not\\in{i, j}), dis(p_i , p_j ) ≤ dis$ $(p_i , p_k)$ , where $dis$ $(p_1, p_2)$ is defined as $\\sqrt{(p_1.x − p_2.x)^2 + (p_1.y − p_2.y)^2}$ in a $2-D$ space.\n\nCalculating the neatest point is known to be difficult. Therefore, there are many heuristic methods proposed. The following describes one of these algorithms:\n\n**• Step1****:** A random angle $α$ is uniformly selected from range $[−π, π)$.\n\n**• Step2:** All points in $S$ are rotated $α$ counterclockwise centered on the origin $(0, 0)$.\n\n**•**** Step3:** For each point $p_i$ , the algorithm takes the point that is closest to $p_i$ on the $x-coordinate, i.e$., the point $p_j (i \\neq j)$ that minimizes $|p_i .x − p_j .x|$. If there are multiple such points, the point with the smallest index will be selected.\n\nFor example, suppose there are three points $p_1 = (1, 1)$, $p_2 = (3, 3)$, and $p_3 = (0, 2)$ in set $S$.\n\n1. When $α$ is selected as 0, the coordinates of these three points after the rotation are $(1, 1),(3, 3),(0, 2)$, respectively, and thus the nearest points to $p_1, p_2, p_3$ found by the algorithm are $p_3, p_1, p_1$, respectively.\n\n2. When $α$ is selected as $\\frac{π}4$ , the coordinates of these three points after the rotation are $(0, \\sqrt2),(0, 3 \\sqrt 2),(− \\sqrt 2, \\sqrt 2)$, and thus the nearest points are $p_2, p_1, p_1$, respectively.\n\nNow, given the $n$ points $p_1, . . . , p_n$ in $S$, your task is to output an $n × n$ matrix $w$, where $w_{i,j}$ represents the probability for the algorithm to take $p_j$ as the nearest point of $p_i$ .\n\n## 输入格式\n\nThe first line contains a single integer $n (2 ≤ n ≤ 50)$, the number of points in S. Then $n$ lines follow, each line contains two integers $x_i$ and $y_i (|x_i |, |y_i | ≤ 1000)$ . The input guarantees that each given point is different from the other\n\n## 输出格式\n\nOutput $n$ lines, each with $n$ float numbers. The $j-th$ number in the $i-th$ line represents the probability for $p_j$ to be returned as the nearest point by the algorithm. Note that for each $i$, the $i-th$ number in the $i-th$ line is always 0. Your result is judged as correct if for each probability, either the relative error or the absolute error comparing with the standard output is at most $10^{-6}$ . Note: The space at the end of a line will be ignored.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n最近点是计算几何中的一个经典问题。给定一个由 $n$ 个点 $p_1, . . . , p_n, p_j$ 组成的集合 $S$，如果满足 $(1) j \\neq i$，且 $(2)$ 对于其他任意点 $p_k (k\\not\\in{i, j}), dis(p_i , p_j ) ≤ dis$ $(p_i , p_k)$，则称 p_j 为 pi 的最近点。其中，$2-D$ 空间中的距离 $dis$ $(p_1, p_2)$ 定义为 $\\sqrt{(p_1.x − p_2.x)^2 + (p_1.y − p_2.y)^2}$。\n\n众所周知，计算最近点是一个困难的问题。因此，人们提出了许多启发式方法。下面介绍其中一种算法：\n\n**• 步骤1****：** 从区间 $[−π, π)$ 中均匀随机选取一个角度 $α$。\n\n**• 步骤2：** 将 $S$ 中的所有点以原点 $(0, 0)$ 为中心，逆时针旋转 $α$。\n\n**•**** 步骤3：** 对于每个点 $p_i$，算法选取在横坐标上与 $p_i$ 最接近的点（$x-coordinate, i.e$），即使 $|p_i .x − p_j .x|$ 最小的点 $p_j (i \\neq j)$。如果有多个这样的点，则选取编号最小的点。\n\n例如，假设集合 $S$ 中有三个点 $p_1 = (1, 1)$、$p_2 = (3, 3)$ 和 $p_3 = (0, 2)$。\n\n1. 当选取的 $α$ 为 0 时，这三个点旋转后的坐标分别为 $(1, 1),(3, 3),(0, 2)$，因此算法为 $p_1, p_2, p_3$ 找到的最近点分别为 $p_3, p_1, p_1$。\n\n2. 当选取的 $α$ 为 $\\frac{π}4$ 时，这三个点旋转后的坐标为 $(0, \\sqrt2),(0, 3 \\sqrt 2),(− \\sqrt 2, \\sqrt 2)$，因此找到的最近点分别为 $p_2, p_1, p_1$。\n\n现在，给定 $S$ 中的 $n$ 个点 $p_1, . . . , p_n$，你的任务是输出一个 $n × n$ 的矩阵 $w$，其中 $w_{i,j}$ 表示该算法将 $p_j$ 选作 $p_i$ 的最近点的概率。\n\n## 输入格式\n\n第一行包含一个整数 $n (2 ≤ n ≤ 50)$，表示 S 中的点数。接下来 $n$ 行，每行包含两个整数 $x_i$ 和 $y_i (|x_i |, |y_i | ≤ 1000)$。输入保证给定的点两两不同。\n\n## 输出格式\n\n输出 $n$ 行，每行包含 $n$ 个浮点数。第 $i-th$ 行的第 $j-th$ 个数表示算法将 $p_j$ 返回为该点最近点的概率。注意，对于每个 $i$，第 $i-th$ 行的第 $i-th$ 个数始终为 0。对于每个概率，只要你的答案与标准输出相比的相对误差或绝对误差不超过 $10^{-6}$，就会被判定为正确。注意：行末空格将被忽略。",
   "samples": [
     {
       "input": "3\n1 1\n3 3\n0 2",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:41:44.490Z"
+  "fetchedAt": "2026-12-06T17:41:44.490Z",
+  "translatedAt": "2026-12-06T19:03:29.930Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

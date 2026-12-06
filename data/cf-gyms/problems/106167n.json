@@ -1,0 +1,30 @@
+{
+  "id": "106167n",
+  "platform": "cf-gyms",
+  "contestId": 106167,
+  "index": "N",
+  "title": "Natural Navigation",
+  "titleZh": "自然导航",
+  "url": "https://codeforces.com/gym/106167/problem/N",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 1024,
+  "statementMd": "![image](https://espresso.codeforces.com/abee354199f1762edd20d8686ba8e684642ac7e3.png)\n\nThis majestic footpath has the colours red, white, purple and green. SOURCE: Botanical Garden München-Nymphenburg.\n\nYou want to build an app to help people navigate through a large botanic garden. This is difficult, because there are many winding footpaths and intersections offering many choices, making traditional directions such as \"turn right\" or \"move further north\" unsuitable. Instead, the app should rely on the garden's greatest resource: the numerous exotic plants and their diverse colours. Whenever a user is at an intersection, the app will know where they are and will display one particular colour accordingly. The user will then follow a footpath where this colour is visible. If the colour can be spotted along multiple footpaths originating from the intersection, the user is free to choose any of these footpaths.\n\nYou have been given a perfect model of the botanic garden, consisting of $n$ intersections (numbered from $1$ to $n$) and $m$ footpaths going between those. To keep order, each footpath can only be used in the given direction. Currently, the plants are exhibiting $k$ different colours (numbered from $1$ to $k$) and for each footpath, you are given a list of all the colours that are visible along it when viewed from the intersection where it starts. A user is currently at intersection $1$ and wants to navigate to intersection $n$. You can assume that the user will follow the app's directions perfectly, but whenever faced with multiple options (because the given colour is visible along multiple footpaths), you have to assume they will make the worst possible choice. How long will it take to reach the target when your app gives the best possible instructions?\n\n## Input\n\nThe input consists of:\n\n- A line containing the number of intersections $n$ ($1 \\leq n \\leq 5 \\cdot 10^5$), the number of footpaths $m$ ($1 \\leq m \\leq 5 \\cdot 10^5$) and the number of distinct colours $k$ ($1 \\leq k \\leq 1\\,000$).\n- $m$ pairs of lines describing the directed footpaths, each formatted as follows:\n- One line with three integers $u$, $v$ and $t$ ($1 \\le u,v \\le n, 1 \\le t \\le 10^6$), meaning that the footpath leads from intersection $u$ to intersection $v$ and it takes $t$ seconds to walk along this footpath.\n  - One line with an integer $\\ell$ ($1 \\leq \\ell \\leq k$), followed by $\\ell$ distinct integers $c_1,\\dots,c_\\ell$ ($1 \\le c_i \\le k$ for each $i$), listing the colours that appear along this footpath.\n\nThe sum of $\\ell$ over all footpaths does not exceed $5 \\cdot 10^5$. Note that, as you would imagine in a botanic garden, a footpath can lead back to the intersection it started from and multiple footpaths can exist between a pair of intersections. Moreover, it is not guaranteed that each intersection can be reached via the footpaths.\n\n## Output\n\nIf it is impossible to lead the user to intersection $n$, output `impossible`. Otherwise output a single integer, the time it will take to reach the target in seconds. We are only considering the time spent walking along the footpaths.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/abee354199f1762edd20d8686ba8e684642ac7e3.png)\n\n这条美丽的步道上有红色、白色、紫色和绿色。图片来源：慕尼黑宁芬堡植物园。\n\n你想开发一款应用，帮助人们在一座大型植物园中导航。这并不容易，因为园内有许多蜿蜒的步道，交叉路口也有许多岔路可供选择，因此“右转”或“继续向北走”这样的传统指路方式并不适用。取而代之的是，这款应用应当利用植物园最丰富的资源：数量众多的奇异植物及其多样的颜色。每当用户到达一个交叉路口时，应用都会知道用户的位置，并据此显示一种特定的颜色。随后，用户会沿着一条能看到这种颜色的步道前进。如果从该交叉路口出发的多条步道上都能看到这种颜色，用户可以任意选择其中一条。\n\n你获得了植物园的一个精确模型，其中包含 $n$ 个交叉路口（编号为 $1$ 到 $n$）以及连接它们的 $m$ 条步道。为了维持秩序，每条步道都只能沿给定方向通行。目前，植物呈现出 $k$ 种不同的颜色（编号为 $1$ 到 $k$）。对于每条步道，你都获得了一份颜色列表，列出了从该步道起点的交叉路口望去，沿途能够看到的所有颜色。一名用户目前位于交叉路口 $1$，希望前往交叉路口 $n$。你可以假设用户会完全遵循应用的指示，但每当有多个选项可供选择时（即多条步道上都能看到给定的颜色），你必须假设用户会做出最坏的选择。如果你的应用给出最优的指示，用户需要多长时间才能到达目的地？\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含交叉路口的数量 $n$（$1 \\leq n \\leq 5 \\cdot 10^5$）、步道的数量 $m$（$1 \\leq m \\leq 5 \\cdot 10^5$）以及不同颜色的数量 $k$（$1 \\leq k \\leq 1\\,000$）。\n- $m$ 组描述有向步道的信息，每组占两行，格式如下：\n- 一行，包含三个整数 $u$、$v$ 和 $t$（$1 \\le u,v \\le n, 1 \\le t \\le 10^6$），表示这条步道从交叉路口 $u$ 通往交叉路口 $v$，走完这条步道需要 $t$ 秒。\n  - 一行，包含一个整数 $\\ell$（$1 \\leq \\ell \\leq k$），随后是 $\\ell$ 个互不相同的整数 $c_1,\\dots,c_\\ell$（对于每个 $i$，都有 $1 \\le c_i \\le k$），列出这条步道上出现的颜色。\n\n所有步道的 $\\ell$ 之和不超过 $5 \\cdot 10^5$。请注意，正如你在植物园中可以想象的那样，一条步道可以通回其起点交叉路口，两个交叉路口之间也可以存在多条步道。此外，不保证每个交叉路口都能通过这些步道到达。\n\n## 输出格式\n\n如果无法引导用户到达交叉路口 $n$，输出 `impossible`。否则，输出一个整数，表示到达目的地所需的时间，单位为秒。只计算沿步道行走所花费的时间。",
+  "samples": [
+    {
+      "input": "4 6 2\n1 2 6\n1 1\n1 3 3\n1 2\n2 3 5\n1 2\n2 4 8\n1 1\n3 1 4\n2 1 2\n3 4 3\n1 1\n",
+      "output": "14\n"
+    },
+    {
+      "input": "3 4 3\n1 2 300\n2 1 2\n2 1 2000\n2 3 1\n1 3 80\n2 2 1\n2 2 42\n1 2\n",
+      "output": "impossible\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:13:25.651Z",
+  "translatedAt": "2026-12-06T18:38:47.284Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "105170j",
+  "platform": "cf-gyms",
+  "contestId": 105170,
+  "index": "J",
+  "title": "Lone Trail",
+  "titleZh": "孤星",
+  "url": "https://codeforces.com/gym/105170/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "*If for millennia to come, our descendants have sailed along the stars, they shall greatly exalt her name.*\n\nIn case of uncovering the \"fake sky\" of Terra, Kristen has constructed a space station.\n\nThe space station can be represented as a tree consisting of $n$ nodes, numbered from $1$ to $n$. As the launching process of the space station kicked off, the energy of the station is increasing. Initially, there are $b_i$ units of energy at node $i$. At the start of each day, the energy at node $i$ will increase by $a_i$.\n\nPure water is essential for life. As a water elf, Muelsyse needs to transport pure water to each node in the space station.\n\nYou need to process $k$ operations, which are of two types:\n\n1. At the end of day $x$, the station's mode is changed. Consequently, two **directly connected** nodes $u$ and $v$ will be chosen. $a_u$ (i.e. daily energy increase of node $u$) will decrease by $w$, and $a_v$ (i.e. daily energy increase of node $v$) will increase by $w$. It is guaranteed that there exists an edge connecting $u$ and $v$, and $a_u \\ge w$ before the operation is performed.\n2. At the day $x$, Muelsyse needs to transport pure water to each node. Specifically, Muelsyse will select a node as the source of water, denoted as $r$. It costs her $dis_{u} \\times c_u$ flowing shapes to transport pure water from the source of water to node $u$, where $dis_{u}$ denotes the number of edges on the path from node $u$ to $r$, and $c_u$ denotes the energy units at node $u$. Please help her choose a suitable node as water source, so that she spends the least number of flowing shapes.\n\nIt's guaranteed that $x$ is increasing among these operations. Formally, let $x_i$ be the value of $x$ in the $i$-th operation, then $x_i \\lt x_{i+1}$ holds for all $1\\leq i\\leq k-1$.\n\n## Input\n\nThe first line contains two integers $n$, $k$ ($1 \\le n, k \\le 10^5$), denoting the number of nodes in the space station and the number of operations.\n\nThe second line contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($0 \\leq a_i \\leq 1000$), where $a_i$ denotes the daily energy units increase of node $i$.\n\nThe third line contains $n$ integers $b_1,b_2,\\ldots,b_n$ ($0 \\leq b_i \\leq 1000$), where $b_i$ denotes the initial energy units of node $i$.\n\nThe next $n - 1$ lines, each contains two integers $u$, $v$ ($1 \\le u, v \\le n, u \\neq v$), denoting an edge in the tree.\n\nNext $k$ lines contain descriptions of operations. The $i$-th operation has one of two types:\n\n- \"$1\\ x_i\\ u_i\\ v_i\\ w_i$\" ($1 \\leq x_i \\leq 10^9$, $1 \\leq u_i, v_i \\leq n$), of which meanings are described above. It is guaranteed that there exists an edge connecting $u$ and $v$, and $a_{u_i} \\ge w_i$ before the operation is performed.\n- \"$2\\ x_i$\" ($1 \\leq x_i \\leq 10^9$), of which meaning is described above.\n\nIt's guaranteed that $x$ is increasing among these operations.\n\n## Output\n\nFor each operation type $2$, output a single integer, denoting the minimum flowing shapes Muelsyse spends.",
+  "statementZhMd": "<statement>\n*倘若千百年后，我们的后人已遨游群星之间，他们必将高颂她的名。*\n\n为了揭开泰拉的“虚假天空”，克丽斯腾建造了一座空间站。\n\n这座空间站可以表示为一棵由 $n$ 个节点组成的树，节点编号为 $1$ 到 $n$。随着空间站发射进程的启动，空间站的能量正在不断增加。初始时，节点 $i$ 有 $b_i$ 单位能量。每天开始时，节点 $i$ 的能量会增加 $a_i$。\n\n纯净水是生命所必需的。作为水精灵，缪尔赛思需要将纯净水输送到空间站的每个节点。\n\n你需要处理 $k$ 次操作，操作分为以下两种类型：\n\n1. 在第 $x$ 天结束时，空间站的模式发生改变。此时会选取两个**直接相连**的节点 $u$ 和 $v$。$a_u$（即节点 $u$ 每天增加的能量）将减少 $w$，而 $a_v$（即节点 $v$ 每天增加的能量）将增加 $w$。保证 $u$ 和 $v$ 之间存在一条边，且在执行操作前有 $a_u \\ge w$。\n2. 在第 $x$ 天，缪尔赛思需要向每个节点输送纯净水。具体而言，缪尔赛思会选择一个节点作为水源，记为 $r$。将纯净水从水源输送到节点 $u$ 需要消耗 $dis_{u} \\times c_u$ 个流形，其中 $dis_{u}$ 表示从节点 $u$ 到 $r$ 的路径上的边数，$c_u$ 表示节点 $u$ 的能量单位数。请帮助她选择合适的节点作为水源，使她消耗的流形数量最少。\n\n保证这些操作中的 $x$ 严格递增。形式化地，设 $x_i$ 为第 $i$ 次操作中 $x$ 的值，则对于所有 $1\\leq i\\leq k-1$，都有 $x_i \\lt x_{i+1}$。\n\n## 输入格式\n\n第一行包含两个整数 $n$, $k$（$1 \\le n, k \\le 10^5$），分别表示空间站的节点数和操作次数。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\ldots,a_n$（$0 \\leq a_i \\leq 1000$），其中 $a_i$ 表示节点 $i$ 每天增加的能量单位数。\n\n第三行包含 $n$ 个整数 $b_1,b_2,\\ldots,b_n$（$0 \\leq b_i \\leq 1000$），其中 $b_i$ 表示节点 $i$ 的初始能量单位数。\n\n接下来 $n - 1$ 行，每行包含两个整数 $u$, $v$（$1 \\le u, v \\le n, u \\neq v$），表示树中的一条边。\n\n接下来 $k$ 行描述各次操作。第 $i$ 次操作为以下两种类型之一：\n\n- “$1\\ x_i\\ u_i\\ v_i\\ w_i$”（$1 \\leq x_i \\leq 10^9$，$1 \\leq u_i, v_i \\leq n$），含义如上所述。保证 $u$ 和 $v$ 之间存在一条边，且在执行操作前有 $a_{u_i} \\ge w_i$。\n- “$2\\ x_i$”（$1 \\leq x_i \\leq 10^9$），含义如上所述。\n\n保证这些操作中的 $x$ 严格递增。\n\n## 输出格式\n\n对于每次类型为 $2$ 的操作，输出一个整数，表示缪尔赛思最少需要消耗的流形数量。\n</statement>",
+  "samples": [
+    {
+      "input": "5 10\n1 1 4 5 1\n4 1 9 1 9\n1 2\n2 3\n2 4\n1 5\n2 1\n1 2 3 2 3\n1 3 4 2 4\n1 4 2 1 8\n2 5\n1 6 1 5 7\n2 7\n2 8\n2 9\n2 10\n",
+      "output": "44\n83\n116\n134\n146\n158\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:44:14.580Z",
+  "translatedAt": "2026-12-06T20:10:03.844Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

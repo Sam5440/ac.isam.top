@@ -1,0 +1,26 @@
+{
+  "id": "104768f",
+  "platform": "cf-gyms",
+  "contestId": 104768,
+  "index": "F",
+  "title": "Redundant Towers",
+  "titleZh": "冗余通信塔",
+  "url": "https://codeforces.com/gym/104768/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "There are $n$ wireless communication towers in Byteland, labeled by $1,2,\\dots,n$. The $i$-th tower is located at $(x_i,y_i)$. No two towers share the same x-coordinate, and no two towers share the same y-coordinate. The transmission radius of each tower is $R$. In other words, the $i$-th tower can send a message to the $j$-th tower in one jump if and only if $\\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}\\leq R$. Initially, all the towers are in use.\n\nThe $a$-th $(1\\leq a\\leq n)$ tower is considered to be redundant if and only if it satisfies all the following conditions:\n\n- The $a$-th tower is in use.\n- For every pair of towers $b$ and $c$ ($1\\leq b \\lt c\\leq n$, $b\\neq a$, $c\\neq a$), if they are both in use, and $b$ can send message directly or indirectly to $c$, then $b$ can also send message directly or indirectly to $c$ without passing through the $a$-th tower. Note that messages can only be transmitted by towers in use.\n\nYou are required to perform $q$ operations. In each operation, you will be given an integer $k$ ($1\\leq k\\leq n$), denoting the label of the tower whose status is changed. If the $k$-th tower is in use, it will now become not in use, and if it's not in use, it will now become in use. After each operation, you are required to count the number of redundant towers.\n\n## Input\n\nThe first line contains two integers $n$ and $R$ ($1 \\leq n \\leq 10^5$, $2\\leq R\\leq 5$), denoting the number of towers and the transmission radius.\n\nIn the next $n$ lines, the $i$-th line contains two integers $x_i$ and $y_i$ ($1\\leq x_i,y_i\\leq n$), denoting the location of the $i$-th tower. It is guaranteed that no two towers share the same x-coordinate, and no two towers share the same y-coordinate.\n\nThe next line contains a single integer $q$ ($1\\leq q\\leq 10^5$), denoting the number of operations.\n\nEach of the next $q$ lines contains a single integer $k$ ($1\\leq k\\leq n$), denoting an operation. Let $last$ be the previous number of redundant towers that you answered. Note that $last$ should be reset to $0$ at the beginning of the input. For each operation, $k$ is encrypted: its actual value is $k \\oplus last$. In the expressions above, the symbol \"$\\oplus$\" denotes the bitwise exclusive-or operation. Also, note that the constraints described in the statement above apply to the corresponding parameters only after decryption, the encrypted values are not subject to those constraints.\n\n## Output\n\nFor each operation, print a single line containing a single integer, denoting the number of current redundant towers.",
+  "statementZhMd": "<statement>\nByteland 有 $n$ 座无线通信塔，编号为 $1,2,\\dots,n$。第 $i$ 座通信塔位于 $(x_i,y_i)$。任意两座通信塔的横坐标均不相同，纵坐标也均不相同。每座通信塔的传输半径均为 $R$。换言之，第 $i$ 座通信塔能够直接向第 $j$ 座通信塔发送消息，当且仅当 $\\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}\\leq R$。初始时，所有通信塔都处于启用状态。\n\n第 $a$ 座 $(1\\leq a\\leq n)$ 通信塔被称为冗余通信塔，当且仅当它满足以下所有条件：\n\n- 第 $a$ 座通信塔处于启用状态。\n- 对于每一对通信塔 $b$ 和 $c$（$1\\leq b \\lt c\\leq n$，$b\\neq a$，$c\\neq a$），如果它们都处于启用状态，且 $b$ 能够直接或间接地向 $c$ 发送消息，那么 $b$ 也能够在不经过第 $a$ 座通信塔的情况下，直接或间接地向 $c$ 发送消息。注意，消息只能通过处于启用状态的通信塔传输。\n\n你需要执行 $q$ 次操作。每次操作会给出一个整数 $k$（$1\\leq k\\leq n$），表示要改变状态的通信塔编号。如果第 $k$ 座通信塔处于启用状态，则将其停用；如果它处于停用状态，则将其启用。每次操作后，你都需要统计冗余通信塔的数量。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $R$（$1 \\leq n \\leq 10^5$，$2\\leq R\\leq 5$），分别表示通信塔的数量和传输半径。\n\n接下来 $n$ 行，第 $i$ 行包含两个整数 $x_i$ 和 $y_i$（$1\\leq x_i,y_i\\leq n$），表示第 $i$ 座通信塔的位置。保证任意两座通信塔的横坐标均不相同，纵坐标也均不相同。\n\n接下来一行包含一个整数 $q$（$1\\leq q\\leq 10^5$），表示操作次数。\n\n接下来 $q$ 行，每行包含一个整数 $k$（$1\\leq k\\leq n$），表示一次操作。令 $last$ 为你上一次回答的冗余通信塔数量。注意，在输入开始时，应将 $last$ 初始化为 $0$。每次操作中的 $k$ 都经过加密：其实际值为 $k \\oplus last$。在上述表达式中，符号“$\\oplus$”表示按位异或运算。另外需要注意，题面中给出的约束仅适用于解密后的对应参数，加密后的值不受这些约束限制。\n\n## 输出格式\n\n对于每次操作，输出一行，包含一个整数，表示当前冗余通信塔的数量。\n</statement>",
+  "samples": [
+    {
+      "input": "5 3\n3 2\n4 1\n5 4\n1 3\n2 5\n6\n1\n6\n0\n3\n0\n1\n",
+      "output": "4\n3\n2\n2\n2\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:54:56.241Z",
+  "translatedAt": "2026-12-06T20:12:30.665Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

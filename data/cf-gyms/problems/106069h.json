@@ -1,0 +1,26 @@
+{
+  "id": "106069h",
+  "platform": "cf-gyms",
+  "contestId": 106069,
+  "index": "H",
+  "title": "Halting Zero Permutation",
+  "titleZh": "末尾零排列",
+  "url": "https://codeforces.com/gym/106069/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "A **permutation of size $m$** is a sequence of $m$ positive integers containing each number from $1$ to $m$ exactly once. For example, $[1,4,5,3,2]$ is a permutation of size $5$, while $[1,1,4,3,5]$ and $[1,6,2,3,4]$ are not.\n\nFor an even-length sequence $[A_1, A_2, \\ldots, A_{2t}]$, we define its **power-product** value ($\\Lambda(A)$) as the product of terms obtained by taking each consecutive pair $(A_{2i-1}, A_{2i})$, raising the first element to the power of the second, and multiplying all such results together. Formally,\n\n$$ \\Lambda(A) = \\prod_{i=1}^{t} A_{2i-1}^{\\,A_{2i}} = (A_1^{A_2}) \\cdot (A_3^{A_4}) \\cdot (A_5^{A_6}) \\cdot \\ldots \\cdot (A_{2t-1}^{A_{2t}}). $$\n\nFor example, if $A = (3,2,5,6,4,1)$, then $\\Lambda(A) = 3^2 \\cdot 5^6 \\cdot 4^1 = 562500$\n\nNext, we define a **halting zero** value of a number as equal to how many trailing zeros an integer has. For a positive integer $x$, let the halting zero function $\\mho_0(x)$ be the number of zeros at the end of its decimal representation. Formally:\n\n$$ \\mho_0(x) = \\max \\{ k \\in \\mathbb{Z}_{\\geq 0} : 10^k \\mid x \\}. $$\n\nFor example, $\\mho_0(12000) = 3, \\mho_0(907) = 0$\n\nYour task is to find $ \\max_{P} \\mho_0(\\Lambda(P))$ when $P$ is a permutation of size $2N$. Because the answer may be extremely large, output the result modulo $10^9+7$.\n\n## Input\n\nThe first line contains a single integer $T$ — the number of test cases. $(1 \\le T \\le 1000)$\n\nEach of the next $T$ lines contains a single integer $N$. $(1 \\le N \\le 10^{12})$\n\n## Output\n\nFor each test case, output a single integer — the maximum value of $\\mho_0(\\Lambda(P))$ modulo $10^9+7$.\n\n## Note\n\nFor $N = 3$ : Let $P = (5,6,4,3,2,1)$, then $\\mho_0(\\Lambda(P)) = \\mho_0(5^6 \\cdot 4^3 \\cdot 2^1) = \\mho_0(2,000,000) = 6$, which is the maximum value.\n\nFor $N = 5$ : Let $P = (4,2,3,6,5,9,1,7,10,8)$, then $\\mho_0(\\Lambda(P)) = \\mho_0(4^2 \\cdot 3^6 \\cdot 5^9 \\cdot 1^7 \\cdot 10^8)$ $= \\mho_0(2,332,800,000,000,000,000,000) = 17$, which is the maximum value.",
+  "statementZhMd": "一个**大小为 $m$ 的排列**是由 $m$ 个正整数组成的序列，其中从 $1$ 到 $m$ 的每个整数都恰好出现一次。例如，$[1,4,5,3,2]$ 是一个大小为 $5$ 的排列，而 $[1,1,4,3,5]$ 和 $[1,6,2,3,4]$ 都不是排列。\n\n对于一个长度为偶数的序列 $[A_1, A_2, \\ldots, A_{2t}]$，我们定义其**幂积**（$\\Lambda(A)$）为：将序列中每一对相邻元素 $(A_{2i-1}, A_{2i})$ 的第一个元素作为底数、第二个元素作为指数求幂，再将所有结果相乘。形式化地，\n\n$$ \\Lambda(A) = \\prod_{i=1}^{t} A_{2i-1}^{\\,A_{2i}} = (A_1^{A_2}) \\cdot (A_3^{A_4}) \\cdot (A_5^{A_6}) \\cdot \\ldots \\cdot (A_{2t-1}^{A_{2t}}). $$\n\n例如，若 $A = (3,2,5,6,4,1)$，则 $\\Lambda(A) = 3^2 \\cdot 5^6 \\cdot 4^1 = 562500$。\n\n接下来，我们定义一个数的**末尾零数**为该整数末尾连续的零的个数。对于正整数 $x$，令末尾零函数 $\\mho_0(x)$ 表示其十进制表示末尾连续的零的个数。形式化地：\n\n$$ \\mho_0(x) = \\max \\{ k \\in \\mathbb{Z}_{\\geq 0} : 10^k \\mid x \\}. $$\n\n例如，$\\mho_0(12000) = 3, \\mho_0(907) = 0$。\n\n你的任务是求出当 $P$ 为大小为 $2N$ 的排列时，$ \\max_{P} \\mho_0(\\Lambda(P))$ 的值。由于答案可能非常大，请输出答案对 $10^9+7$ 取模的结果。\n\n## 输入格式\n\n第一行包含一个整数 $T$，表示测试用例的数量。$(1 \\le T \\le 1000)$\n\n接下来的 $T$ 行，每行包含一个整数 $N$。$(1 \\le N \\le 10^{12})$\n\n## 输出格式\n\n对于每个测试用例，输出一个整数，表示 $\\mho_0(\\Lambda(P))$ 的最大值对 $10^9+7$ 取模的结果。\n\n## 说明\n\n对于 $N = 3$：令 $P = (5,6,4,3,2,1)$，则 $\\mho_0(\\Lambda(P)) = \\mho_0(5^6 \\cdot 4^3 \\cdot 2^1) = \\mho_0(2,000,000) = 6$，这就是最大值。\n\n对于 $N = 5$：令 $P = (4,2,3,6,5,9,1,7,10,8)$，则 $\\mho_0(\\Lambda(P)) = \\mho_0(4^2 \\cdot 3^6 \\cdot 5^9 \\cdot 1^7 \\cdot 10^8)$ $= \\mho_0(2,332,800,000,000,000,000,000) = 17$，这就是最大值。",
+  "samples": [
+    {
+      "input": "4\n2\n3\n5\n13\n",
+      "output": "0\n6\n17\n142\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:21:15.424Z",
+  "translatedAt": "2026-12-06T18:42:23.008Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

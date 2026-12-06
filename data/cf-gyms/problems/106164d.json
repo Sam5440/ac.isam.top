@@ -1,0 +1,30 @@
+{
+  "id": "106164d",
+  "platform": "cf-gyms",
+  "contestId": 106164,
+  "index": "D",
+  "title": "Dungeons and Dragons",
+  "titleZh": "龙与地下城",
+  "url": "https://codeforces.com/gym/106164/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 512,
+  "statementMd": "Audrey and Bastian are about to start on an epic dungeon crawl where they'll face $R$ monsters ($1 \\le R \\le 10^9$). Each monster has a health point (HP) value between $0$ and $N$ ($1 \\le N \\le 5 \\times 10^5$).\n\n**Game Rules**\n\nThe battle proceeds in turns, with Audrey going first:\n\n- On each turn, the current player selects a monster with HP $ \\gt  0$\n- If the chosen monster has HP $= x$, the player can choose to deal damage $d$ where $1 \\le d \\le p[x]$. It's guaranteed that $1 \\le p[x] \\le x$ for all $x$.\n- The monster's HP becomes $x - d$\n- The player who defeats the last monster (reduces the last non-zero HP to $0$) wins\n\nBoth players play optimally.\n\n**The Setup Phase**\n\n**Audrey's Preparation:** Audrey, being a cunning adventurer, prepares the dungeon in advance. She sets the initial HP of all $R$ monsters to values $a_1, a_2, \\ldots, a_R$ where $0 \\le a_i \\le N$. Audrey configures the monsters such that she is **guaranteed to win** if the game proceeds with these HP values.\n\n**Bastian's Sabotage:** Bastian discovers Audrey's scheme and decides to sabotage exactly one monster before the battle begins. He chooses one monster with HP $= a_i$ where $a_i \\ge K$ and decreases its HP by $K$, making its new HP equal to $a_i - K$.\n\nBastian's goal is to turn the tables and guarantee his own victory. If there's no way for Bastian to choose a monster that guarantees his win, Bastian abandons the dungeon (the game doesn't happen).\n\nYou have to determine how many distinct configurations $(a_1, a_2, \\ldots, a_R)$ are possible **on the final day** (after Bastian's sabotage, if the game proceeds).\n\n**Important:** Count configurations based on the HP values **after Bastian's modification**, not the initial values Audrey set.\n\nTwo configurations are considered different if they contain different HP values or the same HP values in different orders (e.g., $(1, 3, 2) \\neq (1, 2, 3)$)\n\n## Input\n\nThe first line contains three integers $N$, $K$, and $R$ — the maximum HP value, the maximum reduction amount, and the number of monsters.\n\nThe second line contains $N$ integers $p[1], p[2], \\ldots, p[N]$ — where $p[i]$ is the maximum damage that can be dealt to a monster with $i$ HP.\n\n## Output\n\nOutput a single integer — the number of possible monster HP configurations on the final day, modulo $998244353$.\n\n## Note\n\n**Sample Input 1**\n\n```\n10 3 1\n1 2 1 2 1 3 4 5 4 5\n```\n\n**Sample Output 1**\n\n```\n2\n```\n\n**Explanation 1**\n\nWith $R = 1$ monster, the possible configurations on the final day are single-monster configurations. The valid final configurations are $(3)$ and $(5)$, giving us $2$ possible configurations.\n\n**Sample Input 2**\n\n```\n10 3 3\n1 2 1 2 1 3 4 5 4 5\n```\n\n**Sample Output 2**\n\n```\n194\n```\n\n**Explanation 2**\n\nOne example of a valid final day configuration is $(1, 7, 2)$. This configuration could arise from:\n\n- Audrey initially choosing $(1, 7, 5)$, then Bastian reducing the monster with HP $= 5$ by $K = 3$ to get HP $= 2$\n- Audrey initially choosing $(1, 10, 2)$, then Bastian reducing the monster with HP $= 10$ by $K = 3$ to get HP $= 7$\n\nIn both cases, the initial configuration guarantees Audrey's win, but after Bastian's sabotage, the final configuration $(1, 7, 2)$ guarantees Bastian's win. The total number of such valid final configurations is $194$.",
+  "statementZhMd": "Audrey 和 Bastian 即将展开一场史诗般的地下城冒险，他们将面对 $R$ 只怪物（$1 \\le R \\le 10^9$）。每只怪物的生命值（HP）介于 $0$ 和 $N$ 之间（$1 \\le N \\le 5 \\times 10^5$）。\n\n**游戏规则**\n\n战斗按回合进行，Audrey 先手：\n\n- 每个回合，当前玩家选择一只生命值 $ \\gt  0$ 的怪物。\n- 如果所选怪物的生命值 $= x$，玩家可以选择造成 $d$ 点伤害，其中 $1 \\le d \\le p[x]$。保证对于所有 $x$，都有 $1 \\le p[x] \\le x$。\n- 该怪物的生命值变为 $x - d$。\n- 击败最后一只怪物（将最后一个非零生命值降至 $0$）的玩家获胜。\n\n双方都采取最优策略。\n\n**准备阶段**\n\n**Audrey 的准备：** Audrey 是一位足智多谋的冒险者，她会提前布置地下城。她将全部 $R$ 只怪物的初始生命值设为 $a_1, a_2, \\ldots, a_R$，其中 $0 \\le a_i \\le N$。Audrey 会使这些怪物的生命值满足：如果以这些生命值开始游戏，她就**必胜**。\n\n**Bastian 的破坏：** Bastian 发现了 Audrey 的计划，决定在战斗开始前恰好对一只怪物进行破坏。他选择一只生命值 $= a_i$ 且 $a_i \\ge K$ 的怪物，将其生命值减少 $K$，使其生命值变为 $a_i - K$。\n\nBastian 的目标是扭转局势，使自己必胜。如果无论选择哪只怪物都无法保证自己获胜，Bastian 就会放弃进入地下城（游戏不会进行）。\n\n你需要求出，**在最终时刻**（即 Bastian 破坏后，且游戏会进行的情况下），有多少种不同的配置 $(a_1, a_2, \\ldots, a_R)$。\n\n**重要：** 统计配置时，应以 **Bastian 修改后的**生命值为准，而不是 Audrey 设置的初始生命值。\n\n如果两个配置中的生命值不同，或生命值相同但排列顺序不同，则认为它们是不同的配置（例如，$(1, 3, 2) \\neq (1, 2, 3)$）。\n\n## 输入格式\n\n第一行包含三个整数 $N$、$K$ 和 $R$，分别表示最大生命值、最大减少量和怪物数量。\n\n第二行包含 $N$ 个整数 $p[1], p[2], \\ldots, p[N]$，其中 $p[i]$ 表示对生命值为 $i$ 的怪物一次最多能造成的伤害。\n\n## 输出格式\n\n输出一个整数，表示最终时刻可能的怪物生命值配置数量，对 $998244353$ 取模。\n\n## 说明\n\n**样例输入 1**\n\n```\n10 3 1\n1 2 1 2 1 3 4 5 4 5\n```\n\n**样例输出 1**\n\n```\n2\n```\n\n**样例解释 1**\n\n当怪物数量为 $R = 1$ 时，最终时刻的配置都只包含一只怪物。合法的最终配置为 $(3)$ 和 $(5)$，因此共有 $2$ 种可能的配置。\n\n**样例输入 2**\n\n```\n10 3 3\n1 2 1 2 1 3 4 5 4 5\n```\n\n**样例输出 2**\n\n```\n194\n```\n\n**样例解释 2**\n\n$(1, 7, 2)$ 是一个合法的最终配置。它可以通过以下方式得到：\n\n- Audrey 最初选择 $(1, 7, 5)$，随后 Bastian 将生命值 $= 5$ 的怪物的生命值减少 $K = 3$，使其生命值变为 $= 2$。\n- Audrey 最初选择 $(1, 10, 2)$，随后 Bastian 将生命值 $= 10$ 的怪物的生命值减少 $K = 3$，使其生命值变为 $= 7$。\n\n在这两种情况下，初始配置都能保证 Audrey 获胜，而在 Bastian 破坏后，最终配置 $(1, 7, 2)$ 都能保证 Bastian 获胜。这样的合法最终配置共有 $194$ 种。",
+  "samples": [
+    {
+      "input": "10 3 1\n1 2 1 2 1 3 4 5 4 5\n",
+      "output": "2\n"
+    },
+    {
+      "input": "10 3 3\n1 2 1 2 1 3 4 5 4 5\n",
+      "output": "194\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:10:11.904Z",
+  "translatedAt": "2026-12-06T18:38:42.189Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

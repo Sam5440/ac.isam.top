@@ -1,0 +1,30 @@
+{
+  "id": "104768d",
+  "platform": "cf-gyms",
+  "contestId": 104768,
+  "index": "D",
+  "title": "Subway",
+  "titleZh": "地铁",
+  "url": "https://codeforces.com/gym/104768/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Grammy is planning to build subway in Pigeland. She choosed $n$ stations and decided to connect them with the fewest number of subway lines. Each subway line consists of one or more consecutive segments and passes through one or more stations. A subway line should not pass through a station twice. To make things more interesting, Grammy decided to make exactly $a_i$ subway lines pass through the $i$-th station in the final subway plan.\n\nFormally, each subway line can be described using a series of points $p_1,p_2,\\dots,p_L$($L\\geq 2$), and the full span of the subway line is the union of segments $[p_1,p_2],[p_2,p_3],\\dots,[p_{L-1},p_L]$. Each of the stations located on the subway line should be at point $p_i$ for some $i\\in [1,L]$. Note that the points $p_i$ are not necessarily subway stations.\n\n![image](https://espresso.codeforces.com/37202108847fa69ccee63ef8ea0050956acdb249.png)\n\nIn this picture (illustrating the example test case), there are two subway lines. Line 1 passes through $3$ stations and line 2 passes through $2$ stations. The purple stations with a $2$ on the corner are passed through by $2$ subway lines, and the red station with a $1$ on the corner are passed through by $1$ line.\n\nDue to budget limitations, a subway line should not self-intersect, and two subway lines should not intersect outside the stations.\n\nPlease help Grammy to find a subway plan using the minimum possible number of subway lines. If there are multiple solutions, output any.\n\nTo avoid precision issues, your subway plan should only contain integral points as the segments' ends.\n\n## Input\n\nThe first line contains an integer $n$ ($1 \\leq n \\leq 50$), denoting the number of stations.\n\nEach of the following $n$ line contains $3$ integers $x_i,y_i,a_i$ ($-10^3 \\leq x_i,y_i \\leq 10^3, 1 \\leq a_i \\leq 50$), denoting that the $i$-th station is located at position $(x_i,y_i)$, and should be passed through by exactly $a_i$ subway lines.\n\nIt is guaranteed that the stations have distinct coordinates.\n\n## Output\n\nThe first line should contain the minimum possible number of subway lines $k$.\n\nEach of the following $k$ lines contains the description of a subway line in the format below:\n\nThe first integer in the line $L$ ($2 \\leq L$), denoting the total number of endpoints in this subway line.\n\nFollowed by $L$ pairs of integers $x_i,y_i$($-10^9\\leq x_i,y_i \\leq 10^9$) denoting the endpoints of this subway line.\n\nThe sum of $L$ in your output should not exceed $10^4$.",
+  "statementZhMd": "Grammy 计划在 Pigeland 修建地铁。她选定了 $n$ 个车站，并决定用尽可能少的地铁线路将它们连接起来。每条地铁线路由一条或多条首尾相接的线段组成，并经过一个或多个车站。一条地铁线路不能两次经过同一个车站。为了让事情更有趣，Grammy 决定在最终的地铁规划中，恰好有 $a_i$ 条地铁线路经过第 $i$ 个车站。\n\n形式化地，每条地铁线路可以用一个点序列 $p_1,p_2,\\dots,p_L$($L\\geq 2$) 描述，该线路覆盖的范围是线段 $[p_1,p_2],[p_2,p_3],\\dots,[p_{L-1},p_L]$ 的并集。位于该地铁线路上的每个车站，都必须对应某个 $i\\in [1,L]$ 的点 $p_i$。注意，点 $p_i$ 不一定是地铁站。\n\n![image](https://espresso.codeforces.com/37202108847fa69ccee63ef8ea0050956acdb249.png)\n\n上图（展示了样例测试用例）中有两条地铁线路。线路 1 经过 $3$ 个车站，线路 2 经过 $2$ 个车站。角落标有 $2$ 的紫色车站有 $2$ 条地铁线路经过，角落标有 $1$ 的红色车站有 $1$ 条地铁线路经过。\n\n由于预算限制，地铁线路不能自交，且任意两条地铁线路不能在车站以外的位置相交。\n\n请帮助 Grammy 找到一个使用地铁线路数量最少的地铁规划。如果有多个方案，输出任意一个即可。\n\n为避免精度问题，你的地铁规划中所有线段的端点都必须是整点。\n\n## 输入格式\n\n第一行包含一个整数 $n$ ($1 \\leq n \\leq 50$)，表示车站的数量。\n\n接下来 $n$ 行，每行包含 $3$ 个整数 $x_i,y_i,a_i$ ($-10^3 \\leq x_i,y_i \\leq 10^3, 1 \\leq a_i \\leq 50$)，表示第 $i$ 个车站位于 $(x_i,y_i)$，且必须恰好有 $a_i$ 条地铁线路经过。\n\n保证所有车站的坐标互不相同。\n\n## 输出格式\n\n第一行输出地铁线路的最少数量 $k$。\n\n接下来 $k$ 行，每行按以下格式描述一条地铁线路：\n\n行首为一个整数 $L$ ($2 \\leq L$)，表示这条地铁线路的端点总数。\n\n随后是 $L$ 对整数 $x_i,y_i$($-10^9\\leq x_i,y_i \\leq 10^9$)，表示这条地铁线路的各个端点。\n\n输出中所有 $L$ 的总和不得超过 $10^4$。",
+  "samples": [
+    {
+      "input": "3\n1 2 1\n2 1 2\n3 3 2\n",
+      "output": "2\n3 2 1 1 2 3 3\n4 -1 -1 2 1 3 3 4 5\n"
+    },
+    {
+      "input": "1\n1 1 1\n",
+      "output": "1\n5 0 0 1 1 2 2 4 4 8 8\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:54:50.135Z",
+  "translatedAt": "2026-12-06T20:12:25.856Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

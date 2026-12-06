@@ -4,14 +4,14 @@
   "contestId": "41755",
   "index": "J",
   "title": "LRU management",
-  "titleZh": null,
+  "titleZh": "LRU 管理",
   "url": "https://ac.nowcoder.com/acm/contest/41755/J",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nZYB has finished his computer course recently. He is very interested in the LRU algorithm for cache management.\n\nTo simplify the problem, assume that a block contains a name (which is a string) and a set of data (which is a number). ZYB wants to implement the LRU algorithm with an array.\n\nHis array can hold at most $\\ M$ elements at any time. In the beginning, the array is empty. In each operation, the CPU may access a block $\\ s$. ZYB will search for it in his array by brute force. If this block is present in his array (which means he can find a block with the same name), he takes it out of the array and puts it back at the end of the array. Otherwise, he simply adds it to the end of the array. If at any time, the size of the array exceeds the capacity, he will remove the first block in his array (the block at the front of the array).\n\nSeems boring? Well, sometimes ZYB may ask the data of a block in, before or after a certain block. Could you help him to write a program to achieve his goal?\n\n## 输入格式\n\nThere are multiple cases. The first line of the input contains a single positive integer $\\ T$, indicating the number of cases.\n\nFor each case, the first line of the input contains two integers $\\ Q$ and $M\\ (1 \\leq Q, \\ M \\leq 500000)$, denoting the number of operations and the capacity of the array. The following $\\ Q$ lines each contain an integer $opt \\ (0 \\le opt \\le 1)$, a string $s \\ (1 \\leq |s| \\leq 10)$ and an integer$\\ v$, separated by single spaces, describing an operation. \\\nIf $\\ opt = 0$, then $\\ |v| < 10$, and the operation is that the CPU wants to access a block. If this access misses (which means you can't find a block in the array with the name $\\ s$), add a block at the end of the array with the name $\\ s$ and the data $\\ v$, and the result of the operation is $\\ v$. If this access hits, the result of the operation is the data of the block you found (ignore $\\ v$ in this case). Don't forget to move that block to the end of the array.\\\nIf $\\ opt = 1$,  then $\\ v$ will be $\\ -1,0$ or $\\ 1$ , and the operation is that you should answer ZYB's question. Let $\\ k$ be the index of the block with the name $\\ s$ in the array. Then the result of this operation is the data of the block with the index $\\ k+v$ in the array. If such block doesn't exist, please output ``Invalid'' (without quotation marks) instead.\n\nNote that ZYB's questions (operations of type $\\ 1$) don't count as access and don't cause the array to be updated.\n\nIt is guaranteed that the sum of $\\ Q$  over all cases does not exceed $\\ 1000000$, and that $\\ s$ only contains digits (i.e. `0' - `9').\n\n## 输出格式\n\n```\nFor each case, print the result of each operation in a line as defined in the input section of the statement.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nZYB 最近完成了计算机课程的学习。他对用于缓存管理的 LRU 算法非常感兴趣。\n\n为简化问题，假设一个块包含一个名称（字符串）和一份数据（数字）。ZYB 想用一个数组来实现 LRU 算法。\n\n他的数组在任意时刻最多可以容纳 $\\ M$ 个元素。初始时，数组为空。每次操作中，CPU 可能会访问一个块 $\\ s$。ZYB 会在数组中暴力查找它。如果该块已经存在于数组中（即能找到一个名称相同的块），他会将其从数组中取出，再放到数组末尾。否则，他会直接将其添加到数组末尾。如果数组的大小在任何时刻超过容量，他会移除数组中的第一个块（即数组最前面的块）。\n\n是不是有些无聊？其实，ZYB 有时还会询问某个指定块本身、它前面的块或它后面的块所存储的数据。你能帮他编写一个程序来实现这些功能吗？\n\n## 输入格式\n\n有多组测试数据。输入的第一行包含一个正整数 $\\ T$，表示测试数据的组数。\n\n对于每组测试数据，第一行包含两个整数 $\\ Q$ 和 $M\\ (1 \\leq Q, \\ M \\leq 500000)$，分别表示操作次数和数组容量。接下来的 $\\ Q$ 行，每行包含一个整数 $opt \\ (0 \\le opt \\le 1)$、一个字符串 $s \\ (1 \\leq |s| \\leq 10)$ 和一个整数$\\ v$，它们之间用单个空格分隔，描述一次操作。\\\n如果 $\\ opt = 0$，则有 $\\ |v| < 10$，该操作表示 CPU 想要访问一个块。如果此次访问未命中（即在数组中找不到名称为 $\\ s$ 的块），则在数组末尾添加一个名称为 $\\ s$、数据为 $\\ v$ 的块，此次操作的结果为 $\\ v$。如果此次访问命中，则此次操作的结果为找到的块所存储的数据（此时忽略 $\\ v$）。不要忘记将该块移动到数组末尾。\\\n如果 $\\ opt = 1$，则 $\\ v$ 为 $\\ -1,0$ 或 $\\ 1$，该操作表示你需要回答 ZYB 的询问。设 $\\ k$ 为数组中名称为 $\\ s$ 的块的下标。此次操作的结果为数组中下标为 $\\ k+v$ 的块所存储的数据。如果这样的块不存在，请输出 ``Invalid''（不含引号）。\n\n注意，ZYB 的询问（类型为 $\\ 1$ 的操作）不算作访问，也不会导致数组更新。\n\n保证所有测试数据的 $\\ Q$ 之和不超过 $\\ 1000000$，且 $\\ s$ 仅包含数字（即 `0' - `9'）。\n\n## 输出格式\n\n```\nFor each case, print the result of each operation in a line as defined in the input section of the statement.\n```",
   "samples": [
     {
       "input": "1\n8 3\n0 0101010 1\n0 0101011 2\n1 0101010 1\n0 1100000 3\n0 0101011 -1\n0 1111111 4\n1 0101011 -1\n1 0101010 0\n",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:38:31.641Z"
+  "fetchedAt": "2026-12-06T17:38:31.641Z",
+  "translatedAt": "2026-12-06T18:52:46.839Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

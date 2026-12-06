@@ -4,14 +4,14 @@
   "contestId": "33551",
   "index": "C",
   "title": "Rikka with Rotate",
-  "titleZh": null,
+  "titleZh": "Rikka 与旋转",
   "url": "https://ac.nowcoder.com/acm/contest/33551/C",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 10000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nTo improve Rikka's math, Yuta designs a simple game which requires a lot of calculating. The game has several steps:\\\n1. At first, the terminal chooses n points with integer coordinates in the two-dimensional Cartesian coordinate system and an integer K. And then, the terminal shows them to Rikka.\\\n2. Rikka needs to color the n points using K different colors. Different points may have the same color, and some colors may not be used.\\\n3. Rikka needs to count the number of different colorings.\n\nTwo colorings c<sub>1</sub>,c<sub>2</sub> are the same if and only if there are some point o(may have real value coordinates) and angle $\\alpha$ which satisfies if we rotate the n points in c<sub>1</sub> $\\alpha$ degrees counterclockwise with the center o, the result will look exactly the same (including colors and positions) as c<sub>2</sub>.\n\nFor example, when the points are (1,0),(0,1) and K is 2, coloring c<sub>1</sub>=(1,2) and c<sub>2</sub>=(2,1) are the same, because if we rotate the points in c<sub>1</sub> 180 degrees counterclockwise with the center $(\\frac{1}{2},\\frac{1}{2})$, the result will be exactly the same as c<sub>2</sub>. And in this case, there are 3 different colorings: (1,1),(1,2),(2,2).\n\nAfter playing this game several times, Rikka finds that the terminal always chooses points from a fixed point set P. So there are exactly $2^{|P|}-1$ different games (all P's subsets except $\\emptyset$).\n\nLet f(S,K) be the answer of the game when the point set chosen by the terminal is S and the number of colors is K. Now, given P and K, Rikka wants to calculate $\\sum_{S \\subseteq P,|S| > 0} f(S,K)$.\n\n## 输入格式\n\nThe first line contains one single integer t(1 ≤ t ≤ 3), the number of the testcases.\n\nFor each testcase, the first line contains two integers n,K(1 ≤ n ≤ 3000, 1 ≤ K ≤ 10<sup>9</sup>).\n\nThen n lines follow, each line contains two integers (x<sub>i</sub>,y<sub>i</sub>)(|x<sub>i</sub>|,|y<sub>i</sub>| ≤ 10<sup>8</sup>), describe the points in P.\n\nThe input guarantees that no two points have the same coordinates, i.e., $\\forall i \\neq j$, (x<sub>i</sub>,y<sub>i</sub>) ≠ (x<sub>j</sub>,y<sub>j</sub>)\n\n## 输出格式\n\n```\nFor each testcase, output a single integer, the answer modulo 998244353.\n```\n\n## 说明\n\n```\nIn C++, please use \"new int[10000000]\" to declare big arrays.\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n为了提高 Rikka 的数学能力，Yuta 设计了一个需要大量计算的简单游戏。游戏分为以下几个步骤：\\\n1. 首先，终端在二维笛卡尔坐标系中选择 n 个整点和一个整数 K，并将它们展示给 Rikka。\\\n2. Rikka 需要用 K 种不同的颜色给这 n 个点染色。不同的点可以染成相同的颜色，也可以有一些颜色不被使用。\\\n3. Rikka 需要计算不同染色方案的数量。\n\n两种染色方案 c<sub>1</sub>、c<sub>2</sub> 相同，当且仅当存在一个点 o（其坐标可以是实数）和一个角度 $\\alpha$，使得将 c<sub>1</sub> 中的 n 个点绕 o 逆时针旋转 $\\alpha$ 度后，得到的结果与 c<sub>2</sub> 完全相同（包括颜色和位置）。\n\n例如，当这些点为 (1,0)、(0,1)，且 K 为 2 时，染色方案 c<sub>1</sub>=(1,2) 和 c<sub>2</sub>=(2,1) 是相同的，因为将 c<sub>1</sub> 中的点绕 $(\\frac{1}{2},\\frac{1}{2})$ 逆时针旋转 180 度后，得到的结果与 c<sub>2</sub> 完全相同。在这种情况下，共有 3 种不同的染色方案：(1,1)、(1,2)、(2,2)。\n\n玩过几次这个游戏后，Rikka 发现终端总是从一个固定的点集 P 中选择点。因此，恰好有 $2^{|P|}-1$ 种不同的游戏（对应 P 的所有子集，但不包括 $\\emptyset$）。\n\n设 f(S,K) 表示终端选择的点集为 S、颜色数量为 K 时游戏的答案。现在，给定 P 和 K，Rikka 想要计算 $\\sum_{S \\subseteq P,|S| > 0} f(S,K)$。\n\n## 输入格式\n\n第一行包含一个整数 t(1 ≤ t ≤ 3)，表示测试用例的数量。\n\n对于每个测试用例，第一行包含两个整数 n,K(1 ≤ n ≤ 3000, 1 ≤ K ≤ 10<sup>9</sup>)。\n\n接下来 n 行，每行包含两个整数 (x<sub>i</sub>,y<sub>i</sub>)(|x<sub>i</sub>|,|y<sub>i</sub>| ≤ 10<sup>8</sup>)，描述 P 中的点。\n\n输入保证任意两个点的坐标均不相同，即 $\\forall i \\neq j$，(x<sub>i</sub>,y<sub>i</sub>) ≠ (x<sub>j</sub>,y<sub>j</sub>)。\n\n## 输出格式\n\n```\nFor each testcase, output a single integer, the answer modulo 998244353.\n```\n\n## 说明\n\n```\nIn C++, please use \"new int[10000000]\" to declare big arrays.\n```",
   "samples": [
     {
       "input": "2\n2 2\n1 0\n0 1\n5 3\n0 0\n2 0\n0 2\n2 2\n1 1\n",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:40:38.496Z"
+  "fetchedAt": "2026-12-06T17:40:38.496Z",
+  "translatedAt": "2026-12-06T18:58:38.552Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,30 @@
+{
+  "id": "105677d",
+  "platform": "cf-gyms",
+  "contestId": 105677,
+  "index": "D",
+  "title": "Temple Architecture",
+  "titleZh": "神庙建筑",
+  "url": "https://codeforces.com/gym/105677/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 2048,
+  "statementMd": "![image](https://espresso.codeforces.com/b3976d22c8fa8d7626739c78ff213869868d938e.png)\n\nYou are excavating what remains of a very old Indian temple. The architecture of the temple is very curious: you found a line of $N$ towers of different heights (no two towers have the same height), all spaced by one meter (the radius of each tower is supposed to be negligible).\n\nDuring the excavations, you find something which might explain this curious architecture: the tomb of the architect. You find the following epitaph on the tomb:\n\n* O thou temple-builder, To achieve perfection, visit each tower;For each, compute the distance to the closest tower that is taller$^{\\text{∗}}$;Add every such distance.  If thou can follow this guidance,  Enlightened shalt thou be by this result,  And great in thy temple shall be the cult. *\n\nYou wonder how to compute this sum, this \"enlightenment score\" of the temple.\n\nYou are given a positive integer $N$ corresponding to the number of towers, and an array $H$ of $N$ distinct non-negative integers corresponding to the heights of the towers. $H_0$ is the height of the leftmost tower, $H_1$ is the height of the tower to the right of $H_0$, and so on. Finally, $H_{N-1}$ is the height of the rightmost tower. Observe that the distance between any two towers, in meters, is the absolute value of the difference of their respective indices in the array $H$. Let $p$ denote the index of the tallest tower in $H$ and define, for every $i\\neq p$, $$ d(i) =\\min\\{ |i-j|\\mbox{: for every $j$ such that $H_j \\gt H_i$\\}.} $$ Note that $d(p)$ is not defined. The \"enlightenment score\" of the temple is then given by $$ \\sum_{i=0 , i\\neq p}^{N-1} d(i). $$\n\n$^{\\text{∗}}$The closest taller tower can be on the left or on the right. For the tallest tower, this distance is undefined and should not be considered in the final sum.\n\n## Input\n\nThe first line contains the integer $N$. The second line contains the list of elements $H_0,\\dots,H_{N-1}$ of the array $H$ of heights, separated by spaces.\n\n## Output\n\nThe output should contain one line with the enlightenment score of the temple.\n\n**Limits**\n\n- $2 \\leq N \\leq 200\\,000$;\n- $0\\leq H_i \\leq 10^{18}$, for $i=0,\\dots, N-1$;\n\n## Note\n\n**Sample Explanation 1**\n\n- Distance of the 1st tower to the closest taller tower (4th tower): 3\n- Distance of the 2nd tower to the closest taller tower (1st tower): 1\n- Distance of the 3rd tower to the closest taller tower (2nd or 4th tower): 1\n- Distance of the 5th tower to the closest taller tower (4th tower): 1\n\nThe tallest tower (the 4th) is not considered. Hence, 3+1+1+1=6.\n\n**Sample Explanation 2**\n\n- Distance of the 1st tower to the closest taller tower (6th tower): 5\n- Distance of the 2nd tower to the closest taller tower (1st or 3rd tower): 1\n- Distance of the 3rd tower to the closest taller tower (1st tower): 2\n- Distance of the 4th tower to the closest taller tower (3rd tower): 1\n- Distance of the 5th tower to the closest taller tower (4th or 6th tower): 1\n- Distance of the 7th tower to the closest taller tower (6th or 8th tower): 1\n- Distance of the 8th tower to the closest taller tower (6th tower): 2\n\nThe tallest tower (the 6th) is not considered. Hence, 5+1+2+1+1+1+2=13.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/b3976d22c8fa8d7626739c78ff213869868d938e.png)\n\n你正在发掘一座古老印度神庙的遗迹。这座神庙的建筑十分奇特：你发现了排成一行的 $N$ 座塔，它们的高度各不相同（任意两座塔的高度都不相同），相邻两座塔之间的距离均为一米（假设每座塔的半径可以忽略不计）。\n\n在发掘过程中，你发现了一样或许能够解释这种奇特建筑的东西：建筑师的陵墓。墓上刻着如下墓志铭：\n\n* 啊，建庙之人，若求尽善尽美，当遍访每一座塔；对每座塔，求出它到最近的更高之塔的距离$^{\\text{∗}}$；将所有这些距离相加。若你遵循此指引，便能从结果中获得启悟，庙中的信仰亦将兴盛。 *\n\n你想知道如何计算这个总和，也就是神庙的“启悟值”。\n\n给定一个正整数 $N$，表示塔的数量，以及一个由 $N$ 个互不相同的非负整数组成的数组 $H$，表示各座塔的高度。$H_0$ 是最左侧的塔的高度，$H_1$ 是 $H_0$ 右侧的塔的高度，依此类推。最后，$H_{N-1}$ 是最右侧的塔的高度。注意，任意两座塔之间的距离（单位：米）等于它们在数组 $H$ 中的下标之差的绝对值。用 $p$ 表示 $H$ 中最高的塔的下标，并对每个 $i\\neq p$ 定义：$$ d(i) =\\min\\{ |i-j|\\mbox{: for every $j$ such that $H_j \\gt H_i$\\}.} $$ 注意，$d(p)$ 没有定义。于是，神庙的“启悟值”为 $$ \\sum_{i=0 , i\\neq p}^{N-1} d(i). $$\n\n$^{\\text{∗}}$最近的更高之塔可以位于左侧，也可以位于右侧。对于最高的塔，这个距离没有定义，因此不应计入最终的总和。\n\n## 输入格式\n\n第一行包含整数 $N$。第二行包含高度数组 $H$ 的各个元素 $H_0,\\dots,H_{N-1}$，以空格分隔。\n\n## 输出格式\n\n输出一行，包含神庙的启悟值。\n\n**数据范围**\n\n- $2 \\leq N \\leq 200\\,000$；\n- $0\\leq H_i \\leq 10^{18}$，其中 $i=0,\\dots, N-1$；\n\n## 说明\n\n**样例 1 解释**\n\n- 第 1 座塔到最近的更高之塔（第 4 座塔）的距离：3\n- 第 2 座塔到最近的更高之塔（第 1 座塔）的距离：1\n- 第 3 座塔到最近的更高之塔（第 2 座或第 4 座塔）的距离：1\n- 第 5 座塔到最近的更高之塔（第 4 座塔）的距离：1\n\n最高的塔（第 4 座）不计入总和。因此，3+1+1+1=6。\n\n**样例 2 解释**\n\n- 第 1 座塔到最近的更高之塔（第 6 座塔）的距离：5\n- 第 2 座塔到最近的更高之塔（第 1 座或第 3 座塔）的距离：1\n- 第 3 座塔到最近的更高之塔（第 1 座塔）的距离：2\n- 第 4 座塔到最近的更高之塔（第 3 座塔）的距离：1\n- 第 5 座塔到最近的更高之塔（第 4 座或第 6 座塔）的距离：1\n- 第 7 座塔到最近的更高之塔（第 6 座或第 8 座塔）的距离：1\n- 第 8 座塔到最近的更高之塔（第 6 座塔）的距离：2\n\n最高的塔（第 6 座）不计入总和。因此，5+1+2+1+1+1+2=13。",
+  "samples": [
+    {
+      "input": "5\n7 3 2 100 1\n",
+      "output": "6\n"
+    },
+    {
+      "input": "8\n45 13 18 10 8 56 17 19\n",
+      "output": "13\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:58:08.686Z",
+  "translatedAt": "2026-12-06T19:07:53.566Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

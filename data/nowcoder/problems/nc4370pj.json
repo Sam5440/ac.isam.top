@@ -4,14 +4,14 @@
   "contestId": "4370",
   "index": "J",
   "title": "Bob's Poor Math",
-  "titleZh": null,
+  "titleZh": "Bob 糟糕的数学",
   "url": "https://ac.nowcoder.com/acm/contest/4370/J",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 4000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nBob's math is really poor. He even doesn't know how does `carry' works in plus operation. In his world, the `plus' operation performed like this : ${9+5=4}$, ${99+99=88}$, ${5876+5576=342}$, ${5555+5555=0}$, ${1503+2503=3006}$, ${512 + 1314 = 1826}$. Oh how poor his math is and he could even be the problem setter. Tragedy.\n\nIn his world, there is a `Wish' data structure. Let's see how it works:\n\n- [*.] Initially, there will be a list of numbers to initialize the data structure. After initialization, game begins:\n- [1.] You may add a number to his data structure.\n\n$Add\\ x$\n\n- [2.] You may divide all the numbers in the data structure by ${10}$. (Note: it is integer division, for example, ${9 / 10 = 0}$, ${99 / 10 = 9}$, ${5876 / 10 = 587}$)\n\n$Shift$\n\n- [3.] You may query the largest result by given ${x}$ `plus' any number from his data structure.\n\n$Query\\ x$\n\n- [4.] You may query `sum' ( by his poor math ) of numbers between ${L}$ and ${R}$ inclusive. It means, you need to find all numbers ${x}$ in his data structure that can meet $L \\leq x \\leq R$, and conduct the `plus' one by one to get the `sum'.\n\n$Sum\\ L\\ R$\n\nCan you help naive Bob to implement data struct `Wish'?\n\n## 输入格式\n\nAt very beginning, there would be a number $\\mathbf{T}$ indicates the number of tests. ( $1 \\leq \\mathbf{T} \\leq 100$ )\\\nFor each test case:\\\nThe first line contains two integers ${N}$ and ${M}$ indicates the number of initial numbers and number of operstions. ($1 \\leq \\mathbf{N} \\leq 10,000$ and $1 \\leq \\mathbf{M} \\leq 10,000$)\\\nThe second line contains ${N}$ integers for the initial numbers $a_i$. $(0 \\leq a_i \\leq 2 \\times 10^9 )$ \\\nThe following ${M}$ lines would follow the operation format $\\#1$ to $\\#4$.\\\nFor the operations, $0 \\leq L \\leq R \\leq 2 \\times 10^9$ , $0 \\leq x \\leq 2 \\times 10^9$\n\n## 输出格式\n\nFor each test case, output one line containing \"Case #x:\", where x is the test case number (starting from 1).\\\nFor each operation ${Query}$ and ${Sum}$, output the answer",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nBob 的数学实在太差了。他甚至不知道加法中的进位是怎么回事。在他的世界里，`plus' 运算是这样的：${9+5=4}$，${99+99=88}$，${5876+5576=342}$，${5555+5555=0}$，${1503+2503=3006}$，${512 + 1314 = 1826}$。唉，他的数学这么差，居然还能当出题人。真是悲剧。\n\n在他的世界里，有一种名为 `Wish' 的数据结构。让我们看看它是如何工作的：\n\n- [*.] 最初，会给出一列数来初始化这个数据结构。初始化完成后，游戏开始：\n- [1.] 你可以向数据结构中添加一个数。\n\n$Add\\ x$\n\n- [2.] 你可以将数据结构中的所有数都除以 ${10}$。（注意：这里是整数除法，例如 ${9 / 10 = 0}$，${99 / 10 = 9}$，${5876 / 10 = 587}$）\n\n$Shift$\n\n- [3.] 给定 ${x}$，你可以查询将它与数据结构中的任意一个数进行 `plus' 运算所能得到的最大结果。\n\n$Query\\ x$\n\n- [4.] 你可以查询数值在 ${L}$ 到 ${R}$ 之间（包含两端）的所有数的 `sum'（按照他那糟糕的数学规则计算）。也就是说，你需要找出数据结构中所有满足 $L \\leq x \\leq R$ 的数 ${x}$，然后依次进行 `plus' 运算，得到它们的 `sum'。\n\n$Sum\\ L\\ R$\n\n你能帮助天真的 Bob 实现数据结构 `Wish' 吗？\n\n## 输入格式\n\n输入的最开始是一个数 $\\mathbf{T}$，表示测试用例的数量。（$1 \\leq \\mathbf{T} \\leq 100$）\\\n对于每个测试用例：\\\n第一行包含两个整数 ${N}$ 和 ${M}$，分别表示初始数的数量和操作次数。（$1 \\leq \\mathbf{N} \\leq 10,000$ 且 $1 \\leq \\mathbf{M} \\leq 10,000$）\\\n第二行包含 ${N}$ 个整数，表示初始的数 $a_i$。$(0 \\leq a_i \\leq 2 \\times 10^9 )$ \\\n接下来的 ${M}$ 行，每行按照操作 $\\#1$ 到 $\\#4$ 的格式给出一个操作。\\\n对于所有操作，都有 $0 \\leq L \\leq R \\leq 2 \\times 10^9$，$0 \\leq x \\leq 2 \\times 10^9$\n\n## 输出格式\n\n对于每个测试用例，先输出一行 \"Case #x:\"，其中 x 是测试用例编号（从 1 开始）。\\\n对于每个 ${Query}$ 和 ${Sum}$ 操作，输出答案。",
   "samples": [
     {
       "input": "1\n4 5\n1 2 88 29\nAdd 44\nQuery 71\nShift\nSum 0 10\nQuery 91",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:52:09.089Z"
+  "fetchedAt": "2026-12-06T17:52:09.089Z",
+  "translatedAt": "2026-12-06T19:58:41.232Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

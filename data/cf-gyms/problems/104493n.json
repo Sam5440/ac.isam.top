@@ -1,0 +1,26 @@
+{
+  "id": "104493n",
+  "platform": "cf-gyms",
+  "contestId": 104493,
+  "index": "N",
+  "title": "Ziftawi's Tree",
+  "titleZh": "Ziftawi 的树",
+  "url": "https://codeforces.com/gym/104493/problem/N",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Yaman and Ziftawi were good friends who shared a love for nature, Ziftawi had a magnificent tree in his backyard, a connected graph with no cycles and a value assigned to each node. The tree was a symbol of their friendship, bringing them joy and tranquility.\n\nOne day, Yaman, driven by curiosity, decided to play a mischievous prank on Ziftawi. He secretly stole the entire tree, leaving behind only the root node with the number $1$ which has the value of $x$. Yaman regrets his actions and is determined to fix his mistake by restoring the tree with your help.\n\nYou will be given $q$ queries of three types:\n\n- $1$ $u$ $y$ $-$ Assuming the tree initially has $n$ nodes, you should add a node with the number $n + 1$ and a value of $y$ as a child of node $u$.For example: if the tree initially has $10$ nodes, and the children of node $1$ are $[2, 3, 5]$, when you add a new node as a child of the node $1$, its children will be: $[2, 3, 5, 11]$\n- $2$ $l$ $r$ $-$ Consider an array $b$ that represents the *DFS ORDER* of the current tree starting from node $1$, you need to reverse the values of the nodes appearing in the array $b$ from index $l$ to index $r$.\n- $3$ $u$ $-$ Print the value of the node $u$.\n\nA *DFS ORDER* is an array $b$ that represents the ordering of the nodes in a rooted tree, constructed by recursively calling a DFS procedure starting from the root. When called on a given node $v$, the procedure does the following:\n\n1. Append $v$ to array $b$.\n2. Traverse the sorted list of node $v$ children and recursively calls DFS-procedure on each child, except for node $u$ if $v$ was reached directly from $u$.\n\n## Input\n\nThe first line contains two integers $x, q$ $(1 \\le x, q \\le 10^5)$, the value of the node number $1$, and the number of queries.\n\nThe next $q$ lines contain the queries as follows:\n\nIf the $i$-th query type is $1$ then it will be followed by two numbers $u$, $y$ $(1 \\le u, y \\le 10^5)$, the parent node, the value of the child node (It is guaranteed that the node $u$ has been added to the tree)\n\nIf the $i$-th query type is $2$ then it will be followed by two numbers $l$, $r$ $(1 \\le l \\le r \\le 10^5)$, the boundaries of the range that we want to reverse its values (It is guaranteed that $l, r$ is less than or equal to the number of nodes in the current tree)\n\nIf the $i$-th query type is $3$ then it will be followed by one number $u$ $(1 \\le u \\le 10^5)$, the number of the node that you have to print its value (It is guaranteed that the node $u$ has been added to the tree)\n\n## Output\n\nFor each query of type $3$ print the value of the node $u$ in that query.",
+  "statementZhMd": "<statement>\nYaman 和 Ziftawi 是一对热爱自然的好朋友。Ziftawi 的后院里有一棵壮丽的树，也就是一个没有环的连通图，每个节点都有一个值。这棵树是他们友谊的象征，为他们带来了欢乐与宁静。\n\n一天，Yaman 出于好奇，决定对 Ziftawi 来一场恶作剧。他偷偷地偷走了整棵树，只留下编号为 $1$、值为 $x$ 的根节点。Yaman 对自己的行为感到后悔，决心在你的帮助下恢复这棵树，弥补自己的过错。\n\n你将得到 $q$ 次操作，操作共有三种类型：\n\n- $1$ $u$ $y$ $-$ 假设操作前树中有 $n$ 个节点，你需要添加一个编号为 $n + 1$、值为 $y$ 的节点，作为节点 $u$ 的子节点。例如：如果操作前树中有 $10$ 个节点，且节点 $1$ 的子节点为 $[2, 3, 5]$，那么在为节点 $1$ 添加一个新的子节点后，它的子节点将变为：$[2, 3, 5, 11]$\n- $2$ $l$ $r$ $-$ 设数组 $b$ 表示从节点 $1$ 开始遍历当前树得到的 *DFS 序*，你需要将数组 $b$ 中下标从 $l$ 到 $r$ 的节点的值反转。\n- $3$ $u$ $-$ 输出节点 $u$ 的值。\n\n*DFS 序*是一个表示有根树中节点访问顺序的数组 $b$，通过从根节点开始递归调用 DFS 过程构造。当在节点 $v$ 上调用该过程时，会执行以下步骤：\n\n1. 将 $v$ 追加到数组 $b$ 的末尾。\n2. 按编号从小到大的顺序遍历节点 $v$ 的子节点列表，并对每个子节点递归调用 DFS 过程；如果是从节点 $u$ 直接到达 $v$ 的，则跳过节点 $u$。\n\n## 输入格式\n\n第一行包含两个整数 $x, q$ $(1 \\le x, q \\le 10^5)$，分别表示编号为 $1$ 的节点的值和操作次数。\n\n接下来 $q$ 行按如下格式给出操作：\n\n如果第 $i$ 次操作的类型为 $1$，则其后有两个数 $u$, $y$ $(1 \\le u, y \\le 10^5)$，分别表示父节点的编号和子节点的值（保证节点 $u$ 已经加入树中）。\n\n如果第 $i$ 次操作的类型为 $2$，则其后有两个数 $l$, $r$ $(1 \\le l \\le r \\le 10^5)$，表示需要反转节点值的区间边界（保证 $l, r$ 均不超过当前树中的节点数）。\n\n如果第 $i$ 次操作的类型为 $3$，则其后有一个数 $u$ $(1 \\le u \\le 10^5)$，表示需要输出其值的节点编号（保证节点 $u$ 已经加入树中）。\n\n## 输出格式\n\n对于每次类型为 $3$ 的操作，输出该次操作中节点 $u$ 的值。\n</statement>",
+  "samples": [
+    {
+      "input": "5 8\n1 1 6\n1 1 7\n1 3 8\n2 1 4\n3 1\n3 2\n3 3\n3 4\n",
+      "output": "8\n7\n6\n5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T20:00:13.792Z",
+  "translatedAt": "2026-12-06T20:15:28.666Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

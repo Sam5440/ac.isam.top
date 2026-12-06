@@ -1,0 +1,26 @@
+{
+  "id": "105358d",
+  "platform": "cf-gyms",
+  "contestId": 105358,
+  "index": "D",
+  "title": "Query on Tree",
+  "titleZh": "树上查询",
+  "url": "https://codeforces.com/gym/105358/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 512,
+  "statementMd": "Given a rooted tree with $n$ nodes, where the root is node $r=1$, each node has an associated weight $a_i$.\n\nThe distance between two nodes in the tree is defined as the number of edges on the shortest path between them.\n\nThe subtree of a node $x$ is defined as the set of all nodes $y$ such that the shortest path from $y$ to the root $r$ passes through $x$.\n\nYou need to support the following three types of operations:\n\n1. Given $x$, $k$, and $v$, for each node $y$ at a distance exactly $k$ from $x$, update $a_y$ to $a_y+v$, then output the maximum of $a_y$.\n\n2. Given $x$, $k$, and $v$, for each node $y$ at a distance of at most $k$ from $x$, update $a_y$ to $a_y+v$, then output the maximum of $a_y$.\n\n3. Given $x$ and $v$, update $a_y$ to $a_y+v$ for every node $y$ in the subtree of $x$, then output the maximum of $a_y$.\n\n## Input\n\nThe first line contains an integer $T$ $(1 \\leq T \\leq 10^4)$, representing the number of test cases.\n\nFor each test case, the first line contains two integers $n$ and $q$ $(1 \\leq n, q \\leq 2 \\times 10^5)$, representing the number of nodes in the tree and the number of operations.\n\nThe second line contains $n$ integers $a_1, a_2, \\cdots, a_n$ $(-10^{14} \\leq a_i \\leq 10^{14})$, representing the weight of each node.\n\nThe next $n-1$ lines each contain two integers $x$ and $y$ $(1 \\leq x, y \\leq n$, $x \\neq y)$, representing an edge in the tree.\n\nThe next $q$ lines describe the operations. Each line contains three or four integers $o, x, v$ or $o, x, k, v$ $(o\\in \\{1,2,3\\}$, $1\\leq x\\leq n$, $0\\leq k \\lt 10$, $-10^{9}\\leq v\\leq 10^{9})$, representing the operation type and its parameters.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $5 \\times 10^5$, and the sum of $q$ over all test cases does not exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case, output $q$ lines, each containing an integer representing the result of the corresponding operation. If no valid node $y$ exists, output $\\texttt{GG}$.\n\n## Note\n\nThe initial node weights are $a = [1, 2, 1, 3, 2]$.\n\nAfter the 1st operation, the weights remain $a = [1, 2, 1, 3, 2]$.\n\nAfter the 2nd operation, the weights become $a = [4, 2, 4, 6, 2]$.\n\nAfter the 3rd operation, the weights become $a = [4, 2, 4, 1, -3]$.\n\nAfter the 4th operation, the weights become $a = [4, 5, 4, 4, 0]$.\n\nAfter the 5th operation, the weights become $a = [4, 4, 3, 3, -1]$.",
+  "statementZhMd": "给定一棵有 $n$ 个节点的有根树，根节点为 $r=1$，每个节点都有一个权值 $a_i$。\n\n树上两个节点之间的距离定义为它们之间最短路径上的边数。\n\n节点 $x$ 的子树定义为所有满足以下条件的节点 $y$ 的集合：从 $y$ 到根节点 $r$ 的最短路径经过 $x$。\n\n你需要支持以下三种操作：\n\n1. 给定 $x$、$k$ 和 $v$，对于每个与 $x$ 的距离恰好为 $k$ 的节点 $y$，将 $a_y$ 更新为 $a_y+v$，然后输出这些节点的 $a_y$ 的最大值。\n\n2. 给定 $x$、$k$ 和 $v$，对于每个与 $x$ 的距离不超过 $k$ 的节点 $y$，将 $a_y$ 更新为 $a_y+v$，然后输出这些节点的 $a_y$ 的最大值。\n\n3. 给定 $x$ 和 $v$，对于 $x$ 的子树中的每个节点 $y$，将 $a_y$ 更新为 $a_y+v$，然后输出这些节点的 $a_y$ 的最大值。\n\n## 输入格式\n\n第一行包含一个整数 $T$ $(1 \\leq T \\leq 10^4)$，表示测试用例的数量。\n\n对于每个测试用例，第一行包含两个整数 $n$ 和 $q$ $(1 \\leq n, q \\leq 2 \\times 10^5)$，分别表示树的节点数和操作数。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\cdots, a_n$ $(-10^{14} \\leq a_i \\leq 10^{14})$，表示每个节点的权值。\n\n接下来 $n-1$ 行，每行包含两个整数 $x$ 和 $y$ $(1 \\leq x, y \\leq n$, $x \\neq y)$，表示树上的一条边。\n\n接下来 $q$ 行描述各次操作。每行包含三个或四个整数 $o, x, v$ 或 $o, x, k, v$ $(o\\in \\{1,2,3\\}$, $1\\leq x\\leq n$, $0\\leq k \\lt 10$, $-10^{9}\\leq v\\leq 10^{9})$，表示操作类型及其参数。\n\n保证所有测试用例的 $n$ 之和不超过 $5 \\times 10^5$，所有测试用例的 $q$ 之和不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出 $q$ 行，每行包含一个整数，表示对应操作的结果。如果不存在满足条件的节点 $y$，则输出 $\\texttt{GG}$。\n\n## 说明\n\n节点的初始权值为 $a = [1, 2, 1, 3, 2]$。\n\n第 1 次操作后，权值仍为 $a = [1, 2, 1, 3, 2]$。\n\n第 2 次操作后，权值变为 $a = [4, 2, 4, 6, 2]$。\n\n第 3 次操作后，权值变为 $a = [4, 2, 4, 1, -3]$。\n\n第 4 次操作后，权值变为 $a = [4, 5, 4, 4, 0]$。\n\n第 5 次操作后，权值变为 $a = [4, 4, 3, 3, -1]$。",
+  "samples": [
+    {
+      "input": "1\n5 5\n1 2 1 3 2\n1 2\n2 3\n2 4\n4 5\n2 2 1 0\n1 2 1 3\n3 4 -5\n2 5 2 3\n3 2 -1\n",
+      "output": "3\n6\n1\n5\n4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:24:38.545Z",
+  "translatedAt": "2026-12-06T19:36:45.628Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

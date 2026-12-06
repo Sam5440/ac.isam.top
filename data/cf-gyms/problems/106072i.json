@@ -1,0 +1,26 @@
+{
+  "id": "106072i",
+  "platform": "cf-gyms",
+  "contestId": 106072,
+  "index": "I",
+  "title": "DAG Query",
+  "titleZh": "有向无环图查询",
+  "url": "https://codeforces.com/gym/106072/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "This is an interactive problem.\n\nGiven a directed acyclic graph (DAG) with $n$ vertices and $m$ edges, each edge has an associated weight.\n\nThere may be multiple paths between any pair of vertices $s$ and $t$. We define the weight of a path as the product of the weights of all edges along that path. Let $f(s,t,c)$ denote the sum of the path weights of all distinct paths from $s$ to $t$ after multiplying the weight of every edge in the graph by $c$. Since the result can be extremely large, $f(s,t,c)$ is taken modulo $998244353$.\n\nXiao M will inform you of the structure of the DAG in advance (excluding the edge weights).\n\nYou may provide parameters $s$, $t$, and $c$; the interactor will return the value of $f(s,t,c)$. You are allowed to make at most $999$ such queries to obtain certain information about the graph. After several query cycles, the interactor will provide a parameter $k$, and you need to determine the value of $f(1,n,k)$.\n\n## Input\n\nThe first line contains two positive integers $n$ and $m$ $(1 \\leq n \\leq 1000,1 \\leq m \\leq 5000)$, where $n$ represents the number of vertices in the graph and $m$ represents the number of edges.\n\nIn the following $m$ lines, each line contains two positive integers $x$ and $y$ $(1 \\leq x,y \\leq 1000)$, indicating that there is a directed edge from vertex $x$ to vertex $y$ in the graph. It is guaranteed that the graph is a Directed Acyclic Graph (DAG).\n\n## Interaction\n\nFor each query, you need to output in the format $\\texttt{? s t c}$ $(1\\leq s,t\\leq n,0\\leq c \\lt 998244353)$ where $s,t,c$ are all integers, and the interactor will return the answer of $f(s,t,c)$.\n\nWhen you are confident that the information you have is sufficient to answer the query, output $\\texttt{!}$, and the interactor will return a integer parameter $k$ $(0\\leq k \\lt 998244353)$, which means you are asked for the weight of $f(1,n,k)$.\n\nYou need to output the result of $f(1,n,k)$.\n\nAfter printing a query or the answer, do not forget to output the end of the line and flush the output. Otherwise, you will get the verdict Idleness Limit Exceeded. To do this, use:\n\n$\\texttt{fflush(stdout)}$ or $\\texttt{cout.flush()}$ in C++; $\\texttt{System.out.flush()}$ in Java; $\\texttt{flush(output)}$ in Pascal; $\\texttt{stdout.flush()}$ in Python; see the documentation for other languages.",
+  "statementZhMd": "这是一道交互题。\n\n给定一张有 $n$ 个顶点和 $m$ 条边的有向无环图（DAG），每条边都有一个权值。\n\n任意两个顶点 $s$ 和 $t$ 之间可能存在多条路径。我们定义一条路径的权值为该路径上所有边的权值之积。将图中每条边的权值都乘以 $c$ 后，记从 $s$ 到 $t$ 的所有不同路径的权值之和为 $f(s,t,c)$。由于结果可能非常大，$f(s,t,c)$ 对 $998244353$ 取模。\n\n小 M 会提前告知你这张 DAG 的结构（不包含边权）。\n\n你可以给出参数 $s$、$t$ 和 $c$，交互器会返回 $f(s,t,c)$ 的值。你最多可以进行 $999$ 次这样的询问，以获取关于这张图的部分信息。经过若干轮询问后，交互器会给出一个参数 $k$，你需要确定 $f(1,n,k)$ 的值。\n\n## 输入格式\n\n第一行包含两个正整数 $n$ 和 $m$ $(1 \\leq n \\leq 1000,1 \\leq m \\leq 5000)$，其中 $n$ 表示图中的顶点数，$m$ 表示边数。\n\n接下来的 $m$ 行，每行包含两个正整数 $x$ 和 $y$ $(1 \\leq x,y \\leq 1000)$，表示图中有一条从顶点 $x$ 指向顶点 $y$ 的有向边。保证该图是有向无环图（DAG）。\n\n## 交互\n\n对于每次询问，你需要按照格式 $\\texttt{? s t c}$ $(1\\leq s,t\\leq n,0\\leq c \\lt 998244353)$ 输出，其中 $s,t,c$ 均为整数，交互器会返回 $f(s,t,c)$ 的值。\n\n当你确信已经获取了足够的信息来回答问题时，输出 $\\texttt{!}$，交互器会返回一个整数参数 $k$ $(0\\leq k \\lt 998244353)$，表示要求你计算 $f(1,n,k)$ 的值。\n\n你需要输出 $f(1,n,k)$ 的结果。\n\n输出询问或答案后，不要忘记输出换行符并刷新输出缓冲区。否则，你将得到 Idleness Limit Exceeded 的评测结果。你可以使用以下方式刷新输出缓冲区：\n\nC++ 中使用 $\\texttt{fflush(stdout)}$ 或 $\\texttt{cout.flush()}$；Java 中使用 $\\texttt{System.out.flush()}$；Pascal 中使用 $\\texttt{flush(output)}$；Python 中使用 $\\texttt{stdout.flush()}$；其他语言请参阅相应文档。",
+  "samples": [
+    {
+      "input": "3 3\n1 2\n2 3\n1 3\n\n1\n\n2\n\n12\n\n123\n",
+      "output": "? 1 2 1\n\n? 2 3 1\n\n? 1 3 1\n\n!\n\n31488\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:20:06.201Z",
+  "translatedAt": "2026-12-06T18:41:56.919Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

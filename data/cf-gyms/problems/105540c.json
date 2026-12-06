@@ -1,0 +1,30 @@
+{
+  "id": "105540c",
+  "platform": "cf-gyms",
+  "contestId": 105540,
+  "index": "C",
+  "title": "The Empress",
+  "titleZh": "女皇",
+  "url": "https://codeforces.com/gym/105540/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "**Note: This is the inverse version of problem \"The Emperor\" with differences in constraints.**\n\nCapoo invented an interesting language named Push-Pop. This language is an interpreted language. The interpreter starts with an empty stack with infinite capacity and reads the first instruction of the custom program. There are only two kinds of instructions in this language:\n\n- `POP a GOTO x; PUSH b GOTO y`If the top element of the stack is $a$, then pop the stack once and transfer the control flow to the $x$-th instruction (which means the next instruction will be the $x$-th). Otherwise, push an element $b$ into the stack and transfer the control flow to the $y$-th instruction.\n- `HALT; PUSH b GOTO y`If the stack is empty, halt the whole program after executing this instruction. Otherwise, push an element $b$ into the stack and transfer the control flow to the $y$-th instruction.\n\nCapoo wants to construct a Push-Pop program that halts after executing **exactly $k$ instructions**. Due to the naive implementation of the interpreter, a program can contain **at most $64$ instructions**.\n\n## Input\n\nThe only line contains a single integer $k$ ($1\\le k \\le 2^{31} - 1$, $k$ is odd).\n\n## Output\n\nThe first line contains an integer $n ~(1\\le n\\le 64)$ denoting the number of instructions, and then follows $n$ lines denoting the Push-Pop program. For each instruction, $1\\le a,b\\le 128,~ 1\\le x,y\\le n$ should hold.\n\nIt is guaranteed that a solution exists for given input.\n\n## Note\n\nFor the second example, instructions are: 1(`PUSH`), 2(`PUSH`), 3(`POP`), 4(`POP`), 2(`HALT`).\n\nKey differences in constraints comparing to \"The Emperor\":\n\n- $n \\leq 64$;\n- The solution will always exists for given input;\n- Program should halt in **exactly** $k$ instructions, **not** to be considered modulo $998\\,244\\,353$.",
+  "statementZhMd": "**注意：本题是「The Emperor」的逆向版本，约束条件有所不同。**\n\nCapoo 发明了一种有趣的语言，名为 Push-Pop。这是一种解释型语言。解释器从一个容量无限的空栈开始，读取自定义程序的第一条指令。这种语言只有两类指令：\n\n- `POP a GOTO x; PUSH b GOTO y`如果栈顶元素为 $a$，则弹出栈顶元素，并将控制流转移至第 $x$ 条指令（即下一条执行的指令为第 $x$ 条）。否则，将元素 $b$ 压入栈中，并将控制流转移至第 $y$ 条指令。\n- `HALT; PUSH b GOTO y`如果栈为空，则执行此条指令后终止整个程序。否则，将元素 $b$ 压入栈中，并将控制流转移至第 $y$ 条指令。\n\nCapoo 想构造一个 Push-Pop 程序，使其在执行**恰好 $k$ 条指令**后终止。由于解释器的实现较为简陋，一个程序**最多只能包含 $64$ 条指令**。\n\n## 输入格式\n\n唯一一行包含一个整数 $k$（$1\\le k \\le 2^{31} - 1$，$k$ 为奇数）。\n\n## 输出格式\n\n第一行包含一个整数 $n ~(1\\le n\\le 64)$，表示指令条数，接下来的 $n$ 行描述这个 Push-Pop 程序。对于每条指令，都应满足 $1\\le a,b\\le 128,~ 1\\le x,y\\le n$。\n\n保证对于给定的输入，存在一个解。\n\n## 说明\n\n对于第二个样例，执行的指令依次为：1（`PUSH`）、2（`PUSH`）、3（`POP`）、4（`POP`）、2（`HALT`）。\n\n与「The Emperor」相比，约束条件的主要区别如下：\n\n- $n \\leq 64$；\n- 对于给定的输入，总是存在一个解；\n- 程序应在执行**恰好** $k$ 条指令后终止，**不对** $998\\,244\\,353$ 取模。",
+  "samples": [
+    {
+      "input": "1\n",
+      "output": "1\nHALT; PUSH 1 GOTO 1\n"
+    },
+    {
+      "input": "5\n",
+      "output": "5\nPOP 1 GOTO 2; PUSH 1 GOTO 2\nHALT; PUSH 1 GOTO 3\nPOP 1 GOTO 4; PUSH 2 GOTO 4\nPOP 1 GOTO 2; PUSH 2 GOTO 4\nHALT; PUSH 99 GOTO 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:20:41.585Z",
+  "translatedAt": "2026-12-06T19:34:21.461Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

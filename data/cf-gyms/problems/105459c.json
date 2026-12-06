@@ -1,0 +1,26 @@
+{
+  "id": "105459c",
+  "platform": "cf-gyms",
+  "contestId": 105459,
+  "index": "C",
+  "title": "Giving Directions in Harbin",
+  "titleZh": "在哈尔滨指路",
+  "url": "https://codeforces.com/gym/105459/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "In some regions, people are more accustomed to giving directions using cardinal directions, such as: go south to the second intersection, then head east to the first intersection. However, due to the complex road network planning in Harbin, many streets do not align perfectly with cardinal directions. Thus, if you provide directions using absolute directions to someone who has lived in Harbin for a long time, they may struggle to understand your intended route.\n\nIn Harbin, people are more accustomed to using relative directions to give guidance. For the same location, a Harbin resident might first instruct you to face south, and then say: walk straight along the road to the second intersection, then turn left, and then straight to the first intersection.\n\nTo address this difference, you decide to write a program that converts the direction-giving style using cardinal directions into the style preferred by Harbin residents. Of course, using a real map of Harbin would be too complicated, so in this problem, you can assume the map is an infinitely large grid.\n\n## Input\n\nThe first line contains an integer $T$ ($1 \\le T \\le 10^4$), indicating the number of test cases.\n\nFor each test case, the first line contains an integer $n$ ($1 \\le n \\le 10$), indicating the number of direction instructions.\n\nThe next $n$ lines each describe an instruction in absolute position, consisting of a character $d$ ($d\\in\\{\\texttt{N}, \\texttt{S}, \\texttt{W}, \\texttt{E}\\}$) and an integer $x$ ($1 \\le x \\le 10$), indicating \"go to the $x$-th intersection in the $d$ direction.\" Here, $\\texttt{N}$ represents north, $\\texttt{S}$ represents south, $\\texttt{W}$ represents west, and $\\texttt{E}$ represents east.\n\nIt is guaranteed that two consecutive instructions will not have the same direction or opposite directions (north and south are opposite, as are west and east).\n\n## Output\n\nFor each test case, the first line outputs an integer $m$ ($1 \\le m \\le 20$) and a character $f$ ($f \\in \\{\\texttt{N}, \\texttt{S}, \\texttt{W}, \\texttt{E}\\}$), representing the number of instructions in Harbin style and the initial facing direction, with the same meanings for directions as in the input.\n\nNext, output $m$ lines. Each line starts with a character $g \\in \\{\\texttt{Z}, \\texttt{L}, \\texttt{R}\\}$, where $\\texttt{Z}$ means to go straight, $\\texttt{L}$ means to turn left, and $\\texttt{R}$ means to turn right. If the character is $\\texttt{Z}$, the line must also include an integer $y$ ($1 \\le y \\le 100$), representing going straight to the $y$-th intersection. The first output instruction must start with $\\texttt{Z}$. Consecutive instructions cannot have the same character $g$, and $\\texttt{L}$ and $\\texttt{R}$ instructions cannot be adjacent.\n\nIn this problem, you do not need to minimize $m$. If there are multiple ways to reach the same destination, any valid solution is acceptable.",
+  "statementZhMd": "<statement>\n在一些地区，人们更习惯使用东、南、西、北这样的方位来指路，例如：向南走到第二个路口，然后向东走到第一个路口。然而，由于哈尔滨的路网规划较为复杂，许多街道并不完全沿着正东、正南、正西、正北的方向延伸。因此，如果你使用绝对方向给一个在哈尔滨生活了很久的人指路，对方可能很难理解你所描述的路线。\n\n在哈尔滨，人们更习惯使用相对方向来指路。对于同一个地点，哈尔滨人可能会先让你面朝南，然后说：沿着路直走到第二个路口，然后左转，再直走到第一个路口。\n\n为了解决这种差异，你决定编写一个程序，将使用东、南、西、北指路的方式转换成哈尔滨人习惯的方式。当然，使用真实的哈尔滨地图会过于复杂，因此在本题中，你可以假设地图是一个无限大的网格。\n\n## 输入格式\n\n第一行包含一个整数 $T$ ($1 \\le T \\le 10^4$)，表示测试用例的数量。\n\n对于每个测试用例，第一行包含一个整数 $n$ ($1 \\le n \\le 10$)，表示指路指令的数量。\n\n接下来 $n$ 行，每行描述一条使用绝对方向的指令，由一个字符 $d$ ($d\\in\\{\\texttt{N}, \\texttt{S}, \\texttt{W}, \\texttt{E}\\}$) 和一个整数 $x$ ($1 \\le x \\le 10$) 组成，表示“沿 $d$ 方向走到第 $x$ 个路口”。其中，$\\texttt{N}$ 表示北，$\\texttt{S}$ 表示南，$\\texttt{W}$ 表示西，$\\texttt{E}$ 表示东。\n\n保证相邻两条指令的方向既不相同，也不相反（南与北相反，东与西相反）。\n\n## 输出格式\n\n对于每个测试用例，第一行输出一个整数 $m$ ($1 \\le m \\le 20$) 和一个字符 $f$ ($f \\in \\{\\texttt{N}, \\texttt{S}, \\texttt{W}, \\texttt{E}\\}$)，分别表示哈尔滨式指路指令的数量和初始朝向，方向字符的含义与输入中相同。\n\n接下来输出 $m$ 行。每行以一个字符 $g \\in \\{\\texttt{Z}, \\texttt{L}, \\texttt{R}\\}$ 开头，其中 $\\texttt{Z}$ 表示直走，$\\texttt{L}$ 表示左转，$\\texttt{R}$ 表示右转。如果该字符为 $\\texttt{Z}$，则该行还必须包含一个整数 $y$ ($1 \\le y \\le 100$)，表示直走到第 $y$ 个路口。输出的第一条指令必须以 $\\texttt{Z}$ 开头。相邻指令的字符 $g$ 不能相同，且 $\\texttt{L}$ 和 $\\texttt{R}$ 指令不能相邻。\n\n本题不要求最小化 $m$。如果有多种方式可以到达同一个目的地，输出任意一种合法方案即可。\n</statement>",
+  "samples": [
+    {
+      "input": "1\n2\nS 2\nE 1\n",
+      "output": "3 S\nZ 2\nL\nZ 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:22:29.509Z",
+  "translatedAt": "2026-12-06T19:35:59.620Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

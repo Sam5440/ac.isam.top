@@ -1,0 +1,42 @@
+{
+  "id": "105540g",
+  "platform": "cf-gyms",
+  "contestId": 105540,
+  "index": "G",
+  "title": "The Wheel of Fortune",
+  "titleZh": "命运之轮",
+  "url": "https://codeforces.com/gym/105540/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 7000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*The Hierophant* and *The High Priestess* are fascinated by the mysteries of the universe. To explore some of these mysteries on Earth — apparently a part of the universe, they used a strange wheel to study the effect of gravity on random processes.\n\nThe wheel is a convex polygon, divided into several triangular regions by lines connecting the center of rotation to each vertex, with each triangular region representing a prize. After spinning the wheel, the prize is determined by the region directly below the stopping position. An unbiased wheel has its center of rotation at its centroid, making the final winning position dependent solely on the angle occupied by each region. Unfortunately, the wheel here may be biased: when the center of rotation is not at the centroid, the result of the wheel is **always** directed from the center of rotation to the centroid.\n\nClearly, a biased wheel is boring. To make various wheels meaningful, *The Hierophant* decided to perturb the result in the following way: placing a small magnetic weight at a **uniformly random** position within the wheel's area (considered as a point mass located inside the convex polygon) will change the centroid, thus affecting the result.\n\n![image](https://espresso.codeforces.com/396619e68af21f13fb47a4d23dd7a9e78e7317c3.png) The first sample: the case without a magnet, and a possible case where the magnet changes the result.\n\nThe mass of the magnet is $w$, and the mass per unit area of the wheel is uniformly $1$. The *High Priestess* wants to know the probability that each region becomes the final winning region after the aforementioned perturbation.\n\nIt can be shown that the set of configurations where the wheel fails to uniquely determine the winning region (e.g., the center of rotation coincides with the centroid or lies on the boundary) has measure $0$, so you can safely ignore such cases.\n\n## Input\n\nThe first line contains two integers $n, w ~(3 \\leq n \\leq 100000, 1 \\leq w \\leq 10^9)$, representing the number of vertices of the wheel and the mass of the magnet.\n\nThe next $n$ lines each contain two integers $x_i, y_i ~ (|x_i|, |y_i| \\leq 30000)$, representing the coordinates of the $i$-th vertex of the wheel, given in counterclockwise order along the boundary.\n\nThe last line contains two integers $O_x, O_y ~ (|O_x|, |O_y| \\leq 30000)$, representing the coordinates of the center of rotation, which is strictly inside the convex polygon.\n\nThe vertices of the wheel are all distinct, but three points may be collinear: it is guaranteed that when three adjacent points $u, v = (u \\bmod n) + 1, w = (v \\bmod n) + 1$ are collinear, point $v$ is strictly on the segment connecting $u$ and $w$, which ensures that all interior angles are within the range $(0, \\pi]$.\n\nIt is guaranteed that the area $S$ of the wheel satisfies: $\\max \\left\\{ \\frac S w, \\frac w S \\right\\} \\leq 1000$.\n\n## Output\n\nOutput $n$ lines, each containing a real number $p_i$, representing the probability that the region bounded by the line connecting the $i$-th vertex and the $(i \\bmod n) + 1$-th vertex is the final winning region. The answer will be considered correct if it has an absolute or relative error not exceeding $10^{-6}$.",
+  "statementZhMd": "*教皇*和*女祭司*对宇宙的奥秘十分着迷。为了在地球上——显然，地球也是宇宙的一部分——探索其中的一些奥秘，他们使用了一个奇特的转盘，研究重力对随机过程的影响。\n\n转盘是一个凸多边形，从旋转中心向各个顶点连线，将其划分为若干三角形区域，每个三角形区域代表一种奖品。转动转盘后，停下时位于正下方的区域决定了获得的奖品。无偏转盘的旋转中心与质心重合，因此最终获奖区域仅取决于各个区域所占的角度。不幸的是，这里的转盘可能有偏：当旋转中心与质心不重合时，转盘的结果**总是**由从旋转中心指向质心的方向决定。\n\n显然，有偏的转盘很无聊。为了让各种转盘都变得有意义，*教皇*决定用以下方式扰动结果：在转盘内部**均匀随机**选取一个位置，放置一枚小磁性砝码（将其视为位于凸多边形内部的一个质点），以改变质心，从而影响结果。\n\n![image](https://espresso.codeforces.com/396619e68af21f13fb47a4d23dd7a9e78e7317c3.png) 第一个样例：未放置磁铁时的情况，以及磁铁改变结果的一种可能情况。\n\n磁铁的质量为 $w$，转盘的单位面积质量均为 $1$。*女祭司*想知道，经过上述扰动后，每个区域成为最终获奖区域的概率。\n\n可以证明，转盘无法唯一确定获奖区域的情形（例如旋转中心与质心重合，或位于边界上）所组成的集合的测度为 $0$，因此你可以放心忽略这些情况。\n\n## 输入格式\n\n第一行包含两个整数 $n, w ~(3 \\leq n \\leq 100000, 1 \\leq w \\leq 10^9)$，分别表示转盘的顶点数和磁铁的质量。\n\n接下来 $n$ 行，每行包含两个整数 $x_i, y_i ~ (|x_i|, |y_i| \\leq 30000)$，表示转盘第 $i$ 个顶点的坐标。各顶点按沿边界的逆时针顺序给出。\n\n最后一行包含两个整数 $O_x, O_y ~ (|O_x|, |O_y| \\leq 30000)$，表示旋转中心的坐标。旋转中心严​​格位于凸多边形内部。\n\n转盘的所有顶点互不相同，但可能有三点共线：保证当三个相邻顶点 $u, v = (u \\bmod n) + 1, w = (v \\bmod n) + 1$ 共线时，点 $v$ 严格位于连接 $u$ 和 $w$ 的线段上，从而保证所有内角均在 $(0, \\pi]$ 范围内。\n\n保证转盘的面积 $S$ 满足：$\\max \\left\\{ \\frac S w, \\frac w S \\right\\} \\leq 1000$。\n\n## 输出格式\n\n输出 $n$ 行，每行包含一个实数 $p_i$，表示由第 $i$ 个顶点和第 $(i \\bmod n) + 1$ 个顶点之间的连线所界定的区域成为最终获奖区域的概率。若答案的绝对误差或相对误差不超过 $10^{-6}$，则视为正确。",
+  "samples": [
+    {
+      "input": "5 5\n1 0\n3 0\n4 2\n2 4\n0 2\n2 2\n",
+      "output": "0.313777778\n0.235555556\n0.107555556\n0.107555556\n0.235555556\n"
+    },
+    {
+      "input": "8 8\n0 0\n1 0\n2 0\n2 1\n2 2\n1 2\n0 2\n0 1\n1 1\n",
+      "output": "0.125000000\n0.125000000\n0.125000000\n0.125000000\n0.125000000\n0.125000000\n0.125000000\n0.125000000\n"
+    },
+    {
+      "input": "3 3\n-1 -10\n1 -10\n0 1\n0 0\n",
+      "output": "1.000000000\n0.000000000\n0.000000000\n"
+    },
+    {
+      "input": "4 36000000\n-30000 -30000\n30000 -30000\n30000 30000\n-30000 30000\n1 0\n",
+      "output": "0.249998611\n0.248327778\n0.249998611\n0.251675000\n"
+    },
+    {
+      "input": "4 2500\n5 0\n5 5\n0 5\n0 0\n1 1\n",
+      "output": "0.402977500\n0.402977500\n0.097022500\n0.097022500\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:21:10.498Z",
+  "translatedAt": "2026-12-06T19:34:47.368Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

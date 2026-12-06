@@ -1,0 +1,26 @@
+{
+  "id": "104619f",
+  "platform": "cf-gyms",
+  "contestId": 104619,
+  "index": "F",
+  "title": "Finding Bridges",
+  "titleZh": "寻找桥",
+  "url": "https://codeforces.com/gym/104619/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "An undirected graph is a fundamental concept in graph theory, a branch of mathematics and computer science. It is a data structure that represents a set of vertices connected by edges that have no direction. In other words, in an undirected graph, if there is an edge from vertex $u$ to vertex $v$, there is also an edge from vertex $v$ to vertex $u$. We use a two-element set $\\{A,B\\}$ to represent such undirected edge. An undirected graph is simple if there is at most one edge between any pair of vertices.\n\nIn graph theory, a connected component is a group of vertices and edges within a graph where you can travel from any vertex to any other vertex by following a sequence of edges. A bridge is an edge in an undirected graph that, if removed, increases the number of connected components in the graph.\n\nBridges are essential concepts in graph analysis and have practical applications in network design, fault tolerance, and connectivity analysis. They are often used to identify vulnerable points in a network where the removal of a single edge could lead to the isolation of certain components or the disruption of connectivity. Identifying bridges in a graph can be done using various algorithms which can detect these crucial edges and help analyze the robustness and structure of a network or system.\n\nYou have a simple undirected graph whose vertices and edges are $V=\\{1,2,\\dots,n\\}$ and $E=\\{\\{u_1,v_1\\},\\dots,\\{u_m,v_m\\}\\}$. Your friend, Flora, ask you to sequentially remove edges $e_1,e_2,\\dots,e_q$ from your graph and report the number of bridges left in the graph after each removal. Please write a program to generate the report.\n\n## Input\n\nThe first line contains three space-separated non-negative integers $n$, $m$ and $q$. $n$ is the number of vertices of the graph. $m$ is the number of edges of the graph. $q$ is the number of edges to be removed. The $i$-th of the following $m$ lines contains two space-separated positive integers, $u_i$ and $v_i$, indicating the $i$-th element of $E$. Then $q$ lines follows. The $j$-th of them contains two space-separated positive integers, $x_j$ and $y_j$, indicating the $j$-th removed edge $e_j$ is $\\{x_j,y_j\\}$.\n\n- $1 \\lt n\\le 200000$\n- $1\\le m \\le \\min\\left(200000,{n \\choose 2}\\right)$\n- $1\\le q \\le m$\n- There are two ways to represent an edge $\\{u, v\\}$: \"$u~v$\" and \"$v~u$\".\n- $\\{x_i,y_i\\}$ must be an edge in $E$.\n- No edge will be removed twice.\n\n## Output\n\nOutput $q$ lines. The $k$-th line should contain an integer $b_k$ indicating the number of bridges in the graph after removing $k$ edges.",
+  "statementZhMd": "无向图是图论中的一个基本概念，而图论是数学和计算机科学的一个分支。无向图是一种数据结构，用来表示由无方向的边连接起来的顶点集合。换言之，在无向图中，如果存在一条从顶点 $u$ 到顶点 $v$ 的边，那么也存在一条从顶点 $v$ 到顶点 $u$ 的边。我们用一个二元集合 $\\{A,B\\}$ 表示这样一条无向边。如果任意一对顶点之间至多存在一条边，则称该无向图为简单图。\n\n在图论中，连通分量是图中的一组顶点和边，其中任意两个顶点之间都可以沿着一系列边相互到达。桥是无向图中的一条边，删除这条边会使图的连通分量数量增加。\n\n桥是图分析中的重要概念，在网络设计、容错和连通性分析中都有实际应用。它们常用于识别网络中的薄弱环节：删除这些位置的一条边，就可能使某些部分被孤立，或破坏网络的连通性。可以使用多种算法找出图中的桥，从而识别这些关键边，并帮助分析网络或系统的稳健性与结构。\n\n你有一张简单无向图，其顶点集和边集分别为 $V=\\{1,2,\\dots,n\\}$ 和 $E=\\{\\{u_1,v_1\\},\\dots,\\{u_m,v_m\\}\\}$。你的朋友 Flora 请你依次从图中删除边 $e_1,e_2,\\dots,e_q$，并报告每次删除后图中剩余的桥的数量。请编写一个程序来生成这份报告。\n\n## 输入格式\n\n第一行包含三个以空格分隔的非负整数 $n$、$m$ 和 $q$。$n$ 是图的顶点数，$m$ 是图的边数，$q$ 是要删除的边数。接下来的 $m$ 行中，第 $i$ 行包含两个以空格分隔的正整数 $u_i$ 和 $v_i$，表示 $E$ 中的第 $i$ 个元素。随后有 $q$ 行，其中第 $j$ 行包含两个以空格分隔的正整数 $x_j$ 和 $y_j$，表示第 $j$ 条被删除的边 $e_j$ 为 $\\{x_j,y_j\\}$。\n\n- $1 \\lt n\\le 200000$\n- $1\\le m \\le \\min\\left(200000,{n \\choose 2}\\right)$\n- $1\\le q \\le m$\n- 一条边 $\\{u, v\\}$ 有两种表示方式：\"$u~v$\" 和 \"$v~u$\"。\n- $\\{x_i,y_i\\}$ 必须是 $E$ 中的一条边。\n- 不会有任何一条边被删除两次。\n\n## 输出格式\n\n输出 $q$ 行。第 $k$ 行应包含一个整数 $b_k$，表示删除 $k$ 条边后图中桥的数量。",
+  "samples": [
+    {
+      "input": "5 7 5\n1 2\n1 3\n1 4\n1 5\n2 3\n3 4\n4 5\n3 4\n2 3\n1 2\n4 5\n1 4\n",
+      "output": "0\n2\n1\n3\n2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:57:56.884Z",
+  "translatedAt": "2026-12-06T20:14:42.327Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

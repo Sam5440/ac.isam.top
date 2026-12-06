@@ -1,0 +1,34 @@
+{
+  "id": "106167i",
+  "platform": "cf-gyms",
+  "contestId": 106167,
+  "index": "I",
+  "title": "Index Case",
+  "titleZh": "首发病例",
+  "url": "https://codeforces.com/gym/106167/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The epidemiologist W. Andy wants to find the index case of an ongoing crisis. To do this, he modelled the city of the outbreak and its $n$ residents with a cellular automaton. The city is represented by $n$ cells numbered from $1$ to $n$ and each cell has two neighbouring cells, one to its left and one to its right. The left neighbour of cell $i$ is cell $i-1$ and the right neighbour is cell $i+1$. Additionally, the left neighbour of cell $1$ is cell $n$ and the right neighbour of cell $n$ is cell $1$. Thus, the city and the corresponding automaton form a simple cycle.\n\nEach cell contains an integer between $1$ and $m$ which represents how likely it is that this person is infected. Since the virus can only be transmitted by personal contact, the value in the $i$th cell on day $d$ only depends on the values of its neighbours and itself on the previous day. If we denote this value by $s_{d}[i]$, then the outbreak can be simulated by a function $f$ using the formula: $s_{d}[i]=f\\big(s_{d-1}[i-1],s_{d-1}[i],s_{d-1}[i+1]\\big).$ Note that as the city is cyclic both $i+1$ and $i-1$ are calculated modulo $n$.\n\nAndy wants to find the index case, so he first has to find $s_0$, the state of the city on day zero. This poses a problem, however, as it is not known on which day the crisis started. Right now, Andy believes that he accomplished the task and found the state $s_0$, but you are not convinced. Therefore, you want to check if there may be a state previous to the initial state proposed by Andy, i.e. whether there exists any state $s_{-1}$ that gets transformed into $s_0$ by applying $f$.\n\n## Input\n\nThe input consists of:\n\n- One line with two integers $n$ and $m$ $(3\\leq n \\leq 200, 2\\leq m \\leq 10)$, the number of cells and the number of states.\n- $m^3$ lines describing the values $f(x,y,z)$ ($1 \\le f(x,y,z) \\le m$ for each $1 \\le x,y,z \\le m$) of the function $f$ modelling the automaton. The values are given in lexicographic order of the arguments: The first value is $f(1,1,1)$, the next is $f(1,1,2)$, and so on until $f(1,1,m)$, followed by $f(1,2,1)$ and so forth. The last value is $f(m,m,m)$.\n- One line with $n$ integers $s_0[1],\\dots,s_0[n]$ ($1 \\le s_0[i] \\le m$ for each $i$), the initial state that has been proposed by Andy.\n\n## Output\n\nOutput `yes` if there exists at least one possible previous state and `no` otherwise.",
+  "statementZhMd": "流行病学家 W. Andy 想找出一场正在持续的疫情中的首发病例。为此，他用元胞自动机对疫情暴发的城市及其 $n$ 名居民建立了模型。这座城市由 $n$ 个元胞表示，编号从 $1$ 到 $n$，每个元胞都有两个相邻元胞，分别位于它的左侧和右侧。元胞 $i$ 的左邻居是元胞 $i-1$，右邻居是元胞 $i+1$。此外，元胞 $1$ 的左邻居是元胞 $n$，元胞 $n$ 的右邻居是元胞 $1$。因此，这座城市及其对应的自动机构成了一个简单环。\n\n每个元胞中都有一个介于 $1$ 和 $m$ 之间的整数，表示对应居民被感染的可能性。由于病毒只能通过人与人之间的接触传播，第 $d$ 天第 $i$ 个元胞中的值仅取决于前一天它自身及其相邻元胞中的值。若将这个值记为 $s_{d}[i]$，则可以通过函数 $f$，按照以下公式模拟疫情的发展：$s_{d}[i]=f\\big(s_{d-1}[i-1],s_{d-1}[i],s_{d-1}[i+1]\\big).$ 注意，由于城市呈环状，$i+1$ 和 $i-1$ 均按模 $n$ 计算。\n\nAndy 想找到首发病例，因此他首先需要找出 $s_0$，即城市在第零天的状态。然而，这里存在一个问题：没有人知道疫情是在哪一天开始的。现在，Andy 相信自己已经完成了任务，找到了状态 $s_0$，但你并不信服。因此，你想检查 Andy 提出的初始状态之前是否还可能存在一个状态，也就是说，是否存在某个状态 $s_{-1}$，应用 $f$ 后会转变为 $s_0$。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含两个整数 $n$ 和 $m$ $(3\\leq n \\leq 200, 2\\leq m \\leq 10)$，分别表示元胞的数量和状态的数量。\n- $m^3$ 行，描述用于模拟自动机的函数 $f$ 的值 $f(x,y,z)$（$1 \\le f(x,y,z) \\le m$ for each $1 \\le x,y,z \\le m$）。这些值按参数的字典序给出：第一个值是 $f(1,1,1)$，下一个是 $f(1,1,2)$，依此类推，直到 $f(1,1,m)$，接着是 $f(1,2,1)$，以此类推。最后一个值是 $f(m,m,m)$。\n- 一行，包含 $n$ 个整数 $s_0[1],\\dots,s_0[n]$（对于每个 $i$，都有 $1 \\le s_0[i] \\le m$），表示 Andy 提出的初始状态。\n\n## 输出格式\n\n如果存在至少一个可能的前一状态，输出 `yes`，否则输出 `no`。",
+  "samples": [
+    {
+      "input": "4 2\n1\n2\n1\n2\n2\n1\n2\n1\n1 2 1 2\n",
+      "output": "YES\n"
+    },
+    {
+      "input": "6 2\n1\n2\n1\n2\n2\n1\n2\n1\n1 2 1 2 1 2\n",
+      "output": "NO\n"
+    },
+    {
+      "input": "10 2\n1\n2\n1\n1\n2\n2\n2\n2\n1 2 2 2 1 2 1 2 1 2\n",
+      "output": "YES\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:12:49.469Z",
+  "translatedAt": "2026-12-06T18:38:14.038Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

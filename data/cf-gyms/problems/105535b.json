@@ -1,0 +1,26 @@
+{
+  "id": "105535b",
+  "platform": "cf-gyms",
+  "contestId": 105535,
+  "index": "B",
+  "title": "Byte Pair Encoding",
+  "titleZh": "字节对编码",
+  "url": "https://codeforces.com/gym/105535/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given an array that initially consists of bytes (that is, integers between $0$ and $255$, inclusive). Let us define an *occurrence* of a pair of numbers $(l, r)$ in the array as a pair of indices $(i, i + 1)$ such that $a_i = l$ and $a_{i + 1} = r$.\n\nYou are to perform the following encoding process on this array:\n\n1. Pick a pair of **distinct** numbers $(l, r)$ that has the most occurrences in the current array. If there are several such pairs, choose the one with the smallest $l$; among those, select the one with the smallest $r$.\n2. Suppose $(l, r)$ has $q$ occurrences. If $q \\lt 2$, stop the process. Otherwise, perform a bulk erasure operation as follows:For all $q$ occurrences of $(l, r)$ simultaneously, erase the numbers in them and write the number $255 + i$ in the place where the occurrence was located, if this erasure operation is the $i$-th ($i \\ge 1$). The length of the array will decrease by $q$.\n3. If the bulk erasure operation has already occurred $k$ times, stop the process. Otherwise, go to step 1.\n\nAfter the process ends, report the erasure operations you have performed, as well as the final array.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 50\\,000$). The description of the test cases follows.\n\nThe first line of each test case contains two integers $n$ and $k$ ($2 \\le n \\le 100\\,000$, $1 \\le k \\le n$): the initial array size and the maximum number of process iterations.\n\nThe second line contains $n$ integers between $0$ and $255$: the elements of the initial array.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $100\\,000$.\n\n## Output\n\nFor each test case, in the first line, print an integer $e$ ($0 \\le e \\le \\min\\{k, n - 1\\}$): the number of bulk erasure operations performed.\n\nIn the $i$-th of the next $e$ lines, print three integers $l$, $r$, $q$ ($0 \\le l, r \\le 254 + i$, $l \\ne r$, $2 \\le q \\le n - 1$), denoting that the $i$-th bulk erasure operation was performed on a pair of numbers $(l, r)$, erasing it $q$ times.\n\nThe last line must contain the final $n - \\sum q$ elements of the array. Every element must be an integer between $0$ and $255 + e$.",
+  "statementZhMd": "给定一个初始由字节（即 $0$ 到 $255$ 之间的整数，包含端点）组成的数组。对于一对数 $(l, r)$，若一对下标 $(i, i + 1)$ 满足 $a_i = l$ 且 $a_{i + 1} = r$，则称其为 $(l, r)$ 在数组中的一次*出现*。\n\n你需要对该数组执行以下编码过程：\n\n1. 在当前数组中，选出出现次数最多的一对**不同**的数 $(l, r)$。如果有多对数满足条件，则选择 $l$ 最小的一对；如果仍有多对，则选择其中 $r$ 最小的一对。\n2. 假设 $(l, r)$ 出现了 $q$ 次。如果 $q \\lt 2$，则结束该过程。否则，执行一次如下的批量删除操作：同时处理 $(l, r)$ 的全部 $q$ 次出现，删除每次出现中的两个数，并在其原位置写入数 $255 + i$，其中本次是第 $i$ 次删除操作（$i \\ge 1$）。数组长度将减少 $q$。\n3. 如果已经执行了 $k$ 次批量删除操作，则结束该过程。否则，返回第 1 步。\n\n过程结束后，输出你执行的删除操作以及最终的数组。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例数 $t$（$1 \\le t \\le 50\\,000$）。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含两个整数 $n$ 和 $k$（$2 \\le n \\le 100\\,000$，$1 \\le k \\le n$）：分别表示数组的初始长度和该过程的最大迭代次数。\n\n第二行包含 $n$ 个 $0$ 到 $255$ 之间的整数，表示初始数组的元素。\n\n保证所有测试用例的 $n$ 之和不超过 $100\\,000$。\n\n## 输出格式\n\n对于每组测试用例，第一行输出一个整数 $e$（$0 \\le e \\le \\min\\{k, n - 1\\}$），表示执行的批量删除操作次数。\n\n接下来的 $e$ 行中，第 $i$ 行输出三个整数 $l$、$r$、$q$（$0 \\le l, r \\le 254 + i$，$l \\ne r$，$2 \\le q \\le n - 1$），表示第 $i$ 次批量删除操作针对数对 $(l, r)$，共删除了它的 $q$ 次出现。\n\n最后一行必须包含数组最终的 $n - \\sum q$ 个元素。每个元素都必须是 $0$ 到 $255 + e$ 之间的整数。",
+  "samples": [
+    {
+      "input": "2\n7 7\n1 2 1 3 1 2 1\n4 1\n16 10 20 24\n",
+      "output": "2\n1 2 2\n256 1 2\n257 3 257\n0\n16 10 20 24\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:59:52.384Z",
+  "translatedAt": "2026-12-06T19:09:27.569Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

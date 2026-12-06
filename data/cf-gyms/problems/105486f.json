@@ -1,0 +1,30 @@
+{
+  "id": "105486f",
+  "platform": "cf-gyms",
+  "contestId": 105486,
+  "index": "F",
+  "title": "Double 11",
+  "titleZh": "双十一",
+  "url": "https://codeforces.com/gym/105486/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 1024,
+  "statementMd": "With the Double 11 Shopping Festival approaching, a store is managing its best-selling products for the event.\n\nThere are $n$ types of best-selling products, and the daily sales volume for each type is $s_i$. Products need to be replenished multiple times to meet sales demand, and due to limited warehouse space, the total inventory must not exceed the storage capacity.\n\nIf only one type of product is replenished at a time, the workload becomes too high. To optimize replenishment, the store decides to divide the product types into $m$ groups, assigning a replenishment parameter to each group. For group $j$, the replenishment parameter $k_j$ is a positive real number, which means for each product type $i$ in this group, a volume of $k_j \\cdot s_i$ will be prepared for each replenishment, and it will be replenished $\\frac{1}{k_j}$ times per day on average. Note that $k_j$ can be either greater than, less than or equal to $1$.\n\nLet $c_i$ be the group index of product type $i$. The maximum inventory in the warehouse can be represented by $\\sum_{i=1}^{n}{k_{c_i} \\cdot s_i}$. Due to the warehouse capacity limitation, this value cannot exceed $1$.\n\nYour task is to find a scheme that divides the $n$ product types into $m$ groups and assigns a replenishment parameter to each group such that the total number of replenishments per day is minimized while satisfying the warehouse capacity limitation, i.e., minimize $\\sum_{i=1}^n{\\frac{1}{k_{c_i}}}$, subject to $\\sum_{i=1}^{n}{k_{c_i} \\cdot s_i} \\le 1$. For convenience, you should output the square root of the minimal answer, i.e., $\\sqrt{\\sum_{i=1}^n{\\frac{1}{k_{c_i}}}}$. Note that you can assign the same replenishment parameters to different groups.\n\n## Input\n\nThe first line contains two integers $n$ and $m$ ($1 \\le m \\le n \\le 2 \\cdot 10^5$), indicating the number of product types and the number of groups.\n\nThe second line contains $n$ integers $s_i$ ($1\\le s_i \\le 10^5$), indicating the sales volume of product type $i$.\n\n## Output\n\nOutput one real number, indicating the answer. Your output will be considered correct if the relative or absolute error does not exceed $10^{-9}$.\n\n## Note\n\nFor the first example, let $k_1=\\frac{1}{3+\\sqrt{21}}, k_2=\\frac{1}{7+\\sqrt{21}}$, and $c_1=c_2=1,c_3=c_4=2$. We will get the maximum inventory as $(1+2)k_1 + (3+4)k_2 = 1$, and the total number of replenishments is $\\frac{2}{k_1}+\\frac{2}{k_2}=20+4\\sqrt{21}$. Therefore, the answer is $\\sqrt{20+4\\sqrt{21}} \\approx 6.1911471295571$, which is the minimum.",
+  "statementZhMd": "随着双十一购物节的临近，一家商店正在为活动安排其畅销商品的补货。\n\n共有 $n$ 种畅销商品，每种商品的日销量为 $s_i$。为了满足销售需求，需要多次补货；同时，由于仓库空间有限，总库存不能超过仓库容量。\n\n如果每次只为一种商品补货，工作量就会过大。为了优化补货安排，商店决定将这些商品分成 $m$ 组，并为每组指定一个补货参数。对于第 $j$ 组，补货参数 $k_j$ 是一个正实数，表示对于该组中的每种商品 $i$，每次补货的数量为 $k_j \\cdot s_i$，平均每天补货 $\\frac{1}{k_j}$ 次。注意，$k_j$ 可以大于、小于或等于 $1$。\n\n设 $c_i$ 为第 $i$ 种商品所在组的编号。仓库中的最大库存可以表示为 $\\sum_{i=1}^{n}{k_{c_i} \\cdot s_i}$。由于仓库容量的限制，该值不能超过 $1$。\n\n你的任务是找到一种方案，将 $n$ 种商品分成 $m$ 组，并为每组指定一个补货参数，使得在满足仓库容量限制的前提下，每天的补货总次数最少。也就是说，在满足 $\\sum_{i=1}^{n}{k_{c_i} \\cdot s_i} \\le 1$ 的条件下，最小化 $\\sum_{i=1}^n{\\frac{1}{k_{c_i}}}$。为方便起见，你需要输出最小值的平方根，即 $\\sqrt{\\sum_{i=1}^n{\\frac{1}{k_{c_i}}}}$。注意，不同组可以使用相同的补货参数。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$（$1 \\le m \\le n \\le 2 \\cdot 10^5$），分别表示商品种类数和分组数。\n\n第二行包含 $n$ 个整数 $s_i$（$1\\le s_i \\le 10^5$），表示第 $i$ 种商品的日销量。\n\n## 输出格式\n\n输出一个实数，表示答案。如果你的输出与正确答案的相对误差或绝对误差不超过 $10^{-9}$，则会被视为正确。\n\n## 说明\n\n对于第一个样例，令 $k_1=\\frac{1}{3+\\sqrt{21}}, k_2=\\frac{1}{7+\\sqrt{21}}$，且 $c_1=c_2=1,c_3=c_4=2$。此时最大库存为 $(1+2)k_1 + (3+4)k_2 = 1$，补货总次数为 $\\frac{2}{k_1}+\\frac{2}{k_2}=20+4\\sqrt{21}$。因此，答案为 $\\sqrt{20+4\\sqrt{21}} \\approx 6.1911471295571$，这是可能的最小值。",
+  "samples": [
+    {
+      "input": "4 2\n1 2 3 4\n",
+      "output": "6.1911471295571\n"
+    },
+    {
+      "input": "10 3\n1 2 3 4 5 6 7 8 9 10\n",
+      "output": "22.5916253665141\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:19:07.812Z",
+  "translatedAt": "2026-12-06T19:35:26.510Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

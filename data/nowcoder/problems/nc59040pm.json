@@ -4,14 +4,14 @@
   "contestId": "59040",
   "index": "M",
   "title": "Meteor Shower",
-  "titleZh": null,
+  "titleZh": "流星雨",
   "url": "https://ac.nowcoder.com/acm/contest/59040/M",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nColin heard that there will be a meteor shower in a few days. As a romantic boyfriend, he plans to take Eva to admire it.\n\nTo simplify the problem, we will consider it on a two-dimensional plane.\n\nAssuming the Earth is a circle with origin $O$ as its center and $r$ as its radius. The points **on** the circle form the surface of the Earth (i.e. points satisfy $x^2+y^2=r^2$). A meteor shower contains $n$ meteors. Each meteor is given by a point $(x_i, y_i)$ on the two-dimensional plane representing the point at which a meteor appears at a certain moment, and a direction vector $(dx_i, dy_i)$ representing the direction of its movement, the meteor will move continuously in this direction unless it collides with the Earth, that means we don't consider the collision between meteors (i.e. the movements of different meteors are independent).\n\n![image](https://uploadfiles.nowcoder.com/images/20230521/0_1684656948807/A3C48E19BF8876E94A4E3746BF628046)\n\nIn order to give Eva the best experience, Colin decided to take her to the optimal observation site, which is said to be the closest point on the surface of Earth to the trace of the given meteor. Watching a meteor is not always safe. Once a meteor collides with Earth, it is called a meteorite. If it will be a meteorite, Colin will take Eva to witness the place it crash. So Colin wants to know whether or not a meteor will collide with Earth (if it comes into contact with the Earth's surface, it is considered a collision). If it will, Colin wants to know the point it crash; and if not, Colin wants to know where the optimal observation site is.\n\nPlease determine whether a meteor will collide with the Earth:\n\n- If it does, output \"Crash at $(x,y)$\", $(x,y)$ is the point the meteorite crashed.\n- If it does not, output \"Observe at $(x,y)$\", $(x,y)$ is the optimal observation point.\n\nAll the coordinates you output should be rounded into $4$ decimals.\n\n## 输入格式\n\nThe first line contains two positive integers $n,r \\text{ }(1 \\le n \\le 10^5, 1 \\le r \\le 10^9 )$ , representing the number of meteors and the radius of the earth.\n\nFor the following $n$ lines, each line contains four integers $x_i,y_i,dx_i, dy_i \\text{ } (-10^9 \\le x_i,y_i,dx_i,dy_i \\le 10^9, (dx_i, dy_i) \\neq (0,0))$ ; $(x_i,y_i)$ represents the start point of the $i$-th meteor and $(dx_i,dy_i)$ represents the moving direction of the $i$-th meteor.\n\nIt's guaranteed that the distance between origin $O$ and the start point of a meteor is at least $r+0.1$ .\n\n## 输出格式\n\nOutput $n$ lines, each line represents the answer of the $i$-th meteor:\n\nIf the $i$-th meteor collide with the Earth, output \"Crash at $(x,y)$\"; $(x,y)$ is the point the meteorite crashed. If it does not, output \"Observe at $(x,y)$\"; $(x,y)$ is the optimal observation point. (without quotes)\\\nAll the coordinates you output should be rounded into $4$ decimals, and the coordinates you output will be considered correct if the absolute error to the jury does not exceed $10^{-3}$ .",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nColin 听说几天后会有一场流星雨。作为一个浪漫的男朋友，他计划带 Eva 一起去欣赏。\n\n为了简化问题，我们在二维平面上进行讨论。\n\n假设地球是一个以原点 $O$ 为圆心、$r$ 为半径的圆。圆**上**的点构成地球表面（即满足 $x^2+y^2=r^2$ 的点）。一场流星雨包含 $n$ 颗流星。每颗流星由二维平面上的一个点 $(x_i, y_i)$ 和一个方向向量 $(dx_i, dy_i)$ 描述，前者表示流星在某一时刻出现的位置，后者表示其运动方向。流星会沿该方向持续运动，直到与地球碰撞。我们不考虑流星之间的碰撞（即不同流星的运动相互独立）。\n\n![image](https://uploadfiles.nowcoder.com/images/20230521/0_1684656948807/A3C48E19BF8876E94A4E3746BF628046)\n\n为了给 Eva 最好的体验，Colin 决定带她前往最佳观测点，也就是地球表面上距离给定流星的运动轨迹最近的点。观赏流星并不总是安全的。一旦流星与地球碰撞，它就被称为陨石。如果一颗流星将成为陨石，Colin 就会带 Eva 到它的撞击地点见证这一幕。因此，Colin 想知道流星是否会与地球碰撞（只要接触地球表面就视为碰撞）。如果会，他想知道撞击点；否则，他想知道最佳观测点在哪里。\n\n请判断每颗流星是否会与地球碰撞：\n\n- 如果会，输出 \"Crash at $(x,y)$\"，其中 $(x,y)$ 是陨石的撞击点。\n- 如果不会，输出 \"Observe at $(x,y)$\"，其中 $(x,y)$ 是最佳观测点。\n\n你输出的所有坐标都应四舍五入保留 $4$ 位小数。\n\n## 输入格式\n\n第一行包含两个正整数 $n,r \\text{ }(1 \\le n \\le 10^5, 1 \\le r \\le 10^9 )$，分别表示流星的数量和地球的半径。\n\n接下来 $n$ 行，每行包含四个整数 $x_i,y_i,dx_i, dy_i \\text{ } (-10^9 \\le x_i,y_i,dx_i,dy_i \\le 10^9, (dx_i, dy_i) \\neq (0,0))$；$(x_i,y_i)$ 表示第 $i$ 颗流星的起点，$(dx_i,dy_i)$ 表示第 $i$ 颗流星的运动方向。\n\n保证原点 $O$ 与每颗流星起点之间的距离至少为 $r+0.1$。\n\n## 输出格式\n\n输出 $n$ 行，第 $i$ 行表示第 $i$ 颗流星的答案：\n\n如果第 $i$ 颗流星会与地球碰撞，输出 \"Crash at $(x,y)$\"，其中 $(x,y)$ 是陨石的撞击点。如果不会，输出 \"Observe at $(x,y)$\"，其中 $(x,y)$ 是最佳观测点。（不包含引号）\\\n你输出的所有坐标都应四舍五入保留 $4$ 位小数。如果输出坐标与标准答案的绝对误差不超过 $10^{-3}$，则视为正确。",
   "samples": [
     {
       "input": "5 1\n1 1 -1 0\n2 2 -1 -1\n2 1 -1 -1\n2 3 -1 0\n-1 -1 -1 -1",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:36:41.199Z"
+  "fetchedAt": "2026-12-06T17:36:41.199Z",
+  "translatedAt": "2026-12-06T18:44:59.544Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,26 @@
+{
+  "id": "105930g",
+  "platform": "cf-gyms",
+  "contestId": 105930,
+  "index": "G",
+  "title": "Assembly Line",
+  "titleZh": "流水线",
+  "url": "https://codeforces.com/gym/105930/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "There are $k$ workers along an assembly line, numbered from $1$ to $k$, each with an inbox. They're going to process $n$ artifacts, where the $i$-th artifact will be added into the inbox of the $w_i$-th worker at the beginning of the $t_i$-th minute. Each minute, the following events happen in order:\n\n1. New artifacts (if any) are added to the inbox of some workers.\n2. If the inbox of an worker is not empty, he/she grabs an artifact from the box and processes it. This event happens simultaneously for all workers.\n3. If a worker has just processed an artifact:  This event also happens simultaneously for all workers.\n- For worker $1 \\le i  \\lt  k$, he/she puts the artifact into the inbox of worker $(i + 1)$.\n  - For worker $k$, he/she puts the artifact into the shipping box, and this artifact is completed.\n\nHow many minutes do these workers need to complete all $n$ artifacts?\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ ($1 \\le T \\le 10^4$), indicating the number of test cases. For each test case:\n\nThe first line contains two integers $n$ and $k$ ($1 \\le n \\le 2 \\times 10^5$, $1 \\le k \\le 10^9$), indicating the number of artifacts and the number of workers.\n\nFor the following $n$ lines, the $i$-th line contains two integers $w_i$ and $t_i$ ($1 \\le w_i \\le k$, $1 \\le t_i \\le 10^9$), indicating that the $i$-th artifact will be put into the inbox of the $w_i$-th worker at the beginning of the $t_i$-th minute.\n\nIt's guaranteed that the sum of $n$ of all test cases will not exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case output one line containing one integer, indicating the number of minutes needed to complete all $n$ artifacts.\n\n## Note\n\nWe now explain the first sample test case. The following chart shows the number of artifacts in all inboxes after the $1$-st and the $3$-rd event in each minute. The numbers are given by a sequence $\\{c_1, c_2, c_3\\}$, where $c_i$ is the number of artifacts in the inbox of the $i$-th worker.\n\n| **Minute** | **Event $1$** | **Event $3$** |\n| --- | --- | --- |\n| 1 | $\\{0, 1, 0\\}$ | $\\{0, 0, 1\\}$ |\n| 2 | $\\{1, 0, 3\\}$ | $\\{0, 1, 2\\}$ |\n| 3 | $\\{0, 1, 2\\}$ | $\\{0, 0, 2\\}$ |\n| 4 | $\\{0, 0, 2\\}$ | $\\{0, 0, 1\\}$ |\n| 5 | $\\{0, 0, 1\\}$ | $\\{0, 0, 0\\}$ |",
+  "statementZhMd": "<statement>\n一条流水线上有 $k$ 名工人，编号从 $1$ 到 $k$，每名工人都有一个待处理箱。他们要加工 $n$ 件物品，其中第 $i$ 件物品会在第 $t_i$ 分钟开始时被放入第 $w_i$ 名工人的待处理箱。每分钟，以下事件依次发生：\n\n1. 将新物品（如果有）放入相应工人的待处理箱。\n2. 如果某名工人的待处理箱非空，他/她就从箱中取出一件物品并进行加工。所有工人同时执行此操作。\n3. 如果某名工人刚刚加工了一件物品，则执行以下操作。所有工人也同时执行此操作。\n- 对于工人 $1 \\le i  \\lt  k$，他/她将这件物品放入第 $(i + 1)$ 名工人的待处理箱。\n  - 对于第 $k$ 名工人，他/她将这件物品放入发货箱，这件物品便加工完成了。\n\n这些工人需要多少分钟才能完成全部 $n$ 件物品的加工？\n\n## 输入格式\n\n输入包含多组测试数据。输入的第一行包含一个整数 $T$（$1 \\le T \\le 10^4$），表示测试数据的组数。对于每组测试数据：\n\n第一行包含两个整数 $n$ 和 $k$（$1 \\le n \\le 2 \\times 10^5$，$1 \\le k \\le 10^9$），分别表示物品数量和工人数量。\n\n接下来的 $n$ 行中，第 $i$ 行包含两个整数 $w_i$ 和 $t_i$（$1 \\le w_i \\le k$，$1 \\le t_i \\le 10^9$），表示第 $i$ 件物品会在第 $t_i$ 分钟开始时被放入第 $w_i$ 名工人的待处理箱。\n\n保证所有测试数据的 $n$ 之和不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含一个整数，表示完成全部 $n$ 件物品的加工所需的分钟数。\n\n## 说明\n\n下面解释第一组样例测试数据。下表给出了每分钟第 $1$ 个事件和第 $3$ 个事件发生后，所有待处理箱中的物品数量。这些数量用序列 $\\{c_1, c_2, c_3\\}$ 表示，其中 $c_i$ 是第 $i$ 名工人的待处理箱中的物品数量。\n\n| **分钟** | **事件 $1$** | **事件 $3$** |\n| --- | --- | --- |\n| 1 | $\\{0, 1, 0\\}$ | $\\{0, 0, 1\\}$ |\n| 2 | $\\{1, 0, 3\\}$ | $\\{0, 1, 2\\}$ |\n| 3 | $\\{0, 1, 2\\}$ | $\\{0, 0, 2\\}$ |\n| 4 | $\\{0, 0, 2\\}$ | $\\{0, 0, 1\\}$ |\n| 5 | $\\{0, 0, 1\\}$ | $\\{0, 0, 0\\}$ |\n</statement>",
+  "samples": [
+    {
+      "input": "2\n4 3\n3 2\n2 1\n3 2\n1 2\n2 10\n1 7\n4 20\n",
+      "output": "5\n26\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:38:04.913Z",
+  "translatedAt": "2026-12-06T19:05:54.118Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "106084i",
+  "platform": "cf-gyms",
+  "contestId": 106084,
+  "index": "I",
+  "title": "Reactor",
+  "titleZh": "反应堆",
+  "url": "https://codeforces.com/gym/106084/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 7000,
+  "memoryLimitMb": 1024,
+  "statementMd": "In a high-tech industrial facility, a series of nuclear reactors are arranged in a linear configuration. Each reactor operates under strict pressure regulations to ensure safety and efficiency. To prevent critical failures, each reactor has a specific maximum pressure limit. When a reactor's internal pressure reaches or exceeds this limit, a controlled pressure release (venting) is initiated. This system requires sophisticated management due to dynamic operational adjustments and the need for continuous monitoring.\n\nYou are tasked with designing and implementing a system to manage the pressure of a line of $n$ reactors. Each reactor, indexed from $1$ to $n$, has an initial maximum pressure limit $p_i$. All of the reactors' initial pressure are $0$. The system must support two types of operations:\n\n1. **Pressure Increase Operation:** For a given range of reactors $[l, r]$, increase their pressure by $k$ units. If the pressure of any reactor in this range reaches or exceeds its maximum limit, it will vent, resetting its pressure to $0$. And the maximum pressure limit of the vented reactor will be updated to $\\max(\\lfloor\\frac{p_{old}}{2}\\rfloor, 1)$, where $p_{old}$ is the maximum pressure limit of the reactor before the current pressure increase operation.\n2. **Venting Count Query:** For a given range of reactors $[l, r]$, you need to report the total number of venting operations that have occurred among all reactors within this specified range since the beginning of the system's operation.\n\n## Input\n\nThe first line contains two integers $n$ and $q$, representing the number of reactors and the number of operations, respectively.\n\nThe second line contains $n$ integers, the $i$-th integer $p_i$ represents the initial maximum pressure limit of the $i$-th reactor.\n\nThe following $q$ lines describe the operations. Each line begins with an integer $op$.\n\n- If $op = 1$, it is followed by three integers $l$, $r$, and $k$, representing a pressure increase operation on the range of reactors from $l$ to $r$ (inclusive) by $k$ units.\n- If $op = 2$, it is followed by two integers $l$ and $r$, representing a venting count query for the range of reactors from $l$ to $r$ (inclusive).\n\n- $1 \\leq n \\leq 2 \\times 10^5$\n- $1 \\leq q \\leq 2 \\times 10^5$\n- $1 \\leq p_i \\leq 4\\times 10^5$\n- $1 \\leq l \\leq r \\leq n$\n- $1 \\leq k \\leq 4\\times 10^5$\n- It is guaranteed that there is at least one Venting Count Query.\n\n## Output\n\nFor each query that $op = 2$, print a single integer on a new line, representing the total number of venting operations that have occurred among all reactors within the specified range since the beginning of the system's operation.",
+  "statementZhMd": "在一座高科技工业设施中，一系列核反应堆沿直线排列。每座反应堆都遵循严格的压力管控规定，以确保安全和效率。为防止发生严重故障，每座反应堆都设有特定的最大压力上限。当反应堆内部的压力达到或超过该上限时，就会进行一次受控泄压。由于运行参数会动态调整，且需要持续监测，这套系统需要精细的管理。\n\n你需要设计并实现一个系统，管理一排 $n$ 座反应堆的压力。反应堆的编号为 $1$ 到 $n$，第 $i$ 座反应堆的初始最大压力上限为 $p_i$。所有反应堆的初始压力均为 $0$。系统必须支持以下两种操作：\n\n1. **增压操作：** 对于给定的反应堆区间 $[l, r]$，将其中每座反应堆的压力增加 $k$ 个单位。如果该区间内某座反应堆的压力达到或超过其最大压力上限，它就会进行一次泄压，将压力重置为 $0$。同时，发生泄压的反应堆的最大压力上限将更新为 $\\max(\\lfloor\\frac{p_{old}}{2}\\rfloor, 1)$，其中 $p_{old}$ 为该反应堆在本次增压操作之前的最大压力上限。\n2. **泄压次数查询：** 对于给定的反应堆区间 $[l, r]$，你需要报告从系统开始运行至今，该区间内所有反应堆发生的泄压总次数。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $q$，分别表示反应堆的数量和操作的数量。\n\n第二行包含 $n$ 个整数，第 $i$ 个整数 $p_i$ 表示第 $i$ 座反应堆的初始最大压力上限。\n\n接下来的 $q$ 行描述各次操作。每行以一个整数 $op$ 开头。\n\n- 如果 $op = 1$，其后包含三个整数 $l$、$r$ 和 $k$，表示将编号从 $l$ 到 $r$（包含两端）的反应堆的压力增加 $k$ 个单位。\n- 如果 $op = 2$，其后包含两个整数 $l$ 和 $r$，表示查询编号从 $l$ 到 $r$（包含两端）的反应堆的泄压总次数。\n\n- $1 \\leq n \\leq 2 \\times 10^5$\n- $1 \\leq q \\leq 2 \\times 10^5$\n- $1 \\leq p_i \\leq 4\\times 10^5$\n- $1 \\leq l \\leq r \\leq n$\n- $1 \\leq k \\leq 4\\times 10^5$\n- 保证至少有一次泄压次数查询。\n\n## 输出格式\n\n对于每次 $op = 2$ 的查询，在单独一行输出一个整数，表示从系统开始运行至今，指定区间内所有反应堆发生的泄压总次数。",
+  "samples": [
+    {
+      "input": "10 5\n5 10 23 45 10 45 65 10 68 9\n1 5 10 664\n1 2 9 5\n2 4 10\n1 8 8 5\n2 1 10\n",
+      "output": "8\n9\n"
+    },
+    {
+      "input": "10 10\n79 26 9 28 13 40 26 54 69 19\n1 1 5 6\n1 5 7 2\n2 4 7\n1 9 10 19\n2 5 7\n1 5 7 27\n2 10 10\n2 9 9\n1 6 6 20\n1 3 8 6\n",
+      "output": "0\n0\n1\n0\n"
+    },
+    {
+      "input": "10 10\n56 29 49 42 47 21 23 54 8 31\n2 9 9\n1 5 6 23\n2 6 7\n2 4 7\n1 5 6 68\n2 1 9\n2 3 6\n1 2 10 89\n2 6 8\n1 3 6 53\n",
+      "output": "0\n1\n1\n3\n3\n5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:18:24.902Z",
+  "translatedAt": "2026-12-06T18:41:03.420Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

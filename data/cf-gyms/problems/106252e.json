@@ -4,7 +4,7 @@
   "contestId": 106252,
   "index": "E",
   "title": "Play It by Ear",
-  "titleZh": null,
+  "titleZh": "随机应变",
   "url": "https://codeforces.com/gym/106252/problem/E",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 1024,
   "statementMd": "You are playing a popular card game. There are $2n$ distinct cards labeled $1$ through $2n$, shuffled uniformly at random and piled up into a deck. You draw the top $n$ cards as your starting hand, and the remaining deck order is **hidden** from you. Each turn, you choose any one card from your hand, play it by placing it at the bottom of the deck, and then draw the current top card, so your hand size remains $n$.\n\nYou have $m$ quests to complete in order: the $i$-th quest requires you to play the card labeled $a_i$, and it becomes active only after the $(i-1)$-th quest is completed (unless it is the first quest, which is initially active). Playing the card labeled $a_i$ before the $i$-th quest is active **does not count** toward the $i$-th quest. You know any of $a_1, a_2, \\ldots, a_m$ (values may repeat) in advance.\n\nAssuming you play cards under the optimal pure strategy, compute the minimum expected number of turns needed to complete all $m$ quests over the random initial shuffle, modulo $998\\,244\\,353$.\n\nFormally, a *pure strategy* means that at each turn, the card chosen depends only on the observable history, and identical known information (initial hand, respective played and drawn cards in past turns, and quest completion status) deterministically yields the same chosen card. For a pure strategy $\\sigma$ and an initial shuffle $\\pi$, let $f_\\sigma(\\pi)$ be the number of turns needed to complete all $m$ quests when following $\\sigma$; the value to be computed equals $\\left(\\min_{\\sigma} E\\!\\left[f_\\sigma(\\pi)\\right]\\right) \\bmod 998\\,244\\,353$, where the expectation $E[\\cdot]$ is taken over the uniform distribution on all $(2n)!$ possible shuffles of the initial deck.\n\n## Input\n\nThe first line of the input contains an integer $T$ ($1 \\le T \\le 1\\,000$), denoting the number of test cases. For each test case:\n\nThe first line contains two integers $n$ and $m$ ($2 \\le n \\le 5\\,000$, $1 \\le m \\le 2 \\times 10^5$).\n\nThe second line contains $m$ integers $a_1, a_2, \\ldots, a_m$ ($1 \\le a_i \\le 2n$).\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $5\\,000$, and the sum of $m$ over all test cases does not exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case, since the minimum expected number of turns can be denoted by an irreducible fraction $\\frac{p}{q}$, you only need to print an integer $r$ in one line satisfying $0 \\le r  \\lt  998\\,244\\,353$ and $r \\cdot q \\equiv p \\pmod{998\\,244\\,353}$. It can be proved that such $r$ exists and is unique.\n\n## Note\n\nFor the first test case of the sample case, an optimal pure strategy is: if the card labeled $1$ is in your initial hand, play it immediately; otherwise repeatedly play any card until you draw it and play it in your next turn. Hence the minimum expected number of turns is $\\frac12 \\times 1+\\frac14 \\times 2+\\frac14 \\times 3=\\frac{7}{4}$.",
-  "statementZhMd": null,
+  "statementZhMd": "你正在玩一款流行的卡牌游戏。共有 $2n$ 张互不相同的卡牌，编号为 $1$ 到 $2n$，它们被等概率随机打乱后叠成一副牌堆。你抽取牌堆顶部的 $n$ 张牌作为初始手牌，剩余牌堆的顺序对你而言是**未知的**。每个回合，你从手牌中任选一张打出，将其放到牌堆底部，然后抽取当前牌堆顶部的一张牌，因此你的手牌数量始终为 $n$。\n\n你需要按顺序完成 $m$ 个任务：第 $i$ 个任务要求你打出编号为 $a_i$ 的卡牌，并且只有在第 $(i-1)$ 个任务完成后才会激活（第一个任务除外，它在一开始就处于激活状态）。在第 $i$ 个任务激活前打出编号为 $a_i$ 的卡牌，**不算作**完成第 $i$ 个任务。你事先知道所有的 $a_1, a_2, \\ldots, a_m$（数值可能重复）。\n\n假设你采用最优纯策略打牌，求在初始牌堆随机打乱的情况下，完成全部 $m$ 个任务所需回合数的最小期望值，并对 $998\\,244\\,353$ 取模。\n\n形式化地说，*纯策略*是指：每个回合选择打出的卡牌仅取决于可观测的历史信息；当已知信息（初始手牌、过去各回合打出和抽到的卡牌，以及任务完成状态）相同时，所选择的卡牌也必定相同。对于一个纯策略 $\\sigma$ 和一种初始洗牌结果 $\\pi$，令 $f_\\sigma(\\pi)$ 表示按照 $\\sigma$ 行动时完成全部 $m$ 个任务所需的回合数；需要计算的值为 $\\left(\\min_{\\sigma} E\\!\\left[f_\\sigma(\\pi)\\right]\\right) \\bmod 998\\,244\\,353$，其中期望 $E[\\cdot]$ 是对初始牌堆全部 $(2n)!$ 种可能洗牌结果的均匀分布取的。\n\n## 输入格式\n\n输入的第一行包含一个整数 $T$（$1 \\le T \\le 1\\,000$），表示测试用例的数量。对于每个测试用例：\n\n第一行包含两个整数 $n$ 和 $m$（$2 \\le n \\le 5\\,000$，$1 \\le m \\le 2 \\times 10^5$）。\n\n第二行包含 $m$ 个整数 $a_1, a_2, \\ldots, a_m$（$1 \\le a_i \\le 2n$）。\n\n保证所有测试用例的 $n$ 之和不超过 $5\\,000$，且所有测试用例的 $m$ 之和不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每个测试用例，由于所需回合数的最小期望值可以表示为一个最简分数 $\\frac{p}{q}$，你只需在一行中输出一个整数 $r$，满足 $0 \\le r  \\lt  998\\,244\\,353$ 且 $r \\cdot q \\equiv p \\pmod{998\\,244\\,353}$。可以证明，这样的 $r$ 存在且唯一。\n\n## 说明\n\n对于样例中的第一个测试用例，一种最优纯策略是：如果编号为 $1$ 的卡牌在初始手牌中，就立即将其打出；否则，反复打出任意卡牌，直到抽到它，再在下一个回合将其打出。因此，所需回合数的最小期望值为 $\\frac12 \\times 1+\\frac14 \\times 2+\\frac14 \\times 3=\\frac{7}{4}$。",
   "samples": [
     {
       "input": "3\n2 1\n1\n3 7\n2 5 1 2 6 2 1\n1000 2\n1116 1116\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:46:32.643Z"
+  "fetchedAt": "2026-12-06T17:46:32.643Z",
+  "translatedAt": "2026-12-06T18:25:47.643Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

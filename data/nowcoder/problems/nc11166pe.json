@@ -4,14 +4,14 @@
   "contestId": "11166",
   "index": "E",
   "title": "Escape along Water Pipe",
-  "titleZh": null,
+  "titleZh": "沿水管逃脱",
   "url": "https://ac.nowcoder.com/acm/contest/11166/E",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nYou're trapped into a map with $n \\times m$ grids, each grid has a strange water pipe.\n\nThere are six types of water pipes, denote them as ID $0,1,\\dots,5$.\n\n![image](https://uploadfiles.nowcoder.com/images/20210715/364712_1626285543513/525CC34E5E6567A3CD89106290786F97)\n\nYou are located at the top of grid ${(1,1)}$ and you want to reach the bottom of grid ${(n,m)}$. In each step, you should travel along the pipe and move to another grid.\n\n![image](https://uploadfiles.nowcoder.com/images/20210715/364712_1626285571832/B2D03B39B071D2153EFD7F1AEA5ED5D5)\n\nBefore each move, you can do beautiful magic once: pick one of the degrees from $\\{{0, 90, 180, 270}\\}$, select any number of grids except the one you are located at, and rotate their water pipes with the same degree you pick in the clockwise direction. Note that after you step in a grid along the water pipe, you must walk along the other end of the pipe to leave this grid.\n\nYou may step in the same grid multiple times, and the direction can be different every time you enter.\n\nDetermine whether you can escape from the entrance to the exit successfully.\n\n## 输入格式\n\nThere are multiple test cases. The first line of the input contains an integer $T(1 \\le T \\le 10000)$, indicating the number of test cases. For each test case:\n\nThe first line contains two integers $n,m(2 \\le n,m \\le 1000)$indicating the size of the map.\n\nIn the next ${n}$ lines, there are ${m}$ integers $a_{i,j}(0 \\le a_{i,j} \\le 5)$, indicating the ID of waterpipe in each grid.\n\nIt's guaranteed that the sum of $n \\times m$ over all test cases does not exceed $10^6$.\n\n## 输出格式\n\nFor each test case, output 'YES' if you can escape from the map, otherwise output 'NO'.\n\nIf the answer is YES, then output a valid solution from the top of ${(1,1)}$ to the bottom of ${(n,m)}$. You should first output an integer $k(k \\le 20nm)$ indicating the length of your operations, and then output ${k}$ lines to describe your escaping line.\n\nIf you try to rotate some cells, first output two integers $t,d(0 < t \\le nm,d \\in \\{0,90,180,270\\})$, indicating the number of cells and the degree you rotate, and then output ${2t}$ integers $(x_1,y_1,x_2,y_2,\\dots,x_t,y_t)$, indicating the cells you rotate. Two consecutive rotation requests are not allowed.\n\nIf you try to step into another cell, output three integers ${(0,x,y)}$, indicating the next cell you pass by. You should assure that the first pair of ${(x,y)}$ is ${(1,1)}$, the last pair of ${(x, y)}$ is ${(n, m)}$, and your direction when stepping into the last cell is downward.\n\nIf there are multiple solutions, you can print any of them.\n\nYour submission is not accepted if the total number of ${(x,y)}$ you output (including the cells you rotate and the cells you pass by) exceeds ${20nm}$.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n你被困在一张由 $n \\times m$ 个格子组成的地图中，每个格子里都有一根奇怪的水管。\n\n水管共有六种类型，编号分别为 $0,1,\\dots,5$。\n\n![image](https://uploadfiles.nowcoder.com/images/20210715/364712_1626285543513/525CC34E5E6567A3CD89106290786F97)\n\n你位于格子 ${(1,1)}$ 的上方，想要到达格子 ${(n,m)}$ 的下方。每一步，你都必须沿着水管移动到另一个格子。\n\n![image](https://uploadfiles.nowcoder.com/images/20210715/364712_1626285571832/B2D03B39B071D2153EFD7F1AEA5ED5D5)\n\n每次移动前，你可以施展一次奇妙的魔法：从 $\\{{0, 90, 180, 270}\\}$ 中选择一个角度，再选择任意数量的格子（不能选择你当前所在的格子），将这些格子中的水管全部顺时针旋转所选的角度。注意，当你沿着水管的一端进入一个格子后，必须沿着水管的另一端离开该格子。\n\n你可以多次进入同一个格子，每次进入的方向可以不同。\n\n请判断你能否从入口成功逃到出口。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $T(1 \\le T \\le 10000)$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含两个整数 $n,m(2 \\le n,m \\le 1000)$，表示地图的大小。\n\n接下来 ${n}$ 行，每行包含 ${m}$ 个整数 $a_{i,j}(0 \\le a_{i,j} \\le 5)$，表示各个格子中水管的编号。\n\n保证所有测试数据的 $n \\times m$ 之和不超过 $10^6$。\n\n## 输出格式\n\n对于每组测试数据，如果你能逃离地图，输出 'YES'，否则输出 'NO'。\n\n如果答案为 YES，还需要输出一个从格子 ${(1,1)}$ 上方到格子 ${(n,m)}$ 下方的合法方案。首先输出一个整数 $k(k \\le 20nm)$，表示操作次数，然后输出 ${k}$ 行，描述你的逃脱路线。\n\n如果要旋转一些格子，先输出两个整数 $t,d(0 < t \\le nm,d \\in \\{0,90,180,270\\})$，表示旋转的格子数量和旋转角度，然后输出 ${2t}$ 个整数 $(x_1,y_1,x_2,y_2,\\dots,x_t,y_t)$，表示要旋转的格子。不能连续进行两次旋转操作。\n\n如果要进入另一个格子，输出三个整数 ${(0,x,y)}$，表示你接下来经过的格子。你需要保证，第一组坐标 ${(x,y)}$ 为 ${(1,1)}$，最后一组坐标 ${(x, y)}$ 为 ${(n, m)}$，且进入最后一个格子时的移动方向为向下。\n\n如果有多种合法方案，你可以输出任意一种。\n\n如果你输出的坐标 ${(x,y)}$ 的总数（包括旋转的格子和经过的格子）超过 ${20nm}$，你的提交将不会被接受。",
   "samples": [
     {
       "input": "2\n2 2\n4 5\n0 1\n2 2\n0 1\n2 3",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:44:40.694Z"
+  "fetchedAt": "2026-12-06T17:44:40.694Z",
+  "translatedAt": "2026-12-06T19:24:04.249Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

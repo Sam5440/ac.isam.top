@@ -4,14 +4,14 @@
   "contestId": "11256",
   "index": "E",
   "title": "Eert Esiwtib",
-  "titleZh": null,
+  "titleZh": "位运算树",
   "url": "https://ac.nowcoder.com/acm/contest/11256/E",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 3000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\n**You may have seen some similar problems before, but please, notice the difference in path values.**\n\nYou are given a tree with $n_{}$ nodes labelled from $1_{}$ to $n_{}$, the root of which is the node labelled $1_{}$. Every node in the tree will be endowed with values related to given parameters $a_1, a_2, \\cdots, a_n$, and each edge in the tree is endowed with a given bitwise operator which is one of the bitwise OR '|', the bitwise AND '&' and the bitwise XOR '^'\n\nFor any pair of nodes $(u,v)_{}$ indicating the $u_{}$-th and the $v_{}$-th node in the tree, the shortest path connecting them in the tree, denoted by\\\n$u=p_0,p_1,p_2,\\cdots,p_{s-1},p_s=v$\n\ntogether with operators along the path provide a value associated with $(u,v)_{}$ given by\\\n$\\left(a_{p_0} \\; opt_1 \\; \\left( a_{p_1} \\; opt_2 \\; \\left( \\; \\cdots \\; \\left( a_{p_{s-1}} \\; opt_{s-1} \\; a_{p_s} \\right) \\right) \\right)\\right)$\n\nwhere $opt_i$ is the operator on the edge between the node $p_{i-1}$ and the node $p_i$ in this path.\n\nNow you are given $q_{}$ queries, each of which contains two integers $d_{}$ and $u_{}$. For this query, the value of the $i_{}$-th node will be set to be $(a_i + i\\times d)$, and you are asked to calculate the bitwise OR, AND and XOR sum respectively of values for all the pairs $(u,v)_{}$ where the $u_{}$-th node is an ancestor of the $v_{}$-th node. Note that a node is not considered as an ancestor of itself.\n\n## 输入格式\n\nThe first line contains two integers $n~(2\\le n\\le 10^5)$ and $q~(1\\le q\\le 10^5)$ indicating the size of the tree and the number of queries.\n\nThe second line contains $n_{}$ integers $a_1, a_2, \\cdots, a_n~(1\\le a_i \\le 10^{18})$ descirbed as above.\n\nThe following $n_{} - 1$ lines describe the tree. The $i_{}$-th line of them contains two integers $f~(1\\le f\\le n)$ and $s~(0\\le s\\le 2)$ which describe that the $f_{}$-th node is the parent node of the $(i_{}+1)$-th node, and the edge connecting the $(i_{}+1)$-th node and the $f_{}$-th node is endowed with a bitwise operator: if $s_{} = 0$ the operator is '|'; if $s_{} = 1$ the operator is '&'; and if $s_{} = 2$ the operator is '^'.\n\nEach of the following $q_{}$ lines contains two integers $d~(0\\le d \\le 100)$ and $u~(1\\le u \\le n)$ describing a query. It is guaranteed that the node $u_{}$ is not a leaf in the tree.\n\n## 输出格式\n\nOutput $q_{}$ lines corresponding to $q_{}$ given queries, the $i_{}$-th of which contains three integers representing the bitwise OR sum, the bitwise AND sum and the bitwise XOR sum for the $i_{}$-th query respectively.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\n**你可能见过一些类似的题目，但请注意本题中路径值定义的不同之处。**\n\n给定一棵有 $n_{}$ 个节点的树，节点编号为 $1_{}$ 到 $n_{}$，根节点为编号为 $1_{}$ 的节点。树中每个节点的值由给定的参数 $a_1, a_2, \\cdots, a_n$ 决定，每条边上都有一个给定的位运算符，为按位或 '|'、按位与 '&'、按位异或 '^' 中的一种。\n\n对于任意一对节点 $(u,v)_{}$，即树中第 $u_{}$ 个节点与第 $v_{}$ 个节点，将连接它们的最短路径记为\\\n$u=p_0,p_1,p_2,\\cdots,p_{s-1},p_s=v$\n\n这条路径及其沿途的运算符共同确定了节点对 $(u,v)_{}$ 的值，其定义为\\\n$\\left(a_{p_0} \\; opt_1 \\; \\left( a_{p_1} \\; opt_2 \\; \\left( \\; \\cdots \\; \\left( a_{p_{s-1}} \\; opt_{s-1} \\; a_{p_s} \\right) \\right) \\right)\\right)$\n\n其中，$opt_i$ 是这条路径上节点 $p_{i-1}$ 与节点 $p_i$ 之间的边上的运算符。\n\n现在给定 $q_{}$ 次询问，每次询问包含两个整数 $d_{}$ 和 $u_{}$。对于这次询问，第 $i_{}$ 个节点的值将被设为 $(a_i + i\\times d)$。你需要对所有满足第 $u_{}$ 个节点是第 $v_{}$ 个节点的祖先的节点对 $(u,v)_{}$，分别求出这些节点对的值的按位或、按位与、按位异或的结果。注意，一个节点不被视为它自身的祖先。\n\n## 输入格式\n\n第一行包含两个整数 $n~(2\\le n\\le 10^5)$ 和 $q~(1\\le q\\le 10^5)$，分别表示树的节点数和询问次数。\n\n第二行包含 $n_{}$ 个整数 $a_1, a_2, \\cdots, a_n~(1\\le a_i \\le 10^{18})$，含义如上所述。\n\n接下来 $n_{} - 1$ 行描述这棵树。其中第 $i_{}$ 行包含两个整数 $f~(1\\le f\\le n)$ 和 $s~(0\\le s\\le 2)$，表示第 $f_{}$ 个节点是第 $(i_{}+1)$ 个节点的父节点，且连接第 $(i_{}+1)$ 个节点与第 $f_{}$ 个节点的边上的位运算符由以下规则确定：若 $s_{} = 0$，运算符为 '|'；若 $s_{} = 1$，运算符为 '&'；若 $s_{} = 2$，运算符为 '^'。\n\n接下来 $q_{}$ 行，每行包含两个整数 $d~(0\\le d \\le 100)$ 和 $u~(1\\le u \\le n)$，描述一次询问。保证节点 $u_{}$ 不是树中的叶节点。\n\n## 输出格式\n\n输出 $q_{}$ 行，分别对应给定的 $q_{}$ 次询问。第 $i_{}$ 行包含三个整数，分别表示第 $i_{}$ 次询问中按位或、按位与、按位异或的结果。",
   "samples": [
     {
       "input": "5 4\n1 2 3 4 5\n1 0\n1 1\n2 0\n2 1\n0 1\n0 2\n1 2\n2 2",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:44:30.797Z"
+  "fetchedAt": "2026-12-06T17:44:30.797Z",
+  "translatedAt": "2026-12-06T19:22:49.838Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

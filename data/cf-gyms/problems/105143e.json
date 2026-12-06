@@ -1,0 +1,30 @@
+{
+  "id": "105143e",
+  "platform": "cf-gyms",
+  "contestId": 105143,
+  "index": "E",
+  "title": "Boomerang",
+  "titleZh": "回旋镖",
+  "url": "https://codeforces.com/gym/105143/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "I am Fluttershy, and I've encountered countless versions of myself. Even though they are not noisy at all, I still take them with me to search for my friends. I must figure this out.\n\nIn Cloudsdale, I found my friend, Rainbow Dash. She is a handsome Pegasus pony, completely different from me. Unfortunately, Rainbow Dash also encountered a problem. She told me:\n\nThe organization WHU (World Horse Unite) often spreads some news in the news, but unfortunately, some news, after a period of dissemination, is confirmed to be fake news. In order to save face, WHU has to spread another news to refute it.\n\n\"And they always ask me to refute it,\" Rainbow said loudly, \"but I'm a little confused.\"\n\nAfter organizing Rainbow's description, for simplicity, I assume that the message is transmitted on a tree with $n$ nodes and $n-1$ edges.\n\nThe fake news spread by WHU starts from node $r$ at time $0$, and spreads to neighboring nodes every unit of time. Formally, at time $t$, all nodes within distance $t$ from $r$ receive this message, that is, the set of nodes $V(r,t)=\\{v | \\mathrm{dis}(r,v)\\le t\\}$, where $\\mathrm{dis}(u,v)$ denotes the number of edges of the unique simple path between two nodes $u$ and $v$ on the tree.\n\nAt time $t_0$, WHU will commission Rainbow to choose a new node $r'$ to refute the news, and every unit of time, the refutation will spread to nodes within distance no more than $k$ from the current node, i.e., the rate of refutation is $k$ times faster than that of fake news. Formally, at time $t$ ($t\\ge t_0$), all nodes within distance $k(t-t_0)$ from $r'$ receive the refutation, that is, the set of nodes $V'(r',t)=\\{v | \\mathrm{dis}(r',v)\\le k(t-t_0)\\}$.\n\nNow $r$ and $t_0$ are determined, but Rainbow is not sure where to start refuting, nor how fast to refute. Therefore, I need to answer for all $1\\le k\\le n$, when is the earliest time that fake news can be refuted when taking any $r'$. Formally, find the earliest time $t$ such that the refutation covers all the nodes covered by the fake news, i.e., $V(r,t)\\subseteq V'(r',t)$.\n\n![image](https://espresso.codeforces.com/c3514f847ad2d1ff41093e49999f05008f1779b7.png)\n\n## Input\n\nThe first line contains an integer $n$ ($1 \\leq n \\leq 2 \\times 10^5$), indicating the number of nodes in the tree.\n\nThe next $n-1$ lines each contain two integers $u$ and $v$, representing an edge in the tree.\n\nThe following line contains two integers $r$ ($1 \\leq r \\leq n$) and $t_0$ ($1 \\leq t_0 \\leq n$), representing the parameters as described above.\n\n## Output\n\nA single line containing $n$ integers, where the $i$-th integer represents the earliest time value for the above inquiry when $k=i$.\n\n## Note\n\nIn the first sample, the refutation is two units of time later than the fake news, and the fake news will cover all the nodes at $t=4$. When $k=1$, only $r'=3$ can be chosen to cover all the nodes when $t=4$; when $k=2$, $r'=2,3$ can be chosen, and when $t=3$, the fake news covers the nodes $\\{1,2,3,4\\}$, and the refutation covers the nodes $\\{1,2,3,4\\}$ and $\\{1,2,3,4,5\\}$, respectively, which satisfy the complete coverage; when $k =3$, $r'=2,3,4$ can be chosen, and all nodes are covered by the refutation when $t=3$; when $k=4$, any $r'$, all nodes at time $3$ are always covered.\n\nIn the second example, for $k=1,2,\\dots,n$, a feasible choice for $r'$ is $1,2,\\dots,2$.",
+  "statementZhMd": "我是 Fluttershy，我遇到了无数个自己。虽然她们一点也不吵闹，我还是带着她们一起寻找我的朋友。我必须弄清楚这一切。\n\n在 Cloudsdale，我找到了我的朋友 Rainbow Dash。她是一匹帅气的飞马，和我截然不同。不幸的是，Rainbow Dash 也遇到了一个问题。她告诉我：\n\nWHU（World Horse Unite，世界马匹联合组织）经常在新闻中发布一些消息，但不幸的是，有些消息在传播一段时间后，被证实是假消息。为了挽回颜面，WHU 不得不再发布一条消息来辟谣。\n\n“而且他们总是让我去辟谣，”Rainbow 大声说道，“可我有点困惑。”\n\n整理了 Rainbow 的描述后，为了简单起见，我假设消息在一棵有 $n$ 个节点、$n-1$ 条边的树上传播。\n\nWHU 发布的假消息在时刻 $0$ 从节点 $r$ 开始传播，每经过一个单位时间，就向相邻节点传播。形式化地，在时刻 $t$，所有与 $r$ 的距离不超过 $t$ 的节点都会收到这条消息，即节点集合 $V(r,t)=\\{v | \\mathrm{dis}(r,v)\\le t\\}$，其中 $\\mathrm{dis}(u,v)$ 表示树上两个节点 $u$ 和 $v$ 之间唯一简单路径上的边数。\n\n在时刻 $t_0$，WHU 会委托 Rainbow 选择一个新节点 $r'$ 开始辟谣。每经过一个单位时间，辟谣消息就会传播到与当前节点距离不超过 $k$ 的节点，也就是说，辟谣消息的传播速度是假消息的 $k$ 倍。形式化地，在时刻 $t$（$t\\ge t_0$），所有与 $r'$ 的距离不超过 $k(t-t_0)$ 的节点都会收到辟谣消息，即节点集合 $V'(r',t)=\\{v | \\mathrm{dis}(r',v)\\le k(t-t_0)\\}$。\n\n现在 $r$ 和 $t_0$ 已经确定，但 Rainbow 既不确定应该从哪里开始辟谣，也不确定应该以多快的速度辟谣。因此，我需要对所有 $1\\le k\\le n$，求出在可以任意选择 $r'$ 的情况下，最早何时能够完成辟谣。形式化地，求最早的时刻 $t$，使得辟谣消息覆盖假消息所覆盖的所有节点，即 $V(r,t)\\subseteq V'(r',t)$。\n\n![image](https://espresso.codeforces.com/c3514f847ad2d1ff41093e49999f05008f1779b7.png)\n\n## 输入格式\n\n第一行包含一个整数 $n$（$1 \\leq n \\leq 2 \\times 10^5$），表示树的节点数。\n\n接下来 $n-1$ 行，每行包含两个整数 $u$ 和 $v$，表示树上的一条边。\n\n接下来一行包含两个整数 $r$（$1 \\leq r \\leq n$）和 $t_0$（$1 \\leq t_0 \\leq n$），表示上述参数。\n\n## 输出格式\n\n输出一行，包含 $n$ 个整数，其中第 $i$ 个整数表示当 $k=i$ 时，上述问题所求的最早时刻。\n\n## 说明\n\n在第一个样例中，辟谣消息比假消息晚两个单位时间开始传播，假消息会在 $t=4$ 时覆盖所有节点。当 $k=1$ 时，只有选择 $r'=3$，才能在 $t=4$ 时覆盖所有节点；当 $k=2$ 时，可以选择 $r'=2,3$，在 $t=3$ 时，假消息覆盖节点 $\\{1,2,3,4\\}$，而辟谣消息分别覆盖节点 $\\{1,2,3,4\\}$ 和 $\\{1,2,3,4,5\\}$，均能完全覆盖假消息所覆盖的节点；当 $k =3$ 时，可以选择 $r'=2,3,4$，辟谣消息均会在 $t=3$ 时覆盖所有节点；当 $k=4$ 时，无论选择哪个 $r'$，时刻 $3$ 的所有节点都会被辟谣消息覆盖。\n\n在第二个样例中，对于 $k=1,2,\\dots,n$，$r'$ 的一种可行选择依次为 $1,2,\\dots,2$。",
+  "samples": [
+    {
+      "input": "5\n1 2\n2 3\n3 4\n4 5\n1 2\n",
+      "output": "4 3 3 3 3\n"
+    },
+    {
+      "input": "8\n1 2\n1 4\n1 5\n3 6\n2 3\n4 7\n7 8\n2 1\n",
+      "output": "4 2 2 2 2 2 2 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:44:47.977Z",
+  "translatedAt": "2026-12-06T20:10:15.360Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "105358b",
+  "platform": "cf-gyms",
+  "contestId": 105358,
+  "index": "B",
+  "title": "Mountain Booking",
+  "titleZh": "山中预约",
+  "url": "https://codeforces.com/gym/105358/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 6000,
+  "memoryLimitMb": 512,
+  "statementMd": "Byte Mountain is a beautiful tourist attraction in Byteland. There are $n$ areas on the Byte Mountain, labeled by $1,2,\\dots,n$, connected by $n-1$ undirected roads. There is exactly one path between each pair of different areas. In other words, the map of the mountain is a tree with $n$ nodes.\n\nAssume today is day $0$. In each of the next $m$ days, the map of the mountain will be changed a little. Formally, in the early morning of day $i$ ($1\\leq i\\leq m$), the $k_i$-th road will be closed forever, and another new road will be built, but the map of the mountain will always be a tree.\n\nYou are given the road construction plans for all the next $m$ days, together with bookings of $p$ tourists. The $i$-th tourist will visit the $b_i$-th area in the afternoon of day $a_i$, and will leave the mountain that night. You are now wondering about some interesting metrics.\n\nNote that each road is weighted. Let $f(u,v)$ be the maximum value of weights among all the roads on the unique single path from $u$ to $v$ ($u\\neq v$). You will be given $q$ queries. In the $i$-th query, you will be given two integers $c_i$ and $d_i$. You are required to calculate the following metric of the $d_i$-th area on the $c_i$-th day:\n\n$$ \\sum_{1\\leq j\\leq p,\\,a_j=c_i,\\,b_j\\neq d_i} f(b_j,d_i) $$\n\n## Input\n\nThe first line of the input contains four integers $n,m,p$ and $q$ ($2 \\leq n \\leq 10^5, 1\\leq m,p,q\\leq 2\\times 10^5$), denoting the number of areas, the number of incoming days, the number of tourists and the number of queries, respectively.\n\nEach of the next $n-1$ lines contains three integers $u_i,v_i$ and $w_i$ ($1 \\leq u_i, v_i \\leq n$, $u_i \\neq v_i$, $1\\leq w_i\\leq 10^9$), denoting a two-way road between the $u_i$-th area and the $v_i$-th area, whose weight is $w_i$. The $i$-th road is labeled by $i$ ($1\\leq i \\lt n$). These $n-1$ roads describe the map of the mountain at day $0$.\n\nEach of the next $m$ lines contains four integers $k_i,u_i,v_i$ and $w_i$ ($1\\leq k_i\\leq n-2+i$, $1 \\leq u_i, v_i \\leq n$, $u_i \\neq v_i$, $1\\leq w_i\\leq 10^9$), denoting that at day $i$ the road $k_i$ will be closed forever, and the new road labeled by $n-1+i$ will be built between the $u_i$-th area and the $v_i$-th area, whose weight is $w_i$. It is guaranteed that the map of the mountain will always be a tree, and no road will be closed more than once.\n\nEach of the next $p$ lines contains two integers $a_i$ and $b_i$ ($1\\leq a_i\\leq m$, $1\\leq b_i\\leq n$), describing a tourist's booking.\n\nEach of the next $q$ lines contains two integers $c_i$ and $d_i$ ($1\\leq c_i\\leq m$, $1\\leq d_i\\leq n$), describing a query.\n\n## Output\n\nFor each query, print a single line containing an integer, denoting the answer.",
+  "statementZhMd": "Byte 山是 Byteland 的一处美丽旅游景点。Byte 山上有 $n$ 个区域，编号为 $1,2,\\dots,n$，由 $n-1$ 条无向道路连接。任意两个不同区域之间都恰好有一条路径。换句话说，山上的地图是一棵有 $n$ 个节点的树。\n\n假设今天是第 $0$ 天。在接下来的 $m$ 天中，山上的地图每天都会发生一点变化。具体来说，在第 $i$ 天（$1\\leq i\\leq m$）的清晨，第 $k_i$ 条道路将被永久封闭，同时会新建另一条道路，但山上的地图始终是一棵树。\n\n给定接下来全部 $m$ 天的道路建设计划，以及 $p$ 名游客的预约信息。第 $i$ 名游客将在第 $a_i$ 天下午游览第 $b_i$ 个区域，并于当天晚上离开。现在，你想计算一些有趣的指标。\n\n注意，每条道路都有权值。定义 $f(u,v)$ 为从 $u$ 到 $v$ 的唯一一条路径上所有道路权值的最大值（$u\\neq v$）。你将收到 $q$ 次询问。在第 $i$ 次询问中，给定两个整数 $c_i$ 和 $d_i$，你需要计算第 $c_i$ 天第 $d_i$ 个区域的如下指标：\n\n$$ \\sum_{1\\leq j\\leq p,\\,a_j=c_i,\\,b_j\\neq d_i} f(b_j,d_i) $$\n\n## 输入格式\n\n输入的第一行包含四个整数 $n,m,p$ 和 $q$（$2 \\leq n \\leq 10^5, 1\\leq m,p,q\\leq 2\\times 10^5$），分别表示区域数量、接下来的天数、游客数量和询问数量。\n\n接下来的 $n-1$ 行，每行包含三个整数 $u_i,v_i$ 和 $w_i$（$1 \\leq u_i, v_i \\leq n$，$u_i \\neq v_i$，$1\\leq w_i\\leq 10^9$），表示第 $u_i$ 个区域与第 $v_i$ 个区域之间有一条权值为 $w_i$ 的双向道路。第 $i$ 条道路的编号为 $i$（$1\\leq i \\lt n$）。这 $n-1$ 条道路描述了第 $0$ 天山上的地图。\n\n接下来的 $m$ 行，每行包含四个整数 $k_i,u_i,v_i$ 和 $w_i$（$1\\leq k_i\\leq n-2+i$，$1 \\leq u_i, v_i \\leq n$，$u_i \\neq v_i$，$1\\leq w_i\\leq 10^9$），表示在第 $i$ 天，编号为 $k_i$ 的道路将被永久封闭，并在第 $u_i$ 个区域与第 $v_i$ 个区域之间新建一条编号为 $n-1+i$、权值为 $w_i$ 的道路。保证山上的地图始终是一棵树，且每条道路至多被封闭一次。\n\n接下来的 $p$ 行，每行包含两个整数 $a_i$ 和 $b_i$（$1\\leq a_i\\leq m$，$1\\leq b_i\\leq n$），描述一名游客的预约信息。\n\n接下来的 $q$ 行，每行包含两个整数 $c_i$ 和 $d_i$（$1\\leq c_i\\leq m$，$1\\leq d_i\\leq n$），描述一次询问。\n\n## 输出格式\n\n对于每次询问，输出一行，包含一个整数，表示答案。",
+  "samples": [
+    {
+      "input": "5 3 6 6\n1 2 9\n1 3 4\n1 4 6\n4 5 2\n3 3 5 3\n2 1 5 5\n5 3 4 8\n1 3\n2 1\n3 3\n2 4\n1 5\n2 4\n1 1\n1 3\n2 5\n2 3\n3 1\n3 3\n",
+      "output": "8\n3\n9\n11\n8\n0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:24:23.751Z",
+  "translatedAt": "2026-12-06T19:36:39.324Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,14 +4,14 @@
   "contestId": "10662",
   "index": "E",
   "title": "Tree Transform",
-  "titleZh": null,
+  "titleZh": "树的变换",
   "url": "https://ac.nowcoder.com/acm/contest/10662/E",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nMianKing has two labeled unrooted trees $S$, $T$ with $n$ nodes and he wants to transform $S$ to $T$ by some operations.\n\nIn each operation, MianKing can select four distinct nodes $x,y,z,w$ which forms a path $\\{(x,y),(y,z),(z,w)\\}$ in the tree $S$. Then he removes edges $\\{(x,y),(y,z),(z,w)\\}$ from $S$ , chooses three new edges whose endpoints $\\in \\{x,y,z,w\\}$ and adds these new edges to $S$. MianKing has to guarantee that $S$ is still a tree after this operation.\n\nNow you need to help MianKing to transform $S$ to $T$ within $10^4$ operations.\n\n## 输入格式\n\nThe first line has one integer $n$.\n\nThen there are $n-1$ lines, each lines has two integers $(x,y)$ which denotes an edge in $S$.\n\nThen there are $n-1$ lines, each lines has two integers $(x,y)$ which denotes an edge in $T$.\n\n$4\\leq n\\leq 100$\n\nIt's guaranteed that $S$ and $T$ are both trees.\n\n## 输出格式\n\nThe first line has one string \"YES\" if there exists a solution to transform $S$ to $T$ within $10^4$ operations, otherwise \"NO\". (both without quotation)\n\nIf there exists a solution, then:\n\nThe first line has one integers $m$ which denotes the number of operations of your solution.\n\nThen for each operations, there are two lines which represent this operations. The first line has four integers $(x,y,z,w)$ and the second line has six integers $a_1,b_1,a_2,b_2,a_3,b_3$ which $(a_i,b_i)$ denotes the i-th new edge you choose in this operation.\n\nFor each operation, you should guarantee these conditions:\n\n1. $1\\leq x,y,z,w,a_i,b_i\\leq n$\n\n2. $x,y,z,w$ are distinct and form a path $\\{(x,y),(y,z),(z,w)\\}$ in the tree $S$ at that time.\n\n3. $a_i,b_i \\in \\{x,y,z,w\\}$\n\n4. After removing edges $\\{(x,y),(y,z),(z,w)\\}$ and add new edges $(a_1,b_1),(a_2,b_2),(a_3,b_3)$, $S$ is still a tree at that time.\n\n5. After all of the operations, $S$ should be the same as $T$.\n\n6. $0\\leq m\\leq 10^4$\n\nTwo labeled tree are same if and only if $[(x,y)\\in S] \\leftrightarrow [(x,y)\\in T]$ for all edge $(x,y)$",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nMianKing 有两棵包含 $n$ 个节点的带标号无根树 $S$、$T$，他希望通过若干次操作将 $S$ 变为 $T$。\n\n每次操作中，MianKing 可以选择四个互不相同的节点 $x,y,z,w$，它们在树 $S$ 中构成一条路径 $\\{(x,y),(y,z),(z,w)\\}$。随后，他从 $S$ 中删除边 $\\{(x,y),(y,z),(z,w)\\}$，选择三条端点 $\\in \\{x,y,z,w\\}$ 的新边，并将这些新边加入 $S$。MianKing 必须保证操作后 $S$ 仍然是一棵树。\n\n现在，你需要帮助 MianKing 在 $10^4$ 次操作内将 $S$ 变为 $T$。\n\n## 输入格式\n\n第一行包含一个整数 $n$。\n\n接下来 $n-1$ 行，每行包含两个整数 $(x,y)$，表示 $S$ 中的一条边。\n\n接下来 $n-1$ 行，每行包含两个整数 $(x,y)$，表示 $T$ 中的一条边。\n\n$4\\leq n\\leq 100$\n\n保证 $S$ 和 $T$ 都是树。\n\n## 输出格式\n\n如果存在一种在 $10^4$ 次操作内将 $S$ 变为 $T$ 的方案，第一行输出字符串 \"YES\"，否则输出 \"NO\"。（均不含引号）\n\n如果存在方案，则：\n\n接下来一行输出一个整数 $m$，表示你的方案的操作次数。\n\n随后，对于每次操作，输出两行来描述该操作。第一行包含四个整数 $(x,y,z,w)$，第二行包含六个整数 $a_1,b_1,a_2,b_2,a_3,b_3$，其中 $(a_i,b_i)$ 表示你在本次操作中选择的第 i 条新边。\n\n对于每次操作，你应保证满足以下条件：\n\n1. $1\\leq x,y,z,w,a_i,b_i\\leq n$\n\n2. $x,y,z,w$ 互不相同，且在当时的树 $S$ 中构成一条路径 $\\{(x,y),(y,z),(z,w)\\}$。\n\n3. $a_i,b_i \\in \\{x,y,z,w\\}$\n\n4. 删除边 $\\{(x,y),(y,z),(z,w)\\}$ 并加入新边 $(a_1,b_1),(a_2,b_2),(a_3,b_3)$ 后，此时的 $S$ 仍然是一棵树。\n\n5. 所有操作结束后，$S$ 应与 $T$ 相同。\n\n6. $0\\leq m\\leq 10^4$\n\n两棵带标号树相同，当且仅当对于所有边 $(x,y)$，都有 $[(x,y)\\in S] \\leftrightarrow [(x,y)\\in T]$。",
   "samples": [
     {
       "input": "5\n1 2\n2 3\n3 4\n2 5\n1 2\n2 3\n3 4\n1 5",
@@ -27,5 +27,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:46:08.882Z"
+  "fetchedAt": "2026-12-06T17:46:08.882Z",
+  "translatedAt": "2026-12-06T19:24:36.867Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

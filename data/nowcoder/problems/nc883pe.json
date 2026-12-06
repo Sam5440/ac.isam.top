@@ -4,14 +4,14 @@
   "contestId": "883",
   "index": "E",
   "title": "Trees in the Pocket II",
-  "titleZh": null,
+  "titleZh": "口袋里的树 II",
   "url": "https://ac.nowcoder.com/acm/contest/883/E",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 2000,
   "memoryLimitMb": 512,
   "statementMd": "## 题目描述\n\nDreamGrid has just found two trees, both consisting of n vertices, in his right pocket. Each edge in each tree has its own weight. The i-th edge in the first tree has a weight of $a_i$, while the i-th edge in the second tree has a pair of weight, denoted by $(b_i, c_i)$.\n\nLet ${}^1\\!u$ be the $\\ u$-th vertex in the first tree, and ${}^2\\!u$ be the $\\ u$-th vertex in the second tree. Let $\\mathbb{E}_1({}^1\\!u, {}^1\\!v)$ be the set containing the **indices** of all the edges on the path between the $\\ u$-th and the $\\ v$-th vertex in the first tree. Similarly, let $\\mathbb{E}_2({}^2\\!u, {}^2\\!v)$ be the set containing the **indices** of all the edges on the path between the $\\ u$-th and the $\\ v$-th vertex in the second tree. Define the following values:\n\n1. $A_{\\min}({}^1\\!u, {}^1\\!v) = \\min\\{a_k | k \\in \\mathbb{E}_1({}^1\\!u, {}^1\\!v)\\}$\n2. $B_{\\max}({}^2\\!u, {}^2\\!v) = \\max\\{b_k | k \\in \\mathbb{E}_2({}^2\\!u, {}^2\\!v)\\}$\\\n3. $C_{\\max}({}^2\\!u, {}^2\\!v) = \\max\\{c_k | k \\in \\mathbb{E}_2({}^2\\!u, {}^2\\!v)\\}$\\\n\nAs DreamGrid is bored, he decides to count the number of good indices. DreamGrid considers an index $i (1 \\le i \\le n)$ is good, if for all $1 \\le j \\le n$ and $j \\ne i$, $A_{\\min}({}^1\\!i, {}^1\\!j) \\ge \\min(B_{\\max}({}^2\\!i, {}^2\\!j), C_{\\max}({}^2\\!i, {}^2\\!j))$. Please help DreamGrid figure out all the valid indices.\n\nYou may have seen this problem before, but this time **we need you to have an **$O(N \\log N)$** solution**, or it may not pass.\n\n## 输入格式\n\nThere are multiple test cases. The first line contains an integer $\\ T$, indicating the number of test cases. For each test case:\n\nThe first line contains an integer $n (2 \\le n \\le 10^5)$ indicating the number of vertices in both trees.\n\nFor the following $\\ (n-1)$ lines, the $\\ i$-th line contains three integers ${}^1\\!u_i$, ${}^1\\!v_i$ and $a_i (1 \\le {}^1\\!u_i, {}^1\\!v_i \\le n$, $1 \\le a_i \\le 10^9)$, indicating that there is an edge, whose weight is $a_i$, connecting vertex $u_i$ and $v_i$ in the first tree.\n\nFor the following $\\ (n-1)$ lines,the $\\ i$-th line contains four integers ${}^2\\!u_i$, ${}^2\\!v_i$, $b_i$ and $c_i$ ($1 \\le {}^2\\!u_i, {}^2\\!v_i \\le n$, $1 \\le b^2_i, c^2_i \\le 10^9$), indicating that there is an edge, whose weight is $(b_i, c_i)$, connecting vertex $u_i$ and $v_i$ in the second tree.\n\nIt's guaranteed that the sum of $\\ n$ of all test cases does not exceed $2 \\times 10^5$.\n\n## 输出格式\n\nFor each test case output $\\ k$ integers ($\\ k$  is the number of valid indices) in one line separated by a space in increasing order, indicating the indices of the valid vertices.\n\nNote that if there is no valid vertex, you should print ``-1'' instead.",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nDreamGrid 刚刚在他的右口袋里发现了两棵树，每棵树都有 n 个顶点。两棵树中的每条边都有各自的权值。第一棵树的第 i 条边的权值为 $a_i$，第二棵树的第 i 条边的权值为一个二元组，记作 $(b_i, c_i)$。\n\n令 ${}^1\\!u$ 表示第一棵树中的第 $\\ u$ 个顶点，${}^2\\!u$ 表示第二棵树中的第 $\\ u$ 个顶点。令 $\\mathbb{E}_1({}^1\\!u, {}^1\\!v)$ 表示第一棵树中第 $\\ u$ 个顶点与第 $\\ v$ 个顶点之间路径上所有边的**编号**组成的集合。类似地，令 $\\mathbb{E}_2({}^2\\!u, {}^2\\!v)$ 表示第二棵树中第 $\\ u$ 个顶点与第 $\\ v$ 个顶点之间路径上所有边的**编号**组成的集合。定义以下数值：\n\n1. $A_{\\min}({}^1\\!u, {}^1\\!v) = \\min\\{a_k | k \\in \\mathbb{E}_1({}^1\\!u, {}^1\\!v)\\}$\n2. $B_{\\max}({}^2\\!u, {}^2\\!v) = \\max\\{b_k | k \\in \\mathbb{E}_2({}^2\\!u, {}^2\\!v)\\}$\\\n3. $C_{\\max}({}^2\\!u, {}^2\\!v) = \\max\\{c_k | k \\in \\mathbb{E}_2({}^2\\!u, {}^2\\!v)\\}$\\\n\nDreamGrid 感到很无聊，于是决定统计好编号的数量。如果对于所有满足 $1 \\le j \\le n$ 且 $j \\ne i$ 的 $j$，都有 $A_{\\min}({}^1\\!i, {}^1\\!j) \\ge \\min(B_{\\max}({}^2\\!i, {}^2\\!j), C_{\\max}({}^2\\!i, {}^2\\!j))$，那么 DreamGrid 就认为编号 $i (1 \\le i \\le n)$ 是好的。请帮助 DreamGrid 找出所有符合条件的编号。\n\n你可能以前见过这道题，但这次**我们需要你使用复杂度为 **$O(N \\log N)$** 的解法**，否则可能无法通过。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $\\ T$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含一个整数 $n (2 \\le n \\le 10^5)$，表示每棵树的顶点数。\n\n接下来的 $\\ (n-1)$ 行中，第 $\\ i$ 行包含三个整数 ${}^1\\!u_i$、${}^1\\!v_i$ 和 $a_i (1 \\le {}^1\\!u_i, {}^1\\!v_i \\le n$，$1 \\le a_i \\le 10^9)$，表示第一棵树中有一条连接顶点 $u_i$ 和 $v_i$、权值为 $a_i$ 的边。\n\n接下来的 $\\ (n-1)$ 行中，第 $\\ i$ 行包含四个整数 ${}^2\\!u_i$、${}^2\\!v_i$、$b_i$ 和 $c_i$（$1 \\le {}^2\\!u_i, {}^2\\!v_i \\le n$，$1 \\le b^2_i, c^2_i \\le 10^9$），表示第二棵树中有一条连接顶点 $u_i$ 和 $v_i$、权值为 $(b_i, c_i)$ 的边。\n\n保证所有测试数据的 $\\ n$ 之和不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据，在一行中按递增顺序输出 $\\ k$ 个整数（$\\ k$ 为符合条件的编号的数量），以空格分隔，表示符合条件的顶点编号。\n\n注意，如果没有符合条件的顶点，则输出 ``-1''。",
   "samples": [
     {
       "input": "2\n2\n1 2 1\n1 2 2 3\n4\n1 2 7\n1 3 8\n1 4 12\n1 2 8 8\n2 3 9 7\n2 4 6 4\n",
@@ -19,5 +19,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:54:26.029Z"
+  "fetchedAt": "2026-12-06T17:54:26.029Z",
+  "translatedAt": "2026-12-06T20:25:10.860Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

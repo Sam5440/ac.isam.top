@@ -1,0 +1,30 @@
+{
+  "id": "105540l",
+  "platform": "cf-gyms",
+  "contestId": 105540,
+  "index": "L",
+  "title": "The Tower",
+  "titleZh": "塔",
+  "url": "https://codeforces.com/gym/105540/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Houraisan Kaguya is a NEET princess who loves to watch videos at home. Recently, she often watches videos on a famous video-sharing website called Mikufans.\n\nThere is a useful feature on Mikufans that allows users to leave a message during the video playback, which is called *danmaku*. Sometimes, there are so many *danmaku* messages at the same time that Kaguya cannot take them all in.\n\n![image](https://espresso.codeforces.com/14c5f1e145d1b962165119831d2f7a84f4f04bc4.png) Source: [https://bilibili.com/video/BV1xx411c79H](https://bilibili.com/video/BV1xx411c79H)\n\nFor simplicity, we only focus on the top *danmaku* messages: top *danmaku* messages are displayed at the top of the video screen, and each message occupies exactly one line. There is no limit to the number of *danmaku* messages at the same time (although Kaguya's screen will only display the first $10^9$ lines, the remaining messages will still be correctly maintained in the overflow area of the screen).\n\nDuring the video playback, there may be three types of events:\n\n1. A **new** user sends some top *danmaku* messages. Each message will be placed at the topmost empty line in order.\n2. The *danmaku* messages from a specific user disappear, and the lines they are in become empty lines. The other messages will **not** be affected and still remain in their positions.\n3. Kaguya is interested in a *danmaku* message, so she wants to know the sender of the top *danmaku* message at a specific line.\n\nKaguya has many videos to watch every day, and she is too busy to re-watch the video from the beginning, so she asks you for help. Please help her find the senders of the *danmaku* messages.\n\n## Input\n\nThe first line of input contains one integer $n$ ($1 \\le n \\le 5 \\times 10^5$), representing the number of events.\n\nEach of the following $n$ lines contains one event in order. Each event is described in one of the following formats:\n\n- `1 k`: A new user sends $k$ ($1 \\le k \\le 10^9$) top *danmaku* messages. The ID of the user is the smallest positive integer that has not been used before.\n- `2 u`: The *danmaku* messages from user $u$ disappeared. It is guaranteed that the ID is valid, and the *danmaku* messages from user $u$ have not disappeared before.\n- `3 l`: Kaguya wants to know the ID of the sender of the *danmaku* message at the $l$-th ($1 \\le l \\le 10^9$) topmost line. If that line is empty, the answer is defined as `0`.\n\n## Output\n\nFor each query of type `3`, output the answer in a single line.",
+  "statementZhMd": "<statement>\n蓬莱山辉夜是一位喜欢宅在家里看视频的 NEET 公主。最近，她经常在一个名为 Mikufans 的知名视频分享网站上观看视频。\n\nMikufans 有一项实用的功能，用户可以在视频播放时发送留言，这种留言被称为*弹幕*。有时，同一时刻的*弹幕*实在太多，让辉夜看得应接不暇。\n\n![image](https://espresso.codeforces.com/14c5f1e145d1b962165119831d2f7a84f4f04bc4.png) 来源：[https://bilibili.com/video/BV1xx411c79H](https://bilibili.com/video/BV1xx411c79H)\n\n为简单起见，我们只考虑顶部*弹幕*：顶部*弹幕*显示在视频画面的顶部，每条弹幕恰好占据一行。同一时刻的*弹幕*数量没有限制（尽管辉夜的屏幕只能显示前 $10^9$ 行，其余弹幕仍会在屏幕的溢出区域中得到正确维护）。\n\n在视频播放过程中，可能发生以下三种事件：\n\n1. 一位**新**用户发送若干条顶部*弹幕*。这些弹幕会依次放置在当前最靠上的空行中。\n2. 某位用户发送的*弹幕*消失，它们所在的行变为空行。其他弹幕**不会**受到影响，仍停留在原来的位置。\n3. 辉夜对某条*弹幕*感兴趣，因此她想知道指定行的顶部*弹幕*是谁发送的。\n\n辉夜每天都有很多视频要看，忙得没有时间从头重新观看视频，因此她向你求助。请帮助她找出这些*弹幕*的发送者。\n\n## 输入格式\n\n输入的第一行包含一个整数 $n$ ($1 \\le n \\le 5 \\times 10^5$)，表示事件的数量。\n\n接下来的 $n$ 行按顺序给出各个事件，每行一个。每个事件的描述格式为以下之一：\n\n- `1 k`：一位新用户发送 $k$ ($1 \\le k \\le 10^9$) 条顶部*弹幕*。该用户的 ID 为此前从未使用过的最小正整数。\n- `2 u`：用户 $u$ 发送的*弹幕*消失。保证该 ID 有效，且用户 $u$ 发送的*弹幕*此前尚未消失。\n- `3 l`：辉夜想知道从上往下数第 $l$ 行（$1 \\le l \\le 10^9$）的*弹幕*发送者的 ID。如果该行为空，则答案定义为 `0`。\n\n## 输出格式\n\n对于每个类型为 `3` 的询问，输出一行答案。\n</statement>",
+  "samples": [
+    {
+      "input": "7\n1 2\n1 4\n3 3\n2 1\n3 2\n1 4\n3 7\n",
+      "output": "2\n0\n3\n"
+    },
+    {
+      "input": "5\n3 6\n3 8\n1 2\n1 5\n3 2\n",
+      "output": "0\n0\n1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:21:50.106Z",
+  "translatedAt": "2026-12-06T19:35:00.446Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

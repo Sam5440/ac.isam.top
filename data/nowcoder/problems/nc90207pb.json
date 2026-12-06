@@ -4,14 +4,14 @@
   "contestId": "90207",
   "index": "B",
   "title": "Defend Ponyville",
-  "titleZh": null,
+  "titleZh": "保卫小马谷",
   "url": "https://ac.nowcoder.com/acm/contest/90207/B",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 2000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nChangelings are going to attack Ponyville again! Their goal is to absorb the love inside all the ponies as their food! Unluckily, the defense of Ponyville is now too fragile to fight against them. Twilight Sparkle must reinforce the defense magic cast around Ponyville before Changelings' final attack.\n\nThere are $n$ magic sources in Ponyville, together with $m$ undirected connections. Each connection connects exactly $2$ different magic sources, and there is at most $1$ connection between $2$ magic sources. The defense power is initially $0$. At any time, Twilight Sparkle can cast a spell to a set of $n-1$ connections **(****the set cannot be empty****)** that connects **all** the $n$ sources (any source can reach other sources through these $n-1$ connections), and the defense power will increase by $1$. However, the same set of connections can be used **only once every day** to increase the defense power. The two sets are the same if and only if they have precisely the same connections. Twilight Sparkle only has $t$ days to prepare before Changelings pour in, so every day she will gain as much defense power as possible.\n\nBut due to the unstable magic field, some connections may disappear in some days. Luckily, thanks to Twilight's research, we know that the probability for the $j$-th connection to exist on the $i$-th day $(i=1,2,\\ldots ,t)$ is $q_j+(p_j-q_j)a^{-(i-1)}\\ (0\\le p_j, q_j\\le 1,p_j\\ne q_j)$, where $a$ is a given constant. Twilight Sparkle wants to know the expectation of total defense power she can gain in $t$ days. Can you help her and protect Ponyville?\n\n## 输入格式\n\nThe first line contains $4$ integers $n,m,t,a$ $(1\\le n\\le 300,0\\le m\\le \\frac{n(n-1)}{2},1\\le t\\le 10^8,1\\le a\\le 10^8)$.\\\nThe following $m$ lines are the $m$ connections. The $i$-th line contains $6$ integers $u_i,v_i,a_{1i},b_{1i},a_{2i},b_{2i}\\ (1\\le u_i,v_i\\le n,u_i\\neq v_i,0\\le a_{1i},a_{2i}\\le 10^8,1\\le b_{1i},b_{2i}\\le 10^8)$, indicating that the $i$-th connection is between $u_i$ and $v_i$, $p_i=\\frac{a_{1i}}{b_{1i}},q_i=\\frac{a_{2i}}{b_{2i}}$ ($0\\le p_j, q_j\\le 1$  and  $p_j\\ne q_j (mod\\ 998244353)$).\\\nIt's guaranteed that all the data are picked randomly.\n\n## 输出格式\n\nOne integer indicating the expectation of the total defense power Twilight Sparkle can get. You should output the answer modulo $998244353$. Formally, let $M=998244353$. It can be shown that the answer can be expressed as an irreducible fraction $\\frac{p}{q}$, where $p$ and $q$ are integers and $q\\not\\equiv 0\\mod M$. Output the integer equal to $p \\times q^{-1}\\mod M$. In other words, output such an integer $x$ that $0 \\le x < M$ and $x \\cdot q \\equiv p \\mod M$.",
-  "statementZhMd": null,
+  "statementZhMd": "<statement>\n## 题目描述\n\n幻形灵又要进攻小马谷了！它们的目标是吸取所有小马心中的爱作为食物！不幸的是，小马谷如今的防御太过薄弱，无法抵挡它们。暮光闪闪必须在幻形灵发动最终进攻之前，加强笼罩小马谷的防御魔法。\n\n小马谷中有 $n$ 个魔法源，以及 $m$ 条无向连接。每条连接恰好连接 $2$ 个不同的魔法源，且任意 $2$ 个魔法源之间至多有 $1$ 条连接。防御力初始为 $0$。在任意时刻，暮光闪闪都可以对一个由 $n-1$ 条连接组成的集合施法，要求该集合**（****不能为空****）**将**所有** $n$ 个魔法源连通（任意魔法源都可以通过这 $n-1$ 条连接到达其他魔法源），使防御力增加 $1$。但是，同一个连接集合**每天只能使用一次**来增加防御力。两个集合相同，当且仅当它们包含的连接完全相同。在幻形灵大举入侵之前，暮光闪闪只有 $t$ 天的准备时间，因此她每天都会尽可能多地提升防御力。\n\n然而，由于魔法场不稳定，一些连接可能会在某些日子消失。幸运的是，根据暮光闪闪的研究，我们知道第 $j$ 条连接在第 $i$ 天 $(i=1,2,\\ldots ,t)$ 存在的概率为 $q_j+(p_j-q_j)a^{-(i-1)}\\ (0\\le p_j, q_j\\le 1,p_j\\ne q_j)$，其中 $a$ 是给定的常数。暮光闪闪想知道，她在 $t$ 天内能够获得的总防御力的期望值。你能帮助她保护小马谷吗？\n\n## 输入格式\n\n第一行包含 $4$ 个整数 $n,m,t,a$ $(1\\le n\\le 300,0\\le m\\le \\frac{n(n-1)}{2},1\\le t\\le 10^8,1\\le a\\le 10^8)$。\\\n接下来 $m$ 行描述这 $m$ 条连接。第 $i$ 行包含 $6$ 个整数 $u_i,v_i,a_{1i},b_{1i},a_{2i},b_{2i}\\ (1\\le u_i,v_i\\le n,u_i\\neq v_i,0\\le a_{1i},a_{2i}\\le 10^8,1\\le b_{1i},b_{2i}\\le 10^8)$，表示第 $i$ 条连接连接 $u_i$ 和 $v_i$，且 $p_i=\\frac{a_{1i}}{b_{1i}},q_i=\\frac{a_{2i}}{b_{2i}}$（$0\\le p_j, q_j\\le 1$ 且 $p_j\\ne q_j (mod\\ 998244353)$）。\\\n保证所有数据均为随机选取。\n\n## 输出格式\n\n输出一个整数，表示暮光闪闪能够获得的总防御力的期望值。答案对 $998244353$ 取模。形式化地，令 $M=998244353$。可以证明，答案可以表示为最简分数 $\\frac{p}{q}$，其中 $p$ 和 $q$ 为整数，且 $q\\not\\equiv 0\\mod M$。输出等于 $p \\times q^{-1}\\mod M$ 的整数。换言之，输出整数 $x$，满足 $0 \\le x < M$ 且 $x \\cdot q \\equiv p \\mod M$。\n</statement>",
   "samples": [
     {
       "input": "3 3 2 2\n1 2 1 1 0 1\n2 3 1 1 0 1\n1 3 1 1 0 1",
@@ -27,5 +27,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:31:33.149Z"
+  "fetchedAt": "2026-12-06T17:31:33.149Z",
+  "translatedAt": "2026-12-06T18:28:51.475Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

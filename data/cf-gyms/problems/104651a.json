@@ -1,0 +1,30 @@
+{
+  "id": "104651a",
+  "platform": "cf-gyms",
+  "contestId": 104651,
+  "index": "A",
+  "title": "Almost Prefix Concatenation",
+  "titleZh": "近似前缀拼接",
+  "url": "https://codeforces.com/gym/104651/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "A string $A = a_1 a_2 \\cdots a_n$ of length $n$ is a concatenation of $n$ characters $a_1, a_2, \\ldots, a_n$, and its length is denoted by $|A|$. Similarly, the concatenation of two strings $A = a_1 a_2 \\cdots a_n$ and $B = b_1 b_2 \\cdots b_m$ is $a_1 a_2 \\cdots a_n b_1 b_2 \\cdots b_m$, denoted by $A + B$.\n\nThe edit distance between two strings $A = a_1 a_2 \\cdots a_n$ and $B = b_1 b_2 \\cdots b_n$ of the same length $n$ is the number of indices $i$ such that $a_i \\neq b_i$.\n\nWe call the string $A$ formed by the first $k$ characters of another string $B$ ($k \\leq |B|$) as the $k$-th prefix of $B$, and a string $P$ as an almost prefix of another string $Q$ if $|P| \\leq |Q|$ and the edit distance between $P$ and the $|P|$-th prefix of $Q$ is at most $1$.\n\nGiven two strings $S$ and $T$ consisting of lowercase English letters, you are asked to find all ways to split $S$ into many parts such that each part is a non-empty almost prefix of string $T$, and then report the sum of the squared number of parts of all ways in modulo $998244353$. More formally, let $S = P_1 + P_2 + \\ldots + P_n$ be a possible way, you are asked to calculate $$\\left(\\sum_{\\substack{S = P_1 + P_2 + \\ldots + P_n \\\\ \\forall_{i=1, 2, \\ldots, n} P_i\\text{ is an almost prefix of }T}}{n^2}\\right) \\bmod 998\\,244\\,353\\text{.}$$\n\n## Input\n\nThe first line of the input contains a string $S$ ($1 \\leq |S| \\leq 1\\,000\\,000$), consisting of only lowercase English letters.\n\nThe next line contains a string $T$ ($1 \\leq |T| \\leq 1\\,000\\,000$), consisting of only lowercase English letters.\n\n## Output\n\nPrint a single line containing a single integer: the sum of the squared number of parts of all ways in modulo $998\\,244\\,353$.\n\n## Note\n\nIn the first sample case ($S = \\texttt{ababaab}$, $T = \\texttt{aba}$), there are $19$ ways to split:\n\n- $1$ way of $3$ parts, which is $\\texttt{ab} + \\texttt{aba} + \\texttt{ab}$;\n- $6$ ways of $4$ parts, such as $\\texttt{a} + \\texttt{b} + \\texttt{aba} + \\texttt{ab}$;\n- $7$ ways of $5$ parts, such as $\\texttt{a} + \\texttt{b} + \\texttt{ab} + \\texttt{a} + \\texttt{ab}$;\n- $4$ ways of $6$ parts, such as $\\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{ab}$;\n- $1$ way of $7$ parts, which is $\\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{a} + \\texttt{b}$.\n\nTherefore, the result for the first sample case is $(3^2 + 6 \\times 4^2 + 7 \\times 5^2 + 4 \\times 6^2 + 7^2) \\bmod 998244353 = 473$.",
+  "statementZhMd": "<statement>\n长度为 $n$ 的字符串 $A = a_1 a_2 \\cdots a_n$ 由 $n$ 个字符 $a_1, a_2, \\ldots, a_n$ 拼接而成，其长度记为 $|A|$。类似地，两个字符串 $A = a_1 a_2 \\cdots a_n$ 和 $B = b_1 b_2 \\cdots b_m$ 的拼接结果为 $a_1 a_2 \\cdots a_n b_1 b_2 \\cdots b_m$，记为 $A + B$。\n\n两个长度同为 $n$ 的字符串 $A = a_1 a_2 \\cdots a_n$ 和 $B = b_1 b_2 \\cdots b_n$ 之间的编辑距离，定义为满足 $a_i \\neq b_i$ 的下标 $i$ 的数量。\n\n对于字符串 $B$，由其前 $k$ 个字符组成的字符串 $A$（$k \\leq |B|$）称为 $B$ 的 $k$ 阶前缀。如果字符串 $P$ 和 $Q$ 满足 $|P| \\leq |Q|$，且 $P$ 与 $Q$ 的 $|P|$ 阶前缀之间的编辑距离不超过 $1$，则称 $P$ 为 $Q$ 的近似前缀。\n\n给定两个由小写英文字母组成的字符串 $S$ 和 $T$，请找出将 $S$ 划分为若干部分的所有方案，使得每一部分都是字符串 $T$ 的非空近似前缀，然后求出所有方案的部分数量的平方之和，对 $998244353$ 取模。形式化地，设 $S = P_1 + P_2 + \\ldots + P_n$ 为一种合法的划分方案，你需要计算 $$\\left(\\sum_{\\substack{S = P_1 + P_2 + \\ldots + P_n \\\\ \\forall_{i=1, 2, \\ldots, n} P_i\\text{ is an almost prefix of }T}}{n^2}\\right) \\bmod 998\\,244\\,353\\text{.}$$\n\n## 输入格式\n\n输入的第一行包含一个字符串 $S$（$1 \\leq |S| \\leq 1\\,000\\,000$），仅由小写英文字母组成。\n\n下一行包含一个字符串 $T$（$1 \\leq |T| \\leq 1\\,000\\,000$），仅由小写英文字母组成。\n\n## 输出格式\n\n输出一行，包含一个整数：所有划分方案的部分数量的平方之和，对 $998\\,244\\,353$ 取模。\n\n## 说明\n\n在第一个样例中（$S = \\texttt{ababaab}$，$T = \\texttt{aba}$），共有 $19$ 种划分方案：\n\n- 划分为 $3$ 部分的方案有 $1$ 种，即 $\\texttt{ab} + \\texttt{aba} + \\texttt{ab}$；\n- 划分为 $4$ 部分的方案有 $6$ 种，例如 $\\texttt{a} + \\texttt{b} + \\texttt{aba} + \\texttt{ab}$；\n- 划分为 $5$ 部分的方案有 $7$ 种，例如 $\\texttt{a} + \\texttt{b} + \\texttt{ab} + \\texttt{a} + \\texttt{ab}$；\n- 划分为 $6$ 部分的方案有 $4$ 种，例如 $\\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{ab}$；\n- 划分为 $7$ 部分的方案有 $1$ 种，即 $\\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{b} + \\texttt{a} + \\texttt{a} + \\texttt{b}$。\n\n因此，第一个样例的结果为 $(3^2 + 6 \\times 4^2 + 7 \\times 5^2 + 4 \\times 6^2 + 7^2) \\bmod 998244353 = 473$。\n</statement>",
+  "samples": [
+    {
+      "input": "ababaab\naba\n",
+      "output": "473\n"
+    },
+    {
+      "input": "ac\nccpc\n",
+      "output": "5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:58:32.317Z",
+  "translatedAt": "2026-12-06T20:13:59.969Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

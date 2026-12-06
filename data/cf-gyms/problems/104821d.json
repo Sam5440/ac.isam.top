@@ -1,0 +1,26 @@
+{
+  "id": "104821d",
+  "platform": "cf-gyms",
+  "contestId": 104821,
+  "index": "D",
+  "title": "Red Black Tree",
+  "titleZh": "红黑树",
+  "url": "https://codeforces.com/gym/104821/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "There is a rooted tree with $n$ vertices numbered from $1$ to $n$, where vertex $1$ is the root. Each vertex has a color, which is either red or black.\n\nWe say a vertex is good, if every simple path from that vertex to any of its descendant leaf vertex contains the same number of black vertices. We say a tree is perfect, if all its vertices are good.\n\nLet $R_k$ be the subtree rooted at vertex $k$. For each $1 \\le k \\le n$, answer the following query: If you can choose a set of vertices and change their colors (that is, change red vertices to black, and change black vertices to red), calculate the minimum number of vertices you have to choose to make $R_k$ perfect.\n\nRecall that a simple path is a path which does not go through the same edge multiple times.\n\nAlso recall that a subtree rooted at vertex $k$ is a tree consisting of all descendants of vertex $k$ and has vertex $k$ as the root. Note that any vertex is a descendant of itself.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ indicating the number of test cases. For each test case:\n\nThe first line contains an integer $n$ ($2 \\le n \\le 10^5$) indicating the number of vertices in the tree.\n\nThe second line contains a string $s_1s_2\\cdots s_n$ of length $n$ ($s_i \\in \\{0, 1\\}$). If $s_i = 0$ then vertex $i$ is red; If $s_i = 1$ then vertex $i$ is black.\n\nThe third line contains $(n - 1)$ integers $p_2, p_3, \\cdots, p_n$ ($1 \\le p_i \\lt i$) where $p_i$ is the parent of vertex $i$.\n\nIt's guaranteed that the sum of $n$ of all test cases will not exceed $10^6$.\n\n## Output\n\nFor each test case output one line containing $n$ integers separated by a space, where the $i$-th integer indicates the minimum number of vertices whose color you have to change to make $R_i$ perfect.\n\nPlease, DO NOT output extra spaces at the end of each line, or your solution may be considered incorrect!\n\n## Note\n\n![image](https://espresso.codeforces.com/7ae2e7798fbdd0da3aeba8383bc2a83c0cdac0b4.png)\n\nWe illustrate the first sample test case.\n\nTo make $R_1$ perfect, we can change the color of vertices $2$, $4$, $6$ and $9$. After that, all paths from vertex $1$ to its descendant leaves will contain $3$ black vertices, all paths from vertex $2$ to its descendant leaves will contain $2$ black vertices, and all paths from vertex $3$ to its descendant leaves will contain $2$ black vertices. As vertices $4$ to $9$ only has one descendant leaf, they're always good.\n\nTo make $R_2$ perfect, we can change the color of vertex $8$. After that, all paths from vertex $2$ to its descendant leaves will contain $0$ vertices. As vertices $8$ and $9$ only has one descendant leaf, they're always good.",
+  "statementZhMd": "有一棵包含 $n$ 个顶点的有根树，顶点编号为 $1$ 到 $n$，其中顶点 $1$ 为根。每个顶点都有一种颜色，为红色或黑色。\n\n如果从某个顶点到其任意后代叶子顶点的每条简单路径上，黑色顶点的数量都相同，则称这个顶点是好的。如果一棵树的所有顶点都是好的，则称这棵树是完美的。\n\n设 $R_k$ 为以顶点 $k$ 为根的子树。对于每个 $1 \\le k \\le n$，回答以下询问：你可以选择一个顶点集合，并将其中所有顶点的颜色反转（即将红色顶点变为黑色，将黑色顶点变为红色），计算使 $R_k$ 变为完美的树所需选择的最少顶点数。\n\n回顾一下，简单路径是指不会多次经过同一条边的路径。\n\n另外，以顶点 $k$ 为根的子树是指由顶点 $k$ 的所有后代构成、以顶点 $k$ 为根的树。注意，每个顶点都是其自身的后代。\n\n## 输入格式\n\n输入包含多组测试用例。输入的第一行包含一个整数 $T$，表示测试用例的数量。对于每组测试用例：\n\n第一行包含一个整数 $n$（$2 \\le n \\le 10^5$），表示树的顶点数。\n\n第二行包含一个长度为 $n$ 的字符串 $s_1s_2\\cdots s_n$（$s_i \\in \\{0, 1\\}$）。若 $s_i = 0$，则顶点 $i$ 为红色；若 $s_i = 1$，则顶点 $i$ 为黑色。\n\n第三行包含 $(n - 1)$ 个整数 $p_2, p_3, \\cdots, p_n$（$1 \\le p_i \\lt i$），其中 $p_i$ 是顶点 $i$ 的父节点。\n\n保证所有测试用例的 $n$ 之和不超过 $10^6$。\n\n## 输出格式\n\n对于每组测试用例，输出一行，包含 $n$ 个用空格分隔的整数，其中第 $i$ 个整数表示使 $R_i$ 变为完美的树所需改变颜色的最少顶点数。\n\n请不要在每行末尾输出多余的空格，否则你的答案可能会被判为错误！\n\n## 说明\n\n![image](https://espresso.codeforces.com/7ae2e7798fbdd0da3aeba8383bc2a83c0cdac0b4.png)\n\n下面说明第一组样例测试用例。\n\n为了使 $R_1$ 变为完美的树，我们可以改变顶点 $2$、$4$、$6$ 和 $9$ 的颜色。此后，从顶点 $1$ 到其后代叶子的所有路径都包含 $3$ 个黑色顶点，从顶点 $2$ 到其后代叶子的所有路径都包含 $2$ 个黑色顶点，从顶点 $3$ 到其后代叶子的所有路径都包含 $2$ 个黑色顶点。由于顶点 $4$ 到 $9$ 各自都只有一个后代叶子，因此它们始终是好的。\n\n为了使 $R_2$ 变为完美的树，我们可以改变顶点 $8$ 的颜色。此后，从顶点 $2$ 到其后代叶子的所有路径都包含 $0$ 个顶点。由于顶点 $8$ 和 $9$ 各自都只有一个后代叶子，因此它们始终是好的。",
+  "samples": [
+    {
+      "input": "2\n9\n101011110\n1 1 3 3 3 6 2 2\n4\n1011\n1 1 3\n",
+      "output": "4 1 2 0 0 0 0 0 0\n2 0 0 0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:52:58.972Z",
+  "translatedAt": "2026-12-06T20:11:52.967Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

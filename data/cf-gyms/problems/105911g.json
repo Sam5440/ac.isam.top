@@ -1,0 +1,26 @@
+{
+  "id": "105911g",
+  "platform": "cf-gyms",
+  "contestId": 105911,
+  "index": "G",
+  "title": "Exploration",
+  "titleZh": "探索",
+  "url": "https://codeforces.com/gym/105911/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Alice is exploring a dangerous large maze. This maze has $n$ caves (labeled from $1$ to $n$) and $m$ one-way passages connecting any two of these caves (because some traps in the passages make it difficult to return once passed). Each passage is represented as $(u, v)$, where $u$ is the starting cave and $v$ is the destination cave. Each passage $(u, v)$ has a difficulty value $d_{(u, v)}$. In other words, you can think of the entire cave system as a weighted directed graph.\n\nAt the beginning, Alice has an initial stamina (or it can be called 'energy') $x$. When she traverses a passage with difficulty value $d$, her stamina $x$ changes to $\\lfloor \\frac{x}{d} \\rfloor$ (where $\\lfloor\\ \\rfloor$ is the floor function). When Alice's stamina drops to $0$, it is considered that her stamina is exhausted, and she can no longer continue exploring.\n\nFor a example: Suppose Alice starts with a stamina value of $9$. After traversing a passage with difficulty $2$, her stamina becomes $4$ (since $\\lfloor \\frac{9}{2}\\rfloor = 4$). If she then traverses another passage with difficulty $2$, her stamina drops to $2$ ($\\lfloor \\frac{4}{2}\\rfloor = 2$). Finally, after traversing a passage with difficulty $3$, her stamina becomes $0$ ($\\lfloor \\frac{2}{3}\\rfloor = 0$), at which point her stamina is exhausted.\n\nSince Alice has a poor sense of direction in the maze, at any point during her exploration, she does not know which cave she is currently in or where each passage leads. Therefore, Alice has $Q$ questions. For the $i$-th question, she wants to ask: If she starts from cave $p_i$ with an initial stamina of $x_i$, and each time she randomly chooses a passage she can take, what is the minimum number of passages she must traverse before her stamina is exhausted? ($\\textbf{Note}$: If Alice traverses a passage she has taken before, her stamina will still decrease in the same way, i.e., from $x$ to $\\lfloor \\frac{x}{d}\\rfloor$.)\n\nIt is guaranteed that every cave has at least one outgoing one-way passage (the starting and ending caves of a passage may be the same).\n\n## Input\n\nThe first line contains three integers $n,m,Q$ ($1 \\leq n, Q \\leq 2 \\times 10^5,n \\leq m \\leq 5 \\times 10^5$), representing the number of caves, the number of passages, and the number of queries respectively.\n\nThe following $m$ lines each contain three integers $u, v, d$ ($1 \\leq u, v\\leq n,2 \\leq d \\leq 10^9$), indicating a one-way passage from $u$ to $v$ with difficulty value $d$.\n\nIt is guaranteed that $\\forall i \\in [1, n], \\exists u, \\mathrm{ s.t. } \\ u = i$.\n\nThe next $Q$ lines each contain two integers $p_i,x_i$ ($1 \\leq p_i \\leq n,1 \\leq x_i \\leq 10^9$),representing the $i$-th query: if Alice starts from cave $p_i$ with initial stamina $x_i$, what is the minimum number of passages she must traverse before her stamina is exhausted.\n\n## Output\n\nOutput $Q$ lines, each containing a single integer $A_i$, indicating that for the $i$-th query, Alice will exhaust her stamina after traversing a minimum of $A_i$ passages.",
+  "statementZhMd": "<statement>\nAlice 正在探索一个危险的大型迷宫。这个迷宫有 $n$ 个洞穴（编号从 $1$ 到 $n$），以及 $m$ 条连接洞穴的单向通道（因为通道中的一些陷阱使得通过后很难原路返回）。每条通道表示为 $(u, v)$，其中 $u$ 是起点洞穴，$v$ 是终点洞穴。每条通道 $(u, v)$ 都有一个难度值 $d_{(u, v)}$。换句话说，你可以将整个洞穴系统看作一张带权有向图。\n\n最初，Alice 拥有初始体力（也可以称为“能量”）$x$。当她通过一条难度值为 $d$ 的通道时，她的体力 $x$ 会变为 $\\lfloor \\frac{x}{d} \\rfloor$（其中 $\\lfloor\\ \\rfloor$ 是向下取整函数）。当 Alice 的体力降至 $0$ 时，就认为她的体力耗尽，无法继续探索。\n\n例如：假设 Alice 的初始体力为 $9$。通过一条难度为 $2$ 的通道后，她的体力变为 $4$（因为 $\\lfloor \\frac{9}{2}\\rfloor = 4$）。如果她接着通过另一条难度为 $2$ 的通道，她的体力会降至 $2$（$\\lfloor \\frac{4}{2}\\rfloor = 2$）。最后，通过一条难度为 $3$ 的通道后，她的体力变为 $0$（$\\lfloor \\frac{2}{3}\\rfloor = 0$），此时她的体力耗尽。\n\n由于 Alice 在迷宫中的方向感很差，在探索过程中的任何时刻，她都不知道自己当前位于哪个洞穴，也不知道每条通道通向何处。因此，Alice 有 $Q$ 个问题。对于第 $i$ 个问题，她想问：如果她从洞穴 $p_i$ 出发，初始体力为 $x_i$，每次随机选择一条可以通行的通道，那么她最少需要通过多少条通道，体力才会耗尽？（$\\textbf{Note}$：如果 Alice 通过一条她之前走过的通道，她的体力仍会以同样的方式减少，即从 $x$ 变为 $\\lfloor \\frac{x}{d}\\rfloor$。）\n\n保证每个洞穴都至少有一条从该洞穴出发的单向通道（通道的起点和终点可以是同一个洞穴）。\n\n## 输入格式\n\n第一行包含三个整数 $n,m,Q$（$1 \\leq n, Q \\leq 2 \\times 10^5,n \\leq m \\leq 5 \\times 10^5$），分别表示洞穴数量、通道数量和询问数量。\n\n接下来 $m$ 行，每行包含三个整数 $u, v, d$（$1 \\leq u, v\\leq n,2 \\leq d \\leq 10^9$），表示一条从 $u$ 通向 $v$、难度值为 $d$ 的单向通道。\n\n保证 $\\forall i \\in [1, n], \\exists u, \\mathrm{ s.t. } \\ u = i$。\n\n接下来 $Q$ 行，每行包含两个整数 $p_i,x_i$（$1 \\leq p_i \\leq n,1 \\leq x_i \\leq 10^9$），表示第 $i$ 个询问：如果 Alice 从洞穴 $p_i$ 出发，初始体力为 $x_i$，她最少需要通过多少条通道，体力才会耗尽。\n\n## 输出格式\n\n输出 $Q$ 行，每行包含一个整数 $A_i$，表示对于第 $i$ 个询问，Alice 最少通过 $A_i$ 条通道后体力耗尽。\n</statement>",
+  "samples": [
+    {
+      "input": "3 4 7\n1 2 2\n2 3 4\n3 2 3\n3 3 2\n1 10\n2 9\n3 2\n2 8\n3 1\n1 7\n2 4\n",
+      "output": "3\n2\n1\n2\n1\n2\n2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T18:52:57.815Z",
+  "translatedAt": "2026-12-06T19:06:48.464Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

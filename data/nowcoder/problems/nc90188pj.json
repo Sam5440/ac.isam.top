@@ -4,14 +4,14 @@
   "contestId": "90188",
   "index": "J",
   "title": "Counting Triangles",
-  "titleZh": null,
+  "titleZh": "三角形计数",
   "url": "https://ac.nowcoder.com/acm/contest/90188/J",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "## 题目描述\n\nGoodeat finds an undirected complete graph with n vertices. Each edge of the graph is painted black or white. He wants you to help him find the number of triangles (a, b, c) (a &lt; b &lt; c), such that the edges between (a, b), (b, c), (c, a) have the same color. To avoid the input scale being too large, we use the following code to generate edges in the graph.   namespace GenHelper {     unsigned z1,z2,z3,z4,b,u;     unsigned get()     {         b=((z1&lt;&lt;6)^z1)&gt;&gt;13;         z1=((z1&4294967294U)&lt;&lt;18)^b;         b=((z2&lt;&lt;2)^z2)&gt;&gt;27;         z2=((z2&4294967288U)&lt;&lt;2)^b;         b=((z3&lt;&lt;13)^z3)&gt;&gt;21;         z3=((z3&4294967280U)&lt;&lt;7)^b;         b=((z4&lt;&lt;3)^z4)&gt;&gt;12;         z4=((z4&4294967168U)&lt;&lt;13)^b;         return (z1^z2^z3^z4);     }     bool read() {       while (!u) u = get();       bool res = u & 1;       u &gt;&gt;= 1; return res;     }     void srand(int x)     {         z1=x;         z2=(~x)^0x233333333U;         z3=x^0x1234598766U;         z4=(~x)+51;        u = 0;     } } using namespace GenHelper; bool edge[8005][8005]; int main() {   int n, seed;   cin &gt;&gt; n &gt;&gt; seed;   srand(seed);   for (int i = 0; i &lt; n; i++)      for (int j = i + 1; j &lt; n; j++)          edge[j][i] = edge[i][j] = read();   return 0; }\\\nThe *edge* array in the above code stores the color of the edges in the graph. *edge[i][j]=1* means that the edge from i to j is black, otherwise it is white ($\\forall 0 \\le i \\neq j \\le n-1$).\n\nEnsure that there is an approach that does not depend on the way the data is generated.\n\n## 输入格式\n\nThe first line contains two integers $n(n \\le 8000), seed (seed \\le 10^9)$, denote the number of vertices and the seed of random generator.\n\n## 输出格式\n\n```\nOutput a line denoting the answer. \n```\n\n## 说明\n\n```\n\n```",
-  "statementZhMd": null,
+  "statementZhMd": "## 题目描述\n\nGoodeat 发现了一个有 n 个顶点的无向完全图。图中的每条边都被染成黑色或白色。他希望你帮他求出三条边 (a, b)、(b, c)、(c, a) 颜色相同的三角形 (a, b, c)（a &lt; b &lt; c）的数量。为避免输入规模过大，我们使用以下代码生成图中的边。   namespace GenHelper {     unsigned z1,z2,z3,z4,b,u;     unsigned get()     {         b=((z1&lt;&lt;6)^z1)&gt;&gt;13;         z1=((z1&4294967294U)&lt;&lt;18)^b;         b=((z2&lt;&lt;2)^z2)&gt;&gt;27;         z2=((z2&4294967288U)&lt;&lt;2)^b;         b=((z3&lt;&lt;13)^z3)&gt;&gt;21;         z3=((z3&4294967280U)&lt;&lt;7)^b;         b=((z4&lt;&lt;3)^z4)&gt;&gt;12;         z4=((z4&4294967168U)&lt;&lt;13)^b;         return (z1^z2^z3^z4);     }     bool read() {       while (!u) u = get();       bool res = u & 1;       u &gt;&gt;= 1; return res;     }     void srand(int x)     {         z1=x;         z2=(~x)^0x233333333U;         z3=x^0x1234598766U;         z4=(~x)+51;        u = 0;     } } using namespace GenHelper; bool edge[8005][8005]; int main() {   int n, seed;   cin &gt;&gt; n &gt;&gt; seed;   srand(seed);   for (int i = 0; i &lt; n; i++)      for (int j = i + 1; j &lt; n; j++)          edge[j][i] = edge[i][j] = read();   return 0; }\\\n上述代码中的 *edge* 数组存储了图中各条边的颜色。*edge[i][j]=1* 表示顶点 i 与顶点 j 之间的边为黑色，否则为白色（$\\forall 0 \\le i \\neq j \\le n-1$）。\n\n保证存在不依赖于数据生成方式的解法。\n\n## 输入格式\n\n第一行包含两个整数 $n(n \\le 8000), seed (seed \\le 10^9)$，分别表示顶点数和随机数生成器的种子。\n\n## 输出格式\n\n```\nOutput a line denoting the answer. \n```\n\n## 说明\n\n```\n\n```",
   "samples": [
     {
       "input": "10 114514",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T17:31:37.575Z"
+  "fetchedAt": "2026-12-06T17:31:37.575Z",
+  "translatedAt": "2026-12-06T18:30:32.013Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

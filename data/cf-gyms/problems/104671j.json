@@ -1,0 +1,34 @@
+{
+  "id": "104671j",
+  "platform": "cf-gyms",
+  "contestId": 104671,
+  "index": "J",
+  "title": "Fox, Chicken, and Corn",
+  "titleZh": "狐狸、鸡和玉米",
+  "url": "https://codeforces.com/gym/104671/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "After learning $10^{100}$ data structures, `Nea1` has decided to return to China and become a farmer!\n\n`Nea1` has $n$ chickens, labeled from $1$ to $n$. The relationships among the chickens can be described by a forest with $n - 2$ edges, where edges represent incompatibility. In other words:\n\n- There are $n - 2$ pairs of chickens that are incompatible.\n- There do not exist distinct integers $c_1, c_2, ..., c_k$ such that $k \\geq 3$, chickens $c_1$ and $c_k$ are incompatible, and chickens $c_i$ and $c_{i + 1}$ are incompatible for all $1 \\leq i \\lt k$.\n- A chicken is never incompatible with itself, and all pairs are distinct.\n\nAdditionally, every chicken is incompatible with at least one other chicken.\n\n`Nea1` would like to cross a river using a rowboat that can hold at most $k$ chickens (along with himself) at once. Is it possible for him to bring all $n$ chickens across the river such that no two incompatible chickens are ever left unattended?\n\nMore formally, let $A$ and $B$ represent the sets of chickens on both sides of the river. Initially, $A = \\{1, 2, ..., n\\}$ and $B$ is the empty set. `Nea1` can perform a sequence of operations. On the $i$th operation, he does the following:\n\n- If $i$ is odd, he picks some subset $M \\subseteq A$ such that $|M| \\leq k$, and there do not exist $i, j \\in A - M$ such that chickens $i$ and $j$ are incompatible. Afterwards, he sets $A$ to $A - M$ and sets $B$ to $B \\cup M$. Note that afterwards, $B$ is allowed to contain integers representing incompatible chickens.\n- If $i$ is even, he picks some subset $M \\subseteq B$ such that $|M| \\leq k$, and there do not exist $i, j \\in B - M$ such that chickens $i$ and $j$ are incompatible. Afterwards, he sets $B$ to $B - M$ and sets $A$ to $A \\cup M$. Note that afterwards, $A$ is allowed to contain integers representing incompatible chickens.\n\nDoes there exist any sequence of operations such that at the end, $A$ is the empty set and $B = \\{1, 2, ..., n\\}$? If so, output any sequence that accomplishes this.\n\n## Input\n\nThe first line of input consists of two space-separated integers $n$ and $k$ $(4 \\leq n \\leq 1500, 1 \\leq k \\leq n)$.\n\nThe following $n - 2$ lines each consist of two space-separated integers $u$ and $v$ $(1 \\leq u, v \\leq n, u \\neq v)$, representing incompatibility between chickens $u$ and $v$. It is guaranteed that the incompatibility graph is a forest, and that every chicken is incompatible with at least one other chicken.\n\n## Output\n\nIf there exists some sequence of operations that results in all chickens crossing the river, output any such sequence as follows:\n\nOn the first line, output a single integer $o$ $(1 \\leq o \\leq 4000)$, representing the number of operations.\n\nOn each of the following $m$ lines, output a space-separated integer sequence $s, m_1, m_2, ..., m_s$ $(0 \\leq s \\leq k, 1 \\leq m_i \\leq n)$. On the $i$th line, $s$ should describe the size of the chosen subset $M$ used in the $i$th operation. All $m_i$ should be distinct and members of $M$.\n\nOtherwise, if it is impossible for the chickens to cross the river, output a single line with the string `NO`.\n\nIt can be proven that if there exists any working sequence of operations, there also exists one with at most $4000$ operations under the constraints of the problem.\n\n## Note\n\nIn the first sample test case, the incompatibility graph looks as follows:\n\n![image](https://espresso.codeforces.com/fd18a3316e3958a4a251e85fe7cbc31e815639af.png)\n\nHere are 3 operations in one of the possible solutions:\n\n![image](https://espresso.codeforces.com/5c4de03b1244a29923b7f7434ae9092606842a84.png)  ![image](https://espresso.codeforces.com/a058c12cee1f1e16518687b3d5ad65269430f20e.png)  ![image](https://espresso.codeforces.com/df1f42e6f950f3c831b28c7957768df8db830a10.png)\n\nIn the second sample, all chickens can be moved to the other side in a single operation.\n\nIn the third sample, it can be proven that no solution exists.",
+  "statementZhMd": "在学会了 $10^{100}$ 种数据结构后，`Nea1` 决定回到中国，成为一名农民！\n\n`Nea1` 有 $n$ 只鸡，编号为 $1$ 到 $n$。这些鸡之间的关系可以用一个有 $n - 2$ 条边的森林来描述，其中边表示两只鸡不能相容。换句话说：\n\n- 有 $n - 2$ 对鸡互不相容。\n- 不存在互不相同的整数 $c_1, c_2, ..., c_k$，使得 $k \\geq 3$，鸡 $c_1$ 与鸡 $c_k$ 互不相容，且对于所有 $1 \\leq i \\lt k$，鸡 $c_i$ 与鸡 $c_{i + 1}$ 都互不相容。\n- 一只鸡不会与自身不相容，且所有不相容的鸡对都互不相同。\n\n此外，每只鸡都与至少一只其他的鸡不相容。\n\n`Nea1` 想要划船过河，这艘船每次除了他自己以外，最多还能容纳 $k$ 只鸡。他能否将全部 $n$ 只鸡带到河对岸，同时保证任何两只互不相容的鸡都不会在无人看管的情况下待在一起？\n\n形式化地，设 $A$ 和 $B$ 分别表示河两岸的鸡的集合。初始时，$A = \\{1, 2, ..., n\\}$，而 $B$ 为空集。`Nea1` 可以执行一系列操作。在第 $i$ 次操作中，他执行以下步骤：\n\n- 如果 $i$ 为奇数，他选择一个子集 $M \\subseteq A$，满足 $|M| \\leq k$，且不存在 $i, j \\in A - M$ 使得鸡 $i$ 与鸡 $j$ 互不相容。随后，他将 $A$ 更新为 $A - M$，将 $B$ 更新为 $B \\cup M$。注意，操作完成后，允许 $B$ 中包含代表互不相容的鸡的整数。\n- 如果 $i$ 为偶数，他选择一个子集 $M \\subseteq B$，满足 $|M| \\leq k$，且不存在 $i, j \\in B - M$ 使得鸡 $i$ 与鸡 $j$ 互不相容。随后，他将 $B$ 更新为 $B - M$，将 $A$ 更新为 $A \\cup M$。注意，操作完成后，允许 $A$ 中包含代表互不相容的鸡的整数。\n\n是否存在一个操作序列，使得最终 $A$ 为空集，且 $B = \\{1, 2, ..., n\\}$？如果存在，请输出任意一个满足要求的操作序列。\n\n## 输入格式\n\n输入的第一行包含两个以空格分隔的整数 $n$ 和 $k$ $(4 \\leq n \\leq 1500, 1 \\leq k \\leq n)$。\n\n接下来的 $n - 2$ 行，每行包含两个以空格分隔的整数 $u$ 和 $v$ $(1 \\leq u, v \\leq n, u \\neq v)$，表示鸡 $u$ 与鸡 $v$ 互不相容。保证不相容关系构成的图是一个森林，且每只鸡都与至少一只其他的鸡不相容。\n\n## 输出格式\n\n如果存在能够将所有鸡带过河的操作序列，请按以下格式输出任意一个这样的序列：\n\n第一行输出一个整数 $o$ $(1 \\leq o \\leq 4000)$，表示操作次数。\n\n接下来的 $m$ 行，每行输出一个以空格分隔的整数序列 $s, m_1, m_2, ..., m_s$ $(0 \\leq s \\leq k, 1 \\leq m_i \\leq n)$。在第 $i$ 行中，$s$ 应表示第 $i$ 次操作所选子集 $M$ 的大小。所有 $m_i$ 应互不相同，且均属于 $M$。\n\n否则，如果无法将这些鸡带过河，则输出一行字符串 `NO`。\n\n可以证明，在本题的约束条件下，如果存在可行的操作序列，就一定存在一个操作次数不超过 $4000$ 的可行序列。\n\n## 说明\n\n在第一个样例中，不相容关系构成的图如下所示：\n\n![image](https://espresso.codeforces.com/fd18a3316e3958a4a251e85fe7cbc31e815639af.png)\n\n下面展示了一种可行方案中的 3 次操作：\n\n![image](https://espresso.codeforces.com/5c4de03b1244a29923b7f7434ae9092606842a84.png)  ![image](https://espresso.codeforces.com/a058c12cee1f1e16518687b3d5ad65269430f20e.png)  ![image](https://espresso.codeforces.com/df1f42e6f950f3c831b28c7957768df8db830a10.png)\n\n在第二个样例中，只需一次操作就能将所有鸡带到河对岸。\n\n在第三个样例中，可以证明不存在可行方案。",
+  "samples": [
+    {
+      "input": "6 4\n1 2\n2 3\n2 4\n5 6\n",
+      "output": "3\n4 1 2 3 5\n1 2\n3 6 2 4\n"
+    },
+    {
+      "input": "4 4\n1 2\n3 4\n",
+      "output": "1\n4 1 2 3 4\n"
+    },
+    {
+      "input": "4 1\n1 2\n3 4\n",
+      "output": "NO\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T19:56:08.640Z",
+  "translatedAt": "2026-12-06T20:13:51.107Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
