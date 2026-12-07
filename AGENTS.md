@@ -58,6 +58,8 @@ node scripts/fetch-cf-gyms.mjs                # 增量（列表前3页新赛+ID�
 node scripts/fetch-cf-gyms.mjs --mode problems  # 只跑题面 + 每轮推 200 个老 ID 补扫
 node scripts/fetch-cf-gyms.mjs --mode verify    # 完整性校验（缺漏退出码 1；--repair 回填后复验）
 node scripts/fetch-cf-gyms.mjs --mode status    # JSON 进度统计
+node scripts/fetch-cf-gyms.mjs --mode problems --title-match 'icpc|ccpc' --since 2006-01-01 --no-sweep --fast-problems
+node scripts/fetch-cf-gyms.mjs --mode attachments --shard 1/3 --minutes 110  # 整场题册 PDF 拆分
 ```
 
 验证 SW 改动（两条都必须过）：
@@ -584,6 +586,21 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   丢弃；注意 `--minutes`/`--max-problem-pages` 在**场次粒度**检查——单场 gym 内
   会超出预算（2026-11-15 实测：pages=3 跑出 pages=10），父进程 `GYM_MINUTES+5`
   分钟的 SIGTERM 才是硬上限。
+- **ICPC/CCPC 定向回填与整场题册 PDF（2026-12-07）**：`--title-match 'icpc|ccpc'
+  --since 2006-01-01 --no-sweep` 只跑命中场次的题面（准入规则 2 被覆盖，不落
+  `pullDecision`）；`--fast-problems` 复用浏览器 cookie 的 `APIRequestContext`
+  直取题面 HTML（实测 3.5s/页 vs 页面导航 7.6s/页），识别到质询/解析失败即回退
+  nav。`--mode attachments` 处理「整场题面只在 PDF 附件里」的 gym：下载题册 →
+  `pdftotext -layout` 按题号标题拆页（目录页识别排除）→ `pdftoppm` 渲染该题页 →
+  多模态整理成 CF 格式 + SVG 配图 + 中文译文，`statementPdf` 带 `#page=N`。
+  队列合并 `.cache/icpc-gyms/attachments-map.json`（侦察产出）、现场链接与
+  `.attempts.json`；缺题库的场次先开 dashboard 解析 `/problem/<X>` 写回
+  `contests.json`（磁盘 read-modify-write，避免与长跑互相覆盖）。`--shard i/n`
+  按下标取模分片，**每片必须用独立 `CFG_BROWSER_DIR`/`CFG_LIVE_FILE`**——两个
+  进程共用同一 Chrome profile 会互相拿到 562B 空白页。本机必须
+  `CF_HEADLESS=0 CF_BROWSER_CHANNEL=chrome`（内置 Chromium 会被 Turnstile 挡）。
+  `scripts/run-icpc-gyms-loop.sh` 是长跑监督（默认 80 轮 × 50min，SIGTERM 先
+  结束 node 子进程并存档）。
 - 抓取注意：一律走 `scripts/lib/http.mjs`（超时/UA/重试统一）；对 CF 的任何新抓取
   必须考虑 Cloudflare 质询（现有方案是 Playwright 真实 Chromium，见
   `scripts/lib/cf.mjs`）；风暴熔断（连续质询→全局冷却 5-10min）参数勿随意放宽。
