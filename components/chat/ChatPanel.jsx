@@ -552,7 +552,7 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
       >
         {[
           { id: 'chat', label: '对话', icon: MessagesSquare, title: '普通问答，不自动运行代码' },
-          { id: 'agent', label: 'Agent', icon: FlaskConical, title: '可在浏览器沙盒运行代码、按样例自检后迭代' },
+          { id: 'agent', label: 'Agent', icon: FlaskConical, title: '可在浏览器沙盒运行任意代码（自定义输入 / 期望输出），按真实结果迭代' },
         ].map((m) => {
           const Icon = m.icon;
           const on = mode === m.id;
@@ -635,6 +635,12 @@ export default function ChatPanel({ problem, open, onClose, embedded = false }) 
           <Bot className="mx-auto size-8 opacity-40" />
           <p>基于本题与当前代码向 AI 提问，例如：</p>
           <p>「这道题的贪心策略为什么正确？」「帮我看看现在的代码哪里写错了。」</p>
+          {mode === 'agent' && (
+            <p className="pt-1 text-[11px]">
+              Agent 模式可直接让 AI 在浏览器沙盒里跑任意代码：它可以用 &lt;stdin&gt; 给任意输入、
+              用 &lt;stdout&gt; 给期望输出（同一段代码可跟多组输入），也可以一次给出多段代码互相对拍。
+            </p>
+          )}
         </div>
       )}
       {messages.map((m, i) =>

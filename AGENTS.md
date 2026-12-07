@@ -415,11 +415,20 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   `aiAssign.chat.model`；增删/编辑模型仍在 设置 → AI 服务商（`ProviderEditor`）。
   不要在这里另存 API Key 或 Base URL。
 - **Agent 用文本协议而不是 tool calling**（`lib/ai-agent.mjs`，纯函数 + 单测）：
-  模型输出 `<run language="cpp|python">…</run>`（可选 `<stdin>…</stdin>`），
-  前端 `extractRunRequest` 解析后交给 `lib/ai-agent-runner.js` 在**浏览器沙盒**
-  （`CppClient` / `PyClient`，wasm）跑题目样例，`formatRunReport` 把真实判题结果
-  作为下一条 user 消息回灌，最多 `AGENT_MAX_ROUNDS` 轮。全程不联网、不落盘，
+  模型输出 `<run language="cpp|python" name="..." timeout="秒">…</run>`，块后可跟
+  `<stdin>…</stdin>`（任意输入）与 `<stdout>…</stdout>`（期望输出，按出现顺序与
+  `<stdin>` 一一配对，可重复多组），一次回复可给多个 `<run>`（每段绑定自己之后的
+  输入/期望块，用于暴力+正解对拍）。前端 `extractRunRequests` 解析后交给
+  `lib/ai-agent-runner.js` 在**浏览器沙盒**（`CppClient` / `PyClient`，wasm）真实运行：
+  给了 `<stdin>` 就按它跑（给了 `<stdout>` 判 AC/WA，否则只回报实际输出，verdict 为
+  `OUT`），没给 `<stdin>` 才回落到题目样例。`formatAgentReport` 把真实结果作为下一条
+  user 消息回灌，最多 `AGENT_MAX_ROUNDS` 轮、单轮最多 `AGENT_MAX_RUNS` 段代码、
+  单段最多 `AGENT_MAX_CASES` 组输入。全程不联网、不落盘，
   不引入服务端执行——新增能力时别改成服务端跑代码。
+  **改这里最容易踩的坑**：旧实现是「有样例就只跑样例」，`req.stdin` 被静默丢弃，
+  表现为「Agent 只能测样例数据」；`planAgentCases()` 的优先级（自定义输入 > 题目样例 >
+  空输入）就是这条能力的开关，别调回去。纯函数（`planAgentCases` / `buildCaseResult`）
+  都在 `lib/ai-agent.mjs` 里，有单测。
 - 回灌消息带 `hidden/agentReport` 标记，UI 渲染为可折叠的「沙盒运行结果」；
   停止生成会同时 `stopAgentSandbox()` 终止 worker（wasm 无法抢占）。
 - **IDE 默认布局（2026-11-25 起）**：文件管理在左、样例测试在右（`useWorkbenchLayout`

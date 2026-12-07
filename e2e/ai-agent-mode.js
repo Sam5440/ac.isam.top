@@ -25,18 +25,31 @@ const check = (name, cond, detail = "") => {
 };
 
 // 假模型：第一轮返回一个 <run> 块（故意 WA：输出 0 而不是样例答案），
-// 收到「沙盒运行结果」后返回最终结论。记录它实际看到的回灌文本。
+// 收到「沙盒运行结果」后返回最终结论。第二轮（用户再问一次）改成带自定义
+// <stdin>/<stdout> 的 run，验证「任意输入输出」而不只是题目样例。
+// 记录它实际看到的回灌文本。
 const seen = [];
+let sandboxRounds = 0;
 await context.route("**/api/ai/proxy", async (route) => {
   const body = JSON.parse(route.request().postData() || "{}");
   const msgs = body?.body?.messages || [];
   const lastUser = [...msgs].reverse().find((m) => m.role === "user");
   const report = lastUser?.content?.startsWith("【沙盒运行结果】") ? lastUser.content : null;
-  seen.push({ report, system: msgs[0]?.content || "" });
+  if (report) sandboxRounds += 1;
+  seen.push({ report, system: msgs[0]?.content || "", sandboxRounds });
 
-  const content = report
-    ? "根据沙盒结果：样例 1 输出与期望不符。修正后应输出样例答案。"
-    : '先验证一下当前写法：\n<run language="cpp">\n#include <bits/stdc++.h>\nint main(){ std::cout << 0 << "\\n"; }\n</run>';
+  let content;
+  if (report && sandboxRounds === 1) {
+    // 同一段代码跟两组自定义输入（验证多组 <stdin>/<stdout> 按顺序配对）
+    content = "根据沙盒结果：样例 1 输出与期望不符。下面用两组自定义输入再验一次：\n"
+      + '<run language="cpp" name="custom">\n#include <bits/stdc++.h>\nint main(){ long long a,b; std::cin>>a>>b; std::cout<<a+b<<"\\n"; }\n</run>\n'
+      + "<stdin>\n2 3\n</stdin>\n<stdout>\n5\n</stdout>\n"
+      + "<stdin>\n10 20\n</stdin>\n<stdout>\n30\n</stdout>";
+  } else if (report) {
+    content = "两组自定义输入分别得到 5 与 30，均符合期望。结论：修正后代码正确。";
+  } else {
+    content = '先验证一下当前写法：\n<run language="cpp">\n#include <bits/stdc++.h>\nint main(){ std::cout << 0 << "\\n"; }\n</run>';
+  }
 
   await route.fulfill({
     status: 200,
@@ -105,15 +118,22 @@ try {
   await input.fill("帮我验证这段代码能不能过样例。");
   await input.press("Enter");
 
-  // 等沙盒真跑完（首次可能要加载 wasm 运行时）
+  // 等沙盒真跑完（首次可能要加载 wasm 运行时）。第二轮会跑自定义输入。
   let report = null;
-  for (let i = 0; i < 90; i += 1) {
+  let customReport = null;
+  for (let i = 0; i < 120; i += 1) {
     await page.waitForTimeout(2000);
     report = seen.find((s) => s.report)?.report || null;
-    if (report) break;
+    customReport = seen.find((s) => s.report && s.sandboxRounds === 2)?.report || null;
+    if (report && customReport) break;
   }
   check("Agent 调用了浏览器沙盒", Boolean(report), report ? report.split("\n")[0] : "未收到回灌");
   check("沙盒结果含真实判题", /样例 1：(AC|WA|RE|TE)/.test(report || ""), (report || "").split("\n").slice(0, 3).join(" | "));
+  check(
+    "自定义 <stdin>/<stdout> 生效（不只看题目样例）",
+    /用例 1（第 1 组输入）：AC/.test(customReport || "") && /用例 2（第 2 组输入）：AC/.test(customReport || ""),
+    (customReport || "").split("\n").slice(0, 4).join(" | "),
+  );
   check("系统提示词含 Agent 协议", /Agent 模式/.test(seen[0]?.system || "") && /<run/.test(seen[0]?.system || ""));
 
   // 会话里能看到折叠的沙盒结果块

@@ -43,9 +43,10 @@ function setup({ replies = [], sandbox } = {}) {
       return next(args);
     },
     post: (msg) => out.push(msg),
-    requestSandbox: async ({ req, samples }) => {
+    requestSandbox: async ({ reqs, req, samples }) => {
       calls.sandbox += 1;
-      if (sandbox) return sandbox({ req, samples });
+      calls.lastReqs = reqs;
+      if (sandbox) return sandbox({ reqs, req, samples });
       return { report: `【沙盒运行结果】${req.language} 1/1 通过` };
     },
     cancelSandbox: () => {},
@@ -172,6 +173,35 @@ test('agent: 解析 <run> → 回传沙盒结果 → 继续下一轮', async () 
   assert.match(msgs[2].content, /1\/1 通过/);
   assert.equal(msgs[3].content, '全部通过，复杂度 O(n)');
   assert.equal(msgs[3].streaming, false);
+});
+
+test('agent: 一次回复里的多段 <run> 一起交给沙盒，并记录段数', async () => {
+  const first = [
+    '<run language="cpp" name="brute">int main(){return 0;}</run>',
+    '<stdin>1 2</stdin>',
+    '<run language="python" name="fast">print(1)</run>',
+    '<stdin>3 4</stdin>',
+    '<stdout>7</stdout>',
+  ].join('\n');
+  const { core, calls } = setup({ replies: [reply(first), reply('对拍完成')] });
+  hydrate(core);
+
+  send(core, 'a', '对拍一下', { mode: 'agent' });
+  await flush();
+
+  assert.equal(calls.sandbox, 1, '同一轮的多个 run 只发一次沙盒请求');
+  assert.equal(calls.lastReqs.length, 2);
+  assert.deepEqual(
+    calls.lastReqs.map((r) => [r.language, r.name, r.stdin, r.expected]),
+    [
+      ['cpp', 'brute', '1 2', null],
+      ['python', 'fast', '3 4', '7'],
+    ],
+  );
+  const msgs = core.getState('a').sessions[0].messages;
+  assert.equal(msgs[1].agent.runs, 2);
+  assert.equal(msgs[1].agent.language, 'cpp');
+  assert.deepEqual(msgs[1].agent.languages, ['cpp', 'python']);
 });
 
 test('agent: 达到轮次上限后停止并要求总结', async () => {
