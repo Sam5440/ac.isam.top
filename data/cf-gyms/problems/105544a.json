@@ -1,0 +1,34 @@
+{
+  "id": "105544a",
+  "platform": "cf-gyms",
+  "contestId": 105544,
+  "index": "A",
+  "title": "Counterfeit Money",
+  "titleZh": "假币",
+  "url": "https://codeforces.com/gym/105544/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The banknotes of the ICPC Kingdom have anti-counterfeiting measures. Each banknote has an exclusive serial number, and this serial number is divisible by $13$. In other words, if the serial number is not divisible by $13$, then the banknote is counterfeit. To verify whether a number is divisible by $13$, we can directly divide the number by $13$. Yet, there is another method:\n\nPartition the digits of the given decimal number into groups starting from the right, where each group has three digits. Now, treat each group as a three-digit number. Then, from the rightmost group, apply subtraction and addition operations alternately to the three-digit number and obtain the result. If the result is divisible by $13$, then the original number is divisible by $13$. Otherwise, it is not.\n\nFor example, for the number $123{,}456{,}789$, if we apply subtraction and addition operations alternately from the rightmost group of $3$ digits, we get $789 - 456 + 123 = 456$. As $456$ is not divisible by $13$, the original number $123{,}456{,}789$ is not divisible by $13$.\n\nFor another example, for the number $593{,}825{,}856$, if we apply subtraction and addition operations alternately from the rightmost group of $3$ digits, we get $856 - 825 + 593 = 624$. As $624$ is divisible by $13$ ($624 = 13 \\times 48$), the original number $593{,}825{,}856$ is divisible by $13$.\n\nBased on the above method, write a program to verify whether a banknote is counterfeit or not.\n\n## Input\n\nThe input contains several test cases. The first line stands for the number of test cases $t$. The next $t$ lines will each contain a positive number. The given number may contain up to $1000$ digits.\n\n- $1 \\le t \\le 1000$.\n- Each input number may contain up to $1000$ digits.\n\n## Output\n\nFor each input number, output the absolute value of the result when we apply the above alternate-add-subtract method. Then, on the same line, output `YES` if the input number is divisible by $13$, and `NO` otherwise. There is a space between the output value and `YES`/`NO`.",
+  "statementZhMd": "ICPC 王国的纸币采用了防伪措施。每张纸币都有一个唯一的序列号，且该序列号能被 $13$ 整除。换句话说，如果序列号不能被 $13$ 整除，那么这张纸币就是假币。要判断一个数能否被 $13$ 整除，可以直接将其除以 $13$。不过，还有另一种方法：\n\n将给定十进制数的各位数字从右向左每三位分为一组。然后，将每组视为一个三位数。从最右边的一组开始，对各组对应的三位数交替进行减法和加法运算，得到结果。如果结果能被 $13$ 整除，那么原数也能被 $13$ 整除；否则，原数不能被 $13$ 整除。\n\n例如，对于 $123{,}456{,}789$，从最右边的 $3$ 位数字组开始交替进行减法和加法运算，得到 $789 - 456 + 123 = 456$。由于 $456$ 不能被 $13$ 整除，因此原数 $123{,}456{,}789$ 也不能被 $13$ 整除。\n\n再如，对于 $593{,}825{,}856$，从最右边的 $3$ 位数字组开始交替进行减法和加法运算，得到 $856 - 825 + 593 = 624$。由于 $624$ 能被 $13$ 整除（$624 = 13 \\times 48$），因此原数 $593{,}825{,}856$ 也能被 $13$ 整除。\n\n请根据上述方法编写程序，判断一张纸币是否为假币。\n\n## 输入格式\n\n输入包含多组测试用例。第一行给出测试用例的数量 $t$。接下来的 $t$ 行，每行包含一个正整数。给定的数最多有 $1000$ 位。\n\n- $1 \\le t \\le 1000$。\n- 每个输入的数最多有 $1000$ 位。\n\n## 输出格式\n\n对于每个输入的数，输出使用上述交替加减法得到的结果的绝对值。然后，在同一行中，如果输入的数能被 $13$ 整除，则输出 `YES`，否则输出 `NO`。输出的数值与 `YES`/`NO` 之间用一个空格分隔。",
+  "pdfRawStatementMd": "Problem PA\n                                Counterfeit Money\n                                  Time limit: 3 seconds\n                                Memory limit: 1024 megabytes\n\nProblem Description\nThe banknotes of the ICPC Kingdom have anti-counterfeiting measures. Each banknote has an\nexclusive serial number, and this serial number is divisible by 13. In other words, if the serial\nnumber is not divisible by 13, then the banknote is counterfeit. To verify whether a number is\ndivisible by 13, we can directly divide the number by 13. Yet, there is another method:\n\nPartition the digits of the given decimal number into groups starting from the right, where\neach group has three digits. Now, treat each group as a three-digit number. Then, from\nthe rightmost group, apply subtraction and addition operations alternately to the three-digit\nnumber and obtain the result. If the result is divisible by 13, then the original number is\ndivisible by 13. Otherwise, it is not.\n\nFor example, for the number 123,456,789, if we apply subtraction and addition operations\nalternately from the rightmost group of 3 digits, we get 789 − 456 + 123 = 456. As 456 is not\ndivisible by 13, the original number 123,456,789 is not divisible by 13.\n\nFor another example, for the number 593,825,856, if we apply subtraction and addition opera-\ntions alternately from the rightmost group of 3 digits, we get 856 − 825 + 593 = 624. As 624\nis divisible by 13 (624 = 13 × 48), the original number 593,825,856 is divisible by 13.\n\nBased on the above method, write a program to verify whether a banknote is counterfeit or\nnot.\n\nInput Format\nThe input contains several test cases. The first line stands for the number of test cases 𝑡. The\nnext 𝑡 lines will each contain a positive number. The given number may contain up to 1000\ndigits.\n\nOutput Format\nFor each input number, output the absolute value of the result when we apply the above\nalternate-add-subtract method. Then, on the same line, output “YES” if the input number is\ndivisible by 13, and “NO” otherwise. There is a space between the output value and YES/NO.\n\n\n                                               1\n\nTechnical Specification\n   1 ≤ 𝑡 ≤ 1000.\n\n   Each input number may contain up to 1000 digits.\n\nSample Input 1                                Sample Output 1\n2                                             456 NO\n123456789                                     624 YES\n593825856\n\n\n                                          2",
+  "statementPdf": "https://codeforces.com/gym/105544/attachments/download/28405/2023-taiwan.pdf#page=1",
+  "statementPdfName": "2023-taiwan.pdf",
+  "statementPdfPages": "1-2",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "2\n123456789\n593825856\n",
+      "output": "456 NO\n624 YES\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:26:29.578Z",
+  "pdfFormattedAt": "2026-12-07T05:26:49.789Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T05:27:05.516Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

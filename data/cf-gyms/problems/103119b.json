@@ -1,0 +1,34 @@
+{
+  "id": "103119b",
+  "platform": "cf-gyms",
+  "contestId": 103119,
+  "index": "B",
+  "title": "Boring Problem",
+  "titleZh": "无聊的问题",
+  "url": "https://codeforces.com/gym/103119/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "Given a string $S$, $n$ strings $T_1,T_2,\\dots,T_n$ of length $m$ and a positive rational number sequence $p$ of length $k$ whose sum is $1$. Each string consists of only the first $k$ lowercase letters. Let's perform the following procedure:\n\n1. If there exists $j$ $(1\\leq j\\leq n)$ such that $T_j$ is a substring of $S$, stop the procedure.\n2. Append the $i$-th lowercase letter with probability $p_i$ to the end of $S$, then return to step 1.\n\nLet's define $f(S;T,p)$ as the expected length of $S$ when the procedure stops.\n\nIt's boring to calculate $f(S;T,p)$ for only one string $S$. To make the problem much harder, a string $R$ is given. Let's denote the prefix of $R$ of length $i$ as $R[1\\dots i]$. Your task is to calculate $f(R[1\\dots i];T,p)$ for $i=1,2,\\cdots,|R|$.\n\nIt can be proved that $f(S;T,p)$ is a positive rational number and it can be represented as $\\frac PQ$ with $\\gcd(P,Q)=1$. It is guaranteed that $Q\\not\\equiv 0\\pmod{(10^9+7)}$ for all strings $S$ under the given $T$ and $p$ in the input. You should print the value of $PQ^{-1}\\mod (10^9+7)$.\n\n## Input\n\nThe first line contains three positive integers $n,m$ and $k$ ($1\\leq n\\leq 100$, $n\\times m\\leq 10\\,000$, $1\\leq k\\leq 26$).\n\nThe second line contains $k$ positive integers $p'_1,p'_2\\cdots,p'_k$. It is guaranteed that $p'_1+p'_2+\\cdots+p'_k=100$ and the probability $p_i$ equals to $\\frac{p'_i}{100}$.\n\nThe $i$-th line of the following $n$ lines contains a string $T_i$ of length $m$.\n\nThe last line contains a string $R$ ($1\\leq|R|\\leq 10\\,000$).\n\nIt is guaranteed each string consists of only the first $k$ lowercase letters and $Q\\not\\equiv 0\\pmod{(10^9+7)}$ when representing $f(S;T,p)$ as $\\frac PQ$ with $\\gcd(P,Q)=1$ for all strings $S$ under the given $T$ and $p$ in the input.\n\n## Output\n\nOuput $|R|$ lines. The $i$-th line contains an integer representing the value of $f(R[1\\dots i];T,p)$.",
+  "statementZhMd": "给定一个字符串 $S$、$n$ 个长度为 $m$ 的字符串 $T_1,T_2,\\dots,T_n$，以及一个长度为 $k$、各项之和为 $1$ 的正有理数序列 $p$。每个字符串都仅由前 $k$ 个小写字母组成。执行以下过程：\n\n1. 如果存在 $j$ $(1\\leq j\\leq n)$，使得 $T_j$ 是 $S$ 的子串，则停止该过程。\n2. 以 $p_i$ 的概率将第 $i$ 个小写字母追加到 $S$ 的末尾，然后返回步骤 1。\n\n定义 $f(S;T,p)$ 为该过程停止时 $S$ 的期望长度。\n\n只对一个字符串 $S$ 计算 $f(S;T,p)$ 太无聊了。为了大幅增加题目的难度，给定一个字符串 $R$。记 $R$ 长度为 $i$ 的前缀为 $R[1\\dots i]$。你的任务是对于 $i=1,2,\\cdots,|R|$，计算 $f(R[1\\dots i];T,p)$。\n\n可以证明，$f(S;T,p)$ 是一个正有理数，可以表示为 $\\frac PQ$，其中 $\\gcd(P,Q)=1$。保证对于输入中给定的 $T$ 和 $p$，所有字符串 $S$ 对应的 $Q$ 均满足 $Q\\not\\equiv 0\\pmod{(10^9+7)}$。你需要输出 $PQ^{-1}\\mod (10^9+7)$ 的值。\n\n## 输入格式\n\n第一行包含三个正整数 $n,m$ 和 $k$（$1\\leq n\\leq 100$，$n\\times m\\leq 10\\,000$，$1\\leq k\\leq 26$）。\n\n第二行包含 $k$ 个正整数 $p'_1,p'_2\\cdots,p'_k$。保证 $p'_1+p'_2+\\cdots+p'_k=100$，且概率 $p_i$ 等于 $\\frac{p'_i}{100}$。\n\n接下来 $n$ 行中的第 $i$ 行包含一个长度为 $m$ 的字符串 $T_i$。\n\n最后一行包含一个字符串 $R$（$1\\leq|R|\\leq 10\\,000$）。\n\n保证每个字符串都仅由前 $k$ 个小写字母组成；对于输入中给定的 $T$ 和 $p$，对任意字符串 $S$，将 $f(S;T,p)$ 表示为满足 $\\gcd(P,Q)=1$ 的 $\\frac PQ$ 时，均有 $Q\\not\\equiv 0\\pmod{(10^9+7)}$。\n\n## 输出格式\n\n输出 $|R|$ 行。第 $i$ 行包含一个整数，表示 $f(R[1\\dots i];T,p)$ 的值。",
+  "samples": [
+    {
+      "input": "2 2 2\n50 50\naa\nbb\nababaa\n",
+      "output": "3\n4\n5\n6\n7\n6\n"
+    },
+    {
+      "input": "3 3 3\n25 25 50\nabc\nbac\ncab\nababbabbcaaa\n",
+      "output": "13\n333333343\n333333344\n333333345\n17\n333333347\n333333348\n20\n333333358\n666666692\n23\n24\n"
+    },
+    {
+      "input": "4 4 4\n10 20 30 40\nabcb\ncabc\nabbb\ncccc\nababacabaabcca\n",
+      "output": "146386692\n32395942\n146386694\n32395944\n146386696\n851050282\n242422295\n512573933\n146386700\n146386701\n32395951\n66073407\n572924730\n242422302\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:05:22.941Z",
+  "translatedAt": "2026-12-07T05:48:51.967Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

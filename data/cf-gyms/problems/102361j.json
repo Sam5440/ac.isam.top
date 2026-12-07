@@ -1,0 +1,30 @@
+{
+  "id": "102361j",
+  "platform": "cf-gyms",
+  "contestId": 102361,
+  "index": "J",
+  "title": "MUV LUV EXTRA",
+  "titleZh": "MUV LUV EXTRA",
+  "url": "https://codeforces.com/gym/102361/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "One day, Kagami Sumika is stuck in a math problem aiming at calculating the length of a line segment with given statements and constraints. Since Sumika has no idea about it, she takes out a ruler and starts to measure the length. Unfortunately, the answer is an infinite decimal and she only got the first some digits of the answer from the ruler.\n\nSumika guesses that the answer is a rational number, which means that there exists two integers $p,q$ that the answer equals $\\frac{q}{p}$. In this situation, the answer can be expressed as an infinite repeated decimal. For example, $\\frac{1}{2} = 0.500\\cdots, \\frac{1}{3} = 0.333\\cdots, \\frac{9}{10}=0.8999\\cdots,\\frac{36}{35}=1.0285714285714\\cdots$. Sumika wants to guess the original number from the digits she got. Note that a number may has more than one way to be expressed such as $1.000\\cdots=0.999\\cdots$. Sumika won't transform the digits she got to another form when guessing the original number.\n\nFurthermore, Sumika relizes that for a repeating part, either too long or the appeared length too short will make the result unreliable. For example, if the decimal she measured is 1.0285714285714, it is obviously unreliable that the repeating part is \"0285714285714\", since it is too long, or \"428571\", since the appeared length is too short, which equals 7, the length of \"4285714\". In this case, the best guess is \"285714\", whose length is 6 and the appeared length is 12. So formally, she defines the reliability value of a repeating part, whose length is $l$ and the appeared length is $p$, as the following formula: $$a\\times p - b\\times l$$\n\nWhere $a$ and $b$ are given parameters.\n\nLast but not least, you can ignore the integer parts of the decimal. It is just for restoring the scene. And the repeating part you guess should be completely repeated at least once and is still repeating at the end currently.\n\nPlease help Sumika determine the maximum reliability value among all repeating parts.\n\n## Input\n\nThe first line contains two positive integers $a,b~(1\\le a,b \\le 10^9)$, denoting the parameters.\n\nThe next line contains a string $s~(1\\le |s| \\le 10^7)$ in decimal form, denoting the first some digits of the accurate result.\n\nIt is guaranteed that there is exactly one decimal point in $s$ and $s$ is a legal non-negative decimal without leading \"-\"(the minus sign).\n\n## Output\n\nOutput a single line containing an integer, denoting the maximum reliability value.\n\n## Note\n\nFor the first case, all possible repeating parts are as follows:\n\n| repeating part | length | appeared length | reliability value |\n| --- | --- | --- | --- |\n| 0 | 1 | 1 | $5 \\times 1 - 3 \\times 1=2$ |\n| 20 | 2 | 2 | $5\\times 2 - 3 \\times 2 = 4$ |\n| 02 | 2 | 3 | $5\\times 3 - 3\\times 2 = 9$ |\n| 020 | 3 | 3 | $5\\times 3 - 3\\times 3 = 6$ |\n| 1020 | 4 | 4 | $5\\times 4 - 3\\times 4 = 8$ |\n\nFor the second case, all possible repeating parts are as follows:\n\n| repeating part | length | appeared length | reliability value |\n| --- | --- | --- | --- |\n| 2 | 1 | 1 | $2 \\times 1 - 1 \\times 1=1$ |\n| 12 | 2 | 4 | $2\\times 4 - 1 \\times 2 = 6$ |\n| 21 | 2 | 3 | $2\\times 3 - 1\\times 2 = 4$ |\n| 212 | 3 | 3 | $2\\times 3 - 1\\times 3 = 3$ |\n| 1212 | 4 | 4 | $2\\times 4 - 1\\times 4 = 4$ |",
+  "statementZhMd": "一天，鉴纯夏（Kagami Sumika）被一道数学题难住了。这道题要求根据给定的条件与限制，计算一条线段的长度。由于纯夏毫无头绪，她拿出尺子开始测量线段的长度。不幸的是，答案是一个无限小数，她只能用尺子测出答案的前若干位数字。\n\n纯夏猜测答案是一个有理数，也就是说，存在两个整数 $p,q$，使得答案等于 $\\frac{q}{p}$。在这种情况下，答案可以表示为无限循环小数。例如，$\\frac{1}{2} = 0.500\\cdots, \\frac{1}{3} = 0.333\\cdots, \\frac{9}{10}=0.8999\\cdots,\\frac{36}{35}=1.0285714285714\\cdots$。纯夏想根据测得的数字猜出原来的数。注意，一个数可能有多种表示方式，例如 $1.000\\cdots=0.999\\cdots$。纯夏在猜测原来的数时，不会将测得的数字转换为另一种表示形式。\n\n此外，纯夏意识到，循环节过长或已经出现的长度过短，都会使结果不可靠。例如，如果她测得的小数是 1.0285714285714，那么将循环节猜为 \"0285714285714\" 显然不可靠，因为它太长了；猜为 \"428571\" 也不可靠，因为它已经出现的长度太短，只有 7，即 \"4285714\" 的长度。在这种情况下，最佳猜测是 \"285714\"，其长度为 6，已经出现的长度为 12。因此，形式化地，对于长度为 $l$、已经出现的长度为 $p$ 的循环节，她将其可靠值定义为：$$a\\times p - b\\times l$$\n\n其中，$a$ 和 $b$ 是给定的参数。\n\n最后，你可以忽略小数的整数部分，它只是为了还原题目中的情境。你猜测的循环节应当已经完整出现至少一次，并且循环一直延续到当前给出的数字末尾。\n\n请帮助纯夏求出所有可能的循环节中的最大可靠值。\n\n## 输入格式\n\n第一行包含两个正整数 $a,b~(1\\le a,b \\le 10^9)$，表示参数。\n\n下一行包含一个以小数形式表示的字符串 $s~(1\\le |s| \\le 10^7)$，表示精确结果的前若干位数字。\n\n保证 $s$ 中恰好有一个小数点，且 $s$ 是一个合法的非负小数，开头没有 \"-\"（负号）。\n\n## 输出格式\n\n输出一行，包含一个整数，表示最大的可靠值。\n\n## 说明\n\n对于第一个样例，所有可能的循环节如下：\n\n| 循环节 | 长度 | 已经出现的长度 | 可靠值 |\n| --- | --- | --- | --- |\n| 0 | 1 | 1 | $5 \\times 1 - 3 \\times 1=2$ |\n| 20 | 2 | 2 | $5\\times 2 - 3 \\times 2 = 4$ |\n| 02 | 2 | 3 | $5\\times 3 - 3\\times 2 = 9$ |\n| 020 | 3 | 3 | $5\\times 3 - 3\\times 3 = 6$ |\n| 1020 | 4 | 4 | $5\\times 4 - 3\\times 4 = 8$ |\n\n对于第二个样例，所有可能的循环节如下：\n\n| 循环节 | 长度 | 已经出现的长度 | 可靠值 |\n| --- | --- | --- | --- |\n| 2 | 1 | 1 | $2 \\times 1 - 1 \\times 1=1$ |\n| 12 | 2 | 4 | $2\\times 4 - 1 \\times 2 = 6$ |\n| 21 | 2 | 3 | $2\\times 3 - 1\\times 2 = 4$ |\n| 212 | 3 | 3 | $2\\times 3 - 1\\times 3 = 3$ |\n| 1212 | 4 | 4 | $2\\times 4 - 1\\times 4 = 4$ |",
+  "samples": [
+    {
+      "input": "5 3\n1.1020\n",
+      "output": "9\n"
+    },
+    {
+      "input": "2 1\n12.1212\n",
+      "output": "6\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:43:14.127Z",
+  "translatedAt": "2026-12-07T06:27:28.586Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

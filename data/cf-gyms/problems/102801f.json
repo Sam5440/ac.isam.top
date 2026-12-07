@@ -1,0 +1,26 @@
+{
+  "id": "102801f",
+  "platform": "cf-gyms",
+  "contestId": 102801,
+  "index": "F",
+  "title": "Splendor",
+  "titleZh": "璀璨宝石",
+  "url": "https://codeforces.com/gym/102801/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 8000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/5124b7c8e70d7916bbe39ab780346572789e26a3.png)\n\nHave you heard about Splendor's board game? We will adapt the process of this game. There are five colors of chips and gems in this game: white, blue, red, green and black. You start with zero chip.\n\nThere will be $N$ gem cards and $M$ pirates,Each gem card has three attributes,score,gem type,in exchange for the chips needed.\n\nIn each turn,you can exchange the corresponding chip for one card,then you will gain the score of this card and the gem on this card. (Once you have this card,you can't get the same card next time.)\n\nBut noticed: there can be no score in a gem card.\n\nWhen the pirate observes that you have the type and number of gems he wants, the pirate will automatically come to you and you will receive the pirate's score.(Means that you will get bonus scores.) In each turn, you can do one of the three things:\n\n1. Obtain any three different colored chips from the stack.\n\n2. Obtain any two chips of the same color from the stack.\n\n3. Exchange your chips for gems. Now, you have known all the gems and pirates.Your goal is to reach the minimum $goal$ score as soon as possible. How many turns does it take?(If you can't reach the minimum goal,you should output $-1$.)\n\n## Input\n\nWhite, blue, red, green and black correspond to $1$,$2$,$3$,$4$,$5$ There are $T(1 \\leq T \\leq 100)$ test cases in this problem.\n\nFor every test cases,the first line has three integers $N(1 \\leq N \\leq 20)$, $M(1 \\leq M \\leq 100)$, $goal(1 \\leq goal \\leq 40)$respectively representing the number of gems, the number of pirates, and the total score of the goal. The next $N$ rows starts with three integers,where the $i$ row starts with three integers $p_i(0 \\leq p_i \\leq 5)$,$op_i(1 \\leq op_i \\leq 5)$,$k_i(1 \\leq k_i \\leq 5)$, respectively representing the score of the $i$ gem card, the kind of gem, and the number of kinds of chips required.\n\nEach row is followed by $k_i$ pairs of integers,$b_{ij}(1 \\leq b_{ij} \\leq 5)$,$c_{ij}(1 \\leq c_{ij} \\leq 9)$,indicating that it takes $c_{ij}$ type $b_{ij}$ chips to get this gem card. Next, there are $M$rows, each row represents a pirate's information, where the first row of $i$ has two integers $q_i(0 \\leq q_i \\leq 5)$,$b_i(1 \\leq p_i \\leq 5)$,indicating that the pirate's score is $q_i$, and the number of types of gems the player needs to own is $b_i$.\n\nEach row is followed by $b_i$ pairs of integers,$d_{ij}(1 \\leq d_{ij} \\leq 5)$,$e_{ij}(1 \\leq e_{ij} \\leq 9)$,indicating that the pirate needs to find that you have at least $e_{ij}$ of type $d_{ij}$ to come to you. Promised that all $b_{ij}$,$d_{ij}$ in one gem card or one pirate are different.\n\n## Output\n\nFor every test case, output the answer in a line.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/5124b7c8e70d7916bbe39ab780346572789e26a3.png)\n\n你听说过《璀璨宝石》这款桌游吗？我们将对这款游戏的流程进行改编。游戏中的筹码和宝石都有五种颜色：白色、蓝色、红色、绿色和黑色。初始时，你没有任何筹码。\n\n游戏中有 $N$ 张宝石卡和 $M$ 名海盗。每张宝石卡有三个属性：分数、宝石类型，以及兑换它所需的筹码。\n\n每个回合，你可以用相应的筹码兑换一张卡，然后获得这张卡的分数和卡上的宝石。（一旦获得某张卡，之后就不能再次获得同一张卡。）\n\n注意：宝石卡的分数可能为零。\n\n当某名海盗发现你拥有的宝石类型和数量满足他的要求时，他就会自动来到你身边，你将获得这名海盗的分数（也就是说，你会获得额外分数）。每个回合，你可以执行以下三种操作之一：\n\n1. 从筹码堆中拿取任意三枚颜色各不相同的筹码。\n\n2. 从筹码堆中拿取任意两枚颜色相同的筹码。\n\n3. 用筹码兑换宝石。现在，你已经知道了所有宝石卡和海盗的信息。你的目标是尽快获得至少 $goal$ 分。最少需要多少个回合？（如果无法达到目标分数，应输出 $-1$。）\n\n## 输入格式\n\n白色、蓝色、红色、绿色和黑色分别对应 $1$、$2$、$3$、$4$、$5$。本题有 $T(1 \\leq T \\leq 100)$ 组测试数据。\n\n对于每组测试数据，第一行包含三个整数 $N(1 \\leq N \\leq 20)$、$M(1 \\leq M \\leq 100)$、$goal(1 \\leq goal \\leq 40)$，分别表示宝石卡的数量、海盗的数量和目标总分。接下来 $N$ 行，每行以三个整数开头，其中第 $i$ 行开头的三个整数为 $p_i(0 \\leq p_i \\leq 5)$、$op_i(1 \\leq op_i \\leq 5)$、$k_i(1 \\leq k_i \\leq 5)$，分别表示第 $i$ 张宝石卡的分数、宝石类型，以及所需筹码的颜色种数。\n\n每行接着包含 $k_i$ 对整数 $b_{ij}(1 \\leq b_{ij} \\leq 5)$、$c_{ij}(1 \\leq c_{ij} \\leq 9)$，表示获得这张宝石卡需要 $c_{ij}$ 枚类型为 $b_{ij}$ 的筹码。接下来有 $M$ 行，每行描述一名海盗的信息。其中，第 $i$ 行开头包含两个整数 $q_i(0 \\leq q_i \\leq 5)$、$b_i(1 \\leq p_i \\leq 5)$，表示这名海盗的分数为 $q_i$，且玩家需要拥有 $b_i$ 种类型的宝石。\n\n每行接着包含 $b_i$ 对整数 $d_{ij}(1 \\leq d_{ij} \\leq 5)$、$e_{ij}(1 \\leq e_{ij} \\leq 9)$，表示这名海盗需要发现你拥有至少 $e_{ij}$ 颗类型为 $d_{ij}$ 的宝石，才会来到你身边。保证同一张宝石卡中的所有 $b_{ij}$ 互不相同，同一名海盗对应的所有 $d_{ij}$ 互不相同。\n\n## 输出格式\n\n对于每组测试数据，输出一行答案。",
+  "samples": [
+    {
+      "input": "1\n12 4 15\n3 3 4 4 3 1 3 5 3 2 5\n4 2 1 1 7\n4 5 3 3 6 5 3 4 3\n5 4 2 2 7 4 3\n1 1 3 2 3 3 3 1 2\n2 1 2 3 5 5 3\n2 2 2 1 5 2 3\n1 1 3 3 2 5 2 4 3\n0 1 3 4 2 5 1 2 2\n0 4 1 3 3\n0 5 3 2 2 3 1 1 2\n0 4 1 5 4\n3 2 1 4 2 4\n3 3 1 3 2 3 4 3\n3 3 4 3 3 3 5 3\n3 2 2 4 4 4\n",
+      "output": "17\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:12:30.606Z",
+  "translatedAt": "2026-12-07T06:13:25.530Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

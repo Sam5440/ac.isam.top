@@ -4,7 +4,7 @@
   "contestId": 105945,
   "index": "I",
   "title": "Team Naming",
-  "titleZh": null,
+  "titleZh": "队伍命名",
   "url": "https://codeforces.com/gym/105945/problem/I",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "Naming is always difficult, and coming up with a name for a team competing in XCPC is even harder.\n\nKagarii has been racking his brain over how to come up with a unique, distinctive, grand, profound, and cleverly crafted team name that resonates with all three members of the team. It is even more challenging to satisfy the tastes of all three members.\n\nIn the end, desperate Kagarii thought of a very trite method: to select one character from each team member's name to form a three-character team name. However, he suddenly realized that the characters selected from the names of the three members happen to form the name of one of the team members!\n\nFor example, in Kagarii's team, the names of the three members are: \"Da Da Juan\", \"Xiao Zhong Da\", and \"Da Zhong Xiao\". These three can form the team name \"Da Zhong Xiao\" (the first character of \"Da Da Juan\", the second character of \"Xiao Zhong Da\", and the third character of \"Da Zhong Xiao\"), which happens to be the name of one of the members.\n\nClearly, this makes naming the team much easier, so Kagarii plans to promote this naming method to the entire training team. He hopes to see more such team names.\n\nSpecifically, the training team has $n$ members, where the name of the $i$-th member consists of three numbers $S_{i,1},S_{i,2},S_{i,3}$ (since there are too many Chinese characters, they are all encoded as integers), and it is guaranteed that all members have different names. Kagarii wants to know how many ways there are to select a team of three members such that selecting one character from each person's name at **different positions**, and combining these characters according to the positions of the characters in the **original names**, exactly forms the name of one of the team members. Of course, if the formed team names are different, they are considered different solutions.\n\nFormally, the task is to count the number of quadruples $(i,j,k,id)$, where $1\\le i \\lt j \\lt k\\le n$ and $id\\in \\{i,j,k\\}$, such that there exists a permutation $p$ of $\\{i,j,k\\}$ satisfying $\\forall x\\in \\{1,2,3\\},S_{id,x}=S_{p_x,x}$.\n\n## Input\n\nThe first line contains a positive integer $n$ ($3\\le n\\le 10^5$), representing the number of members.\n\nThe next $n$ lines each contain three positive integers $S_{i,1},S_{i,2},S_{i,3}$ ($1\\le S_{i,j}\\le 10^6$), representing each person's name. It is guaranteed that for any $i\\neq j$, there exists an $x$ such that $S_{i,x}\\neq S_{j,x}$.\n\n## Output\n\nOutput a single line containing an integer, representing the number of valid quadruples.\n\n## Note\n\nFor the sample $1$, a quadruple satisfying the condition is $(2,3,5,2)$, and the corresponding permutation $p$ is $\\{3,5,2\\}$.\n\nFor the sample $2$, quadruples satisfying the condition are $(1,2,3,1),(1,2,3,2),(1,2,3,3)$.",
-  "statementZhMd": null,
+  "statementZhMd": "起名总是一件难事，而给一支参加 XCPC 的队伍起名就更难了。\n\nKagarii 一直绞尽脑汁，想取一个独特、鲜明、大气、深刻而又构思巧妙的队名，让三位队员都产生共鸣。要同时满足三位队员的喜好，更是难上加难。\n\n最终，走投无路的 Kagarii 想到了一个非常老套的方法：从每位队员的名字中各选一个字，组成一个三个字的队名。然而，他突然发现，从三位队员名字中选出的字，恰好可以组成其中一位队员的名字！\n\n例如，Kagarii 所在队伍的三位队员分别叫“大大卷”“小中大”和“大中小”。他们可以组成队名“大中小”（取“大大卷”的第一个字、“小中大”的第二个字和“大中小”的第三个字），恰好是其中一位队员的名字。\n\n显然，这让给队伍起名变得容易多了，因此 Kagarii 打算在整个集训队中推广这种起名方法。他希望看到更多这样的队名。\n\n具体来说，集训队共有 $n$ 名成员，第 $i$ 名成员的名字由三个数 $S_{i,1},S_{i,2},S_{i,3}$ 组成（由于汉字太多，统一将它们编码为整数），并且保证所有成员的名字互不相同。Kagarii 想知道，有多少种选出三名成员组成队伍的方案，使得从每个人名字的**不同位置**各选一个字，再按照这些字在**原名字**中的位置组合起来，恰好能组成其中一位队员的名字。当然，如果组成的队名不同，也视为不同的方案。\n\n形式化地，需要统计四元组 $(i,j,k,id)$ 的数量，其中 $1\\le i \\lt j \\lt k\\le n$ 且 $id\\in \\{i,j,k\\}$，并且存在 $\\{i,j,k\\}$ 的一个排列 $p$，满足 $\\forall x\\in \\{1,2,3\\},S_{id,x}=S_{p_x,x}$。\n\n## 输入格式\n\n第一行包含一个正整数 $n$ ($3\\le n\\le 10^5$)，表示成员人数。\n\n接下来 $n$ 行，每行包含三个正整数 $S_{i,1},S_{i,2},S_{i,3}$ ($1\\le S_{i,j}\\le 10^6$)，表示每个人的名字。保证对于任意 $i\\neq j$，都存在一个 $x$，使得 $S_{i,x}\\neq S_{j,x}$。\n\n## 输出格式\n\n输出一行，包含一个整数，表示合法四元组的数量。\n\n## 说明\n\n对于样例 $1$，一个满足条件的四元组为 $(2,3,5,2)$，对应的排列 $p$ 为 $\\{3,5,2\\}$。\n\n对于样例 $2$，满足条件的四元组为 $(1,2,3,1),(1,2,3,2),(1,2,3,3)$。",
   "samples": [
     {
       "input": "5\n4 2 4\n2 4 3\n2 1 2\n3 4 4\n4 4 1\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:28:56.147Z"
+  "fetchedAt": "2026-12-07T04:28:56.147Z",
+  "translatedAt": "2026-12-07T04:58:37.228Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,26 @@
+{
+  "id": "103492j",
+  "platform": "cf-gyms",
+  "contestId": 103492,
+  "index": "J",
+  "title": "Bigraph Extension",
+  "titleZh": "二分图扩展",
+  "url": "https://codeforces.com/gym/103492/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "There are $2n$ vertices ($n$ is **even**), $n$ of which belong to set $A$, and the rest $n$ belong to set $B$. Initially, there are $m$ undirected edges in the graph, where the two vertices of each edge are not in the same set. In addition, there is no common vertex between any two edges.\n\nYou are required to do the following operation multiple times:\n\n- Choose a vertex from set $A$ and another from set $B$ on the condition that these two vertices are not directly connected by an edge. Then add an edge to connect the two vertices.\n\nAfter that, when you choose any vertex in set $A$ and any vertex in set $B$, the following conditions must be satisfied:\n\n- The two vertices are connected, which means there exists a path that leads from one vertex to the other.\n- The number of edges in the longest simple path between the two vertices is **strictly greater** than $n$. (In a simple path, each vertex is visited no more than once.)\n\nPlease **minimize** the number of edges you add.\n\n## Input\n\nThe first line contains a single integer $T$ $(1\\le T \\le 10^{3})$, representing the number of test cases.\n\nFor each test case, the first line of the input contains two integers $n$ and $m$ ($2 \\leq n \\leq 10^{3}, 0 \\leq m \\leq n$, $n$ is **even**), representing the number of vertices in one set and the number of initial edges.\n\nIn the following $m$ lines, each line contains two integers $u$ and $v$ ($1 \\leq u,v \\leq n $), indicating an edge between the $u$-th vertex in set $A$ and the $v$-th vertex in set $B$. It's guaranteed that there is no common vertex between any two edges.\n\n## Output\n\nFor each test case, if there is no solution, print `-1` in a single line.\n\nOtherwise, the first line of the output contains an integer $k$, indicating the minimum number of edges you add. In the following $k$ lines, the $i$-th line contains two integers $c_i$ and $d_i$ ($1 \\leq c_i,d_i \\leq n$), indicating an edge you add between the $c_i$-th vertex in set $A$ and the $d_i$-th vertex in set $B$.\n\nAs there may be multiple valid solutions, you need to output the answer which makes the sequence $c_1,d_1,c_2,d_2,\\ldots ,c_k,d_k$ have the smallest lexicographical order. Sequence $p_1, p_2, \\dots, p_n$ is lexicographically smaller than $q_1, q_2, \\dots, q_n$ if $p_i \\lt q_i$ where $i$ is the minimum index satisfying $p_i \\neq q_i$.\n\n## Note\n\nFor the sample, we can prove that the minimal $k$ is $3$. Here, we use $A_i$ to indicate the $i$-th vertex in set $A$ and $B_i$ to indicate the $i$-th vertex in set $B$.\n\nThe longest path from $A_1$ to $B_1$ is $A_1\\to B_2\\to A_2\\to B_1$.\n\nThe longest path from $A_2$ to $B_1$ is $A_2\\to B_2\\to A_1\\to B_1$.\n\nThe longest path from $A_1$ to $B_2$ is $A_1\\to B_1\\to A_2\\to B_2$.\n\nThe longest path from $A_2$ to $B_2$ is $A_2\\to B_1\\to A_1\\to B_2$.\n\nThe answer $(1,1),(2,2),(2,1)$ is also valid, but it is not lexicographically smallest.",
+  "statementZhMd": "有 $2n$ 个顶点（$n$ 为**偶数**），其中 $n$ 个属于集合 $A$，其余 $n$ 个属于集合 $B$。初始时，图中有 $m$ 条无向边，每条边的两个端点属于不同的集合。此外，任意两条边都没有公共端点。\n\n你需要执行若干次以下操作：\n\n- 从集合 $A$ 和集合 $B$ 中各选择一个顶点，要求这两个顶点之间没有直接相连的边。然后在这两个顶点之间添加一条边。\n\n操作结束后，对于任意选取的一个集合 $A$ 中的顶点和一个集合 $B$ 中的顶点，都必须满足以下条件：\n\n- 这两个顶点连通，即存在一条从其中一个顶点到另一个顶点的路径。\n- 这两个顶点之间的最长简单路径的边数**严格大于** $n$。（在简单路径中，每个顶点至多被经过一次。）\n\n请**最小化**添加的边数。\n\n## 输入格式\n\n第一行包含一个整数 $T$ $(1\\le T \\le 10^{3})$，表示测试用例的数量。\n\n对于每个测试用例，输入的第一行包含两个整数 $n$ 和 $m$（$2 \\leq n \\leq 10^{3}, 0 \\leq m \\leq n$，$n$ 为**偶数**），分别表示一个集合中的顶点数和初始边数。\n\n接下来的 $m$ 行，每行包含两个整数 $u$ 和 $v$（$1 \\leq u,v \\leq n $），表示集合 $A$ 中的第 $u$ 个顶点与集合 $B$ 中的第 $v$ 个顶点之间有一条边。保证任意两条边都没有公共端点。\n\n## 输出格式\n\n对于每个测试用例，如果无解，单独输出一行 `-1`。\n\n否则，第一行输出一个整数 $k$，表示最少需要添加的边数。接下来的 $k$ 行中，第 $i$ 行包含两个整数 $c_i$ 和 $d_i$（$1 \\leq c_i,d_i \\leq n$），表示在集合 $A$ 中的第 $c_i$ 个顶点和集合 $B$ 中的第 $d_i$ 个顶点之间添加一条边。\n\n由于可能存在多个合法方案，你需要输出使序列 $c_1,d_1,c_2,d_2,\\ldots ,c_k,d_k$ 的字典序最小的答案。对于序列 $p_1, p_2, \\dots, p_n$ 和 $q_1, q_2, \\dots, q_n$，若在满足 $p_i \\neq q_i$ 的最小下标 $i$ 处有 $p_i \\lt q_i$，则称前者的字典序小于后者。\n\n## 说明\n\n对于样例，可以证明最小的 $k$ 为 $3$。这里，用 $A_i$ 表示集合 $A$ 中的第 $i$ 个顶点，用 $B_i$ 表示集合 $B$ 中的第 $i$ 个顶点。\n\n从 $A_1$ 到 $B_1$ 的最长路径为 $A_1\\to B_2\\to A_2\\to B_1$。\n\n从 $A_2$ 到 $B_1$ 的最长路径为 $A_2\\to B_2\\to A_1\\to B_1$。\n\n从 $A_1$ 到 $B_2$ 的最长路径为 $A_1\\to B_1\\to A_2\\to B_2$。\n\n从 $A_2$ 到 $B_2$ 的最长路径为 $A_2\\to B_1\\to A_1\\to B_2$。\n\n答案 $(1,1),(2,2),(2,1)$ 也是合法的，但它的字典序不是最小的。",
+  "samples": [
+    {
+      "input": "1\n2 1\n1 2\n",
+      "output": "3\n1 1\n2 1\n2 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:01:06.657Z",
+  "translatedAt": "2026-12-07T05:41:08.696Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

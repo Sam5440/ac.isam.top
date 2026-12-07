@@ -4,7 +4,7 @@
   "contestId": 104270,
   "index": "D",
   "title": "Magic Multiplication",
-  "titleZh": null,
+  "titleZh": "魔法乘法",
   "url": "https://codeforces.com/gym/104270/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "BaoBao is now learning a new binary operation between two positive integers, represented by $\\otimes$, in his magic book. The book tells him that the result of such operation is calculated by concatenating all multiple results of each digit in the two integers.\n\nFormally speaking, let the first integer be $A = a_1a_2 \\dots a_n$, where $a_i$ indicates the $i$-th digit in $A$, and the second integer be $B = b_1b_2 \\dots b_m$, where $b_i$ indicates the $i$-th digit in $B$. We have $$A \\otimes B = \\sum\\limits_{i=1}^n\\sum\\limits_{j=1}^m a_ib_j = a_1b_1 + a_1b_2 + \\dots + a_1b_m + a_2b_1 + \\dots + a_nb_m$$ Note that the result of $a_ib_j$ is considered to be a **string** (without leading zeros if $a_ib_j \\gt 0$, or contains exactly one '0' if $a_ib_j = 0$), NOT a normal integer. Also, the sum here means **string concatenation**, NOT the normal addition operation.\n\nFor example, 23 $\\otimes$ 45 = 8101215. Because $8=2 \\times 4$, $10=2 \\times 5$, $12=3 \\times 4$ and $15=3 \\times 5$.\n\nBaoBao is very smart and soon knows how to do the inverse operation of $\\otimes$. Now he gives you the result of a $\\otimes$ operation and the numbers of digits in the two original integers. Please help him to restore the two original integers $A$ and $B$.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$, indicating the number of test cases. For each test case:\n\nThe first line contains two positive integers $n$ and $m$ ($1 \\le n, m \\le 2 \\times 10^5$), where $n$ indicates the length of $A$ and $m$ indicates the length of $B$. Here length of an integer means the length of the string when writing the number in decimal notation without leading zeros.\n\nThe second line contains only one positive integer $C$ without leading zeros, indicating the result of $A \\otimes B$. The length of $C$ is no more than $2 \\times 10^5$.\n\nIt's guaranteed that the sum of lengths of $C$ over all test cases will not exceed $2 \\times 10^6$.\n\n## Output\n\nFor each test case output one line.\n\nIf there exist such $A$ and $B$ that $A \\otimes B = C$, output one line containing two integers $A$ and $B$ separated by one space. Note that $A$ and $B$ should be positive integers without leading zeros, the length of $A$ should be exactly $n$, and the length of $B$ should be exactly $m$.\n\nIf there are multiple valid answers, output the answer with the smallest $A$; If there are still more than one answer, output one of them with the smallest $B$.\n\nIf such $A$ and $B$ do not exist, print \"Impossible\" (without quotes) on a single line.",
-  "statementZhMd": null,
+  "statementZhMd": "BaoBao 正在他的魔法书中学习一种作用于两个正整数的新二元运算，用 $\\otimes$ 表示。书中告诉他，这种运算的结果是将两个整数中每一对数位的乘积依次拼接起来。\n\n形式化地，设第一个整数为 $A = a_1a_2 \\dots a_n$，其中 $a_i$ 表示 $A$ 的第 $i$ 位数字；第二个整数为 $B = b_1b_2 \\dots b_m$，其中 $b_i$ 表示 $B$ 的第 $i$ 位数字。则有 $$A \\otimes B = \\sum\\limits_{i=1}^n\\sum\\limits_{j=1}^m a_ib_j = a_1b_1 + a_1b_2 + \\dots + a_1b_m + a_2b_1 + \\dots + a_nb_m$$ 注意，$a_ib_j$ 的结果被视为一个**字符串**（若 $a_ib_j \\gt 0$，则不含前导零；若 $a_ib_j = 0$，则恰好包含一个 '0'），而不是普通整数。此外，这里的求和表示**字符串拼接**，而不是普通的加法运算。\n\n例如，23 $\\otimes$ 45 = 8101215。这是因为 $8=2 \\times 4$、$10=2 \\times 5$、$12=3 \\times 4$ 且 $15=3 \\times 5$。\n\nBaoBao 非常聪明，很快就学会了如何进行 $\\otimes$ 的逆运算。现在，他给你一次 $\\otimes$ 运算的结果，以及原来两个整数的位数。请帮助他还原出原来的两个整数 $A$ 和 $B$。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $T$，表示测试数据组数。对于每组测试数据：\n\n第一行包含两个正整数 $n$ 和 $m$（$1 \\le n, m \\le 2 \\times 10^5$），其中 $n$ 表示 $A$ 的长度，$m$ 表示 $B$ 的长度。这里，整数的长度是指将其写成不含前导零的十进制形式时，所得字符串的长度。\n\n第二行仅包含一个不含前导零的正整数 $C$，表示 $A \\otimes B$ 的结果。$C$ 的长度不超过 $2 \\times 10^5$。\n\n保证所有测试数据中 $C$ 的长度之和不超过 $2 \\times 10^6$。\n\n## 输出格式\n\n对于每组测试数据，输出一行。\n\n如果存在满足 $A \\otimes B = C$ 的 $A$ 和 $B$，则输出一行，包含两个整数 $A$ 和 $B$，用一个空格分隔。注意，$A$ 和 $B$ 都应是不含前导零的正整数，$A$ 的长度必须恰好为 $n$，$B$ 的长度必须恰好为 $m$。\n\n如果有多个合法答案，输出 $A$ 最小的答案；如果仍有多个答案，则输出其中 $B$ 最小的答案。\n\n如果不存在这样的 $A$ 和 $B$，则单独输出一行 \"Impossible\"（不含引号）。",
   "samples": [
     {
       "input": "4\n2 2\n8101215\n3 4\n100000001000\n2 2\n80101215\n3 4\n1000000010000\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:37:20.820Z"
+  "fetchedAt": "2026-12-07T03:37:20.820Z",
+  "translatedAt": "2026-12-07T04:49:32.795Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

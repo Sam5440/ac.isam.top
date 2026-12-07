@@ -1,0 +1,26 @@
+{
+  "id": "102394g",
+  "platform": "cf-gyms",
+  "contestId": 102394,
+  "index": "G",
+  "title": "Game Store",
+  "titleZh": "游戏商店",
+  "url": "https://codeforces.com/gym/102394/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 512,
+  "statementMd": "Alice and Bob are playing a pretty old Nim game now. In this game, there are several piles of stones, where each pile may contain multiple stones. Two players take turns to remove stones. The player who can't take any legal moves first loses. In each move, the player can take one of the two possible moves below:\n\n- Select a pile of stones, then remove $x$ stones from it, where $x\\geq 1$.\n- Select two piles of stones, then remove $x$ stones from one pile, and remove $y$ stones from the other pile, where $x,y\\geq 1$. Note that $x$ and $y$ can be different.\n\nAlice always takes moves first. Bob thinks it is unfair to him. To make the game look more \"fair\", Bob can choose any subset of piles and remove those piles before the game starts. Note that Bob can choose to not remove any piles, but he can't remove all the piles, because obviously it will cause Alice to lose.\n\nBoth Alice and Bob are masters in this game, so they always play optimally. They will play $n$ games in the next $n$ days, one game per day. There is a game store renting piles of stones. Initially, the store is empty. On the $i$-th day, the store will put a new set of stones on rent, which costs $b_i$ dollars per day and contains two same piles of stones, where each pile contains exactly $a_i$ stones. A set must be rented in its entirety, Alice can't choose to rent only one pile of stones from a set. On each day, Alice will rent some sets from the store, take all the rented sets back home, then play the game with Bob with all those sets, and finally return all the sets to the store (they will be available for rent again the next day). The player who loses pays for the cost of renting on that day.\n\nYou are a master in this game too. You notice that if Alice chooses piles optimally, she will never lose! Alice also discovers this fact, so she wants to make Bob pay as many dollars as possible. However, the number of sets in the store may be extremely large. Please write a program to help Alice rent sets optimally such that Alice can always win the game on each day, and Bob will pay as much as possible.\n\n## Input\n\nThe input contains only a single case.\n\nThe first line of the input contains a single integer $n$ ($1 \\leq n \\leq 500\\,000$), denoting the number of days. Each of the next $n$ lines contains two integers $x_i$ and $y_i$ ($1 \\le i \\le n, 1 \\leq x_i,y_i \\leq 10^{18}$), describing the new set put on rent on the $i$-th day. The input is encrypted in order to force online processing. The actual $a_i$ and $b_i$ are $x_i\\oplus last$ and $y_i\\oplus last$, where $last$ is the answer of the previous day and \"$\\oplus$\" denotes bitwise exclusive-or. Note that for the first day, $last=0$. It is guaranteed that $1\\leq a_i\\leq 10^{18}$ and $1\\leq b_i\\leq 10^9$.\n\n## Output\n\nPrint $n$ lines, where the $k$-th $(1\\le k \\le n)$ line contains a single integer, the maximum number of dollars that Bob needs to pay on the $k$-th day.\n\n## Note\n\nIn the sample test, $a_1=1,b_1=4$; $a_2=2,b_2=3$ and $a_3=3,b_3=10$.",
+  "statementZhMd": "Alice 和 Bob 正在玩一种相当古老的 Nim 游戏。游戏中有若干堆石子，每堆可以包含多颗石子。两名玩家轮流取走石子，最先无法进行任何合法操作的玩家输掉游戏。每次操作时，玩家可以执行以下两种操作之一：\n\n- 选择一堆石子，从中取走 $x$ 颗石子，其中 $x\\geq 1$。\n- 选择两堆石子，从其中一堆取走 $x$ 颗石子，从另一堆取走 $y$ 颗石子，其中 $x,y\\geq 1$。注意，$x$ 和 $y$ 可以不同。\n\nAlice 总是先手。Bob 认为这对他不公平。为了让游戏看起来更加“公平”，Bob 可以在游戏开始前选择石子堆的任意一个子集，并移除所选的所有石子堆。注意，Bob 可以选择不移除任何石子堆，但不能移除所有石子堆，因为这显然会直接导致 Alice 输掉游戏。\n\nAlice 和 Bob 都是这个游戏的高手，因此他们总会采用最优策略。他们将在接下来的 $n$ 天里进行 $n$ 场游戏，每天一场。有一家游戏商店出租石子堆。最初，商店里没有任何石子堆。第 $i$ 天，商店会新上架一套石子，每天的租金为 $b_i$ 美元。这套石子包含两堆相同的石子，每堆恰好有 $a_i$ 颗石子。每套石子必须整套租借，Alice 不能只租其中的一堆。每天，Alice 会从商店租借若干套石子，将租来的所有石子带回家，然后用它们与 Bob 进行游戏，最后将所有石子归还商店（这些石子第二天仍可继续出租）。输掉游戏的玩家需要支付当天的租金。\n\n你也是这个游戏的高手。你发现，只要 Alice 以最优方式选择石子堆，她就永远不会输！Alice 也发现了这一点，因此她希望让 Bob 支付尽可能多的美元。然而，商店里的石子套数可能非常多。请编写一个程序，帮助 Alice 以最优方式租借石子，使她每天都能保证获胜，并让 Bob 支付尽可能多的美元。\n\n## 输入格式\n\n输入仅包含一组测试数据。\n\n输入的第一行包含一个整数 $n$ ($1 \\leq n \\leq 500\\,000$)，表示天数。接下来的 $n$ 行中，每行包含两个整数 $x_i$ 和 $y_i$ ($1 \\le i \\le n, 1 \\leq x_i,y_i \\leq 10^{18}$)，描述第 $i$ 天新上架出租的一套石子。为了强制在线处理，输入经过了加密。实际的 $a_i$ 和 $b_i$ 分别为 $x_i\\oplus last$ 和 $y_i\\oplus last$，其中 $last$ 是前一天的答案，“$\\oplus$”表示按位异或。注意，第一天时 $last=0$。保证 $1\\leq a_i\\leq 10^{18}$ 且 $1\\leq b_i\\leq 10^9$。\n\n## 输出格式\n\n输出 $n$ 行，其中第 $k$ 行（$1\\le k \\le n$）包含一个整数，表示第 $k$ 天 Bob 需要支付的最大美元数。\n\n## 说明\n\n在样例中，$a_1=1,b_1=4$；$a_2=2,b_2=3$，$a_3=3,b_3=10$。",
+  "samples": [
+    {
+      "input": "3\n1 4\n6 7\n4 13\n",
+      "output": "4\n7\n14\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:14:17.669Z",
+  "translatedAt": "2026-12-07T06:19:44.914Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

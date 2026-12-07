@@ -1,0 +1,34 @@
+{
+  "id": "102803e",
+  "platform": "cf-gyms",
+  "contestId": 102803,
+  "index": "E",
+  "title": "Everybody Lost Somebody",
+  "titleZh": "每个人都失去了某个人",
+  "url": "https://codeforces.com/gym/102803/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "\"But there's nothing I wouldn't do to wake up and remember it.\"\n\nJonathan is fan of string problems. He is learning lexicographic order and suffix array these days.\n\nString $x$ is lexicographically less than string $y$, if either $x$ is a prefix of $y$ (and $x \\neq y$), or there exists such $i ~ (1 \\leq i \\leq \\min(|x|, |y|))$, that $x_i \\lt y_i$, and for any $j ~ (1 \\leq j \\lt i)$, $x_j = y_j$. Here $|a|$ denotes the length of the string $a$. The lexicographic comparison of strings is implemented by operator $\\texttt{ \\lt }$ in modern programming languages. For example, `everybody` is lexicographically smaller than `somebody`.\n\nLet $\\operatorname{suf} i$ be $x_i x_{i+1} \\cdots x_n$ for string $x$ of length $n$. In suffix array problems, there are two commonly used arrays: $sa$ of length $n$ and $height$ of length $n-1$. Formally, $sa_i ~ (1 \\leq i \\leq n)$ is the starting position of the $i$-th lexicographically smallest suffix $\\operatorname{suf} j$, which means $sa_i = j$. And $height_i ~ (2 \\leq i \\leq n)$ is the length of longest common prefix between $\\operatorname{suf} sa_{i-1}$ and $\\operatorname{suf} sa_i$. For example, the $sa$ and $height$ for `remember` is $\\lbrace6,4,2,7,5,3,8,1\\rbrace$ and $\\lbrace0,2,1,0,1,0,1\\rbrace$ respectively.\n\nAs we all know, Little Y is a Riddler. One day, Little Y got a string $S$ of length $n$ consisting of only lowercase letters. He used suffix-array algorithms to get the array $sa$ and $height$. He erased several numbers in $height$ and gave the two modified array to Jonathan.\n\nCuriously, Jonathan wants to know what the string $S$ is. Please help him to figure out a possible answer. Since there may be multiple answers, you only need to print the lexicographically smallest one. It is guaranteed that the answer exists.\n\n## Input\n\nThe first line contains one integer $n ~ (1 \\leq n \\leq 5000)$, indicating the length of the string $S$.\n\nThe second line contains $n$ integers $a_1, a_2, ..., a_n$, indicating the array $sa$.\n\nThe third line contains $n-1$ integers $b_2, b_3, ..., b_n$, indicating the modified array $height$. $b_i = -1$ means that $height_i$ is erased by Little Y. Otherwise, $height_i = b_i$.\n\n## Output\n\nOne line with one string $S$ of length $n$, indicating the lexicographically smallest answer.",
+  "statementZhMd": "“但为了醒来后还能记得这一切，我愿意付出任何代价。”\n\nJonathan 是一名字符串题爱好者。最近，他正在学习字典序和后缀数组。\n\n如果 $x$ 是 $y$ 的前缀（且 $x \\neq y$），或者存在某个 $i ~ (1 \\leq i \\leq \\min(|x|, |y|))$，使得 $x_i \\lt y_i$，并且对于任意 $j ~ (1 \\leq j \\lt i)$，都有 $x_j = y_j$，那么称字符串 $x$ 的字典序小于字符串 $y$。这里，$|a|$ 表示字符串 $a$ 的长度。现代编程语言使用运算符 $\\texttt{ \\lt }$ 实现字符串的字典序比较。例如，`everybody` 的字典序小于 `somebody`。\n\n对于长度为 $n$ 的字符串 $x$，令 $\\operatorname{suf} i$ 表示 $x_i x_{i+1} \\cdots x_n$。在后缀数组问题中，有两个常用的数组：长度为 $n$ 的 $sa$ 和长度为 $n-1$ 的 $height$。形式化地，$sa_i ~ (1 \\leq i \\leq n)$ 表示按字典序从小到大排列后，第 $i$ 个后缀 $\\operatorname{suf} j$ 的起始位置，即 $sa_i = j$。而 $height_i ~ (2 \\leq i \\leq n)$ 表示 $\\operatorname{suf} sa_{i-1}$ 与 $\\operatorname{suf} sa_i$ 的最长公共前缀的长度。例如，`remember` 的 $sa$ 和 $height$ 分别为 $\\lbrace6,4,2,7,5,3,8,1\\rbrace$ 和 $\\lbrace0,2,1,0,1,0,1\\rbrace$。\n\n众所周知，小 Y 是个谜语人。一天，小 Y 得到了一个长度为 $n$、仅由小写字母组成的字符串 $S$。他使用后缀数组算法求出了数组 $sa$ 和 $height$。他擦去了 $height$ 中的若干个数，然后把这两个修改后的数组交给了 Jonathan。\n\n出于好奇，Jonathan 想知道字符串 $S$ 是什么。请帮助他找出一个可能的答案。由于可能存在多个答案，你只需要输出字典序最小的一个。保证答案存在。\n\n## 输入格式\n\n第一行包含一个整数 $n ~ (1 \\leq n \\leq 5000)$，表示字符串 $S$ 的长度。\n\n第二行包含 $n$ 个整数 $a_1, a_2, ..., a_n$，表示数组 $sa$。\n\n第三行包含 $n-1$ 个整数 $b_2, b_3, ..., b_n$，表示修改后的数组 $height$。$b_i = -1$ 表示 $height_i$ 被小 Y 擦去了。否则，$height_i = b_i$。\n\n## 输出格式\n\n输出一行，包含一个长度为 $n$ 的字符串 $S$，表示字典序最小的答案。",
+  "samples": [
+    {
+      "input": "4\n4 1 2 3\n1 0 0\n",
+      "output": "abca\n"
+    },
+    {
+      "input": "4\n4 1 2 3\n1 -1 0\n",
+      "output": "aaba\n"
+    },
+    {
+      "input": "11\n11 4 8 1 5 9 2 6 10 3 7\n-1 -1 -1 0 -1 -1 -1 0 -1 3\n",
+      "output": "abcabbcabca\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:13:18.899Z",
+  "translatedAt": "2026-12-07T06:12:00.033Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "104369e",
+  "platform": "cf-gyms",
+  "contestId": 104369,
+  "index": "E",
+  "title": "New but Nostalgic Problem",
+  "titleZh": "全新却又似曾相识的题目",
+  "url": "https://codeforces.com/gym/104369/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Given $n$ strings $w_1, w_2, \\cdots, w_n$, please select $k$ strings among them, so that the lexicographic order of string $v$ is minimized, and output the optimal string $v$. String $v$ satisfies the following constraint: $v$ is the longest common prefix of two selected strings with different indices. Also, $v$ is the lexicographically largest string among all strings satisfying the constraint.\n\nMore formally, let $\\mathbb{S}$ be a set of size $k$, where all the elements in the set are integers between $1$ and $n$ (both inclusive) and there are no duplicated elements. Let $\\text{lcp}(w_i, w_j)$ be the longest common prefix of string $w_i$ and $w_j$, please find a set $\\mathbb{S}$ to minimize the lexicographic order of the following string $v$ and output the optimal string $v$.\n\n$$ v = \\max\\limits_{i \\in \\mathbb{S}, j \\in \\mathbb{S}, i \\ne j} \\text{lcp}(w_i, w_j) $$\n\nIn the above expression, $\\max$ is calculated by comparing the lexicographic order of strings.\n\nRecall that:\n\n- String $p$ is a prefix of string $s$, if we can append some number of characters (including zero characters) at the end of $p$ so that it changes to $s$. Specifically, empty string is a prefix of any string.\n- The longest common prefix of string $s$ and string $t$ is the longest string $p$ such that $p$ is a prefix of both $s$ and $t$. For example, the longest common prefix of \"abcde\" and \"abcef\" is \"abc\", while the longest common prefix of \"abcde\" and \"bcdef\" is an empty string.\n- String $s$ is lexicographically smaller than string $t$ ($s \\ne t$), if  Specifically, empty string is the string with the smallest lexicographic order.\n- $s$ is a prefix of $t$, or\n  - $s_{|p| + 1} \\lt t_{|p| + 1}$, where $p$ is the longest common prefix of $s$ and $t$, $|p|$ is the length of $p$, $s_i$ is the $i$-th character of string $s$, and $t_i$ is the $i$-th character of string $t$.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ indicating the number of test cases. For each test case:\n\nThe first line contains two integers $n$ and $k$ ($2\\leq n\\leq 10^6$, $2\\leq k\\leq n$) indicating the total number of strings and the number of strings to be selected.\n\nFor the following $n$ lines, the $i$-th line contains a string $w_i$ ($1\\leq |w_i|\\leq 10^6$) consisting of lower-cased English letters.\n\nIt's guaranteed that the total length of all strings of all test cases will not exceed $10^6$.\n\n## Output\n\nFor each test case output one line containing one string indicating the answer. Specifically, if the answer is an empty string, print `EMPTY`.",
+  "statementZhMd": "给定 $n$ 个字符串 $w_1, w_2, \\cdots, w_n$，请从中选出 $k$ 个字符串，使字符串 $v$ 的字典序尽可能小，并输出最优的字符串 $v$。字符串 $v$ 满足以下条件：$v$ 是两个下标不同的已选字符串的最长公共前缀，并且 $v$ 是所有满足该条件的字符串中字典序最大的一个。\n\n更形式化地，设 $\\mathbb{S}$ 是一个大小为 $k$ 的集合，其中所有元素都是 $1$ 到 $n$（含两端）之间的整数，且没有重复元素。设 $\\text{lcp}(w_i, w_j)$ 表示字符串 $w_i$ 和 $w_j$ 的最长公共前缀，请找到一个集合 $\\mathbb{S}$，使下述字符串 $v$ 的字典序最小，并输出最优的字符串 $v$。\n\n$$ v = \\max\\limits_{i \\in \\mathbb{S}, j \\in \\mathbb{S}, i \\ne j} \\text{lcp}(w_i, w_j) $$\n\n在上述表达式中，$\\max$ 通过比较字符串的字典序来计算。\n\n回顾以下定义：\n\n- 如果可以在字符串 $p$ 的末尾添加若干个字符（可以是零个），使其变为字符串 $s$，则称字符串 $p$ 是字符串 $s$ 的前缀。特别地，空字符串是任意字符串的前缀。\n- 字符串 $s$ 和字符串 $t$ 的最长公共前缀，是同时为 $s$ 和 $t$ 的前缀的最长字符串 $p$。例如，\"abcde\" 和 \"abcef\" 的最长公共前缀是 \"abc\"，而 \"abcde\" 和 \"bcdef\" 的最长公共前缀是空字符串。\n- 对于字符串 $s$ 和 $t$（$s \\ne t$），若满足以下条件，则称 $s$ 的字典序小于 $t$。特别地，空字符串是字典序最小的字符串。\n- $s$ 是 $t$ 的前缀，或者\n  - $s_{|p| + 1} \\lt t_{|p| + 1}$，其中 $p$ 是 $s$ 和 $t$ 的最长公共前缀，$|p|$ 是 $p$ 的长度，$s_i$ 是字符串 $s$ 的第 $i$ 个字符，$t_i$ 是字符串 $t$ 的第 $i$ 个字符。\n\n## 输入格式\n\n输入包含多组测试数据。输入的第一行包含一个整数 $T$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含两个整数 $n$ 和 $k$（$2\\leq n\\leq 10^6$，$2\\leq k\\leq n$），分别表示字符串的总数和需要选出的字符串数量。\n\n接下来的 $n$ 行中，第 $i$ 行包含一个由小写英文字母组成的字符串 $w_i$（$1\\leq |w_i|\\leq 10^6$）。\n\n保证所有测试数据中所有字符串的总长度不超过 $10^6$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含一个表示答案的字符串。特别地，如果答案是空字符串，则输出 `EMPTY`。",
+  "samples": [
+    {
+      "input": "2\n5 3\ngdcpc\ngdcpcpcp\nsuasua\nsuas\nsususua\n3 3\na\nb\nc\n",
+      "output": "gdcpc\nEMPTY\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:43:56.042Z",
+  "translatedAt": "2026-12-07T05:09:33.682Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 104288,
   "index": "A",
   "title": "Crystal Crosswind",
-  "titleZh": null,
+  "titleZh": "晶体横风",
   "url": "https://codeforces.com/gym/104288/problem/A",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 5000,
   "memoryLimitMb": 256,
   "statementMd": "You are part of a scientific team developing a new technique to image crystal structures at the molecular level. The technique involves blowing a very fine wind over the surface of the crystal at various angles to detect boundaries (indicated by molecules that are exposed to the wind). This is repeated with different wind directions and the boundaries observed for each direction are recorded. Your team has already collected the data, but – as is often the case with applied science – now the real work, analysis, must begin.\n\nFor a given crystal, you will receive the directions in which wind blew over the surface, and the locations of all boundaries encountered by each of these winds. For a wind blowing in direction ($w_x, w_y$), a boundary is defined as a location ($x, y$) such that a molecule exists at ($x, y$) and no molecule exists at ($x-w_x, y-w_y$). Note that for technical reasons $w_x$ and $w_y$ are not necessarily relatively prime.\n\nThe data might not uniquely determine the structure of the crystal. You must find the two unique structures with the minimal and maximal number of molecules consistent with the observations.\n\nFor example, in the first sample input, nine different molecules are directly encountered by the given winds. There must be a molecule at location ($3, 3$) because otherwise ($4, 2$) would be a boundary for the third wind. For similar reasons, there must be molecules at ($4, 4$) and ($5, 5$). There cannot be any further molecules as they would result in additional observations for some of the winds.\n\n## Input\n\nThe first line of input contains three integers $d_x$, $d_y$, and $k$, where $d_x$ and $d_y$ ($1 \\leq d_x, d_y \\leq 10^3$) are the maximum dimensions of the crystal structure, and $k (1 \\leq k \\leq 10)$ is the number of times wind was blown over the crystal.\n\nEach of the remaining $k$ lines specifies the data for one wind. These lines each start with two integers $w_x$ and $w_y$ ($-d_x \\leq w_x \\leq d_x$ and $-d_y \\leq w_y \\leq d_y$, but not both zero) denoting the direction of the wind. Then comes an integer $b$ ($0 \\leq b \\leq 10^5$) giving the number of boundaries encountered by this wind. The line finishes with $b$ distinct pairs of integers $x,y$ ($1 \\leq x \\leq d_x$ and $1 \\leq y \\leq d_y$) listing each observed boundary.\n\nYou may assume the input is consistent with at least one crystal and that no molecules exist outside the specified dimensions.\n\n## Output\n\nOutput two textual representations of the crystal structure separated by an empty line. Each structure has $d_y$ rows of $d_x$ characters, with the top-left corner corresponding to location ($1, 1$). The first is the structure with the minimal number of molecules consistent with the observations, the second is the maximal one. Use '#' for a location where a molecule exists and '.' for a location where no molecule exists.",
-  "statementZhMd": null,
+  "statementZhMd": "你所在的科研团队正在开发一种在分子尺度上对晶体结构成像的新技术。该技术从不同角度向晶体表面吹送极细的气流，以检测边界（由暴露在气流中的分子标示）。通过改变风向重复这一过程，并记录每个风向下观测到的边界。你的团队已经收集好了数据，但正如应用科学中经常出现的情况一样，现在才要开始真正的工作——分析。\n\n对于给定的晶体，你将获得吹过其表面的各个风向，以及每股风遇到的所有边界的位置。对于沿方向（$w_x, w_y$）吹来的风，若位置（$x, y$）处存在分子，而位置（$x-w_x, y-w_y$）处不存在分子，则将位置（$x, y$）定义为边界。注意，由于技术原因，$w_x$ 和 $w_y$ 不一定互质。\n\n这些数据可能无法唯一确定晶体的结构。你必须找出与观测结果一致、分子数量分别最少和最多的两种结构，这两种结构各自都是唯一的。\n\n例如，在第一个样例输入中，给定的风直接遇到了九个不同的分子。位置（$3, 3$）处必须存在分子，否则位置（$4, 2$）就会成为第三股风的边界。同理，位置（$4, 4$）和（$5, 5$）处也必须存在分子。除此之外不能再有其他分子，因为它们会使某些风产生额外的观测结果。\n\n## 输入格式\n\n输入的第一行包含三个整数 $d_x$、$d_y$ 和 $k$，其中 $d_x$ 和 $d_y$（$1 \\leq d_x, d_y \\leq 10^3$）为晶体结构在两个方向上的最大尺寸，$k (1 \\leq k \\leq 10)$ 为向晶体吹风的次数。\n\n接下来的 $k$ 行，每行给出一股风的数据。每行首先包含两个整数 $w_x$ 和 $w_y$（$-d_x \\leq w_x \\leq d_x$ 且 $-d_y \\leq w_y \\leq d_y$，但两者不能同时为零），表示风向。随后是一个整数 $b$（$0 \\leq b \\leq 10^5$），表示这股风遇到的边界数量。该行最后包含 $b$ 对互不相同的整数 $x,y$（$1 \\leq x \\leq d_x$ 且 $1 \\leq y \\leq d_y$），列出每个观测到的边界。\n\n你可以假设至少存在一种晶体结构与输入数据一致，且指定尺寸范围之外不存在分子。\n\n## 输出格式\n\n输出晶体结构的两种文本表示，中间用一个空行分隔。每种结构包含 $d_y$ 行，每行有 $d_x$ 个字符，左上角对应位置（$1, 1$）。首先输出与观测结果一致且分子数量最少的结构，然后输出分子数量最多的结构。用 '#' 表示存在分子的位置，用 '.' 表示不存在分子的位置。",
   "samples": [
     {
       "input": "6 6 3\n1 1 3 3 1 1 3 2 2\n0 2 6 3 1 1 3 2 2 6 4 5 3 4 2\n1 -1 4 1 3 2 4 3 5 4 6\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:36:09.179Z"
+  "fetchedAt": "2026-12-07T03:36:09.179Z",
+  "translatedAt": "2026-12-07T04:48:16.138Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

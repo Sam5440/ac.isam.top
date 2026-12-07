@@ -4,7 +4,7 @@
   "contestId": 105163,
   "index": "L",
   "title": "Badminton",
-  "titleZh": null,
+  "titleZh": "羽毛球",
   "url": "https://codeforces.com/gym/105163/problem/L",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "The better a person plays badminton, the higher the requirements for badminton rackets will be. Joey is looking at a badminton racket now and evaluating who it is suitable for.\n\nThe strings on a badminton racket can be described as a graph with $n$ nodes and $m$ directed edges. Each node $i$ has an elasticity value $a_i$ and toughness value $b_i$.\n\nA badminton player's ability can be represented by an integer $A$. When he uses the badminton racket, all nodes $i$ with $a_i\\leq A$ will be considered activated, and other nodes will be considered inactive. Let $s_i=1$ represent node $i$ is activated, and $s_i=0$ represent node $i$ is inactive.\n\nWhen a badminton racket is used, each node $i$ has a pressure value $p_i$. The definition of $p_i$ is as follows:\n\n$$p_i = \\max_{\\substack{\\pi = (v_1, v_2, \\dots, v_q) \\\\ v_q = i}} \\left( \\sum_{\\substack{\\exists t \\in [1,q] : v_t = k}} s_{k}a_{k} \\right)$$\n\n$\\pi$ is a path in the directed graph, $v_1, v_2, \\dots, v_q$ are $q$ points in sequence on the path(the same point or path can be passed through repeatedly). Therefore, this definition means that $p_i$ is equal to the maximum sum of $s_ka_k$ of all nodes $k$ among all paths ending with $i$.\n\nIf each node $i$ satisfies $p_i\\leq b_i$, then this badminton racket is suitable for this badminton player.\n\nJoey wants to know what the maximum $A$ a badminton player can have. (note that this badminton racket should be suitable for this player)\n\n## Input\n\nThe first line contains two integers $n$ and $m(1\\leq n,m\\leq 10^5)$, the number of nodes and edges.\n\nThe second line contains $n$ integers, and the $i$-th integer $a_i(1\\leq a_i\\leq 10^9)$ represents the elasticity value of node $i$.\n\nThe third line contains $n$ integers, and the $i$-th integer $b_i(1\\leq b_i\\leq 10^9)$ represents the toughness value of node $i$.\n\nFor the next $m$ lines, each line contains $2$ integers $u,v(1\\leq u,v\\leq n)$, which represents a directed edge from $u$ to $v$.\n\n## Output\n\nOutput the largest $A$ the badminton player can have, if $A$ can be larger than $10^9$ then output $10^9$.",
-  "statementZhMd": null,
+  "statementZhMd": "一个人的羽毛球水平越高，对羽毛球拍的要求也就越高。Joey 正在查看一支羽毛球拍，并评估它适合什么样的球员。\n\n羽毛球拍上的拍线可以用一个包含 $n$ 个顶点和 $m$ 条有向边的图来描述。每个顶点 $i$ 都有一个弹性值 $a_i$ 和一个韧性值 $b_i$。\n\n一名羽毛球运动员的能力可以用一个整数 $A$ 表示。当他使用这支羽毛球拍时，所有满足 $a_i\\leq A$ 的顶点 $i$ 都被视为已激活，其余顶点则被视为未激活。用 $s_i=1$ 表示顶点 $i$ 已激活，用 $s_i=0$ 表示顶点 $i$ 未激活。\n\n使用羽毛球拍时，每个顶点 $i$ 都有一个压力值 $p_i$。$p_i$ 的定义如下：\n\n$$p_i = \\max_{\\substack{\\pi = (v_1, v_2, \\dots, v_q) \\\\ v_q = i}} \\left( \\sum_{\\substack{\\exists t \\in [1,q] : v_t = k}} s_{k}a_{k} \\right)$$\n\n$\\pi$ 是有向图中的一条路径，$v_1, v_2, \\dots, v_q$ 是按顺序出现在该路径上的 $q$ 个顶点（允许重复经过同一个顶点或同一段路径）。因此，这一定义表示：对于每条以 $i$ 为终点的路径，将路径上所有不同顶点 $k$ 的 $s_ka_k$ 相加，$p_i$ 就是这些和的最大值。\n\n如果每个顶点 $i$ 都满足 $p_i\\leq b_i$，那么这支羽毛球拍就适合这名羽毛球运动员。\n\nJoey 想知道，适合使用这支羽毛球拍的运动员，其能力 $A$ 最大可以是多少。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m(1\\leq n,m\\leq 10^5)$，分别表示顶点数和边数。\n\n第二行包含 $n$ 个整数，其中第 $i$ 个整数 $a_i(1\\leq a_i\\leq 10^9)$ 表示顶点 $i$ 的弹性值。\n\n第三行包含 $n$ 个整数，其中第 $i$ 个整数 $b_i(1\\leq b_i\\leq 10^9)$ 表示顶点 $i$ 的韧性值。\n\n接下来 $m$ 行，每行包含 $2$ 个整数 $u,v(1\\leq u,v\\leq n)$，表示一条从 $u$ 指向 $v$ 的有向边。\n\n## 输出格式\n\n输出这名羽毛球运动员的能力 $A$ 的最大可能值。如果 $A$ 可以大于 $10^9$，则输出 $10^9$。",
   "samples": [
     {
       "input": "5 10\n10 1 3 5 6\n9 9 5 10 14\n1 5\n4 2\n4 2\n2 2\n5 1\n5 1\n3 4\n4 1\n1 1\n3 4\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:39:59.467Z"
+  "fetchedAt": "2026-12-07T04:39:59.467Z",
+  "translatedAt": "2026-12-07T05:04:14.240Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

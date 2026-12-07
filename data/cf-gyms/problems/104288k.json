@@ -4,7 +4,7 @@
   "contestId": 104288,
   "index": "K",
   "title": "Take On Meme",
-  "titleZh": null,
+  "titleZh": "迷因大挑战",
   "url": "https://codeforces.com/gym/104288/problem/K",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 4000,
   "memoryLimitMb": 256,
   "statementMd": "The Internet can be so fickle. You work for a small ad agency, Mimi's Mammoth Memes. Your ad campaigns are very cheap, and rely on the hope of producing the next hit viral meme. Unfortunately, the last four hundred or so memes have failed to take off, despite having been precisely engineered to appeal to every single person on Earth. You're not sure what exactly went wrong, but you've decided to try a new approach: crowd sourcing!\n\nAccording to your scientific meme theory, all memes can be rated from $-\\infty$ to $\\infty$ on two scales: xanthochromism, and yellowishness, also known as ($x$, $y$) values. Obviously (you think), the best memes are memorable for being particularly xanthochromic, yellowish, unxanthochromic, or unyellowish. You feel that the \"quality\" of any meme is directly measurable as its squared Euclidean distance ($x^2 + y^2$) from the Base Meme ($0$, $0$), otherwise known as All Your Base.\n\nTo produce the ultimate viral meme, you'll be taking your company's last few failed memes and throwing them into a tournament, decided by online voting. The tournament can be represented as a rooted tree. Input memes come in at the leaves, and at each internal node, a vote will be held among its $k$ child memes ($x_1$, $y_1$), $\\ldots$, ($x_k$, $y_k$). After the vote, all the memes will be horrifically mangled and merged into a brand new meme, specifically calculated to emphasize the winner and de-emphasize all the losers: the resultant $x$ value will be $$ \\sum_{i=1}^{k} w_i \\cdot x_i, $$ where $w_i$ is $1$ if the $i^{th}$ child won, and $-1$ otherwise. The $y$ value is computed similarly. This new meme will move on to the next vote in the tournament $-$ or, if there is no parent, it will be declared the champion and the ultimate meme!\n\nYou already have the structure of the tournament planned out, including all the input memes and the internal voting nodes. What is the largest possible quality for any meme that the tournament could produce?\n\n## Input\n\nThe first line of input contains an integer $n$ ($1 \\leq n \\leq 10^4$), giving the total number of nodes in the tournament tree. The next $n$ lines each describe a single tree node indexed from $1$ to $n$. The line for node $i$ starts with an integer $k_i$ ($0 \\leq k_i \\leq 100$), the number of children of that node. If $k_i$ is $0$, then node $i$ is an input meme and there will be two more integers $x_i$ and $y_i$ ($-10^3 \\leq x_i, yi \\leq 10^3$) describing it. If $k_i \\gt 0$, then $k_i$ different integers $j$ ($i \\lt j \\leq n$) will follow, giving the indices of the $k_i$ nodes entering this voting step.\n\nAll input memes will eventually be merged into the final output meme at node $1$. The complete tree will have a height of no more than $10$.\n\n## Output\n\nOutput the largest possible quality for the champion meme at node $1$.",
-  "statementZhMd": null,
+  "statementZhMd": "互联网真是变幻莫测。你在一家名叫 Mimi's Mammoth Memes 的小型广告公司工作。你们的广告宣传活动成本很低，全指望能制作出下一个病毒式传播的热门迷因。遗憾的是，尽管经过精心设计，力求吸引地球上的每一个人，最近四百来个迷因却都没能火起来。你不清楚究竟哪里出了问题，但你决定尝试一种新方法：众包！\n\n根据你的科学迷因理论，所有迷因都可以从两个维度进行评分：黄色素沉着程度和泛黄程度，也就是它们的 ($x$, $y$) 值，两个维度的取值范围都是 $-\\infty$ 到 $\\infty$。显然（至少你是这么认为的），最好的迷因总会因为特别黄、特别泛黄、特别不黄或特别不泛黄而令人难忘。你认为，任何迷因的“质量”都可以直接用它到基准迷因 ($0$, $0$) 的欧几里得距离的平方（$x^2 + y^2$）来衡量，这个基准迷因也被称为 All Your Base。\n\n为了制作出终极热门迷因，你打算把公司最近几个失败的迷因放进一场由网络投票决定结果的锦标赛中。这场锦标赛可以表示为一棵有根树。初始迷因从叶子节点进入比赛，而在每个内部节点处，都会对它的 $k$ 个子节点对应的迷因 ($x_1$, $y_1$), $\\ldots$, ($x_k$, $y_k$) 进行投票。投票结束后，所有迷因都会被面目全非地改造并合成一个全新的迷因，其计算方式旨在突出胜者、弱化所有败者：合成后的 $x$ 值为 $$ \\sum_{i=1}^{k} w_i \\cdot x_i, $$ 其中，如果第 $i^{th}$ 个子节点获胜，则 $w_i$ 为 $1$，否则为 $-1$。$y$ 值也以相同方式计算。这个新迷因将进入锦标赛的下一轮投票 $-$ 如果它没有父节点，就会被宣布为冠军，成为终极迷因！\n\n你已经规划好了锦标赛的结构，包括所有初始迷因和内部投票节点。这场锦标赛能够产生的迷因，其质量最大可以是多少？\n\n## 输入格式\n\n输入的第一行包含一个整数 $n$ ($1 \\leq n \\leq 10^4$)，表示锦标赛树的节点总数。接下来的 $n$ 行分别描述一个树节点，节点编号为 $1$ 到 $n$。描述节点 $i$ 的一行以一个整数 $k_i$ ($0 \\leq k_i \\leq 100$) 开头，表示该节点的子节点数量。如果 $k_i$ 为 $0$，则节点 $i$ 是一个初始迷因，接下来会有两个整数 $x_i$ 和 $y_i$ ($-10^3 \\leq x_i, yi \\leq 10^3$) 描述它。如果 $k_i \\gt 0$，则接下来会有 $k_i$ 个互不相同的整数 $j$ ($i \\lt j \\leq n$)，表示进入本轮投票的 $k_i$ 个节点的编号。\n\n所有初始迷因最终都会在节点 $1$ 合成为最终输出的迷因。整棵树的高度不超过 $10$。\n\n## 输出格式\n\n输出节点 $1$ 处的冠军迷因可能达到的最大质量。",
   "samples": [
     {
       "input": "4\n3 2 3 4\n0 10 1\n0 3 6\n0 2 7\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:36:47.835Z"
+  "fetchedAt": "2026-12-07T03:36:47.835Z",
+  "translatedAt": "2026-12-07T04:49:06.419Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,34 @@
+{
+  "id": "102798f",
+  "platform": "cf-gyms",
+  "contestId": 102798,
+  "index": "F",
+  "title": "Skeleton Dynamization",
+  "titleZh": "骨架动态化",
+  "url": "https://codeforces.com/gym/102798/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The skeleton data has been widely used in computer vision tasks such as action recognition. In the skeleton model, the human body is represented by a set of body joints interconnected by bones. This naturally forms an undirected graph model: vertices are joints and edges are bones.\n\nTo incorporate the dynamics of the skeletons in a video, we may keep track of the joints across the frames and build a *spatial-temporal graph* for the video. The spatial-temporal graph consists of the skeleton graphs of every frame, with additional inter-frame edges connecting the same joints in two adjacent frames. Note that the skeleton graph should keep the same in all frames of the video. The following picture exhibits how a spatial-temporal graph is formed.\n\n![image](https://espresso.codeforces.com/6f3b84cc9fc7b414e54a7456b11c686c83c65269.png)\n\nYour task is to reverse-engineer a spatial-temporal graph. Formally, you should assign a pair of integers $(f_v, s_v)$ to every vertex $v$ of the graph, where $f_v$ is the frame number and $s_v$ is the index of the joint. Let $T, S$ denote the number of frames and the number of joints, respectively, then your labeling must simultaneously satisfy the following conditions:\n\n- for every $1 \\leq t \\leq T$ and $1 \\leq i \\leq S$, exactly one vertex is labeled $(t, i)$;\n- there is an edge between vertices labeled $(t, i)$ and $(t+1, i)$ for every $1 \\leq t \\lt T$ and $1 \\leq i \\leq S$; there are no inter-frame edges other than those mentioned before;\n- for every $1 \\leq t_1 \\lt t_2 \\leq T$ and $1 \\leq i \\lt j \\leq S$, there is an edge between vertices labeled $(t_1, i)$ and $(t_1, j)$ if and only if so between $(t_2, i)$ and $(t_2, j)$.\n\n## Input\n\nThe first line of the input consists of two integers $n, m$ $(1 \\leq n \\leq 100\\,000, 0 \\leq m \\leq 200\\,000)$, denoting the number of vertices and edges in the given spatial-temporal graph respectively. The vertices of the graph are indexed $1$ through $n$.\n\nEach of the remaining $m$ lines of the input contains two integers $u, v$ $(1 \\leq u, v \\leq n, u \\neq v)$, denoting an undirected edge connecting vertices indexed $u$ and $v$. Each pair of vertices is connected by at most one edge. The input graph is guaranteed to be connected.\n\n## Output\n\nPrint two integers $T, S$ in the first line of your output, denoting the number of frames and the number of joints, respectively. Then print $T$ lines, each containing $S$ integers; the $s$-th integer of the $t$-th line is the index of the vertex labeled $(t, s)$.\n\nIf multiple valid labelings exist, print the one with the maximum number of frames. If there are still multiple, any one is acceptable.",
+  "statementZhMd": "骨架数据已被广泛应用于动作识别等计算机视觉任务。在骨架模型中，人体由一组关节以及连接这些关节的骨骼表示。这自然构成了一个无向图模型：顶点表示关节，边表示骨骼。\n\n为了表示视频中骨架的动态变化，我们可以跟踪各帧中的关节，并为视频构建一个*时空图*。时空图由每一帧的骨架图组成，并额外添加帧间边，连接相邻两帧中的同一关节。注意，视频所有帧中的骨架图都应保持一致。下图展示了时空图的构建方式。\n\n![image](https://espresso.codeforces.com/6f3b84cc9fc7b414e54a7456b11c686c83c65269.png)\n\n你的任务是从一个时空图中还原其结构。形式化地，你需要为图中的每个顶点 $v$ 分配一对整数 $(f_v, s_v)$，其中 $f_v$ 表示帧编号，$s_v$ 表示关节编号。设 $T, S$ 分别表示帧数和关节数，则你的标号必须同时满足以下条件：\n\n- 对于每个 $1 \\leq t \\leq T$ 和 $1 \\leq i \\leq S$，恰好有一个顶点的标号为 $(t, i)$；\n- 对于每个 $1 \\leq t \\lt T$ 和 $1 \\leq i \\leq S$，标号为 $(t, i)$ 和 $(t+1, i)$ 的顶点之间都有一条边；除此之外，不存在其他帧间边；\n- 对于每个 $1 \\leq t_1 \\lt t_2 \\leq T$ 和 $1 \\leq i \\lt j \\leq S$，标号为 $(t_1, i)$ 和 $(t_1, j)$ 的顶点之间有边，当且仅当标号为 $(t_2, i)$ 和 $(t_2, j)$ 的顶点之间有边。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n, m$ $(1 \\leq n \\leq 100\\,000, 0 \\leq m \\leq 200\\,000)$，分别表示给定时空图的顶点数和边数。图中的顶点编号为 $1$ 到 $n$。\n\n接下来的 $m$ 行中，每行包含两个整数 $u, v$ $(1 \\leq u, v \\leq n, u \\neq v)$，表示一条连接编号为 $u$ 和 $v$ 的顶点的无向边。每对顶点之间至多有一条边。保证输入图连通。\n\n## 输出格式\n\n在输出的第一行输出两个整数 $T, S$，分别表示帧数和关节数。然后输出 $T$ 行，每行包含 $S$ 个整数；第 $t$ 行的第 $s$ 个整数表示标号为 $(t, s)$ 的顶点的编号。\n\n如果存在多种合法的标号方案，请输出帧数最多的方案。如果仍有多种方案，输出任意一种均可。",
+  "samples": [
+    {
+      "input": "12 20\n5 12\n6 10\n8 1\n11 3\n5 1\n12 4\n12 2\n11 8\n2 8\n6 4\n7 11\n9 1\n8 10\n9 6\n4 1\n2 5\n10 3\n7 2\n8 4\n9 10\n",
+      "output": "3 4\n3 6 9 10\n11 4 1 8\n7 12 5 2\n"
+    },
+    {
+      "input": "3 3\n1 2\n2 3\n3 1\n",
+      "output": "1 3\n1 2 3\n"
+    },
+    {
+      "input": "4 3\n1 2\n2 3\n4 3\n",
+      "output": "4 1\n1\n2\n3\n4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:32:41.447Z",
+  "translatedAt": "2026-12-07T06:14:27.170Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

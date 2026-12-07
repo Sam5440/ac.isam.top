@@ -1,0 +1,30 @@
+{
+  "id": "105891e",
+  "platform": "cf-gyms",
+  "contestId": 105891,
+  "index": "E",
+  "title": "Printer",
+  "titleZh": "打印机",
+  "url": "https://codeforces.com/gym/105891/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "Xiao Ming is learning to type using a keyboard. Today, he needs to input a string $s$ of length $n$ consisting of lowercase letters only.\n\nInitially:\n\nXiao Ming's left index finger is on the lowercase letter 'a' on the keyboard.\n\nHis right hand is used to press the left/right arrow keys to control the cursor position.\n\nXiao Ming starts with an empty string $s$, and the cursor is at the very beginning of the string. Each second, he can perform one of the following three operations:\n\n1. Move his left index finger from the current letter $x$ to letter $y$, with a cost of $\\text{cost}_{x,y}$.\n\n2. Press the left or right arrow key to move the cursor left/right by one position, with a cost of $t$. If the cursor is already at the far left/right, nothing happens.\n\n3. Press the letter currently under his left index finger to print the character to the right of the cursor in the string, with a cost of $t$.\n\nFor example, to print the string $\\text{aabaa}$, Xiao Ming can proceed as follows: 1. Press 'a' four times with his left hand (cost: $4t$). Now $\\text{s=aaaa}$, cursor after the fourth 'a'. 2. Press the left arrow key twice with his right hand (cost: $2t$). Now $\\text{s=aaaa}$, cursor after the second 'a'. 3. Move his left hand from 'a' to 'b' (cost: $\\text{cost}_{a,b}$), then press 'b' (cost: $t$). Now $\\text{s=aabaa}$, cursor after 'b'.\n\nPlease help Xiao Ming calculate the minimum total cost required to print the target string $s$.\n\n## Input\n\nFirst line: $n$, $m$, $t$ — the length of string $s$, the size of the character set $m$, and the cost $t$ for moving the cursor or printing a single character.\n\nSecond line: The string $s$ (guaranteed $|s|=n$, $\\text{'a'} \\leq s_i \\leq \\text{'a'}+m-1$).\n\nNext $m$ lines: Each line contains $m$ integers. The $j$-th integer in the $i$-th line, $\\text{cost}_{i,j}$, represents the cost to move from character $\\text{'a'}+i-1$ to $\\text{'a'}+j-1$.\n\n$1 \\leq n \\leq 20$,\n\n$1 \\leq m \\leq 26$,\n\n$0 \\leq t, \\text{cost}_{i,j} \\leq 10^5$,\n\n$\\text{cost}_{i,i} = 0$ for all $i$,\n\nFor any $i,j,k$, $\\text{cost}_{i,j} \\leq \\text{cost}_{i,k} + \\text{cost}_{k,j}$ (triangle inequality).\n\n## Output\n\nA single integer representing the answer.",
+  "statementZhMd": "小明正在学习使用键盘打字。今天，他需要输入一个长度为 $n$、仅由小写字母组成的字符串 $s$。\n\n初始时：\n\n小明的左手食指放在键盘上的小写字母 'a' 上。\n\n他的右手用于按左、右方向键来控制光标位置。\n\n小明从空字符串 $s$ 开始输入，光标位于字符串的最开头。每秒，他可以执行以下三种操作之一：\n\n1. 将左手食指从当前字母 $x$ 移动到字母 $y$，代价为 $\\text{cost}_{x,y}$。\n\n2. 按左方向键或右方向键，将光标向左或向右移动一个位置，代价为 $t$。如果光标已经位于最左端或最右端，按对应方向键不会产生任何效果。\n\n3. 按下左手食指当前所在的字母键，在字符串中光标的右侧插入该字符，代价为 $t$。\n\n例如，为了打印字符串 $\\text{aabaa}$，小明可以按如下步骤操作：1. 用左手连续按四次 'a'（代价为 $4t$）。此时 $\\text{s=aaaa}$，光标位于第四个 'a' 之后。2. 用右手按两次左方向键（代价为 $2t$）。此时 $\\text{s=aaaa}$，光标位于第二个 'a' 之后。3. 将左手从 'a' 移动到 'b'（代价为 $\\text{cost}_{a,b}$），然后按下 'b'（代价为 $t$）。此时 $\\text{s=aabaa}$，光标位于 'b' 之后。\n\n请帮助小明计算打印出目标字符串 $s$ 所需的最小总代价。\n\n## 输入格式\n\n第一行：$n$、$m$、$t$，分别表示字符串 $s$ 的长度、字符集大小 $m$，以及移动一次光标或打印一个字符的代价 $t$。\n\n第二行：字符串 $s$（保证 $|s|=n$，$\\text{'a'} \\leq s_i \\leq \\text{'a'}+m-1$）。\n\n接下来 $m$ 行：每行包含 $m$ 个整数。第 $i$ 行的第 $j$ 个整数 $\\text{cost}_{i,j}$ 表示从字符 $\\text{'a'}+i-1$ 移动到 $\\text{'a'}+j-1$ 的代价。\n\n$1 \\leq n \\leq 20$，\n\n$1 \\leq m \\leq 26$，\n\n$0 \\leq t, \\text{cost}_{i,j} \\leq 10^5$，\n\n对于所有 $i$，$\\text{cost}_{i,i} = 0$，\n\n对于任意 $i,j,k$，$\\text{cost}_{i,j} \\leq \\text{cost}_{i,k} + \\text{cost}_{k,j}$（三角不等式）。\n\n## 输出格式\n\n输出一个整数，表示答案。",
+  "samples": [
+    {
+      "input": "5 2 1\naabaa\n0 10\n10 0\n",
+      "output": "17\n"
+    },
+    {
+      "input": "5 2 1\nabaaa\n0 1\n1 0\n",
+      "output": "7\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:49:25.220Z",
+  "translatedAt": "2026-12-07T05:00:42.579Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

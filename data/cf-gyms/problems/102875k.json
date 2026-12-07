@@ -1,0 +1,26 @@
+{
+  "id": "102875k",
+  "platform": "cf-gyms",
+  "contestId": 102875,
+  "index": "K",
+  "title": "Kanade Hates Recruitment",
+  "titleZh": "Kanade 讨厌招新",
+  "url": "https://codeforces.com/gym/102875/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Because of the thriller adventure game *The 3rd Building*, more and more students get interested in workshops. Because of this, Kanade found that when the recruitment just started, many more students participated this year than before. But Kanade hates recruitment. She is annoyed by preparing recruitment questions. It's time for her to set a question, but she has no idea.\n\nOne day, she came up with an idea. Given $n$ binary strings, i.e., strings only consist of `0` and `1`. Now she'd like to choose $\\textbf{one}$ binary string among them, then spilt it into two non-empty binary strings. Formally, for binary string $s_i$ whose length is $l\\ (l\\ge 2)$, she will choose an integer $k\\in[1,l-1]$ at first. Then let the prefix of $s_i$ of length $k$ be a new binary string $s_{n+1}$. Finally, delete that prefix from string $s_i$. After this operation, the length of $s_i$ becomes $l-k$, and there are $n+1$ binary strings.\n\nKanade wants to know the number of different operations which can make the exclusive-or of the $n+1$ binary strings **only contains** `0`. Two operations consider different if the binary strings which are chosen to split are different, or the values of $k$ are different.\n\nLet $a$ be a binary string whose length is $n$, $b$ be a binary string whose length is $m$. Let $c$ be the exclusive-or of $a$ and $b$, denoted $a \\oplus b$, then $c$ is a binary string of length $\\max\\{n, m\\}$, which is defined as\n\n$$ c_i= (a \\oplus b)_i = \\begin{cases} \\texttt{1}, & (1\\le i\\le \\min\\{n,m\\},a_i\\neq b_i)\\\\ \\texttt{0}, & (1\\le i\\le\\min\\{n,m\\},a_i= b_i)\\\\ a_i, & (i \\gt \\min\\{n,m\\},n \\gt m)\\\\ b_i, & (i \\gt \\min\\{n,m\\},n \\lt m) \\end{cases} $$\n\nThe exclusive-or of $n+1$ strings $s_1, s_2, \\cdots, s_n, s_{n+1}$ is thus defined as $s_1 \\oplus s_2 \\oplus \\cdots \\oplus s_n \\oplus s_{n+1}$.\n\nNote that a binary string is a string where each character is indexed from left to right. This is different from the binary form of an integer.\n\nShe thought it easy to solve, but few students managed this question. She wants to know if her standard program was wrong. Please write a program solving the question above, so that she can check her code.\n\n## Input\n\nThe first line contains an integer $n\\ (1\\le n\\le 10^5)$ — the number of binary strings.\n\nIn the next $n$ lines, each line contains a binary string $s_i\\ (1\\le |s_i|\\le 10^6)$, where $|s_i|$ denotes the length of $s_i$. The sum of all binary strings' lengths will not exceed $10^6$.\n\nIt is guaranteed that there exists a binary string whose length is greater than $1$.\n\n## Output\n\nOutput one integer in a line, representing the answer.",
+  "statementZhMd": "由于惊悚冒险游戏 *The 3rd Building* 的影响，越来越多的学生对工作坊产生了兴趣。因此，Kanade 发现，今年招新刚开始，参与的学生就比往年多了许多。但 Kanade 讨厌招新。准备招新题目让她十分烦恼。又到了她出题的时候，可她毫无头绪。\n\n一天，她想到了一个点子。给定 $n$ 个二进制字符串，即仅由 `0` 和 `1` 组成的字符串。现在，她想从中选择 $\\textbf{one}$ 个二进制字符串，然后将其拆分为两个非空二进制字符串。形式化地，对于长度为 $l\\ (l\\ge 2)$ 的二进制字符串 $s_i$，她首先选择一个整数 $k\\in[1,l-1]$，然后将 $s_i$ 长度为 $k$ 的前缀作为一个新的二进制字符串 $s_{n+1}$，最后从字符串 $s_i$ 中删除这个前缀。操作后，$s_i$ 的长度变为 $l-k$，并且共有 $n+1$ 个二进制字符串。\n\nKanade 想知道，有多少种不同的操作能够使这 $n+1$ 个二进制字符串的异或结果**仅包含** `0`。如果两次操作选择拆分的字符串不同，或者选择的 $k$ 值不同，就认为这两次操作不同。\n\n设 $a$ 是一个长度为 $n$ 的二进制字符串，$b$ 是一个长度为 $m$ 的二进制字符串。设 $c$ 为 $a$ 与 $b$ 的异或结果，记作 $a \\oplus b$，则 $c$ 是一个长度为 $\\max\\{n, m\\}$ 的二进制字符串，定义如下：\n\n$$ c_i= (a \\oplus b)_i = \\begin{cases} \\texttt{1}, & (1\\le i\\le \\min\\{n,m\\},a_i\\neq b_i)\\\\ \\texttt{0}, & (1\\le i\\le\\min\\{n,m\\},a_i= b_i)\\\\ a_i, & (i \\gt \\min\\{n,m\\},n \\gt m)\\\\ b_i, & (i \\gt \\min\\{n,m\\},n \\lt m) \\end{cases} $$\n\n于是，$n+1$ 个字符串 $s_1, s_2, \\cdots, s_n, s_{n+1}$ 的异或结果定义为 $s_1 \\oplus s_2 \\oplus \\cdots \\oplus s_n \\oplus s_{n+1}$。\n\n注意，二进制字符串中的字符是从左到右编号的，这与整数的二进制表示不同。\n\n她原以为这道题很容易解决，但只有少数学生成功解出了这道题。她想知道自己的标准程序是否有误。请编写一个程序解决上述问题，以便她检查自己的代码。\n\n## 输入格式\n\n第一行包含一个整数 $n\\ (1\\le n\\le 10^5)$，表示二进制字符串的数量。\n\n接下来的 $n$ 行，每行包含一个二进制字符串 $s_i\\ (1\\le |s_i|\\le 10^6)$，其中 $|s_i|$ 表示 $s_i$ 的长度。所有二进制字符串的长度之和不超过 $10^6$。\n\n保证至少存在一个长度大于 $1$ 的二进制字符串。\n\n## 输出格式\n\n输出一行一个整数，表示答案。",
+  "samples": [
+    {
+      "input": "4\n001\n010\n011\n101\n",
+      "output": "4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:09:28.346Z",
+  "translatedAt": "2026-12-07T06:08:08.590Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

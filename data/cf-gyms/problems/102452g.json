@@ -1,0 +1,26 @@
+{
+  "id": "102452g",
+  "platform": "cf-gyms",
+  "contestId": 102452,
+  "index": "G",
+  "title": "Game Design",
+  "titleZh": "游戏设计",
+  "url": "https://codeforces.com/gym/102452/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 512,
+  "statementMd": "Tower defence games are the best games to kill time. In this kind of games, the player needs to build towers at certain candidate locations to defend a base building from monsters. The difficulty lies in that the budget for building towers is usually quite tight, and the player often needs to build towers at tricky locations in order to save resources while still being able to kill all the monsters.\n\n![image](https://espresso.codeforces.com/a46491d283b60afde8e9edfb89898767a89533f2.png) Screenshot of a simple 1-bit tower defense game for Arduboy. Public Domain.\n\nLet's consider a simplified version of the game: the map can be viewed as a rooted tree with **at least two** nodes, where the root is the base that the player needs to defend from monsters. Monsters will appear at each leaf node. When a monster appears, it goes up to the root node following the edges of the tree to attack the base. The player can build towers at any node of the tree including the root node. In this simplified game, we assume the towers are powerful enough that any monsters entering a node where a tower is built will be killed. Naturally, building towers at different nodes cost different amounts of resources and you need to defend the base (kill all the monsters) at the lowest possible cost.\n\nGiven the map, it's easy to calculate the optimal solution. However, this time you are not playing, but developing a tower defence game as your project for a course at your university. You are required to design a map (you need to give the structure of the tree and the cost of building towers at each node) that has exactly $K$ optimal solutions to defend the base. A solution is optimal if and only if it has the lowest cost among all possible ways to build towers that ensure all monsters are killed. Two solutions are considered different if and only if there is at least one node such that in one solution a tower is built on this node, and in the other solution no tower is built on it.\n\n## Input\n\nThe input contains only a single case.\n\nThe only line of the input contains a single integer $K$ ($1 \\leq K \\leq 10^9$), the number of optimal solutions that your map needs to have.\n\n## Output\n\nLet's denote the number of nodes of the tree you construct as $N$, and let's label the nodes from $1$ to $N$ where node $1$ is the root. Let $c_i \\ (1\\le i \\le N)$ be the cost of building a tower at node $i$.\n\nThe output should contain 3 lines. The first line should contain a single integer $N$. The second line should contain $N-1$ space-separated integers, where the $i$-th $(1\\le i \\lt N)$ integer denotes the label of the parent node of node $i+1$. The third line should contain $N$ space-separated integers, where the $i$-th $(1\\le i \\le N)$ integer denotes $c_i$.\n\nYour solution must satisfy $2 \\leq N \\leq 10^5$ and $\\forall 1\\leq i \\leq N: \\: 1 \\leq c_i \\leq 10^9$. It is guaranteed that at least one solution exists. If there are multiple valid solutions, any of them will be accepted.\n\n## Note\n\nThe sample output is only one of the possible solutions for the sample case. There are other valid solutions.",
+  "statementZhMd": "塔防游戏是消磨时间的绝佳选择。在这类游戏中，玩家需要在一些候选位置建造防御塔，保护基地免受怪物攻击。难点在于，建造防御塔的预算通常十分有限，玩家往往需要巧妙选择建塔位置，才能在节省资源的同时消灭所有怪物。\n\n![image](https://espresso.codeforces.com/a46491d283b60afde8e9edfb89898767a89533f2.png) 一款运行于 Arduboy 的简单 1 位塔防游戏的截图。公有领域。\n\n我们考虑这个游戏的一个简化版本：地图可以看作一棵**至少有两个**节点的有根树，其中根节点就是玩家需要保护的基地。每个叶节点都会出现怪物。怪物出现后，会沿着树边向上移动到根节点，攻击基地。玩家可以在树上的任意节点建造防御塔，包括根节点。在这个简化游戏中，我们假设防御塔足够强大，任何进入建有防御塔的节点的怪物都会被消灭。当然，在不同节点建造防御塔所需的资源不同，而你需要以尽可能低的代价保护基地（消灭所有怪物）。\n\n给定地图，计算最优方案并不难。然而，这次你不是在玩游戏，而是在为大学的一门课程开发一款塔防游戏。你需要设计一张地图（给出树的结构以及在每个节点建造防御塔的代价），使保护基地的最优方案恰好有 $K$ 种。一个方案是最优方案，当且仅当它的代价在所有能够确保消灭全部怪物的建塔方案中最低。两个方案被视为不同，当且仅当存在至少一个节点，使得其中一个方案在该节点建造了防御塔，而另一个方案没有。\n\n## 输入格式\n\n输入仅包含一组测试数据。\n\n输入的唯一一行包含一个整数 $K$ ($1 \\leq K \\leq 10^9$)，表示你设计的地图需要具有的最优方案数。\n\n## 输出格式\n\n设你构造的树有 $N$ 个节点，节点编号为 $1$ 到 $N$，其中节点 $1$ 为根节点。设 $c_i \\ (1\\le i \\le N)$ 表示在节点 $i$ 建造一座防御塔的代价。\n\n输出应包含 3 行。第一行应包含一个整数 $N$。第二行应包含 $N-1$ 个以空格分隔的整数，其中第 $i$ 个整数（$(1\\le i \\lt N)$）表示节点 $i+1$ 的父节点编号。第三行应包含 $N$ 个以空格分隔的整数，其中第 $i$ 个整数（$(1\\le i \\le N)$）表示 $c_i$。\n\n你的方案必须满足 $2 \\leq N \\leq 10^5$ 且 $\\forall 1\\leq i \\leq N: \\: 1 \\leq c_i \\leq 10^9$。保证至少存在一种合法方案。如果存在多个合法方案，输出任意一种均可。\n\n## 说明\n\n样例输出只是样例的一种可行方案，还存在其他合法方案。",
+  "samples": [
+    {
+      "input": "2\n",
+      "output": "2\n1\n1 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:40:02.132Z",
+  "translatedAt": "2026-12-07T06:26:03.115Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

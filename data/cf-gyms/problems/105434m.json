@@ -1,0 +1,34 @@
+{
+  "id": "105434m",
+  "platform": "cf-gyms",
+  "contestId": 105434,
+  "index": "M",
+  "title": "战争游戏 II",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/105434/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 8000,
+  "memoryLimitMb": 512,
+  "statementMd": "坎格鲁斯普雷和袋鼠将军在游玩一款名叫“战争游戏”的游戏，在这款游戏中，坎格鲁斯普雷是进攻方，袋鼠将军是防守方。\n\n游戏的地图可以抽象为一张有着 $n$ 个节点的树。初始时，防守方的人物在 $s$ 号节点。\n\n游戏将会进行 $m$ 回合，在每一回合中，游戏的流程如下：\n\n首先，进攻方会选择一个节点 $p$，作为轰炸中心，并对防守方进行“轰炸预告”，接着，防守方可以操纵他的人物移动到与当前位置的距离不超过 $r_2$ 的节点上，然后回合结束。\n\n如果在回合结束时防守方所在的节点 $t$ 与轰炸中心 $p$ 的距离不超过轰炸半径 $r_1$，那么防守方的人物将会被炸死，此时游戏结束，进攻方获胜。如果防守方的人物在回合结束时没被炸死，那么接着进行下一轮游戏，直到游戏轮次耗尽。若游戏轮次耗尽的时候防守方操纵的人物仍未死亡，那么防守方获胜，游戏结束。\n\n作为袋鼠中的精英，坎格鲁斯普雷和袋鼠将军都是绝顶聪明的（即他们做出的操作都是当前盘面下的最优操作）。现在，他们对你提出了 $q$ 个询问，每个询问形如：若当前游戏的 $m=a_i$，$s=b_i$，$r_1=c_i$，$r_2=d_i$，那么谁将获胜？\n\n## Input\n\n本题包含多组测试数据。\n\n输入第一行一个整数 $T$，表示测试数据组数（$1\\le T\\le 10^6$）。\n\n每组测试数据，第一行一个整数 $n$（$1\\le n\\le 10^6$）。\n\n之后 $n-1$ 行，每行两个整数 $u_i,v_i$，表示一条存在于树内的边（$1\\le u_i,v_i\\le n$）。\n\n之后一行一个整数 $q$，表示询问次数（$1\\le q\\le 10^6$）。\n\n之后 $q$ 行，每行四个整数 $a_i,b_i,c_i,d_i$，表示一次询问（$1\\le a_i\\le 10^9$，$1\\le b_i,c_i,d_i\\le n$）。\n\n数据保证 $\\sum n\\le 10^6$，$\\sum q\\le 10^6$。\n\n## Output\n\n对于每组测试数据的每个询问，若坎格鲁斯普雷获胜，输出一行一个字符串 `Kangaroo_Splay`；否则，输出一行一个字符串 `General_Kangaroo`。不同询问的答案之间需换行，不同测试数据的答案之间需换行。\n\n## Note\n\n本题输入输出量较大，请采用较快的输入输出方式。\n\n你可以在你的代码中加入以下代码关闭 `cin/cout` 的同步流，使你的 `cin/cout` 的输入输出效率更高。\n\n```cpp\nios::sync_with_stdio(false); cin.tie(nullptr); cout.tie(nullptr);\n```\n\n请注意：加入以上代码后，你的程序中不能再使用 `scanf/printf` 等语句，而且你的程序中不能使用 `endl` 来换行（请使用 `\\n` 来换行），不然可能会导致你的程序接受到 Wrong Answer 或者 Time Limit Exceeded 的评测结果。",
+  "statementZhMd": "坎格鲁斯普雷和袋鼠将军在游玩一款名叫“战争游戏”的游戏，在这款游戏中，坎格鲁斯普雷是进攻方，袋鼠将军是防守方。\n\n游戏的地图可以抽象为一张有着 $n$ 个节点的树。初始时，防守方的人物在 $s$ 号节点。\n\n游戏将会进行 $m$ 回合，在每一回合中，游戏的流程如下：\n\n首先，进攻方会选择一个节点 $p$，作为轰炸中心，并对防守方进行“轰炸预告”，接着，防守方可以操纵他的人物移动到与当前位置的距离不超过 $r_2$ 的节点上，然后回合结束。\n\n如果在回合结束时防守方所在的节点 $t$ 与轰炸中心 $p$ 的距离不超过轰炸半径 $r_1$，那么防守方的人物将会被炸死，此时游戏结束，进攻方获胜。如果防守方的人物在回合结束时没被炸死，那么接着进行下一轮游戏，直到游戏轮次耗尽。若游戏轮次耗尽的时候防守方操纵的人物仍未死亡，那么防守方获胜，游戏结束。\n\n作为袋鼠中的精英，坎格鲁斯普雷和袋鼠将军都是绝顶聪明的（即他们做出的操作都是当前盘面下的最优操作）。现在，他们对你提出了 $q$ 个询问，每个询问形如：若当前游戏的 $m=a_i$，$s=b_i$，$r_1=c_i$，$r_2=d_i$，那么谁将获胜？\n\n## Input\n\n本题包含多组测试数据。\n\n输入第一行一个整数 $T$，表示测试数据组数（$1\\le T\\le 10^6$）。\n\n每组测试数据，第一行一个整数 $n$（$1\\le n\\le 10^6$）。\n\n之后 $n-1$ 行，每行两个整数 $u_i,v_i$，表示一条存在于树内的边（$1\\le u_i,v_i\\le n$）。\n\n之后一行一个整数 $q$，表示询问次数（$1\\le q\\le 10^6$）。\n\n之后 $q$ 行，每行四个整数 $a_i,b_i,c_i,d_i$，表示一次询问（$1\\le a_i\\le 10^9$，$1\\le b_i,c_i,d_i\\le n$）。\n\n数据保证 $\\sum n\\le 10^6$，$\\sum q\\le 10^6$。\n\n## Output\n\n对于每组测试数据的每个询问，若坎格鲁斯普雷获胜，输出一行一个字符串 `Kangaroo_Splay`；否则，输出一行一个字符串 `General_Kangaroo`。不同询问的答案之间需换行，不同测试数据的答案之间需换行。\n\n## Note\n\n本题输入输出量较大，请采用较快的输入输出方式。\n\n你可以在你的代码中加入以下代码关闭 `cin/cout` 的同步流，使你的 `cin/cout` 的输入输出效率更高。\n\n```cpp\nios::sync_with_stdio(false); cin.tie(nullptr); cout.tie(nullptr);\n```\n\n请注意：加入以上代码后，你的程序中不能再使用 `scanf/printf` 等语句，而且你的程序中不能使用 `endl` 来换行（请使用 `\\n` 来换行），不然可能会导致你的程序接受到 Wrong Answer 或者 Time Limit Exceeded 的评测结果。",
+  "pdfRawStatementMd": "武汉高校联合程序设计新生赛\n                               Wuhan, China, 2024.10.19\n\nProblem M. 战 争 游 戏 II\n    Input file:     standard input\n    Output file:    standard output\n    Time limit:     8 seconds\n    Memory limit:   512 megabytes\n\n坎格鲁斯普雷和袋鼠将军在游玩一款名叫“战争游戏”的游戏，在这款游戏中，坎格鲁斯普雷是进攻方，\n袋鼠将军是防守方。\n游戏的地图可以抽象为一张有着 n 个节点的树。初始时，防守方的人物在 s 号节点。\n游戏将会进行 m 回合，在每一回合中，游戏的流程如下：\n首先，进攻方会选择一个节点 p ，作为轰炸中心，并对防守方进行“轰炸预告”，接着，防守方可以操纵\n他的人物移动到与当前位置的距离不超 过 r2 的节点上，然后回合结束。\n如果在回合结束时防守方所在的节点 t 与轰炸中心 p 的距离不 超 过 轰炸半径 r1 ，那么防守方的人物将\n会被炸死，此时游戏结束，进攻方获胜。如果防守方的人物在回合结束时没被炸死，那么接着进行下一\n轮游戏，直到游戏轮次耗尽。若游戏轮次耗尽的时候防守方操纵的人物仍未死亡，那么防守方获胜，游\n戏结束。\n作为袋鼠中的精英，坎格鲁斯普雷和袋鼠将军都是绝顶聪明的（即他们做出的操作都是当前盘面下的最\n优操作）。现在，他们对你提出了 q 个询问，每个询问形如：若当前游戏的 m = ai ， s = bi ，r1 = ci\n， r2 = di ，那么谁将获胜？\n\nInput\n本题包含多组测试数据。\n输入第一行一个整数 T ，表示测试数据组数 (1 ≤ T ≤ 106 )\n每组测试数据，第一行一个整数 n (1 ≤ n ≤ 106 )\n之后 n − 1 行，每行两个整数 ui ， vi ，表示一条存在于树内的边 (1 ≤ ui , vi ≤ n)\n之后一行一个整数 q ，表示询问次数 (1 ≤ q ≤ 106 )\n之后 q 行，每行四个整数 ai ， bi ， ci ， di ，表示一次询问 (1 ≤ ai ≤ 109 , 1 ≤ bi , ci , di ≤ n)\n数据保证    n ≤ 106 ，   q ≤ 106\n      P           P\n\nOutput\n对于每组测试数据的每个询问，若坎格鲁斯普雷获胜，输出一行一个字符串 Kangaroo_Splay ；否则，\n输出一行一个字符串 General_Kangaroo 。不同询问的答案之间需换行，不同测试数据的答案之间需换\n行。\n\n\n                                      Page 14 of 17\n\n武汉高校联合程序设计新生赛\n                                        Wuhan, China, 2024.10.19\nExample\n                standard input                                standard output\n 2                                                 Kangaroo_Splay\n 5                                                 General_Kangaroo\n 1 2                                               General_Kangaroo\n 2 3                                               Kangaroo_Splay\n 3 4\n 3 5\n 2\n 2 4 2 3\n 1 3 1 3\n 6\n 1 2\n 2 3\n 3 4\n 4 5\n 5 6\n 2\n 1 3 2 3\n 2 3 2 3\n\nNote\n本题输入输出量较大，请采用较快的输入输出方式。\n你可以在你的代码中加入以下代码关闭 cin/cout 的同步流，使你的 cin/cout 的输入输出效率更高。\nios::sync_with_stdio(false); cin.tie(nullptr); cout.tie(nullptr);\n请 注 意 ： 加 入 以 上 代 码 后 ， 你 的 程 序 中 不 能 再 使 用 scanf/printf 等 语 句 ， 而 且 你 的 程 序 中 不 能 使 用\nendl 来 换 行 （ 请 使 用 \\n 来 换 行 ） ， 不 然 可 能 会 导 致 你 的 程 序 接 受 到 Wrong Answer 或 者 Time\nLimit Exceeded 的评测 结果。\n\n\n                                                 Page 15 of 17",
+  "statementPdf": "https://codeforces.com/gym/105434/attachments/download/28226/contest-statements-builder.pdf#page=14",
+  "statementPdfName": "contest-statements-builder.pdf",
+  "statementPdfPages": "14-15",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "2\n5\n1 2\n2 3\n3 4\n3 5\n2\n2 4 2 3\n1 3 1 3\n6\n1 2\n2 3\n3 4\n4 5\n5 6\n2\n1 3 2 3\n2 3 2 3",
+      "output": "Kangaroo_Splay\nGeneral_Kangaroo\nGeneral_Kangaroo\nKangaroo_Splay"
+    }
+  ],
+  "language": "zh",
+  "fetchedAt": "2026-12-07T05:09:27.544Z",
+  "pdfFormattedAt": "2026-12-07T05:10:00.273Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T05:10:00.273Z",
+  "translateModel": "官方原文"
+}

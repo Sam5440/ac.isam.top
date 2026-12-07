@@ -1,0 +1,42 @@
+{
+  "id": "103931b",
+  "platform": "cf-gyms",
+  "contestId": 103931,
+  "index": "B",
+  "title": "Bracket Query",
+  "titleZh": "括号查询",
+  "url": "https://codeforces.com/gym/103931/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Bracket sequences are perfect examples of graceful balancing. Here we talk about bracket sequence consisting of '`(`' and '`)`'. For example, \"`(())`\", \"`()(())`\" are valid balanced bracket sequence.\n\nMore formally, a bracket sequence is valid if and only if it can be constructed by the following rules:\n\n- \"`()`\" is a valid bracket sequence.\n- If $A$ is a valid bracket sequence, then $(A)$, i.e., adding a left bracket before and a right bracket after, forms a valid bracket sequence.\n- If $A, B$ are valid bracket sequences, then $AB$, i.e., concatenating them, forms a valid bracket sequence.\n\nToday Sayu is playing a game with you. She has a valid bracket sequence $S$ with length $n$, and you can ask her questions in the form \"What is the difference between the numbers of left and right brackets in the substring of $S$ from the $l$-th character to the $r$-th character?\", and then Sayu will tell you the answer.\n\nYou want to determine the bracket sequence using the above method. After playing for a while, however, Sayu escaped and went to grab some sleep. \"Mission accomplished! Can I go back and sleep now?\"\n\nYou want to retrieve a possible valid bracket sequence from already known queries. You may also find contradictions in the queries since Sayu was sleepy, in which case you should report no solution.\n\n## Input\n\nThe first line contains two integers $n, q\\,\\left(2 \\leq n \\leq 3000, 0 \\leq q \\leq \\min ({n + 1\\choose 2}, 5\\times 10^5)\\right)$, denoting the length of the bracket sequence and the number of known queries.\n\nIn the following $q$ lines, the $i$-th line contains three integers $l_i, r_i, c_i\\, (1 \\leq l_i \\leq r_i \\leq n,\\, -n \\leq c_i \\leq n)$, denoting the $i$-th query ranges $q_i=[l_i, r_i]$, and the answer to the query is $c_i$, which is the number of the left brackets subtracts the number of right brackets in the interval.\n\nIt's guaranteed that $n$ is even, and the queried intervals are pairwise different.\n\n## Output\n\nIf there's no valid solution, print \"`?`\".\n\nOtherwise, print \"`! `$S$\" in a single line where $S$ is a valid bracket sequence consistent with input.\n\n## Note\n\nFor the first and the second test case, the only possible valid bracket sequences with length $4$ are \"`(())`\" and \"`()()`\". By asking the substring containing the first two characters, one can distinguish two different substrings since the answer will be $2$ and $0$, respectively.",
+  "statementZhMd": "括号序列是优雅平衡的绝佳例子。这里我们讨论由 '`(`' 和 '`)`' 组成的括号序列。例如，\"`(())`\"、\"`()(())`\" 都是合法的平衡括号序列。\n\n更形式化地，一个括号序列合法，当且仅当它能通过以下规则构造出来：\n\n- \"`()`\" 是一个合法括号序列。\n- 如果 $A$ 是一个合法括号序列，那么 $(A)$，即在其前面添加一个左括号、后面添加一个右括号，所形成的序列也是合法括号序列。\n- 如果 $A, B$ 是合法括号序列，那么 $AB$，即将它们拼接起来所形成的序列，也是合法括号序列。\n\n今天，Sayu 正在和你玩一个游戏。她有一个长度为 $n$ 的合法括号序列 $S$，你可以向她提问：“在 $S$ 从第 $l$ 个字符到第 $r$ 个字符的子串中，左括号的数量减去右括号的数量是多少？”随后，Sayu 会告诉你答案。\n\n你想通过上述方式确定这个括号序列。然而，玩了一会儿后，Sayu 溜走睡觉去了。“任务完成！现在可以回去睡觉了吗？”\n\n你想根据已有的询问还原出一个可能的合法括号序列。由于 Sayu 当时很困，询问的答案之间也可能存在矛盾，此时你应报告无解。\n\n## 输入格式\n\n第一行包含两个整数 $n, q\\,\\left(2 \\leq n \\leq 3000, 0 \\leq q \\leq \\min ({n + 1\\choose 2}, 5\\times 10^5)\\right)$，分别表示括号序列的长度和已知询问的数量。\n\n接下来 $q$ 行，第 $i$ 行包含三个整数 $l_i, r_i, c_i\\, (1 \\leq l_i \\leq r_i \\leq n,\\, -n \\leq c_i \\leq n)$，表示第 $i$ 次询问的区间为 $q_i=[l_i, r_i]$，询问的答案为 $c_i$，即该区间中左括号的数量减去右括号的数量。\n\n保证 $n$ 为偶数，且所有询问区间两两不同。\n\n## 输出格式\n\n如果不存在合法的解，输出 \"`?`\"。\n\n否则，在一行中输出 \"`! `$S$\"，其中 $S$ 是一个与输入相符的合法括号序列。\n\n## 说明\n\n对于第一组和第二组测试用例，长度为 $4$ 的合法括号序列只有 \"`(())`\" 和 \"`()()`\"。询问由前两个字符组成的子串即可区分这两种情况，因为答案分别为 $2$ 和 $0$。",
+  "samples": [
+    {
+      "input": "4 1\n1 2 0\n",
+      "output": "! ()()\n"
+    },
+    {
+      "input": "4 1\n1 2 2\n",
+      "output": "! (())\n"
+    },
+    {
+      "input": "2 2\n1 1 1\n2 2 -1\n",
+      "output": "! ()\n"
+    },
+    {
+      "input": "2 1\n1 1 2\n",
+      "output": "?\n"
+    },
+    {
+      "input": "4 0\n",
+      "output": "! (())\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:48:43.983Z",
+  "translatedAt": "2026-12-07T05:14:13.616Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

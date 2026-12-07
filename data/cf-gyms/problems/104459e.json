@@ -1,0 +1,26 @@
+{
+  "id": "104459e",
+  "platform": "cf-gyms",
+  "contestId": 104459,
+  "index": "E",
+  "title": "BaoBao Loves Reading",
+  "titleZh": "BaoBao 爱读书",
+  "url": "https://codeforces.com/gym/104459/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "BaoBao is a good student who loves reading, but compared with his huge bookshelf containing lots and lots of books, his reading desk, which can only hold at most $k$ books, is surprisingly small.\n\nToday BaoBao decides to read some books for $n$ minutes by the desk. According to his reading plan, during the $i$-th minute, he is scheduled to read book $a_i$. The reading desk is initially empty and all the books are initially on the shelf. If the book BaoBao decides to read is not on the desk, BaoBao will have to fetch it from the shelf. Also, if the desk is full and BaoBao has to fetch another book from the shelf, he will have to put one book back from the desk to the shelf before fetching the new book.\n\nTired of deciding which book to put back, BaoBao searches the Internet and discovers an algorithm called the *Least Recently Used* (LRU) algorithm. According to the algorithm, when BaoBao has to put a book back from the desk to the shelf, he should put back the least recently read book.\n\nFor example, let's consider the reading plan {4, 3, 4, 2, 3, 1, 4} and assume that the capacity of the desk is 3. The following table explains what BaoBao should do according to the LRU algorithm. Note that in the following table, we use a pair of integer $(a, b)$ to represent a book, where $a$ is the index of the book, and $b$ is the last time when this book is read.\n\n| **Minute** | **Books on the Desk** | **BaoBao's Action** |\n| --- | --- | --- |\n|   | **Before This Minute** |   |\n| 1 | {} | Fetch book 4 from the shelf |\n| 2 | {(4, 1)} | Fetch book 3 from the shelf |\n| 3 | {(4, 1), (3, 2)} | Do nothing as book 4 is already on the desk |\n| 4 | {(4, 3), (3, 2)} | Fetch book 2 from the shelf |\n| 5 | {(4, 3), (3, 2), (2, 4)} | Do nothing as book 3 is already on the desk |\n| 6 | {(4, 3), (3, 5), (2, 4)} | Put book 4 back to the shelf as its the least recently read book, |\n|   |   | and fetch book 1 from the shelf |\n| 7 | {(3, 5), (2, 4), (1, 6)} | Put book 2 back to the shelf as its the least recently read book, |\n|   |   | and fetch book 4 from the shelf |\n\nGiven the reading plan, what's the number of times BaoBao fetches a book from the shelf if the value of $k$ (the capacity of the desk) ranges from 1 to $n$ (both inclusive)?\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$, indicating the number of test cases. For each test case:\n\nThe first line contains an integer $n$ ($1 \\le n \\le 10^5$), indicating the length of the reading plan.\n\nThe second line contains $n$ integers $a_1, a_2, \\dots, a_n$ ($1 \\le a_i \\le n$), indicating the indices of the books to read.\n\nIt's guaranteed that the sum of $n$ of all test cases will not exceed $10^6$.\n\n## Output\n\nFor each test case output one line containing $n$ integers $f_1, f_2, \\dots, f_n$ separated by a space, where $f_i$ indicates the number of times BaoBao fetches a book from the shelf when the capacity of the desk is $i$.\n\nPlease, DO NOT output extra spaces at the end of each line, or your solution may be considered incorrect!",
+  "statementZhMd": "BaoBao 是一个爱读书的好学生，但与他那装满了许许多多书的大书架相比，他的书桌却小得出奇，最多只能放下 $k$ 本书。\n\n今天，BaoBao 决定在书桌旁读 $n$ 分钟的书。根据他的阅读计划，在第 $i$ 分钟，他要读的书是 $a_i$。最初，书桌是空的，所有书都在书架上。如果 BaoBao 要读的书不在书桌上，他就必须从书架上取来这本书。此外，如果书桌已经放满，而 BaoBao 又必须从书架上取来另一本书，他就必须先将书桌上的一本书放回书架，再取来新书。\n\nBaoBao 厌倦了决定该把哪本书放回去，于是上网搜索，发现了一种名为*最近最少使用*（LRU）的算法。根据该算法，当 BaoBao 必须将书桌上的一本书放回书架时，他应该放回最久没有读过的那本书。\n\n例如，考虑阅读计划 {4, 3, 4, 2, 3, 1, 4}，并假设书桌的容量为 3。下表说明了 BaoBao 按照 LRU 算法应该采取的操作。注意，在下表中，我们用一对整数 $(a, b)$ 表示一本书，其中 $a$ 是书的编号，$b$ 是上一次读这本书的时间。\n\n| **分钟** | **书桌上的书** | **BaoBao 的操作** |\n| --- | --- | --- |\n|   | **本分钟开始前** |   |\n| 1 | {} | 从书架上取来书 4 |\n| 2 | {(4, 1)} | 从书架上取来书 3 |\n| 3 | {(4, 1), (3, 2)} | 书 4 已在书桌上，无需操作 |\n| 4 | {(4, 3), (3, 2)} | 从书架上取来书 2 |\n| 5 | {(4, 3), (3, 2), (2, 4)} | 书 3 已在书桌上，无需操作 |\n| 6 | {(4, 3), (3, 5), (2, 4)} | 将书 4 放回书架，因为它是最久没有读过的书， |\n|   |   | 然后从书架上取来书 1 |\n| 7 | {(3, 5), (2, 4), (1, 6)} | 将书 2 放回书架，因为它是最久没有读过的书， |\n|   |   | 然后从书架上取来书 4 |\n\n给定阅读计划，当 $k$（书桌的容量）分别取 1 到 $n$（含两端）的每个值时，BaoBao 从书架上取书的次数分别是多少？\n\n## 输入格式\n\n有多组测试数据。输入的第一行包含一个整数 $T$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含一个整数 $n$ ($1 \\le n \\le 10^5$)，表示阅读计划的长度。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\dots, a_n$ ($1 \\le a_i \\le n$)，表示要读的书的编号。\n\n保证所有测试数据的 $n$ 之和不超过 $10^6$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含 $n$ 个用空格分隔的整数 $f_1, f_2, \\dots, f_n$，其中 $f_i$ 表示书桌容量为 $i$ 时，BaoBao 从书架上取书的次数。\n\n请勿在每行末尾输出多余的空格，否则你的答案可能会被判为错误！",
+  "samples": [
+    {
+      "input": "1\n7\n4 3 4 2 3 1 4\n",
+      "output": "7 6 5 4 4 4 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:51:55.929Z",
+  "translatedAt": "2026-12-07T05:08:23.302Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

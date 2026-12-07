@@ -4,7 +4,7 @@
   "contestId": 104412,
   "index": "E",
   "title": "Earnings Report",
-  "titleZh": null,
+  "titleZh": "收入报告",
   "url": "https://codeforces.com/gym/104412/problem/E",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1500,
   "memoryLimitMb": 1024,
   "statementMd": "You're working on a financial reporting platform. Your task is to calculate earnings obtained during certain time ranges, based on the salary information of different jobs. You'll be given N jobs and Q queries. Each query has a range of dates [L, R] and you must calculate the total earnings obtained in that range among all job salaries.\n\nEach job has the following data:\n\n- Amount: Salary amount\n- StartDate: Start date of the job\n- EndDate: End date of the job (or its absence, indicating that the job is still ongoing)\n- Type: Salary type\n\nThere are three types of salaries, which determine when the payment is made and what dates are valid for the start of a job:\n\n- \"weekly\": The payment is made every Friday. A job of this type can only start on a Monday, that is, the first business day after the payday.\n- \"bi-weekly\": The payment is made on the 15th and the last day of each month. A job of this type can only start on the 1st or 16th of a month, that is, the day after the payday.\n- \"monthly\": The payment is made on the last day of each month. A job of this type can only start on the first day of a month, that is, the day after the payday.\n\nIf there's no end date, it means the job is still ongoing.\n\nIf there's an end date, and it falls within a query range, payments made on, or before that end date are included in the total.\n\nIf a payment is made a day after the end date, it's not included in the total.\n\n## Input\n\nIn the first line of input, there will be two integers N, Q $(1 \\leq N \\leq 10^3; ~1 \\leq Q \\leq 10^5)$, representing the number of jobs in the database, and the number of queries, respectively.\n\nThe next N lines will contain the data of one job in the format: \"Amount StartDate EndDate Type\" without the double quotes, where Amount is an integer $(1 \\leq Amount \\leq 10^9)$, StartDate and EndDate are in the format: DD/MM/YYYY $(01 \\leq DD \\leq 31; ~01 \\leq MM \\leq 12; ~2000 \\leq YYYY \\leq 9999)$, Type will be a string representing one of the salary types described before.\n\nThe EndDate could be \"None\", indicating that the job is still ongoing.\n\nAfterward, there are Q lines, each with a query in the format: DD/MM/YYYY DD/MM/YYYY.\n\n## Output\n\nFor each query, print in a single line the total earnings obtained in that range among all job salaries.\n\n## Note\n\n- How to Determine a Leap Year:A year is a leap year if it satisfies the following conditions: The year is evenly divisible by 4; and, If the year can be evenly divided by 100, it is NOT a leap year, unless; The year is also evenly divisible by 400. Then it is a leap year.\n- Weekday of 01/01/2000:The 1st of January 2000 fell on a Saturday.\n- Days per month from Jan to Dec in a non-leap year: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]",
-  "statementZhMd": null,
+  "statementZhMd": "你正在开发一个财务报告平台。你的任务是根据不同工作的薪资信息，计算指定时间范围内获得的收入。给定 N 份工作和 Q 次查询，每次查询给出一个日期区间 [L, R]，你需要计算所有工作在该区间内获得的薪资总额。\n\n每份工作包含以下信息：\n\n- Amount：每次发放的薪资金额\n- StartDate：工作的开始日期\n- EndDate：工作的结束日期（也可能缺省，表示该工作仍在继续）\n- Type：薪资类型\n\n薪资共有三种类型，它们决定了发薪日期，以及工作可以在哪些日期开始：\n\n- \"weekly\"：每周五发放薪资。这类工作只能在周一开始，即发薪日后的第一个工作日。\n- \"bi-weekly\"：每月 15 日和当月最后一天发放薪资。这类工作只能在每月 1 日或 16 日开始，即发薪日的次日。\n- \"monthly\"：每月最后一天发放薪资。这类工作只能在每月第一天开始，即发薪日的次日。\n\n如果没有结束日期，则表示该工作仍在继续。\n\n如果存在结束日期，且该日期位于查询区间内，则在结束日期当天或之前发放的薪资计入总额。\n\n如果薪资在结束日期的次日发放，则不计入总额。\n\n## 输入格式\n\n输入的第一行包含两个整数 N、Q $(1 \\leq N \\leq 10^3; ~1 \\leq Q \\leq 10^5)$，分别表示数据库中的工作数量和查询次数。\n\n接下来 N 行，每行以如下格式给出一份工作的信息：\"Amount StartDate EndDate Type\"（不含双引号）。其中，Amount 是一个整数 $(1 \\leq Amount \\leq 10^9)$，StartDate 和 EndDate 的格式为 DD/MM/YYYY $(01 \\leq DD \\leq 31; ~01 \\leq MM \\leq 12; ~2000 \\leq YYYY \\leq 9999)$，Type 是一个字符串，表示前文所述的某种薪资类型。\n\nEndDate 可以为 \"None\"，表示该工作仍在继续。\n\n随后有 Q 行，每行包含一次查询，格式为：DD/MM/YYYY DD/MM/YYYY。\n\n## 输出格式\n\n对于每次查询，输出一行，表示所有工作在该区间内获得的薪资总额。\n\n## 说明\n\n- 闰年的判定方法：如果年份能被 4 整除，且不能被 100 整除，则该年是闰年；如果年份能被 100 整除，则只有在它也能被 400 整除时，该年才是闰年。\n- 01/01/2000 是星期几：2000 年 1 月 1 日是星期六。\n- 平年从 1 月到 12 月的每月天数：[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]",
   "samples": [
     {
       "input": "3 2\n2 01/10/8467 25/09/9231 monthly\n5 13/06/7064 08/01/7520 weekly\n4 01/05/6875 None bi-weekly\n01/01/2000 31/12/9999\n22/07/8260 28/01/9241\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:30:02.131Z"
+  "fetchedAt": "2026-12-07T03:30:02.131Z",
+  "translatedAt": "2026-12-07T04:45:15.419Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

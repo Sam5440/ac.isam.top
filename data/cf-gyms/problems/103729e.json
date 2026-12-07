@@ -1,0 +1,26 @@
+{
+  "id": "103729e",
+  "platform": "cf-gyms",
+  "contestId": 103729,
+  "index": "E",
+  "title": "Multigate",
+  "titleZh": "多重魔法门",
+  "url": "https://codeforces.com/gym/103729/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Rainbow Dash is a Pegasus pony who loves adventure.\n\nOne day, she comes across a sequence of $n$ magic gates, each magic gate has a magic power value $a_i$ and a type $b_i$.\n\nInitially, Rainbow Dash has a integer $x$ in her hands. When Rainbow Dash passes through the $i$-th magic gate with a non-negative integer $x$, $x$ will become $x \\ \\texttt{OR} \\ a_i$ if $b_i$ is $1$ and otherwise $x \\ \\texttt{AND} \\ a_i$ if $b_i$ is $0$, here $\\texttt{OR}$ and $\\texttt{AND}$ mean bitwise OR and bitwise AND respectively. Additionally, she must pass through the gate according to the given order.\n\nSince Rainbow Dash has some unicorn friends, she could choose at **most** $k$ magic gates and flip the $b_i$ of these magic gates before she goes. That means, she could flip $b_i$ to $1$ if $b_i = 0$ originally and vice versa.\n\nRainbow Dash needs to maximize the integer $x$ after passing $n$ magic gates. However, she will face this challenge $q$ times **independently**, and each time she is given two non-negative integers $x$ and $k$, which means the initial number in her hands and the maximum times of flip operations she could use. Please pay attention that the flip operation in one challenge will not influence another challenge.\n\n## Input\n\nThe first line contains two integers $n\\ (1\\le n\\le 2\\times 10^5)$ and $q\\ (1\\le q\\le 2\\times 10^5)$ - the length of array $a$ and the numbers of queries.\n\nThe second line contains $n$ integers $a_1,a_2,\\dots,a_n\\ (0\\le a_i \\lt 2^{30})$ - the elements of array $a$.\n\nThe third line contains $n$ integers $b_1,b_2,\\dots,b_n\\ (0\\le b_i\\le 1)$ - the elements of array $b$.\n\nThe next $q$ lines, each line contains two integer $x\\ (0\\le x \\lt 2^{30})$ and $k\\ (0\\le k\\le n)$ - the initial number and the most flip operation she could use.\n\n## Output\n\nFor each test case, output a single line containing the maximum possible $x$ after performing at most $k$ operations and passing the magic gates.\n\n## Note\n\nFor the query $1$, there is no flip chance and $x$ will pass the following process:\n\n$((((6\\ \\texttt{AND}\\ 3) \\ \\texttt{OR}\\ 1) \\texttt{AND}\\ 3) \\ \\texttt{AND} \\ 5)=1$.\n\nFor the query $2$, Rainbow Dash could flip the $4$-th magic gate and $x$ will finally become $7$, which is maximal.\n\nQuery $3$ and query $6$ is familiar to query $1$, which have no flip chance.\n\nQuery $4$ and query $8$ is familiar to query $2$, which have to flip the $4$-th magic gate to get $x$ maximal.\n\nAs for query $5$, flipping the $3$-rd magic gate and $4$-th magic gate would be the best choice.",
+  "statementZhMd": "Rainbow Dash 是一匹热爱冒险的飞马。\n\n一天，她遇到了依次排列的 $n$ 扇魔法门，每扇魔法门都有一个魔力值 $a_i$ 和一个类型 $b_i$。\n\n最初，Rainbow Dash 手中有一个整数 $x$。当 Rainbow Dash 带着非负整数 $x$ 穿过第 $i$ 扇魔法门时，若 $b_i$ 为 $1$，则 $x$ 会变为 $x \\ \\texttt{OR} \\ a_i$；若 $b_i$ 为 $0$，则会变为 $x \\ \\texttt{AND} \\ a_i$。这里，$\\texttt{OR}$ 和 $\\texttt{AND}$ 分别表示按位或与按位与。此外，她必须按照给定顺序穿过这些魔法门。\n\n由于 Rainbow Dash 有一些独角兽朋友，她可以在出发前选择**至多** $k$ 扇魔法门，并翻转这些魔法门的 $b_i$。也就是说，如果原本 $b_i = 0$，她可以将 $b_i$ 翻转为 $1$，反之亦然。\n\nRainbow Dash 希望穿过 $n$ 扇魔法门后的整数 $x$ 尽可能大。不过，她将**独立地**面对这一挑战 $q$ 次，每次都会给定两个非负整数 $x$ 和 $k$，分别表示她手中的初始数值和最多可以执行的翻转操作次数。请注意，一次挑战中的翻转操作不会影响其他挑战。\n\n## 输入格式\n\n第一行包含两个整数 $n\\ (1\\le n\\le 2\\times 10^5)$ 和 $q\\ (1\\le q\\le 2\\times 10^5)$，分别表示数组 $a$ 的长度和询问次数。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\dots,a_n\\ (0\\le a_i \\lt 2^{30})$，表示数组 $a$ 的元素。\n\n第三行包含 $n$ 个整数 $b_1,b_2,\\dots,b_n\\ (0\\le b_i\\le 1)$，表示数组 $b$ 的元素。\n\n接下来 $q$ 行，每行包含两个整数 $x\\ (0\\le x \\lt 2^{30})$ 和 $k\\ (0\\le k\\le n)$，分别表示初始数值和她最多可以执行的翻转操作次数。\n\n## 输出格式\n\n对于每次询问，输出一行，包含执行至多 $k$ 次操作并穿过所有魔法门后，$x$ 可能达到的最大值。\n\n## 说明\n\n对于第 $1$ 次询问，没有翻转机会，$x$ 的变化过程如下：\n\n$((((6\\ \\texttt{AND}\\ 3) \\ \\texttt{OR}\\ 1) \\texttt{AND}\\ 3) \\ \\texttt{AND} \\ 5)=1$。\n\n对于第 $2$ 次询问，Rainbow Dash 可以翻转第 $4$ 扇魔法门，最终使 $x$ 变为 $7$，这是能够达到的最大值。\n\n第 $3$ 次询问和第 $6$ 次询问与第 $1$ 次询问类似，都没有翻转机会。\n\n第 $4$ 次询问和第 $8$ 次询问与第 $2$ 次询问类似，都需要翻转第 $4$ 扇魔法门，才能使 $x$ 最大。\n\n对于第 $5$ 次询问，翻转第 $3$ 扇和第 $4$ 扇魔法门是最优选择。",
+  "samples": [
+    {
+      "input": "4 7\n3 1 3 5\n0 1 0 0\n6 0\n6 1\n7 0\n7 1\n7 2\n2 0\n2 1\n",
+      "output": "1\n7\n1\n7\n7\n1\n7\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:51:30.326Z",
+  "translatedAt": "2026-12-07T05:16:30.229Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "103931i",
+  "platform": "cf-gyms",
+  "contestId": 103931,
+  "index": "I",
+  "title": "It Takes Two of Two",
+  "titleZh": "双人成双",
+  "url": "https://codeforces.com/gym/103931/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*Nice cooperation helps. Bad cooperation sucks.*\n\n![image](https://espresso.codeforces.com/7b5fcc0efe25bf73ba0038a7dae256133c496b74.png) A sittable chair and a sleepy Sayu.\n\nAs the leader of Mihomo, a company producing sittable chairs, Koji is encouraging cooperation to enlarge the scale of production pipeline. In order to guarantee the quality of cooperation, here are three requirements that the cooperation relations must satisfy:\n\n- Each cooperation relation involves $2$ different employees.\n- No two cooperation relations involve the same pair of employees.\n- Each employee must participate in no more than $2$ different cooperation relations.\n\nThere are $n$ employees in the company, including Koji himself. Koji considered it very important to make fair cooperation. The dice never lie, so he decided to roll some dice to decide the fair division. The procedure of the dice rolling is as follows:\n\n- Initially, the set $R$ of cooperation relations is empty set ($\\varnothing$), and then starts to enter a loop.\n- In each iteration, two integers $u, v$ are independently chosen from $1, 2 \\dots, n$ uniformly at random. If $R \\cup (u, v)$ meets above requirements, add $(u, v)$ to $R$, otherwise leave $R$ unchanged.\n- Before the beginning of each iteration, if no more cooperation could be added to $R$, the program terminates immediately.\n\nKoji wrote a program of the above procedure in just $114$ seconds, but he finds that it had taken $514$ seconds until the program finished its execution. Since Koji is not good at counting numbers above nine, he wants you to help him calculate the expected number of iterations of the above procedure in order to decide if there is a potential bug in the program.\n\n## Input\n\nInput contains a single integer $n (1 \\leq n \\leq 200)$, the number of employees in Mihomo.\n\n## Output\n\nPrint a single real number in decimal, denoting your answer.\n\nYour answer will be considered correct, if the absolute error or relative error to the reference answer is less than $10^{-6}$.\n\nTo print a fixed decimal number for some digits after the decimal point, say, $9$ digits, you can use\n\n- `printf(\"%.9lf``\\``n\", ans)` or `printf(\"%.9Lf``\\``n\", ans)` in C-style output;\n- `cout <``< fixed <``< setprecision(9) <``< ans <``< endl` in C++;\n- `print(\"%.9f\" % ans)` in Python;\n- see documentation for other languages.\n\n## Note\n\nFor the first sample case, Koji can cooperate with nobody, so the program terminates immediately.\n\nFor the second sample case, either $\\{(1, 2)\\}$ or $\\{(2, 1)\\}$ will be the final $R$, and with probability $1/2$ invalid cooperation relations $(1, 1), (2, 2)$ can be obtained. Therefore, the expected number of iterations is $$1 \\times (1/2) + 2 \\times (1/4) + 3 \\times (1/8) + \\cdots = 2.$$",
+  "statementZhMd": "*良好的合作大有裨益，糟糕的合作令人抓狂。*\n\n![image](https://espresso.codeforces.com/7b5fcc0efe25bf73ba0038a7dae256133c496b74.png) 一把能坐的椅子和困倦的早柚。\n\nKoji 是生产能坐的椅子的公司 Mihomo 的负责人，他正鼓励员工合作，以扩大生产流水线的规模。为了保证合作质量，合作关系必须满足以下三个要求：\n\n- 每个合作关系涉及 $2$ 名不同的员工。\n- 任意两个合作关系涉及的员工组合不能相同。\n- 每名员工参与的不同合作关系不能超过 $2$ 个。\n\n公司共有 $n$ 名员工，包括 Koji 本人。Koji 认为，公平地安排合作非常重要。骰子从不说谎，因此他决定通过掷骰子来公平地分配合作关系。掷骰子的过程如下：\n\n- 初始时，合作关系集合 $R$ 为空集（$\\varnothing$），随后进入循环。\n- 每轮迭代中，从 $1, 2 \\dots, n$ 中独立、等概率地随机选取两个整数 $u, v$。如果 $R \\cup (u, v)$ 满足上述要求，则将 $(u, v)$ 加入 $R$，否则保持 $R$ 不变。\n- 每轮迭代开始前，如果已经无法向 $R$ 中添加任何新的合作关系，程序立即终止。\n\nKoji 只用了 $114$ 秒就写出了实现上述过程的程序，却发现程序运行了 $514$ 秒才结束。由于 Koji 不擅长数大于九的数，他想请你帮忙计算上述过程的期望迭代次数，以判断程序是否可能存在 bug。\n\n## 输入格式\n\n输入包含一个整数 $n (1 \\leq n \\leq 200)$，表示 Mihomo 的员工人数。\n\n## 输出格式\n\n输出一个十进制实数，表示你的答案。\n\n如果你的答案与参考答案的绝对误差或相对误差小于 $10^{-6}$，则会被判定为正确。\n\n若要输出保留指定位数小数的数，例如保留 $9$ 位小数，可以使用：\n\n- C 风格输出中的 `printf(\"%.9lf``\\``n\", ans)` 或 `printf(\"%.9Lf``\\``n\", ans)`；\n- C++ 中的 `cout <``< fixed <``< setprecision(9) <``< ans <``< endl`；\n- Python 中的 `print(\"%.9f\" % ans)`；\n- 其他语言请参阅相应文档。\n\n## 说明\n\n对于第一个样例，Koji 无人可以合作，因此程序立即终止。\n\n对于第二个样例，最终的 $R$ 为 $\\{(1, 2)\\}$ 或 $\\{(2, 1)\\}$，每次有 $1/2$ 的概率得到无效的合作关系 $(1, 1), (2, 2)$。因此，期望迭代次数为 $$1 \\times (1/2) + 2 \\times (1/4) + 3 \\times (1/8) + \\cdots = 2.$$",
+  "samples": [
+    {
+      "input": "1\n",
+      "output": "0.000000000\n"
+    },
+    {
+      "input": "2\n",
+      "output": "2.000000000\n"
+    },
+    {
+      "input": "3\n",
+      "output": "8.250000000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:49:09.782Z",
+  "translatedAt": "2026-12-07T05:14:53.343Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 105161,
   "index": "H",
   "title": "Real Estate Is All Around",
-  "titleZh": null,
+  "titleZh": "房产无处不在",
   "url": "https://codeforces.com/gym/105161/problem/H",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "Many people have much money and expect to buy houses, but you are the opposite. You have a lot of houses but not much money. Fortunately, you can predict the future real estate speculation accurately, and you have three \"smart\" assistants. You can delegate the houses to them and have them help you sell the houses to make a profit.\n\nYour predictions include two types, arranged in chronological order. The following explains the two types of predictions:\n\n1. Delegate opportunity: you need to specify an assistant and delegate a house worth $a_i$ to him;\n2. Real estate speculation: the assistants **with houses delegated to them** will each select a house to sell, and bring you the corresponding profit (note that the profit and the original value of the house may not be the same).\n\nHere are your three \"smart\" assistants:\n\n|   | **Little Red** | **Little Green** | **Little Blue** |\n| --- | --- | --- | --- |\n| **House to sell** | Earliest delegated house | Highest value house | Lowest value house |\n| **Profit given to you after selling a house worth $a_i$** | $a_i-1$ | $a_i-\\lceil \\frac{a_i}{10} \\rceil$ | $a_i$ |\n\nGiven a prediction sequence of length $n$ arranged in chronological order, please select the appropriate assistant for all the first type of predictions, so as to maximize the total profit obtained from the second type of predictions, and output this total profit. Please note that after the predictions end, any unsold houses will be wasted and will not bring any profit.\n\n## Input\n\nThe first line contains an integer $T$ ($1\\le T\\le 10^4$), indicating the number of test cases.\n\nFor each test case, the first line contains an integer $n$ ($1\\le n\\le 200$) representing the number of predictions, followed by $n$ lines, each describing a prediction in chronological order, in the following format:\n\n- 1 $a_i$ ($1\\le a_i\\le 10^6$), representing the first type of prediction;\n- 2, representing the second type of prediction.\n\nIt is guaranteed that $\\sum n\\le 10^4$.\n\n## Output\n\nFor each test case, output a single integer on a new line, representing the maximum profit you can obtain.\n\n## Note\n\nFor the first test case, first, delegate the house worth $40$ to Little Blue, then a real estate speculation occurs, and assistant Little Blue sells the house and brings you a profit of $40$. After that, you delegate the house worth $30$ to Little Blue, the house worth $20$ to Little Red, the house worth $15$ to Little Green, and the house worth $1$ to Little Red. In the final real estate speculation, assistant Little Red selects the earliest delegated house worth $20$, sells it, and brings you a profit of $19$, Little Blue brings you a profit of $30$, and Little Green brings you a profit of $13$, for a total profit of $102$. It can be proved that this is the most profitable allocation method.\n\nFor the second test case, one way to obtain the maximum profit is to delegate the house worth $40$ to Little Red, $30$ to Little Red, $20$ to Little Blue, $15$ to Little Blue, and $1$ to Little Blue.",
-  "statementZhMd": null,
+  "statementZhMd": "许多人有很多钱，想要买房，而你恰好相反：你有很多房子，却没有多少钱。幸运的是，你能准确预测未来的炒房时机，而且你还有三位“聪明”的助手。你可以将房子委托给他们，让他们帮你卖房获利。\n\n你的预测分为两种，并按时间先后顺序排列。下面介绍这两种预测：\n\n1. 委托机会：你需要指定一位助手，将一套价值为 $a_i$ 的房子委托给他；\n2. 炒房时机：**手中有受委托房子的**助手各自选择一套房子出售，并为你带来相应的收益（注意，收益可能与房子的原价值不同）。\n\n以下是你的三位“聪明”的助手：\n\n|   | **小红** | **小绿** | **小蓝** |\n| --- | --- | --- | --- |\n| **选择出售的房子** | 最早受委托的房子 | 价值最高的房子 | 价值最低的房子 |\n| **出售价值为 $a_i$ 的房子后给你的收益** | $a_i-1$ | $a_i-\\lceil \\frac{a_i}{10} \\rceil$ | $a_i$ |\n\n给定一个按时间先后顺序排列、长度为 $n$ 的预测序列，请为所有第一类预测选择合适的助手，使第二类预测中获得的总收益最大，并输出这个总收益。请注意，所有预测结束后，未售出的房子都将作废，不会带来任何收益。\n\n## 输入格式\n\n第一行包含一个整数 $T$（$1\\le T\\le 10^4$），表示测试用例的数量。\n\n对于每个测试用例，第一行包含一个整数 $n$（$1\\le n\\le 200$），表示预测的数量。接下来有 $n$ 行，按时间先后顺序描述每个预测，格式如下：\n\n- 1 $a_i$（$1\\le a_i\\le 10^6$），表示第一类预测；\n- 2，表示第二类预测。\n\n保证 $\\sum n\\le 10^4$。\n\n## 输出格式\n\n对于每个测试用例，在单独一行输出一个整数，表示你能获得的最大收益。\n\n## 说明\n\n对于第一个测试用例，首先将价值为 $40$ 的房子委托给小蓝，随后出现一次炒房时机，小蓝出售这套房子，为你带来 $40$ 的收益。之后，你将价值为 $30$ 的房子委托给小蓝，价值为 $20$ 的房子委托给小红，价值为 $15$ 的房子委托给小绿，价值为 $1$ 的房子委托给小红。在最后一次炒房时机中，小红选择最早受委托、价值为 $20$ 的房子出售，为你带来 $19$ 的收益；小蓝为你带来 $30$ 的收益；小绿为你带来 $13$ 的收益，总收益为 $102$。可以证明，这是收益最大的分配方式。\n\n对于第二个测试用例，一种获得最大收益的方式是：将价值为 $40$ 的房子委托给小红，价值为 $30$ 的房子委托给小红，价值为 $20$ 的房子委托给小蓝，价值为 $15$ 的房子委托给小蓝，价值为 $1$ 的房子委托给小蓝。",
   "samples": [
     {
       "input": "2\n7\n1 40\n2\n1 30\n1 20\n1 15\n1 1\n2\n7\n1 40\n1 30\n1 20\n1 15\n1 1\n2\n2\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:38:57.910Z"
+  "fetchedAt": "2026-12-07T04:38:57.910Z",
+  "translatedAt": "2026-12-07T05:05:13.548Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

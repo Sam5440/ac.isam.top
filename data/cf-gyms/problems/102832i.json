@@ -1,0 +1,34 @@
+{
+  "id": "102832i",
+  "platform": "cf-gyms",
+  "contestId": 102832,
+  "index": "I",
+  "title": "Kawaii Courier",
+  "titleZh": "可爱快递员",
+  "url": "https://codeforces.com/gym/102832/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Once there was a courier named Kujou Kawaii, whose work was to collect packages from people around the city. The city consisted of $n$ communities, numbered from $1$ to $n$, together with $n - 1$ bidirectional roads connecting them. The express distribution center of this city was located at the community numbered $k$. Of course, any two communities were guaranteed to be connected by these roads. Kujou's electromobile was so small that she could only carry packages from $1$ community at the same time. She would always first deliver packages from the community numbered $1$, then those from the one numbered $2$, etc., and finally the packages from the one numbered $n$.\n\nLet's calculate Kujou's tiredness index after a whole day of work! We only consider the trip from each community to the express distribution center. Unfortunately, Kujou had no sense of direction. On arriving at a community, she would uniformly randomly choose a road (including the one she came from) to follow, until she finally reached the community where the express distribution center was located. Suppose the trip from the community numbered $i$ to the express center passed $d_i$ roads. Kujou's tiredness was influenced by three factors.\n\n1. Tiredness $a_i$ from beginning of the work. $a_i$ equals $i$.\n2. Physical tiredness $b_i$ during the current delivery. $b_i$ equals $d_i$.\n3. Emotional tiredness $c_i$. Kujor enjoyed traveling all over the city, so $c$ was initialized to $1$ for each delivery, and was multiplied by $x$ where $x$ is a rational number in $(0, 1]$ for each road Kujor passes. In other words, $c_i$ equals $x^{d_i}$.\n\nFor each delivery $i$, Kujou's final tiredness index would be $m_i = a_i \\times b_i \\times c_i$, and you need to calculate the expected tiredness index for each delivery.\n\nIt can be shown that $m_i$ can be expressed as an irreducible fraction $\\frac{p_i}{q_i}$, where $p_i$ and $q_i$ are integers. It is then guaranteed in all test cases that $q_i \\not\\equiv 0 \\pmod{10^9+7}$. In this case, $m_i$ modulo $10^9 + 7$ is well-defined, which is some integer $m'_i$ such that $m'_i q_i \\equiv p_i \\pmod{10^9 + 7}$. Furthermore, you only need to output $m'_1 \\oplus \\dots \\oplus m'_n$ to prevent large output, where $\\oplus$ denotes the bitwise XOR operation.\n\n## Input\n\nThe first line contains four integers $n$, $k$, $p_x$ and $q_x$ ($2 \\leq n \\leq 10^5, 1 \\leq k \\leq n, 1 \\leq p_x \\leq q_x \\leq 10^7$), where $x$ is given in the form $p_x / q_x$.\n\nEach of the next $n - 1$ lines contains two integers $u$ and $v$ ($1 \\leq u, v \\leq n$), indicating that there was a road connecting the community numbered $u$ and the one numbered $v$. It is guaranteed that all communities are connected by these $n - 1$ roads.\n\n## Output\n\nPrint $m'_1 \\oplus \\dots \\oplus m'_n$.\n\n## Note\n\nIn the second example, $m_1 = 0$, $m_2 = \\frac{36}{49}$, $m_3 = \\frac{48}{49}$.",
+  "statementZhMd": "从前有一位名叫 Kujou Kawaii 的快递员，她的工作是收取城市各处居民的包裹。这座城市由 $n$ 个社区以及连接它们的 $n - 1$ 条双向道路组成，社区编号为 $1$ 到 $n$。城市的快递集散中心位于编号为 $k$ 的社区。当然，保证任意两个社区都能通过这些道路相互到达。Kujou 的电动车很小，因此她每次只能运送来自 $1$ 个社区的包裹。她总是先运送编号为 $1$ 的社区的包裹，再运送编号为 $2$ 的社区的包裹，以此类推，最后运送编号为 $n$ 的社区的包裹。\n\n让我们来计算 Kujou 工作一整天后的疲劳指数吧！我们只考虑从各个社区前往快递集散中心的路程。不幸的是，Kujou 完全没有方向感。每当到达一个社区时，她都会等概率随机选择一条道路（包括她来时走的那条道路）前进，直到最终到达快递集散中心所在的社区。假设从编号为 $i$ 的社区前往快递集散中心的途中，她一共经过了 $d_i$ 条道路。Kujou 的疲劳程度受以下三个因素影响。\n\n1. 从开始工作起积累的疲劳 $a_i$。$a_i$ 等于 $i$。\n2. 本次运送过程中的身体疲劳 $b_i$。$b_i$ 等于 $d_i$。\n3. 情绪疲劳 $c_i$。Kujor 喜欢在城市中四处游走，因此每次运送开始时，$c$ 都初始化为 $1$，而 Kujor 每经过一条道路，$c$ 就会乘以 $x$，其中 $x$ 是 $(0, 1]$ 内的一个有理数。换言之，$c_i$ 等于 $x^{d_i}$。\n\n对于每次运送 $i$，Kujou 最终的疲劳指数为 $m_i = a_i \\times b_i \\times c_i$，你需要计算每次运送的疲劳指数的期望值。\n\n可以证明，$m_i$ 可以表示为最简分数 $\\frac{p_i}{q_i}$，其中 $p_i$ 和 $q_i$ 均为整数。所有测试用例均保证 $q_i \\not\\equiv 0 \\pmod{10^9+7}$。在这种情况下，$m_i$ 对 $10^9 + 7$ 取模有明确定义，即满足 $m'_i q_i \\equiv p_i \\pmod{10^9 + 7}$ 的某个整数 $m'_i$。此外，为了避免输出过多，你只需输出 $m'_1 \\oplus \\dots \\oplus m'_n$，其中 $\\oplus$ 表示按位异或运算。\n\n## 输入格式\n\n第一行包含四个整数 $n$、$k$、$p_x$ 和 $q_x$（$2 \\leq n \\leq 10^5, 1 \\leq k \\leq n, 1 \\leq p_x \\leq q_x \\leq 10^7$），其中 $x$ 以 $p_x / q_x$ 的形式给出。\n\n接下来的 $n - 1$ 行，每行包含两个整数 $u$ 和 $v$（$1 \\leq u, v \\leq n$），表示编号为 $u$ 的社区与编号为 $v$ 的社区之间有一条道路。保证所有社区都能通过这 $n - 1$ 条道路相互到达。\n\n## 输出格式\n\n输出 $m'_1 \\oplus \\dots \\oplus m'_n$。\n\n## 说明\n\n在第二个样例中，$m_1 = 0$，$m_2 = \\frac{36}{49}$，$m_3 = \\frac{48}{49}$。",
+  "samples": [
+    {
+      "input": "3 1 1 1\n1 2\n3 1\n",
+      "output": "1\n"
+    },
+    {
+      "input": "3 1 1 2\n1 2\n2 3\n",
+      "output": "695000161\n"
+    },
+    {
+      "input": "5 3 1 2\n1 2\n1 3\n4 3\n5 1\n",
+      "output": "1000005122\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:10:12.073Z",
+  "translatedAt": "2026-12-07T06:09:06.373Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "102992j",
+  "platform": "cf-gyms",
+  "contestId": 102992,
+  "index": "J",
+  "title": "Just Another Game of Stones",
+  "titleZh": "又一场取石子游戏",
+  "url": "https://codeforces.com/gym/102992/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "Kotori and Umi are playing games of stones, which is hosted by Honoka. The rule is the same as the classic one: There are some piles of stones and the players take turns to remove any positive number of stones from one pile. The one who can't make a legal move loses the game.\n\nThis time however, things will be a little different. As the host, Honoka will prepare the games from $n$ candidate piles of stones, where the $i$-th pile initially has $a_i$ stones. Honoka will perform $q$ operations of the following two types:\n\n1. Given three integers $l$, $r$ and $x$, for all $l \\le i \\le r$ change the number of stones in the $i$-th candidate pile to $\\max(b_i, x)$, where $b_i$ is the current number of stones in the $i$-th candidate pile.\n2. Given three integers $l$, $r$ and $x$, start a game of stones consisting of $(r-l+2)$ piles where the $i$-th pile contains $b_{l-1+i}$ stones for all $1 \\le i \\lt (r-l+2)$, and the $(r-l+2)$-th pile contains $x$ stones. Note that this operation is only querying for answer and will not affect the state of the $n$ candidate piles of stones.\n\nKotori is always the first to move. As a big fan of Kotori, you would like to know, for each game of stones, the number of ways Kotori can play in the first step to ensure her victory if both players use the best strategy. We consider two ways different if Kotori is taking stones from different piles, or from the same pile but is taking different number of stones.\n\n## Input\n\nThere is only one test case in each test file.\n\nThe first line of the input contains two integers $n$ and $q$ ($1 \\le n, q \\le 2 \\times 10^5$) indicating the number of candidate piles and the number of operations.\n\nThe second line contains $n$ integers $a_1, a_2, \\cdots, a_n$ ($0 \\le a_i \\le 2^{30}-1$) where $a_i$ indicates the initial number of stones in the $i$-th pile.\n\nFor the following $q$ lines, the $i$-th line contains four integers $op_i$, $l_i$, $r_i$ and $x_i$ ($op_i \\in \\{1, 2\\}$, $1 \\le l_i \\le r_i \\le n$, $0 \\le x_i \\le 2^{30}-1$) indicating the $i$-th operation, where $op_i$ is the type of operation and the others are the parameters of the operation. Operations are given in the order they're performed.\n\n## Output\n\nFor each operation of the second type output one line containing one integer indicating the answer.\n\n## Note\n\nFor the first operation the players will play a game of stones consisting of $1$, $2$, $1$ and $1$ stone(s) in each pile respectively. The only winning play for Kotori is reduce the pile with $2$ stones to $1$ stone.\n\nAfter the second operation, number of stones in the candidate piles changes to $1$, $3$, $3$, $4$ and $1$ respectively.\n\nFor the fourth operation the players will play a game of stones consisting of $1$, $3$, $3$, $4$ and $4$ stone(s) in each pile respectively. The winning plays for Kotori is to reduce the pile with $1$ stone to $0$ stone, or to reduce any pile with $3$ stones to $2$ stones.",
+  "statementZhMd": "Kotori 和 Umi 正在玩由 Honoka 主持的取石子游戏。游戏规则与经典规则相同：有若干堆石子，两名玩家轮流从某一堆中取走任意正整数颗石子。无法进行合法操作的玩家输掉游戏。\n\n不过，这次的情况略有不同。作为主持人，Honoka 将从 $n$ 堆候选石子中准备游戏，其中第 $i$ 堆最初有 $a_i$ 颗石子。Honoka 将执行 $q$ 次操作，每次操作属于以下两种类型之一：\n\n1. 给定三个整数 $l$、$r$ 和 $x$，对于所有 $l \\le i \\le r$，将第 $i$ 堆候选石子的数量改为 $\\max(b_i, x)$，其中 $b_i$ 是第 $i$ 堆候选石子当前的数量。\n2. 给定三个整数 $l$、$r$ 和 $x$，开始一场由 $(r-l+2)$ 堆石子组成的取石子游戏，其中对于所有 $1 \\le i \\lt (r-l+2)$，第 $i$ 堆有 $b_{l-1+i}$ 颗石子，而第 $(r-l+2)$ 堆有 $x$ 颗石子。注意，此操作仅查询答案，不会影响这 $n$ 堆候选石子的状态。\n\nKotori 总是先手。作为 Kotori 的忠实粉丝，你想知道：对于每场取石子游戏，在双方都采用最优策略的情况下，Kotori 第一步有多少种操作方式能够确保自己获胜。如果 Kotori 取石子的堆不同，或者从同一堆中取走的石子数量不同，就认为是两种不同的操作方式。\n\n## 输入格式\n\n每个测试文件中只有一组测试数据。\n\n输入的第一行包含两个整数 $n$ 和 $q$（$1 \\le n, q \\le 2 \\times 10^5$），分别表示候选石子堆的数量和操作次数。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\cdots, a_n$（$0 \\le a_i \\le 2^{30}-1$），其中 $a_i$ 表示第 $i$ 堆石子最初的数量。\n\n接下来的 $q$ 行中，第 $i$ 行包含四个整数 $op_i$、$l_i$、$r_i$ 和 $x_i$（$op_i \\in \\{1, 2\\}$，$1 \\le l_i \\le r_i \\le n$，$0 \\le x_i \\le 2^{30}-1$），表示第 $i$ 次操作，其中 $op_i$ 是操作类型，其余整数是该操作的参数。所有操作按执行顺序给出。\n\n## 输出格式\n\n对于每个第二种类型的操作，输出一行一个整数，表示答案。\n\n## 说明\n\n在第一次操作中，两名玩家将进行一场各堆石子数量分别为 $1$、$2$、$1$ 和 $1$ 的取石子游戏。Kotori 唯一能够获胜的操作是将有 $2$ 颗石子的那一堆减少至 $1$ 颗。\n\n第二次操作后，各候选石子堆的石子数量分别变为 $1$、$3$、$3$、$4$ 和 $1$。\n\n在第四次操作中，两名玩家将进行一场各堆石子数量分别为 $1$、$3$、$3$、$4$ 和 $4$ 的取石子游戏。Kotori 能够获胜的操作是将有 $1$ 颗石子的那一堆减少至 $0$ 颗，或者将任意一堆有 $3$ 颗石子的石子堆减少至 $2$ 颗。",
+  "samples": [
+    {
+      "input": "5 4\n1 2 1 4 1\n2 1 3 1\n1 2 4 3\n2 2 4 4\n2 1 4 4\n",
+      "output": "1\n0\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:04:51.816Z",
+  "translatedAt": "2026-12-07T06:06:47.063Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

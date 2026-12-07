@@ -1,0 +1,26 @@
+{
+  "id": "103069e",
+  "platform": "cf-gyms",
+  "contestId": 103069,
+  "index": "E",
+  "title": "Tube Master III",
+  "titleZh": "管道大师 III",
+  "url": "https://codeforces.com/gym/103069/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": null,
+  "statementMd": "Prof. Pang is playing \"Tube Master\". The game field is divided into $*n* × *m*$ cells by $(*n* + 1) × *m*$ horizontal tubes and $*n* × (*m* + 1)$ vertical tubes. The product $*nm*$ is an **even** number. There are $(*n* + 1)(*m* + 1)$ crossings of the tubes. The 2D coordinate of the crossings are $(*i*, *j*)$ ($1 ≤ *i* ≤ *n* + 1$, $1 ≤ *j* ≤ *m* + 1$). We name the crossing with coordinate $(*i*, *j*)$ as \"crossing $(*i*, *j*)$\". We name the cell whose corners are crossings $(*i*, *j*), (*i* + 1, *j*), (*i*, *j* + 1), (*i* + 1, *j* + 1)$ as \"cell $(*i*, *j*)$\" for all $1 ≤ *i* ≤ *n*$, $1 ≤ *j* ≤ *m*$. Additionally, each cell $(*i*, *j*)$ contains an integer ${*count*}_{*i*, *j*}$.\n\n![image](https://espresso.codeforces.com/1475ac367a0b0880e8b52b3f3ba43670a913ff00.png)The above figure shows a game field with $*n* = 3, *m* = 2$ (the third sample).\n\nProf. Pang decides to use some of the tubes. However, the game poses several weird restrictions.\n\n1. Either $0$ or $2$ tubes connected to each crossing are used.\n2. There are exactly ${*count*}_{*i*, *j*}$ turning points adjacent to cell $(*i*, *j*)$. A turning point is a crossing such that exactly $1$ horizontal tube and exactly $1$ vertical tube connected to it are used. A turning point $(*x*, *y*)$ is adjacent to cell $(*i*, *j*)$ if crossing $(*x*, *y*)$ is a corner of cell $(*i*, *j*)$.\n\nIt costs $*a*_{*i*, *j*}$ to use the tube connecting crossings $(*i*, *j*)$ and $(*i*, *j* + 1)$. It costs $*b*_{*i*, *j*}$ to use the tube connecting crossings $(*i*, *j*)$ and $(*i* + 1, *j*)$. Please help Prof. Pang to find out which tubes he should use such that the restrictions are satisfied and the total cost is minimized.\n\n## Input\n\nThe first line contains a single positive integer $*T*$ denoting the number of test cases.\n\nFor each test case, the first line contains two integers $*n*$, $*m*$ ($1 ≤ *n*, *m* ≤ 100$) separated by a single space.\n\nThe $*i*$-th of the following $*n*$ lines contains $*m*$ integers ${*count*}_{*i*, 1}, {*count*}_{*i*, 2}, ..., {*count*}_{*i*, *m*}$ ($0 ≤ {*count*}_{*i*, *j*} ≤ 4$) separated by single spaces.\n\nThe $*i*$-th of the following $*n* + 1$ lines contains $*m*$ integers ${*a*}_{*i*, 1}, {*a*}_{*i*, 2}, ..., {*a*}_{*i*, *m*}$ ($1 ≤ {*a*}_{*i*, *j*} ≤ 10^{9}$) separated by single spaces.\n\nThe $*i*$-th of the following $*n*$ lines contains $*m* + 1$ integers ![image](https://espresso.codeforces.com/9c2dae75345ecd056a60a528335b17d22a244e8a.png) ($1 ≤ {*b*}_{*i*, *j*} ≤ 10^{9}$) separated by single spaces.\n\nIt is guaranteed that $*nm*$ is an **even** number and that the total sum of $*nm*$ over all test cases does not exceed $10^{4}$.\n\n## Output\n\nFor each test case, output an integer that denotes the minimum cost. If there is no valid configuration, output \"`-1`\" instead.",
+  "statementZhMd": "Pang 教授正在玩“管道大师”。游戏场地由 $(*n* + 1) × *m*$ 根水平管道和 $*n* × (*m* + 1)$ 根竖直管道划分成 $*n* × *m*$ 个单元格。乘积 $*nm*$ 是一个**偶数**。管道共有 $(*n* + 1)(*m* + 1)$ 个交点。这些交点的二维坐标为 $(*i*, *j*)$（$1 ≤ *i* ≤ *n* + 1$，$1 ≤ *j* ≤ *m* + 1$）。我们将坐标为 $(*i*, *j*)$ 的交点称为“交点 $(*i*, *j*)$”。对于所有 $1 ≤ *i* ≤ *n*$、$1 ≤ *j* ≤ *m*$，我们将四个角分别为交点 $(*i*, *j*), (*i* + 1, *j*), (*i*, *j* + 1), (*i* + 1, *j* + 1)$ 的单元格称为“单元格 $(*i*, *j*)$”。此外，每个单元格 $(*i*, *j*)$ 中都有一个整数 ${*count*}_{*i*, *j*}$。\n\n![image](https://espresso.codeforces.com/1475ac367a0b0880e8b52b3f3ba43670a913ff00.png)上图展示了一个 $*n* = 3, *m* = 2$ 的游戏场地（第三个样例）。\n\nPang 教授决定使用其中一些管道。然而，游戏有几条奇怪的限制。\n\n1. 对于每个交点，与其相连的管道中，恰好有 $0$ 根或 $2$ 根被使用。\n2. 与单元格 $(*i*, *j*)$ 相邻的转折点恰好有 ${*count*}_{*i*, *j*}$ 个。转折点是指这样一个交点：与其相连的管道中，恰好有 $1$ 根水平管道和 $1$ 根竖直管道被使用。如果交点 $(*x*, *y*)$ 是单元格 $(*i*, *j*)$ 的一个角，则称转折点 $(*x*, *y*)$ 与单元格 $(*i*, *j*)$ 相邻。\n\n使用连接交点 $(*i*, *j*)$ 和 $(*i*, *j* + 1)$ 的管道需要花费 $*a*_{*i*, *j*}$。使用连接交点 $(*i*, *j*)$ 和 $(*i* + 1, *j*)$ 的管道需要花费 $*b*_{*i*, *j*}$。请帮助 Pang 教授确定应使用哪些管道，使得上述限制均得到满足，并且总花费最小。\n\n## 输入格式\n\n第一行包含一个正整数 $*T*$，表示测试用例的数量。\n\n对于每个测试用例，第一行包含两个整数 $*n*$、$*m*$（$1 ≤ *n*, *m* ≤ 100$），以一个空格分隔。\n\n接下来的 $*n*$ 行中，第 $*i*$ 行包含 $*m*$ 个整数 ${*count*}_{*i*, 1}, {*count*}_{*i*, 2}, ..., {*count*}_{*i*, *m*}$（$0 ≤ {*count*}_{*i*, *j*} ≤ 4$），相邻整数之间以一个空格分隔。\n\n接下来的 $*n* + 1$ 行中，第 $*i*$ 行包含 $*m*$ 个整数 ${*a*}_{*i*, 1}, {*a*}_{*i*, 2}, ..., {*a*}_{*i*, *m*}$（$1 ≤ {*a*}_{*i*, *j*} ≤ 10^{9}$），相邻整数之间以一个空格分隔。\n\n接下来的 $*n*$ 行中，第 $*i*$ 行包含 $*m* + 1$ 个整数 ![image](https://espresso.codeforces.com/9c2dae75345ecd056a60a528335b17d22a244e8a.png)（$1 ≤ {*b*}_{*i*, *j*} ≤ 10^{9}$），相邻整数之间以一个空格分隔。\n\n保证 $*nm*$ 是一个**偶数**，且所有测试用例的 $*nm*$ 之和不超过 $10^{4}$。\n\n## 输出格式\n\n对于每个测试用例，输出一个整数，表示最小总花费。如果不存在满足条件的方案，则输出“`-1`”。",
+  "samples": [
+    {
+      "input": "4\n2 3\n4 3 2\n2 3 4\n2 1 1\n2 1 2\n1 2 1\n1 2 1 2\n1 1 1 2\n2 2\n2 1\n2 1\n1 2\n2 2\n1 2\n1 2 1\n2 1 1\n3 2\n1 2\n3 3\n3 2\n1 1\n1 1\n2 2\n1 1\n1 1 1\n1 1 1\n2 2 2\n2 2\n1 2\n3 4\n5 6\n7 8\n9 10\n11 12 13\n14 15 16\n",
+      "output": "13\n8\n11\n-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:18:15.536Z",
+  "translatedAt": "2026-12-07T06:03:16.948Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

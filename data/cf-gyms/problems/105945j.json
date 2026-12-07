@@ -4,7 +4,7 @@
   "contestId": 105945,
   "index": "J",
   "title": "Puzzle Competition",
-  "titleZh": null,
+  "titleZh": "解谜竞赛",
   "url": "https://codeforces.com/gym/105945/problem/J",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 512,
   "statementMd": "The annual CCPC (*Cipher & Code Penetrating Competition*) is approaching, and this year's competition has a unique way of releasing the problems.\n\nThis competition has a total of $n$ problems, numbered from $1$ to $n$. However, unlike previous years, this year's problems are not all unlocked at the beginning of the competition; instead, they are unlocked gradually. Specifically, the organizing committee has determined a directed graph with $n$ nodes based on the relationships between the problems, where the nodes are numbered from $1$ to $n$ and node $i$ represents the $i$-th problem. Initially, each problem has an energy level of $0$, and each problem has a parameter $a_i$, which indicates that if the energy level of this problem is greater than or equal to $a_i$, the problem will be immediately unlocked. Once unlocked, all directed edges originating from that node will **simultaneously** transfer $1$ point of energy to the corresponding destination problem, which takes $w_i$ seconds.\n\nHowever, the organizing committee has discovered that some problems may never be unlocked, which is something they want to avoid. Therefore, they designed $k$ forced refreshers to help participants progress. Each forced refresher controls some problems and will be activated at time $t_i$ seconds, immediately modifying the parameter $a_i$ of the problems it controls to $0$.\n\nNow, for each problem, you want to know its earliest unlock time or determine if it can never be unlocked.\n\n## Input\n\nThe first line contains three integers $n,m,k$ ($3 \\le n \\le 10^5,0 \\le m \\le 10^6,0\\le k \\le 10^5$), representing the number of problems, the number of directed edges, and the number of forced refreshers.\n\nThe second line contains $n$ integers $a_i$ ($0 \\le a_i \\le 10^5$), representing the parameters of each problem. It is guaranteed that there is at least one $i$ such that $a_i=0$.\n\nThe next $k$ lines contain the $j$-th line with two integers $t_j,sc_j$ ($0\\le t_j \\le 10^9,1\\le sc_j\\le n$), indicating that the $j$-th forced refresher is activated at $t_j$ seconds and controls $sc_j$ problems, followed by $sc_j$ integers $id_1,\\ldots,id_{sc_j}$ ($1\\le id_l\\le n$), representing the problem numbers controlled by this forced refresher. It is guaranteed that the problems controlled by a forced refresher are all distinct.\n\nThe next $m$ lines each contain three integers $u,v,w$ ($1\\le u,v\\le n,0\\le w\\le 10^9,u\\neq v$), indicating that there is a directed edge from problem $u$ to problem $v$, which takes $w$ seconds to transfer $1$ point of energy.\n\nIt is guaranteed that $\\sum sc_i \\le 10^6$.\n\n## Output\n\nOutput a single line containing $n$ integers, representing the shortest time required to unlock each problem. If a problem can never be unlocked, output $-1$.\n\n## Note\n\n**Note: The input size for this problem is very large; please use a faster input method for reading.**",
-  "statementZhMd": null,
+  "statementZhMd": "一年一度的 CCPC（*密码与代码破解竞赛*）即将到来，今年的比赛采用了一种独特的题目发布方式。\n\n本次比赛共有 $n$ 道题目，编号为 $1$ 到 $n$。然而，与往年不同，今年的题目并不会在比赛开始时全部解锁，而是逐步解锁。具体来说，组委会根据题目之间的关系确定了一张包含 $n$ 个节点的有向图，节点编号为 $1$ 到 $n$，其中节点 $i$ 代表第 $i$ 道题目。初始时，每道题目的能量值均为 $0$，且每道题目都有一个参数 $a_i$，表示当该题目的能量值大于等于 $a_i$ 时，该题目会立即解锁。一旦某道题目解锁，从对应节点出发的所有有向边就会**同时**开始向各自终点对应的题目传输 $1$ 点能量，传输耗时为 $w_i$ 秒。\n\n然而，组委会发现，有些题目可能永远无法解锁，这是他们希望避免的。因此，他们设计了 $k$ 个强制刷新器来帮助参赛者推进比赛。每个强制刷新器控制若干道题目，并会在 $t_i$ 秒时启动，立即将其控制的题目的参数 $a_i$ 修改为 $0$。\n\n现在，对于每道题目，你想知道它最早的解锁时间，或者判断它是否永远无法解锁。\n\n## 输入格式\n\n第一行包含三个整数 $n,m,k$（$3 \\le n \\le 10^5,0 \\le m \\le 10^6,0\\le k \\le 10^5$），分别表示题目数量、有向边数量和强制刷新器数量。\n\n第二行包含 $n$ 个整数 $a_i$（$0 \\le a_i \\le 10^5$），表示每道题目的参数。保证至少存在一个 $i$，使得 $a_i=0$。\n\n接下来 $k$ 行，第 $j$ 行首先包含两个整数 $t_j,sc_j$（$0\\le t_j \\le 10^9,1\\le sc_j\\le n$），表示第 $j$ 个强制刷新器在 $t_j$ 秒时启动，并控制 $sc_j$ 道题目；随后包含 $sc_j$ 个整数 $id_1,\\ldots,id_{sc_j}$（$1\\le id_l\\le n$），表示该强制刷新器控制的题目编号。保证同一个强制刷新器控制的题目互不相同。\n\n接下来 $m$ 行，每行包含三个整数 $u,v,w$（$1\\le u,v\\le n,0\\le w\\le 10^9,u\\neq v$），表示存在一条从题目 $u$ 指向题目 $v$ 的有向边，沿该边传输 $1$ 点能量需要 $w$ 秒。\n\n保证 $\\sum sc_i \\le 10^6$。\n\n## 输出格式\n\n输出一行，包含 $n$ 个整数，表示每道题目最早的解锁时间。如果某道题目永远无法解锁，则输出 $-1$。\n\n## 说明\n\n**注意：本题输入规模很大，请使用较快的输入方式读取数据。**",
   "samples": [
     {
       "input": "6 9 0\n0 2 1 1 1 4\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n5 2 1\n2 6 1\n3 6 1\n4 6 1\n5 6 1\n",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:28:59.689Z"
+  "fetchedAt": "2026-12-07T04:28:59.689Z",
+  "translatedAt": "2026-12-07T04:58:46.390Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

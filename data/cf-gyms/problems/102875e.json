@@ -1,0 +1,34 @@
+{
+  "id": "102875e",
+  "platform": "cf-gyms",
+  "contestId": 102875,
+  "index": "E",
+  "title": "Eliminate the Virus",
+  "titleZh": "消灭病毒",
+  "url": "https://codeforces.com/gym/102875/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Servers in the Biscotti kingdom network has been attacked by a computer virus! Yukikaze, the Administrator, is trying to eliminate the virus using a specialized anti-virus program.\n\nThe network of the Biscotti kingdom is formed by some nodes and some bidirectional links between the nodes. Yukikaze knows that at the end of each second, the virus will transmit its clone from a node to the neighbors of the node, then destroy itself in the origin node. The neighbors of a node are nodes directly connected to it.\n\nYukikaze needs to design a strategy for the program, then the program will follow the strategy to find and destroy the virus. A strategy consists of a sequence of (a finite number of) steps. In each step, the anti-virus program will clean up several nodes in the network. At the beginning of each second, a step will be executed by the program. Steps are executed sequentially (step by step, from the first step to the last step). When every step in the designated strategy is executed at least once, the program halts. If the virus doesn't exist in the network anymore after the program halts, then the strategy is considered valid.\n\nUnfortunately, the ability of the anti-virus program is limited by a parameter $k$, denoting the maximum number of nodes the program can affect in each step. Before the anti-virus program launches, every node in the network was infected by the virus. Design a strategy to eliminate the virus from every node in the network or declare it's impossible.\n\n## Input\n\nThe first line contains three integers $n\\ (2 \\leq n \\leq 16)$, $m\\ (1 \\leq m \\leq \\frac 12 n(n-1))$, $k\\ (1 \\leq k \\leq n)$, denoting the number of nodes in the network, the number of distinct links in the network and the parameter of anti-virus program.\n\nFor the next $m$ lines, each line contains two integers $u,v\\ (1 \\leq u, v \\leq n, u \\neq v)$, denoting an bidirectional link between node $u$ and $v$.\n\nIt's guaranteed that there will be no isolated node in the network (i.e., a node which is not connected to any other node) and no pair of nodes is connected by more than one link.\n\n## Output\n\nIf the virus won't be eliminated from the network in any possible strategy, output $-1$ in a single line.\n\nOtherwise, output the strategy in the following format.\n\nThe first line of the output should contain a single integer $L\\ (1 \\leq L \\leq 100)$, denoting the number of steps.\n\nEach of the following $L$ lines should contain a non-empty string consisting of lowercase letters which length is less or equal to $k$, denoting the nodes to clean up in each step. If the $i$-th lower case letter is presented in the $(j+1)$-th line of the output, then the $i$-th node will be cleaned up in the $j$-th step.\n\nIt's guaranteed that for every input test case if there exists a valid strategy, then there exists a valid strategy using less than or equal to $100$ steps.\n\nAny valid strategy satisfying the constraint $1 \\leq L \\leq 100$ is acceptable.\n\n## Note\n\nTry to consider the strategy on a $4 \\times 3$ grid graph.",
+  "statementZhMd": "Biscotti 王国网络中的服务器遭到了计算机病毒的攻击！管理员 Yukikaze 正试图使用一款专用杀毒程序消灭病毒。\n\nBiscotti 王国的网络由若干节点以及连接节点的若干条双向链路构成。Yukikaze 知道，在每秒结束时，病毒会从所在节点向该节点的所有相邻节点传播自己的副本，然后销毁原节点中的自身。一个节点的相邻节点是指与它直接相连的节点。\n\nYukikaze 需要为程序设计一个策略，随后程序会按照该策略查找并消灭病毒。一个策略由有限个步骤组成。每一步中，杀毒程序会清理网络中的若干个节点。在每秒开始时，程序会执行一个步骤。各步骤按顺序执行（从第一步到最后一步依次执行）。当指定策略中的每个步骤都至少执行过一次后，程序停止。如果程序停止后网络中已不存在病毒，则认为该策略有效。\n\n遗憾的是，杀毒程序的能力受到参数 $k$ 的限制，该参数表示程序每一步最多能处理的节点数。在杀毒程序启动之前，网络中的所有节点都已感染病毒。请设计一个策略，消灭网络中所有节点上的病毒，或判断这是不可能的。\n\n## 输入格式\n\n第一行包含三个整数 $n\\ (2 \\leq n \\leq 16)$、$m\\ (1 \\leq m \\leq \\frac 12 n(n-1))$、$k\\ (1 \\leq k \\leq n)$，分别表示网络中的节点数、网络中不同链路的数量以及杀毒程序的参数。\n\n接下来的 $m$ 行中，每行包含两个整数 $u,v\\ (1 \\leq u, v \\leq n, u \\neq v)$，表示节点 $u$ 和 $v$ 之间存在一条双向链路。\n\n保证网络中没有孤立节点（即不与任何其他节点相连的节点），且任意一对节点之间至多有一条链路。\n\n## 输出格式\n\n如果无论采用何种策略都无法消灭网络中的病毒，则输出一行 $-1$。\n\n否则，按以下格式输出策略。\n\n输出的第一行应包含一个整数 $L\\ (1 \\leq L \\leq 100)$，表示步骤数。\n\n接下来的 $L$ 行中，每行应包含一个由小写字母组成的非空字符串，长度不超过 $k$，表示每一步要清理的节点。如果第 $i$ 个小写字母出现在输出的第 $(j+1)$ 行中，则表示在第 $j$ 步清理第 $i$ 个节点。\n\n保证对于每个输入测试用例，如果存在有效策略，则一定存在一个步骤数不超过 $100$ 的有效策略。\n\n你可以输出任意满足约束 $1 \\leq L \\leq 100$ 的有效策略。\n\n## 说明\n\n试着考虑一个 $4 \\times 3$ 网格图上的策略。",
+  "samples": [
+    {
+      "input": "5 4 2\n1 2\n2 3\n3 4\n2 5\n",
+      "output": "2\nbd\nbd\n"
+    },
+    {
+      "input": "2 1 1\n1 2\n",
+      "output": "2\nb\nb\n"
+    },
+    {
+      "input": "5 5 2\n1 2\n2 3\n3 4\n4 5\n5 1\n",
+      "output": "4\nce\nbe\nde\nac\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:08:18.287Z",
+  "translatedAt": "2026-12-07T06:07:26.344Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

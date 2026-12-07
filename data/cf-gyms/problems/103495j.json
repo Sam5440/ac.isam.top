@@ -1,0 +1,34 @@
+{
+  "id": "103495j",
+  "platform": "cf-gyms",
+  "contestId": 103495,
+  "index": "J",
+  "title": "Anti-merge",
+  "titleZh": "防止合并",
+  "url": "https://codeforces.com/gym/103495/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "In Kanade's daily work, there are a lot of documents for her to process. One of Kanade's jobs is to process tables, like this:\n\n| 1 | 1 | 2 | 2 | 6 |\n| --- | --- | --- | --- | --- |\n| 1 | 1 | 2 | 2 | 7 |\n| 1 | 4 | 3 | 5 | 5 |\n\nKanade doesn't like repetitive numbers. So she installs a plugin to merge adjacent cells with the same content. The plugin will first merge cells with the same content in every **column** and then merge cells with the same content (and height, if ones are merged in the first step) in every **row**. For example, the table above will look like this with the plugin:\n\n| 1 | 1 | 2 | 6 |\n| --- | --- | --- | --- |\n| 7 |   |   |   |\n| 4 | 3 | 5 |   |\n\nThis plugin works well for Kanade, but it also poses some problems. For instance, some projects require her not to merge the cells. To meet this, Kanade can add *tags* to some cells. A tag is part of the content of a cell, but it is not displayed. So if two cells display the same number but have different tags, they will not be merged. But if they have the same tags, they will still be merged.\n\nNow Kanade needs to process a table with $n$ rows and $m$ columns which requires her not to merge the cells. To keep any cells from being merged, Kanade would like to know how many kinds of tags at least need to be added. She also wants to know how to add tags to minimize the number of tags when the number of kinds of tags is the least.\n\n## Input\n\nThe first line of input contains two integers $n,m$ ($1\\le n,m\\le 500$), indicating the number of rows and columns of the table.\n\nFor the next $n$ lines, each line contains $m$ integers in the range of $[1,10^9]$, indicating the content of the table.\n\n## Output\n\nThe first line of the output contains two integers. The first integer $t$ ($0\\le t \\le n\\times m$) indicates the minimum number of kinds of tags that need to be added. The second integer $k$ ($0\\le k \\le n\\times m$) indicates the minimum number of tags that need to be added when the number of kinds of tags is the least.\n\nFor the next $k$ lines, each line contains three integers $x,y,c$ ($1 \\le x \\le n$, $1 \\le y \\le m$, $1\\le c\\le t$), indicating that tag $c$ is added to the cell in the $x$-th row and $y$-th column. If there are multiple solutions, output any.\n\n## Note\n\nPlease note that if the length or format of your output does not match the answer, you will possibly get a Presentation Error verdict.",
+  "statementZhMd": "在 Kanade 的日常工作中，她需要处理大量文档。Kanade 的工作之一是处理表格，例如：\n\n| 1 | 1 | 2 | 2 | 6 |\n| --- | --- | --- | --- | --- |\n| 1 | 1 | 2 | 2 | 7 |\n| 1 | 4 | 3 | 5 | 5 |\n\nKanade 不喜欢重复的数字。因此，她安装了一个插件，用于合并内容相同的相邻单元格。插件会先在每一**列**中合并内容相同的单元格，再在每一**行**中合并内容相同的单元格（如果单元格在第一步中经过了合并，则还要求它们的高度相同）。例如，上面的表格经过插件处理后会变成这样：\n\n| 1 | 1 | 2 | 6 |\n| --- | --- | --- | --- |\n| 7 |   |   |   |\n| 4 | 3 | 5 |   |\n\n这个插件很好地满足了 Kanade 的需求，但也带来了一些问题。例如，有些项目要求她不能合并单元格。为了满足这一要求，Kanade 可以给一些单元格添加*标签*。标签是单元格内容的一部分，但不会显示出来。因此，如果两个单元格显示的数字相同，但标签不同，它们就不会被合并。不过，如果它们的标签相同，仍然会被合并。\n\n现在，Kanade 需要处理一个有 $n$ 行、$m$ 列的表格，并且要求不能合并任何单元格。为了防止任何单元格被合并，Kanade 想知道至少需要添加多少种标签。她还想知道，在标签种类数最少的前提下，如何添加标签才能使添加的标签数量最少。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n,m$ ($1\\le n,m\\le 500$)，表示表格的行数和列数。\n\n接下来的 $n$ 行，每行包含 $m$ 个范围在 $[1,10^9]$ 内的整数，表示表格的内容。\n\n## 输出格式\n\n输出的第一行包含两个整数。第一个整数 $t$ ($0\\le t \\le n\\times m$) 表示至少需要添加的标签种类数。第二个整数 $k$ ($0\\le k \\le n\\times m$) 表示在标签种类数最少的前提下，至少需要添加的标签数量。\n\n接下来的 $k$ 行，每行包含三个整数 $x,y,c$ ($1 \\le x \\le n$, $1 \\le y \\le m$, $1\\le c\\le t$)，表示给第 $x$ 行、第 $y$ 列的单元格添加标签 $c$。如果存在多种方案，输出任意一种即可。\n\n## 说明\n\n请注意，如果你的输出长度或格式与答案不符，可能会被判为格式错误（Presentation Error）。",
+  "samples": [
+    {
+      "input": "1 3\n1 1 4\n",
+      "output": "1 1\n1 1 1\n"
+    },
+    {
+      "input": "1 3\n5 1 4\n",
+      "output": "0 0\n"
+    },
+    {
+      "input": "2 3\n1 1 4\n5 1 4\n",
+      "output": "1 2\n1 2 1\n2 3 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:55:43.543Z",
+  "translatedAt": "2026-12-07T05:18:55.981Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

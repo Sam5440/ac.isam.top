@@ -1,0 +1,34 @@
+{
+  "id": "103931l",
+  "platform": "cf-gyms",
+  "contestId": 103931,
+  "index": "L",
+  "title": "Last Warning of the Competition Finance Officer",
+  "titleZh": "竞赛财务官的最后警告",
+  "url": "https://codeforces.com/gym/103931/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "As you might know, people from the ancient always stick to the old form, like the famous Kong Yiji. The Competition Finance Officer from the great Qin dynasty – who chose the Hot Spring Hotel without cell phone signal and clean tap water for Easter Chicken Finals – always speaks in an odd manner. For example, whenever you present some facts to him that he is unwilling to see, he would shout out '`QFMYQ!!!!!! QFMYQ!!!!!! QFMYQ!!!!!!`' (`QFMYQ` means violation of the right of reputation, and its Chinese pronunciation is '`qin fan ming yu quan`').\n\nThe competition participants, known as Easter Chicken predators, understand statistics and probabilities well and use them as weapons. As other predators are practicing how to use randomness and constructions to kill the intermediate boss Hash, AntiLeaf, the No. 1 seed, is already planning to kill the final boss Easter Chicken. To do so, he wants to analyze the frequency of words spoken by the Finance Officer in order to imitate him by some machine learning tricks – something not ancient at all. After that, AntiLeaf can easily sneak into the arena without triggering warnings by imitating the Finance Officer, who considers the Easter Chicken his own property and wants to make money from it.\n\nA sample sentence said by the Finance Officer can be represented by a string $s$ containing lowercase English letters. AntiLeaf has already selected $n$ lowercase English words $\\{t_i\\}$ as the dictionary of Finance Officer's classic quotes. For $t_i$, it has a corresponding value $v_i$, denoting how classic it is.\n\nTo predict the Finance Officer's behavior, AntiLeaf want to calculate the *score* of each prefix of $s$, which is defined as follows:\n\n- The *score* of a string $u$ is defined as the sum of values of all possible *extractions*.\n- An *extraction* of a string $u$, is a set of **disjoint** substrings in $u$, each of which is in the dictionary.\n- The value of an extraction is the product of values of all substrings it has chosen. The the value of empty set is defined as $1$.\n- Two substrings of $u$ are considered different by their positions in $u$, so a string in the dictionary can appear more than once in an extraction, and they would all contribute to the product.\n- Two extractions from $u$ are different, if one contains a substring that the other doesn't have.\n\nSince the answers may be very huge, you just need to output the answers modulo $998\\,244\\,353$.\n\n## Input\n\nThe first line of input contains a string $s$ ($1\\le |s| \\le 2 \\times 10^5$), which contains only lowercase English letters.\n\nThe second line contains a positive integer $n$, denoting the number of classical quotes.\n\nIn the following $n$ lines, the $i$-th line contains a lowercase English string $t_i$ ($1 \\le |t_i| \\le 2 \\times 10^5$) and a positive integer $v_i$ ($0 \\lt v_i \\lt 998\\,244\\,353$), denoting the $i$-th classical word and the value of it.\n\nIt is guaranteed that all of $t_i$ are pairwise distinct, and the sum of their lengths does not exceed $2 \\times 10^5$, and\n\n## Output\n\nOutput $|s|$ numbers separated with spaces in a single line, the $i$-th of which represents the answer of the prefix of $s$ with length $i$, modulo $998\\,244\\,353$.\n\n## Note\n\nHere is the explanation of the last answer of the first example. Let us denote the unused letters with dots, and different substrings are denoted by underlines and overlines.\n\n- $\\underline{\\texttt{aba}}\\overline{\\texttt{ba}}$ $6 = 2 \\times 3$\n- $\\underline{\\texttt{aba}}\\texttt{..}$ $2$\n- $\\texttt{..}\\underline{\\texttt{aba}}$ $2$\n- $\\texttt{.}\\underline{\\texttt{ba}}\\texttt{..}$ $3$\n- $\\texttt{.}\\texttt{..}\\underline{\\texttt{ba}}$ $3$\n- $\\texttt{.}\\underline{\\texttt{ba}}\\overline{\\texttt{ba}}$ $9 = 3 \\times 3$\n- $\\texttt{.....}$ $1$\n\nThe answer is $$(6 + 2 + 2 + 3 + 3 + 9 + 1) \\bmod 998\\,244\\,353 = 26.$$\n\nThe second sample's output is wrapped for the convenience of printing, in real test data it contains no extra line breaks.",
+  "statementZhMd": "你可能知道，古人总是墨守成规，就像著名的孔乙己一样。来自大秦王朝的竞赛财务官——就是那位为复活鸡总决赛选了一家既没有手机信号、也没有干净自来水的温泉酒店的人——说话总是古里古怪。例如，每当你向他摆出一些他不愿看到的事实时，他就会大喊：‘`QFMYQ!!!!!! QFMYQ!!!!!! QFMYQ!!!!!!`’（`QFMYQ` 的意思是侵犯名誉权，其中文读音为 ‘`qin fan ming yu quan`’）。\n\n参赛选手们被称为复活鸡捕食者，他们精通统计与概率，并以此为武器。当其他捕食者还在练习如何用随机化和构造击杀中间头目 Hash 时，头号种子 AntiLeaf 已经在筹划如何击杀最终头目复活鸡了。为此，他想分析财务官的用词频率，以便通过一些机器学习技巧来模仿财务官——这可一点也不古老。之后，AntiLeaf 就能通过模仿财务官，轻松潜入赛场而不触发警报；毕竟，财务官将复活鸡视为自己的私有财产，还想靠它赚钱。\n\n财务官说的一句话可以表示为一个仅包含小写英文字母的字符串 $s$。AntiLeaf 已经选出了 $n$ 个由小写英文字母组成的单词 $\\{t_i\\}$，作为财务官经典语录的词典。每个 $t_i$ 都有一个对应的价值 $v_i$，表示它的经典程度。\n\n为了预测财务官的行为，AntiLeaf 想计算 $s$ 的每个前缀的*得分*，定义如下：\n\n- 字符串 $u$ 的*得分*定义为所有可能的*提取方案*的价值之和。\n- 字符串 $u$ 的一个*提取方案*，是由 $u$ 中若干个**互不相交**的子串组成的集合，其中每个子串都在词典中。\n- 一个提取方案的价值，是它所选的所有子串的价值之积。空集的价值定义为 $1$。\n- $u$ 中的两个子串按它们在 $u$ 中的位置区分，因此，词典中的同一个字符串可以在一个提取方案中出现多次，每次出现都会计入乘积。\n- 如果 $u$ 的两个提取方案中，有一个方案包含另一个方案没有的子串，那么这两个提取方案就是不同的。\n\n由于答案可能非常大，你只需输出答案对 $998\\,244\\,353$ 取模的结果。\n\n## 输入格式\n\n输入的第一行包含一个字符串 $s$（$1\\le |s| \\le 2 \\times 10^5$），仅包含小写英文字母。\n\n第二行包含一个正整数 $n$，表示经典语录的数量。\n\n接下来的 $n$ 行中，第 $i$ 行包含一个由小写英文字母组成的字符串 $t_i$（$1 \\le |t_i| \\le 2 \\times 10^5$）和一个正整数 $v_i$（$0 \\lt v_i \\lt 998\\,244\\,353$），表示第 $i$ 个经典单词及其价值。\n\n保证所有 $t_i$ 两两不同，它们的长度之和不超过 $2 \\times 10^5$，并且\n\n## 输出格式\n\n在一行中输出 $|s|$ 个用空格分隔的数，其中第 $i$ 个数表示 $s$ 的长度为 $i$ 的前缀的答案，对 $998\\,244\\,353$ 取模。\n\n## 说明\n\n下面解释第一个样例的最后一个答案。我们用点表示未使用的字母，用下划线和上划线区分不同的子串。\n\n- $\\underline{\\texttt{aba}}\\overline{\\texttt{ba}}$ $6 = 2 \\times 3$\n- $\\underline{\\texttt{aba}}\\texttt{..}$ $2$\n- $\\texttt{..}\\underline{\\texttt{aba}}$ $2$\n- $\\texttt{.}\\underline{\\texttt{ba}}\\texttt{..}$ $3$\n- $\\texttt{.}\\texttt{..}\\underline{\\texttt{ba}}$ $3$\n- $\\texttt{.}\\underline{\\texttt{ba}}\\overline{\\texttt{ba}}$ $9 = 3 \\times 3$\n- $\\texttt{.....}$ $1$\n\n答案为 $$(6 + 2 + 2 + 3 + 3 + 9 + 1) \\bmod 998\\,244\\,353 = 26.$$\n\n第二个样例的输出为了便于打印而进行了换行，实际测试数据中没有额外的换行。",
+  "samples": [
+    {
+      "input": "ababa\n2\naba 2\nba 3\n",
+      "output": "1 1 6 6 26\n"
+    },
+    {
+      "input": "qfmyqqfmyqqfmyq\n2\nqfmyq 111111\nmyqq 404968002\n",
+      "output": "1 1 1 1 111112 405079114 405079114\n405079114 405079114 771912310\n239058268 239058268 239058268\n239058268 31169271\n"
+    },
+    {
+      "input": "wwwsoupunetcom\n2\nmoney 999999\nsoup 998244352\n",
+      "output": "1 1 1 1 1 1 0 0 0 0 0 0 0 0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:49:21.005Z",
+  "translatedAt": "2026-12-07T05:15:09.049Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

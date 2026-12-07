@@ -4,7 +4,7 @@
   "contestId": 104373,
   "index": "F",
   "title": "Sandpile on Clique",
-  "titleZh": null,
+  "titleZh": "完全图上的沙堆",
   "url": "https://codeforces.com/gym/104373/problem/F",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "The *Abelian Sandpile Model* is a famous dynamical system displaying self-organized criticality. It has been studied for decades since it was introduced by Per Bak, Chao Tang and Kurt Wiesenfeld in a 1987 paper. The sandpile prediction is of wide interest in physics, computer science, and mathematics, both for its beautiful algebraic structure and for its relevance to applications like load balancing and derandomization of models like internal diffusion-limited aggregation. The sandpile model is related to many other models and physical phenomena, like the rotor-routing model, avalanche models.\n\nIn the sandpile model, we are given an undirected graph $G$ whose vertices are indexed from $1$ to $n$. We're also given $n$ integers $a_1, a_2, \\cdots, a_n$ where $a_i$ indicates that there are $a_i$ chips placed on vertex $i$ initially. Each turn we will pick an arbitrary vertex $v$ such that the number of chips on $v$ is not smaller than the number of edges connecting $v$, denoted as $d_v$. For each neighbor of $v$, it will receive one chip from $v$. Therefore, $v$ will lost $d_v$ chips. This process is called firing or toppling. Firing will keep happening until no vertex $v$ has at least $d_v$ chips.\n\nIt can be proven that the order of firing doesn't affect the result. Meanwhile, it is also possible that the firing will never terminate. This instance is described as \"recurrent\". Now you are given a clique and the initial number of chips. Determine whether this instance is a recurrent one. If not, please output the final number of chips for each node respectively.\n\nA clique (also called a complete graph) is a graph where every two vertices are connected with an edge.\n\n## Input\n\nThere is only one test case in each test file.\n\nThe first line of the input contains an integer $n$ ($2 \\leq n \\leq 5 \\times 10^5$) indicating the size of the clique.\n\nThe second line contains $n$ integers $a_1, a_2, \\cdots, a_n$ ($0 \\leq a_i \\leq 10^9$) where $a_i$ indicates the initial number of chips placed on vertex $i$.\n\n## Output\n\nOutput one line. If the given sandpile instance will terminate, output $n$ integers separated by a space where the $i$-th integer indicates the final number of chips on the $i$-th vertex. Otherwise output \"Recurrent\" (without quotes) instead.\n\nPlease, DO NOT output extra spaces at the end of each line or your solution may be considered incorrect!\n\n## Note\n\nFor the first sample test case:\n\n- We can only select vertex $1$ at the beginning. The number of chips becomes $\\{1, 1, 4, 1, 4\\}$.\n- We can now select vertex $3$ or $5$ because both of them have at least $4$ chips. We select vertex $3$ and the number of chips becomes $\\{2, 2, 0, 2, 5\\}$. Selecting vertex $5$ will lead to the same result.\n- We now select vertex $5$. The number of chips becomes $\\{3, 3, 1, 3, 1\\}$. There is no vertex with at least $4$ chips so the firing terminates.\n\nFor the second sample test case, we can select vertex $1$ and $2$ repeatedly. The firing never terminates.",
-  "statementZhMd": null,
+  "statementZhMd": "*阿贝尔沙堆模型*是一个著名的动力系统，展现了自组织临界性。自 Per Bak、Chao Tang 和 Kurt Wiesenfeld 在 1987 年的一篇论文中提出该模型以来，人们已对其研究了数十年。沙堆演化的预测问题在物理学、计算机科学和数学领域受到广泛关注，这既是因为它具有优美的代数结构，也是因为它与负载均衡、内扩散限制聚集等模型的去随机化等应用密切相关。沙堆模型还与许多其他模型和物理现象有关，例如转子路由模型、雪崩模型。\n\n在沙堆模型中，给定一个无向图 $G$，其顶点编号为 $1$ 到 $n$。同时给定 $n$ 个整数 $a_1, a_2, \\cdots, a_n$，其中 $a_i$ 表示顶点 $i$ 上初始放置的筹码数量。每一轮，我们任意选择一个顶点 $v$，要求 $v$ 上的筹码数不少于与 $v$ 相连的边数，记该边数为 $d_v$。$v$ 的每个相邻顶点都会从 $v$ 获得一枚筹码，因此 $v$ 会失去 $d_v$ 枚筹码。这个过程称为触发或倾倒。触发操作会不断进行，直到不存在筹码数至少为 $d_v$ 的顶点 $v$。\n\n可以证明，触发的顺序不会影响最终结果。同时，触发过程也可能永远不会终止。这样的实例称为“常返”的。现在给定一个完全图以及各顶点的初始筹码数，请判断该实例是否常返。如果不是，请分别输出各顶点最终的筹码数。\n\n团（也称完全图）是指任意两个顶点之间都有一条边相连的图。\n\n## 输入格式\n\n每个测试文件中只有一组测试数据。\n\n输入的第一行包含一个整数 $n$ ($2 \\leq n \\leq 5 \\times 10^5$)，表示完全图的顶点数。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\cdots, a_n$ ($0 \\leq a_i \\leq 10^9$)，其中 $a_i$ 表示顶点 $i$ 上初始放置的筹码数量。\n\n## 输出格式\n\n输出一行。如果给定沙堆实例的触发过程会终止，输出 $n$ 个整数，以空格分隔，其中第 $i$ 个整数表示第 $i$ 个顶点最终的筹码数。否则，输出 \"Recurrent\"（不含引号）。\n\n请勿在每行末尾输出多余的空格，否则你的程序可能被判为错误！\n\n## 说明\n\n对于第一组样例：\n\n- 最开始只能选择顶点 $1$。操作后，各顶点的筹码数变为 $\\{1, 1, 4, 1, 4\\}$。\n- 此时可以选择顶点 $3$ 或 $5$，因为它们都至少有 $4$ 枚筹码。我们选择顶点 $3$，各顶点的筹码数变为 $\\{2, 2, 0, 2, 5\\}$。选择顶点 $5$ 也会得到相同的最终结果。\n- 接下来选择顶点 $5$。各顶点的筹码数变为 $\\{3, 3, 1, 3, 1\\}$。此时没有任何顶点的筹码数至少为 $4$，因此触发过程终止。\n\n对于第二组样例，我们可以反复选择顶点 $1$ 和 $2$。触发过程永远不会终止。",
   "samples": [
     {
       "input": "5\n5 0 3 0 3\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:35:07.308Z"
+  "fetchedAt": "2026-12-07T03:35:07.308Z",
+  "translatedAt": "2026-12-07T04:47:52.903Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

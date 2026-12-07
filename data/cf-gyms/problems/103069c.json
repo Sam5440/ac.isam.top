@@ -1,0 +1,32 @@
+{
+  "id": "103069c",
+  "platform": "cf-gyms",
+  "contestId": 103069,
+  "index": "C",
+  "title": "C Random Shuffle",
+  "titleZh": "随机打乱",
+  "url": "https://codeforces.com/gym/103069/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Prof. Pang is selecting teams that advance to the world final contest. As the regionals are cancelled, he uses random shuffle to rank the teams. There are $n$ teams in total. His code is as follows:\n\n```text\nuint64_t x;//uint64_t represents 64-bit unsigned integer\nint n;\nuint64_t rand() {//this is a xor-shift random generator\n    x ^= x << 13;\n    x ^= x >> 7;\n    x ^= x << 17;\n    return x;\n}\nint main() {\n    cin >> n;\n    cin >> x;\n    for (int i = 1; i <= n; i++) {//random shuffle [1, 2,..., n]\n        a[i] = i;\n        swap(a[i], a[rand() % i + 1]);\n    }\n    for (int i = 1; i <= n; i++) {//print the result\n        cout << a[i] << (i == n ? '\\n' : ' ');\n    }\n}\n```\n\nHe compiled and ran his code and then entered $n$ and some special nonnegative integer $x$. He printed the result on paper.\n\nOne day later, Prof. Pang forgot his choice for $x$. You are given the result of the code and the integer $n$. Please recover the number $x$ that Prof. Pang had entered.\n\n## Input\n\nThe first line contains a single integer $n$ ($50 \\le n \\le 100000$) – the number of teams.\n\nThe next line contains $n$ integers – the result printed by Prof. Pang’s code. It is guaranteed that the result is correct, i.e., there exists an integer $x$ ($0 \\le x \\le 2^{64} - 1$) that leads to the result.\n\n## Output\n\nOutput the integer $x$ ($0 \\le x \\le 2^{64} - 1$) Prof. Pang had entered. If there are multiple possible $x$’s, print any one.\n\n## Note\n\nNote that the second line of the sample input is wrapped to fit in the width of page.",
+  "statementZhMd": "Pang 教授正在选拔晋级世界总决赛的队伍。由于区域赛被取消，他使用随机打乱的方式为队伍排名。共有 $n$ 支队伍。他的代码如下：\n\n```text\nuint64_t x;//uint64_t represents 64-bit unsigned integer\nint n;\nuint64_t rand() {//this is a xor-shift random generator\n    x ^= x << 13;\n    x ^= x >> 7;\n    x ^= x << 17;\n    return x;\n}\nint main() {\n    cin >> n;\n    cin >> x;\n    for (int i = 1; i <= n; i++) {//random shuffle [1, 2,..., n]\n        a[i] = i;\n        swap(a[i], a[rand() % i + 1]);\n    }\n    for (int i = 1; i <= n; i++) {//print the result\n        cout << a[i] << (i == n ? '\\n' : ' ');\n    }\n}\n```\n\n他编译并运行了这段代码，然后输入了 $n$ 和某个特殊的非负整数 $x$。他将结果打印在纸上。\n\n一天后，Pang 教授忘记了自己选择的 $x$。给定代码的输出结果以及整数 $n$，请还原 Pang 教授当时输入的数 $x$。\n\n## 输入格式\n\n第一行包含一个整数 $n$ ($50 \\le n \\le 100000$)——队伍的数量。\n\n下一行包含 $n$ 个整数——Pang 教授的代码打印出的结果。保证该结果是正确的，即存在一个整数 $x$ ($0 \\le x \\le 2^{64} - 1$)，能够产生该结果。\n\n## 输出格式\n\n输出 Pang 教授当时输入的整数 $x$ ($0 \\le x \\le 2^{64} - 1$)。如果有多个可能的 $x$，输出任意一个即可。\n\n## 说明\n\n请注意，样例输入的第二行为适应页面宽度而进行了折行。",
+  "pdfRawStatementMd": "Random Shuffle\n     Input file:          standard input\n     Output file:         standard output\n     Time limit:          1 second\n     Memory limit:        256 megabytes\n\nProf. Pang is selecting teams that advance to the world final contest. As the regionals are cancelled, he\nuses random shuffle to rank the teams. There are n teams in total. His code is as follows:\nuint64_t x;//uint64_t represents 64-bit unsigned integer\nint n;\nuint64_t rand() {//this is a xor-shift random generator\n    x ^= x << 13;\n    x ^= x >> 7;\n    x ^= x << 17;\n    return x;\n}\nint main() {\n    cin >> n;\n    cin >> x;\n    for (int i = 1; i <= n; i++) {//random shuffle [1, 2,..., n]\n        a[i] = i;\n        swap(a[i], a[rand() % i + 1]);\n    }\n    for (int i = 1; i <= n; i++) {//print the result\n        cout << a[i] << (i == n ? ’\\n’ : ’ ’);\n    }\n}\nHe compiled and ran his code and then entered n and some special nonnegative integer x. He printed the\nresult on paper.\nOne day later, Prof. Pang forgot his choice for x. You are given the result of the code and the integer n.\nPlease recover the number x that Prof. Pang had entered.\n\nInput\nThe first line contains a single integer n (50 ≤ n ≤ 100000) – the number of teams.\nThe next line contains n integers – the result printed by Prof. Pang’s code. It is guaranteed that the result\nis correct, i.e., there exists an integer x (0 ≤ x ≤ 264 − 1) that leads to the result.\n\nOutput\nOutput the integer x (0 ≤ x ≤ 264 − 1) Prof. Pang had entered. If there are multiple possible x’s, print\nany one.\n\nExample\n                standard input                               standard output\n 50                                               16659580358178468547\n 36 22 24 21 27 50 28 14 25 34 18 43 47\n 13 30 7 10 48 20 16 29 9 8 15 3 31 12\n 38 19 49 37 1 46 32 4 44 11 35 6 33 26\n 5 45 17 39 40 2 23 42 41\n\n\n                                                 Page 1 of 2\n\n\nNote\nNote that the second line of the sample input is wrapped to fit in the width of page.\n\n\n                                               Page 2 of 2",
+  "statementPdf": "https://codeforces.com/gym/103069/problem/C",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "50\n36 22 24 21 27 50 28 14 25 34 18 43 47\n13 30 7 10 48 20 16 29 9 8 15 3 31 12\n38 19 49 37 1 46 32 4 44 11 35 6 33 26\n5 45 17 39 40 2 23 42 41\n",
+      "output": "16659580358178468547\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:17:49.413Z",
+  "pdfFormattedAt": "2026-12-07T05:18:11.430Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T06:02:51.438Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 106697,
   "index": "C",
   "title": "Finding Cyclic Isomorphism",
-  "titleZh": null,
+  "titleZh": "寻找循环同构",
   "url": "https://codeforces.com/gym/106697/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 4000,
   "memoryLimitMb": 1024,
   "statementMd": "*Colin has been learning isomorphism theory recently and tries to apply it to string problems!*\n\nDefine two strings $S, T$ to be **cyclically isomorphic** if and only if they satisfy all the following conditions:\n\n- their lengths are equal, i.e., $|S|=|T|$;\n- there exists an integer $i\\in[0,|S|)$ such that if we cyclically right-shift $S$ for $i$ times, the resulting string $S'=T$.\n\nFor example, strings `abcb` and `babc` are cyclically isomorphic since we can cyclically right-shift the first string once to get the second string.\n\nNow you are given $n$ non-empty pattern strings $S_1,S_2,\\cdots,S_n$, and another non-empty text string $T$.\n\nColin raises $q$ questions; each question is described by an interval $[l_i, r_i]~(1\\le l_i \\lt r_i\\le |T|)$. Colin wants to know how many integers $x$ satisfy all the following conditions:\n\n- $x\\in [l_i,\\min(|T|+l_i-r_i+1,r_i-1)]$\n- $T[l_i,x-1]=T[r_i,x+r_i-l_i-1]$\n- $T[x,r_i-1]$ is cyclically isomorphic with at least one of $S_1,S_2,\\cdots,S_n$.\n\nRecall that $|T|$ represents the length of string $T$, and $T[a, b]~(1\\le a\\le b\\le |T|)$ represents the substring of $T$ from the $a$-th character to the $b$-th character(including both boundaries). $T[a, b]~(a \\gt b)$ represents an empty string, and empty strings are always equal.\n\n## Input\n\nThe first line contains two integers $n,q~(1\\le n\\le 5\\times 10^5, 1\\le q\\le 10^6)$, representing the number of pattern strings and the number of questions.\n\nFor the following $n$ lines, each line contains a non-empty string $S_i$ consisting of lowercase letters, representing the $i$-th pattern string. It's guaranteed that $\\sum_{i=1}^n |S_i|\\le 5\\times 10^5$.\n\nThe following line contains a non-empty string $T~(2\\le |T|\\le 10^6)$ consisting of lowercase letters.\n\nFor the following $q$ lines, each line contains two integers $l_i, r_i~(1\\le l_i \\lt r_i\\le |T|)$, describing the $i$-th question.\n\n## Output\n\nOutput $q$ lines; the $i$-th line contains a single integer, representing the answer for the $i$-th question.",
-  "statementZhMd": null,
+  "statementZhMd": "*Colin 最近一直在学习同构理论，并尝试将其应用于字符串问题！*\n\n定义两个字符串 $S, T$ **循环同构**，当且仅当它们满足以下所有条件：\n\n- 它们的长度相等，即 $|S|=|T|$；\n- 存在一个整数 $i\\in[0,|S|)$，使得将 $S$ 循环右移 $i$ 次后得到的字符串 $S'=T$。\n\n例如，字符串 `abcb` 和 `babc` 循环同构，因为将第一个字符串循环右移一次即可得到第二个字符串。\n\n现在给定 $n$ 个非空模式串 $S_1,S_2,\\cdots,S_n$，以及另一个非空文本串 $T$。\n\nColin 提出了 $q$ 个询问，每个询问由一个区间 $[l_i, r_i]~(1\\le l_i \\lt r_i\\le |T|)$ 描述。Colin 想知道，有多少个整数 $x$ 满足以下所有条件：\n\n- $x\\in [l_i,\\min(|T|+l_i-r_i+1,r_i-1)]$\n- $T[l_i,x-1]=T[r_i,x+r_i-l_i-1]$\n- $T[x,r_i-1]$ 与 $S_1,S_2,\\cdots,S_n$ 中的至少一个字符串循环同构。\n\n回顾一下，$|T|$ 表示字符串 $T$ 的长度，$T[a, b]~(1\\le a\\le b\\le |T|)$ 表示 $T$ 中从第 $a$ 个字符到第 $b$ 个字符的子串（包含两个端点）。$T[a, b]~(a \\gt b)$ 表示空串，且空串总是相等的。\n\n## 输入格式\n\n第一行包含两个整数 $n,q~(1\\le n\\le 5\\times 10^5, 1\\le q\\le 10^6)$，分别表示模式串的数量和询问的数量。\n\n接下来 $n$ 行，每行包含一个由小写字母组成的非空字符串 $S_i$，表示第 $i$ 个模式串。保证 $\\sum_{i=1}^n |S_i|\\le 5\\times 10^5$。\n\n接下来一行包含一个由小写字母组成的非空字符串 $T~(2\\le |T|\\le 10^6)$。\n\n接下来 $q$ 行，每行包含两个整数 $l_i, r_i~(1\\le l_i \\lt r_i\\le |T|)$，描述第 $i$ 个询问。\n\n## 输出格式\n\n输出 $q$ 行，第 $i$ 行包含一个整数，表示第 $i$ 个询问的答案。",
   "samples": [
     {
       "input": "5 5\nbaab\naa\naaab\nab\nabaaa\nbbaabababb\n7 9\n1 4\n3 7\n7 9\n5 10\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:39:51.802Z"
+  "fetchedAt": "2026-12-07T04:39:51.802Z",
+  "translatedAt": "2026-12-07T04:56:03.906Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

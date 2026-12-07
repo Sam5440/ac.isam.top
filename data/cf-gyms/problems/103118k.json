@@ -1,0 +1,26 @@
+{
+  "id": "103118k",
+  "platform": "cf-gyms",
+  "contestId": 103118,
+  "index": "K",
+  "title": "Piggy Calculator",
+  "titleZh": "Piggy 的计算器",
+  "url": "https://codeforces.com/gym/103118/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "Piggy is developing a fantastic calculator. This calculator innovatively invents a binary operator symbol that perfectly mixes addition and multiplication, which we call $\\odot^k$ ($k$ is a positive integer).\n\nThe value of $a \\odot^k b$ is equal to $(a + b) \\times k$. The precedence between operators is that the higher the $k$, the higher the priority. The higher priority goes first. For example, $\\odot^7$ has a higher priority than $\\odot^6$, so you must calculate $\\odot^7$ before $\\odot^6$. The operators are left-associative. Between the operators with the same priority, you should calculate them from left to right. For example, in the expression $1 \\odot^1 2 \\odot^1 3$, you must calculate $1 \\odot^1 2$ firstly.\n\nNow, Piggy wants to ask you to help him implement a function. There is an expression with $n$ numbers and $n - 1$ $\\odot^k$ operators. At the same time, there are $q$ queries, each of them shaped as $(L, R)$ $(1 \\le L \\le R \\le n)$. You need to calculate the result of the sub-expression formed by the $L$-th number to the $R$-th number.\n\n## Input\n\nThe first line contains one positive integer $n$ $(2 \\le n \\le 3 \\cdot 10^5)$ – the length of the expression.\n\nThe second line contains $n$ positive integers $a_1, a_2, \\dots, a_n$ $(1 \\le i \\le n, 1 \\le a_i \\le 10^6)$ – the $n$ numbers from left to right in the expression.\n\nThe third line contains $n-1$ positive integers $k_1, k_2, \\dots, k_{n-1}$ $(1 \\le i \\le n - 1, 1 \\le k_i \\le 10^6)$, where the $i$-th operator from left to right is $\\odot^{k_i}$ and is between the $i$-th number and the $i+1$-th number.\n\nThe forth line contains one positive integer $q$ $(1 \\le q \\le 3 \\cdot 10^5)$ – the number of queris.\n\nThe next $q$ lines describe the queries, where the $i$-th line contains two integers $L_i, R_i$ $(1 \\le L_i \\le R_i \\le n)$ that denote a query $(L_i, R_i)$.\n\n## Output\n\nFor each query, print an integer in one line – the result of the calculation. Since the answer may be very large, you only need to print the answer modulo $10^9+7$.\n\n## Note\n\nIn the first query, the equation is $1 \\odot^5 2 \\odot^2 3 \\odot^3 4 \\odot^4 5 = 15 \\odot^2 3 \\odot^3 4 \\odot^4 5 = 15 \\odot^2 3 \\odot^3 36 = 15 \\odot^2 117 = 264$.\n\nIn the second query, the equation is $2 \\odot^2 3 \\odot^3 4 = 2 \\odot^2 21 = 46$.",
+  "statementZhMd": "Piggy 正在开发一款神奇的计算器。这款计算器创造性地引入了一种二元运算符，将加法和乘法巧妙地结合在一起，我们将其记为 $\\odot^k$（$k$ 是正整数）。\n\n$a \\odot^k b$ 的值等于 $(a + b) \\times k$。运算符的优先级由 $k$ 决定：$k$ 越大，优先级越高。优先级高的运算先进行。例如，$\\odot^7$ 的优先级高于 $\\odot^6$，因此必须先计算 $\\odot^7$，再计算 $\\odot^6$。这些运算符具有左结合性，即优先级相同的运算应从左到右依次进行。例如，在表达式 $1 \\odot^1 2 \\odot^1 3$ 中，必须先计算 $1 \\odot^1 2$。\n\n现在，Piggy 想请你帮助他实现一个功能。有一个表达式，包含 $n$ 个数和 $n - 1$ 个 $\\odot^k$ 运算符。同时有 $q$ 次询问，每次询问的形式为 $(L, R)$ $(1 \\le L \\le R \\le n)$。你需要计算从第 $L$ 个数到第 $R$ 个数所构成的子表达式的值。\n\n## 输入格式\n\n第一行包含一个正整数 $n$ $(2 \\le n \\le 3 \\cdot 10^5)$，表示表达式的长度。\n\n第二行包含 $n$ 个正整数 $a_1, a_2, \\dots, a_n$ $(1 \\le i \\le n, 1 \\le a_i \\le 10^6)$，表示表达式中从左到右的 $n$ 个数。\n\n第三行包含 $n-1$ 个正整数 $k_1, k_2, \\dots, k_{n-1}$ $(1 \\le i \\le n - 1, 1 \\le k_i \\le 10^6)$，其中从左到右的第 $i$ 个运算符为 $\\odot^{k_i}$，位于第 $i$ 个数和第 $i+1$ 个数之间。\n\n第四行包含一个正整数 $q$ $(1 \\le q \\le 3 \\cdot 10^5)$，表示询问次数。\n\n接下来 $q$ 行描述这些询问，其中第 $i$ 行包含两个整数 $L_i, R_i$ $(1 \\le L_i \\le R_i \\le n)$，表示一次询问 $(L_i, R_i)$。\n\n## 输出格式\n\n对于每次询问，输出一行一个整数，表示计算结果。由于答案可能很大，你只需输出答案对 $10^9+7$ 取模后的结果。\n\n## 说明\n\n在第一次询问中，计算过程为 $1 \\odot^5 2 \\odot^2 3 \\odot^3 4 \\odot^4 5 = 15 \\odot^2 3 \\odot^3 4 \\odot^4 5 = 15 \\odot^2 3 \\odot^3 36 = 15 \\odot^2 117 = 264$。\n\n在第二次询问中，计算过程为 $2 \\odot^2 3 \\odot^3 4 = 2 \\odot^2 21 = 46$。",
+  "samples": [
+    {
+      "input": "5\n1 2 3 4 5\n5 2 3 4\n2\n1 5\n2 4\n",
+      "output": "264\n46\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:12:27.143Z",
+  "translatedAt": "2026-12-07T05:52:24.650Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

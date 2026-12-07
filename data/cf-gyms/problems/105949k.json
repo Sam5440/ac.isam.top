@@ -4,7 +4,7 @@
   "contestId": 105949,
   "index": "K",
   "title": "Point Divide and Conquer",
-  "titleZh": null,
+  "titleZh": "点分治",
   "url": "https://codeforces.com/gym/105949/problem/K",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 256,
   "statementMd": "For a tree $T$ with $n$ vertices (without a root), numbered $1, 2, \\ldots, n$, Little A operates on it according to the permutation $p_1, p_2, \\ldots, p_n$ to obtain a rooted tree $T'$ as follows:\n\n1. Find the vertex $x$ in the tree $T$ that appears first in the permutation $p_1, p_2, \\ldots, p_n$.\n2. Remove $x$ from $T$ and add $x$ to $T'$ as the root of $T'$.\n3. The remaining vertices in $T$ form several connected components $T_1, T_2, \\ldots, T_k$ (where $k$ may be $0$), each of which is still an unrooted tree. For each unrooted tree $T_i$, operate on it to obtain the rooted tree $T'_i$.\n4. Add each rooted tree $T'_i$ to $T'$ and set the parent of the root of $T'_i$ to be $x$.\n\nNow given a tree $T$ and the operation permutation $p_1, p_2, \\ldots, p_n$, Little A wants to find the parent of each vertex in the rooted tree $T'$ obtained after operating on $T$ according to the permutation $p_1, p_2, \\ldots, p_n$.\n\n## Input\n\nThe first line contains a positive integer $T$ $(1 \\leq T \\leq 10^4)$, indicating the number of test cases.\n\nFor each test case, the first line contains an integer $n$ $(1 \\leq n \\leq 10^5)$ representing the number of vertices in the tree.\n\nThe second line contains $n$ integers $p_1, p_2, \\ldots, p_n$ $(1 \\leq p_i \\leq n, \\forall i \\neq j, p_i \\neq p_j)$, representing the permutation.\n\nThe next $n-1$ lines each contain two integers $x, y$ $(1 \\leq x, y \\leq n, x \\neq y)$, representing an edge in the tree.\n\nIt is guaranteed that the sum of $n$ across all test cases does not exceed $10^6$.\n\n## Output\n\nFor each test case, output a line with $n$ integers, where the $i$-th integer represents the parent of vertex $i$ in the rooted tree $T'$ obtained after the operation. If vertex $i$ is the root, then its parent is denoted by $0$.\n\n## Note\n\nFor the first sample case, first $p_1=2$, so the root of $T'$ is $2$, and $T$ is divided into connected components $T_1=\\{2\\}, T_2=\\{3\\}$. Thus, both $2$ and $3$ have $2$ as their parent in $T'$.\n\nFor the second sample case, first $p_1=2$, so the root of $T'$ is $2$, and $T$ is divided into connected components $T_1=\\{1,3\\}, T_2=\\{4\\}, T_3=\\{5\\}$. Both $T_2$ and $T_3$ are trees consisting of single vertices, so both $4$ and $5$ have $2$ as their parent in $T'$; for $T_1=\\{1,3\\}$, since $1$ appears earlier in the sequence $p$ ($p_2=1, p_5=3$), the root of $T_1'$ is $1$, so the parent of $1$ in $T'$ is $2$, and the parent of $3$ in $T'$ is $1$.\n\nFor the third sample case, first $p_1=1$, so the root of $T'$ is $1$, and $T$ is divided into connected components $T_1=\\{2,4,5\\}, T_2=\\{3\\}$. $T_2$ is a tree consisting of a single vertex, so the parent of $3$ in $T'$ is $1$; for $T_1=\\{2,4,5\\}$, since $2$ appears earlier in the sequence $p$ ($p_2=2, p_4=4, p_5=5$), the root of $T_1'$ is $2$, so the parent of $2$ in $T'$ is $1$. Continuing to split, $4$ and $5$ each form separate subtrees, and their parents in $T'$ are both $2$.",
-  "statementZhMd": null,
+  "statementZhMd": "对于一棵有 $n$ 个顶点的无根树 $T$，顶点编号为 $1, 2, \\ldots, n$，小 A 按照排列 $p_1, p_2, \\ldots, p_n$ 对其进行如下操作，得到一棵有根树 $T'$：\n\n1. 找出树 $T$ 中在排列 $p_1, p_2, \\ldots, p_n$ 中最先出现的顶点 $x$。\n2. 从 $T$ 中删除 $x$，并将 $x$ 加入 $T'$，作为 $T'$ 的根。\n3. $T$ 中剩余的顶点形成若干个连通分量 $T_1, T_2, \\ldots, T_k$（其中 $k$ 可以为 $0$），每个连通分量仍是一棵无根树。对每棵无根树 $T_i$ 递归执行上述操作，得到有根树 $T'_i$。\n4. 将每棵有根树 $T'_i$ 加入 $T'$，并将 $T'_i$ 的根的父节点设为 $x$。\n\n现在给定一棵树 $T$ 和操作排列 $p_1, p_2, \\ldots, p_n$，小 A 想求出按照排列 $p_1, p_2, \\ldots, p_n$ 对 $T$ 进行操作后，得到的有根树 $T'$ 中每个顶点的父节点。\n\n## 输入格式\n\n第一行包含一个正整数 $T$ $(1 \\leq T \\leq 10^4)$，表示测试用例的数量。\n\n对于每个测试用例，第一行包含一个整数 $n$ $(1 \\leq n \\leq 10^5)$，表示树的顶点数。\n\n第二行包含 $n$ 个整数 $p_1, p_2, \\ldots, p_n$ $(1 \\leq p_i \\leq n, \\forall i \\neq j, p_i \\neq p_j)$，表示排列。\n\n接下来 $n-1$ 行，每行包含两个整数 $x, y$ $(1 \\leq x, y \\leq n, x \\neq y)$，表示树中的一条边。\n\n保证所有测试用例的 $n$ 之和不超过 $10^6$。\n\n## 输出格式\n\n对于每个测试用例，输出一行 $n$ 个整数，其中第 $i$ 个整数表示操作后得到的有根树 $T'$ 中顶点 $i$ 的父节点。如果顶点 $i$ 是根，则用 $0$ 表示其父节点。\n\n## 说明\n\n对于第一个样例，首先有 $p_1=2$，因此 $T'$ 的根为 $2$，而 $T$ 被划分为连通分量 $T_1=\\{2\\}, T_2=\\{3\\}$。因此，$2$ 和 $3$ 在 $T'$ 中的父节点均为 $2$。\n\n对于第二个样例，首先有 $p_1=2$，因此 $T'$ 的根为 $2$，而 $T$ 被划分为连通分量 $T_1=\\{1,3\\}, T_2=\\{4\\}, T_3=\\{5\\}$。$T_2$ 和 $T_3$ 都是仅包含一个顶点的树，因此 $4$ 和 $5$ 在 $T'$ 中的父节点均为 $2$；对于 $T_1=\\{1,3\\}$，由于 $1$ 在序列 $p$ 中出现得更早（$p_2=1, p_5=3$），所以 $T_1'$ 的根为 $1$，因此 $1$ 在 $T'$ 中的父节点为 $2$，而 $3$ 在 $T'$ 中的父节点为 $1$。\n\n对于第三个样例，首先有 $p_1=1$，因此 $T'$ 的根为 $1$，而 $T$ 被划分为连通分量 $T_1=\\{2,4,5\\}, T_2=\\{3\\}$。$T_2$ 是一棵仅包含一个顶点的树，因此 $3$ 在 $T'$ 中的父节点为 $1$；对于 $T_1=\\{2,4,5\\}$，由于 $2$ 在序列 $p$ 中出现得更早（$p_2=2, p_4=4, p_5=5$），所以 $T_1'$ 的根为 $2$，因此 $2$ 在 $T'$ 中的父节点为 $1$。继续划分后，$4$ 和 $5$ 各自形成一棵独立的子树，它们在 $T'$ 中的父节点均为 $2$。",
   "samples": [
     {
       "input": "3\n3\n2 3 1\n1 2\n2 3\n5\n2 1 4 5 3\n1 2\n1 3\n2 4\n2 5\n5\n1 2 3 4 5\n1 2\n1 3\n2 4\n2 5\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:27:55.215Z"
+  "fetchedAt": "2026-12-07T04:27:55.215Z",
+  "translatedAt": "2026-12-07T04:58:01.282Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

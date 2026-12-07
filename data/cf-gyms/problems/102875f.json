@@ -1,0 +1,26 @@
+{
+  "id": "102875f",
+  "platform": "cf-gyms",
+  "contestId": 102875,
+  "index": "F",
+  "title": "Flee from Maze",
+  "titleZh": "逃离迷宫",
+  "url": "https://codeforces.com/gym/102875/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 10000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Little Rabbit is trapped in a maze, which can be represented as a grid with $n$ rows and $m$ columns. Some blocks of the maze are empty lands, and some are walls. Little Rabbit can only step on empty lands. He cannot step on walls or outside the maze.\n\nNot knowing where to go, Little Rabbit decides to follow a fixed pattern. The pattern is given as a string $s$ of length $l$, which contains only `L`, `R`, `D` and `U`. We use $(x,y)$ to represent a block in the $x$-th row and the $y$-th column. The meanings of `L`, `R`, `D` and `U` are as follows.\n\n- `L`: Move from $(x,y)$ to $(x,y-1)$.\n- `R`: Move from $(x,y)$ to $(x,y+1)$.\n- `D`: Move from $(x,y)$ to $(x+1,y)$.\n- `U`: Move from $(x,y)$ to $(x-1,y)$.\n\nGiven a certain maze and a certain pattern $s$, there are $q$ queries. In each query, $x_1,y_1,z,x_2,y_2,a,b$ are given. In the beginning, Little Rabbit is located at $(x_1,y_1)$. Little Rabbit will start from $s_z$, and follow the pattern cyclically and infinitely as $s_z,s_{z+1},\\cdots,s_l,s_1,s_2,\\cdots,s_l,s_1,s_2,\\cdots$. If a movement is invalid (such as moving into a wall or outside the maze), he will just stay at the current position, which is also considered as a step. You need to tell Little Rabbit the number of integers $u$ in $[a, b]$, such that he is located at $(x_2, y_2)$ after the $u$-th step. As a special case, it is considered that he is located at $(x_1, y_1)$ after the $0$-th step.\n\n## Input\n\nThe first line of the input contains an integer $T$ $(1 \\le T \\le 10)$ — the number of test cases.\n\nThe first line of each test case contains three integers $n,m,q$ $(1 \\le n,m \\le 30, 1 \\le q \\le 3\\cdot 10^5)$ — the number of rows, columns and queries.\n\nThen in the next $n$ lines, each line contains a string of length $m$, which contains only `.` and `*`. If the $y$-th character of the $x$-th string is `*`, the block $(x,y)$ is a wall. Otherwise, the block $(x,y)$ is an empty land.\n\nThen the next line contains a string of length $l$ $(1 \\le l \\le 5000)$, which contains only `L`, `R`, `D` and `U`, indicating the fixed pattern.\n\nThen in the next $q$ lines, each line contains seven integers $x_1,y_1,z,x_2,y_2,a,b$ $(1 \\le x_1,x_2 \\le n$, $1 \\le y_1,y_2 \\le m$, $1 \\le z \\le l$, $0 \\le a\\le b \\le 10^9)$, indicating a query.\n\n## Output\n\nThe output of the $x$-th test case begins with `Case #x:` in a single line.\n\nThen in the next $q$ lines, the $i$-th line contains an integer indicating the answer of the $i$-th query.",
+  "statementZhMd": "小兔子被困在一个迷宫中，这个迷宫可以表示为一个 $n$ 行 $m$ 列的网格。迷宫中的一些格子是空地，另一些是墙。小兔子只能在空地上移动，不能走进墙内或走出迷宫。\n\n由于不知道该往哪里走，小兔子决定按照一个固定的模式移动。该模式由一个长度为 $l$ 的字符串 $s$ 给出，其中仅包含 `L`、`R`、`D` 和 `U`。我们用 $(x,y)$ 表示第 $x$ 行第 $y$ 列的格子。`L`、`R`、`D` 和 `U` 的含义如下。\n\n- `L`：从 $(x,y)$ 移动到 $(x,y-1)$。\n- `R`：从 $(x,y)$ 移动到 $(x,y+1)$。\n- `D`：从 $(x,y)$ 移动到 $(x+1,y)$。\n- `U`：从 $(x,y)$ 移动到 $(x-1,y)$。\n\n给定一个迷宫和一个移动模式 $s$，共有 $q$ 次询问。每次询问给出 $x_1,y_1,z,x_2,y_2,a,b$。初始时，小兔子位于 $(x_1,y_1)$。他会从 $s_z$ 开始，按照 $s_z,s_{z+1},\\cdots,s_l,s_1,s_2,\\cdots,s_l,s_1,s_2,\\cdots$ 的顺序无限循环执行移动模式。如果某次移动不合法（例如走进墙内或走出迷宫），他会停留在当前位置，这也算作一步。你需要告诉小兔子，在 $[a, b]$ 中有多少个整数 $u$，使得他在第 $u$ 步后位于 $(x_2, y_2)$。特别地，认为他在第 $0$ 步后位于 $(x_1, y_1)$。\n\n## 输入格式\n\n输入的第一行包含一个整数 $T$ $(1 \\le T \\le 10)$，表示测试用例的数量。\n\n每个测试用例的第一行包含三个整数 $n,m,q$ $(1 \\le n,m \\le 30, 1 \\le q \\le 3\\cdot 10^5)$，分别表示迷宫的行数、列数和询问次数。\n\n接下来 $n$ 行，每行包含一个长度为 $m$ 的字符串，其中仅包含 `.` 和 `*`。如果第 $x$ 个字符串的第 $y$ 个字符为 `*`，则格子 $(x,y)$ 是墙；否则，格子 $(x,y)$ 是空地。\n\n接下来一行包含一个长度为 $l$ $(1 \\le l \\le 5000)$ 的字符串，其中仅包含 `L`、`R`、`D` 和 `U`，表示固定的移动模式。\n\n接下来 $q$ 行，每行包含七个整数 $x_1,y_1,z,x_2,y_2,a,b$ $(1 \\le x_1,x_2 \\le n$, $1 \\le y_1,y_2 \\le m$, $1 \\le z \\le l$, $0 \\le a\\le b \\le 10^9)$，表示一次询问。\n\n## 输出格式\n\n对于第 $x$ 个测试用例，首先单独输出一行 `Case #x:`。\n\n接下来输出 $q$ 行，第 $i$ 行包含一个整数，表示第 $i$ 次询问的答案。",
+  "samples": [
+    {
+      "input": "1\n3 3 3\n...\n.*.\n...\nRRDDLLUU\n1 1 1 3 3 1 1000\n1 1 1 3 3 4 4\n3 3 1 1 1 1 1000\n",
+      "output": "Case #1:\n125\n1\n125\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:08:21.984Z",
+  "translatedAt": "2026-12-07T06:07:31.713Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

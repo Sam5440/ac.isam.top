@@ -4,7 +4,7 @@
   "contestId": 105161,
   "index": "C",
   "title": "Radio Direction Finding",
-  "titleZh": null,
+  "titleZh": "无线电测向",
   "url": "https://codeforces.com/gym/105161/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 1024,
   "statementMd": "**This is an interactive problem.**\n\nRadio direction finding, also known as radio orienteering or radio fox hunting, is a sport that combines radio technology with outdoor navigation. Participants use specialized receivers to locate hidden radio transmitters, testing their sense of direction and radio operation skills.\n\nA university offers a PE course in radio direction finding. During the final exam, the teacher takes the students to a local tourist attraction. The map of the attraction can be considered as a cycle of $n$ points ($n$ is an odd number), numbered clockwise as $1,2,\\ldots,n$. The teacher has previously buried two transmitters at two different points and given you a radio receiver.\n\nThis receiver is special; each time it receives a signal, you need to manually press a button on the receiver, and then the receiver will tell you the sum of the shortest distances from these two transmitters to your current location (distance is defined as the number of edges traversed). The passing criterion for the final exam is to find the positions of these two transmitters using the receiver no more than $40$ times.\n\nNow, please write an interactive program to successfully pass the final exam.\n\n## Interaction\n\nFirst, read a positive integer $T$ ($1 \\le T \\le 10^3$) from the standard input, indicating the number of test cases.\n\nFor each test case, first read a positive integer $n$ ($3 \\le n \\le 10^9$, and $n$ is odd) from the standard input, indicating the number of points in the cycle.\n\nThen, start the interaction process. Each time you interact, you can output the following two types of data to the standard output:\n\n- `? x`: Indicates that you are using the receiver at point $x$, and then your program needs to read an integer $dist$ from the standard input, indicating the sum of the shortest distances from the two transmitters to point $x$. You need to ensure that $1 \\le x \\le n$.\n- For each set of data, the `? x` operation should not exceed $40$ times. If you inquire more than the specified number of times, the interactor will immediately end and you will receive a \"Wrong Answer\" verdict.\n- `! x y`: Indicates your answer, i.e., the points where the two transmitters are located (order does not matter) are at $x$ and $y$. In this case:\n- If your output format is correct and the answer is correct, the interactor will immediately move on to the next test case;\n  - Otherwise, if your output format is incorrect or the answer is incorrect, the interactor will immediately end and you will receive a \"Wrong Answer\" verdict.\n\nNote: Each output needs to include a line break and flush the buffer, otherwise you may get unexpected results other than the correct answer. To flush the buffer, you can:\n\n- For C or C++, use `fflush(stdout)` or `cout.flush()`.\n- For Java, use `System.out.flush()`.\n- For Python, use `stdout.flush()`.\n\n## Note\n\nThe first sample is as shown in the following figure, with hidden points at $1$ and $2$:\n\n![image](https://espresso.codeforces.com/e6c4025994df593060967d43091dd3b2d5c9fc2c.png)\n\n- Inquire `? 1`, the corresponding sum of shortest distances is $0+1=1$;\n- Inquire `? 2`, the corresponding sum of shortest distances is $1+0=1$;\n- Inquire `? 3`, the corresponding sum of shortest distances is $1+1=2$;\n- Finally, output `! 1 2`, the answer is correct.",
-  "statementZhMd": null,
+  "statementZhMd": "**这是一道交互题。**\n\n无线电测向，也称为无线电定向或无线电猎狐，是一项将无线电技术与户外定向相结合的运动。参与者使用专用接收机寻找隐藏的无线电发射机，以此考验自己的方向感和无线电操作技能。\n\n某大学开设了一门无线电测向体育课。期末考试时，老师将学生带到当地的一处景区。景区地图可以看作由 $n$ 个点组成的环（$n$ 为奇数），这些点按顺时针方向编号为 $1,2,\\ldots,n$。老师事先在两个不同的点埋下了两台发射机，并给了你一台无线电接收机。\n\n这台接收机很特殊：每次接收信号时，你都需要手动按下接收机上的按钮，随后接收机会告诉你这两台发射机到你当前位置的最短距离之和（距离定义为经过的边数）。期末考试的及格标准是使用接收机不超过 $40$ 次，找出这两台发射机的位置。\n\n现在，请编写一个交互程序，顺利通过期末考试。\n\n## 交互\n\n首先，从标准输入读取一个正整数 $T$（$1 \\le T \\le 10^3$），表示测试用例的数量。\n\n对于每个测试用例，首先从标准输入读取一个正整数 $n$（$3 \\le n \\le 10^9$，且 $n$ 为奇数），表示环上的点数。\n\n然后开始交互。每次交互时，你可以向标准输出输出以下两种类型的数据：\n\n- `? x`：表示你在点 $x$ 使用接收机，随后你的程序需要从标准输入读取一个整数 $dist$，表示两台发射机到点 $x$ 的最短距离之和。你需要保证 $1 \\le x \\le n$。\n- 对于每组数据，`? x` 操作的次数不得超过 $40$ 次。如果询问次数超过规定次数，交互器将立即终止，你将得到“Wrong Answer”判定。\n- `! x y`：表示你的答案，即两台发射机所在的点分别为 $x$ 和 $y$（顺序不限）。此时：\n- 如果你的输出格式正确且答案正确，交互器将立即进入下一个测试用例；\n  - 否则，如果你的输出格式不正确或答案错误，交互器将立即终止，你将得到“Wrong Answer”判定。\n\n注意：每次输出都需要换行并刷新缓冲区，否则你可能得到正确答案以外的意外结果。你可以使用以下方法刷新缓冲区：\n\n- 对于 C 或 C++，使用 `fflush(stdout)` 或 `cout.flush()`。\n- 对于 Java，使用 `System.out.flush()`。\n- 对于 Python，使用 `stdout.flush()`。\n\n## 说明\n\n第一个样例如下图所示，隐藏的点为 $1$ 和 $2$：\n\n![image](https://espresso.codeforces.com/e6c4025994df593060967d43091dd3b2d5c9fc2c.png)\n\n- 询问 `? 1`，对应的最短距离之和为 $0+1=1$；\n- 询问 `? 2`，对应的最短距离之和为 $1+0=1$；\n- 询问 `? 3`，对应的最短距离之和为 $1+1=2$；\n- 最后输出 `! 1 2`，答案正确。",
   "samples": [
     {
       "input": "2\n3\n\n1\n\n1\n\n2\n\n5\n\n4\n\n3\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:38:40.082Z"
+  "fetchedAt": "2026-12-07T04:38:40.082Z",
+  "translatedAt": "2026-12-07T05:04:34.761Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

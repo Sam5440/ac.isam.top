@@ -1,0 +1,30 @@
+{
+  "id": "103729d",
+  "platform": "cf-gyms",
+  "contestId": 103729,
+  "index": "D",
+  "title": "Transition",
+  "titleZh": "变换",
+  "url": "https://codeforces.com/gym/103729/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Rarity is a Unicorn pony who is a famous fashion designer.\n\nOne day, she is designing an important uniform for Summer Sun Celebration, but the designs of floral patterns on it are always different from her intention. With hard endeavor, she comes up with a perfect idea and can't wait to test it on the uniform!\n\nNow Rarity wants to change the initial pattern $a$ to the new idea $b$. A pattern can be regarded as a string consisting only of '0' or '1'. It's guaranteed that pattern $a$ and $b$ have the same length.\n\nWe define the $i$-th character of a string $s$ as $s_i$, and the length of $s$ as $|s|$.\n\nShe could do the following operations any times:\n\n1. Choose two indices $i,j \\ (1\\le i \\lt j\\le |a|)$, then swap $a_i$ and $a_j$, which costs $j-i$ units of time.\n\n2. Choose an index $i\\ (1\\le i\\le |a|)$, then flip $a_i$ (i.e. change $a_i$ to $1$ if it's $0$ initially, vice versa), which costs $1$ unit of time.\n\nIt's easy for Rarity to find the minimum cost in changing $a$ to $b$, but how about the number of different legal **operation sets** (i.e. a set consists some operations) to get that in minimum cost?\n\nWe consider one operation set legal, if it has at least one operation order to change $a$ to $b$.\n\nWe consider two operation sets different, if and only if one operation exists in one set but not in another.\n\nWe consider two operations different, if and only if they choose different index set (i.e. different in size or element).\n\nSince the answer can be quite large, print it modulo $10^9+7$.\n\n## Input\n\nThe first line contains an integers $n\\ (1\\le n\\le 3\\times 10^5)$ - the length of string $a,b$.\n\nThe second line contains a string of length $n$ - represent as $a$.\n\nThe third line contains a string of length $n$ - represent as $b$.\n\n## Output\n\nOnly a single integer - the number of different operation sets modulo $10^9+7$.\n\n## Note\n\nWe will denote set $\\{i,j\\}$ as an operation $1$ that swaps $a_i$ and $a_j$, $\\{i\\}$ as an operation $2$ that flips $a_i$.\n\nFor the first test case, the minimum cost is $3$, and the possible operation set are $\\{\\{1,3\\},\\{4\\}\\}$, $\\{\\{1,2\\},\\{2,3\\},\\{4\\}\\}$ and $\\{\\{1\\},\\{3\\},\\{4\\}\\}$.\n\nFor the second test case, the minimum cost is $4$, and the possible operation set are $\\{\\{1,2\\},\\{3,4\\},\\{5\\},\\{6,7\\}\\}$, $\\{\\{1,2\\},\\{3\\},\\{4,5\\},\\{6,7\\}\\}$ and $\\{\\{1\\},\\{2,3\\},\\{4,5\\},\\{6,7\\}\\}$.",
+  "statementZhMd": "Rarity 是一匹独角兽小马，也是一位著名的时装设计师。\n\n一天，她正在为夏日节设计一套重要的制服，但制服上的花纹设计总是不合她的心意。经过一番努力，她想出了一个完美的方案，迫不及待地想在制服上试一试！\n\n现在，Rarity 想将初始图案 $a$ 变为新方案 $b$。一个图案可以看作一个仅由 '0' 和 '1' 组成的字符串。保证图案 $a$ 和 $b$ 的长度相同。\n\n我们用 $s_i$ 表示字符串 $s$ 的第 $i$ 个字符，用 $|s|$ 表示 $s$ 的长度。\n\n她可以执行以下操作任意多次：\n\n1. 选择两个下标 $i,j \\ (1\\le i \\lt j\\le |a|)$，然后交换 $a_i$ 和 $a_j$，耗时 $j-i$ 个单位。\n\n2. 选择一个下标 $i\\ (1\\le i\\le |a|)$，然后翻转 $a_i$（即若 $a_i$ 原本为 $0$，则将其变为 $1$；反之亦然），耗时 $1$ 个单位。\n\n对 Rarity 来说，求出将 $a$ 变为 $b$ 的最小耗时很容易，但有多少个不同的合法**操作集合**（即由若干操作组成的集合）能够以最小耗时完成这一变换呢？\n\n如果一个操作集合中的操作至少存在一种执行顺序，能够将 $a$ 变为 $b$，我们就称这个操作集合是合法的。\n\n两个操作集合不同，当且仅当存在某个操作属于其中一个集合，但不属于另一个集合。\n\n两个操作不同，当且仅当它们选择的下标集合不同（即集合的大小或元素不同）。\n\n由于答案可能很大，请输出答案对 $10^9+7$ 取模的结果。\n\n## 输入格式\n\n第一行包含一个整数 $n\\ (1\\le n\\le 3\\times 10^5)$，表示字符串 $a,b$ 的长度。\n\n第二行包含一个长度为 $n$ 的字符串，表示 $a$。\n\n第三行包含一个长度为 $n$ 的字符串，表示 $b$。\n\n## 输出格式\n\n输出一个整数，表示不同操作集合的数量对 $10^9+7$ 取模的结果。\n\n## 说明\n\n我们用集合 $\\{i,j\\}$ 表示交换 $a_i$ 和 $a_j$ 的操作 $1$，用 $\\{i\\}$ 表示翻转 $a_i$ 的操作 $2$。\n\n对于第一个测试用例，最小耗时为 $3$，所有可能的操作集合为 $\\{\\{1,3\\},\\{4\\}\\}$、$\\{\\{1,2\\},\\{2,3\\},\\{4\\}\\}$ 和 $\\{\\{1\\},\\{3\\},\\{4\\}\\}$。\n\n对于第二个测试用例，最小耗时为 $4$，所有可能的操作集合为 $\\{\\{1,2\\},\\{3,4\\},\\{5\\},\\{6,7\\}\\}$、$\\{\\{1,2\\},\\{3\\},\\{4,5\\},\\{6,7\\}\\}$ 和 $\\{\\{1\\},\\{2,3\\},\\{4,5\\},\\{6,7\\}\\}$。",
+  "samples": [
+    {
+      "input": "4\n0111\n1100\n",
+      "output": "3\n"
+    },
+    {
+      "input": "7\n0101001\n1010110\n",
+      "output": "3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:51:26.570Z",
+  "translatedAt": "2026-12-07T05:16:21.584Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

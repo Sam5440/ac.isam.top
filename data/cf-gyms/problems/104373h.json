@@ -4,7 +4,7 @@
   "contestId": 104373,
   "index": "H",
   "title": "H Permutation on Tree",
-  "titleZh": null,
+  "titleZh": "树上的排列",
   "url": "https://codeforces.com/gym/104373/problem/H",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "Given a tree with $n$ vertices where vertex $r$ is the root, we say a permutation $p_1, p_2, \\dots, p_n$ of $n$ is good if it satisfies the following constraint:\n\nLet $a_x$ be the index of $x$ in the permutation (That is, $p_{a_x} = x$). For all $1 \\le u, v \\le n$, if vertex $u$ is an ancestor of vertex $v$ in the tree, then $a_u < a_v$.\n\nDefine the score of a permutation to be $\\sum_{i=1}^{n-1} |p_i - p_{i+1}|$ where $|x|$ is the absolute value of $x$. Calculate the sum of scores of all different good permutations.\n\n## Input\n\nThere is only one test case in each test file.\n\nThe first line contains two integers $n$ and $r$ ($2 \\le n \\le 200$, $1 \\le r \\le n$) indicating the size of the tree and the root.\n\nFor the following $(n - 1)$ lines, the $i$-th line contains two integers $u_i$ and $v_i$ ($1 \\le u_i, v_i \\le n$) indicating an edge connecting vertex $u_i$ and $v_i$ in the tree.\n\n## Output\n\nFor each test case output one line containing one integer indicating the sum of scores of all different good permutations. As the answer may be large, output the answer modulo $(10^9 + 7)$.\n\n## Note\n\nFor the first sample test case, there are three good permutations: $\\{2, 1, 3, 4\\}$, $\\{2, 1, 4, 3\\}$ and $\\{2, 3, 1, 4\\}$. Their scores are $4$, $5$ and $6$ respectively so the answer is $4 + 5 + 6 = 15$.\n\nFor the second sample test case, there is only one good permutation: $\\{1, 2, 3\\}$. Its score is $2$.",
-  "statementZhMd": null,
+  "statementZhMd": "给定一棵有 $n$ 个顶点、以顶点 $r$ 为根的树。如果一个长度为 $n$ 的排列 $p_1, p_2, \\dots, p_n$ 满足以下条件，则称其为好排列：\n\n设 $a_x$ 表示 $x$ 在排列中的位置（即 $p_{a_x} = x$）。对于所有 $1 \\le u, v \\le n$，如果顶点 $u$ 是树中顶点 $v$ 的祖先，则 $a_u < a_v$。\n\n定义一个排列的得分为 $\\sum_{i=1}^{n-1} |p_i - p_{i+1}|$，其中 $|x|$ 表示 $x$ 的绝对值。求所有不同的好排列的得分之和。\n\n## 输入格式\n\n每个输入文件中只有一组测试数据。\n\n第一行包含两个整数 $n$ 和 $r$（$2 \\le n \\le 200$，$1 \\le r \\le n$），分别表示树的顶点数和根节点。\n\n接下来的 $(n - 1)$ 行中，第 $i$ 行包含两个整数 $u_i$ 和 $v_i$（$1 \\le u_i, v_i \\le n$），表示树中一条连接顶点 $u_i$ 和 $v_i$ 的边。\n\n## 输出格式\n\n对于每组测试数据，输出一行一个整数，表示所有不同的好排列的得分之和。由于答案可能很大，请输出答案对 $(10^9 + 7)$ 取模的结果。\n\n## 说明\n\n对于第一组样例，共有三个好排列：$\\{2, 1, 3, 4\\}$、$\\{2, 1, 4, 3\\}$ 和 $\\{2, 3, 1, 4\\}$。它们的得分分别为 $4$、$5$ 和 $6$，因此答案为 $4 + 5 + 6 = 15$。\n\n对于第二组样例，只有一个好排列：$\\{1, 2, 3\\}$。它的得分为 $2$。",
   "pdfRawStatementMd": "Permutation on Tree\n       Input file:         standard input\n       Output file:        standard output\n       Time limit:         3 seconds\n       Memory limit:       512 megabytes\n\nGiven a tree with n vertices where vertex r is the root, we say a permutation p1 , p2 , · · · , pn of n is good\nif it satisfies the following constraint:\n\n       Let ax be the index of x in the permutation (That is, pax = x). For all 1 ≤ u, v ≤ n, if vertex\n       u is an ancestor of vertex v in the tree, then au < av .\n\n                                          n−1\n                                          P\nDefine the score of a permutation to be          |pi − pi+1 | where |x| is the absolute value of x. Calculate the\n                                           i=1\nsum of scores of all different good permutations.\n\nInput\nThere is only one test case in each test file.\nThe first line contains two integers n and r (2 ≤ n ≤ 200, 1 ≤ r ≤ n) indicating the size of the tree and\nthe root.\nFor the following (n − 1) lines, the i-th line contains two integers ui and vi (1 ≤ ui , vi ≤ n) indicating an\nedge connecting vertex ui and vi in the tree.\n\nOutput\nFor each test case output one line containing one integer indicating the sum of scores of all different good\npermutations. As the answer may be large, output the answer modulo (109 + 7).\n\nExamples\n                standard input                                      standard output\n 4 2                                                  15\n 1 2\n 2 3\n 1 4\n 3 1                                                  2\n 1 2\n 2 3\n\nNote\nFor the first sample test case, there are three good permutations: {2, 1, 3, 4}, {2, 1, 4, 3} and {2, 3, 1, 4}.\nTheir scores are 4, 5 and 6 respectively so the answer is 4 + 5 + 6 = 15.\nFor the second sample test case, there is only one good permutation: {1, 2, 3}. It’s score is 2.\n\n\n                                                     Page 1 of 1",
   "statementPdf": "https://codeforces.com/gym/104373/problem/H",
   "statementFormat": "pdf",
@@ -30,5 +30,7 @@
   "fetchedAt": "2026-12-07T03:35:16.475Z",
   "pdfFormattedAt": "2026-12-07T03:35:45.024Z",
   "pdfFormatModel": "auto/gpt-6.1-sol",
-  "pdfFormatImages": 1
+  "pdfFormatImages": 1,
+  "translatedAt": "2026-12-07T04:47:57.374Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

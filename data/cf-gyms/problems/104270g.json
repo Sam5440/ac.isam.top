@@ -4,7 +4,7 @@
   "contestId": 104270,
   "index": "G",
   "title": "Repair the Artwork",
-  "titleZh": null,
+  "titleZh": "修复画作",
   "url": "https://codeforces.com/gym/104270/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 6000,
   "memoryLimitMb": 256,
   "statementMd": "DreamGrid has a paper strip with $n$ grids in a line and he has drawn some beautiful patterns in some grids. Unfortunately, his naughty roommate BaoBao drew some other patterns in some other grids when he wasn't at home. Now DreamGrid has to erase BaoBao's patterns without destroying his own patterns.\n\nLet's number the grids from 1 to $n$ from left to right. Each grid either contains DreamGrid's pattern, or contains BaoBao's pattern, or is empty.\n\nEach time, DreamGrid can select two integers $l$ and $r$ (these two integers can be different each time) such that\n\n- $1 \\le l \\le r \\le n$, and\n- for all $l \\le i \\le r$, the $i$-th grid either contains BaoBao's pattern, or is empty,\n\nand change the $i$-th grid to an empty grid for all $l \\le i \\le r$.\n\nHow many ways can DreamGrid change all the grids containing BaoBao's pattern to empty grids by performing the above operation exactly $m$ times? As the answer may be large, please print the answer modulo $10^9 + 7$.\n\nLet $\\{(a_1, b_1), (a_2, b_2), \\dots (a_m, b_m)\\}$ be a valid erasing sequence ($1 \\le a_i \\le b_i \\le n$), where $(a_i, b_i)$ indicates that DreamGrid selects integers $a_i$ and $b_i$ in the $i$-th operation. Let $\\{(c_1, d_1), (c_2, d_2), \\dots, (c_m, d_m)\\}$ be another valid erasing sequence ($1 \\le c_i \\le d_i \\le n$), where $(c_i, d_i)$ indicates that DreamGrid selects integers $c_i$ and $d_i$ in the $i$-th operation. These two sequences are considered different, if there exists an integer $k$ ($1 \\le k \\le m$) such that $a_k \\ne c_k$ or $b_k \\ne d_k$.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ ($1 \\le T \\le 1000$), indicating the number of test cases. For each test case:\n\nThe first line contains two integers $n$ and $m$ ($1 \\le n \\le 100$, $1 \\le m \\le 10^9$), indicating the number of grids and the number of times to perform the operation.\n\nThe second line contains $n$ integers $a_i$ ($a_i \\in \\{0, 1, 2\\}$).\n\n- If $a_i = 0$, the $i$-th grid is empty.\n- If $a_i = 1$, the $i$-th grid contains DreamGrid's pattern.\n- If $a_i = 2$, the $i$-th grid contains BaoBao's pattern.\n\nIt's guaranteed that at most 50 test cases have $n \\gt 50$.\n\n## Output\n\nFor each test case, output one line containing the number of ways modulo $10^9 + 7$.",
-  "statementZhMd": null,
+  "statementZhMd": "DreamGrid 有一条由 $n$ 个格子排成一行的纸带，他在其中一些格子里画了漂亮的图案。不幸的是，趁他不在家时，他调皮的室友 BaoBao 在另一些格子里画上了其他图案。现在，DreamGrid 需要在不破坏自己图案的前提下，擦除 BaoBao 的图案。\n\n将格子从左到右编号为 1 到 $n$。每个格子要么有 DreamGrid 的图案，要么有 BaoBao 的图案，要么为空。\n\n每次操作，DreamGrid 可以选择两个整数 $l$ 和 $r$（每次选择的这两个整数可以不同），满足\n\n- $1 \\le l \\le r \\le n$，且\n- 对于所有 $l \\le i \\le r$，第 $i$ 个格子要么有 BaoBao 的图案，要么为空，\n\n然后将所有 $l \\le i \\le r$ 的第 $i$ 个格子变为空格子。\n\nDreamGrid 恰好执行 $m$ 次上述操作，将所有含有 BaoBao 图案的格子变为空格子，共有多少种方案？由于答案可能很大，请输出答案对 $10^9 + 7$ 取模后的结果。\n\n设 $\\{(a_1, b_1), (a_2, b_2), \\dots (a_m, b_m)\\}$ 是一个合法的擦除操作序列（$1 \\le a_i \\le b_i \\le n$），其中 $(a_i, b_i)$ 表示 DreamGrid 在第 $i$ 次操作中选择整数 $a_i$ 和 $b_i$。再设 $\\{(c_1, d_1), (c_2, d_2), \\dots, (c_m, d_m)\\}$ 是另一个合法的擦除操作序列（$1 \\le c_i \\le d_i \\le n$），其中 $(c_i, d_i)$ 表示 DreamGrid 在第 $i$ 次操作中选择整数 $c_i$ 和 $d_i$。如果存在整数 $k$（$1 \\le k \\le m$），使得 $a_k \\ne c_k$ 或 $b_k \\ne d_k$，则认为这两个序列不同。\n\n## 输入格式\n\n输入包含多组测试数据。输入的第一行包含一个整数 $T$（$1 \\le T \\le 1000$），表示测试数据的组数。对于每组测试数据：\n\n第一行包含两个整数 $n$ 和 $m$（$1 \\le n \\le 100$，$1 \\le m \\le 10^9$），分别表示格子的数量和需要执行操作的次数。\n\n第二行包含 $n$ 个整数 $a_i$（$a_i \\in \\{0, 1, 2\\}$）。\n\n- 如果 $a_i = 0$，第 $i$ 个格子为空。\n- 如果 $a_i = 1$，第 $i$ 个格子有 DreamGrid 的图案。\n- 如果 $a_i = 2$，第 $i$ 个格子有 BaoBao 的图案。\n\n保证至多有 50 组测试数据满足 $n \\gt 50$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含方案数对 $10^9 + 7$ 取模后的结果。",
   "samples": [
     {
       "input": "3\n2 2\n2 0\n3 2\n2 1 0\n3 1\n2 1 0\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:37:31.799Z"
+  "fetchedAt": "2026-12-07T03:37:31.799Z",
+  "translatedAt": "2026-12-07T04:49:52.824Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

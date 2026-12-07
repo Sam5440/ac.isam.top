@@ -1,0 +1,42 @@
+{
+  "id": "103931a",
+  "platform": "cf-gyms",
+  "contestId": 103931,
+  "index": "A",
+  "title": "Another A+B Problem",
+  "titleZh": "又一个 A+B 问题",
+  "url": "https://codeforces.com/gym/103931/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Just before the 2022 Shanghai Collegiate Programming Contest, you decide to play some games to chill out. Today, your friend Tommy introduces a game called Nerdle to you. This game is about to guess some equations.\n\n![image](https://espresso.codeforces.com/442108af28cabb772617f296e9ff6bd03e21ebd6.png) A game in Nerdle.\n\nYou can present an equation to the jury each time. The jury will send back results by the colors:\n\n- If it's green, as the `+`, `=` and `5` in the first line of the figure, the digit or operator are in the solution and in the correct spot.\n- If it's purple, as the `4` and the first two `1`s in the first line of the figure, the digit is in the solution but in the wrong spot.\n- If it's black, the digit is not in the solution in any spot, or\n- If your guess includes a digit that appears more times than it is in the answer, you will get color tiles exactly as the number of appearances in the answer, and the remaining tiles are black. Therefore, the first equation in the figure contains exactly two `1`s, but none of them are in the two middle spots and the last spot. Purple and black tiles can be chosen arbitrarily if both exist for a digit.\n\nAfter playing for a while, you found that you spent a lot of time just trying to make the left-hand side equal to the right-hand side. As a strong competitive programmer, it's so much a waste of time for you. You decide to use your computer to analyze the result of one equation so that the remaining possible equation can be obtained. The equation and answer have the following restrictions:\n\n- The third and the sixth character are fixed with '`+`' and '`=`' respectively, and they are all green.\n- The only allowed operator is the binary plus sign. Here, 'binary' is for involving two operands. So, the answer is always in the form \"`??+??=??`\" where '`?`' can be replaced by a digit (`0...9`).\n- Leading zeros are allowed here, so \"`01+02=03`\" is a valid equation.\n\nWrite a program to find out all possible remaining equations by a given result.\n\n## Input\n\nThe input contains two strings $E, C$ of length $8$ in two lines, denoting the equation asked and the color returned by the jury, respectively. $C$ consists of '`GPB`', denoting green, purple, and black of the corresponding spot.\n\nIt's guaranteed that:\n\n- $E$ is a valid equation.\n- The third and the sixth character of $E$ are fixed with '`+`' and '`=`' respectively, and the other positions are digits (`0...9`).\n- The third and the sixth character of $C$ are '`G`'.\n\n## Output\n\nPrint an integer $R$ in the first line, denoting the number of different remaining possible equations. Two equations are considered different if they are different on at least one character.\n\nFor the next $R$ lines, print a string in each line denoting a valid equation corresponding to the input.\n\nYou can print your solution in any order. It's guaranteed that at least one valid equation exists.\n\n## Note\n\nFrom the first and the second example, one can conclude that the only solution for the game in the figure is `11+45=56`.\n\nThe third and the fourth sample are the same, yet the black and purple tiles are chosen differently.",
+  "statementZhMd": "就在 2022 年上海市大学生程序设计竞赛开始前，你决定玩些游戏放松一下。今天，你的朋友 Tommy 向你介绍了一款名为 Nerdle 的游戏。这款游戏的目标是猜出等式。\n\n![image](https://espresso.codeforces.com/442108af28cabb772617f296e9ff6bd03e21ebd6.png) 一局 Nerdle 游戏。\n\n每次你可以向评测方提交一个等式。评测方会用颜色反馈结果：\n\n- 如果是绿色，如图中第一行的 `+`、`=` 和 `5`，则表示该数字或运算符出现在答案中，且位置正确。\n- 如果是紫色，如图中第一行的 `4` 和前两个 `1`，则表示该数字出现在答案中，但位置不正确。\n- 如果是黑色，则表示该数字没有出现在答案的任何位置，或者\n- 如果你猜测的等式中某个数字的出现次数超过了它在答案中的出现次数，那么该数字对应的有色方块数将恰好等于它在答案中的出现次数，其余方块为黑色。因此，根据图中的第一个等式可知，答案中恰好有两个 `1`，但它们都不在中间的两个位置或最后一个位置。对于同一个数字，如果同时存在紫色和黑色方块，可以任意选择哪些方块为紫色、哪些为黑色。\n\n玩了一会儿后，你发现自己花了很多时间，仅仅是在尝试让等式左边的值等于右边的值。作为一名实力强劲的算法竞赛选手，这实在太浪费时间了。你决定用计算机分析一个等式的反馈结果，从而得到所有剩余的可能等式。猜测的等式和答案均满足以下限制：\n\n- 第三个字符和第六个字符分别固定为 '`+`' 和 '`=`'，且它们都是绿色。\n- 唯一允许的运算符是二元加号。这里的“二元”表示它涉及两个操作数。因此，答案始终具有 \"`??+??=??`\" 的形式，其中 '`?`' 可以替换为一个数字（`0...9`）。\n- 允许前导零，因此 \"`01+02=03`\" 是一个合法等式。\n\n请编写程序，根据给定的反馈结果，找出所有剩余的可能等式。\n\n## 输入格式\n\n输入共两行，包含两个长度为 $8$ 的字符串 $E, C$，分别表示提交的等式和评测方返回的颜色。$C$ 由 '`GPB`' 中的字符组成，分别表示对应位置的颜色为绿色、紫色和黑色。\n\n保证：\n\n- $E$ 是一个合法等式。\n- $E$ 的第三个字符和第六个字符分别固定为 '`+`' 和 '`=`'，其他位置均为数字（`0...9`）。\n- $C$ 的第三个字符和第六个字符均为 '`G`'。\n\n## 输出格式\n\n第一行输出一个整数 $R$，表示剩余的不同可能等式的数量。如果两个等式至少有一个字符不同，则认为它们不同。\n\n接下来 $R$ 行，每行输出一个字符串，表示一个符合输入反馈结果的合法等式。\n\n你可以按任意顺序输出答案。保证至少存在一个合法等式。\n\n## 说明\n\n根据第一组和第二组样例，可以推断出图中这局游戏的唯一答案是 `11+45=56`。\n\n第三组和第四组样例相同，只是黑色和紫色方块的选择方式不同。",
+  "samples": [
+    {
+      "input": "40+11=51\nPBGPPGGB\n",
+      "output": "7\n11+42=53\n11+43=54\n11+44=55\n11+45=56\n11+46=57\n11+47=58\n11+48=59\n"
+    },
+    {
+      "input": "12+46=58\nGBGGPGGB\n",
+      "output": "6\n11+45=56\n13+43=56\n15+41=56\n16+40=56\n16+41=57\n16+43=59\n"
+    },
+    {
+      "input": "11+22=33\nPBGPPGGP\n",
+      "output": "1\n22+13=35\n"
+    },
+    {
+      "input": "11+22=33\nBPGPPGGP\n",
+      "output": "1\n22+13=35\n"
+    },
+    {
+      "input": "01+02=03\nPPGPPGPP\n",
+      "output": "2\n10+20=30\n20+10=30\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:48:40.074Z",
+  "translatedAt": "2026-12-07T05:14:10.862Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

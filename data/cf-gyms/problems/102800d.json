@@ -1,0 +1,34 @@
+{
+  "id": "102800d",
+  "platform": "cf-gyms",
+  "contestId": 102800,
+  "index": "D",
+  "title": "Trie",
+  "titleZh": "字典树",
+  "url": "https://codeforces.com/gym/102800/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 256,
+  "statementMd": "Ken is learning the Trie. He learned that Trie is a rooted tree to store some strings. There is a character on each edge of a Trie. He uses $S(i)$ to denote the string concatenated by the characters on the path from the root to node $i$.\n\nNow he needs to deal with two kinds of operations:\n\n- **attach**: attach a new mark (different from any marks that already exist) to a set of Trie nodes once at a time. Note that one node may be attached to multiple marks.\n- **query**: ask for how many mark properties a certain node matches. We say a node matches a mark property if and only if there exists a node $j$ that has the corresponding mark and $S(j)$ is a suffix of $S(i)$. Different marks corresponds to different mark properties.\n\nPlease help him handle these queries.\n\n## Input\n\nThe first line contains a single integer $T$ ($1 \\le T \\le 5$), indicating the number of test cases. Then $T$ test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($1 \\le n \\le 10^5$), indicating the number of Trie nodes.\n\nLines through the second to the $n$-th ($n-1$ lines in total) describe Ken’s Trie. The $i$-th line contains an integer $u$ ($1 \\le u < i$) and a lowercase latin letter $c$, which means that the father of node $i$ is node $u$ and the character on that edge is $c$. It is guaranteed that for each node, letters on edges connecting the node and its children are distinct.\n\nThe next line contains a single integer $m$ ($1 \\le m \\le 10^5$), indicating the number of operations.\n\nThe next $m$ lines describe all the operations. Each line describle one operation, and it is formatted in one of the two following formats, depends on the kind of it:\n\n- “$1\\ k\\ x_1\\ x_2\\ \\dots\\ x_k$” - attach a new mark to the node set $\\{x_1, x_2, \\dots, x_k\\}$, where all the $x_i$ are distinct.\n- “$2\\ x$” - query for how many mark properties node $x$ can match.\n\n## Output\n\nFor each test case, output the answer for each query operation, one answer in a line.",
+  "statementZhMd": "Ken 正在学习 Trie。他了解到，Trie 是一种用于存储字符串的有根树，Trie 的每条边上都有一个字符。他用 $S(i)$ 表示从根节点到节点 $i$ 的路径上所有字符依次连接而成的字符串。\n\n现在，他需要处理两种操作：\n\n- **附加标记**：每次为一组 Trie 节点附加一个新标记（与所有已有标记均不同）。注意，一个节点可以附加多个标记。\n- **查询**：询问某个节点满足多少种标记属性。对于节点 $i$，当且仅当存在一个带有对应标记的节点 $j$，使得 $S(j)$ 是 $S(i)$ 的后缀时，我们称节点 $i$ 满足该标记属性。不同的标记对应不同的标记属性。\n\n请帮助他处理这些查询。\n\n## 输入格式\n\n第一行包含一个整数 $T$ ($1 \\le T \\le 5$)，表示测试用例的数量。接下来是 $T$ 组测试用例。\n\n每组测试用例的第一行包含一个整数 $n$ ($1 \\le n \\le 10^5$)，表示 Trie 的节点数。\n\n第 2 行到第 $n$ 行（共 $n-1$ 行）描述 Ken 的 Trie。第 $i$ 行包含一个整数 $u$ ($1 \\le u < i$) 和一个小写拉丁字母 $c$，表示节点 $i$ 的父节点为节点 $u$，连接这两个节点的边上的字符为 $c$。保证对于每个节点，连接它与其各个子节点的边上的字母互不相同。\n\n接下来一行包含一个整数 $m$ ($1 \\le m \\le 10^5$)，表示操作的数量。\n\n接下来的 $m$ 行描述所有操作。每行描述一个操作，根据操作类型，格式为以下两种之一：\n\n- “$1\\ k\\ x_1\\ x_2\\ \\dots\\ x_k$”——为节点集合 $\\{x_1, x_2, \\dots, x_k\\}$ 附加一个新标记，其中所有 $x_i$ 互不相同。\n- “$2\\ x$”——查询节点 $x$ 满足多少种标记属性。\n\n## 输出格式\n\n对于每组测试用例，输出每次查询操作的答案，每个答案占一行。",
+  "pdfRawStatementMd": "The 14th Jilin Provincial Collegiate Programming Contest\n                    Changchun University of Science and Technology, September 27, 2020\n\nProblem D. Trie\n     Input file:           standard input\n     Output file:          standard output\n     Time limit:           1.5 seconds\n     Memory limit:         256 megabytes\n\nKen is learning the Trie. He learned that Trie is a rooted tree to store some strings. There is a character\non each edge of a Trie. He uses S(i) to denote the string concatenated by the characters on the path\nfrom the root to node i.\nNow he needs to deal with two kinds of operations:\n\n  • attach: attach a new mark (different from any marks that already exist) to a set of Trie nodes\n    once at a time. Note that one node may be attached to multiple marks.\n\n  • query: ask for how many mark properties a certain node matches. We say a node matches a mark\n    property if and only if there exists a node j that has the corresponding mark and S(j) is a suﬀix\n    of S(i). Different marks corresponds to different mark properties.\n\nPlease help him handle these queries.\n\nInput\nThe first line contains a single integer T (1 ≤ T ≤ 5), indicating the number of test cases. Then T test\ncases follows.\nThe first line of each test case contains a single integer n (1 ≤ n ≤ 105 ), indicating the number of Trie\nnodes.\nLines through the second to the n-th (n − 1 lines in total) describe Ken’s Trie. The i-th line contains an\ninteger u (1 ≤ u < i) and a lowercase latin letter c, which means that the father of node i is node u and\nthe character on that edge is c. It is guaranteed that for each node, letters on edges connecting the node\nand its children are distinct.\nThe next line contains a single integer m (1 ≤ m ≤ 105 ), indicating the number of operations.\nThe next m lines describe all the operations. Each line describle one operation, and it is formatted in\none of the two following formats, depends on the kind of it:\n\n  • “1 k x1 x2 . . . xk ” - attach a new mark to the node set {x1 , x2 , . . . , xk }, where all the xi are distinct.\n\n  • “2 x” - query for how many mark properties node x can match.\n\n\nOutput\nFor each test case, output the answer for each query operation, one answer in a line.\n\n\n                                                    Page 5 of 19\n\nThe 14th Jilin Provincial Collegiate Programming Contest\n            Changchun University of Science and Technology, September 27, 2020\n\nExample\n          standard input                              standard output\n1                                        1\n6                                        2\n1 a                                      0\n1 b                                      3\n1 c\n3 a\n3 b\n7\n1 2 2 3\n2 5\n1 2 3 4\n2 6\n2 1\n1 2 1 2\n2 6\n\n\n                                       Page 6 of 19",
+  "statementPdf": "https://codeforces.com/gym/102800/attachments/download/12205/statements.pdf#page=5",
+  "statementPdfName": "statements.pdf",
+  "statementPdfPages": "5-6",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "1\n6\n1 a\n1 b\n1 c\n3 a\n3 b\n7\n1 2 2 3\n2 5\n1 2 3 4\n2 6\n2 1\n1 2 1 2\n2 6\n",
+      "output": "1\n2\n0\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:41:45.228Z",
+  "pdfFormattedAt": "2026-12-07T05:42:13.744Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T05:43:02.002Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

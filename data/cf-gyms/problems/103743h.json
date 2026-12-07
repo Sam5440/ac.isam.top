@@ -1,0 +1,26 @@
+{
+  "id": "103743h",
+  "platform": "cf-gyms",
+  "contestId": 103743,
+  "index": "H",
+  "title": "Super Gray Pony",
+  "titleZh": "超级灰小马",
+  "url": "https://codeforces.com/gym/103743/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 64,
+  "statementMd": "Ponyville is on its annual math festival! The ponies who are able to overcome this problem would be honored as $\\text{Super Gray Pony}$. Get yourself prepared for the problem and try your best!\n\nIn this problem, the $i$-order Gray Code is defined recursively as $a^{(i)}$ - an array of binary numbers with $2^i$ elements numbered from $0$ to $2^i-1$. Note that in this problem **leading zeros are added** to make each element a strictly $i$-bit binary number. The specific rules are as follows:\n\n1. For $i = 1$, $a^{(1)}=[0,1]$, $a^{(1)}[0]=0$, $a^{(1)}[1]=1$.\n2. For $i \\gt 1$, the first half of $a^{(i)}$ $(a^{(i)}[0], ..., a^{(i)}[2^{i - 1} - 1])$ can be obtained by adding a digit $0$ in front of the highest bit of each element in $a^{(i-1)}$.\n3. For $i \\gt 1$, the second half of $a^{(i)}$ $(a^{(i)}[2^{i - 1}], ..., a^{(i)}[2^{i} - 1])$ can be obtained by adding a digit $1$ in front of the highest bit of each element in $a^{(i-1)}$ and then arrange these elements **in a reversed order**.\n\nFor example:\n\n- $a^{(1)}=[0,1]$\n- $a^{(2)}=[00, 01] + \\text{rev}([10, 11])=[00, 01, 11, 10]$\n- $a^{(3)}=[000, 001, 011, 010] + \\text{rev}([100, 101, 111, 110])=[000, 001, 011, 010, 110, 111, 101, 100]$\n\nGiven $S$ and $k$, $S_k$ is defined as:\n\n$$ S_k=\\underbrace{a^{(n)}[a^{(n)}[\\ldots a^{(n)}}_{k \\times a^{(n)}}[S]\\ldots ]] $$\n\nNow given $S$ and $k$, you need to calculate the exact value of $S_k$. In this problem, $S$ is given in the form of an $n$-bit binary number, possibly with leading zeros.\n\n## Input\n\nThe first line contains two integers $n,k$ ($1\\le n\\le 3\\times 10^6,1\\le k\\le 10^9$).\n\nThe second line contains a binary number $S$ of length $n$. **The highest bit is on the left and the lowest bit is on the right**.\n\n## Output\n\nOutput $S_k$ in the form of an $n$-bit binary number in a single line, with **its highest bit on the left and the lowest bit on the right**.\n\n## Note\n\n$a^{(3)}=[000, 001, 011, 010, 110, 111, 101, 100]$\n\n$S_1=a^{(3)}[(011)_2]=a^{(3)}[3]=010$\n\n$S_2=a^{(3)}[(010)_2]=a^{(3)}[2]=011$\n\n$S_3=a^{(3)}[(011)_2]=a^{(3)}[3]=010$\n\n$S_4=a^{(3)}[(010)_2]=a^{(3)}[2]=011$\n\n$S_5=a^{(3)}[(011)_2]=a^{(3)}[3]=010$",
+  "statementZhMd": "小马谷一年一度的数学节开始了！能够解决这道题的小马将被授予 $\\text{Super Gray Pony}$ 的称号。做好准备，全力以赴吧！\n\n在本题中，$i$ 阶格雷码递归定义为 $a^{(i)}$，它是一个包含 $2^i$ 个二进制数的数组，元素编号从 $0$ 到 $2^i-1$。注意，本题中会**补上前导零**，使每个元素都恰好是一个 $i$ 位二进制数。具体规则如下：\n\n1. 当 $i = 1$ 时，$a^{(1)}=[0,1]$，$a^{(1)}[0]=0$，$a^{(1)}[1]=1$。\n2. 当 $i \\gt 1$ 时，在 $a^{(i-1)}$ 的每个元素的最高位前添加一位 $0$，即可得到 $a^{(i)}$ 的前半部分 $(a^{(i)}[0], ..., a^{(i)}[2^{i - 1} - 1])$。\n3. 当 $i \\gt 1$ 时，在 $a^{(i-1)}$ 的每个元素的最高位前添加一位 $1$，然后将这些元素**按相反的顺序排列**，即可得到 $a^{(i)}$ 的后半部分 $(a^{(i)}[2^{i - 1}], ..., a^{(i)}[2^{i} - 1])$。\n\n例如：\n\n- $a^{(1)}=[0,1]$\n- $a^{(2)}=[00, 01] + \\text{rev}([10, 11])=[00, 01, 11, 10]$\n- $a^{(3)}=[000, 001, 011, 010] + \\text{rev}([100, 101, 111, 110])=[000, 001, 011, 010, 110, 111, 101, 100]$\n\n给定 $S$ 和 $k$，定义 $S_k$ 为：\n\n$$ S_k=\\underbrace{a^{(n)}[a^{(n)}[\\ldots a^{(n)}}_{k \\times a^{(n)}}[S]\\ldots ]] $$\n\n现在给定 $S$ 和 $k$，你需要计算 $S_k$ 的确切值。本题中，$S$ 以一个 $n$ 位二进制数的形式给出，可能包含前导零。\n\n## 输入格式\n\n第一行包含两个整数 $n,k$（$1\\le n\\le 3\\times 10^6,1\\le k\\le 10^9$）。\n\n第二行包含一个长度为 $n$ 的二进制数 $S$。**最高位在左侧，最低位在右侧**。\n\n## 输出格式\n\n在一行中以 $n$ 位二进制数的形式输出 $S_k$，**最高位在左侧，最低位在右侧**。\n\n## 说明\n\n$a^{(3)}=[000, 001, 011, 010, 110, 111, 101, 100]$\n\n$S_1=a^{(3)}[(011)_2]=a^{(3)}[3]=010$\n\n$S_2=a^{(3)}[(010)_2]=a^{(3)}[2]=011$\n\n$S_3=a^{(3)}[(011)_2]=a^{(3)}[3]=010$\n\n$S_4=a^{(3)}[(010)_2]=a^{(3)}[2]=011$\n\n$S_5=a^{(3)}[(011)_2]=a^{(3)}[3]=010$",
+  "samples": [
+    {
+      "input": "3 5\n011\n",
+      "output": "010\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:50:06.119Z",
+  "translatedAt": "2026-12-07T05:15:51.194Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

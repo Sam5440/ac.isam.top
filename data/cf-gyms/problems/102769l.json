@@ -1,0 +1,26 @@
+{
+  "id": "102769l",
+  "platform": "cf-gyms",
+  "contestId": 102769,
+  "index": "L",
+  "title": "Lost Temple",
+  "titleZh": "失落的神庙",
+  "url": "https://codeforces.com/gym/102769/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "Professor Alex is an expert in the study of ancient buildings.\n\nWhen he was surveying an ancient temple, he found ruins containing several fallen stone pillars. There are $n$ stone pillars in the ruins, numbered $1,2,\\cdots,n$. For each $i \\in \\{1,2,\\cdots,n-1\\}$, the $(i+1)^{\\rm th}$ stone pillar is next to the $i^{\\rm th}$ stone pillar from west to east. As time went on, some stone pillars were badly destroyed.\n\nEach stone pillar can be regarded as a series of continuous cubic stones, and we label the cubic stones $1,2,3,\\cdots,10^9$ from south to north. Every two east-west adjacent cubic stones have the same label. The $i^{\\rm th}$ stone pillar remains cubic stones $l_i,l_i+1,\\cdots,r_i$.\n\nHere is an example: $n = 4, \\{l_i\\} = \\{4,2,3,3\\}, \\{r_i\\} = \\{5,5,6,4\\}$,\n\n![image](https://espresso.codeforces.com/c3d03a82986234a7fb7ed3d8b86a478a26d5cb3b.png)\n\nWhenever a year goes by, the outer cubic stone will be destroyed by acid rain. In the above example, those blue squares will disappear one year later. Alex wants to know when the all of cubic stones of the $i^{\\rm th}$ stone pillar will disappear for each $i = 1,2,\\cdots, n$. Assume that the $i^{\\rm th}$ stone pillar will disappear $f_i$ years later. You need to output the answer: $$ \\mathrm{answer} = \\sum_{i=1}^{n} f_i \\cdot 3^{i-1} \\bmod 998244353 $$ Since the number of stone pillars can be very large, we generate the test data in a special way. We will provide five parameters $L,X,Y,A,B$, and please refer to the code (written in C++) below:\n\n```\ntypedef unsigned long long u64;\n\nu64 xorshift128p(u64 &A, u64 &B) {\n\tu64 T = A, S = B;\n\tA = S;\n\tT ^= T << 23;\n\tT ^= T >> 17;\n\tT ^= S ^ (S >> 26);\n\tB = T;\n\treturn T + S;\n}\n\nvoid gen(int n, int L, int X, int Y, u64 A, u64 B, int l[], int r[]) {\n\tfor (int i = 1; i <= n; i ++) {\n\t\tl[i] = xorshift128p(A, B) % L + X;\n\t\tr[i] = xorshift128p(A, B) % L + Y;\n\t\tif (l[i] > r[i]) swap(l[i], r[i]);\n\t}\n}\n```\n\n## Input\n\nThe first line of the input gives the number of test cases, $T\\ (1 \\le T \\le 10^4)$. $T$ test cases follow.\n\nFor each test case, the first line contains two integers $n\\ (1 \\le n \\le 5 \\times 10^6)$ and $L\\ (1 \\le L \\le 5 \\times 10^8)$, where $n$ is the number of stone pillars and $L$ is the number of possible value of $l_i$ and $r_i$.\n\nThe second line contains two integers $X$ and $Y\\ (1 \\le X,Y \\le 5 \\times 10^8)$, where $X$ is the minimum possible value of $l_i$ and $Y$ is the minimum possible value of $r_i$.\n\nThe last line contains two integers $A$ and $B\\ (0 \\le A,B \\lt 2^{64})$, representing the initial seed.\n\nThe sum of $n$ in all test cases doesn't exceed $1.2 \\times 10^7$.\n\n## Output\n\nFor each test case, output one line containing \"`Case #x: y`\", where $\\texttt{x}$ is the test case number (starting from $1$), and $\\texttt{y}$ is the answer modulo $998244353$.",
+  "statementZhMd": "Alex 教授是一位研究古代建筑的专家。\n\n在勘察一座古老的神庙时，他发现了一处遗迹，其中有若干根倒下的石柱。遗迹中共有 $n$ 根石柱，编号为 $1,2,\\cdots,n$。对于每个 $i \\in \\{1,2,\\cdots,n-1\\}$，第 $(i+1)^{\\rm th}$ 根石柱紧邻第 $i^{\\rm th}$ 根石柱的东侧。随着时间的流逝，一些石柱遭到了严重破坏。\n\n每根石柱都可以看作一串连续的立方体石块，我们将这些立方体石块从南到北编号为 $1,2,3,\\cdots,10^9$。任意两个东西相邻的立方体石块的编号相同。第 $i^{\\rm th}$ 根石柱中剩余的立方体石块编号为 $l_i,l_i+1,\\cdots,r_i$。\n\n下面是一个例子：$n = 4, \\{l_i\\} = \\{4,2,3,3\\}, \\{r_i\\} = \\{5,5,6,4\\}$，\n\n![image](https://espresso.codeforces.com/c3d03a82986234a7fb7ed3d8b86a478a26d5cb3b.png)\n\n每过一年，位于外层的立方体石块都会被酸雨侵蚀而消失。在上面的例子中，蓝色方块会在一年后消失。对于每个 $i = 1,2,\\cdots, n$，Alex 想知道第 $i^{\\rm th}$ 根石柱中的所有立方体石块何时会全部消失。假设第 $i^{\\rm th}$ 根石柱会在 $f_i$ 年后消失，你需要输出以下答案：$$ \\mathrm{answer} = \\sum_{i=1}^{n} f_i \\cdot 3^{i-1} \\bmod 998244353 $$ 由于石柱的数量可能非常大，我们采用一种特殊的方式生成测试数据。我们会提供五个参数 $L,X,Y,A,B$，具体请参考下面的代码（使用 C++ 编写）：\n\n```\ntypedef unsigned long long u64;\n\nu64 xorshift128p(u64 &A, u64 &B) {\n\tu64 T = A, S = B;\n\tA = S;\n\tT ^= T << 23;\n\tT ^= T >> 17;\n\tT ^= S ^ (S >> 26);\n\tB = T;\n\treturn T + S;\n}\n\nvoid gen(int n, int L, int X, int Y, u64 A, u64 B, int l[], int r[]) {\n\tfor (int i = 1; i <= n; i ++) {\n\t\tl[i] = xorshift128p(A, B) % L + X;\n\t\tr[i] = xorshift128p(A, B) % L + Y;\n\t\tif (l[i] > r[i]) swap(l[i], r[i]);\n\t}\n}\n```\n\n## 输入格式\n\n输入的第一行给出测试用例的数量 $T\\ (1 \\le T \\le 10^4)$。接下来是 $T$ 个测试用例。\n\n对于每个测试用例，第一行包含两个整数 $n\\ (1 \\le n \\le 5 \\times 10^6)$ 和 $L\\ (1 \\le L \\le 5 \\times 10^8)$，其中 $n$ 为石柱的数量，$L$ 为 $l_i$ 和 $r_i$ 的可能取值个数。\n\n第二行包含两个整数 $X$ 和 $Y\\ (1 \\le X,Y \\le 5 \\times 10^8)$，其中 $X$ 为 $l_i$ 的最小可能取值，$Y$ 为 $r_i$ 的最小可能取值。\n\n最后一行包含两个整数 $A$ 和 $B\\ (0 \\le A,B \\lt 2^{64})$，表示初始种子。\n\n所有测试用例的 $n$ 之和不超过 $1.2 \\times 10^7$。\n\n## 输出格式\n\n对于每个测试用例，输出一行，格式为“`Case #x: y`”，其中 $\\texttt{x}$ 为测试用例编号（从 $1$ 开始），$\\texttt{y}$ 为答案对 $998244353$ 取模后的结果。",
+  "samples": [
+    {
+      "input": "2\n4 6\n1 1\n43 123\n13 10\n6 1\n4 5\n",
+      "output": "Case #1: 52\nCase #2: 798322\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:12:01.743Z",
+  "translatedAt": "2026-12-07T06:18:14.725Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

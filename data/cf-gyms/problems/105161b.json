@@ -4,7 +4,7 @@
   "contestId": 105161,
   "index": "B",
   "title": "Area of the Devil",
-  "titleZh": null,
+  "titleZh": "恶魔的面积",
   "url": "https://codeforces.com/gym/105161/problem/B",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 1024,
   "statementMd": "Given a circle with radius $r$, there are five points $A_i$ ($i=1,2,\\ldots,5$) arranged counterclockwise on the circle, and connecting them in the order of $A_1-A_3-A_5-A_2-A_4-A_1$ forms a pentagram. We call the above connection order the **pentagram order**. By slightly adjusting the arrangement, a reversed pentagram, which is the symbol of the devil, can be obtained.\n\nHowever, the devil thinks this pattern is too rigid. It believes that each vertex of this pentagram should be movable in order to summon the devil. Therefore, the devil will let $A_i$ move on the circumference of a certain circle. Formally, consider the following five sets of points:\n\n$$S_i=\\{(x,y)\\mid x=r \\cos\\theta,y=r \\sin\\theta,\\theta_{s_i}\\le \\theta\\le \\theta_{t_i})\\},i=1,2,\\ldots,5$$\n\nwhere $\\theta_{s_i}$, $\\theta_{t_i}$ are the left and right endpoints of the range of polar angles in which the point $A_i$ can move. Selecting $A_i$ from $S_i$ (it's guaranteed that there is no intersection between $S_i$ and they are arranged counterclockwise), and connecting them in the pentagram order forms a pentagram. For a point $P$ on the two-dimensional plane, if there exists a point $A_i$ in $S_i$, and $P$ is inside the pentagram formed by these five points, it is called a devil seal point. What is the area of the set of points formed by all devil seal points? The pentagram formed by the five points refers to the pentagram formed by connecting them in the **pentagram order**.\n\nThe devil has $T$ such questions to ask you. If you cannot answer quickly, it will curse you to draw the devil card the next time you draw a tarot card.\n\n## Input\n\nThe first line contains an integer $T$ ($1\\le T \\le 10^4$) representing the number of test cases.\n\nEach test case consists of three lines. The first line contains an integer $r$ ($1\\le r \\le 10^3$), the second line contains five integers, where the $i$-th integer represents $\\theta_{s_i}$ ($0\\le \\theta_{s_i}\\le 359$), and the third line contains five integers, where the $i$-th integer represents $\\theta_{t_i}$ ($0\\le \\theta_{t_i}\\le 359$). The angles above are in **degree** form and represent the five sets of points mentioned in the problem.\n\nIt is guaranteed that there is no intersection between the sets of points, and they are arranged counterclockwise, i.e., $\\theta_{s_i}\\le\\theta_{t_i}$ ($i=1,2,\\ldots,5$), and $\\theta_{t_i} \\lt \\theta_{s_{i+1}}$ ($i=1,2,\\ldots,4$).\n\n## Output\n\nFor each test case, output a real number representing the area of all possible locations where the devil seal point $P$ may appear. Your answer will be considered correct only if the relative or absolute error between your answer and the correct answer does not exceed $10^{-6}$.\n\n## Note\n\nThe first example gives the area of the inscribed regular pentagon with a radius of $10$. The image following shows a possible pentagram of the second example, where the five solid line arcs are the five sets of points for example two.\n\n![image](https://espresso.codeforces.com/871ec0b7451548b255880c08e93ca5feb449048c.png)\n\nPlease note that reading in a large number of floating-point numbers will cause an I/O slowdown.",
-  "statementZhMd": null,
+  "statementZhMd": "给定一个半径为 $r$ 的圆，圆上有五个按逆时针顺序排列的点 $A_i$（$i=1,2,\\ldots,5$），按 $A_1-A_3-A_5-A_2-A_4-A_1$ 的顺序连接它们，就能构成一个五角星。我们将上述连接顺序称为**五角星顺序**。稍微调整这些点的位置，就能得到一个倒五角星，也就是恶魔的象征。\n\n然而，恶魔认为这个图案太过死板。它认为，这个五角星的每个顶点都应该能够移动，才能召唤恶魔。因此，恶魔会让 $A_i$ 在某个圆的圆周上移动。形式化地，考虑以下五个点集：\n\n$$S_i=\\{(x,y)\\mid x=r \\cos\\theta,y=r \\sin\\theta,\\theta_{s_i}\\le \\theta\\le \\theta_{t_i})\\},i=1,2,\\ldots,5$$\n\n其中，$\\theta_{s_i}$、$\\theta_{t_i}$ 分别是点 $A_i$ 可移动的极角范围的左右端点。从每个 $S_i$ 中选取一个点 $A_i$（保证各个 $S_i$ 互不相交，且按逆时针顺序排列），并按五角星顺序连接它们，就能构成一个五角星。对于二维平面上的点 $P$，如果存在一组分别取自各个 $S_i$ 的点 $A_i$，使得 $P$ 位于这五个点构成的五角星内部，那么就称 $P$ 为恶魔封印点。所有恶魔封印点组成的点集的面积是多少？这里，五个点构成的五角星，是指按**五角星顺序**连接它们所形成的五角星。\n\n恶魔有 $T$ 个这样的问题要问你。如果你不能迅速回答，它就会诅咒你，让你下次抽塔罗牌时抽到恶魔牌。\n\n## 输入格式\n\n第一行包含一个整数 $T$（$1\\le T \\le 10^4$），表示测试用例的数量。\n\n每个测试用例包含三行。第一行包含一个整数 $r$（$1\\le r \\le 10^3$）；第二行包含五个整数，其中第 $i$ 个整数表示 $\\theta_{s_i}$（$0\\le \\theta_{s_i}\\le 359$）；第三行包含五个整数，其中第 $i$ 个整数表示 $\\theta_{t_i}$（$0\\le \\theta_{t_i}\\le 359$）。上述角度均以**度**为单位，用于表示题目中所述的五个点集。\n\n保证这些点集互不相交，且按逆时针顺序排列，即 $\\theta_{s_i}\\le\\theta_{t_i}$（$i=1,2,\\ldots,5$），且 $\\theta_{t_i} \\lt \\theta_{s_{i+1}}$（$i=1,2,\\ldots,4$）。\n\n## 输出格式\n\n对于每个测试用例，输出一个实数，表示恶魔封印点 $P$ 所有可能出现的位置组成的区域的面积。只有当你的答案与正确答案的相对误差或绝对误差不超过 $10^{-6}$ 时，你的答案才会被视为正确。\n\n## 说明\n\n第一个样例给出的是半径为 $10$ 的圆的内接正五边形的面积。下图展示了第二个样例中一种可能的五角星，其中五段实线圆弧表示第二个样例中的五个点集。\n\n![image](https://espresso.codeforces.com/871ec0b7451548b255880c08e93ca5feb449048c.png)\n\n请注意，读入大量浮点数会导致 I/O 速度变慢。",
   "samples": [
     {
       "input": "2\n10\n54 126 198 270 342\n54 126 198 270 342\n10\n54 126 198 270 342\n64 136 208 280 352\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T04:38:36.546Z"
+  "fetchedAt": "2026-12-07T04:38:36.546Z",
+  "translatedAt": "2026-12-07T05:04:35.328Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,32 @@
+{
+  "id": "103118b",
+  "platform": "cf-gyms",
+  "contestId": 103118,
+  "index": "B",
+  "title": "B Build Roads",
+  "titleZh": "修建道路",
+  "url": "https://codeforces.com/gym/103118/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "In the cat country, there are $n$ cities. The cat country king wants to build $n-1$ roads to connect all the cities. The $i$-th city has a construction company with an experience value of $a_i$. To build a road between the $i$-th city and the $j$-th city, the two cities’ construction companies need to cooperate with each other. However, in the process of building a road, the two construction companies may have conflicts due to poor communication, and it will result in a waste of building materials. Formally, building a road between the $i$-th city and the $j$-th city will waste $\\gcd(a_i,a_j)$ building materials.\n\nCan you help the cat country king choose to build $n-1$ roads that connect all the cities and minimize the waste of building materials?\n\nTo decrease the input size, the king of the cat country gives you a random integer generator and 3 parameters $L$, $R$, $seed$. The following C language code shows how to generate $n$ integers $a_1,a_2,\\dots,a_n$, and `a[i]` stores the experience value of the construction company of the $i$-th city. You can use the code directly in your submissions.\n\n```text\n#include <stdio.h>\n\nint n, L, R, a[200001];\nunsigned long long seed;\n\nunsigned long long xorshift64() {\n    unsigned long long x = seed;\n    x ^= x << 13;\n    x ^= x >> 7;\n    x ^= x << 17;\n    return seed = x;\n}\n\nint gen() {\n    return xorshift64() % (R - L + 1) + L;\n}\n\nint main() {\n    scanf(\"%d%d%d%llu\", &n, &L, &R, &seed);\n    for (int i = 1; i <= n; i++) {\n        a[i] = gen();\n    }\n    // ...\n}\n```\n\n## Input\n\nThe only line contains four integers $n$, $L$, $R$, $seed$ ($2 \\le n \\le 2 \\times 10^5$, $1 \\le L \\le R \\le 2 \\times 10^5$, $1 \\le seed \\le 10^{18}$).\n\n## Output\n\nPrint one integer — the minimum waste of connecting all the cities.",
+  "statementZhMd": "猫之国有 $n$ 座城市。猫之国的国王想要修建 $n-1$ 条道路，将所有城市连通。第 $i$ 座城市有一家经验值为 $a_i$ 的建筑公司。要在第 $i$ 座城市和第 $j$ 座城市之间修建一条道路，这两座城市的建筑公司需要相互合作。然而，在修建道路的过程中，两家建筑公司可能会因沟通不畅而发生冲突，导致建筑材料的浪费。具体来说，在第 $i$ 座城市和第 $j$ 座城市之间修建一条道路，会浪费 $\\gcd(a_i,a_j)$ 的建筑材料。\n\n你能帮助猫之国的国王选择修建 $n-1$ 条道路，使所有城市连通，并使浪费的建筑材料总量最小吗？\n\n为了减小输入规模，猫之国的国王给出了一个随机整数生成器和 3 个参数 $L$、$R$、$seed$。下面的 C 语言代码展示了如何生成 $n$ 个整数 $a_1,a_2,\\dots,a_n$，其中 `a[i]` 存储第 $i$ 座城市的建筑公司的经验值。你可以在提交的程序中直接使用这段代码。\n\n```text\n#include <stdio.h>\n\nint n, L, R, a[200001];\nunsigned long long seed;\n\nunsigned long long xorshift64() {\n    unsigned long long x = seed;\n    x ^= x << 13;\n    x ^= x >> 7;\n    x ^= x << 17;\n    return seed = x;\n}\n\nint gen() {\n    return xorshift64() % (R - L + 1) + L;\n}\n\nint main() {\n    scanf(\"%d%d%d%llu\", &n, &L, &R, &seed);\n    for (int i = 1; i <= n; i++) {\n        a[i] = gen();\n    }\n    // ...\n}\n```\n\n## 输入格式\n\n唯一一行包含四个整数 $n$、$L$、$R$、$seed$（$2 \\le n \\le 2 \\times 10^5$，$1 \\le L \\le R \\le 2 \\times 10^5$，$1 \\le seed \\le 10^{18}$）。\n\n## 输出格式\n\n输出一个整数，表示将所有城市连通所需浪费的建筑材料总量的最小值。",
+  "pdfRawStatementMd": "Build Roads\n     Input file:          standard input\n     Output file:         standard output\n     Time limit:          2 seconds\n     Memory limit:        256 megabytes\n\nIn the cat country, there are n cities. The cat country king wants to build n − 1 roads to connect all the\ncities. The i-th city has a construction company with an experience value of ai . To build a road between\nthe i-th city and the j-th city, the two cities’ construction companies need to cooperate with each other.\nHowever, in the process of building a road, the two construction companies may have conflicts due to poor\ncommunication, and it will result in a waste of building materials. Formally, building a road between the\ni-th city and the j-th city will waste gcd(ai , aj ) building materials.\nCan you help the cat country king choose to build n − 1 roads that connect all the cities and minimize\nthe waste of building materials?\nTo decrease the input size, the king of the cat country gives you a random integer generator and 3\nparameters L, R, seed. The following C language code shows how to generate n integers a1 , a2 , . . . , an ,\nand a[i] stores the experience value of the construction company of the i-th city. You can use the code\ndirectly in your submissions.\n\n\nInput\nThe only line contains four integers n, L, R, seed (2 ≤ n ≤ 2 × 105 , 1 ≤ L ≤ R ≤ 2 × 105 , 1 ≤ seed ≤ 1018 ).\n\nOutput\nPrint one integer – the minimum waste of connecting all the cities.\n\n\n                                                  Page 1 of 2\n\n\nExample\n            standard input                 standard output\n5 1 200000 123               4\n\n\n                             Page 2 of 2",
+  "statementPdf": "https://codeforces.com/gym/103118/problem/B",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "5 1 200000 123",
+      "output": "4"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:09:23.684Z",
+  "pdfFormattedAt": "2026-12-07T05:09:47.576Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T05:50:48.289Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

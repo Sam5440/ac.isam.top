@@ -4,7 +4,7 @@
   "contestId": 104270,
   "index": "F",
   "title": "Tournament",
-  "titleZh": null,
+  "titleZh": "比武大会",
   "url": "https://codeforces.com/gym/104270/problem/F",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "DreamGrid, the king of Gridland, is making a knight tournament. There are $n$ knights, numbered from 1 to $n$, participating in the tournament. The rules of the tournament are listed as follows:\n\n- The tournament consists of $k$ rounds. Each round consists of several duels. Each duel happens between exactly two knights.\n- Each knight must participate in exactly one duel during each round.\n- For each pair of knights, there can be at most one duel between them during all the $k$ rounds.\n- Let $1 \\le i, j \\le k$, $i \\ne j$, and $1 \\le a, b, c, d \\le n$, $a, b, c, d$ be four distinct integers. If  then knight $b$ must fight against knight $d$ during round $j$.\n- Knight $a$ fights against knight $b$ during round $i$, and\n  - Knight $c$ fights against knight $d$ during round $i$, and\n  - Knight $a$ fights against knight $c$ during round $j$,\n\nAs DreamGrid's general, you are asked to write a program to arrange all the duels in all the $k$ rounds, so that the resulting arrangement satisfies the rules above.\n\n## Input\n\nThere are multiple test cases. The first line of the input is an integer $T$, indicating the number of test cases. For each test case:\n\nThe first and only line contains two integers $n$ and $k$ ($1 \\le n, k \\le 1000$), indicating the number of knights participating in the tournament and the number of rounds.\n\nIt's guaranteed that neither the sum of $n$ nor the sum of $k$ in all test cases will exceed 5000.\n\n## Output\n\nFor each test case:\n\n- If it's possible to make a valid arrangement, output $k$ lines. On the $i$-th line, output $n$ integers $c_{i, 1}, c_{i, 2}, \\dots, c_{i, n}$ separated by one space, indicating that in the $i$-th round, knight $j$ will fight against knight $c_{i, j}$ for all $1 \\le j \\le n$.If there are multiple valid answers, output the lexicographically smallest answer.Consider two answers $A$ and $B$, let's denote $a_{i, j}$ as the $j$-th integer on the $i$-th line in answer $A$, and $b_{i, j}$ as the $j$-th integer on the $i$-th line in answer $B$. Answer $A$ is lexicographically smaller than answer $B$, if there exists two integers $p$ ($1 \\le p \\le k$) and $q$ ($1 \\le q \\le n$), such that\n- for all $1 \\le i \\lt p$ and $1 \\le j \\le n$, $a_{i, j} = b_{i, j}$, and\n  - for all $1 \\le j \\lt q$, $a_{p, j} = b_{p, j}$, and finally $a_{p, q} \\lt b_{p, q}$.\n- If it's impossible to make a valid arrangement, output \"Impossible\" (without quotes) in one line.\n\nPlease, DO NOT output extra spaces at the end of each line, or your answer may be considered incorrect!",
-  "statementZhMd": null,
+  "statementZhMd": "Gridland 的国王 DreamGrid 正在举办一场骑士比武大会。共有 $n$ 名骑士参加，编号为 1 到 $n$。比赛规则如下：\n\n- 比赛共进行 $k$ 轮。每轮包含若干场决斗，每场决斗恰好由两名骑士参加。\n- 每名骑士在每一轮中都必须恰好参加一场决斗。\n- 在全部 $k$ 轮比赛中，任意两名骑士之间至多进行一场决斗。\n- 设 $1 \\le i, j \\le k$，$i \\ne j$，且 $1 \\le a, b, c, d \\le n$，其中 $a, b, c, d$ 是四个互不相同的整数。如果满足以下条件，那么骑士 $b$ 必须在第 $j$ 轮与骑士 $d$ 决斗。\n- 骑士 $a$ 在第 $i$ 轮与骑士 $b$ 决斗，并且\n  - 骑士 $c$ 在第 $i$ 轮与骑士 $d$ 决斗，并且\n  - 骑士 $a$ 在第 $j$ 轮与骑士 $c$ 决斗，\n\n作为 DreamGrid 的将军，你需要编写一个程序，安排全部 $k$ 轮比赛中的所有决斗，使安排满足上述规则。\n\n## 输入格式\n\n输入包含多组测试数据。第一行包含一个整数 $T$，表示测试数据的组数。对于每组测试数据：\n\n仅有一行，包含两个整数 $n$ 和 $k$（$1 \\le n, k \\le 1000$），分别表示参加比武大会的骑士人数和比赛轮数。\n\n保证所有测试数据中 $n$ 的总和与 $k$ 的总和均不超过 5000。\n\n## 输出格式\n\n对于每组测试数据：\n\n- 如果存在合法安排，输出 $k$ 行。在第 $i$ 行输出 $n$ 个整数 $c_{i, 1}, c_{i, 2}, \\dots, c_{i, n}$，相邻整数之间用一个空格分隔，表示在第 $i$ 轮中，对于所有 $1 \\le j \\le n$，骑士 $j$ 将与骑士 $c_{i, j}$ 决斗。如果存在多个合法答案，输出字典序最小的答案。对于两个答案 $A$ 和 $B$，用 $a_{i, j}$ 表示答案 $A$ 中第 $i$ 行的第 $j$ 个整数，用 $b_{i, j}$ 表示答案 $B$ 中第 $i$ 行的第 $j$ 个整数。如果存在两个整数 $p$（$1 \\le p \\le k$）和 $q$（$1 \\le q \\le n$），满足以下条件，则答案 $A$ 的字典序小于答案 $B$：\n- 对于所有 $1 \\le i \\lt p$ 和 $1 \\le j \\le n$，都有 $a_{i, j} = b_{i, j}$，并且\n  - 对于所有 $1 \\le j \\lt q$，都有 $a_{p, j} = b_{p, j}$，且 $a_{p, q} \\lt b_{p, q}$。\n- 如果不存在合法安排，输出一行 \"Impossible\"（不含引号）。\n\n请勿在每行末尾输出多余的空格，否则你的答案可能被判为错误！",
   "samples": [
     {
       "input": "2\n3 1\n4 3\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:37:28.547Z"
+  "fetchedAt": "2026-12-07T03:37:28.547Z",
+  "translatedAt": "2026-12-07T04:49:48.881Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

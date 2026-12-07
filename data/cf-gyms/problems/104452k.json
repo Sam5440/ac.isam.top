@@ -4,7 +4,7 @@
   "contestId": 104452,
   "index": "K",
   "title": "Divide and Connect 2",
-  "titleZh": null,
+  "titleZh": "分流与连接 2",
   "url": "https://codeforces.com/gym/104452/problem/K",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "While playing one of the popular games, programmer Vasya faced an interesting task.\n\nThe game contains producers and consumers of resources, which can be connected by conveyor belts. The conveyor works if it has a working input and output device. If it is not connected to an output device, the conveyor eventually overflows and stops.\n\nFor more flexible control, conveyor belts can be connected using a device called a «merger» or disconnected using a «splitter».\n\nThe «merger» has $3$ inputs and one output. Looking through the inputs one by one, the device shifts items from the input conveyor belts to the output. For the correct operation of the «merger», it is necessary that the items are supplied by the conveyor to at least one input and removed from the output (if the output conveyor has nowhere to transport the items, or the output conveyor stops due to overflow, the device stops).\n\nThe «splitter» has $1$ input and $3$ outputs. Receiving items from the input conveyor, the «splitter» moves them evenly, one by one, onto the connected output conveyors. That is, if all three outputs are connected to running conveyors, then the input flow will be divided into $3$ identical ($1/3$ each), and if only $2$ outputs are connected, then the flow will be divided into $2$ identical ($1/2$ each).\n\nIn the game, for production, it is often necessary to divide the flow into $2$ sub-flows, in a certain ratio. On the Game Forum, Vasya discovered several standard schemes for dividing the flow in specified proportions. Looking at these schemes, Vasya wondered do they work correctly?\n\nWrite a program that, according to a given scheme, will determine in what ratio the input flow is divided. All tested schemes are correct, that is, they do not contain idle devices, they accept one flow as input, and output two.\n\n## Input\n\nThe first line of input contains integer number $k$ ($0 \\lt k \\leq 32$). Then $k$ lines follow, describing the connection scheme of «splitters» and «mergers». Each line contains a description of one device. Devices are numbered from $1$ to $k$ in the order they appear.\n\nThe description of «splitter» begins with a capital Latin letter «S». This is followed by $3$ integer numbers separated by spaces – the numbers of the devices to which the outputs of the device are connected. If the output is not connected, then $0$ (zero) is stated as the number.\n\nThe description of «merger» begins with a capital Latin letter «M». This is followed by an integer number - the device number to which the combined flow is sent. The split input flow always goes to device number $1$. The result of the split goes to special «devices» numbered $-1$ and $-2$. These «devices» are used strictly one time.\n\nEach device used has at least one connected input and output. From the first (input) device there is a path to any other device, and from it – to one of the outputs.\n\n## Output\n\nThe output consists of two numbers separated by a space: the ratio of flows going to outputs $-1$ and $-2$.\n\n## Note\n\nPicture for example:\n\n![image](https://espresso.codeforces.com/2a9763be03b3f09edc869ef99329577dac4b5eba.png)",
-  "statementZhMd": null,
+  "statementZhMd": "程序员 Vasya 在玩一款热门游戏时，遇到了一个有趣的问题。\n\n游戏中有资源的生产设施和消耗设施，它们之间可以通过传送带连接。传送带只有在输入端和输出端都连接了正常工作的设备时才能运行。如果没有连接输出设备，传送带最终会因物品堆满而停止运行。\n\n为了更灵活地控制运输，可以使用一种称为「合流器」的设备将多条传送带连接起来，也可以使用「分流器」将传送带分开。\n\n「合流器」有 $3$ 个输入端和一个输出端。它依次检查各个输入端，将输入传送带上的物品转移到输出端。要使「合流器」正常工作，必须至少有一个输入端通过传送带送来物品，并且输出端的物品能够被运走（如果输出传送带无处运送物品，或者因物品堆满而停止运行，该设备也会停止运行）。\n\n「分流器」有 $1$ 个输入端和 $3$ 个输出端。接收到输入传送带送来的物品后，「分流器」会将物品逐个、均匀地分配到已连接的输出传送带上。也就是说，如果三个输出端都连接了正在运行的传送带，那么输入流将被均分为 $3$ 份（每份占 $1/3$）；如果只有 $2$ 个输出端连接了传送带，那么输入流将被均分为 $2$ 份（每份占 $1/2$）。\n\n在游戏的生产过程中，经常需要将一股物品流按一定比例分成 $2$ 股。在游戏论坛上，Vasya 找到了几种按指定比例分流的标准连接方案。看着这些方案，Vasya 不禁想知道：它们真的能正确工作吗？\n\n请编写一个程序，根据给定的连接方案，确定输入流被分成的两股流的比例。所有待检查的方案都是正确的，即不存在不工作的设备，整个方案接收一股输入流，并输出两股流。\n\n## 输入格式\n\n输入的第一行包含一个整数 $k$（$0 \\lt k \\leq 32$）。接下来有 $k$ 行，描述「分流器」和「合流器」的连接方案。每行描述一个设备。设备按照出现顺序从 $1$ 到 $k$ 编号。\n\n「分流器」的描述以大写拉丁字母「S」开头，后面是 $3$ 个用空格分隔的整数，表示该设备各输出端所连接的设备编号。如果某个输出端未连接，则对应的编号为 $0$（零）。\n\n「合流器」的描述以大写拉丁字母「M」开头，后面是一个整数，表示合并后的物品流所送往的设备编号。待分流的输入流总是进入编号为 $1$ 的设备。分流后的物品流流向编号为 $-1$ 和 $-2$ 的特殊「设备」。这两个「设备」各自恰好使用一次。\n\n每个使用的设备都至少有一个已连接的输入端和一个已连接的输出端。从第一个（输入）设备出发，可以到达任意其他设备；从任意设备出发，都可以到达其中一个输出端。\n\n## 输出格式\n\n输出两个用空格分隔的数，表示流向输出端 $-1$ 和 $-2$ 的物品流的比例。\n\n## 说明\n\n样例示意图：\n\n![image](https://espresso.codeforces.com/2a9763be03b3f09edc869ef99329577dac4b5eba.png)",
   "samples": [
     {
       "input": "5\nS 2 3 5\nS 3 4 0\nM -1\nS 3 5 0\nM -2\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T03:07:19.273Z"
+  "fetchedAt": "2026-12-07T03:07:19.273Z",
+  "translatedAt": "2026-12-07T04:43:02.390Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

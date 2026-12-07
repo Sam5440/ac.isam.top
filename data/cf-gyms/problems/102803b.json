@@ -1,0 +1,26 @@
+{
+  "id": "102803b",
+  "platform": "cf-gyms",
+  "contestId": 102803,
+  "index": "B",
+  "title": "Bills of Paradise",
+  "titleZh": "天堂的账单",
+  "url": "https://codeforces.com/gym/102803/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "Little Y lost the racing game and signed his name on the contract. He has to pay for $n$ bills! And the $i$-th bill is of $a_i$ dollars.\n\nHowever, the owner of contract was devil. The owner rolled eyes and gave him a random number generator with given random seeds denoted by two integers $k_1$ and $k_2$ to get the sequence of $a_i$. The following code in C++ tells you how to generate the sequence. You can use the code directly in your submissions.\n\n```\nunsigned long long k1, k2;\n\nunsigned long long xorShift128Plus() {\n    unsigned long long k3 = k1, k4 = k2;\n    k1 = k4;\n    k3 ^= k3 << 23;\n    k2 = k3 ^ k4 ^ (k3 >> 17) ^ (k4 >> 26);\n    return k2 + k4;\n}\n\nint n;\nlong long a[1000001];\n\nvoid gen() {\n    scanf(\"%d %llu %llu\", &n, &k1, &k2);\n    for (int i = 1; i <= n; i++) {\n        a[i] = xorShift128Plus() % 999999999999 + 1;\n    }\n}\n```\n\n$Q$ commands are sent from the owner. There are four types of commands.\n\n- $\\texttt{F} ~ x$: Query the smallest unpaid bill $a_i$ where $a_i \\ge x$ holds. If such $a_i$ doesn't exist, print $10^{12}$.\n- $\\texttt{D} ~ x$: Pay the smallest unpaid bill $a_i$ where $a_i \\ge x$ holds. If such $a_i$ doesn't exist, do nothing.\n- $\\texttt{C} ~ x$: Query the summation of all unpaid bills $a_i$ where $a_i \\le x$ holds. If such $a_i$ doesn't exist, print $0$.\n- $\\texttt{R} ~ x$: Refund (退款) all paid bills $a_i$ and mark them unpaid where $a_i \\le x$ holds. If such $a_i$ doesn't exist, do nothing.\n\nYou are required to process these commands now.\n\n## Input\n\nThe first line contains integers $n, k_1, k_2 ~ (1 \\le n \\le 10^6, 0 \\le k_1, k_2 \\le 2^{64}-1)$, which is used in function $\\texttt{gen()}$.\n\nThe second line contains integer $Q ~ (1 \\leq Q \\leq 5 \\cdot 10^5)$.\n\nThen follow $Q$ lines, each containing one command $op ~ x ~~ (op \\in \\lbrace \\texttt{F}, \\texttt{D}, \\texttt{C}, \\texttt{R} \\rbrace, 1 \\leq x \\leq 10^{12}-1)$.\n\nIt is guaranteed that the count of type $\\texttt{R}$ does not exceed $10$, and $a_i \\neq a_j$ holds for each pair of $(i, j)$ where $i \\neq j$.\n\n## Output\n\nFor each command $\\texttt{F}$ and command $\\texttt{C}$, output a line containing the answer.\n\n## Note\n\nFor this example, the generated sequence is $\\lbrace 565040138009, 102855093402, 245682167348, 331732894120, 987193824410, 699419056191, 780922390772, 410509062972 \\rbrace$",
+  "statementZhMd": "小 Y 输掉了赛车游戏，并在契约上签下了自己的名字。他必须支付 $n$ 张账单！其中第 $i$ 张账单的金额为 $a_i$ 美元。\n\n然而，契约的主人是个魔鬼。他眼珠一转，给了小 Y 一个随机数生成器，以给定的两个整数 $k_1$ 和 $k_2$ 为随机种子，生成序列 $a_i$。以下 C++ 代码展示了如何生成该序列。你可以在提交的程序中直接使用这段代码。\n\n```\nunsigned long long k1, k2;\n\nunsigned long long xorShift128Plus() {\n    unsigned long long k3 = k1, k4 = k2;\n    k1 = k4;\n    k3 ^= k3 << 23;\n    k2 = k3 ^ k4 ^ (k3 >> 17) ^ (k4 >> 26);\n    return k2 + k4;\n}\n\nint n;\nlong long a[1000001];\n\nvoid gen() {\n    scanf(\"%d %llu %llu\", &n, &k1, &k2);\n    for (int i = 1; i <= n; i++) {\n        a[i] = xorShift128Plus() % 999999999999 + 1;\n    }\n}\n```\n\n契约的主人发来了 $Q$ 条指令。指令共有四种类型。\n\n- $\\texttt{F} ~ x$：查询所有满足 $a_i \\ge x$ 的未支付账单中，金额最小的账单 $a_i$。如果不存在这样的 $a_i$，输出 $10^{12}$。\n- $\\texttt{D} ~ x$：支付所有满足 $a_i \\ge x$ 的未支付账单中，金额最小的账单 $a_i$。如果不存在这样的 $a_i$，则不进行任何操作。\n- $\\texttt{C} ~ x$：查询所有满足 $a_i \\le x$ 的未支付账单 $a_i$ 的金额总和。如果不存在这样的 $a_i$，输出 $0$。\n- $\\texttt{R} ~ x$：对所有满足 $a_i \\le x$ 的已支付账单 $a_i$ 进行退款，并将它们标记为未支付。如果不存在这样的 $a_i$，则不进行任何操作。\n\n现在，请你处理这些指令。\n\n## 输入格式\n\n第一行包含整数 $n, k_1, k_2 ~ (1 \\le n \\le 10^6, 0 \\le k_1, k_2 \\le 2^{64}-1)$，用于函数 $\\texttt{gen()}$。\n\n第二行包含整数 $Q ~ (1 \\leq Q \\leq 5 \\cdot 10^5)$。\n\n接下来 $Q$ 行，每行包含一条指令 $op ~ x ~~ (op \\in \\lbrace \\texttt{F}, \\texttt{D}, \\texttt{C}, \\texttt{R} \\rbrace, 1 \\leq x \\leq 10^{12}-1)$。\n\n保证 $\\texttt{R}$ 类型的指令不超过 $10$ 条，且对于每一对满足 $i \\neq j$ 的 $(i, j)$，均有 $a_i \\neq a_j$。\n\n## 输出格式\n\n对于每条 $\\texttt{F}$ 指令和 $\\texttt{C}$ 指令，输出一行答案。\n\n## 说明\n\n在本样例中，生成的序列为 $\\lbrace 565040138009, 102855093402, 245682167348, 331732894120, 987193824410, 699419056191, 780922390772, 410509062972 \\rbrace$",
+  "samples": [
+    {
+      "input": "8 1234567890987 654321234567\n8\nF 234567891234\nD 345678912345\nC 456789123456\nR 567891234567\nC 100000000000\nD 100000000000\nC 654321234567\nF 987654321234\n",
+      "output": "245682167348\n680270154870\n0\n1552964262449\n1000000000000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:13:07.976Z",
+  "translatedAt": "2026-12-07T06:11:41.145Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

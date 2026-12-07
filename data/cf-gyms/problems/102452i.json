@@ -1,0 +1,26 @@
+{
+  "id": "102452i",
+  "platform": "cf-gyms",
+  "contestId": 102452,
+  "index": "I",
+  "title": "Incoming Asteroids",
+  "titleZh": "来袭的小行星",
+  "url": "https://codeforces.com/gym/102452/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "The International Coalition to Prevent Catastrophes (ICPC) recently discovered several small asteroids in a nearby galaxy. If these asteroids hit the Earth, it will lead to a terrible disaster. So it is important for the ICPC to fully study the orbit trajectories of these asteroids. The ICPC consists of many member states, and due to the difference in development, they may have different goals in the study.\n\n![image](https://espresso.codeforces.com/4f6629cdccdda1313140843b9d73a857be350fc2.png) Orbits of Comet Kohoutek and the Earth. Public domain.\n\nThe ICPC has marked $n$ astronomy observatories around the world, labelled by $1,2,\\cdots,n$. According to the ICPC's prediction, there will be $m$ events of two types, detailed below:\n\n- \"`1 y k q[1..k]`\" ($1\\leq y\\leq 10^6$, $1\\leq k\\leq 3$, $1\\leq q_i\\leq n\\text{ for } 1 \\le i \\le k$): A new member of the ICPC joins the study, whose goal is to gather at least $y$ minutes of video of the asteroids in total. The new member has $k$ cameras and is going to install exactly one camera in each astronomy observatory labelled by $q_1,q_2,\\dots,q_k$. It is guaranteed that these $k$ integers $q_1,q_2,\\dots,q_k$ are pairwise distinct. Let $p$ be the number of events of type 1 before this event, then this member is assigned the ID of $p+1$.\n- \"`2 x y`\" ($1\\leq x\\leq n$, $1\\leq y\\leq 10^6$): Each the camera installed at the $x$-th astronomy observatory successfully gathers $y$ minutes of asteroid video. You need to report the number of ICPC members whose goals are just reached after this event, and the IDs of these members. Note that you shouldn't count the members whose goals have already been reached before this event.\n\nYou are an employee at the ICPC and your leader asks you to write a program to simulate these events, so that the ICPC may make appropriate preparations for the study.\n\n## Input\n\nThe input contains only a single case.\n\nThe first line of the input contains two integers $n$ and $m$ ($1 \\leq n,m \\leq 2\\cdot 10^5$), denoting the number of astronomy observatories and the number of events. Each of the next $m$ lines describes an event in formats described in the statement above, except that some parameters are encrypted in order to enforce online processing.\n\nLet $last$ be the number of members you report in the last event of the second type. Note that $last=0$ before the first event of the second type is processed. For events of the first type, $y$ and $q_i \\ (1\\le i \\le k)$ are encrypted. The actual values of $y$ and $q_i$ are $y\\oplus last$ and $q_i\\oplus last$. For events of the second type, $x,y$ are encrypted. The actual values of $x,y$ are $x\\oplus last$, $y \\oplus last$. In the expressions above, the symbol \"$\\oplus$\" denotes the bitwise exclusive-or operation. Also note that the constraints described in the statement above apply to the corresponding parameters only after decryption, the encrypted values are not subject to those constraints.\n\n## Output\n\nFor each event of the second type, print a single line. In this line, print an integer $cnt$ first, denoting the number of ICPC members whose goals are just reached after this event. Then print $cnt$ ascending integers, denoting the IDs of these ICPC members.",
+  "statementZhMd": "国际灾难预防联盟（ICPC）最近在一个邻近星系中发现了几颗小行星。如果这些小行星撞上地球，将引发可怕的灾难。因此，ICPC 必须充分研究这些小行星的运行轨道。ICPC 由许多成员国组成，由于发展水平不同，各成员国的研究目标也可能不同。\n\n![image](https://espresso.codeforces.com/4f6629cdccdda1313140843b9d73a857be350fc2.png) 科胡特克彗星与地球的轨道。公有领域。\n\nICPC 在世界各地选定了 $n$ 座天文台，编号为 $1,2,\\cdots,n$。根据 ICPC 的预测，将会发生 $m$ 个事件，分为以下两种类型：\n\n- \"`1 y k q[1..k]`\"（$1\\leq y\\leq 10^6$，$1\\leq k\\leq 3$，$1\\leq q_i\\leq n\\text{ for } 1 \\le i \\le k$）：ICPC 的一个新成员加入研究，其目标是总共收集至少 $y$ 分钟的小行星视频。该新成员拥有 $k$ 台摄像机，计划在编号为 $q_1,q_2,\\dots,q_k$ 的每座天文台中恰好安装一台摄像机。保证这 $k$ 个整数 $q_1,q_2,\\dots,q_k$ 两两不同。设本事件之前发生的第一类事件数量为 $p$，则为该成员分配的 ID 为 $p+1$。\n- \"`2 x y`\"（$1\\leq x\\leq n$，$1\\leq y\\leq 10^6$）：安装在第 $x$ 座天文台的每台摄像机都成功收集了 $y$ 分钟的小行星视频。你需要报告在本事件之后刚刚达成目标的 ICPC 成员数量，以及这些成员的 ID。注意，不应计入在本事件之前就已经达成目标的成员。\n\n你是 ICPC 的一名雇员，你的上司要求你编写一个程序来模拟这些事件，以便 ICPC 为研究做好适当的准备。\n\n## 输入格式\n\n输入仅包含一组测试数据。\n\n输入的第一行包含两个整数 $n$ 和 $m$（$1 \\leq n,m \\leq 2\\cdot 10^5$），分别表示天文台的数量和事件的数量。接下来的 $m$ 行，每行按照上述题目描述中的格式描述一个事件，但为了强制在线处理，部分参数经过了加密。\n\n设 $last$ 为你在最近一次第二类事件中报告的成员数量。注意，在处理第一个第二类事件之前，$last=0$。对于第一类事件，$y$ 和 $q_i \\ (1\\le i \\le k)$ 经过了加密。$y$ 和 $q_i$ 的实际值分别为 $y\\oplus last$ 和 $q_i\\oplus last$。对于第二类事件，$x,y$ 经过了加密。$x,y$ 的实际值分别为 $x\\oplus last$、$y \\oplus last$。在上述表达式中，符号“$\\oplus$”表示按位异或运算。另外请注意，上述题目描述中的约束仅适用于解密后的对应参数，加密后的值不受这些约束限制。\n\n## 输出格式\n\n对于每个第二类事件，输出一行。首先输出一个整数 $cnt$，表示在本事件之后刚刚达成目标的 ICPC 成员数量。然后按升序输出 $cnt$ 个整数，表示这些 ICPC 成员的 ID。",
+  "samples": [
+    {
+      "input": "3 5\n1 5 3 1 2 3\n2 2 1\n1 2 2 1 2\n2 3 1\n2 1 3\n",
+      "output": "0\n0\n2 1 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:40:10.085Z",
+  "translatedAt": "2026-12-07T06:26:21.826Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

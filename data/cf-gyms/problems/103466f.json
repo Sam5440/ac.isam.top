@@ -1,0 +1,26 @@
+{
+  "id": "103466f",
+  "platform": "cf-gyms",
+  "contestId": 103466,
+  "index": "F",
+  "title": "Paper Grading",
+  "titleZh": "阅卷",
+  "url": "https://codeforces.com/gym/103466/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "The story is purely fictitious.\n\nNearly all the students in No.84 University are asked to take a compulsory course called JL and pass the exam, which says that hundreds of students will take part in this final exam together. The teacher organizing the course is always trying to find a more efficient and fair way to grade students' test papers. In this year, you are appointed to write a program to grade papers.\n\nNow you are given the Book of Requirement which is a dictionary consists of $n$ strings in lowercase letters, denoted by $s_1,s_2,\\cdots,s_n$ in order. However, the book as a magic item may be modified with exchanges. It is possible to swap the positions of two strings inside the dictionary at any time. For instance, if one swap the first and the fifth strings, the so-called first string in this dictionary after the modification would be the fifth one originally.\n\nThe scoring criterion is given as follow. A student and his/her test paper are described as a string $q$ in lowercase letters together with three integral coefficients $k,l$ and $r$. The student's final score should be the number of strings $s_i$ in the Book of Requirement with $l\\le i\\le r$ such that the longest common prefix of $q$ and $s_i$ is of length at least $k$.\n\n## Input\n\nThe first line contains two integers $n$ and $m~(1\\leq n,m \\leq 2\\times 10^5)$ where $n$ is the number of strings in the Book of Requirement and $m$ is the total number of modifications and students.\n\nThe following $n$ lines are $n$ non-empty strings $s_1,s_2,\\cdots,s_n$ indicating all string in the book, whose total length is up to $2\\times 10^5$.\n\nThen the following $m$ lines describe all modifications and students that are asked to grade in time sequence. Each line of them starts with an integer $opt~(1\\leq opt\\leq 2)$. If $opt=1$, it follows two integers $i$ and $j$ describing a modification to swap the $i$-th and the $j$-th string in the book, where $1\\leq i,j\\leq n$ and $i$ can be equal to $j$. If $opt=2$, it follows a non-empty string $q$ and three non-negative integers $k,l$ and $r$, where $0\\leq k\\leq |q|$ and $1\\leq l \\leq r \\leq n$, representing a student as above.\n\nIt is guaranteed that the total length of $q$ provided in the input is up to $2\\times 10^5$.\n\n## Output\n\nFor each student, output a single line containing the score of his/her test paper.\n\n## Note\n\nIn the example, the initial Book of Requirement consists of $s_1$=`aaa`, $s_2$=`bbb` and $s_3$=`aac`. For the first given student with the string $q$=`aasdd`, the longest common prefixes with `aaa` and `aac` are of length at least $2$. Hence his final score is $2$. For the second student, the only available string to consider in the book is the first one $s_1$=`aaa`.\n\nThen a modification comes, and strings in the Book of Requirement become $s_1$=`aaa`,$s_2$=`aac` and $s_3$=`bbb`. For the third student, both $s_1$ and $s_2$ have a common prefix with given $q$=`aat` of length $2$. Hence the answer is $2$.",
+  "statementZhMd": "本故事纯属虚构。\n\n第 84 大学几乎所有学生都必须修读一门名为 JL 的必修课，并通过考试，这意味着数百名学生将一同参加这门课的期末考试。负责这门课程的老师一直在寻找更高效、更公平的阅卷方式。今年，你被指派编写一个阅卷程序。\n\n现在，你得到了一本《要求之书》，它是一个由 $n$ 个小写字母字符串组成的字典，按顺序记为 $s_1,s_2,\\cdots,s_n$。不过，这本书是一件魔法物品，可以通过交换来修改。你可以随时交换字典中两个字符串的位置。例如，如果交换第一个和第五个字符串，那么修改后字典中的第一个字符串就是原来的第五个字符串。\n\n评分标准如下。每名学生及其试卷由一个小写字母字符串 $q$ 和三个整数参数 $k,l$ 和 $r$ 描述。该学生的最终得分为《要求之书》中满足 $l\\le i\\le r$，且与 $q$ 的最长公共前缀长度至少为 $k$ 的字符串 $s_i$ 的数量。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m~(1\\leq n,m \\leq 2\\times 10^5)$，其中 $n$ 表示《要求之书》中的字符串数量，$m$ 表示修改次数与学生人数之和。\n\n接下来 $n$ 行包含 $n$ 个非空字符串 $s_1,s_2,\\cdots,s_n$，表示书中的所有字符串，总长度不超过 $2\\times 10^5$。\n\n接下来 $m$ 行按时间顺序描述所有修改和需要评分的学生。每行以一个整数 $opt~(1\\leq opt\\leq 2)$ 开头。如果 $opt=1$，后面跟着两个整数 $i$ 和 $j$，表示交换书中第 $i$ 个和第 $j$ 个字符串，其中 $1\\leq i,j\\leq n$，且 $i$ 可以等于 $j$。如果 $opt=2$，后面跟着一个非空字符串 $q$ 和三个非负整数 $k,l$ 和 $r$，其中 $0\\leq k\\leq |q|$ 且 $1\\leq l \\leq r \\leq n$，表示上文所述的一名学生。\n\n保证输入中所有 $q$ 的总长度不超过 $2\\times 10^5$。\n\n## 输出格式\n\n对于每名学生，输出一行，包含其试卷的得分。\n\n## 说明\n\n在样例中，初始的《要求之书》包含 $s_1$=`aaa`、$s_2$=`bbb` 和 $s_3$=`aac`。对于第一名学生，给定的字符串为 $q$=`aasdd`，它与 `aaa` 和 `aac` 的最长公共前缀长度均至少为 $2$。因此，其最终得分为 $2$。对于第二名学生，书中唯一需要考虑的字符串是第一个字符串 $s_1$=`aaa`。\n\n随后进行一次修改，《要求之书》中的字符串变为 $s_1$=`aaa`、$s_2$=`aac` 和 $s_3$=`bbb`。对于第三名学生，$s_1$ 和 $s_2$ 与给定的 $q$=`aat` 都有长度为 $2$ 的公共前缀。因此答案为 $2$。",
+  "samples": [
+    {
+      "input": "3 4\naaa\nbbb\naac\n2 aasdd 2 1 3\n2 aab 1 1 2\n1 2 3\n2 aat 2 1 2\n",
+      "output": "2\n1\n2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T05:04:49.026Z",
+  "translatedAt": "2026-12-07T05:42:58.709Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
