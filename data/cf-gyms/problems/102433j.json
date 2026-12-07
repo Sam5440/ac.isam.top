@@ -1,0 +1,38 @@
+{
+  "id": "102433j",
+  "platform": "cf-gyms",
+  "contestId": 102433,
+  "index": "J",
+  "title": "Interstellar Travel",
+  "titleZh": "星际旅行",
+  "url": "https://codeforces.com/gym/102433/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": null,
+  "statementMd": "You are planning to travel in interstellar space in the hope of finding habitable planets. You have already identified $N$ stars that can recharge your spaceship via its solar panels. The only work left is to decide the orientation of the spaceship that maximizes the distance it can travel.\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 330\" width=\"340\" role=\"img\" aria-label=\"A rocket traveling diagonally upward to the right\">\n<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M121 189 C135 116 205 42 304 31 C302 119 241 194 157 215 Z\"/>\n<path d=\"M240 48 L289 96\"/>\n<circle cx=\"226\" cy=\"110\" r=\"23\"/>\n<path d=\"M133 153 L192 209\"/>\n<path d=\"M155 102 C123 79 92 105 87 153 C103 141 116 138 131 143\"/>\n<path d=\"M237 180 C260 219 229 239 185 246 C198 231 199 220 194 207\"/>\n<path d=\"M122 188 C102 193 91 214 87 246 C118 241 137 232 145 213\"/>\n<path d=\"M191 143 L184 151\"/>\n<path d=\"M80 175 L66 190 M74 214 L35 253 M74 262 L38 298 M119 262 L82 299 M156 253 L142 267\"/>\n</g>\n<circle cx=\"169\" cy=\"166\" r=\"5\" fill=\"currentColor\"/>\n</svg>\n\nSpace is modeled as a 2D plane, with the Earth at the origin. The spaceship can be launched from the Earth in a straight line, in any direction. Star $i$ can provide enough energy to travel $T_i$ distance if the spaceship is launched at an angle of $a_i$ with the $x$-axis. If the angle is not perfectly aligned, then the spaceship gets less energy. Specifically, if the launch direction makes an angle of $a$ with the $x$-axis, then it gets enough energy to travel distance of\n\n$$\n\\max(0, T_i - s_i \\cdot \\operatorname{dist}(a_i, a))\n$$\n\nfrom star $i$, where $\\operatorname{dist}(a, b)$ is the minimum radians needed to go from angle $a$ to $b$. The distance that the spaceship can travel is simply the sum of the distances that each star contributes. Find the maximum distance $T$ that the starship can travel.\n\n## Input\n\nThe first line contains the value $N$, $1 \\le N \\le 10^5$. Following this are $N$ lines each containing three real numbers $T_i$, $s_i$, and $a_i$, with $0 < T_i \\le 1\\,000$, $0 \\le s_i \\le 100$, and $0 \\le a_i < 2\\pi$. All real numbers in the input have at most $6$ digits after the decimal point.\n\n## Output\n\nOn a single line output the maximum distance the spacecraft can travel. Your answer is considered correct if it has an absolute or relative error of at most $10^{-6}$.",
+  "statementZhMd": "你计划前往星际空间旅行，希望找到宜居行星。你已经找到了 $N$ 颗恒星，它们可以通过飞船上的太阳能电池板为飞船补充能量。现在只需确定飞船的航向，使其能够航行的距离最大。\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 330\" width=\"340\" role=\"img\" aria-label=\"A rocket traveling diagonally upward to the right\">\n<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M121 189 C135 116 205 42 304 31 C302 119 241 194 157 215 Z\"/>\n<path d=\"M240 48 L289 96\"/>\n<circle cx=\"226\" cy=\"110\" r=\"23\"/>\n<path d=\"M133 153 L192 209\"/>\n<path d=\"M155 102 C123 79 92 105 87 153 C103 141 116 138 131 143\"/>\n<path d=\"M237 180 C260 219 229 239 185 246 C198 231 199 220 194 207\"/>\n<path d=\"M122 188 C102 193 91 214 87 246 C118 241 137 232 145 213\"/>\n<path d=\"M191 143 L184 151\"/>\n<path d=\"M80 175 L66 190 M74 214 L35 253 M74 262 L38 298 M119 262 L82 299 M156 253 L142 267\"/>\n</g>\n<circle cx=\"169\" cy=\"166\" r=\"5\" fill=\"currentColor\"/>\n</svg>\n\n将太空建模为一个二维平面，地球位于原点。飞船可以从地球出发，沿任意方向做直线航行。如果飞船的发射方向与 $x$ 轴的夹角为 $a_i$，恒星 $i$ 就能提供足够飞船航行 $T_i$ 距离的能量。如果角度没有完全对准，飞船获得的能量就会减少。具体来说，如果发射方向与 $x$ 轴的夹角为 $a$，那么飞船从恒星 $i$ 获得的能量足够其航行的距离为\n\n$$\n\\max(0, T_i - s_i \\cdot \\operatorname{dist}(a_i, a))\n$$\n\n其中，$\\operatorname{dist}(a, b)$ 表示从角度 $a$ 转到角度 $b$ 所需的最小弧度数。飞船能够航行的距离就是所有恒星各自贡献的航行距离之和。求飞船能够航行的最大距离 $T$。\n\n## 输入格式\n\n第一行包含 $N$，$1 \\le N \\le 10^5$。接下来有 $N$ 行，每行包含三个实数 $T_i$、$s_i$ 和 $a_i$，满足 $0 < T_i \\le 1\\,000$、$0 \\le s_i \\le 100$ 且 $0 \\le a_i < 2\\pi$。输入中的所有实数的小数点后最多有 $6$ 位。\n\n## 输出格式\n\n在一行中输出飞船能够航行的最大距离。如果你的答案的绝对误差或相对误差不超过 $10^{-6}$，则视为正确。",
+  "pdfRawStatementMd": "Problem J\n                                             Interstellar Travel\n                                           Time limit: 5 seconds\n\n\nYou are planning to travel in interstellar space in the hope of finding habitable planets. You have already identified\nN stars that can recharge your spaceship via its solar panels. The only work left is to decide the orientation of the\nspaceship that maximizes the distance it can travel.\n\nSpace is modeled as a 2D plane, with the Earth at the origin. The spaceship can be launched from the Earth in a\nstraight line, in any direction. Star i can provide enough energy to travel Ti distance if the spaceship is launched at an\nangle of ai with the x-axis. If the angle is not perfectly aligned, then the spaceship gets less energy. Specifically, if the\nlaunch direction makes an angle of a with the x-axis, then it gets enough energy to travel distance of\n\n                                               max(0, Ti − si · dist(ai , a))\n\nfrom star i, where dist(a, b) is the minimum radians needed to go from angle a to b. The distance that the spaceship\ncan travel is simply the sum of the distances that each star contributes. Find the maximum distance T that the starship\ncan travel.\n\n\nInput\n\nThe first line contains the value N , 1 ≤ N ≤ 105 . Following this are N lines each containing three real numbers Ti ,\nsi , and ai , with 0 < Ti ≤ 1 000, 0 ≤ si ≤ 100, and 0 ≤ ai < 2π. All real numbers in the input have at most 6 digits\nafter the decimal point.\n\n\nPacNW 2019—Division 1 Problem J: Interstellar Travel                                                                      21\n\nOutput\n\nOn a single line output the maximum distance the spacecraft can travel. Your answer is considered correct if it has an\nabsolute or relative error of at most 10−6 .\n\n\nExamples\n\n\n Sample Input 1                                             Sample Output 1\n 2                                                          199.500000\n 100 1 1\n 100 1 1.5\n\n\n Sample Input 2                                             Sample Output 2\n 4                                                          405.500000\n 100 1 0.5\n 200 1 1\n 100 0.5 1.5\n 10 2 3\n\n\nPacNW 2019—Division 1 Problem J: Interstellar Travel                                                               22",
+  "statementPdf": "https://codeforces.com/gym/102433/attachments/download/10096/20192020-acmicpc-pacific-northwest-regionla-contest-div-1-en.pdf#page=21",
+  "statementPdfName": "20192020-acmicpc-pacific-northwest-regionla-contest-div-1-en.pdf",
+  "statementPdfPages": "21-22",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "2\n100 1 1\n100 1 1.5\n",
+      "output": "199.500000\n"
+    },
+    {
+      "input": "4\n100 1 0.5\n200 1 1\n100 0.5 1.5\n10 2 3\n",
+      "output": "405.500000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T00:56:25.209Z",
+  "pdfFormattedAt": "2026-12-07T00:56:46.051Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T00:57:11.799Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

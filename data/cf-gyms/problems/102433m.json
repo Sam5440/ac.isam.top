@@ -1,0 +1,46 @@
+{
+  "id": "102433m",
+  "platform": "cf-gyms",
+  "contestId": 102433,
+  "index": "M",
+  "title": "Maze Connect",
+  "titleZh": "连通迷宫",
+  "url": "https://codeforces.com/gym/102433/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": null,
+  "statementMd": "Given an orthogonal maze rotated $45$ degrees and drawn with forward and backward slash characters (see below), determine the minimum number of walls that need to be removed to ensure it is possible to escape outside of the maze from every square of the (possibly disconnected) maze.\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\" width=\"300\" height=\"300\">\n<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M 30 184 V 30 H 270 V 90 M 270 166 V 270 H 30 V 230\" stroke-width=\"24\"/>\n<path d=\"M 30 85 H 90 V 128 H 120 M 125 30 V 98 M 195 30 V 85 M 168 85 H 222 M 30 165 H 77 M 77 234 H 154 V 204 H 178 M 154 234 V 270 M 210 159 V 228 M 210 190 H 270\" stroke-width=\"12\"/>\n<path d=\"M 30 202 H 120 V 172 H 168 V 122 H 247\" stroke-width=\"24\"/>\n</g>\n<path d=\"M 240 98 L 274 122 L 240 146 Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"10\" stroke-linejoin=\"round\"/>\n</svg>\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 76\" width=\"100\" height=\"76\">\n<g fill=\"currentColor\" font-family=\"monospace\" font-size=\"22\" xml:space=\"preserve\">\n<text x=\"12\" y=\"28\">/\\</text>\n<text x=\"12\" y=\"54\">\\/</text>\n</g>\n</svg>\n\nThis maze has only a single square fully enclosed. Removing any wall will connect it to the outside.\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 110 126\" width=\"110\" height=\"126\">\n<g fill=\"currentColor\" font-family=\"monospace\" font-size=\"22\" xml:space=\"preserve\">\n<text x=\"12\" y=\"28\">/\\..</text>\n<text x=\"12\" y=\"54\">\\.\\.</text>\n<text x=\"12\" y=\"80\">.\\/\\</text>\n<text x=\"12\" y=\"106\">..\\/</text>\n</g>\n</svg>\n\nThis maze has two enclosed areas. Two walls need to be removed to connect all squares to the outside.\n\n## Input\n\nThe first line has two numbers, $R$ and $C$, giving the number of rows and columns in the maze’s input description. Following this will be $R$ lines each with $C$ characters, consisting only of the characters `/`, `\\`, and `.`. Both $R$ and $C$ are in the range $1 \\dots 1\\,000$.\n\nDefine an odd (even) square as one where the sum of the $x$ and $y$ coordinates is odd (even). Either all forward slashes will be in the odd squares and all backslashes in the even squares, or vice versa.\n\n## Output\n\nOutput on a single line an integer indicating how many walls need to be removed so escape is possible from every square in the maze.",
+  "statementZhMd": "给定一个旋转了 $45$ 度的正交迷宫，用正斜杠和反斜杠字符绘制（如下所示），求至少需要移除多少面墙，才能保证从这个（可能不连通的）迷宫中的每个方格都能逃到迷宫外部。\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 300\" width=\"300\" height=\"300\">\n<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M 30 184 V 30 H 270 V 90 M 270 166 V 270 H 30 V 230\" stroke-width=\"24\"/>\n<path d=\"M 30 85 H 90 V 128 H 120 M 125 30 V 98 M 195 30 V 85 M 168 85 H 222 M 30 165 H 77 M 77 234 H 154 V 204 H 178 M 154 234 V 270 M 210 159 V 228 M 210 190 H 270\" stroke-width=\"12\"/>\n<path d=\"M 30 202 H 120 V 172 H 168 V 122 H 247\" stroke-width=\"24\"/>\n</g>\n<path d=\"M 240 98 L 274 122 L 240 146 Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"10\" stroke-linejoin=\"round\"/>\n</svg>\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 76\" width=\"100\" height=\"76\">\n<g fill=\"currentColor\" font-family=\"monospace\" font-size=\"22\" xml:space=\"preserve\">\n<text x=\"12\" y=\"28\">/\\</text>\n<text x=\"12\" y=\"54\">\\/</text>\n</g>\n</svg>\n\n这个迷宫中只有一个完全封闭的方格。移除任意一面墙，即可使其与外部连通。\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 110 126\" width=\"110\" height=\"126\">\n<g fill=\"currentColor\" font-family=\"monospace\" font-size=\"22\" xml:space=\"preserve\">\n<text x=\"12\" y=\"28\">/\\..</text>\n<text x=\"12\" y=\"54\">\\.\\.</text>\n<text x=\"12\" y=\"80\">.\\/\\</text>\n<text x=\"12\" y=\"106\">..\\/</text>\n</g>\n</svg>\n\n这个迷宫中有两个封闭区域。需要移除两面墙，才能使所有方格都与外部连通。\n\n## 输入格式\n\n第一行包含两个数 $R$ 和 $C$，表示迷宫输入描述的行数和列数。接下来有 $R$ 行，每行包含 $C$ 个字符，且只包含字符 `/`、`\\` 和 `.`。$R$ 和 $C$ 的取值范围均为 $1 \\dots 1\\,000$。\n\n若一个方格的 $x$ 坐标与 $y$ 坐标之和为奇数（偶数），则称其为奇方格（偶方格）。所有正斜杠都位于奇方格中，所有反斜杠都位于偶方格中；或者反过来。\n\n## 输出格式\n\n在一行中输出一个整数，表示至少需要移除多少面墙，才能从迷宫中的每个方格逃到外部。",
+  "pdfRawStatementMd": "Problem M\n                                             Maze Connect\n                                         Time limit: 5 seconds\n\n\nGiven an orthogonal maze rotated 45 degrees and drawn with forward and backward slash characters (see below),\ndetermine the minimum number of walls that need to be removed to ensure it is possible to escape outside of the maze\nfrom every square of the (possibly disconnected) maze.\n\n/\\\n\\/\n\nThis maze has only a single square fully enclosed. Removing any wall will connect it to the outside.\n\n/\\..\n\\.\\.\n.\\/\\\n..\\/\n\nThis maze has two enclosed areas. Two walls need to be removed to connect all squares to the outside.\n\n\nInput\n\nThe first line has two numbers, R and C, giving the number of rows and columns in the maze’s input description.\nFollowing this will be R lines each with C characters, consisting only of the characters ‘/’, ‘\\’, and ‘.’. Both R and\nC are in the range 1 . . . 1 000.\n\nDefine an odd (even) square as one where the sum of the x and y coordinates is odd (even). Either all forward slashes\nwill be in the odd squares and all backslashes in the even squares, or vice versa.\n\nPacNW 2019—Division 1 Problem M: Maze Connect                                                                      27\n\nOutput\n\nOutput on a single line an integer indicating how many walls need to be removed so escape is possible from every\nsquare in the maze.\n\n\nExamples\n\n\n Sample Input 1                                          Sample Output 1\n 2 2                                                     1\n /\\\n \\/\n\n\n Sample Input 2                                          Sample Output 2\n 4 4                                                     2\n /\\..\n \\.\\.\n .\\/\\\n ..\\/\n\n\n Sample Input 3                                          Sample Output 3\n 2 2                                                     0\n \\/\n /\\\n\n\n Sample Input 4                                          Sample Output 4\n 8 20                                                    26\n /\\/\\/\\/\\/\\/\\/\\/\\/\\/\\\n \\../\\.\\/./././\\/\\/\\/\n /./\\.././\\/\\.\\/\\/\\/\\\n \\/\\/\\.\\/\\/./\\/..\\../\n /\\/./\\/\\/./..\\/\\/..\\\n \\.\\.././\\.\\/\\/./\\.\\/\n /.../\\../..\\/./.../\\\n \\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\n\n\nPacNW 2019—Division 1 Problem M: Maze Connect                                                                28",
+  "statementPdf": "https://codeforces.com/gym/102433/attachments/download/10096/20192020-acmicpc-pacific-northwest-regionla-contest-div-1-en.pdf#page=27",
+  "statementPdfName": "20192020-acmicpc-pacific-northwest-regionla-contest-div-1-en.pdf",
+  "statementPdfPages": "27-28",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "2 2\n/\\\n\\/\n",
+      "output": "1\n"
+    },
+    {
+      "input": "4 4\n/\\..\n\\.\\.\n.\\/\\\n..\\/\n",
+      "output": "2\n"
+    },
+    {
+      "input": "2 2\n\\/\n/\\\n",
+      "output": "0\n"
+    },
+    {
+      "input": "8 20\n/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\\n\\../\\.\\/./././\\/\\/\\/\n/./\\.././\\/\\.\\/\\/\\/\\\n\\/\\/\\.\\/\\/./\\/..\\../\n/\\/./\\/\\/./..\\/\\/..\\\n\\.\\.././\\.\\/\\/./\\.\\/\n/.../\\../..\\/./.../\\\n\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\n",
+      "output": "26\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T00:59:15.784Z",
+  "pdfFormattedAt": "2026-12-07T00:59:42.996Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T01:00:02.415Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

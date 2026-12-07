@@ -1,0 +1,50 @@
+{
+  "id": "102082e",
+  "platform": "cf-gyms",
+  "contestId": 102082,
+  "index": "E",
+  "title": "Eulerian Flight Tour",
+  "titleZh": "欧拉飞行之旅",
+  "url": "https://codeforces.com/gym/102082/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": null,
+  "statementMd": "You have an airline route map of a certain region. All the airports in the region and all the non-stop routes between them are on the map. Here, a non-stop route is a flight route that provides non-stop flights in both ways.\n\nNamed after the great mathematician Leonhard Euler, an *Eulerian tour* is an itinerary visiting all the airports in the region taking a single flight of every non-stop route available in the region. To be precise, it is a list of airports, satisfying all of the following.\n\n- The list begins and ends with the same airport.\n- There are non-stop routes between pairs of airports adjacent in the list.\n- All the airports in the region appear at least once in the list. Note that it is allowed to have some airports appearing multiple times.\n- For all the airport pairs with non-stop routes in between, there should be one and only one adjacent appearance of two airports of the pair in the list in either order.\n\nIt may not always be possible to find an Eulerian tour only with the non-stop routes listed in the map. Adding more routes, however, may enable Eulerian tours. Your task is to find a set of additional routes that enables Eulerian tours.\n\n## Input\n\nThe input consists of a single test case.\n\n```text\nn m\na_1 b_1\n...\na_m b_m\n```\n\n$n$ ($3 \\le n \\le 100$) is the number of airports. The airports are numbered from $1$ to $n$. $m$ ($0 \\le m \\le \\frac{n(n-1)}{2}$) is the number of pairs of airports that have non-stop routes. Among the $m$ lines following it, integers $a_i$ and $b_i$ on the $i$-th line of them ($1 \\le i \\le m$) are airport numbers between which a non-stop route is operated. You can assume $1 \\le a_i < b_i \\le n$, and for any $i \\ne j$, either $a_i \\ne a_j$ or $b_i \\ne b_j$ holds.\n\n## Output\n\nOutput a set of additional non-stop routes that enables Eulerian tours. If two or more different sets will do, any one of them is acceptable. The output should be in the following format.\n\n```text\nk\nc_1 d_1\n...\nc_k d_k\n```\n\n$k$ is the number of non-stop routes to add, possibly zero. Each of the following $k$ lines should have a pair of integers, separated by a space. Integers $c_i$ and $d_i$ in the $i$-th line ($c_i < d_i$) are airport numbers specifying that a non-stop route is to be added between them. These pairs, $(c_i, d_i)$ for $1 \\le i \\le k$, should be distinct and should not appear in the input.\n\nIf adding new non-stop routes can never enable Eulerian tours, output -1 in a line.",
+  "statementZhMd": "你有某个地区的航空路线图。图上标出了该地区的所有机场，以及机场之间的所有直达航线。这里，直达航线指的是在两个方向上都提供直达航班的航线。\n\n*欧拉回路*以伟大的数学家 Leonhard Euler 的名字命名，是一条访问该地区所有机场、并且恰好乘坐该地区每条直达航线上的一个航班的行程。确切地说，它是一个满足以下所有条件的机场列表。\n\n- 列表的起点和终点是同一个机场。\n- 列表中相邻的两个机场之间存在直达航线。\n- 该地区的所有机场都在列表中至少出现一次。注意，允许某些机场出现多次。\n- 对于每一对存在直达航线的机场，这两个机场必须在列表中恰好相邻出现一次，先后顺序不限。\n\n仅使用地图上列出的直达航线，不一定能找到欧拉回路。不过，增加一些航线后，可能就能形成欧拉回路。你的任务是找出一组需要增加的航线，使得欧拉回路存在。\n\n## 输入格式\n\n输入包含一组测试用例。\n\n```text\nn m\na_1 b_1\n...\na_m b_m\n```\n\n$n$ ($3 \\le n \\le 100$) 是机场的数量。机场编号为 $1$ 到 $n$。$m$ ($0 \\le m \\le \\frac{n(n-1)}{2}$) 是存在直达航线的机场对的数量。接下来的 $m$ 行中，第 $i$ 行 ($1 \\le i \\le m$) 的整数 $a_i$ 和 $b_i$ 是一条直达航线两端的机场编号。你可以假设 $1 \\le a_i < b_i \\le n$，且对于任意 $i \\ne j$，都有 $a_i \\ne a_j$ 或 $b_i \\ne b_j$ 成立。\n\n## 输出格式\n\n输出一组需要增加的直达航线，使得欧拉回路存在。如果有多组不同的方案满足要求，输出任意一组均可。输出格式如下。\n\n```text\nk\nc_1 d_1\n...\nc_k d_k\n```\n\n$k$ 是需要增加的直达航线数量，可以为零。接下来的 $k$ 行每行应包含两个整数，以一个空格分隔。第 $i$ 行的整数 $c_i$ 和 $d_i$ ($c_i < d_i$) 是机场编号，表示需要在这两个机场之间增加一条直达航线。这些机场对，即 $1 \\le i \\le k$ 的 $(c_i, d_i)$，应互不相同，且不应在输入中出现。\n\n如果无论如何增加新的直达航线都无法使欧拉回路存在，则输出一行 -1。",
+  "pdfRawStatementMd": "ICPC — International Collegiate Programming Contest\n                                                     Asia Regional Contest, Yokohama, 2018–12–09\n\n\n                                    Problem E\n                               Eulerian Flight Tour\n                                    Time Limit: 3 seconds\n\n\nYou have an airline route map of a certain region. All the airports in the region and all the\nnon-stop routes between them are on the map. Here, a non-stop route is a flight route that\nprovides non-stop flights in both ways.\n\nNamed after the great mathematician Leonhard Euler, an Eulerian tour is an itinerary visiting\nall the airports in the region taking a single flight of every non-stop route available in the region.\nTo be precise, it is a list of airports, satisfying all of the following.\n\n\n   • The list begins and ends with the same airport.\n\n   • There are non-stop routes between pairs of airports adjacent in the list.\n\n   • All the airports in the region appear at least once in the list. Note that it is allowed to\n     have some airports appearing multiple times.\n\n   • For all the airport pairs with non-stop routes in between, there should be one and only\n     one adjacent appearance of two airports of the pair in the list in either order.\n\n\nIt may not always be possible to find an Eulerian tour only with the non-stop routes listed in\nthe map. Adding more routes, however, may enable Eulerian tours. Your task is to find a set\nof additional routes that enables Eulerian tours.\n\n\nInput\nThe input consists of a single test case.\n\n      nm\n      a1 b1\n      ..\n       .\n      am bm\n\nn (3 ≤ n ≤ 100) is the number of airports. The airports are numbered from 1 to n. m\n(0 ≤ m ≤ n(n−1)2   ) is the number of pairs of airports that have non-stop routes. Among the m\nlines following it, integers ai and bi on the i-th line of them (1 ≤ i ≤ m) are airport numbers\nbetween which a non-stop route is operated. You can assume 1 ≤ ai < bi ≤ n, and for any i 6= j,\neither ai 6= aj or bi 6= bj holds.\n\n\n                                                  8\n\nOutput\nOutput a set of additional non-stop routes that enables Eulerian tours. If two or more different\nsets will do, any one of them is acceptable. The output should be in the following format.\n\n       k\n       c1 d1\n       ..\n        .\n       ck dk\n\nk is the number of non-stop routes to add, possibly zero. Each of the following k lines should\nhave a pair of integers, separated by a space. Integers ci and di in the i-th line (ci < di ) are\nairport numbers specifying that a non-stop route is to be added between them. These pairs,\n(ci , di ) for 1 ≤ i ≤ k, should be distinct and should not appear in the input.\n\nIf adding new non-stop routes can never enable Eulerian tours, output -1 in a line.\n\n\n Sample Input 1                                    Sample Output 1\n 4 2                                               2\n 1 2                                               1 4\n 3 4                                               2 3\n\n\n Sample Input 2                                    Sample Output 2\n 6 9                                               -1\n 1 4\n 1 5\n 1 6\n 2 4\n 2 5\n 2 6\n 3 4\n 3 5\n 3 6\n\n\n Sample Input 3                                    Sample Output 3\n 6 7                                               3\n 1 2                                               1 5\n 1 3                                               2 4\n 1 4                                               2 5\n 2 3\n 4 5\n 4 6\n 5 6\n\n\n                                               9\n\nSample Input 4        Sample Output 4\n4 3                   -1\n2 3\n2 4\n3 4\n\n\nSample Input 5        Sample Output 5\n5 5                   0\n1 3\n1 4\n2 4\n2 5\n3 5\n\n\n                 10",
+  "statementPdf": "https://codeforces.com/gym/102082/attachments/download/8301/asia-yokohama-regional-contest-2018-en.pdf#page=8",
+  "statementPdfName": "asia-yokohama-regional-contest-2018-en.pdf",
+  "statementPdfPages": "8-10",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "4 2\n1 2\n3 4",
+      "output": "2\n1 4\n2 3"
+    },
+    {
+      "input": "6 9\n1 4\n1 5\n1 6\n2 4\n2 5\n2 6\n3 4\n3 5\n3 6",
+      "output": "-1"
+    },
+    {
+      "input": "6 7\n1 2\n1 3\n1 4\n2 3\n4 5\n4 6\n5 6",
+      "output": "3\n1 5\n2 4\n2 5"
+    },
+    {
+      "input": "4 3\n2 3\n2 4\n3 4",
+      "output": "-1"
+    },
+    {
+      "input": "5 5\n1 3\n1 4\n2 4\n2 5\n3 5",
+      "output": "0"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:00:44.789Z",
+  "pdfFormattedAt": "2026-12-07T01:01:15.371Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 3,
+  "translatedAt": "2026-12-07T01:01:33.343Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

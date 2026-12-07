@@ -1,0 +1,42 @@
+{
+  "id": "102460i",
+  "platform": "cf-gyms",
+  "contestId": 102460,
+  "index": "I",
+  "title": "The Spectrum",
+  "titleZh": "谱",
+  "url": "https://codeforces.com/gym/102460/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Let $X = (x_1, x_2, \\dots, x_n)$ be an integer sequence whose elements are distinct. The **spectrum** of $X$, denoted by $\\operatorname{spec}(X)$, is the multiset $\\{|x_i - x_j| : 1 \\le i < j \\le n\\}$. Notice that a multiset counts multiplicity but ignores order. For example, $\\{1, 1, 2\\}$ and $\\{2, 1, 1\\}$ are the same, but $\\{1, 1, 2\\}$ and $\\{1, 2\\}$ are different in multisets. For simplicity, we assume that sequence $X$ is in ascending order and $x_1 = 0$. For example, suppose $X = (0, 1, 4, 5)$. Then $\\operatorname{spec}(X) = \\{1, 1, 3, 4, 4, 5\\}$.\n\nGiven $X$, it is easy to compute $\\operatorname{spec}(X)$. However, given $\\operatorname{spec}(X)$, it is not an easy task to recover $X$ from $\\operatorname{spec}(X)$. In fact, it is possible that $\\operatorname{spec}(X) = \\operatorname{spec}(Y)$ for two different sequences $X$ and $Y$. For example, $\\operatorname{spec}(0, 7, 20) = \\{7, 13, 20\\} = \\operatorname{spec}(0, 13, 20)$. Your job is to recover all possible $X$'s such that $\\operatorname{spec}(X)$ is equal to the specified spectrum in the input.\n\n## Input\n\nThe first line in a test case gives you the number $n$, which is the size of the integer sequence $X$. The second line gives you the spectrum of $X$, which is a multiset, and the numbers $d_1, \\dots, d_{n(n-1)/2}$ are listed in nondecreasing order with a single space as the delimiter between two consecutive numbers.\n\n## Output\n\nFirst, output the total number of possible $X$'s (i.e. the number of solutions) in a line. Then dump all possible $X$'s in lexicographic order (i.e. dictionary order), one $X$ per line.\n\nLet $Y = (y_1, \\dots, y_n)$ and $Z = (z_1, \\dots, z_n)$ be two such solutions. Then $Y$ should precede $Z$ if and only if there exists some index $k$ where $1 \\le k \\le n$ such that $y_k < z_k$ and $y_j = z_j$ for all $1 \\le j < k$. For example, the sequence $Y = (0, 7, 20)$ should precede $Z = (0, 13, 20)$ in the lexicographic order because $y_2 < z_2$ (i.e. $7 < 13$) and $y_1 = z_1$. For each $X$, print its elements in ascending order with a single space between two consecutive numbers.\n\n## Technical Specification\n\n- $2 \\le n \\le 62$.\n- $0 < d_1 \\le d_2 \\le \\dots \\le d_{n(n-1)/2}$.\n- Your output should satisfy: $0 \\le x_i \\le 999$ for $1 \\le i \\le n$ and $x_1 = 0$.\n- $x_i < x_j$ for $1 \\le i < j \\le n$.",
+  "statementZhMd": "设 $X = (x_1, x_2, \\dots, x_n)$ 是一个各元素互不相同的整数序列。$X$ 的**谱**记作 $\\operatorname{spec}(X)$，定义为多重集 $\\{|x_i - x_j| : 1 \\le i < j \\le n\\}$。注意，多重集考虑元素的出现次数，但不考虑顺序。例如，$\\{1, 1, 2\\}$ 与 $\\{2, 1, 1\\}$ 是相同的多重集，但 $\\{1, 1, 2\\}$ 与 $\\{1, 2\\}$ 是不同的多重集。为简单起见，我们假设序列 $X$ 按升序排列，且 $x_1 = 0$。例如，设 $X = (0, 1, 4, 5)$，则 $\\operatorname{spec}(X) = \\{1, 1, 3, 4, 4, 5\\}$。\n\n给定 $X$，很容易计算出 $\\operatorname{spec}(X)$。然而，给定 $\\operatorname{spec}(X)$，要从中还原 $X$ 并不容易。事实上，两个不同的序列 $X$ 和 $Y$ 可能满足 $\\operatorname{spec}(X) = \\operatorname{spec}(Y)$。例如，$\\operatorname{spec}(0, 7, 20) = \\{7, 13, 20\\} = \\operatorname{spec}(0, 13, 20)$。你的任务是找出所有可能的 $X$，使得 $\\operatorname{spec}(X)$ 等于输入中给定的谱。\n\n## 输入格式\n\n一个测试用例的第一行给出整数序列 $X$ 的长度 $n$。第二行给出 $X$ 的谱，它是一个多重集，其中的数 $d_1, \\dots, d_{n(n-1)/2}$ 按非递减顺序列出，相邻两个数之间用一个空格分隔。\n\n## 输出格式\n\n首先，在一行中输出可能的 $X$ 的总数（即解的数量）。然后按字典序输出所有可能的 $X$，每个 $X$ 占一行。\n\n设 $Y = (y_1, \\dots, y_n)$ 和 $Z = (z_1, \\dots, z_n)$ 是两个这样的解。当且仅当存在某个下标 $k$，其中 $1 \\le k \\le n$，使得 $y_k < z_k$，且对于所有 $1 \\le j < k$ 都有 $y_j = z_j$ 时，$Y$ 应排在 $Z$ 之前。例如，按字典序，序列 $Y = (0, 7, 20)$ 应排在 $Z = (0, 13, 20)$ 之前，因为 $y_2 < z_2$（即 $7 < 13$）且 $y_1 = z_1$。对于每个 $X$，按升序输出其元素，相邻两个数之间用一个空格分隔。\n\n## 技术规格\n\n- $2 \\le n \\le 62$。\n- $0 < d_1 \\le d_2 \\le \\dots \\le d_{n(n-1)/2}$。\n- 你的输出应满足：对于 $1 \\le i \\le n$，有 $0 \\le x_i \\le 999$，且 $x_1 = 0$。\n- 对于 $1 \\le i < j \\le n$，有 $x_i < x_j$。",
+  "pdfRawStatementMd": "2019 ICPC Asia Taipei-Hsinchu Regional\n                                           Problem I\n                                        The Spectrum\n                                      Time limit: 5 seconds\n                                    Memory limit: 1024 megabytes\n\nProblem Description\nLet X = (x1 , x2 , . . . , xn ) be an integer sequence whose elements are distinct. The spectrum of\nX, denoted by spec(X), is the multiset {|xi −xj | : 1 ≤ i < j ≤ n}. Notice that a multiset counts\nmultiplicity but ignores order. For example, {1, 1, 2} and {2, 1, 1} are the same, but {1, 1, 2} and\n{1, 2} are different in multisets. For simplicity, we assume that sequence X is in the ascending\norder and x1 = 0. For example, suppose X = (0, 1, 4, 5). Then spec(X) = {1, 1, 3, 4, 4, 5}.\nGiven X, it is easy to compute spec(X). However, given spec(X), it is not an easy task\nto recover X from spec(X). In fact, it is possible that spec(X) = spec(Y ) for two different\nsequences X and Y . For example, spec(0, 7, 20) = {7, 13, 20} = spec(0, 13, 20). Your job is to\nrecover all possible X’s such that spec(X) is equal to the specified spectrum in the input.\n\nInput Format\nThe first line in a test case gives you the number n, which is the size of the integer sequence X.\nThe second line gives you the spectrum of X, which is a multiset and the numbers d1 , . . . , d n(n−1)\n                                                                                                   2\nare listed in nondescending order with a single space as the delimiter between two consecutive\nnumbers.\n\nOutput Format\nFirst, output the total number of possible X’s (i.e. the number of solutions) in a line. Then\ndump all possible X’s in the lexicographic order (i.e. the dictionary order), one X per line.\nLet Y = (y1 , . . . , yn ) and Z = (z1 , . . . , zn ) be two such solutions. Then Y should precede Z\nif and only if there exists some index k where 1 ≤ k ≤ n such that yk < zk and yj = zj for\nall 1 ≤ j < k. For example, the sequence Y = (0, 7, 20) should precede Z = (0, 13, 20) in the\nlexicographic order because y2 < z2 (i.e. 7 < 13) and y1 = z1 . For each X, print its elements\nin ascending order with a single space between two consecutive numbers.\n\nTechnical Specification\n   • 2 ≤ n ≤ 62.\n\n   • 0 < d1 ≤ d2 ≤ · · · ≤ d n(n−1) .\n                                2\n\n\n   • Your output should satisfy: 0 ≤ xi ≤ 999 for 1 ≤ i ≤ n and x1 = 0.\n\n   • xi < xj for 1 ≤ i < j ≤ n.\n\nSample Input 1                                      Sample Output 1\n4                                                   1\n2 2 2 4 4 6                                         0 2 4 6\n\n\n                                                 17\n\n2019 ICPC Asia Taipei-Hsinchu Regional\n\n\nSample Input 2                       Sample Output 2\n5                                    2\n3 3 6 9 9 12 12 15 18 21             0 3 12 15 21\n                                     0 6 9 18 21\n\nSample Input 3                       Sample Output 3\n4                                    0\n5 6 7 8 9 10\n\n\n                                   18",
+  "statementPdf": "https://codeforces.com/gym/102460/attachments/download/10051/102460-en.pdf#page=17",
+  "statementPdfName": "102460-en.pdf",
+  "statementPdfPages": "17-18",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "4\n2 2 2 4 4 6",
+      "output": "1\n0 2 4 6"
+    },
+    {
+      "input": "5\n3 3 6 9 9 12 12 15 18 21",
+      "output": "2\n0 3 12 15 21\n0 6 9 18 21"
+    },
+    {
+      "input": "4\n5 6 7 8 9 10",
+      "output": "0"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T00:41:51.461Z",
+  "pdfFormattedAt": "2026-12-07T00:42:22.756Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T00:42:48.771Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

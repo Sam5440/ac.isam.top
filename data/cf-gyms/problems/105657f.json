@@ -1,0 +1,24 @@
+{
+  "id": "105657f",
+  "platform": "cf-gyms",
+  "contestId": 105657,
+  "index": "F",
+  "title": "Fuzzy Ranking",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/105657/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "In Pigeland, there are $n$ universities, numbered from $1$ to $n$. Each year, several ranking organizations publish rankings of these universities. This year, there are $k$ ranking lists, where each list is a permutation of integers from $1$ to $n$, representing the universities. In each ranking, the closer a university is to the beginning of the permutation, the better its ranking is in this list.\n\n![image](https://espresso.codeforces.com/dfd032111709ae12532136b9c6fdd93be7fef8df.png)A true story in the 2024 ICPC World Final.\n\nSupigar, a year-4 student who wants to apply for PhD programs in Pigeland, has his own method to evaluate the $n$ universities comprehensively. He considers that university $x$ is *superior* to another university $y$ if and only if:\n\n- $x$ is ranked better than $y$ in at least one list, or\n- $x$ is ranked better than $z\\ (z \\neq x, z \\neq y)$ in at least one list, and $z$ is superior to $y$.\n\nClearly, under this definition, there might exist some pairs of universities $x$ and $y$ ($x \\lt y$) such that $x$ is superior to $y$ while $y$ is also superior to $x$. Supigar calls such pairs *fuzzy*.\n\nSupigar has $q$ queries, where the $i$-th query can be represented by three integers $id_i$, $l_i$ and $r_i$ ($l_i \\le r_i$). For each query, he will consider the $id_i$-th rank list and all the universities between the $l_i$-th position and the $r_i$-th position (both inclusive) in that list. He wants to know, among these universities, how many pairs of them are fuzzy. Note that the definition of fuzzy pairs requires considering the superior relationships among all $k$ rank lists.\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $T$ ($1 \\leq T \\leq 2 \\times 10^5$) indicating the number of test cases. For each test case:\n\nThe first line contains three integers $n$, $k$, and $q$ ($1 \\le n, k, q \\leq 2 \\times 10^5$, $1 \\leq n \\times k \\le 2 \\times 10^5$) indicating the number of universities, rank lists, and queries, respectively.\n\nFor the following $k$ lines, the $i$-th line contains $n$ distinct integers $a_{i,1}, a_{i,2}, \\ldots, a_{i,n}$ ($1 \\le a_{i,j} \\le n$) indicating the $i$-th rank list.\n\nFor the following $q$ lines, the $i$-th line contains three integers $id_i'$, $l_i'$, and $r_i'$ ($0 \\le id_i' \\lt k$, $0 \\le l_i', r_i' \\lt n$) indicating the **encoded** index of the rank list and the query range for the $i$-th query.\n\n- The real value of $id_i$ is equal to $((id_i' + v_{i - 1}) \\bmod k) + 1$.\n- The real value of $l_i$ is equal to $((l_i' + v_{i - 1}) \\bmod n) + 1$.\n- The real value of $r_i$ is equal to $((r_i' + v_{i - 1}) \\bmod n) + 1$.\n\nWhere $v_{i - 1}$ is the answer for the $(i - 1)$-th query. Specifically, we define $v_0 = 0$. With the encoded queries, you're forced to calculate the answer to each query before processing the next one. It's guaranteed that $1 \\le id_i \\le k$ and $1 \\le l_i \\le r_i \\le n$ after decoding.\n\nIt is also guaranteed that neither the sum of $n \\times k$ nor the sum of $q$ of all test cases will exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case output $q$ lines. Each line contains a single integer representing the number of fuzzy pairs as the answer to the $i$-th query.\n\n## Note\n\nFor the first sample test case, the two decoded queries are `2 1 3` and `1 1 5`.\n\nFor the second sample test case, the three decoded queries are `1 1 3`, `2 4 5`, and `3 2 5`.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "2\n5 2 2\n1 2 3 4 5\n5 4 3 2 1\n1 0 2\n1 2 1\n5 3 3\n1 2 3 4 5\n1 3 2 4 5\n1 2 3 5 4\n0 0 2\n0 2 3\n1 0 3\n",
+      "output": "3\n10\n1\n1\n2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T00:47:04.444Z"
+}

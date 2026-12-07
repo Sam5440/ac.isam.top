@@ -1,0 +1,46 @@
+{
+  "id": "102433l",
+  "platform": "cf-gyms",
+  "contestId": 102433,
+  "index": "L",
+  "title": "Carry Cam Failure",
+  "titleZh": "进位凸轮故障",
+  "url": "https://codeforces.com/gym/102433/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": null,
+  "statementMd": "“Drat!” cursed Charles. “This stupid carry bar is not working in my Engine! I just tried to calculate the square of a number, but it’s wrong; all of the carries are lost.”\n\n“Hmm,” mused Ada, “arithmetic without carries! I wonder if I can figure out what your original input was, based on the result I see on the Engine.”\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 220\"><g fill=\"currentColor\"><path d=\"M69 89c-4-12 4-25 18-29 14-5 30-1 39 8l19-1 15 17-13 17c-2 15-15 28-34 32-19 4-37-3-45-17-6-10-6-19 1-27z\"/><path d=\"M144 72c9 7 17 12 27 12l6-60c1-9 7-14 13-13 6 1 8 7 8 14l4 82c1 18-6 34-20 46l-27 23-10-12 24-22c10-10 13-19 11-32l-3-26c-10-1-20-6-31-15z\"/></g><g fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"5\"><circle cx=\"108\" cy=\"100\" r=\"9\" fill=\"white\"/><circle cx=\"155\" cy=\"70\" r=\"7\" fill=\"white\"/><circle cx=\"176\" cy=\"157\" r=\"7\" fill=\"white\"/><circle cx=\"198\" cy=\"12\" r=\"7\" fill=\"white\"/></g><path d=\"M140 89l17 17-17 19\" fill=\"none\" stroke=\"white\" stroke-width=\"4\"/></svg>\n\nCarryless addition, denoted by $\\oplus$, is the same as normal addition, except any carries are ignored (in base 10). Thus, $37 \\oplus 48$ is $75$, not $85$.\n\nCarryless multiplication, denoted by $\\otimes$, is performed using the schoolboy algorithm for multiplication, column by column, but the intermediate additions are calculated using carryless addition. More formally, let $a_m a_{m-1} \\dots a_1 a_0$ be the digits of $a$, where $a_0$ is its least significant digit. Similarly define $b_n b_{n-1} \\dots b_1 b_0$ to be the digits of $b$. The digits of $c = a \\otimes b$ are given by the following equation:\n\n$$\nc_k = a_0b_k \\oplus a_1b_{k-1} \\oplus \\cdots \\oplus a_{k-1}b_1 \\oplus a_kb_0,\n$$\n\nwhere any $a_i$ or $b_j$ is considered zero if $i > m$ or $j > n$. For example, $9 \\otimes 1\\,234$ is $9\\,876$, $90 \\otimes 1\\,234$ is $98\\,760$, and $99 \\otimes 1\\,234$ is $97\\,536$.\n\nGiven $N$, find the smallest positive integer $a$ such that $a \\otimes a = N$.\n\n## Input\n\nThe input consists of a single line with an integer $N$, with at most 25 digits and no leading zeros.\n\n## Output\n\nPrint, on a single line, the least positive number $a$ such that $a \\otimes a = N$. If there is no such $a$, print “-1” instead.",
+  "statementZhMd": "“可恶！”Charles 骂道，“我的计算机里这根该死的进位杆坏了！我刚才想算一个数的平方，结果却不对，所有进位都丢了。”\n\n“嗯，”Ada 沉吟道，“不进位的运算！不知道能不能根据计算机上显示的结果，推断出你原来输入的数。”\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 220\"><g fill=\"currentColor\"><path d=\"M69 89c-4-12 4-25 18-29 14-5 30-1 39 8l19-1 15 17-13 17c-2 15-15 28-34 32-19 4-37-3-45-17-6-10-6-19 1-27z\"/><path d=\"M144 72c9 7 17 12 27 12l6-60c1-9 7-14 13-13 6 1 8 7 8 14l4 82c1 18-6 34-20 46l-27 23-10-12 24-22c10-10 13-19 11-32l-3-26c-10-1-20-6-31-15z\"/></g><g fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"5\"><circle cx=\"108\" cy=\"100\" r=\"9\" fill=\"white\"/><circle cx=\"155\" cy=\"70\" r=\"7\" fill=\"white\"/><circle cx=\"176\" cy=\"157\" r=\"7\" fill=\"white\"/><circle cx=\"198\" cy=\"12\" r=\"7\" fill=\"white\"/></g><path d=\"M140 89l17 17-17 19\" fill=\"none\" stroke=\"white\" stroke-width=\"4\"/></svg>\n\n不进位加法记作 $\\oplus$，与普通加法相同，只是在十进制下忽略所有进位。因此，$37 \\oplus 48$ 的结果是 $75$，而不是 $85$。\n\n不进位乘法记作 $\\otimes$，按照小学所学的竖式乘法逐列计算，但中间的加法使用不进位加法。更形式化地，设 $a_m a_{m-1} \\dots a_1 a_0$ 为 $a$ 的各位数字，其中 $a_0$ 是最低位数字。类似地，定义 $b_n b_{n-1} \\dots b_1 b_0$ 为 $b$ 的各位数字。$c = a \\otimes b$ 的各位数字由下式给出：\n\n$$\nc_k = a_0b_k \\oplus a_1b_{k-1} \\oplus \\cdots \\oplus a_{k-1}b_1 \\oplus a_kb_0,\n$$\n\n其中，当 $i > m$ 或 $j > n$ 时，相应的 $a_i$ 或 $b_j$ 视为零。例如，$9 \\otimes 1\\,234$ 的结果是 $9\\,876$，$90 \\otimes 1\\,234$ 的结果是 $98\\,760$，而 $99 \\otimes 1\\,234$ 的结果是 $97\\,536$。\n\n给定 $N$，求满足 $a \\otimes a = N$ 的最小正整数 $a$。\n\n## 输入格式\n\n输入仅一行，包含一个整数 $N$，最多有 25 位，且没有前导零。\n\n## 输出格式\n\n在一行中输出满足 $a \\otimes a = N$ 的最小正整数 $a$。如果不存在这样的 $a$，则输出“-1”。",
+  "pdfRawStatementMd": "Problem L\n                                            Carry Cam Failure\n                                             Time limit: 1 second\n\n\n“Drat!” cursed Charles. “This stupid carry bar is not working in my Engine! I just tried to calculate the square of a\nnumber, but it’s wrong; all of the carries are lost.”\n\n“Hmm,” mused Ada, “arithmetic without carries! I wonder if I can figure out what your original input was, based on\nthe result I see on the Engine.”\n\nCarryless addition, denoted by ⊕, is the same as normal addition, except any carries are ignored (in base 10). Thus,\n37 ⊕ 48 is 75, not 85.\n\nCarryless multiplication, denoted by ⊗, is performed using the schoolboy algorithm for multiplication, column by\ncolumn, but the intermediate additions are calculated using carryless addition. More formally, Let am am−1 . . . a1 a0\nbe the digits of a, where a0 is its least significant digit. Similarly define bn bn−1 . . . b1 b0 be the digits of b. The digits\nof c = a ⊗ b are given by the following equation:\n\n                                       ck = a0 bk ⊕ a1 bk−1 ⊕ · · · ⊕ ak−1 b1 ⊕ ak b0 ,\n\nwhere any ai or bj is considered zero if i > m or j > n. For example, 9 ⊗ 1 234 is 9 876, 90 ⊗ 1 234 is 98 760, and\n99 ⊗ 1 234 is 97 536.\n\nGiven N , find the smallest positive integer a such that a ⊗ a = N .\n\n\nInput\n\nThe input consists of a single line with an integer N , with at most 25 digits and no leading zeros.\n\n\nPacNW 2019—Division 1 Problem L: Carry Cam Failure                                                                           25\n\nOutput\n\nPrint, on a single line, the least positive number a such that a ⊗ a = N . If there is no such a, print ‘-1’ instead.\n\n\nExamples\n\n\n Sample Input 1                                               Sample Output 1\n 6                                                            4\n\n\n Sample Input 2                                               Sample Output 2\n 149                                                          17\n\n\n Sample Input 3                                               Sample Output 3\n 123476544                                                    11112\n\n\n Sample Input 4                                               Sample Output 4\n 15                                                           -1\n\n\nPacNW 2019—Division 1 Problem L: Carry Cam Failure                                                                      26",
+  "statementPdf": "https://codeforces.com/gym/102433/attachments/download/10096/20192020-acmicpc-pacific-northwest-regionla-contest-div-1-en.pdf#page=25",
+  "statementPdfName": "20192020-acmicpc-pacific-northwest-regionla-contest-div-1-en.pdf",
+  "statementPdfPages": "25-26",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "6",
+      "output": "4"
+    },
+    {
+      "input": "149",
+      "output": "17"
+    },
+    {
+      "input": "123476544",
+      "output": "11112"
+    },
+    {
+      "input": "15",
+      "output": "-1"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T00:58:21.986Z",
+  "pdfFormattedAt": "2026-12-07T00:58:54.737Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T00:59:15.419Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "105632h",
+  "platform": "cf-gyms",
+  "contestId": 105632,
+  "index": "H",
+  "title": "The Witness",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/105632/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "During his spare time, Bobo likes to play puzzle games a lot. His favorite one is *The Witness*, an acclaimed 2016 puzzle video game designed by Jonathan Blow. The Witness contains 9 principal types of puzzles and several hidden \"environmental\" puzzles, totaling an amount of 664 puzzles spread over the open world of the game. A player is invited to explore the world and to deduce the rules of various puzzles they encounter.\n\nAmong all types of puzzles, Bobo expertizes at a certain type called the \"Black and White Squares\" puzzle. This kind of puzzle is based on a rectangular grid and requires the player to connect a starting point to an end point with a simple grid path while splitting the grid cells of two different colors. The following are some real examples of this type of puzzle in-game together with one of their solutions. The starting point and the end point are marked with circles and a protruding semicircle from the grid, respectively.\n\n![image](https://espresso.codeforces.com/093c96639d339513c2aecf46665afacf29c9fbc4.png) ![image](https://espresso.codeforces.com/e1f950f0e0ab2fe6f0b7a5b864496c00815f97e8.png)\n\n![image](https://espresso.codeforces.com/33d385fd3c1c82bc8cb04c93dfd79dc42f577608.png) ![image](https://espresso.codeforces.com/476bdb0704e1c417ca66414a3d0151734ca85b7d.png)\n\n![image](https://espresso.codeforces.com/7e5af515729cef1fd4072ff67479c2147b2f02d7.png) ![image](https://espresso.codeforces.com/25dabbc9999cc62a4bdb85093a9a5e30e39535d3.png)\n\n![image](https://espresso.codeforces.com/bf4dfa090f9b61016c82da988471052dc30d3092.png) ![image](https://espresso.codeforces.com/d0229b32c825334fbb5f3162f2bb332f63a43e96.png)\n\n![image](https://espresso.codeforces.com/cdf3858b24589cce90262b31a68ca96dbc3fbcc6.png) ![image](https://espresso.codeforces.com/4159f7c60b2a8b3ce93472f553dc57edfbcf52c9.png)\n\n![image](https://espresso.codeforces.com/f0aa7b0567a04414637206311e73495aeca8295d.png) ![image](https://espresso.codeforces.com/ea4a8fa23320e9412e41e9d80a6b344b318d0991.png)\n\nGiven an instance of the \"Black and White Squares\" puzzle **such that all cells are either black or white**, Bobo decides to leave you the challenge: can you provide a solution to the puzzle or assert there are none?\n\nFormally, an instance of the \"Black and White Squares\" puzzle is described by the following:\n\n- two positive integers $n,m$, representing the number of rows and columns of the rectangular grid. There are then $n\\times m$ cells and $(n+1)\\times (m+1)$ vertices in the grid. We label the vertex on the upper-left corner of the grid as $(0,0)$, the vertex on the lower-right corner of the grid as $(n,m)$, and the rest accordingly.\n- An $n\\times m$ two-dimensional array, representing the color of each **cell**. **The color of each cell can only be either black or white.**\n- A starting point $(sx,sy)$ and an end point $(ex,ey)$ , each belonging to one of the **vertices** on the **border** of the grid. Here a vertex $(x,y)$ is on the **border** means at least one of the following is satisfied:  Also, **the starting point and the end point cannot coincide.**\n- $x=0$\n  - $x=n$\n  - $y=0$\n  - $y=m$\n\nA solution to the \"Black and White Squares\" puzzle is described by a path $P=((x_1,y_1),(x_2,y_2),\\dots,(x_{\\ell},y_{\\ell}))$ $(\\ell\\geq 2)$ satisfying the following properties:\n\n- $(x_1,y_1)=(sx,sy)$ and $(x_{\\ell},y_{\\ell})=(ex,ey)$.\n- For each $2\\leq i\\leq \\ell$, it follows $(x_{i-1},y_{i-1})$ and $(x_{i},y_{i})$ are **adjacent** on the grid, i.e. one of the following is satisfied:\n- $x_{i}=x_{i-1}$ and $| y_i-y_{i-1}|=1$\n  - $| x_{i}-x_{i-1}|=1$ and $y_i=y_{i-1}$\n- $P$ is simple, i.e., for each $1\\leq i \\lt j\\leq \\ell$, either $x_i\\neq x_j$ or $y_i\\neq y_j$.\n- **Each region of the grid separated by the path contains only one color.**\n\n## Input\n\nThe first line contains two integers $n,m$ $(1\\leq n,m\\leq 40)$.\n\nThen $n$ lines follow, the $i$-th line contains a string $s_i$ of length $m$ consisting of only '$B$' and '$W$', where the $j$-th character of $s_i$ represents the color of the cell on the $i$-th row and $j$-th column of the grid.\n\nThen a line consisting of four integers $sx,sy,ex,ey$ $(0\\leq sx,ex\\leq n,0\\leq sy,ey\\leq m)$ follows, denoting the starting point and the end point. **It is guaranteed that both the starting point and the end point are on the border of the grid and they don't coincide.**\n\n## Output\n\nIf there is no solution to the given \"Black and White Squares\" puzzle instance, output \"`NO`\" (without quotes) in a line.\n\nOtherwise, output \"`YES`\" (without quotes) in the first line. Then output an integer $\\ell$ $(\\ell\\geq 2)$, denoting the number of vertices contained in the solution path. Then on the $i$th of the next $\\ell$ lines, output two integers $(x_i,y_i)$, denoting the $i$-th vertex in the solution path. Your answer will be considered correct if it meets the required conditions. If there are multiple solutions, you are allowed to output any of them.\n\nYou can output \"`YES`\" and \"`NO`\" in any case (for example, strings \"`yES`\", \"`yes`\", and \"`Yes`\" will all be recognized as a positive response).\n\n## Note\n\nThe first sample test describes the \"Black and White Squares\" puzzle instance in the fifth group of pictures in the statement.\n\nFor the second sample test, another valid solution path is $P=((0,0),(0,1),(1,1))$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 3\nBBB\nBWB\nWWW\n3 0 0 3\n",
+      "output": "YES\n9\n3 0\n2 0\n2 1\n1 1\n1 2\n2 2\n2 3\n1 3\n0 3\n"
+    },
+    {
+      "input": "1 1\nW\n0 0 1 1\n",
+      "output": "YES\n3\n0 0\n1 0\n1 1\n"
+    },
+    {
+      "input": "2 2\nWB\nBW\n0 0 2 2\n",
+      "output": "NO\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T00:49:01.270Z"
+}
