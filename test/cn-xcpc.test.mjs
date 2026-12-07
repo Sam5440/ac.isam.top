@@ -168,3 +168,89 @@ test('classifyCnXcpc: 中文赛事名（省/市/高校）分级', () => {
   assert.equal(classifyCnXcpc({ title: '2026 华南师范大学程序设计竞赛 (SCNUCPC 2026)' }).tier, 'school');
   assert.equal(classifyCnXcpc({ title: '哈尔滨工程大学程序设计竞赛 2023' }).tier, 'school');
 });
+
+test('classifyCnXcpc: 权威 country 字段优先于标题（CF API）', () => {
+  // 旧实现只要标题有 "ICPC Asia" 就判 core，这 5 场被误收。
+  const foreignByCountry = [
+    ['2018-2019 ACM-ICPC, Asia Nakhon Pathom Regional Contest', null], // 无 country，靠 FOREIGN 黑名单
+    ['2013-2014 ACM-ICPC, Asia Aizu Regional Contest', 'Japan'],
+    ['2011-2012 ACM-ICPC, Asia Fukuoka Regional Contest', 'Japan'],
+    ['2017-2018 ACM-ICPC, Asia Daejeon Regional Contest', null], // 无 country，靠 FOREIGN 黑名单
+    ['2012 ACM-ICPC Asia Hatyai Regional Programming Contest', null], // 无 country，靠 FOREIGN 黑名单
+    ['The 2024 ICPC Asia Yokohama Regional Contest', 'Japan'],
+    ['ICPC Asia Bangkok Regional Contest 2025', 'Thailand'],
+    ['The 2026 ICPC Asia Japan Online First-Round Contest', null],
+  ];
+  for (const [title, country] of foreignByCountry) {
+    const r = classifyCnXcpc({ title, country });
+    assert.equal(r.tier, null, `${title} → ${r.tier} (${r.reason})`);
+  }
+
+  // 中国/港澳台 country 确认后，标题里没有地点也要判 core。
+  const cnByCountry = [
+    ['The 2026 ICPC Asia EC Regionals Online Contest (II)', 'China'],
+    ['The 2025 ICPC Asia EC Regionals Online Contest (II)', null], // 无 country，靠 ec 关键词
+    ['The 2024 ICPC Asia EC Regionals Online Contest (II)', null],
+    ['The 2023 ICPC Asia EC Regionals Online Contest (I)', null],
+    ['The 2023 ICPC Asia Taoyuan Regional Programming Contest', 'Taiwan'],
+    ['The 2020 ICPC Asia Yinchuan Regional Programming Contest', 'China'],
+    ['The 2019 ICPC Asia Yinchuan Regional Contest', 'China'],
+    ['2019-2020 ICPC Asia Hong Kong Regional Contest', 'Hong Kong'],
+    ['The 2020 ICPC Asia Macau Regional Contest', 'Macao'],
+  ];
+  for (const [title, country] of cnByCountry) {
+    const r = classifyCnXcpc({ title, country });
+    assert.ok(r.tier === 'core' || r.tier === 'provincial', `${title} → ${r.tier} (${r.reason})`);
+  }
+
+  // 中国 country + 省赛标题 → provincial（country 确认地区，档位仍按标题）。
+  assert.equal(
+    classifyCnXcpc({ title: 'The 2024 Shanghai Collegiate Programming Contest', country: 'China' }).tier,
+    'provincial',
+  );
+  // 外国 country 直接排除，即使标题像中国赛事。
+  assert.equal(classifyCnXcpc({ title: '2024 ICPC Asia Nanjing Regional Contest', country: 'Japan' }).tier, null);
+});
+
+test('classifyCnXcpc: 「ICPC Asia + 外国站点」不得判 core（2026-12-07 实测 5 场误收）', () => {
+  const drop = [
+    '2018-2019 ACM-ICPC, Asia Nakhon Pathom Regional Contest',
+    '2013-2014 ACM-ICPC, Asia Aizu Regional Contest',
+    '2011-2012 ACM-ICPC, Asia Fukuoka Regional Contest',
+    '2017-2018 ACM-ICPC, Asia Daejeon Regional Contest',
+    '2012 ACM-ICPC Asia Hatyai Regional Programming Contest',
+  ];
+  for (const t of drop) {
+    const r = classifyCnXcpc({ title: t });
+    assert.equal(r.tier, null, `${t} → ${r.tier} (${r.reason})`);
+  }
+});
+
+test('classifyCnXcpc: 权威 country 字段优先于标题猜测', () => {
+  // country 明确非中国 → 即使标题写着 "ICPC Asia" 也排除
+  assert.equal(classifyCnXcpc({ title: 'The 2024 ICPC Asia Yokohama Regional Contest', country: 'Japan' }).tier, null);
+  assert.equal(classifyCnXcpc({ title: 'ICPC Asia Bangkok Regional Contest 2025', country: 'Thailand' }).tier, null);
+  // country 明确中国/港澳台 → 进入档位判定
+  assert.equal(classifyCnXcpc({ title: 'The 2026 ICPC Asia EC Regionals Online Contest (II)', country: 'China' }).tier, 'core');
+  assert.equal(classifyCnXcpc({ title: 'The 2023 ICPC Asia Taoyuan Regional Programming Contest', country: 'Taiwan' }).tier, 'core');
+  assert.equal(classifyCnXcpc({ title: 'The 2020 ICPC Asia Macau Regional Contest', country: 'Macao' }).tier, 'core');
+  assert.equal(classifyCnXcpc({ title: '2019-2020 ICPC Asia Hong Kong Regional Contest', country: 'Hong Kong' }).tier, 'core');
+  // country 中国 + 省赛标题 → provincial（country 只解决归属，不改档位）
+  assert.equal(classifyCnXcpc({ title: 'The 2024 Shanghai Collegiate Programming Contest', country: 'China' }).tier, 'provincial');
+  // country 中国 + 高校校赛 → 仍是 school
+  assert.equal(classifyCnXcpc({ title: '2026 Beijing Collegiate Programming Contest', country: 'China' }).tier, 'provincial');
+  assert.equal(classifyCnXcpc({ title: 'The 20-th Beihang University Collegiate Programming Contest (BCPC 2025)', country: 'China' }).tier, 'school');
+});
+
+test('classifyCnXcpc: 银川/桃园等中国城市不得漏判', () => {
+  assert.equal(classifyCnXcpc({ title: 'The 2020 ICPC Asia Yinchuan Regional Programming Contest', country: 'China' }).tier, 'core');
+  assert.equal(classifyCnXcpc({ title: 'The 2023 ICPC Asia Taoyuan Regional Programming Contest', country: 'Taiwan' }).tier, 'core');
+  // 无 country 时靠城市名兜底
+  assert.equal(classifyCnXcpc({ title: 'The 2019 ICPC Asia Yinchuan Regional Contest' }).tier, 'core');
+  assert.equal(classifyCnXcpc({ title: 'The 2023 ICPC Asia Taoyuan Regional Contest' }).tier, 'core');
+});
+
+test('classifyCnXcpc: country 缺失时仍靠标题排除外国赛区', () => {
+  assert.equal(classifyCnXcpc({ title: '2018-2019 ACM-ICPC, Asia Nakhon Pathom Regional Contest', country: null }).tier, null);
+  assert.equal(classifyCnXcpc({ title: 'The 2025 ICPC Asia EC Regionals Online Contest (II)', country: null }).tier, 'core');
+});
