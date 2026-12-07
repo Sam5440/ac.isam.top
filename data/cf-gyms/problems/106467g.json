@@ -1,0 +1,26 @@
+{
+  "id": "106467g",
+  "platform": "cf-gyms",
+  "contestId": 106467,
+  "index": "G",
+  "title": "CS:Go Over",
+  "titleZh": "CS：加时赛",
+  "url": "https://codeforces.com/gym/106467/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "**This problem has no relation with Problem H Morrow by Morrow.**\n\nTSUCE (Time-Space Union of Coding Experts) is preparing to host the TSUCE Programming Duel Cup, an algorithmic programming 1v1 duel between two players!\n\nThe competition format is as follows. Please note the meanings of $n$ and $m$:\n\n- Each match is played between two players.\n- A match consists of a regular time + several overtime periods (possibly $0$ overtime periods). The regular time contains $2n$ rounds, and one overtime period contains $2m$ rounds. There is exactly one winner in a single round.\n- The player who wins $n + 1$ rounds during regular time will win the whole match.\n- If there is a tie after the $2n$ rounds of regular time (score $n:n$), the match will enter overtime. The player who wins $m + 1$ rounds in a single overtime period will win the whole match.\n- If there is still a tie after one overtime period, the match will enter the next overtime period.\n- The final score is the number of rounds won by each player.\n\nUnfortunately, the scorekeeper Little T's database broke down. He only remembers the scores of all $k$ matches, but he forgot $n$ and $m$ related to the format.\n\nPlease help him determine whether there exists a valid pair of positive integers $n$ and $m$ such that all these scores are valid under this format.\n\n## Input\n\nThe first line contains a single integer $T$ ($1 \\le T \\le 10^5$), representing the number of test cases.\n\nThe first line of each test case contains an integer $k$ ($1 \\le k \\le 10^5$), representing the number of recorded matches.\n\nEach of the following $k$ lines contains two integers $a$ and $b$ ($0 \\le a, b \\le 10^{18}, |a - b| \\ge 2$), representing the score of a match recorded in Little T's database.\n\nIt is guaranteed that $\\sum k \\le 3 \\times 10^5$ over all test cases.\n\n## Output\n\nFor each test case, if there exists a valid pair of positive integers $n$ and $m$ such that all these scores are valid under this format, output a string `YES` on a single line; otherwise, output a string `NO` on a single line.\n\nNote that the evaluation is case-insensitive for `YES` and `NO`. In other words, when the answer is positive, outputs like `yes`, `YES`, `Yes`, `YeS` will all be considered correct.\n\n## Note\n\nFor the 3rd test case, we can find that $n = 12$, $m = 3$ is a valid solution. The matches will go through the following processes:\n\n- Match 1 is $2:13$. Player B takes $n + 1 = 13$ wins first in regular time to end the match.\n- Match 2 is $16:12$. The regular time ends in a $12:12$ tie. In the first overtime period, Player A sweeps the opponent $4:0$, taking $m + 1 = 4$ wins.\n- Matches 3 and 4 end in regular time with scores of $9:13$ and $13:10$, respectively.\n- Match 5 ends in a $12:12$ tie in regular time. Both the first and second overtime periods end in a $3:3$ tie, bringing the match to the third overtime with a score of $18:18$. Finally, Player B defeats the opponent $4:2$ in the third overtime, resulting in a final score of A $20:22$ B.",
+  "statementZhMd": "**本题与 H 题 Morrow by Morrow 无关。**\n\nTSUCE（编程高手时空联盟）正在筹备 TSUCE 编程对决杯，这是一项由两名选手进行 1v1 对决的算法编程比赛！\n\n比赛赛制如下。请注意 $n$ 和 $m$ 的含义：\n\n- 每场比赛由两名选手进行对决。\n- 一场比赛由常规时间和若干个加时赛阶段组成（加时赛阶段可能为 $0$ 个）。常规时间包含 $2n$ 个回合，每个加时赛阶段包含 $2m$ 个回合。每个回合恰有一名获胜者。\n- 在常规时间内赢得 $n + 1$ 个回合的选手将赢得整场比赛。\n- 如果常规时间的 $2n$ 个回合结束后双方打平（比分为 $n:n$），比赛将进入加时赛。在单个加时赛阶段内赢得 $m + 1$ 个回合的选手将赢得整场比赛。\n- 如果一个加时赛阶段结束后双方仍然打平，比赛将进入下一个加时赛阶段。\n- 最终比分为两名选手各自赢得的回合数。\n\n不幸的是，记分员小 T 的数据库发生了故障。他只记得全部 $k$ 场比赛的比分，却忘记了赛制中的 $n$ 和 $m$。\n\n请帮助他判断，是否存在一对合法的正整数 $n$ 和 $m$，使得所有这些比分在该赛制下都是合法的。\n\n## 输入格式\n\n第一行包含一个整数 $T$（$1 \\le T \\le 10^5$），表示测试用例的数量。\n\n每个测试用例的第一行包含一个整数 $k$（$1 \\le k \\le 10^5$），表示记录的比赛场数。\n\n接下来的 $k$ 行，每行包含两个整数 $a$ 和 $b$（$0 \\le a, b \\le 10^{18}, |a - b| \\ge 2$），表示小 T 的数据库中记录的一场比赛的比分。\n\n保证所有测试用例的 $\\sum k \\le 3 \\times 10^5$。\n\n## 输出格式\n\n对于每个测试用例，如果存在一对合法的正整数 $n$ 和 $m$，使得所有这些比分在该赛制下都是合法的，则在单独一行输出字符串 `YES`；否则，在单独一行输出字符串 `NO`。\n\n注意，评测时 `YES` 和 `NO` 不区分大小写。换言之，当答案为肯定时，`yes`、`YES`、`Yes`、`YeS` 等输出均会被视为正确。\n\n## 说明\n\n对于第 3 个测试用例，可以发现 $n = 12$、$m = 3$ 是一组合法解。各场比赛的过程如下：\n\n- 第 1 场比赛的比分为 $2:13$。选手 B 在常规时间内率先赢得 $n + 1 = 13$ 个回合，结束比赛。\n- 第 2 场比赛的比分为 $16:12$。常规时间以 $12:12$ 的平局结束。在第一个加时赛阶段中，选手 A 以 $4:0$ 横扫对手，赢得 $m + 1 = 4$ 个回合。\n- 第 3 场和第 4 场比赛均在常规时间内结束，比分分别为 $9:13$ 和 $13:10$。\n- 第 5 场比赛在常规时间以 $12:12$ 打平。第一和第二个加时赛阶段均以 $3:3$ 打平，因此比赛以 $18:18$ 的比分进入第三个加时赛阶段。最终，选手 B 在第三个加时赛阶段以 $4:2$ 击败对手，最终比分为 A $20:22$ B。",
+  "samples": [
+    {
+      "input": "6\n3\n16 14\n10 16\n19 22\n2\n11 16\n19 22\n5\n2 13\n16 12\n9 13\n13 10\n20 22\n2\n5 7\n5 9\n3\n0 5\n5 2\n11 7\n2\n6 9\n9 6\n",
+      "output": "YES\nYES\nYES\nNO\nYES\nYES\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:10:30.687Z",
+  "translatedAt": "2026-12-07T23:16:51.725Z",
+  "translateModel": "gpt-6.1-sol"
+}

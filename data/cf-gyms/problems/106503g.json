@@ -4,7 +4,7 @@
   "contestId": 106503,
   "index": "G",
   "title": "Destroy the NPS",
-  "titleZh": null,
+  "titleZh": "摧毁核电站",
   "url": "https://codeforces.com/gym/106503/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 256,
   "statementMd": "*The Brigadier is destroying a nuclear power station.*\n\nThere are $n$ cores and $m$ data cables in the nuclear power station. The $i$-th core has energy $a_i$, each cable connects two different cores. To destroy the station, the Brigadier needs to create enough **interference** in it. For a data cable connecting cores $u,v$, it produces interference with value $a_u \\text{ XOR } a_v$. The total interference in the station is the sum of the interference produced by all data cables.\n\nTo help the Brigadier destroy the station, Mari Gold hacked into the factory system and made a button. Each time the button is pressed, the following steps are done in order:\n\n1. Uniformly at random generate an integer $x$ from $1$ to $n$;\n2. Uniformly at random generate an integer $y$ from $1$ to $n$;\n3. Swap the energy values $a_x,a_y$ of the $x$-th core and the $y$-th core.\n\nThe Brigadier wants to know the expected value of the total interference in the station after pressing the button $k$ times in a row.\n\nAs the answer may be very large, you only need to output it modulo $998244353$$^{\\text{∗}}$.\n\n$^{\\text{∗}}$Let $M=998244353$:\n\n- It can be proved that the answer can be written as an irreducible fraction $\\frac{p}{q}$.\n- There exists a unique integer $r$ such that $0 \\leq r  \\lt  M$ and $q \\cdot r \\equiv p \\pmod M$.\n- $r$ is the number you need to output.\n\n## Input\n\nEach test file contains multiple test cases. The first line contains an integer $T$ $(1 \\leq T \\leq 10^3)$, the number of test cases.\n\nFor each test case, the first line contains three positive integers $n,m,k$ $(4 \\leq n \\leq 2 \\times 10^5,1 \\leq m \\leq 5 \\times 10^5,0 \\leq k \\leq 10^{18})$, denoting the number of cores, the number of data cables, and the number of times the button is pressed.\n\nThe second line contains $n$ integers $a_i$ $(0 \\leq a_i  \\lt  2^{30})$, denoting the energy of each core.\n\nThe next $m$ lines each contain two integers $u,v$ $(1 \\leq u,v \\leq n,u \\neq v)$, denoting a data cable whose two ends are connected to cores $u,v$.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\times 10^5$, and the sum of $m$ does not exceed $5 \\times 10^5$.\n\n## Output\n\nFor each test case, output one line containing one integer, the expected value of the total interference modulo $998244353$.\n\n## Note\n\nIn Sample 1, the two random choices when pressing the button and the corresponding total interference values are shown in the table below:\n\n|   | **1** | **2** | **3** | **4** |\n| --- | --- | --- | --- | --- |\n| **1** | 21 | 20 | 18 | 21 |\n| **2** | 20 | 21 | 21 | 27 |\n| **3** | 18 | 21 | 21 | 25 |\n| **4** | 21 | 27 | 25 | 21 |\n\nThe sum of the total interference values over all cases is $348$, so the expected value is $\\frac{348}{16}=\\frac{87}{4} \\equiv 249561110 \\pmod {998244353}$.",
-  "statementZhMd": null,
+  "statementZhMd": "*Brigadier 正在摧毁一座核电站。*\n\n核电站中有 $n$ 个核心和 $m$ 条数据线。第 $i$ 个核心的能量为 $a_i$，每条数据线连接两个不同的核心。为了摧毁核电站，Brigadier 需要在其中制造足够的**干扰**。对于一条连接核心 $u,v$ 的数据线，它产生的干扰值为 $a_u \\text{ XOR } a_v$。核电站的总干扰值为所有数据线产生的干扰值之和。\n\n为了帮助 Brigadier 摧毁核电站，Mari Gold 入侵了工厂系统，并制作了一个按钮。每次按下按钮时，都会依次执行以下步骤：\n\n1. 从 $1$ 到 $n$ 中等概率随机生成一个整数 $x$；\n2. 从 $1$ 到 $n$ 中等概率随机生成一个整数 $y$；\n3. 交换第 $x$ 个核心与第 $y$ 个核心的能量值 $a_x,a_y$。\n\nBrigadier 想知道连续按下按钮 $k$ 次后，核电站总干扰值的期望。\n\n由于答案可能很大，你只需要输出其对 $998244353$$^{\\text{∗}}$ 取模后的结果。\n\n$^{\\text{∗}}$令 $M=998244353$：\n\n- 可以证明，答案可以表示为一个最简分数 $\\frac{p}{q}$。\n- 存在唯一的整数 $r$，满足 $0 \\leq r  \\lt  M$ 且 $q \\cdot r \\equiv p \\pmod M$。\n- $r$ 就是你需要输出的数。\n\n## 输入格式\n\n每个测试文件包含多组测试用例。第一行包含一个整数 $T$ $(1 \\leq T \\leq 10^3)$，表示测试用例的数量。\n\n对于每组测试用例，第一行包含三个正整数 $n,m,k$ $(4 \\leq n \\leq 2 \\times 10^5,1 \\leq m \\leq 5 \\times 10^5,0 \\leq k \\leq 10^{18})$，分别表示核心的数量、数据线的数量以及按下按钮的次数。\n\n第二行包含 $n$ 个整数 $a_i$ $(0 \\leq a_i  \\lt  2^{30})$，表示每个核心的能量。\n\n接下来的 $m$ 行，每行包含两个整数 $u,v$ $(1 \\leq u,v \\leq n,u \\neq v)$，表示一条两端分别连接核心 $u,v$ 的数据线。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\times 10^5$，$m$ 之和不超过 $5 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出一行，包含一个整数，表示总干扰值的期望对 $998244353$ 取模后的结果。\n\n## 说明\n\n在样例 1 中，按下按钮时的两次随机选择及其对应的总干扰值如下表所示：\n\n|   | **1** | **2** | **3** | **4** |\n| --- | --- | --- | --- | --- |\n| **1** | 21 | 20 | 18 | 21 |\n| **2** | 20 | 21 | 21 | 27 |\n| **3** | 18 | 21 | 21 | 25 |\n| **4** | 21 | 27 | 25 | 21 |\n\n所有情况的总干扰值之和为 $348$，因此期望值为 $\\frac{348}{16}=\\frac{87}{4} \\equiv 249561110 \\pmod {998244353}$。",
   "samples": [
     {
       "input": "1\n4 3 1\n1 2 4 8\n1 2\n2 3\n3 4\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T08:54:20.223Z"
+  "fetchedAt": "2026-12-07T08:54:20.223Z",
+  "translatedAt": "2026-12-07T23:15:52.269Z",
+  "translateModel": "gpt-6.1-sol"
 }

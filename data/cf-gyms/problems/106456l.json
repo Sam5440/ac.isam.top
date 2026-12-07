@@ -1,0 +1,28 @@
+{
+  "id": "106456l",
+  "platform": "cf-gyms",
+  "contestId": 106456,
+  "index": "L",
+  "title": "Tornado Destroys the Parking Lot",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/106456/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You are assigned to manage a severely congested grid parking lot. The parking lot can be viewed as an $N \\times M$ matrix. Each cell in the matrix is either empty (denoted by .), or occupied by a car with a fixed driving direction, which can be one of the four types: U (up), D (down), L (left), or R (right).\n\nYou may send a \"leave\" signal to these cars in any order. After receiving the signal, a car will successfully leave the parking lot if and only if, starting from its current position and moving straight toward the boundary in the direction it is facing, there is no other car blocking its path. Once a car leaves, its current cell becomes empty (.).\n\nDetermine whether there exists an order of sending signals such that all cars in the parking lot can be evacuated. If it is possible, output the sequence of coordinates of the cars to which signals are sent in order; otherwise, if the cars block each other in a deadlock and cannot all be evacuated, output $-1$.\n\n## Input\n\nThe first line contains two integers $N$ and $M$ ($1 \\le N, M \\le 2000$), representing the number of rows and columns of the parking lot, respectively.\n\nThe next $N$ lines each contain a string of length $M$, consisting only of the characters U, D, L, R, and ..\n\n## Output\n\nIf it is possible to evacuate all cars, output $K$ lines, where $K$ is the total number of cars initially in the parking lot. Each line should contain two integers $r$ and $c$ ($1 \\le r \\le N$, $1 \\le c \\le M$), indicating the row and column of the car to which the signal is sent, in order (coordinates are 1-indexed). If there are multiple valid evacuation orders, output any one of them.\n\nIf it is impossible to evacuate all cars regardless of the order, output a single line containing $-1$.\n\n## Note\n\nIn the first sample, we can evacuate the cars in the following order:\n\n1. Send a signal to the car at $(2, 1)$ facing right (R). Since there is no other car blocking its straight path to the right boundary, it successfully leaves.\n\n2. Send a signal to the car at $(3, 2)$ facing up (U). Its path upward is clear, so it successfully leaves.\n\n3. Send a signal to the car at $(1, 1)$ facing down (D). The car at $(2, 1)$ that originally blocked it has already left, so it can now leave successfully.\n\n4. Send a signal to the car at $(3, 3)$ facing left (L). The car at $(3, 2)$ that originally blocked it has already left, so it also leaves successfully.\n\nAt this point, all cars have been successfully evacuated. Note that there may be more than one valid output order.\n\nIn the second sample, the car at $(1, 1)$ is blocked by the car at $(1, 2)$; the car at $(1, 2)$ is blocked by the car at $(2, 2)$; the car at $(2, 2)$ is blocked by the car at $(2, 1)$; and the car at $(2, 1)$ is in turn blocked by the car at $(1, 1)$. Initially, no car can move, so a deadlock occurs and complete evacuation is impossible. Therefore, the answer is $-1$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "3 3\nD..\nR..\n.UL\n",
+      "output": "2 1\n3 2\n1 1\n3 3\n"
+    },
+    {
+      "input": "2 2\nRD\nUL\n",
+      "output": "-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:15:13.099Z"
+}
