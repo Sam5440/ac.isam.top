@@ -1,0 +1,30 @@
+{
+  "id": "105387c",
+  "platform": "cf-gyms",
+  "contestId": 105387,
+  "index": "C",
+  "title": "Martian Meteorology",
+  "titleZh": "火星气象学",
+  "url": "https://codeforces.com/gym/105387/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 250,
+  "memoryLimitMb": 256,
+  "statementMd": "Vasya has been very interested in exploring other planets since childhood. Growing up, he was able to fulfill his dream and participate in the launch of a meteorological station to Mars. Unfortunately, an error was made during the assembly of the station. To even greater regret, it was discovered after the station started working on the surface of the planet.\n\nThe problem lies in the data from an ultra-sensitive temperature sensor capable of receiving readings with an accuracy of up to millionths of a degree. Vasya was instructed to try to solve the problem.\n\nThe sensor takes data every second and sends readings to Earth as a series of 32-bit integers. The series consists of $n$ sequential temperature measurements $t_1, t_2, ..., t_n$.\n\nAfter watching the video of the satellite assembly, Vasya found out that some sensor connectors were connected backward ; as a result, some bits are transmitted in an inverted form ($0$ instead of $1$ and $1$ instead of $0$). Also, in all measurements, these bits have the same numbers (the numbering of bits traditionally starts with the least significant one, which has the number $0$). It is not clear from the video which bits are being transmitted incorrectly, but Vasya decided to try to determine them from the data received.\n\nVasya has a series of measurements consisting of $n$ obtained distorted numbers $t_1, t_2, ..., t_n$. From the readings of other devices, it is known that the temperature first rose and then fell during the measurement process. Vasya wants to try to select some value $k$ and apply $t_i$ to the elements using the xor operation (bitwise exclusive «OR»): $r_i = t_i \\, xor \\, k$. The resulting sequence $r_1, r_2, ..., r_n$ should behave like the Martian temperature. First, it does not decrease and then does not increase, and the intervals of non-decreasing and non-increasing must be of length at least 2 (the intervals themselves can intersect).\n\nWrite a program that helps Vasya find the number $k$.\n\n## Input\n\nThe first line of the input data contains the number of measurements $n$ ($3 \\leq n \\leq 10\\,000$).\n\nThe second line contains distorted measurements in the form of integers $t_i$ ($0 \\leq t_i \\leq 2\\,147\\,483\\,647$), separated by spaces.\n\n## Output\n\nIn a single line, print the integer $k$ ($0 \\leq k \\leq 2\\,147\\,483\\,647$). It is guaranteed that the data is correct and at least one such number exists.\n\nIf there are multiple solutions print any of them.\n\n## Note\n\nThe xor operation exists in all modern programming languages; for example, in the languages $C\\!+\\!+$, $Python$ and $Java$ it is designated as «$ ^\\wedge $», in $Pascal$ – as «xor». An example of using the «xor» operation: $10101_2 \\oplus 10001_2 = 00100_2$.",
+  "statementZhMd": "Vasya 从小就对探索其他星球非常感兴趣。长大后，他终于实现了自己的梦想，参与了向火星发射气象站的工作。不幸的是，气象站在组装过程中出现了错误。更令人遗憾的是，直到气象站在火星表面开始工作后，这个错误才被发现。\n\n问题出在一个超高灵敏度温度传感器传回的数据上，这个传感器的测量精度可达百万分之一度。Vasya 接到任务，要尝试解决这个问题。\n\n传感器每秒采集一次数据，并将读数以一系列 32 位整数的形式发送到地球。这个序列包含 $n$ 次连续的温度测量值 $t_1, t_2, ..., t_n$。\n\n观看卫星组装录像后，Vasya 发现传感器的一些接头接反了，导致某些二进制位在传输时被取反（将 $1$ 传成 $0$，将 $0$ 传成 $1$）。而且，在所有测量值中，出错的二进制位的位置都相同（二进制位通常从最低位开始编号，最低位的编号为 $0$）。录像中无法看清究竟是哪些位传输出错，但 Vasya 决定尝试根据收到的数据确定这些位。\n\nVasya 得到了一个由 $n$ 个失真数值 $t_1, t_2, ..., t_n$ 组成的测量序列。根据其他设备的读数可知，测量期间的温度先上升，后下降。Vasya 想尝试选取一个值 $k$，将各个元素 $t_i$ 与它进行 xor 运算（按位异或）：$r_i = t_i \\, xor \\, k$。得到的序列 $r_1, r_2, ..., r_n$ 应当符合火星温度的变化规律：先单调不减，再单调不增，并且单调不减区间和单调不增区间的长度都至少为 2（这两个区间可以相交）。\n\n请编写一个程序，帮助 Vasya 找到这个数 $k$。\n\n## 输入格式\n\n输入数据的第一行包含测量次数 $n$（$3 \\leq n \\leq 10\\,000$）。\n\n第二行包含失真的测量值，以整数 $t_i$（$0 \\leq t_i \\leq 2\\,147\\,483\\,647$）的形式给出，各数之间用空格分隔。\n\n## 输出格式\n\n在一行中输出整数 $k$（$0 \\leq k \\leq 2\\,147\\,483\\,647$）。保证数据合法，且至少存在一个这样的数。\n\n如果有多个解，输出任意一个即可。\n\n## 说明\n\n所有现代编程语言都支持 xor 运算。例如，在 $C\\!+\\!+$、$Python$ 和 $Java$ 中，该运算记作「$ ^\\wedge $」，在 $Pascal$ 中记作「xor」。使用「xor」运算的一个例子：$10101_2 \\oplus 10001_2 = 00100_2$。",
+  "samples": [
+    {
+      "input": "3\n2 1 2\n",
+      "output": "2\n"
+    },
+    {
+      "input": "3\n1 2 1\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:15:08.818Z",
+  "translatedAt": "2026-12-07T02:11:11.370Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

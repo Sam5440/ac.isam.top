@@ -1,0 +1,36 @@
+{
+  "id": "104842c",
+  "platform": "cf-gyms",
+  "contestId": 104842,
+  "index": "C",
+  "title": "C and Pascal Strings",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/104842/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "In this problem we will deal with byte sequences. Each byte is given by two hexadecimal digits (four bits each, eight bits in total) and is treated as an unsigned integer between $\\t{0}$ and $\\t{ff}_\\t{16} = \\t{255}_{\\t{10}}$ (inclusive). Hexadecimal digits are denoted $\\t{0123456789abcdef}$, as usual.\n\nConsider the C ASCII string to be the byte sequence starting with zero or more bytes from range between $\\t{20}_{\\t{16}}$ and $\\t{7f}_{\\t{16}}$ (inclusive) followed by a zero byte. There may be arbitrary bytes following the zero byte, they are called \"junk\" bytes.\n\nConsider the Pascal ASCII string to be the byte sequence starting with byte $l$ defining the length of the string, followed by $l$ bytes from range between $\\t{20}_{\\t{16}}$ and $\\t{7f}_{\\t{16}}$ (inclusive). There may be arbitrary bytes following the last of these $l$ bytes, they are also called \"junk\" bytes. In particular, Pascal string length is limited to the range from $\\t{0}$ to $\\t{ff}_{\\t{16}} = \\t{255}_{\\t{10}}$.\n\nYou are given a memory dump as a sequence of integers $b_i$ given in hexadecimal form. Each integer belongs to the range from $\\t{0}$ to $\\t{ff}_{\\t{16}}$ (inclusive). Your task is to determine, which of four cases takes place:\n\n- dump defines a valid C ASCII string as well as a valid Pascal ASCII string;\n- dump defines a valid C ASCII string, but not a valid Pascal ASCII string;\n- dump defines a valid Pascal ASCII string, but not a valid C ASCII string;\n- dump does not define a valid C ASCII string or a valid Pascal ASCII string.\n\nNote that in all cases junk bytes are allowed.\n\n## Input\n\nInput contains a sequence of no more than $1000$ space-separated hexadecimal integers; each integer consists of exactly two characters, each of which is from one of the $\\t{0123456789abcdef}$ characters. In particular, leading zeroes are allowed.\n\n## Output\n\nIf the dump can be interpreted both as a C ASCII string and as a Pascal ASCII string, print the word \"`Both`\".\n\nIf the dump can be interpreted as a C ASCII string but not as a Pascal ASCII string, print the word \"`C`\".\n\nIf the dump can be interpreted as a Pascal ASCII string but not as a C ASCII string, print the word \"`Pascal`\".\n\nIf the dump can't be interpreted as a C ASCII string or as a Pascal ASCII string, print \"`None`\".",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "4d 4f 53 43 4f 57 00 5a\n",
+      "output": "C\n"
+    },
+    {
+      "input": "04 49 43 50 43 00\n",
+      "output": "Pascal\n"
+    },
+    {
+      "input": "05 4e 4f 4e 45 81\n",
+      "output": "None\n"
+    },
+    {
+      "input": "00 f4\n",
+      "output": "Both\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:35:38.034Z"
+}

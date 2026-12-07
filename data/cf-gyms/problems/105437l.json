@@ -4,7 +4,7 @@
   "contestId": 105437,
   "index": "L",
   "title": "Variable Damage",
-  "titleZh": null,
+  "titleZh": "可变伤害",
   "url": "https://codeforces.com/gym/105437/problem/L",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 5000,
   "memoryLimitMb": 512,
   "statementMd": "Monocarp is gathering an army to fight a dragon in a videogame.\n\nThe army consists of two parts: the heroes and the defensive artifacts. Each hero has one parameter — his health. Each defensive artifact also has one parameter — its durability.\n\nBefore the battle begins, Monocarp distributes artifacts to the heroes so that each hero receives at most one artifact.\n\nThe battle consists of rounds that proceed as follows:\n\n- first, the dragon deals damage equal to $\\frac{1}{a + b}$ (**a real number without rounding**) to each hero, where $a$ is the number of heroes alive and $b$ is the number of active artifacts;\n- after that, all heroes with health $0$ or less die;\n- finally, some artifacts are deactivated. An artifact with durability $x$ is deactivated when one of the following occurs: the hero holding the artifact either dies or receives $x$ total damage (from the start of the battle).\n\nThe battle ends when there are no heroes left alive.\n\nInitially, the army is empty. There are $q$ queries: add a hero with health $x$ or an artifact with durability $y$ to the army. After each query, determine the maximum number of rounds that Monocarp can survive if he distributes the artifacts optimally.\n\n## Input\n\nThe first line contains one integer $q$ ($1 \\le q \\le 3 \\cdot 10^5$) — the number of queries.\n\nIn the $i$-th of the following $q$ lines, there are two integers $t_i$ and $v_i$ ($t_i \\in \\{1, 2\\}$; $1 \\le v_i \\le 10^9$) — the type of the query and the value of the query parameter. If the type is $1$, a hero with health $v_i$ is added. If the type is $2$, an artifact with durability $v_i$ is added.\n\n## Output\n\nPrint $q$ integers. After each query, output the maximum number of rounds that Monocarp can survive if he distributes the artifacts optimally.\n\n## Note\n\nLet's consider the first example.\n\n- An artifact with durability $5$ is added. Since there are no heroes yet, the battle ends immediately.\n- A hero with health $4$ is added. Monocarp can give him an artifact with durability $5$. First, there are rounds in which the hero takes $\\frac{1}{1 + 1} = \\frac{1}{2}$ damage. After $8$ such rounds, a total of $4$ damage will have been dealt, and the hero will die, while the artifact will deactivate. There are no more heroes alive, so the battle ends after $8$ rounds.\n- A hero with health $10$ is added. Now let the artifact with durability $5$ be with this hero. Then, in the first $12$ rounds, the heroes will take $12 \\cdot \\frac{1}{2 + 1} = 4$ damage, and the first hero will die. The second hero has $6$ health left, and the artifact has $1$ durability. Now the damage is $\\frac{1}{2}$, so after another $2$ rounds, the artifact will deactivate. The second hero has $5$ health left. After another $5$ rounds, the second hero will die. Therefore, the answer is $12 + 2 + 5 = 19$.",
-  "statementZhMd": null,
+  "statementZhMd": "Monocarp 正在一款电子游戏中集结一支军队，准备与一条巨龙战斗。\n\n军队由两部分组成：英雄和防御神器。每名英雄有一个参数——生命值。每件防御神器也有一个参数——耐久度。\n\n战斗开始前，Monocarp 会将神器分配给英雄，使每名英雄至多获得一件神器。\n\n战斗分为若干回合，每回合按如下顺序进行：\n\n- 首先，巨龙对每名英雄造成 $\\frac{1}{a + b}$ 点伤害（**按实数计算，不进行舍入**），其中 $a$ 为存活的英雄数量，$b$ 为处于激活状态的神器数量；\n- 随后，所有生命值小于等于 $0$ 的英雄死亡；\n- 最后，部分神器失效。对于一件耐久度为 $x$ 的神器，当持有它的英雄死亡，或该英雄受到的累计伤害（从战斗开始时算起）达到 $x$ 时，这件神器就会失效。\n\n当没有存活的英雄时，战斗结束。\n\n最初，军队为空。有 $q$ 次询问：向军队中添加一名生命值为 $x$ 的英雄，或一件耐久度为 $y$ 的神器。每次询问后，求 Monocarp 在最优分配神器的情况下最多能坚持多少回合。\n\n## 输入格式\n\n第一行包含一个整数 $q$（$1 \\le q \\le 3 \\cdot 10^5$）——询问次数。\n\n接下来的 $q$ 行中，第 $i$ 行包含两个整数 $t_i$ 和 $v_i$（$t_i \\in \\{1, 2\\}$；$1 \\le v_i \\le 10^9$）——询问类型及其参数值。如果类型为 $1$，则添加一名生命值为 $v_i$ 的英雄。如果类型为 $2$，则添加一件耐久度为 $v_i$ 的神器。\n\n## 输出格式\n\n输出 $q$ 个整数。每次询问后，输出 Monocarp 在最优分配神器的情况下最多能坚持的回合数。\n\n## 说明\n\n考虑第一个样例。\n\n- 添加一件耐久度为 $5$ 的神器。由于还没有英雄，战斗立即结束。\n- 添加一名生命值为 $4$ 的英雄。Monocarp 可以将耐久度为 $5$ 的神器交给他。起初，英雄每回合受到 $\\frac{1}{1 + 1} = \\frac{1}{2}$ 点伤害。经过 $8$ 个这样的回合后，他累计受到 $4$ 点伤害，英雄死亡，神器也随之失效。此时没有存活的英雄，因此战斗在 $8$ 回合后结束。\n- 添加一名生命值为 $10$ 的英雄。现在，将耐久度为 $5$ 的神器交给这名英雄。前 $12$ 回合中，每名英雄都会受到 $12 \\cdot \\frac{1}{2 + 1} = 4$ 点伤害，第一名英雄死亡。第二名英雄还剩 $6$ 点生命值，神器还剩 $1$ 点耐久度。此时每回合的伤害为 $\\frac{1}{2}$，因此再经过 $2$ 回合，神器就会失效。第二名英雄还剩 $5$ 点生命值。再经过 $5$ 回合，第二名英雄死亡。因此，答案为 $12 + 2 + 5 = 19$。",
   "samples": [
     {
       "input": "3\n2 5\n1 4\n1 10\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:10:07.331Z"
+  "fetchedAt": "2026-12-07T01:10:07.331Z",
+  "translatedAt": "2026-12-07T02:02:48.160Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,34 @@
+{
+  "id": "102014g",
+  "platform": "cf-gyms",
+  "contestId": 102014,
+  "index": "G",
+  "title": "Longest Chain",
+  "titleZh": "最长链",
+  "url": "https://codeforces.com/gym/102014/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 60000,
+  "memoryLimitMb": null,
+  "statementMd": "Let us compare two triples $a = (x_a, y_a, z_a)$ and $b = (x_b, y_b, z_b)$ by a partial order $\\prec$ defined as follows.\n\n$$\na \\prec b \\iff x_a < x_b \\text{ and } y_a < y_b \\text{ and } z_a < z_b\n$$\n\nYour mission is to find, in the given set of triples, the longest ascending series $a_1 \\prec a_2 \\prec \\cdots \\prec a_k$.\n\n## Input\n\nThe input is a sequence of datasets, each specifying a set of triples formatted as follows.\n\n$$\n\\begin{array}{llll}\nm & n & A & B \\\\\nx_1 & y_1 & z_1 \\\\\nx_2 & y_2 & z_2 \\\\\n\\vdots \\\\\nx_m & y_m & z_m\n\\end{array}\n$$\n\nHere, $m$, $n$, $A$ and $B$ in the first line, and all of $x_i$, $y_i$ and $z_i$ ($i = 1, \\dots, m$) in the following lines are non-negative integers.\n\nEach dataset specifies a set of $m+n$ triples. The triples $p_1$ through $p_m$ are explicitly specified in the dataset, the $i$-th triple $p_i$ being $(x_i, y_i, z_i)$. The remaining $n$ triples are specified by parameters $A$ and $B$ given to the following generator routine.\n\n```text\nint a = A, b = B, C = ~(1<<31), M = (1<<16)-1;\nint r() {\n  a = 36969 * (a & M) + (a >> 16);\n  b = 18000 * (b & M) + (b >> 16);\n  return (C & ((a << 16) + b)) % 1000000;\n}\n```\n\nRepeated $3n$ calls of `r()` defined as above yield values of $x_{m+1}, y_{m+1}, z_{m+1}, x_{m+2}, y_{m+2}, z_{m+2}, \\dots, x_{m+n}, y_{m+n}$, and $z_{m+n}$, in this order.\n\nYou can assume that $1 \\le m+n \\le 3 \\times 10^5$, $1 \\le A, B \\le 2^{16}$, and $0 \\le x_k, y_k, z_k < 10^6$ for $1 \\le k \\le m+n$.\n\nThe input ends with a line containing four zeros. The total of $m+n$ for all the datasets does not exceed $2 \\times 10^6$.\n\n## Output\n\nFor each dataset, output the length of the longest ascending series of triples in the specified set. If $p_{i_1} \\prec p_{i_2} \\prec \\cdots \\prec p_{i_k}$ is the longest, the answer should be $k$.",
+  "statementZhMd": "我们用如下定义的偏序关系 $\\prec$ 来比较两个三元组 $a = (x_a, y_a, z_a)$ 和 $b = (x_b, y_b, z_b)$。\n\n$$\na \\prec b \\iff x_a < x_b \\text{ and } y_a < y_b \\text{ and } z_a < z_b\n$$\n\n你的任务是在给定的三元组集合中，找出最长的递增序列 $a_1 \\prec a_2 \\prec \\cdots \\prec a_k$。\n\n## 输入格式\n\n输入包含多组数据，每组数据按如下格式给出一个三元组集合。\n\n$$\n\\begin{array}{llll}\nm & n & A & B \\\\\nx_1 & y_1 & z_1 \\\\\nx_2 & y_2 & z_2 \\\\\n\\vdots \\\\\nx_m & y_m & z_m\n\\end{array}\n$$\n\n其中，第一行的 $m$、$n$、$A$ 和 $B$，以及后续各行的所有 $x_i$、$y_i$ 和 $z_i$（$i = 1, \\dots, m$）均为非负整数。\n\n每组数据指定一个包含 $m+n$ 个三元组的集合。三元组 $p_1$ 到 $p_m$ 在输入中直接给出，其中第 $i$ 个三元组 $p_i$ 为 $(x_i, y_i, z_i)$。其余 $n$ 个三元组由参数 $A$ 和 $B$ 通过以下生成程序确定。\n\n```text\nint a = A, b = B, C = ~(1<<31), M = (1<<16)-1;\nint r() {\n  a = 36969 * (a & M) + (a >> 16);\n  b = 18000 * (b & M) + (b >> 16);\n  return (C & ((a << 16) + b)) % 1000000;\n}\n```\n\n连续调用上述 `r()` 函数 $3n$ 次，所得的值依次为 $x_{m+1}, y_{m+1}, z_{m+1}, x_{m+2}, y_{m+2}, z_{m+2}, \\dots, x_{m+n}, y_{m+n}$ 和 $z_{m+n}$。\n\n可以假设 $1 \\le m+n \\le 3 \\times 10^5$，$1 \\le A, B \\le 2^{16}$，并且对于 $1 \\le k \\le m+n$，有 $0 \\le x_k, y_k, z_k < 10^6$。\n\n输入以一行四个零结束。所有数据的 $m+n$ 之和不超过 $2 \\times 10^6$。\n\n## 输出格式\n\n对于每组数据，输出指定集合中最长递增三元组序列的长度。如果 $p_{i_1} \\prec p_{i_2} \\prec \\cdots \\prec p_{i_k}$ 是最长的递增序列，则答案为 $k$。",
+  "pdfRawStatementMd": "ACM International Collegiate Programming Contest\n                                                             Asia Regional Contest, Aizu, 2013–11–24\n\n\n                                       Problem G\n                                      Longest Chain\n                                    Input: Standard Input\n                                    Time Limit: 60 seconds\n\nLet us compare two triples a = (xa , ya , za ) and b = (xb , yb , zb ) by a partial order ≺ defined as\nfollows.\n                        a ≺ b ⇐⇒ xa < xb and ya < yb and za < zb\nYour mission is to find, in the given set of triples, the longest ascending series a1 ≺ a2 ≺ · · · ≺ ak .\n\n\nInput\nThe input is a sequence of datasets, each specifying a set of triples formatted as follows.\n\n       m n A B\n       x 1 y1 z 1\n       x 2 y2 z 2\n      ..\n       .\n      xm    ym   zm\n\nHere, m, n, A and B in the first line, and all of xi , yi and zi (i = 1, . . . , m) in the following lines\nare non-negative integers.\n\nEach dataset specifies a set of m + n triples. The triples p1 through pm are explicitly specified\nin the dataset, the i-th triple pi being (xi , yi , zi ). The remaining n triples are specified by\nparameters A and B given to the following generator routine.\n\n      int a = A, b = B, C = ~(1<<31), M = (1<<16)-1;\n      int r() {\n        a = 36969 * (a & M) + (a >> 16);\n        b = 18000 * (b & M) + (b >> 16);\n        return (C & ((a << 16) + b)) % 1000000;\n      }\n\nRepeated 3n calls of r() defined as above yield values of xm+1 , ym+1 , zm+1 , xm+2 , ym+2 , zm+2 ,\n..., xm+n , ym+n , and zm+n , in this order.\n\nYou can assume that 1 ≤ m + n ≤ 3 × 105 , 1 ≤ A, B ≤ 216 , and 0 ≤ xk , yk , zk < 106 for\n1 ≤ k ≤ m + n.\n\nThe input ends with a line containing four zeros. The total of m + n for all the datasets does\nnot exceed 2 × 106 .\n                                                   18\n\nOutput\nFor each dataset, output the length of the longest ascending series of triples in the specified set.\nIf pi1 ≺ pi2 ≺ · · · ≺ pik is the longest, the answer should be k.\n\n\nSample Input\n6 0 1 1\n0 0 0\n0 2 2\n1 1 1\n2 0 2\n2 2 0\n2 2 2\n5 0 1 1\n0 0 0\n1 1 1\n2 2 2\n3 3 3\n4 4 4\n10 0 1 1\n3 0 0\n2 1 0\n2 0 1\n1 2 0\n1 1 1\n1 0 2\n0 3 0\n0 2 1\n0 1 2\n0 0 3\n0 10 1 1\n0 0 0 0\n\n\nOutput for the Sample Input\n3\n5\n1\n3\n\n\n                                                19",
+  "statementPdf": "https://codeforces.com/gym/102014/attachments/download/8011/20132014-acmicpc-asia-aizu-regional-contest-en.pdf#page=18",
+  "statementPdfName": "20132014-acmicpc-asia-aizu-regional-contest-en.pdf",
+  "statementPdfPages": "18-19",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "6 0 1 1\n0 0 0\n0 2 2\n1 1 1\n2 0 2\n2 2 0\n2 2 2\n5 0 1 1\n0 0 0\n1 1 1\n2 2 2\n3 3 3\n4 4 4\n10 0 1 1\n3 0 0\n2 1 0\n2 0 1\n1 2 0\n1 1 1\n1 0 2\n0 3 0\n0 2 1\n0 1 2\n0 0 3\n0 10 1 1\n0 0 0 0\n",
+      "output": "3\n5\n1\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:27:25.786Z",
+  "pdfFormattedAt": "2026-12-07T01:28:00.424Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T01:28:18.715Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

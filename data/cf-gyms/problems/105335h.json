@@ -1,0 +1,30 @@
+{
+  "id": "105335h",
+  "platform": "cf-gyms",
+  "contestId": 105335,
+  "index": "H",
+  "title": "Heavenly Sequence",
+  "titleZh": "天堂序列",
+  "url": "https://codeforces.com/gym/105335/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "A sequence $b[1],b[2],b[3],\\dots,b[n]$ is $\\textbf{good}$ if and only if, $n=1$ $\\textbf{or}$, for some $\\textbf{non-negative integers}$ $K$ and $X$, the sequence satisfies: $$\\displaystyle K \\cdot \\min(b[1],b[2],\\dots,b[n]) + X \\cdot \\max(b[1],b[2],\\dots,b[n]) \\geq b[n]^2 + \\sum_{i=1}^{n-1} b[i] \\cdot b[i+1]$$\n\nA sequence $b[1],b[2],b[3],\\dots,b[n]$ is $\\textbf{best}$ if and only if $\\textbf{every subsequence}$ of $b[1],b[2],b[3],\\dots,b[n]$ is $\\textbf{good}$.\n\nA sequence $b[1],b[2],b[3],\\dots,b[n]$ is $\\textbf{heavenly}$ if and only if $\\textbf{every permutation}$ of $b[1],b[2],b[3],\\dots,b[n]$ is $\\textbf{best}$.\n\nGiven the sequence $a[1],a[2],a[3],...,a[n]$, you have to answer $n-1$ questions. The $i$-th question is \" Given integers $L$ and $R$, what is the minimum $\\textbf{non-negative integer}$ $K$ that makes the sequence $a[1],a[2],a[3],\\dots,a[i+1]$ $\\textbf{heavenly}$, if you can choose any integer $X$ from the given range $L$ to $R$ ? \"\n\nThe $\\textbf{subsequence}$ of a sequence can be obtained by erasing some (possibly zero) elements from the array. (not necessary to remove consecutive elements)\n\n## Input\n\nThe first line contains integer $n$ $(2 \\leq n \\leq 100,000)$ — the length of the sequence\n\nThe second line contains $a[1], a[2], a[3], \\dots, a[n]$ $(1 \\leq a[i] \\leq 1,000,000)$ — the elements of the sequence\n\nThe next $n-1$ lines contain integers $L$ and $R$ $(1 \\leq L \\leq R \\leq 1,000,000)$ — the range of an integer $X$ that you can choose in each question\n\n## Output\n\nOutput $n-1$ lines, each line contains a single value — the $i$-th value is the smallest $\\textbf{non-negative integer}$ $K$ that makes the sequence $a[1],a[2],a[3],\\dots,a[i+1]$ become $\\textbf{heavenly}$, if you can choose any integer $X$ from the given range $L$ to $R$\n\n## Note\n\nFor the first question of the first testcase, the sequence is $(8,4)$ and we can choose $X=3$ or $X=4$ and find the smallest non-negative integer $K$ such that $(8,4)$ is a $\\textbf{heavenly}$ sequence, which is to make $(4)$, $(8)$, $(4,8)$ and $(8,4)$ become $\\textbf{good}$. We can choose $X=4$ and $K=16$ to satisfy the condition and $K=16$ is the smallest value of $K$ that makes $(8,4)$ become $\\textbf{heavenly}$, so the answer to this question is $16$.\n\nFor the last question of the second question, the smallest integer $K$ that makes the sequence become $\\textbf{heavenly}$ is a negative integer, but we want the smallest $\\textbf{non-negative integer}$ $K$, so the answer to this is $0$.",
+  "statementZhMd": "序列 $b[1],b[2],b[3],\\dots,b[n]$ 是 $\\textbf{good}$ 的，当且仅当 $n=1$ $\\textbf{or}$ 存在某些 $\\textbf{non-negative integers}$ $K$ 和 $X$，使得该序列满足：$$\\displaystyle K \\cdot \\min(b[1],b[2],\\dots,b[n]) + X \\cdot \\max(b[1],b[2],\\dots,b[n]) \\geq b[n]^2 + \\sum_{i=1}^{n-1} b[i] \\cdot b[i+1]$$\n\n序列 $b[1],b[2],b[3],\\dots,b[n]$ 是 $\\textbf{best}$ 的，当且仅当 $b[1],b[2],b[3],\\dots,b[n]$ 的 $\\textbf{every subsequence}$ 都是 $\\textbf{good}$ 的。\n\n序列 $b[1],b[2],b[3],\\dots,b[n]$ 是 $\\textbf{heavenly}$ 的，当且仅当 $b[1],b[2],b[3],\\dots,b[n]$ 的 $\\textbf{every permutation}$ 都是 $\\textbf{best}$ 的。\n\n给定序列 $a[1],a[2],a[3],...,a[n]$，你需要回答 $n-1$ 个询问。第 $i$ 个询问为：“给定整数 $L$ 和 $R$，如果你可以在给定的 $L$ 到 $R$ 范围内任选一个整数 $X$，那么使序列 $a[1],a[2],a[3],\\dots,a[i+1]$ 为 $\\textbf{heavenly}$ 的最小 $\\textbf{non-negative integer}$ $K$ 是多少？”\n\n一个序列的 $\\textbf{subsequence}$ 可以通过从数组中删除若干个（可以为零个）元素得到。（删除的元素不必连续。）\n\n## 输入格式\n\n第一行包含整数 $n$ $(2 \\leq n \\leq 100,000)$，表示序列的长度。\n\n第二行包含 $a[1], a[2], a[3], \\dots, a[n]$ $(1 \\leq a[i] \\leq 1,000,000)$，表示序列中的元素。\n\n接下来 $n-1$ 行，每行包含整数 $L$ 和 $R$ $(1 \\leq L \\leq R \\leq 1,000,000)$，表示每个询问中可选择的整数 $X$ 的范围。\n\n## 输出格式\n\n输出 $n-1$ 行，每行包含一个值。第 $i$ 个值表示：当你可以在给定的 $L$ 到 $R$ 范围内任选一个整数 $X$ 时，使序列 $a[1],a[2],a[3],\\dots,a[i+1]$ 成为 $\\textbf{heavenly}$ 的最小 $\\textbf{non-negative integer}$ $K$。\n\n## 说明\n\n对于第一个测试用例中的第一个询问，序列为 $(8,4)$，我们可以选择 $X=3$ 或 $X=4$，并求出使 $(8,4)$ 成为 $\\textbf{heavenly}$ 序列的最小非负整数 $K$，也就是使 $(4)$、$(8)$、$(4,8)$ 和 $(8,4)$ 都成为 $\\textbf{good}$ 的序列。我们可以选择 $X=4$ 和 $K=16$ 来满足条件，且 $K=16$ 是使 $(8,4)$ 成为 $\\textbf{heavenly}$ 的最小 $K$ 值，因此该询问的答案是 $16$。\n\n对于第二个问题中的最后一个询问，使序列成为 $\\textbf{heavenly}$ 的最小整数 $K$ 是负整数，但我们要求的是最小的 $\\textbf{non-negative integer}$ $K$，因此该询问的答案是 $0$。",
+  "samples": [
+    {
+      "input": "4\n8 4 5 6\n3 4\n4 4\n20 20\n",
+      "output": "16\n23\n1\n"
+    },
+    {
+      "input": "6\n12 15 8 9 20 16\n9 9\n10 14\n6 8\n40 50\n67 67\n",
+      "output": "23\n37\n59\n8\n0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:16:29.043Z",
+  "translatedAt": "2026-12-07T02:14:47.639Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

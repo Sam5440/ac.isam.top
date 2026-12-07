@@ -1,0 +1,26 @@
+{
+  "id": "105327b",
+  "platform": "cf-gyms",
+  "contestId": 105327,
+  "index": "B",
+  "title": "Bacon Number",
+  "titleZh": "培根数",
+  "url": "https://codeforces.com/gym/105327/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "Carlinhos loves movies, and recently he has been fascinated by the Bacon Number, which is defined as follows.\n\n- The Bacon number of the actor Kevin Bacon is equal to $0$;\n- If the smallest Bacon number of an actor with whom X has appeared in the same movie is $b$, the bacon number of the actor X is $b+1$.\n\nThat is, the Bacon number measures the shortest path between any actor and the actor Kevin Bacon, in which two actors are connected if they appeared together in the same movie.\n\nCarlinhos is interested in a more general problem: given two actors, how to connect them through intermediate movies and actors? Given $N$ movies, and, for each movie, which of the existing $M$ actors acted in it. Carlinhos wants to answer $Q$ queries: in the $i$-th of them, we want to compute some way to connect actor $x_i$ with actor $y_i$. We must find some sequence $x_i = a_1, f_1, a_2, f_2, \\dots, f_{k-1}, a_k = y_i$, where $1 \\leq a_j \\leq M$ are actors and $1 \\leq f_j \\leq N$ are movies, and actor $a_j$ acted in movies $f_{j-1}$ and $f_j$, or indicate that no such sequence exists.\n\n## Input\n\nIn the first line of the input, two integers $N$ $(1 \\leq N \\leq 100)$ and $M$ $(1 \\leq M \\leq 10^6)$ are given, the number of movies and the number of actors.\n\n$N$ lines follow. In the $i$-th line, the first integer $n_i$ $(1 \\leq n_i \\leq M)$ denotes the number of actors in movie $i$. Next, $n_i$ numbers in ascending order separated by spaces: the indices, from $1$ to $M$, of the actors who acted in movie $i$.\n\nThe next line, contains an integer $Q$ $(1 \\leq Q \\leq 10^4)$: the number of queries.\n\nThe next $Q$ lines describe the queries. In the $i$-th of them, read two numbers $x_i, y_i$ $(1 \\leq x_i \\neq y_i \\leq M)$, the actors we want to connect. It is guaranteed that the total number of actors in the movies is at most $10^6$. That is, $\\sum_i n_i \\leq 10^6$.\n\n## Output\n\nFor each of the queries, if there is no sequence, print a line with $-1$. Otherwise, print two lines. In the first line, print the number of actors $k_i$ $(2 \\leq k_i \\leq 10^6)$ in some way to connect $x_i$ and $y_i$. In the second, print the sequence as described, with $k_i$ actors and $k_i - 1$ movies, alternating. If there is more than one way to connect the actors, print any of them.",
+  "statementZhMd": "Carlinhos 喜欢电影，最近他对培根数产生了兴趣，其定义如下。\n\n- 演员 Kevin Bacon 的培根数等于 $0$；\n- 如果与演员 X 共同出演过某部电影的演员中，最小的培根数为 $b$，则演员 X 的培根数为 $b+1$。\n\n也就是说，培根数表示任意演员与演员 Kevin Bacon 之间的最短路径长度，其中如果两名演员曾共同出演过某部电影，则认为这两名演员相连。\n\nCarlinhos 对一个更一般的问题感兴趣：给定两名演员，如何通过中间的电影和演员将他们连接起来？给定 $N$ 部电影，以及对于每部电影，出演该电影的 $M$ 名现有演员中的哪些演员。Carlinhos 希望回答 $Q$ 个询问：对于第 $i$ 个询问，需要找出一种连接演员 $x_i$ 和演员 $y_i$ 的方式。我们需要找出某个序列 $x_i = a_1, f_1, a_2, f_2, \\dots, f_{k-1}, a_k = y_i$，其中 $1 \\leq a_j \\leq M$ 表示演员，$1 \\leq f_j \\leq N$ 表示电影，并且演员 $a_j$ 出演了电影 $f_{j-1}$ 和 $f_j$；或者指出不存在这样的序列。\n\n## 输入格式\n\n输入的第一行包含两个整数 $N$ $(1 \\leq N \\leq 100)$ 和 $M$ $(1 \\leq M \\leq 10^6)$，分别表示电影数和演员数。\n\n接下来有 $N$ 行。第 $i$ 行的第一个整数 $n_i$ $(1 \\leq n_i \\leq M)$ 表示电影 $i$ 中的演员数。接下来是按升序排列、以空格分隔的 $n_i$ 个数，表示出演电影 $i$ 的演员的编号，编号范围为 $1$ 到 $M$。\n\n下一行包含一个整数 $Q$ $(1 \\leq Q \\leq 10^4)$，表示询问数。\n\n接下来的 $Q$ 行描述询问。第 $i$ 个询问包含两个数 $x_i, y_i$ $(1 \\leq x_i \\neq y_i \\leq M)$，表示希望连接的两名演员。保证所有电影中的演员总数不超过 $10^6$。也就是说，满足 $\\sum_i n_i \\leq 10^6$。\n\n## 输出格式\n\n对于每个询问，如果不存在这样的序列，输出一行 $-1$。否则输出两行。第一行输出连接 $x_i$ 和 $y_i$ 的某种方式中包含的演员数 $k_i$ $(2 \\leq k_i \\leq 10^6)$。第二行按照上述描述输出该序列，其中交替包含 $k_i$ 个演员和 $k_i - 1$ 部电影。如果存在多种连接这两名演员的方式，输出任意一种即可。",
+  "samples": [
+    {
+      "input": "4 6\n3 1 2 5\n3 1 3 5\n2 2 4\n1 6\n4\n1 5\n1 4\n3 4\n1 6\n",
+      "output": "2\n1 1 5\n3\n1 1 2 3 4\n4\n3 2 5 1 2 3 4\n-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:17:07.854Z",
+  "translatedAt": "2026-12-07T02:16:59.273Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

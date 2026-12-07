@@ -1,0 +1,34 @@
+{
+  "id": "105427k",
+  "platform": "cf-gyms",
+  "contestId": 105427,
+  "index": "K",
+  "title": "Karl Coder",
+  "titleZh": "程序员 Karl",
+  "url": "https://codeforces.com/gym/105427/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "Karl is an aspiring C programmer, and is excited by the risks and rewards of low-level manual memory management. In the program he currently develops, he stores a string containing $N$ non-zero bytes into a buffer named \"`buf`\". By mistake he accidentally made the buffer $2 N$ bytes in size. The last $N$ bytes of the buffer consists of only zero-bytes.\n\nNow Karl needs to know the value $N$, the size of the string, in a separate part of the program. Traditionally you would recover the length of a string using the `strlen`-function, which reports the position of the first zero-byte in the provided buffer using a linear scan. However, Karl finds that this is much too slow, and that it defeats the advantage of using C in the first place. Can you help Karl efficiently recover $N$ without crashing his program?\n\n![image](https://espresso.codeforces.com/1a81e28b58bda6d6042d0d76e865749cf7639688.png)  The contents of the buffer in sample interaction 3 are shown here.\n\n## Interaction\n\nThis is an interactive problem where interaction proceeds in rounds. In each round your program can attempt to read a byte from the buffer or report the answer (the value of $N$):\n\n- **read:** Write a line containing \"`buf[$i$]`\" if you want to try to read byte $i$ of the buffer. If $0 \\leq i \\lt 2N$, then you will get the value of the byte stored in the buffer at index $i$. If $i \\lt N$ then this will be an integer between $1$ and $255$, otherwise it will be $0$. If $i \\geq 2 N$ or $i \\lt 0$, you will get the response \"`Segmentation fault (core dumped)`\" and your program should exit.\n- **answer:** Write a line containing \"`strlen(buf) = $M$`\" if you want to report that you think that $N = M$. Afterwards your program should exit. Your submission will be accepted if you answered correctly, if you did not trigger a segmentation fault, and if you did not attempt to read entries from the buffer too many times.\n\nA maximum of $2 \\lceil{\\log_2 N\\rceil}$ reads can be made. If your program attempts to read from the buffer after reaching the limit, it will get the response \"`Too many reads`\" and your program should then exit.\n\nIt is guaranteed that $2 \\leq N \\leq 10^{18}$.",
+  "statementZhMd": "Karl 是一名有志于精通 C 语言的程序员，底层手动内存管理带来的风险与收益令他兴奋不已。在他目前开发的程序中，他将一个包含 $N$ 个非零字节的字符串存入名为“`buf`”的缓冲区。他不小心将缓冲区的大小设成了 $2 N$ 字节。缓冲区的最后 $N$ 个字节全都是零字节。\n\n现在，Karl 需要在程序的另一处获知字符串的长度 $N$。通常，你会使用 `strlen` 函数获取字符串长度，它通过线性扫描，返回给定缓冲区中第一个零字节的位置。然而，Karl 觉得这样实在太慢了，完全丧失了使用 C 语言的优势。你能帮助 Karl 在不使程序崩溃的前提下，高效地求出 $N$ 吗？\n\n![image](https://espresso.codeforces.com/1a81e28b58bda6d6042d0d76e865749cf7639688.png)  此处展示了样例交互 3 中缓冲区的内容。\n\n## 交互\n\n这是一道交互题，交互分轮进行。每一轮，你的程序可以尝试读取缓冲区中的一个字节，或报告答案（即 $N$ 的值）：\n\n- **读取：** 如果你想尝试读取缓冲区的第 $i$ 个字节，请输出一行“`buf[$i$]`”。如果 $0 \\leq i \\lt 2N$，你将得到缓冲区下标 $i$ 处存储的字节值。如果 $i \\lt N$，该值将是 $1$ 到 $255$ 之间的一个整数，否则为 $0$。如果 $i \\geq 2 N$ 或 $i \\lt 0$，你将收到响应“`Segmentation fault (core dumped)`”，此时你的程序应当退出。\n- **回答：** 如果你认为 $N = M$ 并想报告答案，请输出一行“`strlen(buf) = $M$`”。随后，你的程序应当退出。如果你给出的答案正确，没有触发段错误，且尝试读取缓冲区的次数没有超过限制，你的提交就会被接受。\n\n最多可以进行 $2 \\lceil{\\log_2 N\\rceil}$ 次读取。如果你的程序在达到次数上限后仍尝试读取缓冲区，将收到响应“`Too many reads`”，此时你的程序应当退出。\n\n保证 $2 \\leq N \\leq 10^{18}$。",
+  "samples": [
+    {
+      "input": " 65\n\n 0\n",
+      "output": " buf[1]\n\n buf[2]\n\n strlen(buf) = 2\n"
+    },
+    {
+      "input": " 50\n\n 0\n\n Segmentation fault (core dumped)\n",
+      "output": " buf[1]\n\n buf[5]\n\n buf[7]\n"
+    },
+    {
+      "input": " 78\n\n 67\n\n 80\n\n 67\n\n Too many reads\n",
+      "output": " buf[0]\n\n buf[1]\n\n buf[2]\n\n buf[3]\n\n buf[4]\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:12:00.601Z",
+  "translatedAt": "2026-12-07T02:05:07.895Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 105789,
   "index": "G",
   "title": "Game of Pieces",
-  "titleZh": null,
+  "titleZh": "方块游戏",
   "url": "https://codeforces.com/gym/105789/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "If you've ever played Tetris for long enough, you might have experienced the Tetris effect – seeing falling blocks even after you have stopped playing. To stay focused on solving problems and avoid such distractions, we will consider a simplified version of the game.\n\nThe game is played on a board composed of square cells arranged in a grid. Columns of the grid are numbered sequentially from left to right. The board is infinite to the right and to the top. Each cell is either empty or filled, and initially, all cells are empty.\n\nA sequence of $N$ rectangular pieces is given, and the pieces are dropped onto the board one at a time. Pieces have different sizes. A piece of size $L$ is either vertical ($L \\times 1$ cells) or horizontal ($1 \\times L$ cells). When a piece is dropped at a specified column, it starts at a location above all the currently filled cells and falls straight down until it either reaches the bottom of the board or lands on top of an already filled cell. Once a piece lands, it fills its final set of cells.\n\nEach time a piece lands, the game is considered safe if no empty cell has a filled cell above it; otherwise the game is unsafe, the offending piece is removed from the board, and the game continues with the next piece as if it had never been dropped.\n\nIn the example below, corresponding to the first sample input, the game becomes unsafe once the second piece lands, hence the piece is removed and the next pieces keep the game safe.\n\n| ![image](https://espresso.codeforces.com/780698981a4f577f864826246ba4f1f1834e2a31.png) | ![image](https://espresso.codeforces.com/dffdeeabec384d8762a4693a7ce7025d4cb6f95b.png) | ![image](https://espresso.codeforces.com/76e0e7c7f2becb824f426448388775532aed2f3b.png) | ![image](https://espresso.codeforces.com/1c2621928947538886a0810ab9269bcf8854cc68.png) |\n| --- | --- | --- | --- |\n\nGiven the sequence of pieces and their drop positions, your task is to determine, for each piece, whether it makes the board unsafe after landing.\n\n## Input\n\nThe first line contains an integer $N$ ($1 \\le N \\leq 2 \\cdot 10^5$), indicating the number of pieces.\n\nEach of the next $N$ lines describes a piece with a character $C$ and two integers $L$ and $P$ ($1 \\le L \\leq 10^9$ and $1 \\le P \\leq 10^{18}$), representing respectively the type of the piece, its length, and the position where it is dropped. For a vertical piece, $C$ is the character '`|`' (pipe), the piece has $L \\times 1$ cells, and it is dropped at column $P$. For a horizontal piece, $C$ is the character '`-`' (hyphen), the piece has $1 \\times L$ cells, and it is dropped spanning columns ${P}, {P+1}, \\ldots, {P+L-1}$.\n\n## Output\n\nOutput a single line with a string of length $N$. The $i$-th character of the string must be the uppercase letter '`U`' if the game becomes unsafe immediately after the $i$-th piece lands on the board, and the uppercase letter '`S`' otherwise.",
-  "statementZhMd": null,
+  "statementZhMd": "如果你玩俄罗斯方块的时间足够长，可能会经历“俄罗斯方块效应”——即使停止游戏后，眼前仍会浮现下落的方块。为了专注于解题，避免这样的干扰，我们将考虑这个游戏的一个简化版本。\n\n游戏在一个由正方形单元格组成的网格棋盘上进行。网格的列从左到右依次编号。棋盘向右和向上无限延伸。每个单元格要么为空，要么已被填满，初始时所有单元格均为空。\n\n给定一个由 $N$ 个矩形方块组成的序列，按顺序将这些方块逐个投放到棋盘上。方块的大小各不相同。大小为 $L$ 的方块可以是竖直的（$L \\times 1$ 个单元格），也可以是水平的（$1 \\times L$ 个单元格）。在指定列投放方块时，它从高于当前所有已填满单元格的位置开始竖直下落，直到到达棋盘底部，或落在某个已填满的单元格上方。方块落定后，会填满它最终占据的所有单元格。\n\n每当一个方块落定后，如果不存在上方有已填满单元格的空单元格，则认为游戏处于安全状态；否则，游戏处于不安全状态，将导致这一状态的方块从棋盘上移除，然后继续处理下一个方块，就像这个方块从未被投放过一样。\n\n下图对应第一个样例输入。第二个方块落定后，游戏变为不安全状态，因此该方块被移除，之后投放的方块均使游戏保持安全状态。\n\n| ![image](https://espresso.codeforces.com/780698981a4f577f864826246ba4f1f1834e2a31.png) | ![image](https://espresso.codeforces.com/dffdeeabec384d8762a4693a7ce7025d4cb6f95b.png) | ![image](https://espresso.codeforces.com/76e0e7c7f2becb824f426448388775532aed2f3b.png) | ![image](https://espresso.codeforces.com/1c2621928947538886a0810ab9269bcf8854cc68.png) |\n| --- | --- | --- | --- |\n\n给定方块序列及其投放位置，你的任务是对每个方块判断：它落定后是否会使棋盘变为不安全状态。\n\n## 输入格式\n\n第一行包含一个整数 $N$（$1 \\le N \\leq 2 \\cdot 10^5$），表示方块的数量。\n\n接下来的 $N$ 行每行用一个字符 $C$ 和两个整数 $L$、$P$（$1 \\le L \\leq 10^9$ 且 $1 \\le P \\leq 10^{18}$）描述一个方块，分别表示方块的类型、长度和投放位置。对于竖直方块，$C$ 为字符 '`|`'（竖线），方块包含 $L \\times 1$ 个单元格，并投放在第 $P$ 列。对于水平方块，$C$ 为字符 '`-`'（连字符），方块包含 $1 \\times L$ 个单元格，投放时横跨第 ${P}, {P+1}, \\ldots, {P+L-1}$ 列。\n\n## 输出格式\n\n输出一行，包含一个长度为 $N$ 的字符串。如果第 $i$ 个方块在棋盘上落定后立即使游戏变为不安全状态，则字符串的第 $i$ 个字符必须为大写字母 '`U`'，否则为大写字母 '`S`'。",
   "samples": [
     {
       "input": "4\n| 3 1\n- 2 1\n| 3 2\n- 2 1\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T00:45:24.192Z"
+  "fetchedAt": "2026-12-07T00:45:24.192Z",
+  "translatedAt": "2026-12-07T01:24:51.044Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

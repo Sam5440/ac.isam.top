@@ -1,0 +1,28 @@
+{
+  "id": "104813f",
+  "platform": "cf-gyms",
+  "contestId": 104813,
+  "index": "F",
+  "title": "Palindrome Path",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/104813/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Given an $n\\times m$ grid maze, each cell $(i,j)$ is either blank or blocked. Now, George is in the maze and the start cell is $(sr,sc)$, he needs to visit all the blank cells in the maze and go to the exit cell $(er,ec)$ finally. George can do $4$ kinds of moves to travel the maze, assuming George is on cell $(i,j)$ currently:\n\n1. Try to move left(denoted as \"L\"). If $j \\gt 1$ and cell $(i,j-1)$ is blank, George will move to cell $(i,j-1)$, or George will stay at $(i,j)$.\n2. Try to move right(denoted as \"R\"). If $j \\lt m$ and cell $(i,j+1)$ is blank, George will move to cell $(i,j+1)$, or George will stay at $(i,j)$.\n3. Try to move up(denoted as \"U\"). If $i \\gt 1$ and cell $(i-1,j)$ is blank, George will move to cell $(i-1,j)$, or George will stay at $(i,j)$.\n4. Try to move down(denoted as \"D\"). If $i \\lt n$ and cell $(i+1,j)$ is blank, George will move to cell $(i+1,j)$, or George will stay at $(i,j)$.\n\nSo his task is to do several moves to **visit all blank cells** and **go to the exit cell** finally, where the start cell is considered to be visited in the beginning. To make it more fun, he wants to make his move sequence palindrome. Formally, denote his move sequence is $M_1, M_2, \\cdots, M_k\\,(M_i \\in \\{L, R, U, D\\})$, then for all integers $i\\,(1\\le i \\le k)$, $M_i$ and $M_{k-i+1}$ should be the same.\n\nPlease help him find a palindrome move sequence to **visit all blank cells** and **go to the exit cell** finally. If multiple solutions exist, print any one of them. If no solution, report it.\n\n## Input\n\nThe first line contains two integers $n, m\\,(1 \\le n,m \\le 30)$, denoting the size of the maze.\n\nThe following $n$ lines each contains a binary string, denoting the given maze. The $j$-th character in the string in the $i$-th line will be \"1\" if cell $(i,j)$ blank, while it will be \"0\" if cell $(i, j)$ is blocked.\n\nThe next line contains four integers $sr, sc, er, ec\\,(1 \\le sr, er \\le n, 1 \\le sc, ec \\le m)$, denoting the positions of the start cell and the exit cell.\n\nIt is guaranteed that the start cell $(sr, sc)$ and exit cell $(er, ec)$ are both blank.\n\n## Output\n\nIf solution exists, print the move string $S\\,(0 \\le |S| \\le 10^6)$ in one line, or print \"-1\" in one line.\n\nIf the goal could be achived by doing no operations in a test case, outputing an empty string is ok. But you should output an empty line in this situation.\n\nDO NOT add extra space at the end of your output, or you will get \"Wrong Answer\" verdict.\n\n## Note\n\n- For the first case, the path based on the move sequence is as follows: It can be seen that all blank cells are visited and the ending cell is exactly the exit cell $(2,2)$.\n- Try to move right from $(1,1)$, since $j = 1 \\lt m$ and $(1,2)$ is blank, George will move to $(1,2)$\n  - Try to move down from $(1,2)$, since $i = 1 \\lt n$ and $(2,2)$ is blank, George will move to $(2,2)$\n  - Try to move left from $(2,2)$, since $j = 2 \\gt 1$ and $(2,1)$ is blank, George will move to $(2,1)$\n  - Try to move up from $(2,1)$, since $i = 2 \\gt 1$ and $(1,1)$ is blank, George will move to $(1,1)$\n  - Try to move up from $(1,1)$, since $i = 1$, George will stay at $(1,1)$\n  - Try to move left from $(1,1)$, since $j = 1$, George will stay at $(1,1)$\n  - Try to move down from $(1,1)$, since $i = 1 \\lt n$ and $(2,1)$ is blank, George will move to $(2,1)$\n  - Try to move right from $(2,1)$, since $j = 1 \\lt m$ and $(2,2)$ is blank, George will move to $(2,2)$\n- For the second case, George from $(1,1)$ can never reach $(2,2)$, so print \"-1\" in one line.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "2 2\n11\n11\n1 1 2 2\n",
+      "output": "RDLUULDR\n"
+    },
+    {
+      "input": "2 2\n10\n01\n1 1 2 2\n",
+      "output": "-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:40:20.762Z"
+}

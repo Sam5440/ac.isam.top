@@ -1,0 +1,32 @@
+{
+  "id": "104891f",
+  "platform": "cf-gyms",
+  "contestId": 104891,
+  "index": "F",
+  "title": "Land Trade",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/104891/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Recently, Bobo had an idea to buy a piece of land from a landholder. Bobo, however, doesn't want to buy the entire rectangular land. Instead, he only wants to buy a part of the land which satisfies certain requirements.\n\nMathematically speaking, the rectangular land is defined by the set of points $$ L = \\{(x, y): x_{\\min} \\leq x \\leq x_{\\max}, y_{\\min} \\leq y \\leq y_{max} \\} $$ in Cartesian coordinates. Bobo's requirements are encoded into a logic formula. The logic formula is described in the following syntax:\n\n```\n<formula> := \"(\" <formula> \"&\" <formula> \")\"\n           | \"(\" <formula> \"|\" <formula> \")\"\n           | \"(\" <formula> \"^\" <formula> \")\"\n           | \"(\" \"!\" <formula> \")\"\n           | <atomic-formula>\n<atomic-formula> := \"[\" <decimal> \",\" <decimal> \",\" <decimal> \"]\"\n```\n\nwhere \"&\", \"|\", and \"^\" are And, Inclusive Or, and Exclusive Or operators, respectively; &lt;decimal&gt; refers to any signed decimal integer; an atomic formula $[a, b, c]$ denotes a constraint $ax + by + c \\geq 0$. Formally, the part of the land he wants is the set of points in $L$ satisfying the given logical formula.\n\nTo proceed with the transaction, they want to know the area of the part of the land Bobo wants to buy. Can you tell them the answer?\n\n## Input\n\nThe first line of the input contains four integers $x_{\\min}, x_{\\max}, y_{\\min}, y_{\\max}$ $(x_{\\min} \\lt x_{\\max}, y_{\\min} \\lt y_{\\max})$, the absolute values of which do not exceed $1\\,000$, specifying the region of the rectangular land.\n\nThe second line of the input is the logic formula. The formula contains no more than $10\\,000$ characters and, at most $300$ atomic formulas. The logic formula strictly conforms to the syntax of the problem statement; there is neither space between tokens nor any omission of parentheses. For every atomic formula $[a, b, c]$, it is guaranteed that $|a|, |b|, |c| \\leq 1\\,000$ and $a^2+b^2 \\neq 0$.\n\n## Output\n\nOutput a number in a line, denoting the area of the part of the land the landlord wants to buy. The answer will be considered correct if its absolute or relative error does not exceed $10^{-6}$.\n\n## Note\n\nNote that in the second sample test, there exists \"$\\backslash\\backslash$\" that represents a line break, which is not present in the real input. Here, we add the line break only for better formatting and illustration.\n\nThe plots for the first two sample test data are shown below, where the filled part represents the part of the land Bobo wants to buy.\n\n![image](https://espresso.codeforces.com/9392d1295cb4a808685ef6bb4f1e9400d1e89b3c.png)\n\n![image](https://espresso.codeforces.com/a873a2b2a9e6c3a6e987a6c3870ed1545300f199.png)",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "0 1 0 1\n([-1,1,0]^[-1,-1,1])\n",
+      "output": "0.5\n"
+    },
+    {
+      "input": "-5 10 -10 5\n((!([1,2,-3]&[10,3,-2]))\\\\\n^([-2,3,1]|[5,-2,7]))\n",
+      "output": "70.4516934046\n"
+    },
+    {
+      "input": "0 1 -1 1\n([1,1,1]&[-1,-1,-1])\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:55:10.335Z"
+}

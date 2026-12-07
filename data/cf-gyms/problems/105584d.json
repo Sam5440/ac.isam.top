@@ -4,7 +4,7 @@
   "contestId": 105584,
   "index": "D",
   "title": "A Bug That's Not a Pill Bug",
-  "titleZh": null,
+  "titleZh": "不是鼠妇的虫子",
   "url": "https://codeforces.com/gym/105584/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 5000,
   "memoryLimitMb": 1024,
   "statementMd": "A bug that looks like a pill bug is walking on a plane. A Cartesian coordinate system is defined on the plane, in which its $x$-axis is directed from west to east, while its $y$-axis is directed from south to north.\n\nThe bug is initially at a lattice point (a point where both the $x$- and $y$-)coordinates are integers), facing the positive direction of $x$. Obstacles are placed at some of the lattice points on the plane. The bug continues to move according to the following rules, avoiding obstacles.\n\n- The bug attempts to move from its current position to the adjacent lattice point in the direction it is currently facing.\n- If that adjacent lattice point has no obstacles, the bug moves there without changing its direction.\n- If that adjacent lattice point has an obstacle, the bug turns 90 degrees to the left, without changing its position.\n\nThe initial position of the bug, the locations of the obstacles, and a moving distance are given. You are requested to find the position of the bug after it has moved exactly the given distance.\n\nSome of the datasets in Sample Input are illustrated below. The points marked with an \"X\" indicate the presence of obstacles. The left figure corresponds to the first two datasets of Sample Input. In these datasets, the initial position of the bug is $(0, 1)$, and it moves to $(1, 1)$ and then to $(2, 1)$. Next, it attempts to move to $(3, 1)$, but since there is an obstacle there, it turns to the positive direction of y and moves to $(2, 2)$. The points the bug traverses are shown with orange circles. The right figure shows the next two datasets.\n\n| ![image](https://espresso.codeforces.com/b14e872ac7f37f626fd54d86b68e712d4f5c8b91.png) | ![image](https://espresso.codeforces.com/db3a46904fc1c32811fc5f002a1cae94bbb20049.png) |\n| --- | --- |\n\nFigure D-1: The first two datasets of Sample Input (top) and the next two datasets (bottom)\n\n## Input\n\nThe input consists of multiple datasets, each in the following format. The number of datasets does not exceed $200$.\n\n| $n$ |\n| --- |\n| $a$ $b$ $d$ |\n| $x_1$ $y_1$ |\n| $\\vdots$ |\n| $x_n$ $y_n$ |\n\nHere, $n$ represents the number of obstacles, which is an integer ($1 \\le n \\le 1000$). Both $a$ and $b$ are integers between $0$ and $100$, inclusive, and the initial position of the bug is at coordinates $(a, b)$. Additionally, $d$ represents the distance to move, which is an integer ($1 \\le d \\le 10^{18}$).\n\nThe $i$-th obstacle is located at coordinates $(x_i, y_i)$ ($i = 1, \\ldots, n$). $x_i$ and $y_i$ are integers between $0$ and $100$, inclusive. No two obstacles are at the same location, that is, if $i \\not= j$, then $(x_i, y_i) \\not= (x_j, y_j)$. Additionally, no obstacle is located at the initial position $(a, b)$ of the bug. It is guaranteed that the bug can move distance $d$ or more under the given configuration.\n\nThe end of the input is indicated by a line consisting of a zero.\n\n## Output\n\nFor each dataset, output two integers separated by a space on a single line representing the $x$- and $y$-coordinates of the position of the bug after it has moved distance $d$.",
-  "statementZhMd": null,
+  "statementZhMd": "一只长得像鼠妇的虫子正在平面上行走。平面上建立了一个笛卡尔坐标系，其中 $x$ 轴由西向东，$y$ 轴由南向北。\n\n虫子最初位于一个格点（即 $x$ 坐标和 $y$ 坐标均为整数的点），面朝 $x$ 轴正方向。平面上的一些格点处放置了障碍物。虫子按照以下规则不断移动，避开障碍物。\n\n- 虫子尝试从当前位置向当前朝向的相邻格点移动。\n- 如果该相邻格点没有障碍物，虫子就移动到那里，朝向不变。\n- 如果该相邻格点有障碍物，虫子就向左转 90 度，位置不变。\n\n给定虫子的初始位置、障碍物的位置以及移动距离，请求出虫子恰好移动给定距离后的位置。\n\n下面展示了样例输入中的部分数据组。标有“X”的点表示该处有障碍物。左图对应样例输入中的前两组数据。在这两组数据中，虫子的初始位置为 $(0, 1)$，它先移动到 $(1, 1)$，再移动到 $(2, 1)$。接着，它尝试移动到 $(3, 1)$，但由于那里有障碍物，它转向 y 轴正方向，然后移动到 $(2, 2)$。虫子经过的点用橙色圆圈表示。右图展示了接下来的两组数据。\n\n| ![image](https://espresso.codeforces.com/b14e872ac7f37f626fd54d86b68e712d4f5c8b91.png) | ![image](https://espresso.codeforces.com/db3a46904fc1c32811fc5f002a1cae94bbb20049.png) |\n| --- | --- |\n\n图 D-1：样例输入中的前两组数据（上）和接下来的两组数据（下）\n\n## 输入格式\n\n输入包含多组数据，每组数据的格式如下。数据组数不超过 $200$。\n\n| $n$ |\n| --- |\n| $a$ $b$ $d$ |\n| $x_1$ $y_1$ |\n| $\\vdots$ |\n| $x_n$ $y_n$ |\n\n其中，$n$ 表示障碍物的数量，是一个整数（$1 \\le n \\le 1000$）。$a$ 和 $b$ 均为 $0$ 到 $100$ 之间的整数（含端点），虫子的初始位置为坐标 $(a, b)$。此外，$d$ 表示要移动的距离，是一个整数（$1 \\le d \\le 10^{18}$）。\n\n第 $i$ 个障碍物位于坐标 $(x_i, y_i)$（$i = 1, \\ldots, n$）。$x_i$ 和 $y_i$ 均为 $0$ 到 $100$ 之间的整数（含端点）。任意两个障碍物的位置都不相同，即若 $i \\not= j$，则 $(x_i, y_i) \\not= (x_j, y_j)$。此外，虫子的初始位置 $(a, b)$ 处没有障碍物。保证在给定的布局下，虫子能够移动至少 $d$ 的距离。\n\n输入以仅包含一个零的行结束。\n\n## 输出格式\n\n对于每组数据，在一行中输出两个用空格分隔的整数，表示虫子移动距离 $d$ 后所在位置的 $x$ 坐标和 $y$ 坐标。",
   "samples": [
     {
       "input": "2\n0 1 4\n3 1\n2 5\n2\n0 1 9\n3 1\n2 5\n12\n2 2 11\n0 1\n0 2\n0 3\n4 1\n4 2\n4 3\n3 4\n2 4\n1 4\n3 0\n2 0\n1 0\n12\n2 2 7791772263873\n0 1\n0 2\n0 3\n4 1\n4 2\n4 3\n3 4\n2 4\n1 4\n3 0\n2 0\n1 0\n3\n0 3 198\n99 2\n100 3\n99 4\n3\n0 3 1000000000000000000\n99 2\n100 3\n99 4\n1\n99 100 1\n100 100\n0\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T00:49:42.702Z"
+  "fetchedAt": "2026-12-07T00:49:42.702Z",
+  "translatedAt": "2026-12-07T01:33:43.261Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

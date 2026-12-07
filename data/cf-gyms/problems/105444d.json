@@ -4,7 +4,7 @@
   "contestId": 105444,
   "index": "D",
   "title": "Dams in Distress",
-  "titleZh": null,
+  "titleZh": "危急中的水坝",
   "url": "https://codeforces.com/gym/105444/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "![image](https://espresso.codeforces.com/1eded43161fb3ffe02336051df84add13cf19233.png)\n\nFreyr by Johannes Gehrts (1901), Public Domain\n\nFreyr, the god of prosperity, rain and the harvest, is having a lot of trouble these days. The giants are once again trying to invade Midgard, and have built a war camp at the bottom of the many valleys leading to Midgard. Now Freyr needs to wash that camp away, so a great victory feast can be held. Being at the bottom of the valley, any rain in the region can make its way through rivers and streams to the bottom of the valley and contribute to the glorious flooding of the giants. However, beavers and industrious humans have built dams throughout the river system, and these act as buffers that can hold some amount of water. But, on the flip side, once a dam is filled up to its capacity, it will break and all of the water stored there (as well as any further water added) will be released downstream.\n\nFreyr, being the god of rain, knows exactly how much water is needed to wash the war camp away, and for each dam knows its exact capacity and how much water is currently stored there. Freyr, also being the god of prosperity and harvest, has better things to do than making it rain everywhere all day, so Freyr decides to only make it rain at a single place (either a dam, or the war camp), and to make it rain as little as possible in that place. What is the minimum amount of rain that Freyr needs to make to wash away the giants war camp, provided he carefully chooses the best location for the rain?\n\nThe network of dams and the war camp form a rooted tree, where the war camp is the root and the parent of a dam is the location (either another dam, or the war camp) immediately downstream of the dam. See Figure 1 for an example.\n\n![image](https://espresso.codeforces.com/f4a3742501e8342123f4dbec64e5194e568af358.png) **Figure 1:** Illustration of Sample Input 1. In this case Freyr only has to make $2$ units of rain at the left-most dam in order to make it break and send $50$ units of water downstream, which then ultimately results in $100$ units of rain reaching the war camp, well exceeding the $75$ units of water needed to flood the camp.\n\n## Input\n\nThe first line of input consists of two integers $n$ and $w$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le w \\le 10^9$), the number of dams and the amount of water needed to wash away the war camp, respectively. Then follow $n$ lines, describing the $n$ dams. The dams are numbered from $1$ to $n$.\n\nThe $i$th line contains three integers $d_i$, $c_i$ and $u_i$ ($0 \\le d_i \\lt i$, $1 \\le c_i \\le 10^9$, $0 \\le u_i \\lt c_i$), where $d_i$ is the number of the dam immediately downstream of dam $i$ (or $0$ if the war camp is immediately downstream of dam $i$), $c_i$ is the maximum capacity of dam $i$, and $u_i$ is the current amount of water in dam $i$.\n\n## Output\n\nOutput the minimum amount of rain Freyr needs to make at one location, which will result in at least $w$ water reaching the war camp.",
-  "statementZhMd": null,
+  "statementZhMd": "![image](https://espresso.codeforces.com/1eded43161fb3ffe02336051df84add13cf19233.png)\n\n约翰内斯·格尔茨所绘的弗雷（1901 年），公有领域\n\n掌管繁荣、雨水与丰收的神弗雷最近遇到了不少麻烦。巨人们又一次试图入侵米德加尔特，并在通往米德加尔特的众多山谷的谷底建立了一座军营。现在，弗雷需要用水冲走这座军营，好让大家举办一场盛大的胜利宴会。由于军营位于谷底，这一地区任何地方降下的雨水都能沿着河流和溪流汇入谷底，为淹没巨人的壮举贡献一份力量。然而，海狸和勤劳的人类在整个河流系统中修建了许多水坝，这些水坝能够蓄积一定量的水，起到缓冲作用。不过，另一方面，一旦某座水坝中的蓄水量达到其容量上限，水坝就会溃决，其中储存的所有水（以及此后流入的所有水）都会流向下游。\n\n作为雨神，弗雷确切地知道需要多少水才能冲走军营，也清楚每座水坝的容量上限和当前蓄水量。弗雷同时还掌管着繁荣与丰收，有比整天到处降雨更重要的事情要做，因此他决定只在一个地点（某座水坝或军营）降雨，并尽可能减少在该处的降雨量。如果仔细选择最佳降雨地点，弗雷至少需要降下多少雨水，才能冲走巨人的军营？\n\n这些水坝与军营构成一棵有根树，其中军营为根，每座水坝的父节点是其紧邻下游的地点（另一座水坝或军营）。图 1 给出了一个例子。\n\n![image](https://espresso.codeforces.com/f4a3742501e8342123f4dbec64e5194e568af358.png) **图 1：** 样例输入 1 的示意图。在这个例子中，弗雷只需在最左侧的水坝处降下 $2$ 单位的雨水，就能使其溃决并向下游释放 $50$ 单位的水，最终使 $100$ 单位的雨水到达军营，远超淹没军营所需的 $75$ 单位的水。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $w$（$1 \\le n \\le 2 \\cdot 10^5$, $1 \\le w \\le 10^9$），分别表示水坝的数量和冲走军营所需的水量。接下来有 $n$ 行，描述这 $n$ 座水坝。水坝的编号为 $1$ 到 $n$。\n\n第 $i$ 行包含三个整数 $d_i$、$c_i$ 和 $u_i$（$0 \\le d_i \\lt i$, $1 \\le c_i \\le 10^9$, $0 \\le u_i \\lt c_i$），其中 $d_i$ 表示水坝 $i$ 紧邻下游的水坝编号（如果水坝 $i$ 的紧邻下游是军营，则为 $0$），$c_i$ 表示水坝 $i$ 的容量上限，$u_i$ 表示水坝 $i$ 当前的蓄水量。\n\n## 输出格式\n\n输出弗雷在一个地点至少需要降下多少雨水，才能使至少 $w$ 的水量到达军营。",
   "samples": [
     {
       "input": "4 75\n0 100 50\n1 49 10\n1 50 0\n3 50 48\n",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:08:37.056Z"
+  "fetchedAt": "2026-12-07T01:08:37.056Z",
+  "translatedAt": "2026-12-07T01:59:59.726Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

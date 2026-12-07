@@ -1,0 +1,58 @@
+{
+  "id": "101987f",
+  "platform": "cf-gyms",
+  "contestId": 101987,
+  "index": "F",
+  "title": "Parentheses",
+  "titleZh": "括号",
+  "url": "https://codeforces.com/gym/101987/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": null,
+  "statementMd": "The correspondence among the operators and the operands can be clarified using parentheses. In a C program, for example, the expression `a-b-c` can be clarified as `(a-b)-c` since the minus operator is left associative.\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 440 112\"><text x=\"220\" y=\"76\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"68\" fill=\"currentColor\"><tspan font-style=\"italic\">a</tspan><tspan> + (</tspan><tspan font-style=\"italic\">b</tspan><tspan> × </tspan><tspan font-style=\"italic\">c</tspan><tspan>)</tspan></text></svg>\n\nThe parentheses can be used to override the default precedences and associativities of operators. For instance, in the expression `a-(b-c)`, the left associativity of the minus operator is overridden by the parentheses.\n\nA novice C programmer Dennis has been stressed too much in remembering the operator precedences and associativities. Therefore, he made a new language namely ICPC (I can parenthesize C), in which the operator-operand correspondence should be clarified fully using parentheses; except for this, all the other features are same as C. For instance, one should write `(a-b)-c` instead of `a-b-c` and `a+(b*c)` rather than `a+b*c`.\n\nHowever, the usage of the parentheses can be too much in some cases. For the expression `a-b-c`, it is enough to write\n\n$$(a-b)-c$$\n\nbut one can write it as\n\n$$(a-\\underline{(}b\\underline{)})-c$$\n\nor as\n\n$$\\underline{(}(a-b)-c\\underline{)}$$\n\nwhere the pairs of parentheses underlined are superfluous.\n\nDennis wants to convert the C expression into the ICPC expression, in which the pairs of parentheses should be used exactly as needed. You have to help Dennis. For simplicity, you can assume that the input C expression contains only five binary arithmetic operators (`+`, `-`, `*`, `/`, and `%`), left and right parentheses `(` and `)`, and single-lowercase alphabet operands. Given such a C expression, write a program to determine whether it is an ICPC expression or not.\n\nIf the expression is not an error in ICPC, then it should not be an error in C. Once it is not an error in C, the usage of parentheses should be checked to determine whether it is a proper expression in ICPC or not. If the expression is not properly parenthesized, i.e., the number of parentheses is not exact as needed, then it is considered improper.\n\nBeware that some of the input C expressions may be erroneous originally. For instance, `a%/b` is an error since it requires one more operand between `%` and `/` to be valid. As another example, `a b + c` is also an error since it requires one more operator between `a` and `b`.\n\n## Input\n\nYour program is to read from standard input. The input consists of a single line containing a C expression. The expression is a string of single-lowercase alphabets, special symbols including left and right parentheses and five binary arithmetic operators (`+`, `-`, `*`, `/`, and `%`), and spaces. The input line contains at least one operand. The length of the input line (the number of characters in it) is no more than $1000$ including the spaces and the single newline character at the end.\n\n## Output\n\nYour program is to write to standard output. Print exactly one line. The line should contain one of the following words: `error`, `proper`, and `improper`. Print `error` if the input C expression is erroneous. Once it is not an error, print `proper` or `improper` depending on the parenthesized status of the expression: print `proper` if it is parenthesized properly with the exact number of parentheses needed for ICPC, and print `improper` otherwise.\n\nThe following shows sample input and output for seven test cases.",
+  "statementZhMd": "使用括号可以明确运算符与操作数之间的对应关系。例如，在 C 程序中，由于减法运算符是左结合的，表达式 `a-b-c` 可以明确写成 `(a-b)-c`。\n\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 440 112\"><text x=\"220\" y=\"76\" text-anchor=\"middle\" font-family=\"serif\" font-size=\"68\" fill=\"currentColor\"><tspan font-style=\"italic\">a</tspan><tspan> + (</tspan><tspan font-style=\"italic\">b</tspan><tspan> × </tspan><tspan font-style=\"italic\">c</tspan><tspan>)</tspan></text></svg>\n\n括号可以用来改变运算符默认的优先级和结合性。例如，在表达式 `a-(b-c)` 中，括号改变了减法运算符的左结合性。\n\nC 语言初学者 Dennis 因为要记住运算符的优先级和结合性而倍感压力。因此，他设计了一门名为 ICPC（I can parenthesize C）的新语言。在这门语言中，必须使用括号完全明确运算符与操作数之间的对应关系；除此之外，其他所有特性均与 C 相同。例如，应该用 `(a-b)-c` 代替 `a-b-c`，用 `a+(b*c)` 代替 `a+b*c`。\n\n然而，在某些情况下，括号可能使用过多。对于表达式 `a-b-c`，写成\n\n$$(a-b)-c$$\n\n就已经足够，但也可以将其写成\n\n$$(a-\\underline{(}b\\underline{)})-c$$\n\n或\n\n$$\\underline{(}(a-b)-c\\underline{)}$$\n\n其中，带下划线的括号对是多余的。\n\nDennis 想将 C 表达式转换成 ICPC 表达式，其中使用的括号对应当恰好满足需要。你需要帮助 Dennis。为简单起见，可以假定输入的 C 表达式只包含五种二元算术运算符（`+`、`-`、`*`、`/` 和 `%`）、左右括号 `(` 和 `)`，以及由单个小写英文字母表示的操作数。给定这样的一个 C 表达式，请编写程序判断它是否为 ICPC 表达式。\n\n一个表达式若在 ICPC 中没有错误，那么它在 C 中也必须没有错误。确认它在 C 中没有错误后，还需要检查括号的使用情况，以判断它是否为规范的 ICPC 表达式。如果表达式的括号使用不规范，也就是说，括号数量并非恰好满足需要，则认为它是不规范的。\n\n注意，某些输入的 C 表达式本身就可能有错误。例如，`a%/b` 是错误的，因为必须在 `%` 和 `/` 之间再加一个操作数才能使其合法。又如，`a b + c` 也是错误的，因为必须在 `a` 和 `b` 之间再加一个运算符。\n\n## 输入格式\n\n程序从标准输入读取数据。输入仅一行，包含一个 C 表达式。该表达式是一个字符串，由小写英文字母、包括左右括号和五种二元算术运算符（`+`、`-`、`*`、`/` 和 `%`）在内的特殊符号，以及空格组成。输入行至少包含一个操作数。输入行的长度（其中的字符数）不超过 $1000$，包括空格和末尾的一个换行符。\n\n## 输出格式\n\n程序向标准输出写入结果。输出恰好一行，内容应为以下单词之一：`error`、`proper` 或 `improper`。如果输入的 C 表达式有错误，输出 `error`。若没有错误，则根据表达式的括号使用情况输出 `proper` 或 `improper`：如果括号使用规范，数量恰好满足 ICPC 的要求，则输出 `proper`，否则输出 `improper`。\n\n下面给出了七个测试用例的样例输入和输出。",
+  "pdfRawStatementMd": "Problem F\n                                            Parentheses\n                                           Time Limit: 1 Second\n\n\nThe correspondence among the operators and the operands\ncan be clarified using parentheses. In a C program, for\nexample, the expression a-b-c can be clarified as (a-b)-c\nsince the minus operator is left associative.\n\nThe parentheses can be used to override the default precedences and associativities of operators. For instance,\nin the expression a-(b-c), the left associativity of the minus operator is overridden by the parentheses.\n\nA novice C programmer Dennis has been stressed too much in remembering the operator precedences and\nassociativities. Therefore, he made a new language namely ICPC (I can parenthesize C), in which the\noperator-operand correspondence should be clarified fully using parentheses; except for this, all the other\nfeatures are same as C. For instance, one should write (a-b)-c instead of a-b-c and a+(b*c) rather than\na+b*c.\n\nHowever, the usage of the parentheses can be too much in some cases. For the expression a-b-c, it is enough\nto write\n\n(a-b)-c\n\nbut one can write it as\n\n(a-(b))-c\n\nor as\n\n((a-b)-c)\n\nwhere the pairs of parentheses underlined are superfluous.\n\nDennis wants to convert the C expression into the ICPC expression, in which the pairs of parentheses should\nbe used exactly as needed. You have to help Dennis. For simplicity, you can assume that the input C\nexpression contains only five binary arithmetic operators (+, -, *, /, and %), left and right parentheses ( and ),\nand single-lowercase alphabet operands. Given such a C expression, write a program to determine whether it\nis an ICPC expression or not.\n\nIf the expression is not an error in ICPC, then it should not be an error in C. Once it is not an error in C, the\nusage of parentheses should be checked to determine whether it is a proper expression in ICPC or not. If the\nexpression is not properly parenthesized, i.e., the number of parentheses is not exact as needed, then it is\nconsidered improper.\n\nBeware that some of the input C expressions may be erroneous originally. For instance, a%/b is an error since\nit requires one more operand between % and / to be valid. As another example, a b + c is also an error\nsince it requires one more operator between a and b.\n\nICPC 2018 Asia Regional –Seoul Problem F: Parentheses\n\nInput\nYour program is to read from standard input. The input consists of a single line containing a C expression.\nThe expression is a string of single-lowercase alphabets, special symbols including left and right parentheses\nand five binary arithmetic operators (+, -, *, /, and %), and spaces. The input line contains at least one\noperand. The length of the input line (the number of characters in it) is no more than 1000 including the\nspaces and the single newline character at the end.\n\n\nOutput\nYour program is to write to standard output. Print exactly one line. The line should contain one of the\nfollowing words: error, proper, and improper. Print error if the input C expression is erroneous. Once\nit is not an error, print proper or improper depending on the parenthesized status of the expression: print\nproper if it is parenthesized properly with the exact number of parentheses needed for ICPC, and print\nimproper otherwise.\n\nThe following shows sample input and output for seven test cases.\n\n\n Sample Input 1                                         Output for the Sample Input 1\n a + a                                                  proper\n\n\n Sample Input 2                                         Output for the Sample Input 2\n (b+( a+c )) + b                                        proper\n\n\n Sample Input 3                                         Output for the Sample Input 3\n c + ((b) + a)                                          improper\n\n\n Sample Input 4                                         Output for the Sample Input 4\n c+(a%/b)                                               error\n\n\n Sample Input 5                                         Output for the Sample Input 5\n x + ((y + z)                                           error\n\n\n Sample Input 6                                         Output for the Sample Input 6\n a b + (c + b)                                          error\n\n\n Sample Input 7                                         Output for the Sample Input 7\n x + y + z                                              improper\n\n\nICPC 2018 Asia Regional –Seoul Problem F: Parentheses",
+  "statementPdf": "https://codeforces.com/gym/101987/attachments/download/7921/20182019-acmicpc-asia-seoul-regional-contest-en.pdf#page=11",
+  "statementPdfName": "20182019-acmicpc-asia-seoul-regional-contest-en.pdf",
+  "statementPdfPages": "11-12",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "a + a\n",
+      "output": "proper\n"
+    },
+    {
+      "input": "(b+( a+c )) + b\n",
+      "output": "proper\n"
+    },
+    {
+      "input": "c + ((b) + a)\n",
+      "output": "improper\n"
+    },
+    {
+      "input": "c+(a%/b)\n",
+      "output": "error\n"
+    },
+    {
+      "input": "x + ((y + z)\n",
+      "output": "error\n"
+    },
+    {
+      "input": "a b + (c + b)\n",
+      "output": "error\n"
+    },
+    {
+      "input": "x + y + z\n",
+      "output": "improper\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:45:56.649Z",
+  "pdfFormattedAt": "2026-12-07T01:48:31.071Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T01:49:37.054Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

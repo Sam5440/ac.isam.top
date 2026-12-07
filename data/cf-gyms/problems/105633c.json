@@ -4,7 +4,7 @@
   "contestId": 105633,
   "index": "C",
   "title": "Omnes Viae Yokohamam Ducunt?",
-  "titleZh": null,
+  "titleZh": "条条大路通横滨？",
   "url": "https://codeforces.com/gym/105633/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 1024,
   "statementMd": "\"Omnes viae Romam ducunt\" is an old Latin proverb meaning \"all roads lead to Rome.\" It is still desirable to have access to the capital from all the regions of a country.\n\nThe Kingdom of Kanagawa has a number of cities, including the capital city, Yokohama. The Ministry of Transport of the Kingdom is now planning to construct a highway network, connecting all those cities.\n\nThere are a number of candidate highway segments, each of which directly connects two cities. A highway network is a set of highway segments chosen from the candidates. The following are required for the highway network.\n\n- All the cities should be connected via highway segments in the network, directly or indirectly.\n- To save the budget, the minimum number of segments should be chosen. In other words, the highway network should not be redundant; the path connecting any pair of cities should be unique.\n\nThe highway network should be made resistant to natural disasters, with the limited budget. The emphasis is placed on accessibility to and from the capital city, Yokohama. As the network is planned to be non-redundant, when one segment becomes unavailable due to a natural disaster, some of the cities become inaccessible from Yokohama.\n\nWe want to minimize the total risk severity, defined as follows.\n\nThe cities in the Kingdom have different populations and economic scales, based on which, the cities are assigned certain significance values. Given a highway network, the damage suffered from a natural disaster on a single segment in the network is estimated by the sum of the significance values of such cities made inaccessible from Yokohama.\n\nVulnerabilities to natural disasters are assessed for all the candidate segments. The risk severity of a segment is calculated as the product of its estimated damage and vulnerability. The total risk severity of the network is estimated as the sum of the risk severities of all the segments in the network.\n\nYour task is to determine the minimum total risk severity by appropriately designing the highway network.\n\n## Input\n\nThe input consists of a single test case of the following format.\n\n| $n$ $m$ |\n| --- |\n| $p_1$ $\\cdots$ $p_n$ |\n| $u_1$ $v_1$ $q_1$ |\n| $\\vdots$ |\n| $u_m$ $v_m$ $q_m$ |\n\nThe first two integers $n$ and $m$ ($2 \\le n \\le 10^5$, $1 \\le m \\le 3\\times 10^5$) describe the numbers of cities and highway segment candidates, respectively. The cities are numbered from $1$ to $n$, with Yokohama numbered $1.$ The second line contains $n$ integers $p_1, \\ldots, p_n,$ where each $p_i$ ($1 \\leq p_i \\leq 1000$) represents the significance value assigned to the city numbered $i.$\n\nThe following $m$ lines describe the candidate highway segments. The $j$-th line of them contains three integers $u_j,$ $v_j,$ and $q_j$ ($1 \\leq u_j \\lt v_j \\leq n$, $1 \\leq q_j \\leq 10^6$), meaning that the segment candidate connecting cities numbered $u_j$ and $v_j$ has the vulnerability $q_j.$ Each pair $(u_j, v_j)$ appears at most once in the input.\n\nIt is guaranteed that one or more highway networks that connect all the cities can be designed using some of these segments.\n\n## Output\n\nOutput a line containing the minimum possible total risk severity.",
-  "statementZhMd": null,
+  "statementZhMd": "“Omnes viae Romam ducunt” 是一句古老的拉丁谚语，意思是“条条大路通罗马”。即使在今天，让一个国家的所有地区都能通往首都，仍然是一件值得追求的事。\n\n神奈川王国有若干座城市，其中包括首都横滨。王国交通部目前正计划建设一个连接所有这些城市的高速公路网。\n\n现有若干条候选高速公路路段，每条路段直接连接两座城市。高速公路网由从这些候选路段中选出的一组路段组成，且必须满足以下要求。\n\n- 所有城市都应能通过路网中的路段直接或间接连通。\n- 为了节省预算，应选择尽可能少的路段。换言之，高速公路网不应存在冗余；连接任意两座城市的路径都应是唯一的。\n\n在有限的预算下，高速公路网应尽可能抵御自然灾害，尤其要保障各地与首都横滨之间的通行。由于计划中的路网不存在冗余，当某条路段因自然灾害而无法通行时，一部分城市将无法从横滨到达。\n\n我们希望最小化总风险程度，其定义如下。\n\n王国各座城市的人口和经济规模各不相同，每座城市都据此被赋予一个重要性值。对于给定的高速公路网，若其中某一条路段遭遇自然灾害，则将因此无法从横滨到达的所有城市的重要性值之和，作为该路段受灾所造成的估计损失。\n\n所有候选路段都已评估了其面对自然灾害时的脆弱性。一条路段的风险程度为其估计损失与脆弱性的乘积。整个路网的总风险程度为路网中所有路段的风险程度之和。\n\n你的任务是通过合理设计高速公路网，求出总风险程度的最小值。\n\n## 输入格式\n\n输入包含单组测试数据，格式如下。\n\n| $n$ $m$ |\n| --- |\n| $p_1$ $\\cdots$ $p_n$ |\n| $u_1$ $v_1$ $q_1$ |\n| $\\vdots$ |\n| $u_m$ $v_m$ $q_m$ |\n\n前两个整数 $n$ 和 $m$（$2 \\le n \\le 10^5$, $1 \\le m \\le 3\\times 10^5$）分别表示城市数量和候选高速公路路段数量。城市编号为 $1$ 到 $n$，其中横滨的编号为 $1.$ 第二行包含 $n$ 个整数 $p_1, \\ldots, p_n,$，其中每个 $p_i$（$1 \\leq p_i \\leq 1000$）表示编号为 $i.$ 的城市的重要性值。\n\n接下来的 $m$ 行描述候选高速公路路段。其中第 $j$ 行包含三个整数 $u_j,$、$v_j,$ 和 $q_j$（$1 \\leq u_j \\lt v_j \\leq n$, $1 \\leq q_j \\leq 10^6$），表示连接编号为 $u_j$ 和 $v_j$ 的两座城市的候选路段，其脆弱性为 $q_j.$ 每一对 $(u_j, v_j)$ 在输入中至多出现一次。\n\n保证可以使用这些路段中的一部分，构建出至少一个连接所有城市的高速公路网。\n\n## 输出格式\n\n输出一行，包含总风险程度的最小可能值。",
   "samples": [
     {
       "input": "3 3\n1 2 3\n1 2 2\n2 3 3\n1 3 4\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T00:47:49.842Z"
+  "fetchedAt": "2026-12-07T00:47:49.842Z",
+  "translatedAt": "2026-12-07T01:30:34.518Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

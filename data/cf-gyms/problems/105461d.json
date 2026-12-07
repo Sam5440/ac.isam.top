@@ -4,7 +4,7 @@
   "contestId": 105461,
   "index": "D",
   "title": "LSB",
-  "titleZh": null,
+  "titleZh": "最低有效位",
   "url": "https://codeforces.com/gym/105461/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "As a lover of all things bitset, you have been invited by the *Loving Society of the Bitset* (or LSB, for short) to be a tester for their new programming language *Language for Straightforward Bitsets* (or LSB, for short). You need to implement a program in LSB that isolates the *least significant bit* (or LSB, for short) of the input bitset.\n\nLSB operates on sequences of bits, so called *bitsets*, of length $n$. The input of an LSB program is stored in the bitset `B0`. The $i$-th line of an LSB program computes the bitset `B`$i$, and it has to be one of the following:\n\n- `B`$i$` = B`$j$` <``< `$k$  ($0 \\leq j \\lt i$, $0 \\leq k \\leq n$) – shift the bits of `B`$j$ by $k$ places to the left (empty places get filled with zeros) and store the result to `B`$i$\n- `B`$i$` = B`$j$` >``> `$k$  ($0 \\leq j \\lt i$, $0 \\leq k \\leq n$) – shift the bits of `B`$j$ by $k$ places to the right (empty places get filled with zeros) and store the result to `B`$i$\n- `B`$i$` = B`$j$` ^`` B`$k$  ($0 \\leq j, k \\lt i$) – compute the bitwise XOR of `B`$j$ and `B`$k$ and store the result to `B`$i$\n- `B`$i$` = B`$j$` | B`$k$  ($0 \\leq j, k \\lt i$) – compute the bitwise OR of `B`$j$ and `B`$k$ and store the result to `B`$i$\n\nThe last computed bitset is considered the output of the LSB program. If the program is empty, we consider its output to be `B0`.\n\nFor example, consider the following program for $n=8$:\n\n```\n4\nB1 = B0 << 2\nB2 = B1 >> 3\nB3 = B0 ^ B1\nB4 = B2 | B3\n```\n\nFor input `B0 = 10100010`, the example program computes the following bitsets:\n\n`B1 = 10001000`\n\n`B2 = 00010001`\n\n`B3 = 00101010`\n\n`B4 = 00111011`\n\nThe final output of this program is `00111011`.\n\nBits of a bitset are indexed from right to left. The LSB of a bitset is the bit with the smallest index that is set to $1$ (the right-most $1$). The LSB is interested in isolating the LSB. More precisely, the desired output of your program is a bitset that has the LSB of the input bitset set to 1 and all other bits set to 0. For example, for input `10100100`, your program should produce output `00000100`.\n\nYour program needs to **work for all input bitsets** of length $n$ that have at least one bit set to 1.\n\nCan you help the LSB and write a program in LSB that isolates the LSB?\n\n## Input\n\nThe input is a single integer $n$ $(1 \\leq n \\leq 100\\;000)$ – the length of the bitsets your LSB program is operating on.\n\n## Output\n\nIn the first line, output the number of lines of your LSB program. After that, output your LSB program.\n\nYour LSB program is allowed to have **at most 100 lines**.",
-  "statementZhMd": null,
+  "statementZhMd": "作为一名位集爱好者，你受邀成为 *位集爱好者协会*（简称 LSB）新编程语言 *简明位集语言*（简称 LSB）的测试员。你需要用 LSB 编写一个程序，提取输入位集的 *最低有效位*（简称 LSB）。\n\nLSB 操作的是长度为 $n$ 的比特序列，称为 *位集*。LSB 程序的输入存储在位集 `B0` 中。LSB 程序的第 $i$ 行计算位集 `B`$i$，且必须是以下形式之一：\n\n- `B`$i$` = B`$j$` <``< `$k$  ($0 \\leq j \\lt i$, $0 \\leq k \\leq n$) – 将 `B`$j$ 中的比特向左移动 $k$ 位（空出的位置用零填充），并将结果存入 `B`$i$\n- `B`$i$` = B`$j$` >``> `$k$  ($0 \\leq j \\lt i$, $0 \\leq k \\leq n$) – 将 `B`$j$ 中的比特向右移动 $k$ 位（空出的位置用零填充），并将结果存入 `B`$i$\n- `B`$i$` = B`$j$` ^`` B`$k$  ($0 \\leq j, k \\lt i$) – 计算 `B`$j$ 和 `B`$k$ 的按位异或，并将结果存入 `B`$i$\n- `B`$i$` = B`$j$` | B`$k$  ($0 \\leq j, k \\lt i$) – 计算 `B`$j$ 和 `B`$k$ 的按位或，并将结果存入 `B`$i$\n\n最后计算得到的位集视为 LSB 程序的输出。如果程序为空，则将 `B0` 视为其输出。\n\n例如，考虑以下适用于 $n=8$ 的程序：\n\n```\n4\nB1 = B0 << 2\nB2 = B1 >> 3\nB3 = B0 ^ B1\nB4 = B2 | B3\n```\n\n对于输入 `B0 = 10100010`，该示例程序会计算出以下位集：\n\n`B1 = 10001000`\n\n`B2 = 00010001`\n\n`B3 = 00101010`\n\n`B4 = 00111011`\n\n该程序的最终输出为 `00111011`。\n\n位集中的比特从右向左编号。一个位集的最低有效位是其中值为 $1$ 且编号最小的比特（即最右侧的 $1$）。LSB 协会希望提取最低有效位。更准确地说，你的程序应输出一个位集，其中输入位集的最低有效位所在位置为 1，其余所有位置均为 0。例如，对于输入 `10100100`，你的程序应输出 `00000100`。\n\n你的程序必须**对所有长度为 $n$ 且至少有一位为 1 的输入位集都正确工作**。\n\n你能帮助 LSB 协会，用 LSB 编写一个提取最低有效位的程序吗？\n\n## 输入格式\n\n输入包含一个整数 $n$ $(1 \\leq n \\leq 100\\;000)$，表示你的 LSB 程序所操作的位集长度。\n\n## 输出格式\n\n第一行输出你的 LSB 程序的行数。随后输出你的 LSB 程序。\n\n你的 LSB 程序**最多只能有 100 行**。",
   "samples": [
     {
       "input": "8\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:06:48.460Z"
+  "fetchedAt": "2026-12-07T01:06:48.460Z",
+  "translatedAt": "2026-12-07T01:58:00.519Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

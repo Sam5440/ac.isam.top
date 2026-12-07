@@ -1,0 +1,26 @@
+{
+  "id": "105327g",
+  "platform": "cf-gyms",
+  "contestId": 105327,
+  "index": "G",
+  "title": "Geography of Rivers",
+  "titleZh": "河流地理",
+  "url": "https://codeforces.com/gym/105327/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "When studying the geography of the world's rivers, you may ask yourself: when two rivers join together, who chooses the name of the river that results from this junction? In fact, the answer is simple: when two rivers join together, the name of the river that had the largest volume of water becomes the name. Given that all rivers eventually join together and flow into the sea, an interesting problem is to calculate, given the name of each source, the name of the final river that flows into the sea.\n\nFormally, $N$ river sources are given. For each source, you have a quantity of liters of water $l_i$ that originates from it. Furthermore, pairs of rivers meet (like a binary tree), until they all join and flow into the sea. When two rivers meet, the quantity of liters of water is added together, and the name of the river becomes the name of the river that had more water, or, in case of a tie, the one with the lowest index. The initial name of each source is its index.\n\nWhat you want to know is the name of the river that eventually flows into the sea. However, it's rainy season! You need to process $Q$ operations. In each of them, a rain occurred that caused $q_i$ liters **more** of water to be produced in the source $n_i$ (and this will be maintained for future operations). After each operation, calculate the name of the river that flows into the sea.\n\n## Input\n\nThe first line contains an integer $N$ $(1 \\leq N \\leq 10^5)$: the number of river sources.\n\nThe second line contains $N$ integers $l_i$ $(1 \\leq l_i \\leq 10^9)$: the number of liters of water that originate in source $i$.\n\nThe following $N-1$ lines describe how the rivers join together. In the $i$-th of them, two integers $a_i, b_i$ $(1 \\leq a_i, b_i \\lt N + i)$ indicate that the rivers $a_i$ and $b_i$ join together to form the river $N+i$ (whose volume of water will be the sum of the volumes of $a_i$ and $b_i$, and whose name will be the name of the one with the largest volume of water). It is guaranteed that the values $a_i$ and $b_i$ are valid, that is, $a_i \\neq b_i$ and neither of them has been previously joined in the input.\n\nThe next line contains an integer $Q$ $(1 \\leq Q \\leq 10^5)$, the number of operations.\n\nThen $Q$ lines with the operations follow: the $i$-th line contains two integers $n_i$ and $q_i$ ($1 \\leq n_i \\leq N$ and $1 \\leq q_i \\leq 10^9$), meaning that the source $n_i$ now sources $q_i$ liters **more** of water.\n\n## Output\n\nPrint, on the first line, the name of the river that initially flows into the sea. Then print $Q$ lines: after each operation, the name of the river that flows into the sea.",
+  "statementZhMd": "在研究世界各地河流的地理时，你可能会想：两条河流汇合时，谁来决定汇合后河流的名称？事实上，答案很简单：两条河流汇合后，水量较大的那条河流的名称就会成为汇合后河流的名称。已知所有河流最终都会汇合并流入大海，一个有趣的问题是：给定每个源头的名称，求最终流入大海的河流名称。\n\n形式化地说，给定 $N$ 个河流源头。对于每个源头，已知从该源头流出的水量 $l_i$ 升。此外，河流两两汇合（形成一棵二叉树），直到所有河流汇合并流入大海。两条河流汇合时，水量相加；汇合后河流的名称取水量较大的那条河流的名称。若水量相同，则取编号较小的那条河流的名称。每个源头最初的名称就是它的编号。\n\n你需要求最终流入大海的河流名称。不过现在是雨季！你需要处理 $Q$ 次操作。每次操作中，源头 $n_i$ 因降雨而多产生了 $q_i$ 升水（增加的水量会在之后的操作中保留）。每次操作后，求流入大海的河流名称。\n\n## 输入格式\n\n第一行包含一个整数 $N$ $(1 \\leq N \\leq 10^5)$，表示河流源头的数量。\n\n第二行包含 $N$ 个整数 $l_i$ $(1 \\leq l_i \\leq 10^9)$，表示源头 $i$ 流出的水量（升）。\n\n接下来的 $N-1$ 行描述河流的汇合过程。第 $i$ 行包含两个整数 $a_i, b_i$ $(1 \\leq a_i, b_i \\lt N + i)$，表示河流 $a_i$ 和河流 $b_i$ 汇合，形成河流 $N+i$。新河流的水量是河流 $a_i$ 和河流 $b_i$ 水量之和，名称取自水量较大的那条河流。保证 $a_i$ 和 $b_i$ 均为有效值，即 $a_i \\neq b_i$，且它们此前均未在输入中与其他河流汇合。\n\n接下来一行包含一个整数 $Q$ $(1 \\leq Q \\leq 10^5)$，表示操作次数。\n\n接下来 $Q$ 行描述操作。第 $i$ 行包含两个整数 $n_i$ 和 $q_i$ ($1 \\leq n_i \\leq N$ 且 $1 \\leq q_i \\leq 10^9$)，表示源头 $n_i$ 现在多产生了 $q_i$ 升水。\n\n## 输出格式\n\n第一行输出最初流入大海的河流名称。随后输出 $Q$ 行，第 $i$ 行输出第 $i$ 次操作后流入大海的河流名称。",
+  "samples": [
+    {
+      "input": "3\n1 4 4\n1 2\n4 3\n2\n3 2\n1 2\n",
+      "output": "2\n3\n2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:17:26.605Z",
+  "translatedAt": "2026-12-07T02:17:49.319Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

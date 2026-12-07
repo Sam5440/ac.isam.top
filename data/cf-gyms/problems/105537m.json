@@ -4,7 +4,7 @@
   "contestId": 105537,
   "index": "M",
   "title": "Misère",
-  "titleZh": null,
+  "titleZh": "零墩",
   "url": "https://codeforces.com/gym/105537/problem/M",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "*Préférence* is a card game which is very popular in Eastern Europe. It is usually played with a 32-card deck, which consists of pip cards from 7 to 10, Jack, Queen, King, and Ace in each of the four suits: Spades, Clubs, Diamonds, and Hearts. In each round of the game, three players receive ten cards each, and two cards are left on the table as a talon. Then, a phase of auction happens, where players make their bids, which are obligations to take at least a certain number of tricks. A special case of a bid is a so-called *misère*, which is an obligation to take no tricks regardless of other players' moves.\n\nIn this task, we will consider a special modification of préférence which is played with a modified deck containing $A\\cdot B$ cards, where $A$ is a number of suits, and $B$ is the number of ranks in each suit. For example, the standard 32-card deck for the préférence game has $A = 4$ suits and $B = 8$ ranks. For convenience, we'll number the suits from $1$ to $A$, and the ranks from $1$ to $B$.\n\nYou need to solve a puzzle about this modification of préférence. In this modification, we'll say that a misère is *guaranteed* if for every suit, after we order the cards belonging to this suit in your hand by their rank as $b_1 \\lt b_2 \\lt \\cdots \\lt b_k$ (where $k$ is the number of cards of the suit in your hand), the following condition is satisfied: $b_i \\le 2i - 1$ for all $i$ from $1$ to $k$. If you don't have any cards of the suit ($k = 0$), the condition is trivially satisfied.\n\nYou have $n$ cards in your hand, and you will be allowed to choose any $x$ cards you don't have and add them to your hand. Then, you must select any $x$ of your $n + x$ cards and drop them, leaving some $n$ cards in your hand. Your task is to find the smallest possible $x$ such that you can transform your hand to a guaranteed misère.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 1000$). The description of the test cases follows.\n\nThe first line of each test case contains three integers $n$, $A$, and $B$, denoting the number of cards in your hand, the number of suits in the deck, and the number of ranks in the deck ($1 \\le n \\le 5000$; $1\\le A, B\\le 10^9$).\n\nThe $i$-th of the following $n$ lines contains two integers $a_i$ and $b_i$ and describes one card, where $a_i$ is the suit of the $i$-th card, and $b_i$ is its rank ($1 \\le a_i \\le A$; $1 \\le b_i \\le B$). All the cards in your hand are distinct.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $5000$.\n\n## Output\n\nFor each test case, print the smallest non-negative integer value of $x$ such that you can transform your hand to a guaranteed misère by first adding $x$ cards that you don't have to your hand, and then dropping any $x$ cards from your hand.\n\nIt can be shown that such a value of $x$ always exists.",
-  "statementZhMd": null,
+  "statementZhMd": "*Préférence* 是一种在东欧非常流行的纸牌游戏。它通常使用一副 32 张的牌，每种花色都有点数为 7 到 10 的牌以及 Jack、Queen、King 和 Ace，四种花色分别为黑桃、梅花、方块和红桃。每轮游戏中，三名玩家各获得十张牌，剩余两张牌作为底牌放在桌上。接下来进入叫牌阶段，玩家通过叫牌承诺至少赢得一定数量的墩。有一种特殊的叫牌称为 *misère*（零墩），即承诺无论其他玩家如何出牌，自己都不赢得任何一墩。\n\n本题中，我们考虑 préférence 的一种特殊变体，使用一副包含 $A\\cdot B$ 张牌的牌组，其中 $A$ 是花色数，$B$ 是每种花色的点数种类数。例如，标准的 préférence 游戏使用的 32 张牌有 $A = 4$ 种花色和 $B = 8$ 种点数。为方便起见，我们将花色编号为 $1$ 到 $A$，将点数编号为 $1$ 到 $B$。\n\n你需要解决一道关于这种 préférence 变体的谜题。在这一变体中，如果对于每一种花色，将你手中该花色的牌按点数排列为 $b_1 \\lt b_2 \\lt \\cdots \\lt b_k$（其中 $k$ 是你手中该花色的牌数）后，都满足以下条件：对于从 $1$ 到 $k$ 的所有 $i$，都有 $b_i \\le 2i - 1$，那么我们就称这手牌能够*保证零墩*。如果你没有某种花色的牌（$k = 0$），则该花色自然满足条件。\n\n你手中有 $n$ 张牌，你可以任选 $x$ 张当前不在你手中的牌，将它们加入手牌。然后，你必须从这 $n + x$ 张牌中任选 $x$ 张弃掉，使手中剩下 $n$ 张牌。你的任务是求出最小的 $x$，使你能够将手牌变为一手保证零墩的牌。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例数 $t$（$1 \\le t \\le 1000$）。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含三个整数 $n$、$A$ 和 $B$，分别表示你的手牌数、牌组中的花色数以及牌组中的点数种类数（$1 \\le n \\le 5000$；$1\\le A, B\\le 10^9$）。\n\n接下来的 $n$ 行中，第 $i$ 行包含两个整数 $a_i$ 和 $b_i$，描述一张牌，其中 $a_i$ 是第 $i$ 张牌的花色，$b_i$ 是它的点数（$1 \\le a_i \\le A$；$1 \\le b_i \\le B$）。你手中的所有牌互不相同。\n\n保证所有测试用例的 $n$ 之和不超过 $5000$。\n\n## 输出格式\n\n对于每组测试用例，输出最小的非负整数 $x$，使你能够先向手牌中加入 $x$ 张当前不在你手中的牌，再从手牌中任意弃掉 $x$ 张牌，从而将手牌变为一手保证零墩的牌。\n\n可以证明，这样的 $x$ 总是存在。",
   "samples": [
     {
       "input": "2\n4 2 6\n1 1\n1 2\n1 6\n2 3\n2 4 5\n3 4\n2 4\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T00:57:15.643Z"
+  "fetchedAt": "2026-12-07T00:57:15.643Z",
+  "translatedAt": "2026-12-07T01:40:08.747Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

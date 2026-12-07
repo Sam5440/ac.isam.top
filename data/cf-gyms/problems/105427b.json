@@ -1,0 +1,26 @@
+{
+  "id": "105427b",
+  "platform": "cf-gyms",
+  "contestId": 105427,
+  "index": "B",
+  "title": "Berry Battle 2",
+  "titleZh": "蓝莓争夺战 2",
+  "url": "https://codeforces.com/gym/105427/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "Erik and his grandpa often go to the forest to pick blueberries. Grandpa always finds the most berries, and even though it is not a competition, Erik has had enough of this. He has observed that grandpa uses a simple greedy strategy to pick as many berries as possible. With this information, Erik will try to finally pick at least as many berries as grandpa.\n\nThe blueberry shrubs can be represented as a string $s = s_1s_2 \\dots s_N$ of length $N = 10^5$, consisting of characters '`.`' and '`b`'. If $s_i =$ '`b`', then there is a berry at position $i$, otherwise there is no berry there. There will be exactly $N/2$ berries to start with, and they are distributed uniformly at random.\n\nThe berry picking takes place in turns. In one move, a person can choose a position $i$ ($1 \\leq i \\leq N-3$), and pick all the berries at positions $i$, $i+1$, $i+2$, and $i+3$. Grandpa makes the first move, then Erik makes a move, then grandpa, and so on. Grandpa will always greedily make a move that picks as many berries as possible. Among all such moves, he will pick one uniformly at random.\n\nYou are given the string $s$, and your task is to write a program that decides what moves Erik should make in order to pick at least as many berries as grandpa.\n\n## Interaction\n\nThe first line of input contains the number $N$, the length of the string $s$. This number will always be equal to $10^5$, except for in the sample. Your program does not have to solve the sample to get accepted.\n\nThe second line contains the string $s$ of length $N$. This string has exactly $N/2$ characters '`b`', and their positions are generated uniformly at random.\n\nThen, your program should start interacting with the grader. When it is grandpa's turn, you should read a single integer $i$ ($1 \\leq i \\leq N-3$), meaning that grandpa picks the berries at positions $i$, $i+1$, $i+2$, and $i+3$. When it is your turn, you should instead print a number $i$, meaning that you pick the berries at positions $i$, $i+1$, $i+2$, and $i+3$.\n\nIf it is your turn and there are no more berries, your program should terminate without printing anything more. If it is grandpa's turn and there are no berries, then the grader will not make any more moves, and your program should also terminate without printing anything more. If you picked at least as many berries as grandpa, you pass the test case.\n\nEach turn, grandpa greedily makes a move that picks as many berries as possible, and among all such moves, he chooses one uniformly at random.\n\nThe strings $s$ were generated beforehand, so they are the same across different submissions. However, grandpa's behaviour is randomized every submission, so it is possible to get different results if you submit the same code twice.\n\nThere will be $100$ test cases. It is guaranteed that there exists a solution that passes this many cases with very high probability.\n\n## Note\n\nIn the sample, Erik and grandpa get $5$ berries each, which means that Erik achieved his goal. At the very start of the game, the maximum number of berries possible to pick in one move is $3$. There are a $4$ possible choices of $i$ that gets $3$ berries: $1,2,3$ and $6$. Grandpa chooses one of these uniformly at random which ends up being $i = 2$. After that, Erik chooses $i = 6$ which gives him three berries as well. In the last two turns, both grandpa and Erik pick two berries.",
+  "statementZhMd": "Erik 和爷爷经常去森林里采蓝莓。爷爷总能采到最多的蓝莓，虽然这并不是一场比赛，但 Erik 已经受够了。他观察到，爷爷采用了一种简单的贪心策略，尽可能多地采摘蓝莓。有了这一发现，Erik 打算终于采到至少和爷爷一样多的蓝莓。\n\n蓝莓灌木丛可以表示为一个长度为 $N = 10^5$ 的字符串 $s = s_1s_2 \\dots s_N$，其中只包含字符 '`.`' 和 '`b`'。如果 $s_i =$ '`b`'，则位置 $i$ 上有一颗蓝莓，否则该位置没有蓝莓。初始时恰好有 $N/2$ 颗蓝莓，它们的位置是均匀随机生成的。\n\n两人轮流采摘蓝莓。每次操作时，可以选择一个位置 $i$（$1 \\leq i \\leq N-3$），采走位置 $i$、$i+1$、$i+2$ 和 $i+3$ 上的所有蓝莓。爷爷先行动，然后是 Erik，接着又是爷爷，如此交替。爷爷总会贪心地选择能采到最多蓝莓的操作。如果有多个这样的操作，他会从中等概率随机选择一个。\n\n给定字符串 $s$，你的任务是编写一个程序，决定 Erik 应该如何操作，使他采到至少和爷爷一样多的蓝莓。\n\n## 交互\n\n输入的第一行包含字符串 $s$ 的长度 $N$。除样例外，这个数始终等于 $10^5$。你的程序无需通过样例也可以被判定为正确。\n\n第二行包含长度为 $N$ 的字符串 $s$。这个字符串中恰好有 $N/2$ 个字符 '`b`'，它们的位置是均匀随机生成的。\n\n接下来，你的程序应开始与评测程序交互。轮到爷爷时，你应读入一个整数 $i$（$1 \\leq i \\leq N-3$），表示爷爷采走位置 $i$、$i+1$、$i+2$ 和 $i+3$ 上的蓝莓。轮到你时，你应输出一个数 $i$，表示你采走位置 $i$、$i+1$、$i+2$ 和 $i+3$ 上的蓝莓。\n\n如果轮到你时已经没有蓝莓，你的程序应直接终止，不再输出任何内容。如果轮到爷爷时已经没有蓝莓，评测程序将不再进行任何操作，你的程序也应直接终止，不再输出任何内容。如果你采到的蓝莓数量至少与爷爷一样多，就能通过该测试用例。\n\n每一轮，爷爷都会贪心地选择能采到最多蓝莓的操作，并在所有这样的操作中等概率随机选择一个。\n\n字符串 $s$ 是预先生成的，因此不同提交使用的字符串相同。不过，每次提交中爷爷的行为都会随机生成，因此即使提交两次相同的代码，也可能得到不同的结果。\n\n一共有 $100$ 个测试用例。保证存在一种解法，能够以极高的概率通过这么多个测试用例。\n\n## 说明\n\n在样例中，Erik 和爷爷各采到了 $5$ 颗蓝莓，这意味着 Erik 达成了目标。游戏刚开始时，一次操作最多可以采到 $3$ 颗蓝莓。共有 $4$ 个可选的 $i$ 能采到 $3$ 颗蓝莓：$1,2,3$ 和 $6$。爷爷从中等概率随机选择了一个，最终选中的是 $i = 2$。随后，Erik 选择 $i = 6$，也采到了三颗蓝莓。最后两次操作中，爷爷和 Erik 各采到了两颗蓝莓。",
+  "samples": [
+    {
+      "input": " 20\n .bbb.b.bb...b.b...bb\n 2\n\n 13\n",
+      "output": " 6\n\n 17\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:11:27.166Z",
+  "translatedAt": "2026-12-07T02:04:15.104Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

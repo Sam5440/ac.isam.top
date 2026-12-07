@@ -1,0 +1,30 @@
+{
+  "id": "105431g",
+  "platform": "cf-gyms",
+  "contestId": 105431,
+  "index": "G",
+  "title": "Guessing Passwords",
+  "titleZh": "猜密码",
+  "url": "https://codeforces.com/gym/105431/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Ingfríður is testing her new pet project website, Passwordle. The rules should be rather familiar for those who have played plenty of wordle, but let us review them here. The website picks a secret password that the user then has to guess. The password will be $N$ characters in length and the user will guess until they get it right, getting a higher score for fewer guesses. Each guess must be a string of $N$ characters. For each character in the guess, it will be coloured one of three colours. If that character matches the password character in the same position, the colour is green. If the character does not match, but that character is in the password somewhere else, the colour is yellow. Otherwise it is gray.\n\nIngfríður is of course very good at her own game, so she will always guess a password that could be the hidden password. That is to say her guess will always match the previous clues. Furthermore she knows her program never generates passwords with repeated characters, since that's insecure, and will incorporate this knowledge into her guesses.\n\nYou now receive some screenshots from her testing progress, but they got so terribly compressed you can only make out the colours and not the text itself. Furthermore it seems that she didn't manage to make any progress at all. She didn't get a single green square in the entire game and never found any more characters than she did in her very first guess, and quit out of frustration. So the number of yellow squares is the same on each row. Given this info, can you reconstruct a sequence of guesses she could have made? Or is it impossible and her program must be wrong? You may assume that Ingfríður never makes any mistake when playing, only when programming.\n\n## Input\n\nThe first line of the input contains two positive integers $N$ and $M$ ($1 \\leq N, M \\leq 100$). $N$ is the number of characters in the password and $M$ is the number of guesses in the screenshot. Next there are $N$ lines, each with $M$ characters, the $i$-th of which gives the colours of the $i$-th guess. `G` denotes gray and `Y` denotes yellow. The number of `Y`s is constant across all lines. The characters are given without spaces between them. Finally there is a single line with a single positive integer $\\Sigma$ ($1 \\leq \\Sigma \\leq 10^6$), giving the number of valid characters for the passwords.\n\n## Output\n\nIf there is no way to achieve the given colours print `Bugged!`. Otherwise print $N + 1$ lines with $M$ numbers each, separated by spaces. The first $N$ lines should give the colouring in the input if the number $i$ denotes the $i$-th character in the alphabet. The final and $(N+1)$-st line should give a secret word that could have resulted in this sequence of guesses being valid. If there are multiple possible solutions any one of them will be accepted.\n\n## Note\n\nIn the first sample, there is a valid sequence of guesses. In the first move, Ingfríður guesses the word `3 4 2 1`, which reveals that the $1$ and the $2$ are somewhere in the hidden password but not at those positions. The next guess is `1 5 6 2` which is a valid second guess since it could have been the password, given the information from the first guess. An example of an invalid second guess would be `1 3 2 5`. This is invalid because Ingfríður already knows that the $2$ is not on the third position, and that the $3$ shouldn't occur in the word at all.",
+  "statementZhMd": "英格里弗鲁迪尔正在测试她的新宠物项目网站 Passwordle。对于玩过很多次 Wordle 的人来说，游戏规则应该很熟悉，不过我们还是在这里回顾一下。网站会选定一个秘密密码，用户需要猜出它。密码长度为 $N$，用户可以不断猜测，直到猜对为止；猜测次数越少，得分越高。每次猜测必须是一个长度为 $N$ 的字符串。对于猜测中的每个字符，网站会将其标记为三种颜色之一。如果该字符与密码中相同位置的字符一致，则标为绿色。如果不一致，但该字符出现在密码的其他位置，则标为黄色。否则标为灰色。\n\n英格里弗鲁迪尔当然很擅长自己的游戏，所以她每次猜测的密码都一定可能是隐藏密码。也就是说，她的猜测始终符合之前得到的线索。此外，她知道自己的程序绝不会生成含有重复字符的密码，因为那样不安全，因此她会在猜测时利用这一信息。\n\n现在你拿到了一些她测试过程的截图，但截图压缩得太严重，你只能看清颜色，看不清文字。此外，她似乎一点进展也没有：整场游戏中没有出现过任何绿色方块，而且她找到的字符始终没有超过第一次猜测时找到的数量，最后她沮丧地退出了。因此，每一行中黄色方块的数量都相同。给定这些信息，你能还原出一系列她可能做出的猜测吗？还是说这不可能，她的程序一定有问题？你可以假设英格里弗鲁迪尔玩游戏时从不出错，只有编程时才会出错。\n\n## 输入格式\n\n输入的第一行包含两个正整数 $N$ 和 $M$（$1 \\leq N, M \\leq 100$）。$N$ 表示密码中的字符数，$M$ 表示截图中的猜测次数。接下来有 $N$ 行，每行包含 $M$ 个字符，第 $i$ 行给出第 $i$ 次猜测的颜色。`G` 表示灰色，`Y` 表示黄色。每行中 `Y` 的数量相同。字符之间没有空格。最后一行包含一个正整数 $\\Sigma$（$1 \\leq \\Sigma \\leq 10^6$），表示密码可使用的有效字符数。\n\n## 输出格式\n\n如果无法得到给定的颜色序列，输出 `Bugged!`。否则输出 $N + 1$ 行，每行包含 $M$ 个以空格分隔的数字。前 $N$ 行给出输入中的颜色，其中数字 $i$ 表示字母表中的第 $i$ 个字符。最后一行，即第 $(N+1)$ 行，给出一个能够使这组猜测序列成立的秘密密码。如果有多个可能的解，输出任意一个即可。\n\n## 说明\n\n第一个样例中存在一个有效的猜测序列。第一次猜测时，英格里弗鲁迪尔猜测单词 `3 4 2 1`，由此得知 $1$ 和 $2$ 出现在隐藏密码中的某处，但不在对应的位置。接下来她猜测 `1 5 6 2`。这是一个有效的第二次猜测，因为根据第一次猜测得到的信息，它可能是密码。一个无效的第二次猜测示例是 `1 3 2 5`。这是无效的，因为英格里弗鲁迪尔已经知道 $2$ 不在第三个位置，而且单词中不应出现 $3$。",
+  "samples": [
+    {
+      "input": "3 4\nGGYY\nYGGY\nGYYG\n26\n",
+      "output": "3 4 2 1\n1 5 6 2\n7 2 1 8\n2 1 9 10\n"
+    },
+    {
+      "input": "4 5\nGYGGY\nYGYGG\nGGYYG\nGYGGY\n16\n",
+      "output": "Bugged!\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T01:10:52.253Z",
+  "translatedAt": "2026-12-07T02:03:55.119Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 105789,
   "index": "D",
   "title": "Dangerous City",
-  "titleZh": null,
+  "titleZh": "危险之城",
   "url": "https://codeforces.com/gym/105789/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 1024,
   "statementMd": "Alice is moving to the city of Nlogonia, and to decide where to live, she is evaluating the safety of the city.\n\nNlogonia is a planned city with $N$ intersections, numbered from $1$ to $N$, and $M$ streets. Each street connects two intersections bidirectionally. It is guaranteed that any intersection can reach all other intersections using the streets, and no two streets connect the same pair of intersections.\n\nThe government of Nlogonia publishes a **danger rating** $D_i$ for each intersection $i$. However, Alice thinks these ratings are insufficient because she wants to assess the safety of moving through the city, not just where she lives. So, she developed her own way to measure how dangerous the city is.\n\nFor any given path in the city, Alice defines its **path risk** as the **maximum** danger rating among all intersections on that path, including its endpoints. The **risk factor** between two intersections $U$ and $V$, denoted as $f(U,V)$, is the **minimum** possible path risk among all paths connecting $U$ and $V$. By definition, the only path from an intersection $U$ to itself is the trivial path containing only $U$, so we have $f(U, U) = D_U$. Finally, she assigns a **danger score** to each intersection $U$, denoted as:\n\n$$S_U = \\sum_{V=1}^{N} f(U,V)$$\n\nIn other words, the danger score of an intersection $U$ is the sum of its risk factors to every intersection in the city.\n\nComputing these danger scores for all intersections is not easy, so Alice asks for your help!\n\n## Input\n\nThe first line contains two integers $N$ ($2 \\leq N \\leq 3 \\cdot 10^5$) and $M$ ($1 \\leq M \\leq 3 \\cdot 10^5$), indicating respectively the number of intersections and streets in Nlogonia. Each intersection is identified by a distinct integer from $1$ to $N$.\n\nThe second line contains $N$ integers ${D_1}, {D_2}, \\ldots, {D_N}$ ($1 \\leq D_i \\leq 10^9$ for ${i}={1}, {2}, \\ldots, {N}$), where $D_i$ is the danger rating of intersection $i$.\n\nEach of the next $M$ lines contains two integers $U$ and $V$ ($1 \\leq U, V \\leq N$ and $U \\neq V$), indicating that there is a two-way street between intersections $U$ and $V$.\n\nIt is guaranteed that there is at most one street between each pair of intersections and that any intersection can be reached from any other using one or more streets.\n\n## Output\n\nOutput a single line with $N$ integers ${S_1}, {S_2}, \\ldots, {S_N}$, that is, the danger scores of all the intersections.",
-  "statementZhMd": null,
+  "statementZhMd": "Alice 正准备搬到 Nlogonia 城。为了决定住在哪里，她正在评估这座城市的安全性。\n\nNlogonia 是一座规划城市，共有 $N$ 个交叉路口，编号从 $1$ 到 $N$，以及 $M$ 条街道。每条街道连接两个交叉路口，且允许双向通行。保证任意两个交叉路口之间都可以通过街道互相到达，并且任意一对交叉路口之间最多只有一条街道。\n\nNlogonia 政府为每个交叉路口 $i$ 发布了一个**危险等级** $D_i$。然而，Alice 认为这些等级还不够，因为她想评估的是在城市中通行的安全性，而不只是居住地点的安全性。因此，她设计了自己的方法来衡量这座城市有多危险。\n\n对于城市中的任意一条路径，Alice 将路径上所有交叉路口（包括两个端点）的危险等级的**最大值**定义为这条路径的**路径风险**。两个交叉路口 $U$ 和 $V$ 之间的**风险因子**记为 $f(U,V)$，它是连接 $U$ 和 $V$ 的所有路径中路径风险的**最小值**。根据定义，从交叉路口 $U$ 到其自身只有一条路径，即仅包含 $U$ 的平凡路径，因此 $f(U,U) = D_U$。最后，她为每个交叉路口 $U$ 定义了一个**危险分数**，记作：\n\n$$S_U = \\sum_{V=1}^{N} f(U,V)$$\n\n换句话说，交叉路口 $U$ 的危险分数是它与城市中每个交叉路口之间的风险因子之和。\n\n计算所有交叉路口的危险分数并不容易，因此 Alice 向你求助！\n\n## 输入格式\n\n第一行包含两个整数 $N$（$2 \\leq N \\leq 3 \\cdot 10^5$）和 $M$（$1 \\leq M \\leq 3 \\cdot 10^5$），分别表示 Nlogonia 中交叉路口的数量和街道的数量。每个交叉路口由一个 $1$ 到 $N$ 之间的不同整数标识。\n\n第二行包含 $N$ 个整数 ${D_1}, {D_2}, \\ldots, {D_N}$（$1 \\leq D_i \\leq 10^9$，其中 ${i}={1}, {2}, \\ldots, {N}$），其中 $D_i$ 表示交叉路口 $i$ 的危险等级。\n\n接下来的 $M$ 行中，每行包含两个整数 $U$ 和 $V$（$1 \\leq U, V \\leq N$ 且 $U \\neq V$），表示交叉路口 $U$ 和 $V$ 之间有一条双向街道。\n\n保证任意一对交叉路口之间最多只有一条街道，并且任意两个交叉路口之间都可以通过一条或多条街道互相到达。\n\n## 输出格式\n\n输出一行，包含 $N$ 个整数 ${S_1}, {S_2}, \\ldots, {S_N}$，即所有交叉路口的危险分数。",
   "samples": [
     {
       "input": "3 2\n1 3 1\n1 2\n2 3\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T00:45:12.945Z"
+  "fetchedAt": "2026-12-07T00:45:12.945Z",
+  "translatedAt": "2026-12-07T01:24:34.796Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

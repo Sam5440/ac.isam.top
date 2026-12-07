@@ -1,0 +1,32 @@
+{
+  "id": "104777e",
+  "platform": "cf-gyms",
+  "contestId": 104777,
+  "index": "E",
+  "title": "Pins and Jumpers",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/104777/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "The recently-designed electronic board has $n$ pins numbered from $1$ to $n$, arranged in a single row. Several jumpers are going to be put on top of the pins. There are $m$ jumpers in total, numbered from $1$ to $m$. Each jumper is characterised by two numbers — $l_j$ and $r_j$: being installed, the $j$-th jumper covers a contiguous range of pins from $l_j$ to $r_j$ (inclusive). Each jumper is constructed in a such way that it will not fit any other position.\n\nJumper installation process is fully automated. Installation is performed by a very intelligent and innovative robot called InnoKentij as follows.\n\nThere is a conveyor, which supplies jumpers to InnoKentij one by one from jumper number $1$ to jumper number $m$. For each jumper $j$, InnoKentij needs to decide whether to install it. If all the pins from $l_j$ to $r_j$ (inclusive) are free, InnoKentij simply installs the $j$-th jumper, and the process continues. But it can happen that the $j$-th jumper is conflicting with some of previously installed jumpers. Two jumpers are called conflicting if their installation ranges share at least one pin. In case of a conflict, InnoKentij has the following two options:\n\n- discard the $j$-th jumper;\n- discard all previously installed jumpers which conflict with the $j$-th jumper, and install the jumper number $j$.\n\nInnoKentij is programmed to make a greedy choice during each step: between the provided options, it chooses the one where more pins are covered by jumpers. If both options are equivalent in terms of covered pins, then InnoKentij uses the second option (it discards all jumpers conflicting with the $j$-th one and installs that jumper). It should be noted that once a jumper is discarded, it can never be installed again, even if the pins it should cover become unoccupied.\n\nGiven the configuration of jumpers, you should emulate the work of robot InnoKentij.\n\n## Input\n\nThe first line of the input contains two integers $n$ and $m$ ($1 \\le n \\le 4\\cdot10^5$; $1 \\le m \\le 2\\cdot10^5$) — the number of pins on the electronic board and the number of jumpers.\n\nThe next $m$ lines describe the jumpers: the $j$-th of them contains two integers $l_j$ and $r_j$ ($1 \\le l_j \\le r_j \\le n$) — the installation position of the $j$-th jumper.\n\n## Output\n\nYou should output the work log of the robot InnoKentij. The log should contain exactly $m$ lines, the $j$-th line corresponding to the actions pefrormed by InnoKentij when it was supplied with the $j$-th jumper from the conveyor. The first integer in $j$-th line should be $1$ if the $j$-th jumper was installed, or $0$ if it was discarded. The second integer in the $j$-th line (let's denote it by $d_j$) should be equal to the number of conflicting jumpers which were discarded (this number can be $0$ if there were no conflicting jumpers, or if the $j$-th jumper was discarded). Then, $d_j$ integers should follow — the indices of the jumpers InnoKentij removed **in ascending order**.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "10 5\n2 3\n4 5\n4 6\n3 6\n3 10\n",
+      "output": "1 0\n1 0\n1 1 2\n0 0\n1 2 1 3\n"
+    },
+    {
+      "input": "7 4\n5 6\n2 2\n1 1\n1 6\n",
+      "output": "1 0\n1 0\n1 0\n1 3 1 2 3\n"
+    },
+    {
+      "input": "9 6\n5 5\n4 6\n3 7\n2 8\n3 7\n1 9\n",
+      "output": "1 0\n1 1 1\n1 1 2\n1 1 3\n0 0\n1 1 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:43:03.258Z"
+}

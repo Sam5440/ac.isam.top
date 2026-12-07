@@ -4,7 +4,7 @@
   "contestId": 105493,
   "index": "D",
   "title": "Conspiracy Theory",
-  "titleZh": null,
+  "titleZh": "阴谋论",
   "url": "https://codeforces.com/gym/105493/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 4000,
   "memoryLimitMb": 512,
   "statementMd": "A set of events is given by an array of integers $*a*_{*i*}$.\n\nYou believe that from event number $*i*$, event number $*j*$ could be anticipated if both of the following conditions are true:\n\n- $*a*_{*i*} &lt; *a*_{*j*}$;\n- the greatest common divisor of $*a*_{*i*}$ and $*a*_{*j*}$ is different from $1$.\n\nA chain of events, where each subsequent event could be anticipated from the previous one, is called a **conspiracy**.\n\nProve to everyone that your conspiracy theory is not just a theory — find a conspiracy consisting of the **largest number** of events.\n\n## Input\n\nThe first line contains an integer $*n*$ $(1 ≤ *n* ≤ 10^{6})$ — the number of events.\n\nThe second line contains $*n*$ integers $*a*_{1}, *a*_{2}, ..., *a*_{*n*}$ $(1 ≤ *a*_{*j*} ≤ 2·10^{6})$ — the parameters of the events.\n\n## Output\n\nIn the first line, output an integer $*k*$ $(1 ≤ *k* ≤ *n*)$  — the maximum possible size of the conspiracy.\n\nIn the second line, output $*k*$ integers $*p*_{*j*}$ $(1 ≤ *p*_{*j*} ≤ *n*)$ separated by spaces  — the indices of these events **in the order of anticipation**.\n\nIn case there are multiple conspiracies of maximum size, output any of them.\n\n## Note\n\n**First** test case\n\nThe sequence $[2;4]$ is a conspiracy, as from the event $*a*_{2} = 2$ one can predict $*a*_{4} = 4$:\n\n- $2 &lt; 4$;\n- ![image](https://espresso.codeforces.com/4074ac0b771c6db6623c19198592ebfd1164b23a.png) (![image](https://espresso.codeforces.com/3f35bbc2586102b2f94133a8461976bd1b6f93dc.png) — greatest common divisor).\n\n**Second** test case\n\nThe sequence $[4;5, 1, 3]$ is a conspiracy, as:\n\n- $*a*_{4} = 4$;\n- $*a*_{5} = 6$: $3 &lt; 6$, ![image](https://espresso.codeforces.com/ac004625269173b958fd928e1f794a32fe7e99da.png);\n- $*a*_{1} = 8$: $6 &lt; 8$, ![image](https://espresso.codeforces.com/33d21bf78120f54a4c81143adb76d39491782f80.png);\n- $*a*_{3} = 10$: $8 &lt; 10$, ![image](https://espresso.codeforces.com/b406b1d2aada8652d49e08d476fbf1259595828c.png).\n\n**Third** test case\n\nIn this example, a conspiracy of any two events is impossible, as all $*a*_{*i*}$ are equal to each other.\n\nAt the same time, any event is formally a conspiracy by itself, so the size of the answer is always at least $1$.",
-  "statementZhMd": null,
+  "statementZhMd": "给定一个由整数 $*a*_{*i*}$ 组成的数组，它表示一组事件。\n\n你认为，如果以下两个条件都成立，那么可以从事件编号为 $*i*$ 的事件预知事件编号为 $*j*$ 的事件：\n\n- $*a*_{*i*} &lt; *a*_{*j*}$；\n- $*a*_{*i*}$ 和 $*a*_{*j*}$ 的最大公约数不等于 $1$。\n\n一串事件中，每个后续事件都可以从前一个事件预知，这样的一串事件称为一个**阴谋**。\n\n向大家证明你的阴谋论不只是理论——找出包含**最多事件**的阴谋。\n\n## 输入格式\n\n第一行包含一个整数 $*n*$ $(1 ≤ *n* ≤ 10^{6})$，表示事件的数量。\n\n第二行包含 $*n*$ 个整数 $*a*_{1}, *a*_{2}, ..., *a*_{*n*}$ $(1 ≤ *a*_{*j*} ≤ 2·10^{6})$，表示各事件的参数。\n\n## 输出格式\n\n第一行输出一个整数 $*k*$ $(1 ≤ *k* ≤ *n*)$，表示阴谋可能的最大规模。\n\n第二行输出 $*k*$ 个以空格分隔的整数 $*p*_{*j*}$ $(1 ≤ *p*_{*j*} ≤ *n*)$，表示这些事件的编号，顺序为它们被预知的先后顺序。\n\n如果有多个规模最大的阴谋，输出任意一个。\n\n## 说明\n\n**第一个**测试用例\n\n序列 $[2;4]$ 是一个阴谋，因为可以从事件 $*a*_{2} = 2$ 预知事件 $*a*_{4} = 4$：\n\n- $2 &lt; 4$；\n- ![image](https://espresso.codeforces.com/4074ac0b771c6db6623c19198592ebfd1164b23a.png) (![image](https://espresso.codeforces.com/3f35bbc2586102b2f94133a8461976bd1b6f93dc.png) — 最大公约数)。\n\n**第二个**测试用例\n\n序列 $[4;5, 1, 3]$ 是一个阴谋，因为：\n\n- $*a*_{4} = 4$；\n- $*a*_{5} = 6$：$3 &lt; 6$，![image](https://espresso.codeforces.com/ac004625269173b958fd928e1f794a32fe7e99da.png)；\n- $*a*_{1} = 8$：$6 &lt; 8$，![image](https://espresso.codeforces.com/33d21bf78120f54a4c81143adb76d39491782f80.png)；\n- $*a*_{3} = 10$：$8 &lt; 10$，![image](https://espresso.codeforces.com/b406b1d2aada8652d49e08d476fbf1259595828c.png)。\n\n**第三个**测试用例\n\n在这个例子中，任意两个事件都不可能组成阴谋，因为所有 $*a*_{*i*}$ 都相等。\n\n同时，形式上任意一个事件本身都是一个阴谋，因此答案的规模始终至少为 $1$。",
   "samples": [
     {
       "input": "5\n1 2 3 4 5\n",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T00:59:30.613Z"
+  "fetchedAt": "2026-12-07T00:59:30.613Z",
+  "translatedAt": "2026-12-07T01:43:31.688Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

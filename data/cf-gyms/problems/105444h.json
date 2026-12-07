@@ -4,7 +4,7 @@
   "contestId": 105444,
   "index": "H",
   "title": "Hiring and Firing",
-  "titleZh": null,
+  "titleZh": "招聘与解雇",
   "url": "https://codeforces.com/gym/105444/problem/H",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 1024,
   "statementMd": "![image](https://espresso.codeforces.com/8973cf01a04169bd5bd27575af0ad1c419653821.png)\n\nImage by Gerd Altmann via Pixabay\n\nAmazin' Inc, an up-and-coming company in e-commerce, has recently optimized its operations to make the most out of its workers. Thanks to state-of-the-art prediction methods, Amazin' now knows in advance how many workers will be needed each day for the foreseeable future. Using this information they can adjust the size of their workforce on a day-to-day basis by firing and/or hiring workers so that they always have exactly as many as are needed each day. In order to prevent the workers from getting too comfortable and organizing themselves, they will also regularly fire workers and replace them with new ones. For instance, if on some day four more workers are needed than yesterday, Amazin' might fire $10$ people and then hire $14$ new ones on that day.\n\nUnfortunately, due to labor laws, the firing of workers must follow a last-in-first-out order: the people who have been employed the shortest time must be fired first. Furthermore, a fired person cannot be re-hired within the foreseeable future so it is not possible to circumvent the law by firing some people and then immediately re-hiring some of them.\n\nBut this story is actually about HR, not workers! Every day, one employee from the HR department is assigned to be responsible for giving the fired workers the bad news that they are fired, and for then giving the newly hired workers the good news that they are hired. In order to minimize work environment problems in the form of social awkwardness for the HR staff, a policy has been established requiring that the HR person firing an employee must always be a different HR person than the one welcoming them when they were hired.\n\nNow the time has come for the HR department to also optimize itself, by making itself as small as possible. Unlike workers, new HR staff cannot be hired with short notice, so the HR personnel must be permanent employees. What is the smallest number of HR people needed in order to manage all the planned hirings and firings?\n\n## Input\n\nThe first line of input contains an integer $n$ ($1 \\le n \\le 10^5$), the length in days of the foreseeable future. Then follow $n$ lines, the $i$th of which contains two integers $f_i$ and $h_i$ ($0 \\le f_i, h_i \\le 10^6$) where $f_i$ is the number of workers fired on day $i$ and $h_i$ the number of people hired.\n\nThe number of workers fired on a day is never larger than the number of currently employed workers (in other words, $f_i \\le \\sum_{j=0}^{i-1} h_j-f_j$ for all $1 \\le i \\le n$).\n\n## Output\n\nOutput a line with an integer $k$, the smallest number of HR people needed. The HR people are arbitrarily given IDs from $1$ to $k$. Then output a line with $n$ integers, the $i$th of which contains the ID of the HR person in charge of the firing and hiring on day $i$. If there is more than one solution, any one will be accepted.",
-  "statementZhMd": null,
+  "statementZhMd": "![image](https://espresso.codeforces.com/8973cf01a04169bd5bd27575af0ad1c419653821.png)\n\n图片由 Gerd Altmann 提供，来源：Pixabay\n\nAmazin' Inc 是一家新兴的电子商务公司，最近优化了运营方式，以充分利用员工的劳动力。得益于最先进的预测方法，Amazin' 现在能够提前知道，在可预见的未来中每天需要多少名工人。利用这些信息，公司可以每天通过解雇和/或招聘工人来调整用工规模，确保每天的工人数恰好等于当天的需求。为了防止工人们过得太安逸并组织起来，公司还会定期解雇一些工人，再招聘新人来替代他们。例如，如果某天比前一天多需要四名工人，Amazin' 可能会在当天解雇 $10$ 人，然后招聘 $14$ 名新人。\n\n不幸的是，由于劳动法的规定，解雇工人必须遵循后进先出的顺序：入职时间最短的人必须最先被解雇。此外，被解雇的人在可预见的未来内不能被重新招聘，因此，公司无法通过先解雇一些人、再立即重新招聘其中一部分人的方式来规避法律。\n\n不过，这个故事的主角其实是人力资源部门（HR），而不是工人！每天，人力资源部门都会指派一名员工，负责先向被解雇的工人宣布他们被解雇的坏消息，再向新招聘的工人宣布他们被录用的好消息。为了尽量减少人力资源员工因社交尴尬而产生的工作环境问题，公司制定了一项规定：负责解雇某名工人的人力资源员工，必须与该工人入职时负责欢迎他的人力资源员工不同。\n\n现在，人力资源部门也要进行优化，将自身规模尽可能缩小。与工人不同，人力资源员工无法临时招聘，因此必须是长期雇员。为了完成所有计划中的招聘和解雇工作，最少需要多少名人力资源员工？\n\n## 输入格式\n\n输入的第一行包含一个整数 $n$（$1 \\le n \\le 10^5$），表示可预见的未来的天数。接下来有 $n$ 行，其中第 $i$ 行包含两个整数 $f_i$ 和 $h_i$（$0 \\le f_i, h_i \\le 10^6$），其中 $f_i$ 表示第 $i$ 天解雇的工人数，$h_i$ 表示当天招聘的人数。\n\n每天解雇的工人数不会超过当时在职的工人数（换言之，对于所有 $1 \\le i \\le n$，都有 $f_i \\le \\sum_{j=0}^{i-1} h_j-f_j$）。\n\n## 输出格式\n\n输出一行，包含一个整数 $k$，表示所需人力资源员工的最少人数。将这些人力资源员工任意编号为 $1$ 到 $k$。然后输出一行，包含 $n$ 个整数，其中第 $i$ 个整数表示负责第 $i$ 天解雇和招聘工作的人力资源员工的编号。如果有多种方案，输出任意一种均可。",
   "samples": [
     {
       "input": "4\n0 3\n1 1\n2 1\n2 0\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:08:51.830Z"
+  "fetchedAt": "2026-12-07T01:08:51.830Z",
+  "translatedAt": "2026-12-07T02:00:34.725Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }
