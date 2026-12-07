@@ -1160,6 +1160,9 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
         if (!buf) throw e;
       }
       const ws = openPdfWorkspace(buf, { tag: `gym-${gymId}` });
+      // 声明在 try 之外：finally 之后的 `processed >= todo.length` 还要用它
+      // （曾写成 const 在 try 内，导致每场收尾都抛 ReferenceError: todo is not defined）。
+      let todo = [];
       try {
         // 拆页必须用「全题号集合」：目录页判定要求一页出现 >=3 个题号，
         // 只传待抓子集时目录页认不出来，题目会被定位到第 1 页。
@@ -1171,7 +1174,7 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
 
         // --recheck-pages：已完成但记录的页区间与当前拆页结果不一致的题也要重做
         // （拆页规则修好后回填旧数据，例如 103941 的 E/G/J 曾按旧区间切错）。
-        const todo = [...pending];
+        todo = [...pending];
         if (args.recheckPages) {
           for (const { pid, index } of allProblems) {
             if (todo.some((p) => p.pid === pid)) continue;
