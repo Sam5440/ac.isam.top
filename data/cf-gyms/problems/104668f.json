@@ -1,0 +1,30 @@
+{
+  "id": "104668f",
+  "platform": "cf-gyms",
+  "contestId": 104668,
+  "index": "F",
+  "title": "Incredible Hull",
+  "titleZh": "不可思议的凸包",
+  "url": "https://codeforces.com/gym/104668/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "In a royal casino, there is a huge room with many slot machines. The casino manager feels that this room may be too easy to navigate and so the people have a good chance of getting out of the room without losing much money. This needs to be fixed, therefore the manager designed a complicated system of slot machine positions and straight aisles between them, so people get lost there more likely.\n\nThe room's shape is roughly oval. If it was empty, the whole room could be observed from any inside point. Each of $N$ slot machines in the room can be represented as a point and it is assigned some unique profit value. The manager wants the slot machines to be connected by aisles in the way described below.\n\nThere already are at least $3$ machines built into the wall of the room. All these wall machines must be connected by straight aisles to create a closed perimeter path around the whole room. All of the remaining slot machines in the room (if there are any) will be inside the area enclosed by the perimeter path.\n\nThe room is to be divided by straight aisles into smaller separate areas, each enclosed by its own perimeter path. The division proceeds in two phases.\n\n- The first phase is ruled by the following scheme. If there are at least $4$ slot machines on a perimeter path, two pivot machines have to be chosen. The first pivot machine is the most profitable one on the perimeter path. The second pivot machine is also on the perimeter path and it is the furthest one from the first one. The distance between machines is measured along the perimeter path and it is equal to the number of aisles one has to traverse to get from one machine to the other one. If there are two furthest machines, the more profitable one has to be selected as the second pivot machine. The area inside the perimeter path is divided into two areas by a new aisle which connects the pivot machines. The perimeter path of each of the two new smaller areas is the minimal part of the original perimeter path which together with the new aisle form a closed path encircling the smaller area. The scheme is applied repeatedly until no new area can be created.\n- When the previous division phase is completed, the second division phase begins. It is ruled by the following scheme. For any area $A$ with no aisle inside it, consider all slot machines inside that area. If there are any, connect the most profitable one of them by aisles to all slot machines on the perimeter path $P_A$ of the area $A$. This divides the area into several smaller areas. The perimeter path of each new area consists of one aisle of $P_A$ and two newly created aisles. The area lies inside the triangle formed by these three aisles and it contains no other aisles. The scheme is applied repeatedly until no new area can be created.\n\nThe Manager wants to assess the profitability of his design. For this purpose, he defines a socalled *highly-profitable configuration*, which is a maximum-size set of machines with a property that each pair of machines in the set is directly connected by an aisle.\n\nThe manager is specifically interested in three *profitability parameters*. The first profitability parameter is the size of one highly-profitable configuration. The second profitability parameter is the number of highly-profitable configurations that exist in the design. The third profitability parameter is the number of slot machines which are part of at least one highly-profitable configuration.\n\n## Input\n\nThe first line of input contains a single integer $N$ ($3 \\leq N \\leq 10^5$), the number of slot machines. Each of the next $N$ lines contains two integers $X, Y$ ($0 \\leq X, Y \\leq 10^9$), denoting the position of one slot machine in the room. The machines are listed in decreasing order of their profit value. The positions of no three machines are collinear.\n\n## Output\n\nOutput the three profitability parameters.",
+  "statementZhMd": "一家皇家赌场里有一个摆放着许多老虎机的大厅。赌场经理觉得，在这个大厅里找到出路可能太容易了，因此人们很有可能还没输掉多少钱就走出了大厅。必须改变这种情况，于是经理设计了一套复杂的老虎机布局以及连接它们的笔直通道，让人们更容易迷路。\n\n大厅的形状大致呈椭圆形。如果大厅内空无一物，那么从内部任意一点都能看到整个大厅。大厅里的每台老虎机都可以用一个点表示，共有 $N$ 台，每台都有一个互不相同的收益值。经理希望按照下面描述的方式，用通道连接这些老虎机。\n\n已经有至少 $3$ 台老虎机嵌在大厅的墙壁中。必须用笔直的通道连接所有这些靠墙的老虎机，形成一条环绕整个大厅的闭合边界路径。大厅中其余所有老虎机（如果有的话）都位于这条边界路径围成的区域内部。\n\n接下来，要用笔直的通道将大厅划分成若干较小的独立区域，每个区域都有自己的闭合边界路径。划分过程分为两个阶段。\n\n- 第一阶段按照以下规则进行。如果一条边界路径上至少有 $4$ 台老虎机，就必须选出两台枢纽老虎机。第一台是该边界路径上收益最高的老虎机。第二台也在这条边界路径上，并且距离第一台最远。两台老虎机之间的距离沿边界路径计算，等于从一台走到另一台最少需要经过的通道数。如果有两台老虎机并列最远，则必须选择其中收益较高的一台作为第二台枢纽老虎机。用一条新通道连接这两台枢纽老虎机，将边界路径内部的区域划分为两个区域。对于这两个新产生的较小区域，各自的边界路径由新通道以及原边界路径的一段最小部分组成，二者共同形成一条围住该较小区域的闭合路径。反复应用这一规则，直到无法再产生新的区域。\n- 上一个划分阶段完成后，开始第二个划分阶段。该阶段按照以下规则进行。对于任意内部没有通道的区域 $A$，考虑其内部的所有老虎机。如果存在这样的老虎机，就选出其中收益最高的一台，用通道将它与区域 $A$ 的边界路径 $P_A$ 上的所有老虎机相连。这样就将该区域划分为若干较小的区域。每个新区域的边界路径由 $P_A$ 上的一条通道和两条新建的通道组成。该区域位于这三条通道构成的三角形内部，且其中没有其他通道。反复应用这一规则，直到无法再产生新的区域。\n\n经理想要评估这套设计的盈利能力。为此，他定义了所谓的*高收益配置*：一个规模最大的老虎机集合，满足集合中任意两台老虎机之间都有一条通道直接相连。\n\n经理尤其关心三个*盈利参数*。第一个盈利参数是一个高收益配置中老虎机的数量。第二个盈利参数是这套设计中高收益配置的数量。第三个盈利参数是至少属于一个高收益配置的老虎机的数量。\n\n## 输入格式\n\n输入的第一行包含一个整数 $N$（$3 \\leq N \\leq 10^5$），表示老虎机的数量。接下来 $N$ 行，每行包含两个整数 $X, Y$（$0 \\leq X, Y \\leq 10^9$），表示一台老虎机在大厅中的位置。老虎机按收益值从高到低的顺序给出。任意三台老虎机的位置都不共线。\n\n## 输出格式\n\n输出这三个盈利参数。",
+  "samples": [
+    {
+      "input": "6\n8 2\n6 8\n4 9\n3 5\n3 0\n1 5\n",
+      "output": "4 1 4\n"
+    },
+    {
+      "input": "6\n1 1\n6 1\n1 6\n6 6\n3 2\n4 5\n",
+      "output": "4 2 6\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:54:53.013Z",
+  "translatedAt": "2026-12-07T04:32:38.544Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

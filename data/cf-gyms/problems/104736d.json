@@ -1,0 +1,38 @@
+{
+  "id": "104736d",
+  "platform": "cf-gyms",
+  "contestId": 104736,
+  "index": "D",
+  "title": "Deciphering WordWhiz",
+  "titleZh": "解密 WordWhiz",
+  "url": "https://codeforces.com/gym/104736/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 250,
+  "memoryLimitMb": 1024,
+  "statementMd": "WordWhiz is a popular word puzzle game that challenges players to guess a secret word within a limited number of attempts. The game uses a dictionary containing $N$ words. Each word in this dictionary consists of five distinct lowercase letters.\n\nThe game begins with the player being presented with an empty grid, consisting of a number of rows. Each row allows a single guess. The player's task is to fill rows with words contained in the dictionary until the secret word is found, or the player has used all available rows.\n\nAfter the player submits a guess, the game provides feedback by coloring the cells where the guess was written. The feedback consists of three colors:\n\n- Gray (\"`X`\"): The letter in the cell is not part of the secret word.\n- Yellow (\"`!`\"): The letter in the cell is part of the secret word but is in the wrong position.\n- Green (\"`*`\"): The letter in the cell is part of the secret word and is in the correct position.\n\nTo illustrate, let's consider the scenario where the secret word is \"`hotel`\", and the player submits \"`blast`\" as their guess. In this case, the first, third, and fourth cells would turn gray because \"`b`\", \"`a`\", and \"`s`\" are not present in the secret word \"`hotel`\". The second and fifth cells, however, would turn yellow. This indicates that \"`l`\" and \"`t`\" are part of the secret word but appear in wrong positions: \"`l`\" should be in the fifth position instead of the second, while \"`t`\" should be in the third position instead of the fifth. This feedback would be represented by \"`X!XX!`\".\n\nNow, if the player submits \"`heart`\" as their guess, the third and fourth cells would still turn gray, because \"`a`\" and \"`r`\" are not in \"`hotel`\". The second and fifth cells would again turn yellow, because once more \"`t`\" is in the fifth position (instead of the third), and this time \"`e`\" is in the second position when it should be in the fourth. However, for this guess the first cell would turn green, indicating that \"`h`\" is the first letter in both the guess \"`heart`\" and the secret word \"`hotel`\". This feedback would be represented by \"`*!XX!`\".\n\nFinally, if the player submits \"`hotel`\" as their guess, all cells would turn green since this is the secret word. This feedback would be represented by \"`*****`\".\n\nThe feedbacks above can be seen in the following picture.\n\n![image](https://espresso.codeforces.com/8387dba6771c194f501fc72b12a467530d005c8a.png)\n\nSome time ago, your company added a WordWhiz player on its website and now wants to enhance the game by adding functionality to display previous game sessions. However, only the feedback for each guess was stored, not the submitted words. This means that it might not be possible to accurately recover the guesses submitted in each session, and before investing any further effort, the company wants to analyze the recorded game sessions.\n\nGiven a dictionary of five-letter words, the secret word (included in the dictionary) and the feedback for a game session, your task is to determine how many words in the dictionary could have been submitted as each guess.\n\n## Input\n\nThe first line contains an integer $N$ ($1 \\leq N \\leq 1000$) indicating the number of words in the dictionary.\n\nEach of the next $N$ lines contains a string representing a word in the dictionary. All strings are different and each of them consists of five different lowercase letters. The first string is the secret word for the game session.\n\nThe next line contains an integer $G$ ($1 \\leq G \\leq 10$) indicating the number of guesses during the game session.\n\nEach of the next $G$ lines contains a five-character string representing the feedback for a guess. The feedback string contains only the characters \"`X`\", \"`!`\" and \"`*`\", indicating respectively gray, yellow and green colors.\n\nIt is guaranteed that the input describes a valid game session.\n\n## Output\n\nOutput $G$ lines, such that the $i$-th contains an integer indicating how many words in the dictionary could have been submitted on the $i$-th guess.\n\n## Note\n\n**Explanation of sample 1:** The only possibility is that the player submitted guesses as described in the statement.\n\n**Explanation of sample 2:** The feedback when either \"`table`\" or \"`maple`\" is submitted as a guess is \"`X!X**`\" (because the secret word is \"`scale`\"). This means that for this game session, the player could have submitted either of these words for each attempt.",
+  "statementZhMd": "WordWhiz 是一款流行的猜词游戏，玩家需要在有限的尝试次数内猜出秘密单词。游戏使用一个包含 $N$ 个单词的词典，词典中的每个单词都由五个互不相同的小写字母组成。\n\n游戏开始时，玩家会看到一个由若干行组成的空白网格。每一行可以填写一次猜测。玩家需要在各行中填入词典中的单词，直到猜出秘密单词，或用完所有可用的行。\n\n玩家提交猜测后，游戏会为填写猜测的格子着色，以此给出反馈。反馈共有三种颜色：\n\n- 灰色（\"`X`\"）：格子中的字母不在秘密单词中。\n- 黄色（\"`!`\"）：格子中的字母在秘密单词中，但位置不正确。\n- 绿色（\"`*`\"）：格子中的字母在秘密单词中，且位置正确。\n\n例如，假设秘密单词是 \"`hotel`\"，玩家提交的猜测是 \"`blast`\"。此时，第一个、第三个和第四个格子会变成灰色，因为 \"`b`\"、\"`a`\" 和 \"`s`\" 都不在秘密单词 \"`hotel`\" 中。而第二个和第五个格子会变成黄色，表示 \"`l`\" 和 \"`t`\" 都在秘密单词中，但位置不正确：\"`l`\" 应该位于第五个位置，而不是第二个位置；\"`t`\" 应该位于第三个位置，而不是第五个位置。此次反馈表示为 \"`X!XX!`\"。\n\n接下来，如果玩家提交的猜测是 \"`heart`\"，第三个和第四个格子仍会变成灰色，因为 \"`a`\" 和 \"`r`\" 都不在 \"`hotel`\" 中。第二个和第五个格子又会变成黄色，因为 \"`t`\" 再次出现在第五个位置，而不是第三个位置；这次 \"`e`\" 出现在第二个位置，但它应该位于第四个位置。不过，这次猜测的第一个格子会变成绿色，表示 \"`h`\" 既是猜测单词 \"`heart`\" 的首字母，也是秘密单词 \"`hotel`\" 的首字母。此次反馈表示为 \"`*!XX!`\"。\n\n最后，如果玩家提交的猜测是 \"`hotel`\"，所有格子都会变成绿色，因为这正是秘密单词。此次反馈表示为 \"`*****`\"。\n\n上述反馈如下图所示。\n\n![image](https://espresso.codeforces.com/8387dba6771c194f501fc72b12a467530d005c8a.png)\n\n前段时间，你所在的公司在其网站上添加了 WordWhiz 游戏，现在希望增加查看历史对局的功能，以改进游戏体验。然而，之前只保存了每次猜测的反馈，没有保存提交的单词。这意味着可能无法准确还原每场对局中提交的猜测。因此，在投入更多精力之前，公司希望先分析已记录的对局。\n\n给定一个由五字母单词组成的词典、秘密单词（包含在词典中），以及一场对局的反馈，你的任务是确定：对于每次猜测，词典中有多少个单词可能是当时提交的单词。\n\n## 输入格式\n\n第一行包含一个整数 $N$（$1 \\leq N \\leq 1000$），表示词典中的单词数量。\n\n接下来的 $N$ 行，每行包含一个字符串，表示词典中的一个单词。所有字符串互不相同，且每个字符串都由五个互不相同的小写字母组成。第一个字符串是这场对局的秘密单词。\n\n接下来一行包含一个整数 $G$（$1 \\leq G \\leq 10$），表示这场对局中的猜测次数。\n\n接下来的 $G$ 行，每行包含一个长度为五的字符串，表示一次猜测的反馈。反馈字符串仅包含字符 \"`X`\"、\"`!`\" 和 \"`*`\"，分别表示灰色、黄色和绿色。\n\n保证输入描述的是一场合法的对局。\n\n## 输出格式\n\n输出 $G$ 行，其中第 $i$ 行包含一个整数，表示词典中有多少个单词可能是在第 $i$ 次猜测时提交的单词。\n\n## 说明\n\n**样例 1 解释：** 唯一的可能是玩家按照题目描述中的过程提交了猜测。\n\n**样例 2 解释：** 提交 \"`table`\" 或 \"`maple`\" 作为猜测时，得到的反馈都是 \"`X!X**`\"（因为秘密单词是 \"`scale`\"）。这意味着在这场对局中，玩家每次尝试都可能提交了这两个单词中的任意一个。",
+  "samples": [
+    {
+      "input": "6\nhotel\nweary\nheart\nblast\npilot\nvague\n3\nX!XX!\n*!XX!\n*****\n",
+      "output": "1\n1\n1\n"
+    },
+    {
+      "input": "3\nscale\ntable\nmaple\n5\nX!X**\nX!X**\nX!X**\nX!X**\nX!X**\n",
+      "output": "2\n2\n2\n2\n2\n"
+    },
+    {
+      "input": "4\nscale\ntable\nmaple\nsmile\n4\nX!X**\n*XX**\nX!X**\n*****\n",
+      "output": "2\n1\n2\n1\n"
+    },
+    {
+      "input": "5\nlatin\nmrica\nthink\nsolve\ndebug\n1\n*****\n",
+      "output": "1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:51:45.623Z",
+  "translatedAt": "2026-12-07T04:04:34.742Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

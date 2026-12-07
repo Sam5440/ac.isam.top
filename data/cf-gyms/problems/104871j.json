@@ -4,7 +4,7 @@
   "contestId": 104871,
   "index": "J",
   "title": "Jumbled Stacks",
-  "titleZh": null,
+  "titleZh": "凌乱的牌堆",
   "url": "https://codeforces.com/gym/104871/problem/J",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "We are given a set of $n$ cards, labelled from $1$ to $n$, which are distributed into $k$ stacks $S_1, S2, \\ldots , S_k$. Each stack has a limited capacity: the $i$-th stack, $S_i$, can contain at most $C_i$ cards. The only way we can manipulate these cards is by taking the top card of a stack and moving it to the top of some other stack (as long as this wouldn't exceed the capacity of the destination stack).\n\nUsing a sequence of such moves, we would like to rearrange the cards so that the first few stacks ($0$ or more) with the smallest indices are filled to capacity, the stack immediately after them is not filled to capacity (and may even be empty) and all stacks after that are completely empty. Moreover, if we stack together all the stacks from $S_1$ at the bottom to $S_k$ at the top, the cards should be ordered from smallest to largest, with $1$ at the bottom and $n$ at the top.\n\nIt is guaranteed that $n \\leq \\left(\\sum_{i=1}^kC_i\\right)-\\max_{1\\leq i\\leq k} C_i$.\n\nSuppose we had $n = 6$ cards on $k = 3$ stacks, with capacities $C_1 = 4, C_2 = C_3 = 3$, and with the following initial state: $S_1 = [2, 3, 0, 0]$ (from bottom to top; $0$ indicates an empty slot), $S_2 = [4, 1, 6], S_3 = [5, 0, 0]$. Then the desired end state is $S_1 = [1, 2, 3, 4]$, $S_2 = [5, 6, 0]$ and $S_3 = [0, 0, 0]$.\n\n## Input\n\nThe first line contains two integers, $n$ (the number of cards) and $k$ (the number of stacks), separated by a space. The remaining $k$ lines describe the initial state of the stacks; the $i$-th of these lines describes $S_i$ and contains $C_{i + 1}$ integers, separated by spaces. The first of these integers is $C_i$ (the capacity of the stack $S_i$), the rest of them are the labels of the cards on $S_i$, from bottom to top. If the stack Si contains fewer than $C_i$ cards (it could even be empty), the last few integers in the line will be $0$.\n\n**Input limits**\n\n- $1 \\leq n \\leq 100$\n- $3 \\leq k \\leq 100$\n- $1 \\leq C_i \\leq n$\n\n## Output\n\nPrint a sequence of moves that bring the stacks into the desired end state. For each move, output a line containing two integers, separated by a space: first the number of the stack from which the card is being moved and then the number of the stack to which it is being moved (the stacks are numbered from $1$ to $k$; the destination stack must not be the same as the source stack). The number of moves must not exceed $10^5$. After the end of the sequence of moves, print a line containing \"`0 0`\" (without the quotation marks). If there are several possible solutions, you may output any of them.\n\n## Note\n\nThis is the example discussed earlier in the problem statement. The sample output shows a sequence of 14 moves which bring the stacks into the desired end state.",
-  "statementZhMd": null,
+  "statementZhMd": "给定 $n$ 张牌，编号为 $1$ 到 $n$，分放在 $k$ 个牌堆 $S_1, S2, \\ldots , S_k$ 中。每个牌堆都有容量限制：第 $i$ 个牌堆 $S_i$ 最多可以容纳 $C_i$ 张牌。我们唯一可以进行的操作是：取出某个牌堆最上方的一张牌，将其放到另一个牌堆的最上方（前提是不会超出目标牌堆的容量）。\n\n我们希望通过一系列这样的操作，重新排列这些牌，使编号最小的前若干个牌堆（可以是 $0$ 个）全部装满，紧接着的一个牌堆未装满（也可以为空），而之后的所有牌堆均为空。此外，如果将所有牌堆按 $S_1$ 在最下方、$S_k$ 在最上方的顺序叠在一起，那么牌的编号应从下到上递增，即 $1$ 在最下方，$n$ 在最上方。\n\n保证 $n \\leq \\left(\\sum_{i=1}^kC_i\\right)-\\max_{1\\leq i\\leq k} C_i$。\n\n假设有 $n = 6$ 张牌，分放在 $k = 3$ 个牌堆中，容量分别为 $C_1 = 4, C_2 = C_3 = 3$，初始状态如下：$S_1 = [2, 3, 0, 0]$（从下到上；$0$ 表示空位），$S_2 = [4, 1, 6], S_3 = [5, 0, 0]$。那么，目标最终状态为 $S_1 = [1, 2, 3, 4]$、$S_2 = [5, 6, 0]$ 和 $S_3 = [0, 0, 0]$。\n\n## 输入格式\n\n第一行包含两个整数 $n$（牌的数量）和 $k$（牌堆的数量），以一个空格分隔。接下来的 $k$ 行描述各牌堆的初始状态；其中第 $i$ 行描述 $S_i$，包含 $C_{i + 1}$ 个整数，以空格分隔。第一个整数为 $C_i$（牌堆 $S_i$ 的容量），其余整数依次为 $S_i$ 中从下到上的牌的编号。如果牌堆 Si 中的牌不足 $C_i$ 张（也可以为空），则该行最后若干个整数为 $0$。\n\n**输入限制**\n\n- $1 \\leq n \\leq 100$\n- $3 \\leq k \\leq 100$\n- $1 \\leq C_i \\leq n$\n\n## 输出格式\n\n输出一个操作序列，使各牌堆达到目标最终状态。对于每次操作，输出一行，包含两个以一个空格分隔的整数：第一个为移出牌的牌堆编号，第二个为移入牌的牌堆编号（牌堆编号为 $1$ 到 $k$；目标牌堆必须与来源牌堆不同）。操作次数不得超过 $10^5$。在操作序列结束后，输出一行 \"`0 0`\"（不含引号）。如果存在多个可行解，可以输出其中任意一个。\n\n## 说明\n\n这就是题目描述中先前讨论的例子。样例输出给出了一个包含 14 次操作的序列，使各牌堆达到目标最终状态。",
   "samples": [
     {
       "input": "6 3\n4 2 3 0 0\n3 4 1 6\n3 5 0 0\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T02:09:58.361Z"
+  "fetchedAt": "2026-12-07T02:09:58.361Z",
+  "translatedAt": "2026-12-07T03:15:54.438Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

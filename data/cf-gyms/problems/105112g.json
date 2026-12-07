@@ -4,7 +4,7 @@
   "contestId": 105112,
   "index": "G",
   "title": "Galaxy Quest",
-  "titleZh": null,
+  "titleZh": "银河探险",
   "url": "https://codeforces.com/gym/105112/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 5000,
   "memoryLimitMb": 1024,
   "statementMd": "You are travelling through the galaxy in your spaceship. There are $n$ planets in the galaxy, numbered from $1$ to $n$ and modelled as points in $3$-dimensional space.\n\nYou can travel between these planets along $m$ space highways, where each highway connects two planets along the straight line between them. Your engine can accelerate (or decelerate) at $1\\ \\text{m/s}^2$, while using fuel at a rate of $1$ litre per second. There is no limit to how fast you can go, but you must always come to a complete standstill whenever you arrive at the planet at the end of a highway.\n\nIt is possible for a highway to pass through planets other than the ones it connects. However, as your spaceship is equipped with special hyperspace technology, it simply phases through these obstacles without any need of stopping. Another consequence of using this technology is that it is impossible to jump from one highway to another midway through: highways must always be travelled in full.\n\n![image](https://espresso.codeforces.com/e1a084e3533bda23efb4c7753cc4e9f07718f5a7.png) Figure G.1: Illustration of Sample Input 1, showing highways in blue, and a route from planet $1$ to planet $3$. The green start of a highway indicates acceleration, and the red end indicates deceleration.\n\nYou need to fly several missions, in which you start at your home planet (with number $1$) and need to reach a given target planet within a given time limit. For each mission, determine whether it can be completed, and if so, find the least amount of fuel required to do so. As an example, Figure G.1 shows the optimal route for the second mission of the first sample.\n\n## Input\n\nThe input consists of:\n\n- One line with three integers $n$, $m$, and $q$ ($1 \\le n,m,q \\le 10^5$, $n \\ge 2$), where $n$ is the number of planets, $m$ is the number of space highways, and $q$ is the number of missions.\n- $n$ lines, each with three integers $x_i$, $y_i$, and $z_i$ ($\\left|x_i\\right|,\\left|y_i\\right|,\\left|z_i\\right| \\le 10^3$, $1 \\le i \\le n$), the coordinates of planet $i$.\n- $m$ lines, each with two integers $a$ and $b$ ($1 \\le a,b \\le n$, $a \\neq b$), describing a space highway that connects planets $a$ and $b$. It can be traversed in either direction.\n- $q$ lines, each with two integers $c$ and $t$ ($2 \\le c \\le n$, $1 \\le t \\le 10^3$), the target planet and time limit for each mission.\n\nThe $n$ planets are in distinct locations. Their coordinates are given in metres, and the time limits of the missions are given in seconds. No two highways connect the same pair of planets. For each mission, both the absolute and relative differences between the given time limit and the shortest possible completion time are at least $10^{-6}$.\n\n## Output\n\nFor each mission, output the least amount of fuel in litres required to reach the target location within the time limit. If the target location cannot be reached within the time limit, output \"`impossible`\".\n\nYour answers should have an absolute or relative error of at most $10^{-6}$.",
-  "statementZhMd": null,
+  "statementZhMd": "你正驾驶宇宙飞船在银河系中旅行。银河系中有 $n$ 颗行星，编号为 $1$ 到 $n$，可视为 $3$ 维空间中的点。\n\n你可以沿着 $m$ 条太空航道在这些行星之间航行，每条航道沿两颗行星之间的直线连接它们。你的引擎可以以 $1\\ \\text{m/s}^2$ 的加速度加速（或减速），同时每秒消耗 $1$ 升燃料。飞船的速度没有上限，但每当沿一条航道抵达其终点行星时，你都必须完全停下。\n\n一条航道可能会穿过它所连接的两颗行星之外的其他行星。不过，由于你的飞船配备了特殊的超空间技术，它可以直接穿过这些障碍物，无须停下。使用这项技术的另一个结果是，你无法在途中从一条航道切换到另一条航道：每次都必须完整地走完一条航道。\n\n![image](https://espresso.codeforces.com/e1a084e3533bda23efb4c7753cc4e9f07718f5a7.png) 图 G.1：样例输入 1 的示意图，蓝色表示航道，并展示了一条从行星 $1$ 到行星 $3$ 的路线。航道起始处的绿色部分表示加速，末尾的红色部分表示减速。\n\n你需要执行若干次飞行任务。每次任务都从你的母星（编号为 $1$）出发，并需要在给定的时间限制内到达指定的目标行星。对于每次任务，判断能否完成；如果可以，求完成任务所需的最少燃料量。例如，图 G.1 展示了第一个样例中第二次任务的最优路线。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含三个整数 $n$、$m$ 和 $q$（$1 \\le n,m,q \\le 10^5$, $n \\ge 2$），其中 $n$ 为行星数量，$m$ 为太空航道数量，$q$ 为任务数量。\n- $n$ 行，每行包含三个整数 $x_i$、$y_i$ 和 $z_i$（$\\left|x_i\\right|,\\left|y_i\\right|,\\left|z_i\\right| \\le 10^3$, $1 \\le i \\le n$），表示行星 $i$ 的坐标。\n- $m$ 行，每行包含两个整数 $a$ 和 $b$（$1 \\le a,b \\le n$, $a \\neq b$），表示一条连接行星 $a$ 和 $b$ 的太空航道。该航道可以双向通行。\n- $q$ 行，每行包含两个整数 $c$ 和 $t$（$2 \\le c \\le n$, $1 \\le t \\le 10^3$），表示每次任务的目标行星和时间限制。\n\n这 $n$ 颗行星的位置互不相同。坐标的单位为米，任务时间限制的单位为秒。任意两条航道都不会连接同一对行星。对于每次任务，给定时间限制与最短可能完成时间之间的绝对差和相对差都至少为 $10^{-6}$。\n\n## 输出格式\n\n对于每次任务，输出在时间限制内到达目标位置所需的最少燃料量，单位为升。如果无法在时间限制内到达目标位置，输出“`impossible`”。\n\n你的答案的绝对误差或相对误差应不超过 $10^{-6}$。",
   "samples": [
     {
       "input": "4 4 3\n-30 0 0\n0 0 0\n50 0 0\n-30 10 0\n1 2\n2 3\n3 4\n4 1\n2 10\n3 25\n4 7\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:50:11.724Z"
+  "fetchedAt": "2026-12-07T01:50:11.724Z",
+  "translatedAt": "2026-12-07T02:51:18.865Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

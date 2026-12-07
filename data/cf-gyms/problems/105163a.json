@@ -1,0 +1,36 @@
+{
+  "id": "105163a",
+  "platform": "cf-gyms",
+  "contestId": 105163,
+  "index": "A",
+  "title": "Fixing Tube",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/105163/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Wor is a plumbing repairman.\n\nWor often helps neighbors in the community to repair broken plumbing. With a high talent for fixing, Wor is confident in his capability. However, now he is facing trouble, as a serious accident happened in the central water supply station that interrupted the whole city's water supply. Because of the complexity of the pipe network, he failed and felt sad. Now, he is seeking your help. Can you help him?\n\nThere are four types of plumbing in the central water supply station. Now we define the operation $'$, which means a $90$ degree clockwise rotation of the water pipe.\n\n- *type $1$ plumbing*: $I$-type water pipe and $-$-type water pipe.  When we do the operation $I'$, we can get the $-$-type pipe. Meanwhile, operation $-'$ can get the $I$-type pipe.\n- *$I$-type* water pipe represents the vertical water pipe, which means water flow can pass from bottom to top or from top to bottom. ![image](https://espresso.codeforces.com/8eab8268d4dda3efe8f110193dd61f3eb426879f.png)\n  - *$-$-type* water pipe represents the horizontal water pipe, which means water flow can pass from left to right or from right to left. ![image](https://espresso.codeforces.com/983657bce1210083191d250f174c9450d98241fa.png)\n- *type $2$ plumbing*: $+$-type water pipe. No matter how we use the operation $+'$, we can only get the $+$-type pipe.\n- *$+$-type* water pipe represents the crossing water pipe, which means water flow can only pass from left to right, right to left, bottom to top, or from top to bottom. ![image](https://espresso.codeforces.com/6927298485c2a427a48fb2c0604a675ced259e4b.png)\n- *type $3$ plumbing*:$p$-type water pipe, $b$-type water pipe, $d$-type water pipe, and $q$-type water pipe.Operation $p'$ would get the $q$-type water pipe, $q'$ would get the $d$-type water pipe, $d'$ would get the $b$-type water pipe, and $b'$ would get the $p$-type pipe.\n- *$p$-type* water pipe represents the left-top corner pipe, which means water flow can pass from bottom to right or from right to bottom.![image](https://espresso.codeforces.com/3cb964ea8ff54ad26aa01606cf270bca1a878a0d.png)\n  - *$b$-type* water pipe represents the left-bottom corner pipe, which means water flow can pass from top to right or from right to top.![image](https://espresso.codeforces.com/59f74acc17ca00b5c9c7c2af588db4f7b403dfdc.png)\n  - *$d$-type* water pipe represents the right-bottom corner pipe, which means water flow can pass from top to left or from left to top.![image](https://espresso.codeforces.com/c0216d242cff891d3427314ea9430a75c321751f.png)\n  - *$q$-type* water pipe represents the right-top corner pipe, which means water flow can pass from bottom to left or from left to bottom.![image](https://espresso.codeforces.com/36a97bd4095e4ec6c19500c42aa5164c77c7fc53.png)\n- *type $4$ plumbing*: $x$-type water pipe and $y$-type water pipe.Doing operation $x'$, we can get the $y$-type water pipe, and we can get the $x$-type pipe when we do the operation $y'$.\n- *$x$-type* water pipe represents the combination of $d$-type water pipe and $p$-type water pipe, looks like $dp$-type water type, which means water flow can pass from bottom to right, right to bottom, top to left, or from left to top.![image](https://espresso.codeforces.com/aea4de7cac648b213ffefe9968091cebed41da58.png)\n  - *$y$-type* water pipe represents the combination of $q$-type water pipe and $b$-type water pipe, looks like $qb$-type water type, which means water flow can pass from bottom to left, left to bottom, top to right, or from right to top.![image](https://espresso.codeforces.com/7e28a5e3b059129ee8ef44650d942e4210d54a66.png)\n- *type $5$ plumbing*: *starting tube* and *ending tube*, which is the entrance of the water flow and the exit of the water flow. There is only one starting tube and one ending tube.Starting tube and ending tube have only one direction, $u,o,l,r$, respectively representing the water flow out and in direction as up, down, left, or right. Attention please, starting tube and ending tube cannot rotate.The order of following pictures stick to $u,r,o,l$.In fact, distinguishing between starting tube and ending tube is meaningless, so there is no distinction between starting tube and ending tube in the data.\n- *starting tube*:![image](https://espresso.codeforces.com/03c17b17ebfbf4a9feb9038ee0bb1f2c509bdea0.png)\n  - *ending tube*:![image](https://espresso.codeforces.com/36b2c0fd56a597f827c679fd6b79a6407716e317.png)\n\nNow, Wor would give you the initial status of the plumbing matrix, which is an $n \\times m$ matrix $a_{i,j}$. Your mission is to find a final fixed matrix $b_{i,j}$ that is available by only using the operation $'$ in the initial plumbing matrix, and the water flow can pass through from the starting tube to the ending tube.\n\n## Input\n\nThe first line contains two integers $n,m(2 \\le n,m \\le 50)$ representing the size of the matrix as $n \\times m$.\n\nThen following $n$ lines and $m$ columns character matrix represent the initial status of the plumbing matrix $a_{i,j}(a_{i,j} \\in \\{i,+,p,x,u,o,l,r\\})$.\n\nThe character $u,o,l,r$ represents the starting pipe or ending pipe direction. There must be two characters that are $u,o,l,r$, no matter which is the starting pipe or ending pipe.\n\nWe ensure that the total number of $p$-type pipes and $x$-type pipes is less than or equal to $20$.\n\n## Output\n\nAn $n$ lines and $m$ columns character matrix represents the fixed status of the plumbing matrix $b_{i,j}(a_{i,j} \\in \\{i,-,+,p,b,d,q,x,y,u,o,l,r\\})$ that can be obtained by only using the operation $'$ in the initial matrix, and the water flow can pass through from the starting tube to the ending tube.\n\n## Note\n\nThere may be many legal solutions, you only need to output one of them.\n\nThe data ensures that there is a legitimate solution, so you don't need to consider situations where there is no solution.\n\nExample 1 explanation:\n\n![image](https://espresso.codeforces.com/766beb03becbbb6e99144ccc3ba8ad7c8fc8a10e.png)",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "5 7\npppiipi\niiupixl\nipi+pii\npipppii\niipiipi\n",
+      "output": "pqp--qi\niiup-xl\nib-+qii\nb-qbdii\niib--di\n"
+    },
+    {
+      "input": "2 5\nriiil\niiiii\n",
+      "output": "r---l\niiiii\n"
+    },
+    {
+      "input": "3 3\noii\npip\niiu\n",
+      "output": "oii\nb-q\niiu\n"
+    },
+    {
+      "input": "5 2\nox\n+x\n+x\n+x\nux\n",
+      "output": "ox\n+x\n+x\n+x\nux\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:39:19.328Z"
+}

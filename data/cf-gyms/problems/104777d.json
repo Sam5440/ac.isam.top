@@ -4,7 +4,7 @@
   "contestId": 104777,
   "index": "D",
   "title": "Infinite Card Game",
-  "titleZh": null,
+  "titleZh": "无限卡牌游戏",
   "url": "https://codeforces.com/gym/104777/problem/D",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 512,
   "statementMd": "Monocarp and Bicarp are playing a card game. Each card has two parameters: an attack value and a defence value. A card $s$ beats another card $t$ if the attack of $s$ is strictly greater than the defence of $t$.\n\nMonocarp has $n$ cards, the $i$-th of them has an attack value of $\\mathit{ax}_i$ and a defence value of $\\mathit{ay}_i$. Bicarp has $m$ cards, the $j$-th of them has an attack value of $\\mathit{bx}_j$ and a defence value of $\\mathit{by}_j$.\n\nOn the first move, Monocarp chooses one of his cards and plays it. Bicarp has to respond with his own card that beats that card. After that, Monocarp has to respond with a card that beats Bicarp's card. After that, it's Bicarp's turn, and so forth.\n\n**After a card is beaten, it returns to the hand of the player who played it.** The game ends when the current player has no cards that beat the card which their opponent just played.\n\nIf the game lasts for $100^{500}$ moves, it's declared a draw.\n\nBoth Monocarp and Bicarp play optimally. That is, if they have a winning strategy regardless of their opponent's moves, they play for a win. Otherwise, if they have a drawing strategy, they play for a draw.\n\nYou are asked to calculate three values:\n\n- the number of Monocarp's starting moves that result in a win for Monocarp;\n- the number of Monocarp's starting moves that result in a draw;\n- the number of Monocarp's starting moves that result in a win for Bicarp.\n\n## Input\n\nThe first line contains a single integer $t$ ($1 \\le t \\le 10^4$) — the number of test cases.\n\nThe first line of each test case contains an integer $n$ ($1 \\le n \\le 3 \\cdot 10^5$) — the number of cards Monocarp has.\n\nThe second line contains $n$ integers $\\mathit{ax}_1, \\mathit{ax}_2, \\dots, \\mathit{ax}_n$ ($1 \\le \\mathit{ax}_i \\le 10^6$) — the attack values of Monocarp's cards.\n\nThe third line contains $n$ integers $\\mathit{ay}_1, \\mathit{ay}_2, \\dots, \\mathit{ay}_n$ ($1 \\le \\mathit{ay}_i \\le 10^6$) — the defence values of Monocarp's cards.\n\nThe fourth line contains a single integer $m$ ($1 \\le m \\le 3 \\cdot 10^5$) — the number of cards Bicarp has.\n\nThe fifth line contains $m$ integers $\\mathit{bx}_1, \\mathit{bx}_2, \\dots, \\mathit{bx}_m$ ($1 \\le \\mathit{bx}_j \\le 10^6$) — the attack values of Bicarp's cards.\n\nThe sixth line contains $m$ integers $\\mathit{by}_1, \\mathit{by}_2, \\dots, \\mathit{by}_m$ ($1 \\le \\mathit{by}_j \\le 10^6$) — the defence values of Bicarp's cards.\n\nAdditional constraints on the input: the sum of $n$ over all test cases doesn't exceed $3 \\cdot 10^5$, the sum of $m$ over all test cases doesn't exceed $3 \\cdot 10^5$.\n\n## Output\n\nFor each test case, print three integers:\n\n- the number of Monocarp's starting moves that result in a win for Monocarp;\n- the number of Monocarp's starting moves that result in a draw;\n- the number of Monocarp's starting moves that result in a win for Bicarp.",
-  "statementZhMd": null,
+  "statementZhMd": "Monocarp 和 Bicarp 正在玩一个卡牌游戏。每张卡牌都有两个参数：攻击值和防御值。如果卡牌 $s$ 的攻击值严格大于另一张卡牌 $t$ 的防御值，则 $s$ 可以击败 $t$。\n\nMonocarp 有 $n$ 张卡牌，其中第 $i$ 张卡牌的攻击值为 $\\mathit{ax}_i$，防御值为 $\\mathit{ay}_i$。Bicarp 有 $m$ 张卡牌，其中第 $j$ 张卡牌的攻击值为 $\\mathit{bx}_j$，防御值为 $\\mathit{by}_j$。\n\n第一步，Monocarp 选择自己的一张卡牌打出。Bicarp 必须打出自己的一张能够击败该卡牌的卡牌来应对。随后，Monocarp 必须打出一张能够击败 Bicarp 所出卡牌的卡牌。之后又轮到 Bicarp，依此类推。\n\n**一张卡牌被击败后，会回到打出它的玩家手中。** 当轮到某位玩家行动时，如果他没有任何卡牌能够击败对手刚刚打出的卡牌，游戏便结束。\n\n如果游戏持续了 $100^{500}$ 步，则判为平局。\n\nMonocarp 和 Bicarp 都采用最优策略。也就是说，如果某位玩家拥有无论对手如何行动都能获胜的策略，他就会争取获胜。否则，如果他拥有能够保证平局的策略，他就会争取平局。\n\n请计算以下三个值：\n\n- Monocarp 的首步出牌选择中，最终使 Monocarp 获胜的选择数量；\n- Monocarp 的首步出牌选择中，最终使游戏成为平局的选择数量；\n- Monocarp 的首步出牌选择中，最终使 Bicarp 获胜的选择数量。\n\n## 输入格式\n\n第一行包含一个整数 $t$ ($1 \\le t \\le 10^4$)——测试用例的数量。\n\n每个测试用例的第一行包含一个整数 $n$ ($1 \\le n \\le 3 \\cdot 10^5$)——Monocarp 拥有的卡牌数量。\n\n第二行包含 $n$ 个整数 $\\mathit{ax}_1, \\mathit{ax}_2, \\dots, \\mathit{ax}_n$ ($1 \\le \\mathit{ax}_i \\le 10^6$)——Monocarp 各张卡牌的攻击值。\n\n第三行包含 $n$ 个整数 $\\mathit{ay}_1, \\mathit{ay}_2, \\dots, \\mathit{ay}_n$ ($1 \\le \\mathit{ay}_i \\le 10^6$)——Monocarp 各张卡牌的防御值。\n\n第四行包含一个整数 $m$ ($1 \\le m \\le 3 \\cdot 10^5$)——Bicarp 拥有的卡牌数量。\n\n第五行包含 $m$ 个整数 $\\mathit{bx}_1, \\mathit{bx}_2, \\dots, \\mathit{bx}_m$ ($1 \\le \\mathit{bx}_j \\le 10^6$)——Bicarp 各张卡牌的攻击值。\n\n第六行包含 $m$ 个整数 $\\mathit{by}_1, \\mathit{by}_2, \\mathit{by}_m$",
   "samples": [
     {
       "input": "3\n3\n8 7 4\n7 1 10\n2\n8 4\n5 10\n9\n8 8 5 5 5 4 4 1 4\n2 7 5 2 8 9 7 1 9\n10\n9 8 7 6 5 5 4 3 2 1\n7 1 6 7 5 8 8 4 9 6\n1\n10\n5\n1\n10\n5\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T02:42:59.281Z"
+  "fetchedAt": "2026-12-07T02:42:59.281Z",
+  "translatedAt": "2026-12-07T03:51:35.749Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

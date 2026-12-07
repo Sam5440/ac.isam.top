@@ -4,7 +4,7 @@
   "contestId": 104777,
   "index": "E",
   "title": "Pins and Jumpers",
-  "titleZh": null,
+  "titleZh": "引脚与跳线",
   "url": "https://codeforces.com/gym/104777/problem/E",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 512,
   "statementMd": "The recently-designed electronic board has $n$ pins numbered from $1$ to $n$, arranged in a single row. Several jumpers are going to be put on top of the pins. There are $m$ jumpers in total, numbered from $1$ to $m$. Each jumper is characterised by two numbers — $l_j$ and $r_j$: being installed, the $j$-th jumper covers a contiguous range of pins from $l_j$ to $r_j$ (inclusive). Each jumper is constructed in a such way that it will not fit any other position.\n\nJumper installation process is fully automated. Installation is performed by a very intelligent and innovative robot called InnoKentij as follows.\n\nThere is a conveyor, which supplies jumpers to InnoKentij one by one from jumper number $1$ to jumper number $m$. For each jumper $j$, InnoKentij needs to decide whether to install it. If all the pins from $l_j$ to $r_j$ (inclusive) are free, InnoKentij simply installs the $j$-th jumper, and the process continues. But it can happen that the $j$-th jumper is conflicting with some of previously installed jumpers. Two jumpers are called conflicting if their installation ranges share at least one pin. In case of a conflict, InnoKentij has the following two options:\n\n- discard the $j$-th jumper;\n- discard all previously installed jumpers which conflict with the $j$-th jumper, and install the jumper number $j$.\n\nInnoKentij is programmed to make a greedy choice during each step: between the provided options, it chooses the one where more pins are covered by jumpers. If both options are equivalent in terms of covered pins, then InnoKentij uses the second option (it discards all jumpers conflicting with the $j$-th one and installs that jumper). It should be noted that once a jumper is discarded, it can never be installed again, even if the pins it should cover become unoccupied.\n\nGiven the configuration of jumpers, you should emulate the work of robot InnoKentij.\n\n## Input\n\nThe first line of the input contains two integers $n$ and $m$ ($1 \\le n \\le 4\\cdot10^5$; $1 \\le m \\le 2\\cdot10^5$) — the number of pins on the electronic board and the number of jumpers.\n\nThe next $m$ lines describe the jumpers: the $j$-th of them contains two integers $l_j$ and $r_j$ ($1 \\le l_j \\le r_j \\le n$) — the installation position of the $j$-th jumper.\n\n## Output\n\nYou should output the work log of the robot InnoKentij. The log should contain exactly $m$ lines, the $j$-th line corresponding to the actions pefrormed by InnoKentij when it was supplied with the $j$-th jumper from the conveyor. The first integer in $j$-th line should be $1$ if the $j$-th jumper was installed, or $0$ if it was discarded. The second integer in the $j$-th line (let's denote it by $d_j$) should be equal to the number of conflicting jumpers which were discarded (this number can be $0$ if there were no conflicting jumpers, or if the $j$-th jumper was discarded). Then, $d_j$ integers should follow — the indices of the jumpers InnoKentij removed **in ascending order**.",
-  "statementZhMd": null,
+  "statementZhMd": "新设计的电路板上有 $n$ 个引脚，编号为 $1$ 到 $n$，排成一行。现在要在这些引脚上安装若干跳线。一共有 $m$ 根跳线，编号为 $1$ 到 $m$。每根跳线由两个数 $l_j$ 和 $r_j$ 描述：安装后，第 $j$ 根跳线会覆盖从 $l_j$ 到 $r_j$（包含两端）的一段连续引脚。每根跳线的结构都使其只能安装在指定位置，无法安装在其他位置。\n\n跳线的安装过程完全自动化，由一个名为 InnoKentij 的高度智能且富有创新性的机器人按以下方式完成。\n\n传送带会按编号从 $1$ 到 $m$ 的顺序，将跳线逐根送到 InnoKentij 面前。对于每根跳线 $j$，InnoKentij 需要决定是否安装它。如果从 $l_j$ 到 $r_j$（包含两端）的所有引脚都未被占用，InnoKentij 就直接安装第 $j$ 根跳线，然后继续处理。但第 $j$ 根跳线也可能与之前已经安装的某些跳线发生冲突。如果两根跳线的安装区间至少包含一个共同的引脚，就称它们发生冲突。发生冲突时，InnoKentij 有以下两种选择：\n\n- 丢弃第 $j$ 根跳线；\n- 丢弃所有之前已安装且与第 $j$ 根跳线冲突的跳线，然后安装第 $j$ 根跳线。\n\nInnoKentij 的程序会在每一步作出贪心选择：在上述两种方案中，选择使跳线覆盖的引脚总数更多的方案。如果两种方案覆盖的引脚数相同，InnoKentij 就选择第二种方案（丢弃所有与第 $j$ 根跳线冲突的跳线，并安装这根跳线）。需要注意的是，一根跳线一旦被丢弃，就永远不能再次安装，即使它应当覆盖的引脚后来变为空闲也不例外。\n\n给定所有跳线的配置，请模拟机器人 InnoKentij 的工作过程。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $m$（$1 \\le n \\le 4\\cdot10^5$；$1 \\le m \\le 2\\cdot10^5$），分别表示电路板上的引脚数和跳线数。\n\n接下来的 $m$ 行描述各根跳线：其中第 $j$ 行包含两个整数 $l_j$ 和 $r_j$（$1 \\le l_j \\le r_j \\le n$），表示第 $j$ 根跳线的安装位置。\n\n## 输出格式\n\n请输出机器人 InnoKentij 的工作日志。日志应恰好包含 $m$ 行，第 $j$ 行对应 InnoKentij 收到传送带送来的第 $j$ 根跳线时执行的操作。如果第 $j$ 根跳线被安装，则第 $j$ 行的第一个整数应为 $1$；如果它被丢弃，则应为 $0$。第 $j$ 行的第二个整数（记为 $d_j$）应等于此次被丢弃的冲突跳线数量（如果没有冲突的跳线，或者第 $j$ 根跳线被丢弃，这个数可以为 $0$）。随后应输出 $d_j$ 个整数，按**升序**列出 InnoKentij 移除的跳线的编号。",
   "samples": [
     {
       "input": "10 5\n2 3\n4 5\n4 6\n3 6\n3 10\n",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T02:43:03.258Z"
+  "fetchedAt": "2026-12-07T02:43:03.258Z",
+  "translatedAt": "2026-12-07T03:55:16.827Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

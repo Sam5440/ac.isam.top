@@ -4,7 +4,7 @@
   "contestId": 104945,
   "index": "G",
   "title": "Favourite dish",
-  "titleZh": null,
+  "titleZh": "最喜欢的菜肴",
   "url": "https://codeforces.com/gym/104945/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 4000,
   "memoryLimitMb": 128,
   "statementMd": "![image](https://espresso.codeforces.com/f4e13fe8cb3692d86fceaeba9e38456b9c240bed.png)\n\nFrance is a country of gastronomy. For a dish, both the taste and plating are important. Nevertheless, when different people evaluate a dish, some focus more on taste and some focus more on plating. At the Olympic Village dining hall, there are $N$ dishes, numbered from 1 to $N$; each dish has a score on its taste and a score on its plating. There are also $M$ persons, numbered from 1 to $M$; each person has a weight on taste and a weight on plating. One person's final score of a dish is the weighted average of the dish's scores on taste and plating.\n\nThe chefs at the Olympics want to provide everyone with their favourite dish on the evening of the closing ceremony. Your task is to calculate everyone's favourite dish. If multiple dishes tie for the highest score as a person's favourite, choose the one with the smallest number.\n\n## Input\n\nEach line contains two space-separated integers. The first line contains the numbers $N$ and $M$. Then follow $N$ lines; the $k^\\text{th}$ such line contains two integers $t_k$ and $p_k$, which are the scores of the dish $k$ on taste and on plating. Then come $M$ more lines; the $l^\\text{th}$ such line contains two integers $T_l$ and $P_l$, which are the weights of person $l$ on taste and on plating.\n\n**Limits**\n\n- $1 \\leq N \\leq 500~000$;\n- $1 \\leq M \\leq 500~000$;\n- $0 \\leq t_k \\leq 1~000~000, 0 \\leq p_k \\leq 1~000~000$, and $(t_k, p_k) \\neq (0, 0)$ for all $k \\leq N$;\n- $0 \\leq T_l \\leq 1~000~000, 0 \\leq P_l \\leq 1~000~000$, and $(T_l, P_l) \\neq (0, 0)$ for all $l \\leq M$;\n- the $N$ pairs $(t_k, p_k)$ are pairwise distinct;\n- the $M$ pairs $(T_l, T_l)$ are pairwise distinct.\n\n## Output\n\nThe output should contain $M$ lines. The $l^\\text{th}$ such line should contain one number: the number of the favourite dish of person $l$.\n\n## Note\n\n**Sample Explanation 1**\n\nHere is the score table for each person on each dish. Each person's favourite dish is indicated with a $^\\ast$; person 3 has three tied favourite dishes, so we chose the first one.\n\n|   | Dish |   |   |   |\n| --- | --- | --- | --- | --- |\n| Person | 1 | 2 | 3 | 4 |\n| 1 | 3.2 | $3.4^\\ast$ | 3.2 | 3 |\n| 2 | 4.4 | $3.8$ | 2.4 | $5^\\ast$ |\n| 3 | $3.5^\\ast$ | $3.5$ | 3 | $3.5$ |\n\n**Sample Explanation 2**\n\nHere is the score table for each person on each dish. Each person's favourite dish is indicated with a $^\\ast$.\n\n|   | Dish |   |   |\n| --- | --- | --- | --- |\n| Person | 1 | 2 | 3 |\n| 1 | 0.5 | $1^\\ast$ | 0.5 |\n| 2 | 0.5 | $1^\\ast$ | 0.5 |\n| 3 | $2/3^\\ast$ | $2/3$ | $1/3$ |\n| 4 | $1^\\ast$ | $0$ | 0 |",
-  "statementZhMd": null,
+  "statementZhMd": "![image](https://espresso.codeforces.com/f4e13fe8cb3692d86fceaeba9e38456b9c240bed.png)\n\n法国是一个美食之国。对于一道菜肴，味道和摆盘都很重要。不过，不同的人在评价一道菜肴时，有些人更注重味道，有些人则更注重摆盘。奥运村食堂里有 $N$ 道菜肴，编号为 1 到 $N$；每道菜肴都有一个味道评分和一个摆盘评分。此外，还有 $M$ 个人，编号为 1 到 $M$；每个人对味道和摆盘各有一个权重。一个人对一道菜肴的最终评分，是这道菜肴的味道评分和摆盘评分的加权平均值。\n\n奥运会的厨师们希望在闭幕式当晚为每个人提供他们最喜欢的菜肴。你的任务是求出每个人最喜欢的菜肴。如果有多道菜肴并列获得某个人的最高评分，则选择其中编号最小的那一道。\n\n## 输入格式\n\n每行包含两个以空格分隔的整数。第一行包含 $N$ 和 $M$。接下来有 $N$ 行，其中第 $k^\\text{th}$ 行包含两个整数 $t_k$ 和 $p_k$，分别表示菜肴 $k$ 的味道评分和摆盘评分。随后还有 $M$ 行，其中第 $l^\\text{th}$ 行包含两个整数 $T_l$ 和 $P_l$，分别表示第 $l$ 个人对味道和摆盘的权重。\n\n**约束条件**\n\n- $1 \\leq N \\leq 500~000$；\n- $1 \\leq M \\leq 500~000$；\n- 对于所有 $k \\leq N$，有 $0 \\leq t_k \\leq 1~000~000, 0 \\leq p_k \\leq 1~000~000$，且 $(t_k, p_k) \\neq (0, 0)$；\n- 对于所有 $l \\leq M$，有 $0 \\leq T_l \\leq 1~000~000, 0 \\leq P_l \\leq 1~000~000$，且 $(T_l, P_l) \\neq (0, 0)$；\n- $N$ 个数对 $(t_k, p_k)$ 两两不同；\n- $M$ 个数对 $(T_l, T_l)$ 两两不同。\n\n## 输出格式\n\n输出应包含 $M$ 行。其中第 $l^\\text{th}$ 行应包含一个数：第 $l$ 个人最喜欢的菜肴的编号。\n\n## 说明\n\n**样例 1 解释**\n\n下表给出了每个人对每道菜肴的评分。每个人最喜欢的菜肴用 $^\\ast$ 标出；第 3 个人有三道并列最喜欢的菜肴，因此我们选择了其中编号最小的那一道。\n\n|   | 菜肴 |   |   |   |\n| --- | --- | --- | --- | --- |\n| 人员 | 1 | 2 | 3 | 4 |\n| 1 | 3.2 | $3.4^\\ast$ | 3.2 | 3 |\n| 2 | 4.4 | $3.8$ | 2.4 | $5^\\ast$ |\n| 3 | $3.5^\\ast$ | $3.5$ | 3 | $3.5$ |\n\n**样例 2 解释**\n\n下表给出了每个人对每道菜肴的评分。每个人最喜欢的菜肴用 $^\\ast$ 标出。\n\n|   | 菜肴 |   |   |\n| --- | --- | --- | --- |\n| 人员 | 1 | 2 | 3 |\n| 1 | 0.5 | $1^\\ast$ | 0.5 |\n| 2 | 0.5 | $1^\\ast$ | 0.5 |\n| 3 | $2/3^\\ast$ | $2/3$ | $1/3$ |\n| 4 | $1^\\ast$ | $0$ | 0 |",
   "samples": [
     {
       "input": "4 3\n2 5\n3 4\n4 2\n1 6\n6 4\n2 8\n5 5\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:52:05.283Z"
+  "fetchedAt": "2026-12-07T01:52:05.283Z",
+  "translatedAt": "2026-12-07T02:56:46.343Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,30 @@
+{
+  "id": "104670h",
+  "platform": "cf-gyms",
+  "contestId": 104670,
+  "index": "H",
+  "title": "Hiring Help",
+  "titleZh": "聘请外援",
+  "url": "https://codeforces.com/gym/104670/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "A certain large unnamed software development company has $n$ developers. The productivity of each coder working for the company has been rigorously measured in terms of two key performance indicators: the number of lines of code they write per hour, and the number of bugs they fix per hour.\n\nWhen a project needs to be done, the manager in charge of the project is allocated some budget of $t$ man-hours of programmer time. The manager can then staff different coders on the project, up to a total of $t$ hours. For instance if there are three programmers, the manager can allocate any non-negative real numbers $t_1$, $t_2$, and $t_3$ hours of their respective work hours, as long as $t_1 + t_2 + t_3 \\le t$. If the three programmers write $l_1$, $l_2$, and $l_3$ lines of code per hour, a total amount of $t_1 \\cdot l_1 + t_2 \\cdot l_2 + t_3 \\cdot l_3$ lines of code will then be written for the project. Similarly if they fix $b_1$, $b_2$, and $b_3$ bugs per hour, a total of $t_1 \\cdot b_1 + t_2 \\cdot b_2 + t_3 \\cdot b_3$ bugs will be fixed.\n\nDue to the uncertain economy, the company has a hiring freeze, meaning that no new coders are hired to the company. However, under certain conditions, a manager is allowed to bring in outside help by outsourcing a project to an external consultant rather than doing it in-house. But this is only allowed if it is not possible to do the project equally efficiently in-house. In particular, if the consultant writes $\\ell$ lines of code and fixes $b$ bugs in $t$ hours, and there exists some allocation of our existing coders which would write at least $\\ell$ lines of code and fix at least $b$ bugs in at most $t$ hours, then a manager is not allowed to hire this consultant (regardless of whether those existing coders would actually have time to work on the project or whether they are already too busy with other projects).\n\nWhile no new coders are hired, employees do sometimes decide to leave the company. Given a chronological list of events – requests to use a consultant, and employees quitting – find out which of the requests will be approved.\n\n## Input\n\nThe first line of input consists of a single integer $n$ ($0 \\leq n \\leq 2 \\cdot 10^5$), the number of coders (initially) at the company. The employees are numbered from $1$ to $n$ (names are too personal). Then follow $n$ lines, the $i$th of which contains two integers $\\ell_i$ and $f_i$ ($1 \\leq \\ell_i, f_i \\leq 10^8$), the number of lines of code and the number of bugs fixed per hour by coder $i$.\n\nNext follows a line with a single integer $e$ ($1 \\le e \\le 10^5$), the number of events. This is followed by $e$ lines, describing the events in chronological order. An event is a line in one of the following two forms:\n\n- \"`c $t$ $\\ell$ $f$`\", for three integers $t$, $\\ell$ and $f$ ($1 \\le t \\le 100$, $1 \\le \\ell, f \\le 10^8$): a request to take in a consultant for a project of $t$ hours, where the consultant would write $\\ell$ lines of code and fix $f$ bugs in those $t$ hours.\n- \"`q $i$`\", for an integer $i$ ($1 \\le i \\le n$): coder $i$ quit the company.\n\nYou may assume that no coder quits more than once.\n\n## Output\n\nFor each request to take in a consultant, output \"`yes`\" if the request is approved, and \"`no`\" if it is not approved.",
+  "statementZhMd": "某家不愿透露名称的大型软件开发公司有 $n$ 名开发人员。公司通过两项关键绩效指标严格衡量每名程序员的工作效率：每小时编写的代码行数，以及每小时修复的 bug 数量。\n\n当有项目需要完成时，项目经理会获得总计 $t$ 人时的程序员工时预算。经理可以为项目安排不同的程序员工作，但总工时不能超过 $t$ 小时。例如，如果有三名程序员，经理可以分别安排他们工作 $t_1$、$t_2$ 和 $t_3$ 小时，这些时长可以是任意非负实数，只要满足 $t_1 + t_2 + t_3 \\le t$。如果这三名程序员每小时分别编写 $l_1$、$l_2$ 和 $l_3$ 行代码，那么他们将为项目总共编写 $t_1 \\cdot l_1 + t_2 \\cdot l_2 + t_3 \\cdot l_3$ 行代码。同样，如果他们每小时分别修复 $b_1$、$b_2$ 和 $b_3$ 个 bug，那么他们将总共修复 $t_1 \\cdot b_1 + t_2 \\cdot b_2 + t_3 \\cdot b_3$ 个 bug。\n\n由于经济形势不明朗，公司冻结了招聘，也就是说，公司不会再招聘新的程序员。不过，在某些条件下，经理可以寻求外部帮助，将项目外包给外部顾问，而不是由公司内部完成。但只有在公司内部无法以同等效率完成项目时，才允许这样做。具体而言，如果顾问能在 $t$ 小时内编写 $\\ell$ 行代码并修复 $b$ 个 bug，而公司现有程序员存在某种工时分配方案，能够在总计不超过 $t$ 小时的工时内编写至少 $\\ell$ 行代码并修复至少 $b$ 个 bug，那么经理就不得聘请这名顾问（无论这些现有程序员是否真的有时间参与该项目，或者是否已经忙于其他项目）。\n\n虽然公司不会招聘新的程序员，但员工有时会决定离职。给定一个按时间顺序排列的事件列表，其中包含聘请顾问的申请和员工离职事件，请判断哪些申请会获批。\n\n## 输入格式\n\n输入的第一行包含一个整数 $n$（$0 \\leq n \\leq 2 \\cdot 10^5$），表示公司最初的程序员人数。员工的编号为 $1$ 到 $n$（姓名太涉及个人隐私了）。接下来有 $n$ 行，其中第 $i$ 行包含两个整数 $\\ell_i$ 和 $f_i$（$1 \\leq \\ell_i, f_i \\leq 10^8$），分别表示程序员 $i$ 每小时编写的代码行数和修复的 bug 数量。\n\n接下来一行包含一个整数 $e$（$1 \\le e \\le 10^5$），表示事件数量。随后有 $e$ 行，按时间顺序描述各个事件。每个事件占一行，格式为以下两种之一：\n\n- \"`c $t$ $\\ell$ $f$`\"，其中包含三个整数 $t$、$\\ell$ 和 $f$（$1 \\le t \\le 100$，$1 \\le \\ell, f \\le 10^8$）：申请为一个耗时 $t$ 小时的项目聘请顾问，该顾问将在这 $t$ 小时内编写 $\\ell$ 行代码并修复 $f$ 个 bug。\n- \"`q $i$`\"，其中包含一个整数 $i$（$1 \\le i \\le n$）：程序员 $i$ 离开了公司。\n\n你可以假设，每名程序员最多离职一次。\n\n## 输出格式\n\n对于每个聘请顾问的申请，如果申请获批，输出 \"`yes`\"；否则，输出 \"`no`\"。",
+  "samples": [
+    {
+      "input": "4\n200 100\n100 200\n100 100\n200 200\n5\nc 10 2000 2000\nc 5 750 750\nq 4\nc 3 600 600\nc 10 1500 1500\n",
+      "output": "no\nno\nyes\nno\n"
+    },
+    {
+      "input": "8\n400 300\n300 200\n300 400\n200 300\n500 500\n100 500\n100 100\n500 100\n12\nc 4 1611 1601\nc 3 602 601\nc 2 399 795\nc 1 395 206\nq 7\nq 6\nq 5\nq 4\nc 4 1611 1601\nc 3 602 601\nc 2 399 795\nc 1 395 206\n",
+      "output": "no\nno\nno\nno\nyes\nno\nno\nno\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:53:57.694Z",
+  "translatedAt": "2026-12-07T04:09:42.289Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

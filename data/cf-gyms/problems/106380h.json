@@ -1,0 +1,26 @@
+{
+  "id": "106380h",
+  "platform": "cf-gyms",
+  "contestId": 106380,
+  "index": "H",
+  "title": "Homeland rescue",
+  "titleZh": "家园救援",
+  "url": "https://codeforces.com/gym/106380/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Country A is renowned for its picturesque landscapes. It consists of $n$ cities, each with its unique charm, forming a vast and splendid nation. However, due to the financial crisis, the national budget is tight. As a result, there are only $n-1$ bidirectional roads connecting the $n$ cities. These $n-1$ roads ensure that it is possible to travel from any city to any other.\n\nThe administrative structure of Country A is well-organized: City $1$ is the capital. Every other city has a superior city. Specifically, for city $i$ ($i \\ge 2$), there is a road connecting it to its superior city $fa_i$ ($1 \\le fa_i \\lt i$), and the length of this road is $w_i$.\n\nA city $y$ is called an **indirect subordinate** of city $x$ **if and only if** the superior city $fa_y$ of $y$ is $x$, or $fa_y$ is an **indirect subordinate** of $x$.\n\nLet $\\mathrm{dist}(x, y)$ denote the length of the shortest path between city $x$ and city $y$.\n\nDue to the rugged terrain and frequent natural disasters in Country A, the central command needs precise coordination and must balance the total workload of the fire rescue forces across cities.\n\nThe workload of the fire rescue force in city $i$ is defined as $a_i$. When the fire rescue force of city $i$ is dispatched to city $x$ for a mission, the workload increases by $\\mathrm{dist}(i, x)$, i.e., $a_i \\leftarrow a_i + \\mathrm{dist}(i, x)$. Initially, the workload of every city is $0$.\n\nThe central command issues $q$ instructions in total:\n\n- $1\\ x\\ y$: Mission execution — A disaster occurs in city $y$. The fire rescue forces of city $x$ and all its indirect subordinates are dispatched to city $y$ to provide support, each performing one mission to city $y$.\n- $2\\ x$: Workload query — Query the **sum** of workloads of the fire rescue forces of city $x$ and all its **indirect subordinates**.\n\n## Input\n\nThe first line contains two integers $n, q$ ($1 \\le n, q \\le 5 \\times 10^5$), the number of cities and the number of instructions, respectively.\n\nThe next $n-1$ lines each contain two integers $fa_{i+1}, w_{i+1}$ ($1 \\le fa_{i+1} \\lt i+1$, $1 \\le w_{i+1} \\le 100$), where the two integers on the $i$-th line represent the superior city of city $i+1$ and the length of the road connecting them.\n\nThe next $q$ lines each contain one instruction in one of the following forms:\n\n- $1\\ x\\ y$ ($1 \\le x, y \\le n$): a type-1 instruction — mission execution;\n- $2\\ x$ ($1 \\le x \\le n$): a type-2 instruction — workload query.\n\n## Output\n\nFor each type-2 instruction, output a single integer on a line — the total workload.",
+  "statementZhMd": "A 国以风景如画而闻名。它由 $n$ 座各具特色的城市组成，国土辽阔，景色壮丽。然而，受金融危机影响，国家财政紧张，因此这 $n$ 座城市之间仅有 $n-1$ 条双向道路。这 $n-1$ 条道路保证任意两座城市之间都可以互相到达。\n\nA 国的行政体系井然有序：城市 $1$ 是首都，其余每座城市都有一座上级城市。具体来说，对于城市 $i$（$i \\ge 2$），有一条道路将其与上级城市 $fa_i$（$1 \\le fa_i \\lt i$）相连，道路长度为 $w_i$。\n\n称城市 $y$ 是城市 $x$ 的**间接下属城市**，**当且仅当** $y$ 的上级城市 $fa_y$ 是 $x$，或者 $fa_y$ 是 $x$ 的**间接下属城市**。\n\n用 $\\mathrm{dist}(x, y)$ 表示城市 $x$ 与城市 $y$ 之间的最短路径长度。\n\n由于 A 国地形崎岖、自然灾害频发，中央指挥部需要进行精确协调，并均衡各城市消防救援队伍的总工作量。\n\n将城市 $i$ 的消防救援队伍的工作量记为 $a_i$。当城市 $i$ 的消防救援队伍被派往城市 $x$ 执行一次任务时，其工作量增加 $\\mathrm{dist}(i, x)$，即 $a_i \\leftarrow a_i + \\mathrm{dist}(i, x)$。初始时，每座城市的工作量均为 $0$。\n\n中央指挥部共下达 $q$ 条指令：\n\n- $1\\ x\\ y$：执行任务——城市 $y$ 发生灾害。派遣城市 $x$ 及其所有间接下属城市的消防救援队伍前往城市 $y$ 支援，每支队伍各执行一次前往城市 $y$ 的任务。\n- $2\\ x$：查询工作量——查询城市 $x$ 及其所有**间接下属城市**的消防救援队伍的工作量**之和**。\n\n## 输入格式\n\n第一行包含两个整数 $n, q$（$1 \\le n, q \\le 5 \\times 10^5$），分别表示城市数量和指令数量。\n\n接下来 $n-1$ 行，每行包含两个整数 $fa_{i+1}, w_{i+1}$（$1 \\le fa_{i+1} \\lt i+1$，$1 \\le w_{i+1} \\le 100$），其中第 $i$ 行的两个整数分别表示城市 $i+1$ 的上级城市，以及连接这两座城市的道路长度。\n\n接下来 $q$ 行，每行包含一条指令，格式为以下两种之一：\n\n- $1\\ x\\ y$（$1 \\le x, y \\le n$）：第一类指令——执行任务；\n- $2\\ x$（$1 \\le x \\le n$）：第二类指令——查询工作量。\n\n## 输出格式\n\n对于每条第二类指令，输出一行，包含一个整数，表示总工作量。",
+  "samples": [
+    {
+      "input": "5 4\n1 3\n1 2\n2 1\n2 2\n1 5 1\n2 1\n1 2 3\n2 2\n",
+      "output": "5\n23\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:25:04.439Z",
+  "translatedAt": "2026-12-07T04:30:49.118Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "104614c",
+  "platform": "cf-gyms",
+  "contestId": 104614,
+  "index": "C",
+  "title": "Cribbage On Steroids",
+  "titleZh": "超级克里比奇牌",
+  "url": "https://codeforces.com/gym/104614/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Cribbage is a two-person card game where players score points for various combinations of cards. A standard $52$-card deck is used where cards have one of $4$ suits (not important in this problem) and one of $13$ ranks. The card ranks, from lowest to highest, are Ace (A), $2$, $3$, $4$, $5$, $6$, $7$, $8$, $9$, $10$ (T), Jack (J), Queen (Q), King (K). In normal cribbage, players make combinations from a hand consisting of five cards (four in their hand and one common card). The possible combinations and their point values are the following:\n\n- 15's: any combination of card ranks that total exactly $15$ scores $2$ points. The values of Kings, Queens and Jacks are $10$, the value of Aces is $1$ and all other card values are the same as their rank.\n- pairs: any two cards with the same rank scores $2$ points. Note that three cards with the same rank will score $6$ points since it contains three separate pairs; four cards with the same rank scores $12$ points; five cards with the same rank$\\ldots$ but we're getting ahead of ourselves.\n- runs: for each disjoint run of length three or more, each set of cards that generates the longest run scores $1$ point per card. So for example, the cards $2,2,3,4,5,8,9$, T, J, Q will score $8$ points for two four-card sequences (there are $2$ ways to make $2,3,4,5$) and $5$ points for a five-card sequence (there is one way to make $8,9$, T, J, Q).\n\nThe total score across each of these three categories is the hand's score.\n\nFor example, a five-card hand consisting of $4,5,5,5,6$ will score $23$ points: $8$ points for $15$'s (three $4$-$5$-$6$ combinations and one $5$-$5$-$5$), $6$ points for pairs (three pairs of $5$'s) and $9$ points for runs (three $4$-$5$-$6$ runs). The five-card hand T,T,J,Q,Q scores $16$: $4$ points for pairs (T's and Q's) and $12$ points for runs (four different runs of T-J-Q). There are other ways to score as well but the three rules above will suffice for this problem.\n\nNow as we said, in normal cribbage you look for combinations in five-card hands. But we're far from normal. Your task is to determine the value of an $n$-card hand when $n$ can be significantly larger than $5$.\n\n## Input\n\nInput starts with a integer $n$ ($5 \\leq n \\leq 100$) indicating the number of cards in the hand. Following this are $n$ characters taken from the set `{A,2,3,4,5,6,7,8,9,T,J,Q,K}` indicating the ranks of the $n$ cards. These characters will be on one or more lines with one space between any two characters on the same line. The card ranks will not necessarily be in sorted order. Note that unlike a standard deck of cards, there may be more than four cards of any rank.\n\n## Output\n\nOutput the total score achieved by the $n$-card hand.",
+  "statementZhMd": "克里比奇牌是一种双人纸牌游戏，玩家通过组成各种牌的组合来得分。游戏使用一副标准的 $52$ 张扑克牌，每张牌都有 $4$ 种花色之一（本题中花色并不重要）和 $13$ 种点数之一。牌的点数从小到大依次为 Ace（A）、$2$、$3$、$4$、$5$、$6$、$7$、$8$、$9$、$10$（T）、Jack（J）、Queen（Q）、King（K）。在普通的克里比奇牌游戏中，玩家从五张牌（四张手牌和一张公共牌）中选取组合。可以得分的组合及其分值如下：\n\n- 凑十五：任意一组牌，只要其牌值之和恰好为 $15$，就能得到 $2$ 分。King、Queen 和 Jack 的牌值均为 $10$，Ace 的牌值为 $1$，其余牌的牌值与点数相同。\n- 对子：任意两张点数相同的牌可以得到 $2$ 分。注意，三张点数相同的牌可以得到 $6$ 分，因为其中包含三个不同的对子；四张点数相同的牌可以得到 $12$ 分；五张点数相同的牌$\\ldots$ 不过，我们有点说得太早了。\n- 顺子：对于每一段互不相交、长度至少为三的连续点数区间，每一种能够组成该区间内最长顺子的选牌方案，都按每张牌 $1$ 分计分。例如，牌 $2,2,3,4,5,8,9$, T, J, Q 中，两个四张牌的顺子可以得到 $8$ 分（组成 $2,3,4,5$ 有 $2$ 种方式），一个五张牌的顺子可以得到 $5$ 分（组成 $8,9$, T, J, Q 有一种方式）。\n\n这三类得分的总和就是这手牌的得分。\n\n例如，由 $4,5,5,5,6$ 组成的五张牌可以得到 $23$ 分：凑 $15$ 得到 $8$ 分（三种 $4$-$5$-$6$ 组合和一种 $5$-$5$-$5$ 组合），对子得到 $6$ 分（三个由 $5$ 组成的对子），顺子得到 $9$ 分（三个 $4$-$5$-$6$ 顺子）。五张牌 T,T,J,Q,Q 的得分为 $16$：对子得到 $4$ 分（T 的对子和 Q 的对子），顺子得到 $12$ 分（四个不同的 T-J-Q 顺子）。游戏中还有其他得分方式，但本题只使用上述三条规则。\n\n正如前面所说，普通的克里比奇牌游戏是在五张牌中寻找组合。但我们玩的可远远不止如此。你的任务是计算一手 $n$ 张牌的得分，其中 $n$ 可能远大于 $5$。\n\n## 输入格式\n\n输入首先给出一个整数 $n$（$5 \\leq n \\leq 100$），表示这手牌的张数。接下来给出 $n$ 个字符，均取自集合 `{A,2,3,4,5,6,7,8,9,T,J,Q,K}`，表示这 $n$ 张牌的点数。这些字符可能分布在一行或多行中，同一行中相邻两个字符之间用一个空格分隔。牌的点数不一定按顺序给出。注意，与标准扑克牌不同，同一点数的牌可能超过四张。\n\n## 输出格式\n\n输出这手 $n$ 张牌的总得分。",
+  "samples": [
+    {
+      "input": "5\n4 5 6 5 5\n",
+      "output": "23\n"
+    },
+    {
+      "input": "13\nA 2 3 4 5\n6 7 8 9 T\nJ Q K\n",
+      "output": "71\n"
+    },
+    {
+      "input": "10\n2 2 3 4 5 8 9 T J Q\n",
+      "output": "45\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:56:43.222Z",
+  "translatedAt": "2026-12-07T04:34:04.128Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

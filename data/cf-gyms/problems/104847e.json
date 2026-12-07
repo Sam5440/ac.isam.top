@@ -4,7 +4,7 @@
   "contestId": 104847,
   "index": "E",
   "title": "Raiffeisenbank Logistics",
-  "titleZh": null,
+  "titleZh": "莱​​夫艾森银行物流",
   "url": "https://codeforces.com/gym/104847/problem/E",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 512,
   "statementMd": "One of important business tasks for Raiffeisenbank is to improve the process of delivering cards, valuables, papers and so forth between banks, clients, pick-up points and other locations. You work in a pilot project that plans to revolutionize the world of delivery by using air drones and optimal routing algorithms.\n\nYou are now performing the very first tests at onsite training ground that consists of $n$ landing spots. There is a drone at spot $1$ and it needs to fly to spot $n$. Drone's remote control can run $m$ routing programs, the $i$-th program is able to move drone from spot $u_i$ to spot $v_i$ (if the drone is not at spot $u_i$, the program will do nothing), and it was written using $t_i$ version of your drone control library. As this is one of the first tests of your project you are not sure about compatibility of different versions of software, so each routing program you run (except for the very first) must have version of drone control library strictly greater, then the previous one.\n\nAfter looking at the code of routing programs you found out that you can make little changes there. In particular, you can take any program $i$ and swap its starting and destination spots. So, if the $i$-th program moves drone from spot $u_i$ to spot $v_i$, after the changes it will move from from spot $v_i$ to spot $u_i$. Library version $t_i$ will remain unchanged.\n\nNow you wonder, what is the minimum number of programs you need to change, so there will exist a sequence of programs $p_1, p_2, \\ldots, p_k$ that being run in this order moves drone from spot $1$ to spot $n$, and $t_{p_1} \\lt t_{p_2} \\lt t_{p_3} \\lt \\ldots \\lt t_{p_k}$.\n\n## Input\n\nThe first line of the input contains a single integer $t$ ($1 \\leq t \\leq 1000$) — the number of test cases. Then follow $t$ tests descriptions.\n\nEach test description starts with two integers $n$ and $m$ ($2 \\leq n \\leq 500\\,000$, $1 \\leq m \\leq 500\\,000$), the number of landing spots at the training ground and the number of routing programs respectively.\n\nThen follow $m$ lines, the $i$-th of them describes the $i$-th program with three integers $u_i$, $v_i$ and $t_i$ ($1 \\leq u_i, v_i \\leq n$, $1 \\leq t_i \\leq 10^9$), meaning this program moves drone from spot $u_i$ to spot $v_i$ and uses $t_i$-th version of drone control library.\n\nThere can be multiple programs with the same version of software. There can be multiple programs connecting the same pair of spots (in each direction). There can be programs that move drone from some spot to itself.\n\nIt is guaranteed that sum of $n$ over all tests won't exceed $500\\,000$. It is guaranteed that sum of $m$ over all tests won't exceed $500\\,000$.\n\n## Output\n\nIf there is no way to change programs and move drone from spot $1$ to spot $n$ obeying condition that every next program you run must have greater version of drone control library, print `-1` in the only line of the output.\n\nOtherwise, print the minimum number of programs you need to change to achieve the goal.",
-  "statementZhMd": null,
+  "statementZhMd": "莱夫艾森银行的一项重要业务任务，是改进银行卡、贵重物品、文件等物品在银行、客户、取件点及其他地点之间的配送流程。你参与了一个试点项目，计划利用无人机和最优路径规划算法，彻底改变配送行业。\n\n现在，你正在实地训练场进行最初的测试，训练场共有 $n$ 个起降点。一架无人机位于起降点 $1$，需要飞往起降点 $n$。无人机的遥控器可以运行 $m$ 个路径程序，第 $i$ 个程序能够将无人机从起降点 $u_i$ 移动到起降点 $v_i$（如果无人机不在起降点 $u_i$，该程序就不会执行任何操作），该程序使用无人机控制库的第 $t_i$ 个版本编写。由于这是项目最初的几次测试之一，你还不确定不同软件版本之间的兼容性，因此，除第一个运行的路径程序外，每个运行的路径程序所使用的无人机控制库版本都必须严格高于前一个程序。\n\n查看路径程序的代码后，你发现可以对它们做一些小改动。具体来说，你可以选择任意程序 $i$，交换它的起点和终点。也就是说，如果第 $i$ 个程序原本将无人机从起降点 $u_i$ 移动到起降点 $v_i$，修改后它就会将无人机从起降点 $v_i$ 移动到起降点 $u_i$。控制库版本 $t_i$ 保持不变。\n\n现在，你想知道最少需要修改多少个程序，才能存在一个程序序列 $p_1, p_2, \\ldots, p_k$，按此顺序运行这些程序后，可以将无人机从起降点 $1$ 移动到起降点 $n$，并且满足 $t_{p_1} \\lt t_{p_2} \\lt t_{p_3} \\lt \\ldots \\lt t_{p_k}$。\n\n## 输入格式\n\n输入的第一行包含一个整数 $t$（$1 \\leq t \\leq 1000$），表示测试用例的数量。接下来是 $t$ 组测试用例的描述。\n\n每组测试用例的描述以两个整数 $n$ 和 $m$（$2 \\leq n \\leq 500\\,000$，$1 \\leq m \\leq 500\\,000$）开始，分别表示训练场上的起降点数量和路径程序数量。\n\n接下来有 $m$ 行，第 $i$ 行用三个整数 $u_i$、$v_i$ 和 $t_i$（$1 \\leq u_i, v_i \\leq n$，$1 \\leq t_i \\leq 10^9$）描述第 $i$ 个程序，表示该程序将无人机从起降点 $u_i$ 移动到起降点 $v_i$，并使用无人机控制库的第 $t_i$ 个版本。\n\n可能有多个程序使用相同的软件版本。同一对起降点之间可能有多个程序（两个方向均可能有多个）。也可能存在将无人机从某个起降点移动到其自身的程序。\n\n保证所有测试用例的 $n$ 之和不超过 $500\\,000$。保证所有测试用例的 $m$ 之和不超过 $500\\,000$。\n\n## 输出格式\n\n如果无论怎样修改程序，都无法在满足每个后续运行的程序所使用的无人机控制库版本严格递增的条件下，将无人机从起降点 $1$ 移动到起降点 $n$，则在一行中输出 `-1`。\n\n否则，输出为实现目标所需修改的程序数量的最小值。",
   "samples": [
     {
       "input": "1\n4 3\n2 1 1\n2 3 2\n4 3 3\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T02:14:34.194Z"
+  "fetchedAt": "2026-12-07T02:14:34.194Z",
+  "translatedAt": "2026-12-07T03:27:40.373Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

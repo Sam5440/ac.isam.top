@@ -4,7 +4,7 @@
   "contestId": 104891,
   "index": "E",
   "title": "Inverse Topological Sort",
-  "titleZh": null,
+  "titleZh": "逆向拓扑排序",
   "url": "https://codeforces.com/gym/104891/problem/E",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 1000,
   "memoryLimitMb": 1024,
   "statementMd": "Bobo recently learned the concept of topological ordering. One day, he observed a directed acyclic graph (DAG) $G=(V,E)$ with $|V|=n$ vertices numbered from $1$ to $n$, and immediately wrote down on the paper two sequences $A=(a_1,a_2,\\dots,a_n)$ and $B=(b_1,b_2,\\dots,b_n)$, such that $A$ is the lexicographically smallest topological ordering of $G$, and $B$ is the lexicographically largest topological ordering of $G$.\n\nUnfortunately, now Bobo has forgotten what the original DAG $G$ looks like, and all he has is the two sequences $A$ and $B$. Can you help Bobo recover the original graph $G$? There might be multiple possible graphs corresponding to $A$ and $B$, or Bobo might write down the sequences incorrectly so that no valid graphs exist.\n\n**Refer to the note section for formal definitions of the underlined items**.\n\n## Input\n\nThe first line of input contains an integer $n$ $(1\\leq n\\leq 10^5)$, denoting the length of the two sequences.\n\nThe second line of input contains $n$ **pairwise distinct** integers $a_1,a_2,\\dots,a_n$ $(1\\leq a_i\\leq n)$, denoting the first sequence $A$.\n\nThe second line of input contains $n$ **pairwise distinct** integers $b_1,b_2,\\dots,b_n$ $(1\\leq b_i\\leq n)$, denoting the second sequence $B$.\n\n## Output\n\nIf there exists a directed graph $G$ that satisfies the condition, output \"Yes\" in the first line; otherwise, output \"No\" in the first line. You can output each letter in any case (lowercase or uppercase). For example, the strings \"yEs\", \"yes\", \"Yes\", and \"YES\" will all be considered as positive replies.\n\nIf your answer is \"Yes\", output an integer $m$ $(0\\leq m\\leq \\min(n(n-1)/2,10^6))$ in the first line. Then, in the following $m$ lines, output two integers $u,v$ $(1\\leq u, v\\leq n)$ each, denoting a directed edge $(u,v)$ in the graph $G$. The graph $G$ you output should satisfy that it is a directed acyclic graph, $A$ is the lexicographically smallest topological ordering of $G$, and $B$ is the lexicographically largest topological ordering of $G$. If multiple solutions exist, outputting any of them will be considered correct.\n\n**Note again that the graph you output must have no more than $10^6$ edges**. It can be shown that if there exists any valid graph, there exists a valid one with no more than $10^6$ edges.\n\n## Note\n\nHere, we provide formal definitions of some underlined items in the statement.\n\n- A topological ordering of a directed graph $G=(V,E)$ is a linear ordering (i.e., permutation) of its vertices such that for every directed edge $(u,v)\\in E$ from vertex $u$ to vertex $v$, $u$ comes before $v$ in the ordering. It can be shown that a directed graph admits at least one topological ordering if and only if it is **acyclic**.\n- For two sequences $A=(a_1,a_2,\\dots,a_n)$ and $B=(b_1,b_2,\\dots,b_n)$ with the same length $n$, $A$ is said to be lexicographically smaller than $B$ if and only if there exists some index $1\\leq i\\leq n$, such that\n- $a_i \\lt b_i$;\n  - $a_j=b_j$ for all $j \\lt i$.",
-  "statementZhMd": null,
+  "statementZhMd": "Bobo 最近学习了拓扑序的概念。一天，他看到了一张有向无环图（DAG）$G=(V,E)$，其中有 $|V|=n$ 个顶点，编号为 $1$ 到 $n$。他立即在纸上写下了两个序列 $A=(a_1,a_2,\\dots,a_n)$ 和 $B=(b_1,b_2,\\dots,b_n)$，其中 $A$ 是 $G$ 的字典序最小的拓扑序，$B$ 是 $G$ 的字典序最大的拓扑序。\n\n不幸的是，Bobo 现在已经忘记了原来的 DAG $G$ 是什么样子，手中只剩下两个序列 $A$ 和 $B$。你能帮助 Bobo 还原原图 $G$ 吗？可能有多张图与 $A$ 和 $B$ 对应，也可能 Bobo 记错了序列，导致不存在满足要求的图。\n\n**带下划线术语的形式化定义请参见说明部分**。\n\n## 输入格式\n\n输入的第一行包含一个整数 $n$ $(1\\leq n\\leq 10^5)$，表示两个序列的长度。\n\n输入的第二行包含 $n$ 个**两两不同**的整数 $a_1,a_2,\\dots,a_n$ $(1\\leq a_i\\leq n)$，表示第一个序列 $A$。\n\n输入的第二行包含 $n$ 个**两两不同**的整数 $b_1,b_2,\\dots,b_n$ $(1\\leq b_i\\leq n)$，表示第二个序列 $B$。\n\n## 输出格式\n\n如果存在满足条件的有向图 $G$，则在第一行输出 \"Yes\"；否则，在第一行输出 \"No\"。输出的每个字母均可使用大写或小写。例如，字符串 \"yEs\"、\"yes\"、\"Yes\" 和 \"YES\" 均会被视为肯定回答。\n\n如果你的答案是 \"Yes\"，则在第一行输出一个整数 $m$ $(0\\leq m\\leq \\min(n(n-1)/2,10^6))$。接下来 $m$ 行，每行输出两个整数 $u,v$ $(1\\leq u, v\\leq n)$，表示图 $G$ 中的一条有向边 $(u,v)$。你输出的图 $G$ 必须是有向无环图，且 $A$ 是 $G$ 的字典序最小的拓扑序，$B$ 是 $G$ 的字典序最大的拓扑序。如果存在多个解，输出任意一个均会被判定为正确。\n\n**再次注意，你输出的图不能超过 $10^6$ 条边**。可以证明，如果存在满足要求的图，就一定存在一张边数不超过 $10^6$ 的满足要求的图。\n\n## 说明\n\n下面给出题面中部分带下划线术语的形式化定义。\n\n- 有向图 $G=(V,E)$ 的一个拓扑序是其顶点的一个线性排列（即一个排列），满足：对于每条从顶点 $u$ 指向顶点 $v$ 的有向边 $(u,v)\\in E$，$u$ 在排列中都出现在 $v$ 之前。可以证明，一张有向图至少存在一个拓扑序，当且仅当它是**无环的**。\n- 对于两个长度同为 $n$ 的序列 $A=(a_1,a_2,\\dots,a_n)$ 和 $B=(b_1,b_2,\\dots,b_n)$，称 $A$ 的字典序小于 $B$，当且仅当存在某个下标 $1\\leq i\\leq n$，使得\n- $a_i \\lt b_i$；\n  - 对所有 $j \\lt i$，都有 $a_j=b_j$。",
   "samples": [
     {
       "input": "3\n1 2 3\n1 2 3\n",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:55:07.002Z"
+  "fetchedAt": "2026-12-07T01:55:07.002Z",
+  "translatedAt": "2026-12-07T03:03:55.713Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,26 @@
+{
+  "id": "106139i",
+  "platform": "cf-gyms",
+  "contestId": 106139,
+  "index": "I",
+  "title": "Tearing Paper",
+  "titleZh": "撕纸",
+  "url": "https://codeforces.com/gym/106139/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "**The English statement was translated by AI and may be slightly different from the original Chinese statement. Please refer to the Chinese statement if you have any questions.**\n\nAlice has a sheet of paper; some region on the paper contains important information, but the paper was torn into two pieces by Bob. Assuming the tear is random, Alice wants to know the probability that the important information is completely preserved in one of the two halves.\n\nFormally:\n\nThere is an $n\\times m$ sheet of paper on the plane, and the coordinate system partitions it into unit square grid cells. There is a \"critical region\" on the paper — a closed rectangle with vertices $(a,b)$, $(a,d)$, $(c,d)$, $(c,b)$, where\n\n$$ 0 \\leq a \\lt c \\leq n,\\quad 0 \\leq b \\lt d \\leq m. $$\n\nNow Bob will tear the paper along a \"legal path\" from $(0,0)$ to $(n,m)$, and this path is chosen uniformly at random among all legal paths. A legal path means a lattice path from $(0,0)$ to $(n,m)$ where each step is either to the right (increase $x$ by $1$) or up (increase $y$ by $1$). Such a path necessarily divides the whole sheet into a \"upper-left\" part and a \"lower-right\" part. For convenience, a path that leaves one part empty is also considered legal.\n\nWe care whether the critical region is cut by this tearing path. If the entire closed rectangle of the critical region lies exactly on one side of the path (either entirely in the \"upper-left\" part or entirely in the \"lower-right\" part), we say the \"critical region remains intact\"; otherwise, it is considered cut by the tearing path.\n\nWe ask: among all possible legal paths, what is the probability that the \"critical region remains intact\"? Give the result modulo $998244353$ $^{\\dagger}$.\n\n$^{\\dagger}$ Formally, let $M = 998\\,244\\,353$. It can be shown the answer can be expressed as a reduced fraction $\\frac{p}{q}$ with integers $p,q$ and $q \\not\\equiv 0\\pmod{M}$. Output the integer $p\\cdot q^{-1}\\bmod M$. In other words, output an integer $x$ with $0\\le x \\lt M$ such that $x\\cdot q \\equiv p \\pmod{M}$.\n\n## Input\n\nEach test file contains multiple test cases. The first line contains the number of test cases $T$ ($1 \\leq T \\leq 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains six integers $n, m, a, b, c, d$ ($1 \\leq n \\leq 10^3, 1 \\leq m \\leq 10^6$, $0 \\leq a \\lt c \\leq n$, $0 \\leq b \\lt d \\leq m$), with meanings as described above.\n\n## Output\n\nFor each test case, output one integer on a separate line — the value of the probability that the \"critical region remains intact\" modulo $998244353$.\n\n## Note\n\nIn the first sample test case, the critical region has size $1 \\times 1$. It can never be split by any tearing path, so the probability that it remains intact is $1$.\n\nIn the second sample test case, the critical region has size $3 \\times 3$, i.e. it is the entire sheet. Since the tearing path always divides the sheet into two nonempty parts unless one part is empty, the probability that the critical region remains intact is $\\frac{2}{20}$, i.e. $\\frac{1}{10}$.\n\nIn the third sample test case, the probability that the critical region remains intact is $\\frac{8}{20}$, i.e. $\\frac{2}{5}$.",
+  "statementZhMd": "**英文题面由 AI 翻译，可能与中文原题面略有差异。如有疑问，请以中文题面为准。**\n\nAlice 有一张纸，纸上的某个区域包含重要信息，但 Bob 将这张纸撕成了两部分。假设撕纸的路径是随机的，Alice 想知道重要信息完整保留在其中一部分中的概率。\n\n形式化地：\n\n平面上有一张 $n\\times m$ 的纸，坐标系将其划分为若干单位正方形网格。纸上有一个“关键区域”——一个闭矩形，其顶点为 $(a,b)$、$(a,d)$、$(c,d)$、$(c,b)$，其中\n\n$$ 0 \\leq a \\lt c \\leq n,\\quad 0 \\leq b \\lt d \\leq m. $$\n\n现在，Bob 将沿着一条从 $(0,0)$ 到 $(n,m)$ 的“合法路径”撕开这张纸，且这条路径从所有合法路径中等概率随机选取。合法路径是指从 $(0,0)$ 到 $(n,m)$ 的格点路径，每一步只能向右（使 $x$ 增加 $1$）或向上（使 $y$ 增加 $1$）。这样的路径必然将整张纸划分为“左上”和“右下”两部分。为方便起见，使其中一部分为空的路径也视为合法路径。\n\n我们关心关键区域是否会被这条撕纸路径切开。如果关键区域的整个闭矩形恰好位于路径的同一侧（即完全位于“左上”部分或完全位于“右下”部分），则称“关键区域保持完整”；否则，认为它被撕纸路径切开。\n\n求：在所有可能的合法路径中，“关键区域保持完整”的概率是多少？请输出答案对 $998244353$ 取模的结果 $^{\\dagger}$。\n\n$^{\\dagger}$ 形式化地，令 $M = 998\\,244\\,353$。可以证明，答案可以表示为最简分数 $\\frac{p}{q}$，其中 $p,q$ 为整数，且 $q \\not\\equiv 0\\pmod{M}$。请输出整数 $p\\cdot q^{-1}\\bmod M$。换言之，输出一个整数 $x$，满足 $0\\le x \\lt M$ 且 $x\\cdot q \\equiv p \\pmod{M}$。\n\n## 输入格式\n\n每个测试文件包含多组测试数据。第一行包含测试数据组数 $T$（$1 \\leq T \\leq 10^4$）。接下来是各组测试数据的描述。\n\n每组测试数据的第一行包含六个整数 $n, m, a, b, c, d$（$1 \\leq n \\leq 10^3, 1 \\leq m \\leq 10^6$，$0 \\leq a \\lt c \\leq n$，$0 \\leq b \\lt d \\leq m$），含义如上所述。\n\n## 输出格式\n\n对于每组测试数据，单独一行输出一个整数，表示“关键区域保持完整”的概率对 $998244353$ 取模的结果。\n\n## 说明\n\n在第一组样例中，关键区域的大小为 $1 \\times 1$。任何撕纸路径都无法将其切开，因此它保持完整的概率为 $1$。\n\n在第二组样例中，关键区域的大小为 $3 \\times 3$，即整张纸。除非其中一部分为空，否则撕纸路径总会将纸分成两个非空部分，因此关键区域保持完整的概率为 $\\frac{2}{20}$，即 $\\frac{1}{10}$。\n\n在第三组样例中，关键区域保持完整的概率为 $\\frac{8}{20}$，即 $\\frac{2}{5}$。",
+  "samples": [
+    {
+      "input": "3\n3 3 1 1 2 2\n3 3 0 0 3 3\n3 3 0 1 3 2\n",
+      "output": "1\n299473306\n199648871\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:26:03.875Z",
+  "translatedAt": "2026-12-07T04:31:43.938Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

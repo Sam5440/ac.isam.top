@@ -4,7 +4,7 @@
   "contestId": 104891,
   "index": "C",
   "title": "Bladestorm",
-  "titleZh": null,
+  "titleZh": "剑刃风暴",
   "url": "https://codeforces.com/gym/104891/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 4000,
   "memoryLimitMb": 1024,
   "statementMd": "In Hearthstone, *Bladestorm* is a strong warrior-class spell card, as shown below. Its effect is to deal one damage to all minions until one minion dies.\n\n![image](https://espresso.codeforces.com/f4b1404db0b94183df88cb428eccb1a2b865dc61.png)\n\nIn real-game situations, Bladestorm itself cannot deal with complicated boards, so it is usually used together with some other area-of-effect spells. Now Bobo is playing the warrior class in Hearthstone, and his opponent plays minions with **pairwise distinct** health points $a_1,a_2,\\dots,a_n$ $(1\\leq a_i\\leq n)$ sequentially. Bobo has an infinite amount of Bladestorm and spells that can deal $k$ damages to all minions, and we assume that he may play arbitrary of them in any order. He wonders, each time the opponent plays a minion, what is the minimum number of spells he needs to play to remove all minions on board?\n\nFormally, for each $i=1,2,\\dots,n$, let $S_i=\\{a_1,a_2,\\dots,a_i\\}$ be the set including the health points of the first $i$ minions. Bobo wants to compute $\\text{ans}_i$, which is the minimum number of the following operations to perform to make $S_i$ empty:\n\n- *Play Bladestorm.*\n- Set $x\\gets x-1$ for each $x\\in S_i$\n  - If $S_i$ contains at least one $0$, erase all $0$s in $S_i$ and end this operation. Otherwise, goto step 1.\n- *Play a normal area of effect.* Set $x\\gets x-k$ for each $x\\in S_i$ and erase all elements not greater than $0$ in $S_i$.\n\n## Input\n\nThis problem contains multiple test cases. The first line of input contains an integer $T$ $(1\\leq T \\leq 50\\,000)$, denoting the number of test cases.\n\nFor each test case, the first line of input contains two integers $n,k$ $(1\\leq k\\leq n\\leq 10^5)$, denoting the number of minions your opponent plays and the damage of the normal area-of-effect.\n\nThen, one line containing $n$ **pairwise distinct** integers $a_1,a_2,\\dots,a_n$ $(1\\leq a_i\\leq n)$ follows, denoting the health of each minion the opponent plays sequentially.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $5\\cdot 10^5$.\n\n## Output\n\nFor each test case, output $n$ integers $\\text{ans}_1,\\text{ans}_2,\\dots,\\text{ans}_n$ in one line, where the $i$-th $(1\\leq i\\leq n)$ integer denotes the minimum number of spells Bobo needs to play to remove all minions on board after the opponent plays the first $i$ minions.",
-  "statementZhMd": null,
+  "statementZhMd": "在《炉石传说》中，*剑刃风暴*是一张强力的战士职业法术牌，如下图所示。它的效果是对所有随从造成 1 点伤害，直到有一个随从死亡。\n\n![image](https://espresso.codeforces.com/f4b1404db0b94183df88cb428eccb1a2b865dc61.png)\n\n在实际对局中，单靠剑刃风暴无法处理复杂的场面，因此通常会搭配其他范围伤害法术使用。现在，Bobo 正在《炉石传说》中使用战士职业，对手依次打出生命值**两两不同**的随从 $a_1,a_2,\\dots,a_n$ $(1\\leq a_i\\leq n)$。Bobo 有无限数量的剑刃风暴和能够对所有随从造成 $k$ 点伤害的法术，并且可以按任意顺序使用它们。他想知道，每当对手打出一个随从后，他至少需要使用多少张法术才能移除场上的所有随从？\n\n形式化地，对于每个 $i=1,2,\\dots,n$，令 $S_i=\\{a_1,a_2,\\dots,a_i\\}$ 表示前 $i$ 个随从的生命值组成的集合。Bobo 想计算 $\\text{ans}_i$，即执行以下操作使 $S_i$ 变为空集所需的最少操作次数：\n\n- *使用剑刃风暴。*\n- 对 $S_i$ 中的每个 $x$，令 $x\\gets x-1$。\n  - 如果 $S_i$ 中至少有一个 $0$，则从 $S_i$ 中删除所有 $0$，并结束本次操作。否则，返回步骤 1。\n- *使用普通范围伤害法术。* 对 $S_i$ 中的每个 $x$，令 $x\\gets x-k$，并从 $S_i$ 中删除所有不大于 $0$ 的元素。\n\n## 输入格式\n\n本题包含多组测试数据。输入的第一行包含一个整数 $T$ $(1\\leq T \\leq 50\\,000)$，表示测试数据组数。\n\n对于每组测试数据，第一行包含两个整数 $n,k$ $(1\\leq k\\leq n\\leq 10^5)$，分别表示对手打出的随从数量和普通范围伤害法术的伤害值。\n\n接下来一行包含 $n$ 个**两两不同**的整数 $a_1,a_2,\\dots,a_n$ $(1\\leq a_i\\leq n)$，依次表示对手打出的每个随从的生命值。\n\n保证所有测试数据中 $n$ 的总和不超过 $5\\cdot 10^5$。\n\n## 输出格式\n\n对于每组测试数据，在一行中输出 $n$ 个整数 $\\text{ans}_1,\\text{ans}_2,\\dots,\\text{ans}_n$，其中第 $i$ 个 $(1\\leq i\\leq n)$ 整数表示对手打出前 $i$ 个随从后，Bobo 移除场上所有随从所需使用的最少法术数量。",
   "samples": [
     {
       "input": "3\n7 2\n4 7 3 6 1 2 5\n11 3\n10 7 4 9 6 8 5 1 3 2 11\n9 2\n1 2 3 7 8 9 4 5 6\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:54:59.674Z"
+  "fetchedAt": "2026-12-07T01:54:59.674Z",
+  "translatedAt": "2026-12-07T03:03:25.352Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

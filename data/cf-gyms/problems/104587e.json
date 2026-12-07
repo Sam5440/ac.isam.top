@@ -1,0 +1,30 @@
+{
+  "id": "104587e",
+  "platform": "cf-gyms",
+  "contestId": 104587,
+  "index": "E",
+  "title": "Over the Hill, Part 1",
+  "titleZh": "翻越山丘，第 1 部分",
+  "url": "https://codeforces.com/gym/104587/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Hill encryption (devised by mathematician Lester S. Hill in 1929) is a technique that makes use of matrices and modular arithmetic. It is ideally used with an alphabet that has a prime number of characters, so we'll use the $37$ character alphabet `A, B, $\\ldots$, Z, 0, 1, $\\ldots$, 9,` and the space character. The steps involved are the following:\n\n1. Replace each character in the initial text (the *plaintext*) with the substitution `A$\\rightarrow 0$, B$\\rightarrow 1$, $\\ldots$, (space)$ \\rightarrow 36$`. If the plaintext is `ATTACK AT DAWN` this becomes  $0\\ 19\\ 19\\ 0\\ 2\\ 10\\ 36\\ 0\\ 19\\ 36\\ 3\\ 0\\ 22\\ 13$\n2. Group these number into three-component vectors, padding with spaces at the end if necessary. After this step we have ![image](https://espresso.codeforces.com/ac78cbcdbf9629cc796e1bccbd0340a1ca2fa80b.png)\n3. Multiply each of these vectors by a predetermined $3 \\times 3$ encryption matrix using modulo $37$ arithmetic. If the encryption matrix is ![image](https://espresso.codeforces.com/4f99b058573338722f94b0aca5cd589dc161a141.png) then the first vector is transformed as follows: ![image](https://espresso.codeforces.com/0c33607b3bd0301a6505c0fba062b9c4af51eec3.png)\n4. After multiplying all the vectors by the encryption matrix, convert the resulting values back to the $37$-character alphabet and concatenate the results to obtain the encrypted *ciphertext*. In our example the ciphertext is `FPLSFA4SUK2W9K3`.\n\nThis method can be generalized to work with any $n \\times n$ encryption matrix in which case the initial plaintext is broken up into vectors of length $n$. For this problem you will be given an encryption matrix and a plaintext and must compute the corresponding ciphertext.\n\n## Input\n\nInput begins with a line containing a positive integer $n \\leq 10$ indicating the size of the matrix and the vectors to use in the encryption. After this are $n$ lines each containing $n$ non-negative integers specifying the encryption matrix. After this is a single line containing the plaintext consisting only of characters in the $37$-character alphabet specified above.\n\n## Output\n\nOutput the corresponding ciphertext on a single line.",
+  "statementZhMd": "Hill 加密（由数学家 Lester S. Hill 于 1929 年提出）是一种利用矩阵和模运算的加密方法。它最适合使用字符数为素数的字符集，因此我们使用包含 $37$ 个字符的字符集：`A, B, $\\ldots$, Z, 0, 1, $\\ldots$, 9,` 以及空格字符。加密步骤如下：\n\n1. 按照映射 `A$\\rightarrow 0$, B$\\rightarrow 1$, $\\ldots$, (space)$ \\rightarrow 36$`，将原始文本（*明文*）中的每个字符替换为对应的数值。如果明文为 `ATTACK AT DAWN`，则替换后得到 $0\\ 19\\ 19\\ 0\\ 2\\ 10\\ 36\\ 0\\ 19\\ 36\\ 3\\ 0\\ 22\\ 13$\n2. 将这些数值每三个分为一组，组成三维向量，必要时在末尾补上空格。完成这一步后，得到 ![image](https://espresso.codeforces.com/ac78cbcdbf9629cc796e1bccbd0340a1ca2fa80b.png)\n3. 使用预先确定的 $3 \\times 3$ 加密矩阵乘以每个向量，所有运算均对 $37$ 取模。如果加密矩阵为 ![image](https://espresso.codeforces.com/4f99b058573338722f94b0aca5cd589dc161a141.png)，则第一个向量的变换过程如下：![image](https://espresso.codeforces.com/0c33607b3bd0301a6505c0fba062b9c4af51eec3.png)\n4. 用加密矩阵乘以所有向量后，将得到的数值转换回上述包含 $37$ 个字符的字符集中的字符，并依次拼接，得到加密后的*密文*。在本例中，密文为 `FPLSFA4SUK2W9K3`。\n\n这种方法可以推广到任意 $n \\times n$ 的加密矩阵，此时需要将原始明文分成长度为 $n$ 的向量。本题给定一个加密矩阵和一段明文，你需要计算对应的密文。\n\n## 输入格式\n\n输入的第一行包含一个正整数 $n \\leq 10$，表示加密所用矩阵的大小和向量的长度。接下来有 $n$ 行，每行包含 $n$ 个非负整数，表示加密矩阵。随后一行包含明文，明文仅由上述包含 $37$ 个字符的字符集中的字符组成。\n\n## 输出格式\n\n在一行中输出对应的密文。",
+  "samples": [
+    {
+      "input": "3\n30 1 9\n4 23 7\n5 9 13\nATTACK AT DAWN\n",
+      "output": "FPLSFA4SUK2W9K3\n"
+    },
+    {
+      "input": "6\n26 11 23 14 13 16\n6 7 32 4 29 29\n26 19 30 10 30 11\n6 28 23 5 24 23\n6 24 1 27 24 20\n13 9 32 18 20 18\nMY HOVERCRAFT IS FULL OF EELS\n",
+      "output": "W4QVBO0NJG5 Y76H5A6XHR11BV670Z\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:58:50.606Z",
+  "translatedAt": "2026-12-07T04:36:14.841Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 105112,
   "index": "I",
   "title": "Isolated Island",
-  "titleZh": null,
+  "titleZh": "孤岛",
   "url": "https://codeforces.com/gym/105112/problem/I",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 8000,
   "memoryLimitMb": 1024,
   "statementMd": "On a small island far far away, a handful of old men live isolated from the rest of the world. The entire island is divided into plots of land by fences, and each old man owns a single plot of land bounded by fences on all sides. (The region outside all fences is the ocean.) Each of the inhabitants needs fish to survive and the only place where they can fish is the ocean surrounding them. Since not every plot of land is connected to the ocean, some of the men might need to pass through the land of others before being able to fish. The men can cross a single fence at a time, but cannot go through fenceposts or locations where fences intersect.\n\nUnfortunately, the old men are greedy. They demand one fish each time a person wants to enter their land. Since they do not want to lose too much fish to the others, every old man chooses a route that minimizes the number of fish he has to pay to get to the ocean.\n\nOver the years, this has led to rivalry between the old men. Each man hates all other men who have to pay less than him to reach the ocean. Two men only like each other if they have to pay the same amount of fish to reach the ocean.\n\n![image](https://espresso.codeforces.com/22c1c6a21431fe105918aa7e8ad68f80d5bfa407.png) ![image](https://espresso.codeforces.com/65cb4904528416410fc64999947f198cf8bc0139.png) ![image](https://espresso.codeforces.com/4545b6f6da57f18686594cbcc9ceef2832a1d229.png) Figure I.1: Illustrations of the first three Sample Inputs. In Sample Input 1, every man has direct access to the ocean, so they all like each other. In Sample Input 2, there does not exist a pair of neighbours who like each other, because the man living in the middle needs to pay one fish, whereas all of his neighbours do not have to pay any fish to reach the ocean. In Sample Input 3, there are six men, some of whom are friendly neighbours.\n\nThe natural question which now occurs is: are there some old men on this island who are neighbours (owning land on opposite sides of a single fence) and like each other? See Figure I.1 for two islands with opposite answers to this question.\n\n## Input\n\nThe input consists of:\n\n- One line with an integer $n$ ($3 \\le n \\le 1000$), the number of fences.\n- $n$ lines, each with four integers $x_1$, $y_1$, $x_2$, and $y_2$ ($\\left|x_1\\right|, \\left|y_1\\right|, \\left|x_2\\right|, \\left|y_2\\right|\\leq 10^6$, $(x_1,y_1)\\neq(x_2,y_2)$), indicating a straight fence between fenceposts at $(x_1,y_1)$ and $(x_2, y_2)$.\n\nNote that fences may intersect internally, and that three or more fences may intersect in the same location.\n\nIt is guaranteed that any two fences intersect only in at most one point. Furthermore, after crossing a single fence, one always ends up in a different region. All regions together form a single island, where any region can be reached from any other region.\n\n## Output\n\nIf there exists a pair of neighbours who like each other, then output \"`yes`\". Otherwise, output \"`no`\".",
-  "statementZhMd": null,
+  "statementZhMd": "在一座遥远的小岛上，住着几位与世隔绝的老人。整座岛被围栏划分成若干块土地，每位老人都拥有其中一块四周由围栏围住的土地。（所有围栏之外的区域是海洋。）每位居民都需要靠鱼维生，而他们唯一能捕鱼的地方就是周围的海洋。由于并非每块土地都与海洋相邻，有些老人可能需要穿过其他人的土地才能去捕鱼。老人们每次只能跨过一道围栏，不能穿过围栏的立柱或围栏的交点。\n\n不幸的是，这些老人都很贪婪。每当有人想进入他们的土地时，他们都会索要一条鱼。由于不想把太多的鱼交给别人，每位老人都会选择一条到达海洋所需支付鱼的数量最少的路线。\n\n多年来，这使老人们之间产生了矛盾。每位老人都讨厌那些到达海洋所需支付的鱼比自己少的人。只有当两位老人到达海洋所需支付的鱼的数量相同时，他们才会彼此喜欢。\n\n![image](https://espresso.codeforces.com/22c1c6a21431fe105918aa7e8ad68f80d5bfa407.png) ![image](https://espresso.codeforces.com/65cb4904528416410fc64999947f198cf8bc0139.png) ![image](https://espresso.codeforces.com/4545b6f6da57f18686594cbcc9ceef2832a1d229.png) 图 I.1：前三个样例输入的示意图。在样例输入 1 中，每位老人都能直接到达海洋，因此他们都彼此喜欢。在样例输入 2 中，不存在一对彼此喜欢的邻居，因为住在中间的老人需要支付一条鱼，而他的所有邻居到达海洋都不需要支付任何鱼。在样例输入 3 中，共有六位老人，其中有些是友好的邻居。\n\n现在，一个自然的问题是：岛上是否存在两位既是邻居（各自的土地位于同一道围栏的两侧），又彼此喜欢的老人？图 I.1 展示了对这个问题有着相反答案的两座岛。\n\n## 输入格式\n\n输入包含：\n\n- 一行一个整数 $n$（$3 \\le n \\le 1000$），表示围栏的数量。\n- $n$ 行，每行包含四个整数 $x_1$、$y_1$、$x_2$ 和 $y_2$（$\\left|x_1\\right|, \\left|y_1\\right|, \\left|x_2\\right|, \\left|y_2\\right|\\leq 10^6$，$(x_1,y_1)\\neq(x_2,y_2)$），表示位于 $(x_1,y_1)$ 和 $(x_2, y_2)$ 的两根立柱之间的一道直线围栏。\n\n注意，围栏可能在内部相交，并且三道或更多围栏可能相交于同一点。\n\n保证任意两道围栏至多相交于一个点。此外，每跨过一道围栏，都一定会进入另一个区域。所有区域共同构成一座岛，从任意区域都可以到达其他任意区域。\n\n## 输出格式\n\n如果存在一对彼此喜欢的邻居，输出「`yes`」。否则，输出「`no`」。",
   "samples": [
     {
       "input": "6\n-3 -3 0 3\n-3 -3 0 0\n-3 -3 3 -3\n0 0 0 3\n0 0 3 -3\n0 3 3 -3\n",
@@ -32,5 +32,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:50:18.796Z"
+  "fetchedAt": "2026-12-07T01:50:18.796Z",
+  "translatedAt": "2026-12-07T02:51:43.263Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

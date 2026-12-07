@@ -1,0 +1,26 @@
+{
+  "id": "104713j",
+  "platform": "cf-gyms",
+  "contestId": 104713,
+  "index": "J",
+  "title": "Roof Escape",
+  "titleZh": "屋顶逃生",
+  "url": "https://codeforces.com/gym/104713/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Escaping from the police over city roofs is often tricky and the gangsters have to be trained properly. To keep up with current AI trends in criminality, they are developing a general computerized model of escape paths.\n\nIn the model, the city area where the escape happens is modeled as a 3D grid made of rectangular cuboids with square bases forming a 2D grid on flat ground. Each cuboid represents a block of houses. Top face of a cuboid is called a roof. In the model, all distances between adjacent blocks are reduced to $0$. The path of escaping gangsters is modeled as a polyline – a sequence of straight horizontal and vertical segments where the end point of one segment is the start point of the next segment. The basic path properties are:\n\n- Each point on the path is on the surface of at least one block.\n- No part of the path is in the interior of any block.\n- The height of any point on the path is bigger than or equal to the lowest height of roofs of all blocks to which surface the point belongs.\n- The path starts and ends in the center of a block roof.\n- The sum over the lengths of horizontal segments of the path is minimum possible.\n\nIt may happen that two consecutive segments on the path share common points. This stems from the fact that the path models a real behavior of a person moving over physical obstacles. Thus an additional path rule also holds:\n\n- Let $P$ be a point on the path. If there is a point $Q$ directly above $P$, and $Q$ belongs to at least two blocks, then the point $Q$ is on the path.\n\nThe total length of the escape path should be carefully calculated in the model.\n\n![image](https://espresso.codeforces.com/f28b7a044b6ce2bf54da7bf47642b2ef27c0275b.png)\n\n## Input\n\nThe first line of the input contains six positive integers $W, H, S_x, S_y, E_x, E_y$ ($1 \\leq W \\cdot H \\leq 10^5$, $1 \\leq S_x, E_x \\leq W$, $1 \\leq S_y, E_y \\leq H$). $W$ and $H$ are even integers representing the dimensions of the grid base in meters, integers Sx, Sy denote starting coordinates of the escape path and Ex, Ey denote coordinates of the end.\n\nEach of the next $H/2$ lines contains $W/2$ integers, the $i$-th integer on $j$-th line is the height of the corresponding block $T_{i,j}$ in meters ($0 \\leq T_{i,j} \\leq 10^3$). Each grid block base is a square with dimensions of $2 \\times 2$ meters in the model.\n\n## Output\n\nPrint the length of the escape path. The difference between the printed length and the exact length must be less than $10^{-4}$.\n\n## Note\n\nThe sample input with its solution is shown on the picture above.",
+  "statementZhMd": "在城市的屋顶间逃避警察的追捕往往并不容易，因此歹徒必须接受充分的训练。为了跟上犯罪活动中当前的 AI 潮流，他们正在开发一个通用的计算机模型，用于模拟逃生路径。\n\n在这个模型中，逃生所在的城市区域被建模为一个三维网格，由底面为正方形的长方体组成，这些底面在平坦的地面上构成一个二维网格。每个长方体代表一个街区。长方体的顶面称为屋顶。在模型中，所有相邻街区之间的距离都被缩减为 $0$。歹徒的逃生路径被建模为一条折线，即由水平和竖直线段组成的序列，其中每条线段的终点都是下一条线段的起点。路径具有以下基本性质：\n\n- 路径上的每个点都位于至少一个街区的表面上。\n- 路径的任何部分都不能位于任何街区的内部。\n- 对于路径上的任意一点，考虑所有表面包含该点的街区，该点的高度必须大于或等于这些街区屋顶高度的最小值。\n- 路径的起点和终点均位于某个街区屋顶的中心。\n- 路径中所有水平线段的长度之和尽可能小。\n\n路径中相邻的两条线段可能存在重合部分。这是因为该路径模拟了人在实际障碍物上移动时的真实行为。因此，路径还必须满足以下附加规则：\n\n- 设 $P$ 为路径上的一点。如果在 $P$ 的正上方存在一点 $Q$，且 $Q$ 属于至少两个街区，那么点 $Q$ 也必须在路径上。\n\n需要在模型中精确计算逃生路径的总长度。\n\n![image](https://espresso.codeforces.com/f28b7a044b6ce2bf54da7bf47642b2ef27c0275b.png)\n\n## 输入格式\n\n输入的第一行包含六个正整数 $W, H, S_x, S_y, E_x, E_y$（$1 \\leq W \\cdot H \\leq 10^5$，$1 \\leq S_x, E_x \\leq W$，$1 \\leq S_y, E_y \\leq H$）。$W$ 和 $H$ 是偶数，表示网格底面的尺寸，单位为米；整数 Sx、Sy 表示逃生路径起点的坐标，Ex、Ey 表示终点的坐标。\n\n接下来的 $H/2$ 行，每行包含 $W/2$ 个整数，第 $j$ 行的第 $i$ 个整数表示对应街区 $T_{i,j}$ 的高度，单位为米（$0 \\leq T_{i,j} \\leq 10^3$）。在模型中，每个网格街区的底面都是尺寸为 $2 \\times 2$ 米的正方形。\n\n## 输出格式\n\n输出逃生路径的长度。输出值与精确值之间的差的绝对值必须小于 $10^{-4}$。\n\n## 说明\n\n上图展示了样例输入及其对应的解。",
+  "samples": [
+    {
+      "input": "8 8 1 7 7 1\n2 3 2 0\n2 1 1 2\n1 2 0 0\n0 0 0 1\n",
+      "output": "14.485281374238\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:53:08.077Z",
+  "translatedAt": "2026-12-07T04:08:17.813Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

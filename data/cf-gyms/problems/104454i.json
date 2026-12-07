@@ -1,0 +1,26 @@
+{
+  "id": "104454i",
+  "platform": "cf-gyms",
+  "contestId": 104454,
+  "index": "I",
+  "title": "Problem 3n+1",
+  "titleZh": "3n+1 问题",
+  "url": "https://codeforces.com/gym/104454/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2500,
+  "memoryLimitMb": 256,
+  "statementMd": "In 1932, Lothar Collatz formulated a seemingly simple problem that has not been solved yet. Suppose we have some number $ n $, then if it is even, we divide it by $2$, and if it is odd - multiply it by $3$ and add one. Let's call this transformation a Collatz step. The hypothesis, which has not been proven, states that after a certain number of steps, any integer turns into one. For all numbers up to $ 10^{22} $, it is proved to be true.\n\nDenote by $ t(n) $ the number of steps necessary for the number $ n $ to turn into one, and write down the consecutive values $ t(1), t(2), t(3), \\dots $: $ 0, 1, 7, 2, 5, 8, 16, 3, 19, 6, 14, 9, 9, 17, 17, 4, 12, 20, 20, \\dots $\n\nAnalyzing the given sequence, you can find that it very often contains pairs of identical values, so that $ t(i) = t(i + 1) $. According to some estimates, up to half of the sequence elements form such pairs. There are also longer segments of repeating values, for example, the first triple occurs already at $28$-th place $ t(28) = t(29) = t(30) = 18 $.\n\nWrite a program that, on an interval of length $ w $, starting with the element $ s $, finds the longest segment of the same values $ t() $. If there are several such segments, then you need to find the leftmost of them (with the minimum first element). Elements falling outside the range $ [s, s + w - 1] $ are not taken into account.\n\n## Input\n\nA single line contains two integers $ s $ ($ 1 \\leq s \\leq 10^{10} $) and $ w $ ($ 1 \\leq w \\leq 10^6 $) separated by a space.\n\n## Output\n\nIn a single line print two integers separated by a space: $ l $ is the length of the segment, $ x $ is its beginning. The segment $ [x, x + l - 1] $ must belong entirely to the interval $ [s, s + w - 1] $.\n\n## Note\n\nOn a segment of $50$ numbers starting with $1$, there are 6 pairs: $ t(12) = t(13) $, $ t(14) = t(15) $, $ t(18) = t(19) $, $ t(20) = t(21) $, $ t(22) = t(23) $, $ t(34) = t(35) $ and $3$ triples: $ t(28) = t(29) = t(30) $, $ t(36) = t(37) = t(38) $, $ t(44) = t(45) = t(46) $. From the triple $ t(49) = t(50) = t(51) $, only $2$ values fall into the interval, forming a \"virtual\" pair $ t(49) = t(50) $. The leftmost of the triples is the triple that starts at $ 28 $.",
+  "statementZhMd": "1932 年，Lothar Collatz 提出了一个看似简单、至今仍未解决的问题。假设有一个数 $ n $，如果它是偶数，就将它除以 $2$；如果它是奇数，就将它乘以 $3$ 再加一。我们将这样的变换称为一次 Collatz 操作。尚未得到证明的猜想指出，任何整数经过一定次数的操作后都会变成一。目前，已验证所有不超过 $ 10^{22} $ 的数都满足这一猜想。\n\n用 $ t(n) $ 表示数 $ n $ 变成一所需的操作次数，并依次写出 $ t(1), t(2), t(3), \\dots $ 的值：$ 0, 1, 7, 2, 5, 8, 16, 3, 19, 6, 14, 9, 9, 17, 17, 4, 12, 20, 20, \\dots $\n\n分析这个序列可以发现，其中经常出现两个相邻的值相同的情况，即 $ t(i) = t(i + 1) $。据某些估计，序列中多达一半的元素会组成这样的数对。此外，还存在更长的连续相等段，例如，第一个连续三个值相等的段早在第 $28$ 个位置就出现了：$ t(28) = t(29) = t(30) = 18 $。\n\n请编写一个程序，在从元素 $ s $ 开始、长度为 $ w $ 的区间内，找出 $ t() $ 值相同的最长连续段。如果有多个这样的段，则找出最靠左的一段（即起始元素最小的一段）。不计入范围 $ [s, s + w - 1] $ 之外的元素。\n\n## 输入格式\n\n一行包含两个整数 $ s $（$ 1 \\leq s \\leq 10^{10} $）和 $ w $（$ 1 \\leq w \\leq 10^6 $），以空格分隔。\n\n## 输出格式\n\n在一行中输出两个以空格分隔的整数：$ l $ 表示连续段的长度，$ x $ 表示其起始位置。连续段 $ [x, x + l - 1] $ 必须完全包含在区间 $ [s, s + w - 1] $ 内。\n\n## 说明\n\n在从 $1$ 开始的 $50$ 个数中，有 6 对相邻的值相等：$ t(12) = t(13) $、$ t(14) = t(15) $、$ t(18) = t(19) $、$ t(20) = t(21) $、$ t(22) = t(23) $、$ t(34) = t(35) $，以及 $3$ 个连续三个值相等的段：$ t(28) = t(29) = t(30) $、$ t(36) = t(37) = t(38) $、$ t(44) = t(45) = t(46) $。对于连续三个值相等的段 $ t(49) = t(50) = t(51) $，其中只有 $2$ 个值位于区间内，形成了一个“虚拟”的数对 $ t(49) = t(50) $。最靠左的连续三个值相等的段从 $ 28 $ 开始。",
+  "samples": [
+    {
+      "input": "1 50\n",
+      "output": "3 28\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T03:04:55.826Z",
+  "translatedAt": "2026-12-07T04:41:35.774Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -4,7 +4,7 @@
   "contestId": 105112,
   "index": "C",
   "title": "Chair Dance",
-  "titleZh": null,
+  "titleZh": "椅子舞",
   "url": "https://codeforces.com/gym/105112/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 8000,
   "memoryLimitMb": 1024,
   "statementMd": "![image](https://espresso.codeforces.com/20239238d91b1cb8e0b8115b2976cfcd226dca3f.png)\n\nA family playing Musical Chairs. CC BY-SA 3.0 by Artaxerxes on Wikimedia Commons\n\nIn a deterministic version of Musical Chairs, there are $n$ chairs placed in a circle.\n\nThe chairs are numbered from $1$ to $n$ in clockwise order. Initially, the $i$th player sits on the $i$th chair. During the game, the game master gives commands to all players at once.\n\nThe first type of command tells each player to move $x$ chairs farther in clockwise order, so they must move from chair $i$ to chair $i+x$.\n\nThe second type of command tells each player to move from chair $i$ to chair $i\\cdot{}x$. Both these calculations are done modulo $n$, where a remainder of $0$ corresponds to chair $n$.\n\nIf two or more people want to move to the same chair, then the player needing to travel the least in clockwise direction to reach the chair gets to take the seat, and the other players trying to reach the same chair are out of the game. This is illustrated in Figure C.1, where the larger circles represent the chairs and their numbers are written on their inside. The smaller circles represent the players. The next command (`* 10`) tells player $10$ (now on seat $11$) and player $4$ (now on seat $5$) to move to chair $2$. However, since player $10$ needs to travel less, this player gets to take the seat. Note that the other $10$ players will also move to some other chairs, but this is omitted from the figure for the sake of readability.\n\n![image](https://espresso.codeforces.com/b0c8f060e815883abc13030d42e3a101bd041704.png)\n\nFigure C.1: Illustration of Sample Input 1 at the fourth command, where players $4$ and $10$ need to move to chair $2$. Because player $10$ needs to travel less in clockwise direction, this player gets to take the seat.\n\nThe jury wasted most of their free time designing this game and now need to go back to work. Fortunately, the game is deterministic, so you can play the game without the help of the jury.\n\nYou do not need to know the original game, but you can try to play it after the contest is over.\n\n## Input\n\nThe input consists of:\n\n- One line with two integers $n$ and $q$ ($2\\leq n,q\\leq5\\cdot10^5$), the number of chairs and the number of commands.\n- $q$ lines, each containing one of three command types:  All of the values $x$ will satisfy $1 \\leq x \\leq n$.\n- \"`+ $x$`\": The player on chair $i$ moves to chair $i+x$.\n  - \"`* $x$`\": The player on chair $i$ moves to chair $i\\cdot{}x$.\n  - \"`? $x$`\": Tell us the number of the player on chair $x$.\n\n## Output\n\nFor each command of type '`?`', output the number of the player on the requested chair. If the chair is currently empty, output $-1$ instead.",
-  "statementZhMd": null,
+  "statementZhMd": "![image](https://espresso.codeforces.com/20239238d91b1cb8e0b8115b2976cfcd226dca3f.png)\n\n一家人正在玩抢椅子游戏。图片由 Wikimedia Commons 上的 Artaxerxes 提供，采用 CC BY-SA 3.0 许可协议\n\n在一个规则确定的抢椅子游戏中，有 $n$ 把椅子围成一圈。\n\n椅子按顺时针顺序从 $1$ 到 $n$ 编号。初始时，第 $i$ 名玩家坐在第 $i$ 把椅子上。游戏过程中，主持人会同时向所有玩家发出指令。\n\n第一种指令要求每名玩家沿顺时针方向移动 $x$ 把椅子，即从椅子 $i$ 移动到椅子 $i+x$。\n\n第二种指令要求每名玩家从椅子 $i$ 移动到椅子 $i\\cdot{}x$。这两种计算均对 $n$ 取模，其中余数 $0$ 对应椅子 $n$。\n\n如果有两名或更多玩家要移动到同一把椅子，那么沿顺时针方向到达该椅子所需移动距离最短的玩家获得这个座位，其余试图到达同一把椅子的玩家均被淘汰。图 C.1 展示了这种情况，其中大圆表示椅子，圆内标有椅子的编号；小圆表示玩家。下一条指令（`* 10`）要求玩家 $10$（当前坐在椅子 $11$ 上）和玩家 $4$（当前坐在椅子 $5$ 上）移动到椅子 $2$。然而，由于玩家 $10$ 需要移动的距离更短，因此该玩家获得这个座位。注意，其他 $10$ 名玩家也会移动到某些其他椅子上，但为了使图示清晰，图中省略了这些移动。\n\n![image](https://espresso.codeforces.com/b0c8f060e815883abc13030d42e3a101bd041704.png)\n\n图 C.1：样例输入 1 中第四条指令的示意图，玩家 $4$ 和 $10$ 都需要移动到椅子 $2$。由于玩家 $10$ 沿顺时针方向需要移动的距离更短，因此该玩家获得这个座位。\n\n评委们把大部分空闲时间都花在了设计这个游戏上，现在需要回去工作了。幸运的是，这个游戏的过程是确定的，因此你可以在没有评委帮助的情况下进行游戏。\n\n你不需要了解原版游戏，不过可以在比赛结束后尝试玩一玩。\n\n## 输入格式\n\n输入包括：\n\n- 一行，包含两个整数 $n$ 和 $q$（$2\\leq n,q\\leq5\\cdot10^5$），分别表示椅子的数量和指令的数量。\n- $q$ 行，每行包含以下三种指令之一：所有 $x$ 的值均满足 $1 \\leq x \\leq n$。\n- \"`+ $x$`\"：坐在椅子 $i$ 上的玩家移动到椅子 $i+x$。\n  - \"`* $x$`\"：坐在椅子 $i$ 上的玩家移动到椅子 $i\\cdot{}x$。\n  - \"`? $x$`\"：查询坐在椅子 $x$ 上的玩家的编号。\n\n## 输出格式\n\n对于每条类型为 '`?`' 的指令，输出所查询椅子上的玩家编号。如果该椅子当前为空，则输出 $-1$。",
   "samples": [
     {
       "input": "12 10\n? 12\n+ 1\n? 12\n* 10\n? 2\n* 5\n? 2\n* 6\n? 1\n? 12\n",
@@ -24,5 +24,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:49:56.707Z"
+  "fetchedAt": "2026-12-07T01:49:56.707Z",
+  "translatedAt": "2026-12-07T02:50:26.200Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

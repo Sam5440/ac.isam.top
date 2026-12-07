@@ -1,0 +1,28 @@
+{
+  "id": "104373f",
+  "platform": "cf-gyms",
+  "contestId": 104373,
+  "index": "F",
+  "title": "Sandpile on Clique",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/104373/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "The *Abelian Sandpile Model* is a famous dynamical system displaying self-organized criticality. It has been studied for decades since it was introduced by Per Bak, Chao Tang and Kurt Wiesenfeld in a 1987 paper. The sandpile prediction is of wide interest in physics, computer science, and mathematics, both for its beautiful algebraic structure and for its relevance to applications like load balancing and derandomization of models like internal diffusion-limited aggregation. The sandpile model is related to many other models and physical phenomena, like the rotor-routing model, avalanche models.\n\nIn the sandpile model, we are given an undirected graph $G$ whose vertices are indexed from $1$ to $n$. We're also given $n$ integers $a_1, a_2, \\cdots, a_n$ where $a_i$ indicates that there are $a_i$ chips placed on vertex $i$ initially. Each turn we will pick an arbitrary vertex $v$ such that the number of chips on $v$ is not smaller than the number of edges connecting $v$, denoted as $d_v$. For each neighbor of $v$, it will receive one chip from $v$. Therefore, $v$ will lost $d_v$ chips. This process is called firing or toppling. Firing will keep happening until no vertex $v$ has at least $d_v$ chips.\n\nIt can be proven that the order of firing doesn't affect the result. Meanwhile, it is also possible that the firing will never terminate. This instance is described as \"recurrent\". Now you are given a clique and the initial number of chips. Determine whether this instance is a recurrent one. If not, please output the final number of chips for each node respectively.\n\nA clique (also called a complete graph) is a graph where every two vertices are connected with an edge.\n\n## Input\n\nThere is only one test case in each test file.\n\nThe first line of the input contains an integer $n$ ($2 \\leq n \\leq 5 \\times 10^5$) indicating the size of the clique.\n\nThe second line contains $n$ integers $a_1, a_2, \\cdots, a_n$ ($0 \\leq a_i \\leq 10^9$) where $a_i$ indicates the initial number of chips placed on vertex $i$.\n\n## Output\n\nOutput one line. If the given sandpile instance will terminate, output $n$ integers separated by a space where the $i$-th integer indicates the final number of chips on the $i$-th vertex. Otherwise output \"Recurrent\" (without quotes) instead.\n\nPlease, DO NOT output extra spaces at the end of each line or your solution may be considered incorrect!\n\n## Note\n\nFor the first sample test case:\n\n- We can only select vertex $1$ at the beginning. The number of chips becomes $\\{1, 1, 4, 1, 4\\}$.\n- We can now select vertex $3$ or $5$ because both of them have at least $4$ chips. We select vertex $3$ and the number of chips becomes $\\{2, 2, 0, 2, 5\\}$. Selecting vertex $5$ will lead to the same result.\n- We now select vertex $5$. The number of chips becomes $\\{3, 3, 1, 3, 1\\}$. There is no vertex with at least $4$ chips so the firing terminates.\n\nFor the second sample test case, we can select vertex $1$ and $2$ repeatedly. The firing never terminates.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "5\n5 0 3 0 3\n",
+      "output": "3 3 1 3 1\n"
+    },
+    {
+      "input": "2\n1 0\n",
+      "output": "Recurrent\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T03:35:07.308Z"
+}

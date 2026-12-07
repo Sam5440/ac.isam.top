@@ -1,0 +1,30 @@
+{
+  "id": "104713e",
+  "platform": "cf-gyms",
+  "contestId": 104713,
+  "index": "E",
+  "title": "Tobacco Growing",
+  "titleZh": "种植烟草",
+  "url": "https://codeforces.com/gym/104713/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "In the city, there is a beautiful park full of blossoming flowers. This park is very popular among citizens and especially families with children are common visitors. The gangsters want to extend their criminal activities to this area, mainly in the tobacco production. They decided to secretly plant tobacco seeds in the park and let it grow right under policemen noses. When the time is right, they plan to harvest as much tobacco as possible in a single operation and smuggle it over borders.\n\nThe park consists of flower tiles with coordinates ranging from $-10^6$ to $10^6$ in either direction. A tile on coordinates $(X, Y)$ neighbors with tiles on coordinates $(X + 1, Y), (X - 1, Y), (X, Y + 1)$ and $(X, Y - 1)$ (within coordinates range). On the first day, the gangsters may cut the flowers on any of the tiles. Also only on the first day, if a tile is cut, the gangsters may either plant a tobacco on it, or let the tile contain only grass. In the beginning, the tobacco quantity on a tile with tobacco is $1$ and the tobacco quantity on a tile with grass or on a tile with flowers is $0$. Local tobacco spreads rather aggressively, and so on each consecutive day, the tobacco quantity on park tiles grows as follows:\n\n- Tobacco quantity on tiles with tobacco and grass is increased by the sum of tobacco quantity on the neighboring tiles on the previous day.\n- Tobacco quantity on tiles with flowers always remains $0$.\n\nAfter some days of growing, the harvest operation will take place on a particular day. The gangsters will choose some of the tiles (of any type) to be harvested and obtain the total tobacco quantity on such tiles on that day. Each tile may be harvested at most once and all tobacco quantity on a chosen tile must be harvested. The gangsters can't harvest everything, because there is a limit on the tobacco quantity that can be somewhat safely smuggled. At the same time, the gangsters do not want to take any unnecessary losses and so they want to harvest exactly the limit amount.\n\nThe task is to help the gangsters to plan the operation to the very detail. That is in particular:\n\n1. For the first day, choose flower tiles to be cut, and from these choose tiles to plant tobacco on. At most $2 \\cdot 10^5$ flower tiles may be cut, to not raise suspicion among policemen.\n2. Choose the number of days to keep tobacco growing. The number of days must be at most $100$ to not make this tobacco business blatantly obvious.\n3. Choose tiles to be harvested after the given number of days pass. At most $10^4$ tiles may be harvested, as any more would take the gangsters too much time.\n\nWill you manage to help the gangsters? Good luck!\n\n## Input\n\nThe input contains a single line with an integer $N$ ($0 \\leq N \\leq 10^{18}$), the exact tobacco quantity to be harvested.\n\n## Output\n\nOn the first line, print the number $C$ ($0 \\leq C \\leq 2 \\cdot 10^5$) of cut flower tiles. For each such tile, output a line in the form of either $X\\ Y\\ 1$ for a cut tile with integer coordinates $(X, Y)$ and with a planted tobacco, or $X\\ Y\\ 0$ for a cut tile left as a grass area ($-10^6 \\leq X, Y \\leq 10^6$).\n\nAfterwards print a line with two space separated numbers $H$ and $D$ ($0 \\leq H \\leq 10^4, 0 \\leq D \\leq 100$), the number of harvested fields and the number of days for tobacco to grow, respectively. Then print $H$ lines with two space separated integers $X$ and $Y$ ($-10^6 \\leq X, Y \\leq 10^6$), the coordinates of tiles to be harvested after D days.\n\n## Note\n\n![image](https://espresso.codeforces.com/4de9b362178e1b069c2a8d262358380fd11de07e.png)Figure 1: Illustration of Sample Input 2",
+  "statementZhMd": "城里有一座美丽的公园，园内鲜花盛开。这座公园深受市民喜爱，尤其经常有带着孩子的家庭前来游玩。黑帮想将犯罪活动扩展到这一地区，主要从事烟草生产。他们决定偷偷在公园里播下烟草种子，让烟草就在警察眼皮底下生长。等到时机成熟，他们计划在一次行动中收获尽可能多的烟草，并将其走私出境。\n\n公园由种满鲜花的方格组成，两个坐标方向的取值范围均为 $-10^6$ 到 $10^6$。坐标为 $(X, Y)$ 的方格与坐标为 $(X + 1, Y), (X - 1, Y), (X, Y + 1)$ 和 $(X, Y - 1)$ 的方格相邻（坐标须在规定范围内）。第一天，黑帮可以铲除任意方格中的鲜花。并且只有在第一天，对于铲除了鲜花的方格，黑帮可以选择在其中种植烟草，也可以让其中只长青草。初始时，种有烟草的方格中的烟草量为 $1$，长有青草或鲜花的方格中的烟草量为 $0$。当地的烟草蔓延得非常迅猛，因此在此后的每一天，公园各方格中的烟草量按以下规则增长：\n\n- 对于种有烟草或长有青草的方格，其烟草量增加，增加量为前一天所有相邻方格中的烟草量之和。\n- 长有鲜花的方格中的烟草量始终为 $0$。\n\n生长若干天后，黑帮会在某一天开展收获行动。他们将选择一些方格（可以是任意类型），收获这些方格在当天的全部烟草。每个方格至多被收获一次，且选中方格中的烟草必须全部收获。黑帮无法收获所有烟草，因为能够较为安全地走私的烟草量有一个上限。同时，黑帮不想承受任何不必要的损失，因此他们希望收获的烟草量恰好等于这个上限。\n\n你的任务是帮助黑帮规划这次行动的所有细节。具体而言：\n\n1. 选择第一天要铲除鲜花的方格，并从中选择要种植烟草的方格。为了不引起警察怀疑，至多可以铲除 $2 \\cdot 10^5$ 个方格中的鲜花。\n2. 选择让烟草生长的天数。为了不让这门烟草生意过于显眼，生长天数至多为 $100$。\n3. 选择在指定的生长天数过后要收获的方格。至多可以收获 $10^4$ 个方格，否则会耗费黑帮太多时间。\n\n你能成功帮助黑帮吗？祝你好运！\n\n## 输入格式\n\n输入仅一行，包含一个整数 $N$（$0 \\leq N \\leq 10^{18}$），表示需要恰好收获的烟草量。\n\n## 输出格式\n\n第一行输出铲除鲜花的方格数量 $C$（$0 \\leq C \\leq 2 \\cdot 10^5$）。对于每个这样的方格，输出一行：若在整数坐标为 $(X, Y)$ 的方格中铲除鲜花并种植烟草，则输出 $X\\ Y\\ 1$；若铲除鲜花后只留下青草，则输出 $X\\ Y\\ 0$（$-10^6 \\leq X, Y \\leq 10^6$）。\n\n接下来输出一行，包含两个以空格分隔的数 $H$ 和 $D$（$0 \\leq H \\leq 10^4, 0 \\leq D \\leq 100$），分别表示收获的方格数量和让烟草生长的天数。然后输出 $H$ 行，每行包含两个以空格分隔的整数 $X$ 和 $Y$（$-10^6 \\leq X, Y \\leq 10^6$），表示经过 D 天后要收获的方格坐标。\n\n## 说明\n\n![image](https://espresso.codeforces.com/4de9b362178e1b069c2a8d262358380fd11de07e.png)图 1：样例输入 2 的示意图",
+  "samples": [
+    {
+      "input": "1\n",
+      "output": "1\n0 0 1\n1 0\n0 0\n"
+    },
+    {
+      "input": "13\n",
+      "output": "8\n1 0 1\n0 1 0\n1 1 0\n3 1 0\n1 2 1\n2 2 1\n1 3 1\n3 3 1\n3 2\n3 3\n1 2\n1 0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:52:49.909Z",
+  "translatedAt": "2026-12-07T04:07:28.363Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

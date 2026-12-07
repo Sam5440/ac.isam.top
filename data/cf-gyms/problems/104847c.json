@@ -4,7 +4,7 @@
   "contestId": 104847,
   "index": "C",
   "title": "Huawei Frequencies Selection",
-  "titleZh": null,
+  "titleZh": "Huawei 频率选择",
   "url": "https://codeforces.com/gym/104847/problem/C",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 512,
   "statementMd": "Huawei prepares to blow up the market with its new super fast mobile device that is too secret to be named here. In order to make something really fast and reliable one needs to pay a lot of attention to details. You are working on a task that will affect how device picks a frequency for data transmission.\n\nThere are $n + 1$ different frequencies your new device is able to use. They are numbered from $0$ to $n$ with frequency $0$ being the most suitable for fast communication, frequency $1$ being the most suitable after $0$ and so on, $n$ is the least suitable frequency on the list. Unfortunately, you can't always use frequency $0$. For each of the next $n$ seconds there is exactly one frequency that will be banned for use because of maintenance. Indices of these frequencies are provided by a sequence of integers $a_1, a_2, \\ldots, a_n$, each of them is from $0$ to $n$ inclusive.\n\nYour goal is to split these $n$ seconds into $k$ periods, with each period being a non-empty sequence of consecutive seconds, such that each second belongs to exactly one period. Formally, you select integer lengths $l_1, l_2, \\ldots, l_k$, such that $\\sum_{i = 1}^{k} l_i = n$. Then, during the first period there will be a maintenance held at frequencies, $a_1, a_2, \\ldots, a_{l_1}$, during the second period there will be a maintenance held at frequencies $a_{l_1+1}, a_{l_1+2}, \\ldots, a_{l_1+l_2}$ and so on.\n\nAfter you fix a split of $n$ seconds into periods, the device will automatically select a frequency for each period as the minimum frequency $x$ that will be available at any second of this period, i.e. minimum integer $x \\geq 0$, such that $x \\ne a_i$ for any $i$ of this period. Denote the frequencies being selected for these $k$ periods as $f_1, f_2, \\ldots, f_k$. Note that these frequencies are selected automatically and the only way you can affect this process is by changing the way periods are chosen.\n\nTo care about users safety you will pick one emergency frequency $y$ for all periods. As an emergency frequency it won't be affected by any maintenance, so $y$ can be equal to any $a_i$, but it can't match any of $f_i$. One can show there will be always at least one valid $y$ available. Of course, you will pick minimum such $y$ as an emergency frequency.\n\nThe goal of this problem is to split $n$ seconds into $k$ periods in such a way that emergency frequency is minimum possible.\n\n## Input\n\nThe first line of the input contains two integers $n$ and $k$ ($1 \\leq k \\leq n \\leq 1\\,000\\,000$), the length of the sequence $a$ and the number of periods respectively.\n\nThe second line contains the sequence $a_1, a_2, \\ldots, a_n$ ($0 \\leq a_i \\leq n$).\n\n## Output\n\nPrint one integer, the minimum possible emergency frequency that can be obtained by splitting input sequence into exactly $k$ periods.",
-  "statementZhMd": null,
+  "statementZhMd": "华为准备凭借其全新的超高速移动设备冲击市场，但该设备过于机密，暂时无法在此透露名称。为了实现真正快速且可靠的通信，需要高度重视细节。你正在负责一项任务，该任务将影响设备如何选择数据传输所使用的频率。\n\n你的新设备可以使用 $n + 1$ 个不同的频率。这些频率编号为 $0$ 到 $n$，其中频率 $0$ 最适合快速通信，频率 $1$ 次之，依此类推，频率 $n$ 是列表中最不适合的频率。遗憾的是，你并不总能使用频率 $0$。接下来的 $n$ 秒中，每秒恰好有一个频率会因维护而被禁止使用。这些频率的编号由一个整数序列 $a_1, a_2, \\ldots, a_n$ 给出，其中每个数都在 $0$ 到 $n$（含）之间。\n\n你的目标是将这 $n$ 秒划分为 $k$ 个时段，每个时段都是由连续若干秒组成的非空序列，并且每一秒恰好属于一个时段。形式化地说，你需要选择整数长度 $l_1, l_2, \\ldots, l_k$，满足 $\\sum_{i = 1}^{k} l_i = n$。在第一个时段内，频率 $a_1, a_2, \\ldots, a_{l_1}$ 将进行维护；在第二个时段内，频率 $a_{l_1+1}, a_{l_1+2}, \\ldots, a_{l_1+l_2}$ 将进行维护；以此类推。\n\n确定将 $n$ 秒划分为各个时段的方式后，设备会自动为每个时段选择频率：选择在该时段的任意一秒都可用的最小频率 $x$，即满足对于该时段内的任意 $i$ 都有 $x \\ne a_i$ 的最小非负整数 $x$。记这 $k$ 个时段所选择的频率为 $f_1, f_2, \\ldots, f_k$。注意，这些频率会被自动选择，你唯一能影响这一过程的方式就是改变时段的划分方式。\n\n为了保障用户安全，你需要为所有时段选择一个应急频率 $y$。作为应急频率，它不会受到任何维护的影响，因此 $y$ 可以等于任意一个 $a_i$，但不能等于任何一个 $f_i$。可以证明，总会存在至少一个可用的 $y$。当然，你会选择满足条件的最小应急频率 $y$。\n\n本题的目标是将 $n$ 秒划分为 $k$ 个时段，使应急频率尽可能小。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $k$（$1 \\leq k \\leq n \\leq 1\\,000\\,000$），分别表示序列 $a$ 的长度和时段的数量。\n\n第二行包含序列 $a_1, a_2, \\ldots, a_n$（$0 \\leq a_i \\leq n$）。\n\n## 输出格式\n\n输出一个整数，表示将输入序列恰好划分为 $k$ 个时段后，能够得到的最小应急频率。",
   "samples": [
     {
       "input": "2 2\n0 2\n",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T02:14:26.630Z"
+  "fetchedAt": "2026-12-07T02:14:26.630Z",
+  "translatedAt": "2026-12-07T03:27:06.642Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

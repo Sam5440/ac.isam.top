@@ -4,7 +4,7 @@
   "contestId": 104871,
   "index": "L",
   "title": "Labelled Paths",
-  "titleZh": null,
+  "titleZh": "带标号的路径",
   "url": "https://codeforces.com/gym/104871/problem/L",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 15000,
   "memoryLimitMb": 512,
   "statementMd": "We are given a directed acyclic graph with $n$ vertices and $m$ edges. Each edge has a label (a string of lowercase letters; possibly even an empty string). We can now extend the concept of labels from edges to paths by defining the *label of a path* as the concatenation of the labels of the edges that constitute this path (in the same order in which they appear in the path). The *smallest path* from a start vertex $s$ to a destination vertex $t$ is the path (from $s$ to $t$) whose label is lexicographically smallest (i.e. the earliest in lexicographical order) amongst all the paths from $s$ to $t$. Write a program that, for a given $s$, outputs the smallest paths from $s$ to $t$ for all vertices $t$ of the graph.\n\n## Input\n\nThe first line contains four space-separated integers: $n$ (the number of vertices), $m$ (the number of edges), $d$ (the length of the string $A$, on which see below) and $s$ (the number of the start vertex). The vertices are numbered by integers from $1$ to $n$.\n\nThe second line contains a string $A$, which is exactly $d$ characters long; all these characters are lowercase letters of the English alphabet. All the edge labels in our graph are substrings of the string $A$.\n\nThe remaining $m$ lines describe the edges of the graph. The $i$-th of these lines describes the $i$-th edge and contains four space-separated integers: $u_i$ (the start vertex of this edge), $v_i$ (the end vertex of this edge), $p_i$ and $\\ell_i$. The last two of these integers indicate that the label of this edge is the substring of $A$ that begins with the $p_i$-th character of $A$ and is $\\ell_i$ characters long. For this purpose we consider the characters of $A$ to be indexed by integers from $1$ to $d$.\n\n**Input limits**\n\n- $1 \\leq s \\leq n \\leq 600$\n- $1 \\leq m \\leq 2\\,000$\n- $1 \\leq d \\leq 10^6$\n- $1 \\leq u_i \\leq n, 1 \\leq v_i \\leq n, u_i \\neq v_i$ (for all $i = 1, \\ldots , m$)\n- $1 \\leq p_i, 0 \\leq \\ell_i, p_i + \\ell_i - 1 \\leq d$ (for all $i = 1, \\ldots , m$)\n- The graph is acyclic and has no parallel edges (i.e. from $i\\neq j$ it follows that $u_i\\neq u_j$ and/or $v_i \\neq v_j$).\n\n## Output\n\nOutput $n$ lines, where the $t$-th line (for $t = 1, \\ldots , n$) describes the smallest path from $s$ to $t$. If there is no path from $s$ to $t$, the line should contain only the integer $0$ and nothing else. Otherwise the line should start with the number of vertices on the path (including vertices $s$ and $t$), followed by the list of those vertices, separated by spaces. If there are several possible solutions, you may output any of them.\n\n## Note\n\nIn this example, the edge $3 \\to 1$ has the label $\\texttt{ab}$; the edge $1 \\to 4$ has the label $\\texttt{a}$; the smallest path from $3$ to $4$ is $3 \\to 1 \\to 4$, whose label is $\\texttt{aba}$.",
-  "statementZhMd": null,
+  "statementZhMd": "给定一张有 $n$ 个顶点和 $m$ 条边的有向无环图。每条边都有一个标号（由小写字母组成的字符串，也可能是空串）。我们可以将标号的概念从边扩展到路径：将一条路径上各条边的标号按其在路径中出现的顺序拼接起来，得到的字符串称为这条路径的*标号*。从起点 $s$ 到终点 $t$ 的*最小路径*，是指所有从 $s$ 到 $t$ 的路径中，标号的字典序最小（即在字典序中最靠前）的路径。请编写一个程序，对于给定的 $s$，输出从 $s$ 到图中所有顶点 $t$ 的最小路径。\n\n## 输入格式\n\n第一行包含四个以空格分隔的整数：$n$（顶点数）、$m$（边数）、$d$（字符串 $A$ 的长度，详见下文）和 $s$（起点的编号）。顶点用从 $1$ 到 $n$ 的整数编号。\n\n第二行包含一个长度恰好为 $d$ 的字符串 $A$，其中所有字符均为小写英文字母。图中所有边的标号都是字符串 $A$ 的子串。\n\n接下来的 $m$ 行描述图中的边。其中第 $i$ 行描述第 $i$ 条边，包含四个以空格分隔的整数：$u_i$（这条边的起点）、$v_i$（这条边的终点）、$p_i$ 和 $\\ell_i$。最后两个整数表示，这条边的标号是 $A$ 中从第 $p_i$ 个字符开始、长度为 $\\ell_i$ 的子串。这里，$A$ 中的字符用从 $1$ 到 $d$ 的整数编号。\n\n**输入限制**\n\n- $1 \\leq s \\leq n \\leq 600$\n- $1 \\leq m \\leq 2\\,000$\n- $1 \\leq d \\leq 10^6$\n- $1 \\leq u_i \\leq n, 1 \\leq v_i \\leq n, u_i \\neq v_i$（对于所有 $i = 1, \\ldots , m$）\n- $1 \\leq p_i, 0 \\leq \\ell_i, p_i + \\ell_i - 1 \\leq d$（对于所有 $i = 1, \\ldots , m$）\n- 图是无环的，且没有重边（即若 $i\\neq j$，则必有 $u_i\\neq u_j$ 和/或 $v_i \\neq v_j$）。\n\n## 输出格式\n\n输出 $n$ 行，其中第 $t$ 行（$t = 1, \\ldots , n$）描述从 $s$ 到 $t$ 的最小路径。如果不存在从 $s$ 到 $t$ 的路径，则这一行只输出一个整数 $0$，不输出其他内容。否则，这一行首先输出路径上的顶点数（包括顶点 $s$ 和 $t$），随后按路径顺序输出这些顶点的编号，各数之间以空格分隔。如果有多个可行答案，可以输出其中任意一个。\n\n## 说明\n\n在此样例中，边 $3 \\to 1$ 的标号为 $\\texttt{ab}$；边 $1 \\to 4$ 的标号为 $\\texttt{a}$；从 $3$ 到 $4$ 的最小路径为 $3 \\to 1 \\to 4$，其标号为 $\\texttt{aba}$。",
   "samples": [
     {
       "input": "5 7 6 3\nabcbca\n3 2 1 1\n2 1 5 1\n2 5 4 2\n3 1 1 2\n3 4 3 2\n1 4 6 1\n5 4 5 2\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T02:10:06.145Z"
+  "fetchedAt": "2026-12-07T02:10:06.145Z",
+  "translatedAt": "2026-12-07T03:16:25.440Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

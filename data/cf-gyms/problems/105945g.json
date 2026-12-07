@@ -1,0 +1,24 @@
+{
+  "id": "105945g",
+  "platform": "cf-gyms",
+  "contestId": 105945,
+  "index": "G",
+  "title": "Monetary System",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/105945/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "Given a sorted ascending array $A$ of length $n$, where the $i$-th element is $A_i$ with $A_1=1$.\n\nConstruct a currency system using this array. For any positive integer $x$, define the currency note count function as $f(x,n)$, where $n$ represents the array's length. This function represents the number of banknotes required to pay $x$ yuan under this currency system, following the greedy principle of always using the largest possible denominations first before smaller ones. For any positive integer $x$ and any positive integer $y\\in [1,n]$, $f(x,y)$ satisfies:\n\n$$ f(x,y)= \\begin{cases} \\lfloor\\frac{x}{A_y}\\rfloor+f(x\\bmod A_y, y-1) & y \\gt 1\\\\ x & y = 1 \\end{cases} $$\n\nYou need to process $q$ queries. For each query, given an integer $m$, determine how many positive integers $x$ satisfy $f(x,n)=m$.\n\n## Input\n\nThe first line contains two integers $n$ and $q$ ($1\\le n\\le 10^5,1\\le q\\le 10^6$), representing the length of the array $A$ and the number of queries.\n\nThe second line contains $n$ positive integers $A_1,A_2,\\ldots,A_n$ ($1=A_1 \\lt A_2 \\lt \\ldots \\lt A_n\\le 10^6$), the elements of array $A$.\n\nThe third line contains $q$ integers $m_1,m_2,\\ldots,m_q$ ($1\\le m_i\\le 10^9$), where $m_i$ is the value for the $i$-th query.\n\n## Output\n\nOutput a line containing $q$ space-separated integers. The $i$-th integer is the answer to the $i$-th query.\n\n## Note\n\nFor the sample, six denominations of notes are given in the monetary system: $1$-yuan, $5$-yuan, $10$-yuan, $20$-yuan, $50$-yuan, and $100$-yuan. When making a $6$-yuan payment using notes, you must use two notes: one $1$-yuan note and one $5$-yuan note, i.e., $f(6,6)=2$. Although you could theoretically use six $1$-yuan notes to make a $6$-yuan payment, this method does not satisfy the principle of taking as many large denomination notes as possible and therefore does not satisfy the definition of the function in this problem.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "6 2\n1 5 10 20 50 100\n1 2\n",
+      "output": "6 18\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:28:49.193Z"
+}

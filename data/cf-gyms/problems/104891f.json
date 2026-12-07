@@ -4,7 +4,7 @@
   "contestId": 104891,
   "index": "F",
   "title": "Land Trade",
-  "titleZh": null,
+  "titleZh": "土地交易",
   "url": "https://codeforces.com/gym/104891/problem/F",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 1024,
   "statementMd": "Recently, Bobo had an idea to buy a piece of land from a landholder. Bobo, however, doesn't want to buy the entire rectangular land. Instead, he only wants to buy a part of the land which satisfies certain requirements.\n\nMathematically speaking, the rectangular land is defined by the set of points $$ L = \\{(x, y): x_{\\min} \\leq x \\leq x_{\\max}, y_{\\min} \\leq y \\leq y_{max} \\} $$ in Cartesian coordinates. Bobo's requirements are encoded into a logic formula. The logic formula is described in the following syntax:\n\n```\n<formula> := \"(\" <formula> \"&\" <formula> \")\"\n           | \"(\" <formula> \"|\" <formula> \")\"\n           | \"(\" <formula> \"^\" <formula> \")\"\n           | \"(\" \"!\" <formula> \")\"\n           | <atomic-formula>\n<atomic-formula> := \"[\" <decimal> \",\" <decimal> \",\" <decimal> \"]\"\n```\n\nwhere \"&\", \"|\", and \"^\" are And, Inclusive Or, and Exclusive Or operators, respectively; &lt;decimal&gt; refers to any signed decimal integer; an atomic formula $[a, b, c]$ denotes a constraint $ax + by + c \\geq 0$. Formally, the part of the land he wants is the set of points in $L$ satisfying the given logical formula.\n\nTo proceed with the transaction, they want to know the area of the part of the land Bobo wants to buy. Can you tell them the answer?\n\n## Input\n\nThe first line of the input contains four integers $x_{\\min}, x_{\\max}, y_{\\min}, y_{\\max}$ $(x_{\\min} \\lt x_{\\max}, y_{\\min} \\lt y_{\\max})$, the absolute values of which do not exceed $1\\,000$, specifying the region of the rectangular land.\n\nThe second line of the input is the logic formula. The formula contains no more than $10\\,000$ characters and, at most $300$ atomic formulas. The logic formula strictly conforms to the syntax of the problem statement; there is neither space between tokens nor any omission of parentheses. For every atomic formula $[a, b, c]$, it is guaranteed that $|a|, |b|, |c| \\leq 1\\,000$ and $a^2+b^2 \\neq 0$.\n\n## Output\n\nOutput a number in a line, denoting the area of the part of the land the landlord wants to buy. The answer will be considered correct if its absolute or relative error does not exceed $10^{-6}$.\n\n## Note\n\nNote that in the second sample test, there exists \"$\\backslash\\backslash$\" that represents a line break, which is not present in the real input. Here, we add the line break only for better formatting and illustration.\n\nThe plots for the first two sample test data are shown below, where the filled part represents the part of the land Bobo wants to buy.\n\n![image](https://espresso.codeforces.com/9392d1295cb4a808685ef6bb4f1e9400d1e89b3c.png)\n\n![image](https://espresso.codeforces.com/a873a2b2a9e6c3a6e987a6c3870ed1545300f199.png)",
-  "statementZhMd": null,
+  "statementZhMd": "最近，Bobo 想从一位地主手中购买一块土地。然而，Bobo 并不想买下整块矩形土地，而只想购买其中满足特定要求的部分。\n\n从数学上来说，在笛卡尔坐标系中，这块矩形土地定义为点集 $$ L = \\{(x, y): x_{\\min} \\leq x \\leq x_{\\max}, y_{\\min} \\leq y \\leq y_{max} \\} $$。Bobo 的要求用一个逻辑公式表示。逻辑公式的语法如下：\n\n```\n<formula> := \"(\" <formula> \"&\" <formula> \")\"\n           | \"(\" <formula> \"|\" <formula> \")\"\n           | \"(\" <formula> \"^\" <formula> \")\"\n           | \"(\" \"!\" <formula> \")\"\n           | <atomic-formula>\n<atomic-formula> := \"[\" <decimal> \",\" <decimal> \",\" <decimal> \"]\"\n```\n\n其中，\"&\"、\"|\" 和 \"^\" 分别表示逻辑与、逻辑或（包含或）和异或运算符；&lt;decimal&gt; 表示任意有符号十进制整数；原子公式 $[a, b, c]$ 表示约束 $ax + by + c \\geq 0$。形式化地说，他想购买的土地是 $L$ 中满足给定逻辑公式的所有点构成的集合。\n\n为了进行交易，他们想知道 Bobo 想购买的那部分土地的面积。你能告诉他们答案吗？\n\n## 输入格式\n\n输入的第一行包含四个整数 $x_{\\min}, x_{\\max}, y_{\\min}, y_{\\max}$ $(x_{\\min} \\lt x_{\\max}, y_{\\min} \\lt y_{\\max})$，它们的绝对值均不超过 $1\\,000$，用于指定这块矩形土地的范围。\n\n输入的第二行是逻辑公式。公式包含不超过 $10\\,000$ 个字符，且至多包含 $300$ 个原子公式。逻辑公式严格遵循题目描述中的语法；符号之间没有空格，也不会省略任何括号。对于每个原子公式 $[a, b, c]$，保证 $|a|, |b|, |c| \\leq 1\\,000$ 且 $a^2+b^2 \\neq 0$。\n\n## 输出格式\n\n在一行中输出一个数，表示地主想购买的那部分土地的面积。如果答案的绝对误差或相对误差不超过 $10^{-6}$，则视为正确。\n\n## 说明\n\n注意，第二个样例中有表示换行的“$\\backslash\\backslash$”，实际输入中并不存在它。这里添加换行仅仅是为了便于排版和展示。\n\n前两个样例对应的图示如下，其中填充部分表示 Bobo 想购买的那部分土地。\n\n![image](https://espresso.codeforces.com/9392d1295cb4a808685ef6bb4f1e9400d1e89b3c.png)\n\n![image](https://espresso.codeforces.com/a873a2b2a9e6c3a6e987a6c3870ed1545300f199.png)",
   "samples": [
     {
       "input": "0 1 0 1\n([-1,1,0]^[-1,-1,1])\n",
@@ -28,5 +28,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T01:55:10.335Z"
+  "fetchedAt": "2026-12-07T01:55:10.335Z",
+  "translatedAt": "2026-12-07T03:04:05.667Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

@@ -1,0 +1,30 @@
+{
+  "id": "104596d",
+  "platform": "cf-gyms",
+  "contestId": 104596,
+  "index": "D",
+  "title": "Follow the Bouncing Ball",
+  "titleZh": "跟随弹跳的小球",
+  "url": "https://codeforces.com/gym/104596/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "There are several games you can download on your phone that are variations of the following idea. The screen is filled with various convex geometric objects each with a number inside. At the bottom of the screen is a gun which fires $n$ balls in a rapid-fire manner when its trigger is pulled, each ball leaving the gun $1$ second after the previous one. The gun swivels to allow you to set the direction for the balls. Once they leave the gun the balls will bounce off the geometric objects and the walls until they return to the bottom of the screen at which time they disappear. The balls do not interact with each other—if two balls intersect they simply pass through each other unimpeded.\n\nEach time a ball hits one of the geometric objects, the number inside the object decrements by $1$. The moment an object's count reaches zero it disappears and the ball (or balls) that just hit it continues traveling without bouncing off the object. Consider the example in Figure 1: if the gun (indicated by the letter G) is facing to the left at a $45$ degree angle then all the balls will follow the zigzag path starting at G. Note that the rectangular object can be hit twice by any one ball – once from the left and once from the right. Once this object is hit $10$ times by any combination of left and right hits it will disappear and the paths of all balls on the screen will change accordingly.\n\n![image](https://espresso.codeforces.com/4c2a8e4380b209772e542909e172ad4d8854c15b.png) Figure 1: Sample Input $1$.\n\nIn the actual games the goal is to get rid of all the objects as quickly as possible. Here we're just interested in one sequence of balls fired from a fixed gun angle. More specifically, given the locations of a set of objects, the numbers inside of them, the number of balls shot and the orientation of the gun, determine what the final values will be in each of the objects.\n\n## Input\n\nInput begins with seven values $w$ $h$ $n$ $m$ $l$ $r$ $s$ (all integers except for $l$, which has at most one decimal place). The first four denote the width and height of the screen ($1 \\leq w,h \\leq 1\\;000$), the number of balls shot by the gun ($1 \\leq n \\leq 500$), and the number of objects on the screen ($1 \\leq m \\leq 20$). The last three describe the location of the gun along the bottom edge of the screen ($0 \\leq l \\leq w$) and its orientation, as shown in Figure 2 ($-10 \\leq r \\leq 10$, $1 \\leq s \\leq 10$).\n\n![image](https://espresso.codeforces.com/affb97fa027f64e2ddfaf67e96ac5bb4325ebfc1.png) Figure 2: Gun location and orientation.\n\nFollowing this are $m$ lines describing the $m$ convex objects. Each of these lines starts with an integer $p$ indicating the number of edges of the object ($3 \\leq p \\leq 10$), following by $p$ $x$-$y$ coordinates of the edge endpoints, given in clockwise order. Following this is an integer $q$ indicating the value inside the object ($1 \\leq q \\leq 1\\;000$). All lengths are in centimeters and the balls leave the gun traveling at $1$ centimeter per second. No two objects (including the boundary of the screen) intersect each other, not even at a point. Objects are removed at the instant their values hit $0$ or less. Any ball that hits an object within $10^{-7}$ second before its removal time will pass through the object as if it were removed. Finally, no ball will strike an edge within $10^{-7}$ of one of the edge's endpoints and all balls will eventually leave the game screen.\n\n## Output\n\nOutput $m$ values indicating the final values in each of the $m$ objects, in the order that they appear in the input. If any of these values are negative just output $0$ instead.",
+  "statementZhMd": "你可以在手机上下载到多款基于以下玩法的游戏。屏幕上分布着若干凸几何图形，每个图形内部都有一个数字。屏幕底部有一门发射器，扣动扳机后，它会连续发射 $n$ 个小球，相邻两个小球的发射时间间隔为 $1$ 秒。发射器可以转动，让你设置小球的发射方向。小球离开发射器后，会在几何图形和屏幕边界之间不断反弹，直到回到屏幕底部，此时小球消失。小球之间不会相互影响——如果两个小球相遇，它们会直接穿过彼此，不受任何阻碍。\n\n每当一个小球撞到某个几何图形时，该图形内部的数字就会减少 $1$。当一个图形的数字变为零时，它会立即消失，刚刚撞到它的小球（可能不止一个）会继续前进，而不会在该图形处反弹。考虑图 1 中的例子：如果发射器（用字母 G 表示）以 $45$ 度角朝向左上方，那么所有小球都会沿着从 G 出发的折线路径运动。注意，同一个小球可能会撞到矩形两次：一次从左侧撞击，另一次从右侧撞击。当这个矩形受到来自左右两侧的撞击总计达到 $10$ 次时，它就会消失，屏幕上所有小球的路径也会随之改变。\n\n![image](https://espresso.codeforces.com/4c2a8e4380b209772e542909e172ad4d8854c15b.png) 图 1：样例输入 $1$。\n\n在实际游戏中，目标是尽快消除所有图形。本题只关注发射器以固定角度连续发射的一组小球。具体来说，给定一组图形的位置、它们内部的数字、发射的小球数量以及发射器的朝向，请确定每个图形内部数字的最终值。\n\n## 输入格式\n\n输入首先包含七个数 $w$ $h$ $n$ $m$ $l$ $r$ $s$（除 $l$ 最多有一位小数外，其余均为整数）。前四个数依次表示屏幕的宽度和高度（$1 \\leq w,h \\leq 1\\;000$）、发射器发射的小球数量（$1 \\leq n \\leq 500$），以及屏幕上的图形数量（$1 \\leq m \\leq 20$）。最后三个数描述发射器在屏幕底边上的位置（$0 \\leq l \\leq w$）及其朝向，如图 2 所示（$-10 \\leq r \\leq 10$，$1 \\leq s \\leq 10$）。\n\n![image](https://espresso.codeforces.com/affb97fa027f64e2ddfaf67e96ac5bb4325ebfc1.png) 图 2：发射器的位置和朝向。\n\n接下来有 $m$ 行，描述这 $m$ 个凸图形。每行首先包含一个整数 $p$，表示该图形的边数（$3 \\leq p \\leq 10$），随后是按顺时针顺序给出的 $p$ 个顶点的 $x$-$y$ 坐标。之后是一个整数 $q$，表示该图形内部的数字（$1 \\leq q \\leq 1\\;000$）。所有长度的单位均为厘米，小球离开发射器时的速度为每秒 $1$ 厘米。任意两个图形（包括屏幕边界）都不会相交，甚至不会在一个点上接触。图形内部的数字变为 $0$ 或更小的瞬间，该图形就会被移除。如果某个小球在图形被移除前的 $10^{-7}$ 秒内撞到该图形，它会直接穿过图形，就像图形已经被移除一样。此外，不会有小球撞到一条边上距离其任一端点不足 $10^{-7}$ 的位置，并且所有小球最终都会离开游戏屏幕。\n\n## 输出格式\n\n输出 $m$ 个数，按照各图形在输入中出现的顺序，给出这 $m$ 个图形内部数字的最终值。如果某个值为负数，则输出 $0$。",
+  "samples": [
+    {
+      "input": "20 30 5 3 10 -1 1\n4 10 18 10 24 14 24 14 18 10\n3 5 23 1 25 5 27 7\n4 16 22 16 28 19 28 19 19 8\n",
+      "output": "0 2 3\n"
+    },
+    {
+      "input": "20 30 10 3 10.1 -1 1\n4 10 18 10 24 14 24 14 18 10\n3 5 23 1 25 5 27 7\n4 16 22 16 28 19 28 19 19 8\n",
+      "output": "0 0 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:57:51.477Z",
+  "translatedAt": "2026-12-07T04:35:16.134Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

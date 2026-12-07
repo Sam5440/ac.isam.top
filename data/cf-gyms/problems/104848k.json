@@ -4,7 +4,7 @@
   "contestId": 104848,
   "index": "K",
   "title": "Efficient Interception",
-  "titleZh": null,
+  "titleZh": "高效拦截",
   "url": "https://codeforces.com/gym/104848/problem/K",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 512,
   "statementMd": "The Kingdom of Berland is great and glorious, but it is currently ruled by a powerful and peevish king Vlad who got old and now sees treasons and plots all around him. He now suspects his two sons in planning a coup, so he decided to establish his control over all their communications.\n\nThe Kingdom of Berland is formed by $n$ cities connected by $m$ bidirectional roads in a way that makes it possible to get from any city to any other city using these roads only. The elder son of King Vlad lives in city $1$, while the younger son lives in city $n$.\n\nIn order to control all messengers who run between city $1$ and city $n$ Vlad wants to pick some cities and establish a secret police department in each of them. It turns out that no matter how powerful you are, you are not able to keep all the things secret. If city $v$ has a police department established in it, the mayor of this city somehow becomes aware of this. Moreover, the mayor of any city that is connected to $v$ by a direct road becomes aware of this police departments as well.\n\nOf course, the King wants to keep his sons unaware of his new secret police. Therefore he has three limitations.\n\n1. There should be no way to get from city $1$ to city $n$ using roads without visiting any city that has a police department in it.\n2. There can be no secret police department in city $1$ and city $n$. Though, there can be a secret police department in a city that is connected to city $1$ or city $n$ by a direct road.\n3. The total number of city mayors that are aware of at least one secret police department should be minimum possible.\n\nYou don't want to help King Vlad in his malicious games, but the problem itself looks nice so you want to find the optimal answer just for fun.\n\n## Input\n\nThe first line of the input contains a single integer $t$ ($1 \\leq t \\leq 100$) — the number of test cases.\n\nThen follow $t$ test cases' descriptions. Each test case description starts with two integers $n$ and $m$ ($3 \\leq n \\leq 300$, $2 \\leq m \\leq \\frac{n \\cdot (n - 1)}{2} - 1$) — the number of cities and the number of roads in the kingdom of Berland. Each of the following $m$ lines contains two integers $u_i$ and $v_i$ ($1 \\leq u_i, v_i \\leq n$, $u_i \\neq v_i$), providing the indices of the cities connected by the $i$-th bidirectional road.\n\nIt is guaranteed that the sum of values of $n$ in all $t$ test cases doesn't exceed $300$.\n\nFor each test it is guaranteed that each road connects two distinct cities, no two roads connect the same pair of cities and no road connects city $1$ with city $n$.\n\n## Output\n\nFor each of $t$ tests print two lines. The first line of the output should contain two integers $a$ and $k$, where $a$ is the answer, i.e. the minimum possible number of city mayors to be aware about at least one secret police department, and $k$ is the number of secret police departments to be establish in order to achieve answer $a$. The next line should contain $k$ distinct indices $x_1, x_2, \\ldots, x_k$ ($1 \\lt x_i \\lt n$), providing where exactly to place these secret police departments in the optimal answer. If there are several optimal answers, print any of them.",
-  "statementZhMd": null,
+  "statementZhMd": "Berland 王国伟大而光荣，但如今统治它的是权势强大、脾气暴躁的国王 Vlad。他年事已高，总觉得身边到处都是背叛与阴谋。现在，他怀疑自己的两个儿子正计划发动政变，因此决定监控他们之间的所有通信。\n\nBerland 王国由 $n$ 座城市和连接它们的 $m$ 条双向道路组成，仅通过这些道路就能从任意一座城市到达任意另一座城市。Vlad 国王的长子住在城市 $1$，幼子住在城市 $n$。\n\n为了监控所有往来于城市 $1$ 和城市 $n$ 之间的信使，Vlad 想选出一些城市，并在每座选中的城市中设立一个秘密警察部门。然而，无论权力有多大，也无法让一切都保密。如果在城市 $v$ 中设立了警察部门，该城市的市长总会以某种方式得知此事。此外，任何与 $v$ 有道路直接相连的城市，其市长也会得知这个警察部门的存在。\n\n当然，国王希望不让儿子们察觉他新设立的秘密警察。因此，他提出了三个限制条件。\n\n1. 任何沿道路从城市 $1$ 到达城市 $n$ 的路线，都必须经过至少一座设有警察部门的城市。\n2. 不能在城市 $1$ 和城市 $n$ 中设立秘密警察部门。不过，可以在与城市 $1$ 或城市 $n$ 有道路直接相连的城市中设立秘密警察部门。\n3. 得知至少一个秘密警察部门存在的市长总数应尽可能少。\n\n你并不想帮助 Vlad 国王实现他的恶意图谋，但这个问题本身看起来很有趣，所以你想纯粹为了乐趣求出最优答案。\n\n## 输入格式\n\n输入的第一行包含一个整数 $t$ ($1 \\leq t \\leq 100$) —— 测试用例的数量。\n\n接下来是 $t$ 个测试用例的描述。每个测试用例的第一行包含两个整数 $n$ 和 $m$ ($3 \\leq n \\leq 300$, $2 \\leq m \\leq \\frac{n \\cdot (n - 1)}{2} - 1$) —— Berland 王国中的城市数量和道路数量。接下来的 $m$ 行中，每行包含两个整数 $u_i$ 和 $v_i$ ($1 \\leq u_i, v_i \\leq n$, $u_i \\neq v_i$)，表示第 $i$ 条双向道路连接的两座城市的编号。\n\n保证所有 $t$ 个测试用例的 $n$ 之和不超过 $300$。\n\n对于每个测试用例，保证每条道路连接两座不同的城市，任意两条道路不会连接同一对城市，且城市 $1$ 和城市 $n$ 之间没有直接相连的道路。\n\n## 输出格式\n\n对于 $t$ 个测试用例中的每一个，输出两行。第一行应包含两个整数 $a$ 和 $k$，其中 $a$ 是答案，即得知至少一个秘密警察部门存在的市长数量的最小值；$k$ 是为达到答案 $a$ 而设立的秘密警察部门数量。第二行应包含 $k$ 个互不相同的编号 $x_1, x_2, \\ldots, x_k$ ($1 \\lt x_i \\lt n$)，表示在该最优方案中具体应在哪些城市设立秘密警察部门。如果存在多个最优方案，输出任意一个即可。",
   "samples": [
     {
       "input": "3\n3 2\n1 2\n2 3\n4 4\n1 2\n2 4\n1 3\n3 4\n13 18\n1 2\n1 3\n1 4\n2 5\n3 5\n3 6\n4 6\n5 7\n6 7\n7 8\n7 9\n8 12\n8 11\n9 11\n9 10\n12 13\n11 13\n10 13\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T02:13:49.005Z"
+  "fetchedAt": "2026-12-07T02:13:49.005Z",
+  "translatedAt": "2026-12-07T03:24:54.878Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

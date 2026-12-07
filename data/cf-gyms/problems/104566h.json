@@ -1,0 +1,26 @@
+{
+  "id": "104566h",
+  "platform": "cf-gyms",
+  "contestId": 104566,
+  "index": "H",
+  "title": "Traveling on the Axis",
+  "titleZh": "在数轴上行走",
+  "url": "https://codeforces.com/gym/104566/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "BaoBao is taking a walk in the interval $[0, *n*]$ on the number axis, but he is not free to move, as at every point $(*i* - 0.5)$ for all ![image](https://espresso.codeforces.com/29cd41d3b7a01103f80f7f1a061fdf146ffa49b1.png), where $*i*$ is an integer, stands a traffic light of type $*t*_{*i*}$ (![image](https://espresso.codeforces.com/92074a954b78f0a7e219f45e4f0a016b40872fa4.png)).\n\nBaoBao decides to begin his walk from point $*p*$ and end his walk at point $*q*$ (both $*p*$ and $*q*$ are integers, and $*p* &lt; *q*$). During each unit of time, the following events will happen **in order**:\n\n1. Let's say BaoBao is currently at point $*x*$, he will then check the traffic light at point $(*x* + 0.5)$. If the traffic light is green, BaoBao will move to point $(*x* + 1)$; If the traffic light is red, BaoBao will remain at point $*x*$.\n2. All the traffic lights change their colors. If a traffic light is currently red, it will change to green; If a traffic light is currently green, it will change to red.\n\nA traffic light of type 0 is initially red, and a traffic light of type 1 is initially green.\n\nDenote $*t*(*p*, *q*)$ as the total units of time BaoBao needs to move from point $*p*$ to point $*q*$. For some reason, BaoBao wants you to help him calculate\n\n![image](https://espresso.codeforces.com/06388af002d249a6c71ad33e3b4f229d09b03ac5.png)\n\nwhere both $*p*$ and $*q*$ are integers. Can you help him?\n\n## Input\n\nThere are multiple test cases. The first line of the input contains an integer $*T*$, indicating the number of test cases. For each test case:\n\nThe first and only line contains a string $*s*$ ($1 ≤ |*s*| ≤ 10^{5}$, $|*s*| = *n*$, ![image](https://espresso.codeforces.com/f435e0703d832eaf33869305b161b4353d52be4e.png) for all $1 ≤ *i* ≤ |*s*|$), indicating the types of the traffic lights. If ![image](https://espresso.codeforces.com/0773502b4ed4f877e74114c615aec71b9bf49154.png), the traffic light at point $(*i* - 0.5)$ is of type 0 and is initially red; If ![image](https://espresso.codeforces.com/ef5f170940f6e0fbb7b4406171b04466c40c78e7.png), the traffic light at point $(*i* - 0.5)$ is of type 1 and is initially green.\n\nIt's guaranteed that the sum of $|*s*|$ of all test cases will not exceed $10^{6}$.\n\n## Output\n\nFor each test case output one line containing one integer, indicating the answer.\n\n## Note\n\nFor the first sample test case, it's easy to calculate that $*t*(0, 1) = 1$, $*t*(0, 2) = 2$, $*t*(0, 3) = 3$, $*t*(1, 2) = 2$, $*t*(1, 3) = 3$ and $*t*(2, 3) = 1$, so the answer is $1 + 2 + 3 + 2 + 3 + 1 = 12$.\n\nFor the second sample test case, it's easy to calculate that $*t*(0, 1) = 2$, $*t*(0, 2) = 3$, $*t*(0, 3) = 5$, $*t*(1, 2) = 1$, $*t*(1, 3) = 3$ and $*t*(2, 3) = 1$, so the answer is $2 + 3 + 5 + 1 + 3 + 1 = 15$.",
+  "statementZhMd": "BaoBao 正在数轴上的区间 $[0, *n*]$ 内散步，但他不能自由移动，因为对于所有满足 ![image](https://espresso.codeforces.com/29cd41d3b7a01103f80f7f1a061fdf146ffa49b1.png) 的整数 $*i*$，在位置 $(*i* - 0.5)$ 处都设有一个类型为 $*t*_{*i*}$ 的红绿灯（![image](https://espresso.codeforces.com/92074a954b78f0a7e219f45e4f0a016b40872fa4.png)）。\n\nBaoBao 决定从位置 $*p*$ 出发，在位置 $*q*$ 结束散步（$*p*$ 和 $*q*$ 均为整数，且 $*p* &lt; *q*$）。在每个单位时间内，以下事件将**依次**发生：\n\n1. 假设 BaoBao 当前位于位置 $*x*$，他会查看位置 $(*x* + 0.5)$ 处的红绿灯。如果是绿灯，BaoBao 就移动到位置 $(*x* + 1)$；如果是红灯，BaoBao 就停留在位置 $*x*$。\n2. 所有红绿灯切换颜色。如果某个红绿灯当前为红色，它就变为绿色；如果当前为绿色，它就变为红色。\n\n类型为 0 的红绿灯初始为红色，类型为 1 的红绿灯初始为绿色。\n\n记 $*t*(*p*, *q*)$ 为 BaoBao 从位置 $*p*$ 移动到位置 $*q*$ 所需的总时间单位数。出于某种原因，BaoBao 希望你帮他计算\n\n![image](https://espresso.codeforces.com/06388af002d249a6c71ad33e3b4f229d09b03ac5.png)\n\n其中 $*p*$ 和 $*q*$ 均为整数。你能帮助他吗？\n\n## 输入格式\n\n输入包含多组测试数据。输入的第一行包含一个整数 $*T*$，表示测试数据的组数。对于每组测试数据：\n\n唯一一行包含一个字符串 $*s*$（$1 ≤ |*s*| ≤ 10^{5}$，$|*s*| = *n*$，对于所有 $1 ≤ *i* ≤ |*s*|$，均有 ![image](https://espresso.codeforces.com/f435e0703d832eaf33869305b161b4353d52be4e.png)），表示红绿灯的类型。如果 ![image](https://espresso.codeforces.com/0773502b4ed4f877e74114c615aec71b9bf49154.png)，则位置 $(*i* - 0.5)$ 处的红绿灯类型为 0，初始为红色；如果 ![image](https://espresso.codeforces.com/ef5f170940f6e0fbb7b4406171b04466c40c78e7.png)，则位置 $(*i* - 0.5)$ 处的红绿灯类型为 1，初始为绿色。\n\n保证所有测试数据的 $|*s*|$ 之和不超过 $10^{6}$。\n\n## 输出格式\n\n对于每组测试数据，输出一行，包含一个整数，表示答案。\n\n## 说明\n\n对于第一组样例测试数据，容易计算出 $*t*(0, 1) = 1$、$*t*(0, 2) = 2$、$*t*(0, 3) = 3$、$*t*(1, 2) = 2$、$*t*(1, 3) = 3$ 和 $*t*(2, 3) = 1$，因此答案为 $1 + 2 + 3 + 2 + 3 + 1 = 12$。\n\n对于第二组样例测试数据，容易计算出 $*t*(0, 1) = 2$、$*t*(0, 2) = 3$、$*t*(0, 3) = 5$、$*t*(1, 2) = 1$、$*t*(1, 3) = 3$ 和 $*t*(2, 3) = 1$，因此答案为 $2 + 3 + 5 + 1 + 3 + 1 = 15$。",
+  "samples": [
+    {
+      "input": "3\n101\n011\n11010\n",
+      "output": "12\n15\n43\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T03:00:46.383Z",
+  "translatedAt": "2026-12-07T04:37:46.625Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

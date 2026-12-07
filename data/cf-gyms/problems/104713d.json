@@ -1,0 +1,30 @@
+{
+  "id": "104713d",
+  "platform": "cf-gyms",
+  "contestId": 104713,
+  "index": "D",
+  "title": "Excavation",
+  "titleZh": "挖掘",
+  "url": "https://codeforces.com/gym/104713/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The police investigation revealed the gangsters deployed several radioactive stones under the city to poison underground waters. The exact positions of radioactive stones were found, but due to nature of radioactivity, it is a difficult task to remove the stones safely. The government of the city thus decided to use shielded excavators to retrieve stones from the ground.\n\nThe city shape is a square grid. City services have several excavator types available – Reepadlo, Qrtech, Bugger, Namakatschenko, and Kopatsch. Each of them has different specifications and movement pattern. Excavators may move either as a Rook, a Queen, a Bishop, a kNight, or as a King in the game of chess, respectively (see images for movement illustration). Due to compatibility issues only a single type of excavators can be deployed.\n\n![image](https://espresso.codeforces.com/e11d40dc0efda214e7d83e62975e651b69ed92be.png)Figure 1: Illustration of specific excavator movement patterns.\n\nThere is at most one radioactive stone on each tile of the grid. At the beginning of the excavation, there is one excavator at the position of each radioactive stone and it immediately retrieves the stone from the ground. The next steps of the operation are executed to follow strict radiation handling safety protocol. At each step only one excavator can execute a single move and it can execute it only if the move brings the excavator to a position of another excavator. Excavators of types Reepadlo, Qrtech, Bugger may skip over other excavators during a move over multiple grid tiles, i.e. they do not have to end the move on the position of the first encountered excavator. After excavator $A$ arrives to the position of excavator $B$, $B$ takes its load and $A$ is removed from the operation to be cleaned of radiation.\n\nThe operation finishes succesfully if in the end there is a single excavator remaining. It is possible the operation can not be successfuly finished.\n\nYour task is to determine whether the operation can be finished succesfully. If it can, print also the excavators' moves leading to the solution.\n\n## Input\n\nThe first line of input contains an integer $N$ ($1 \\leq N \\leq 100$), determining the size of the city, and a single character determining the excavator type to be deployed (\"`R`\" – Reepadlo, \"`Q`\" – Qrtech, \"`B`\" – Bugger, \"`N`\" – Namakatschenko, \"`K`\" – Kopatsch).\n\nAfter that follow $N$ lines describing the initial positions of the excavators in the city. Each line contains $N$ characters, where each character is either the excavator type or \"`.`\" for empty field. There is always at least one excavator deployed in the city.\n\n## Output\n\nOn the first line print either \"`YES`\", if the operation for the given configuration can be finished successfully, and \"`NO`\" otherwise. If the operation can be finished successfully, print also lines describing moves of excavators in the same order they were executed during the excavation, if there were any. $i$-th such line describes a single step and contains four space separated integers $X, Y, W, Z$ ($1 \\leq X, Y, W, Z \\leq N$), indicating an excavator moves from position $(X, Y)$ to position $(W, Z)$ in step $i$. A position $(X, Y)$ describes the position on row $X$ (numbered from top to bottom) and in column $Y$ (numbered from left to right).",
+  "statementZhMd": "警方调查发现，歹徒在城市地下埋放了若干放射性石块，企图污染地下水。虽然已经查明这些放射性石块的确切位置，但由于放射性的特性，要安全移除它们十分困难。因此，市政府决定使用带有辐射屏蔽装置的挖掘机，将石块从地下取出。\n\n这座城市呈正方形网格状。市政部门有几种可用的挖掘机：Reepadlo、Qrtech、Bugger、Namakatschenko 和 Kopatsch。它们各有不同的规格和移动方式，分别按照国际象棋中车、后、象、马和王的走法移动（移动方式见图示）。由于兼容性问题，只能部署同一种型号的挖掘机。\n\n![image](https://espresso.codeforces.com/e11d40dc0efda214e7d83e62975e651b69ed92be.png)图 1：各型号挖掘机的移动方式示意图。\n\n网格的每个格子中至多有一块放射性石块。挖掘作业开始时，每块放射性石块所在的位置都有一台挖掘机，并立即将该石块从地下取出。接下来的作业步骤必须严格遵守放射性物质处理安全规程。每一步只能有一台挖掘机移动一次，并且只能移动到另一台挖掘机所在的位置。Reepadlo、Qrtech 和 Bugger 型挖掘机在一次跨越多个格子的移动中可以越过其他挖掘机，也就是说，它们不必在遇到的第一台挖掘机所在的位置停下。当挖掘机 $A$ 到达挖掘机 $B$ 所在的位置后，$B$ 接收 $A$ 装载的全部石块，而 $A$ 则退出作业，接受辐射清理。\n\n如果最后只剩下一台挖掘机，作业就算成功完成。也有可能无法成功完成作业。\n\n你的任务是判断作业能否成功完成。如果可以，还需输出一组能够完成作业的挖掘机移动方案。\n\n## 输入格式\n\n输入的第一行包含一个整数 $N$（$1 \\leq N \\leq 100$），表示城市的大小，以及一个字符，表示要部署的挖掘机型号（\"`R`\" – Reepadlo，\"`Q`\" – Qrtech，\"`B`\" – Bugger，\"`N`\" – Namakatschenko，\"`K`\" – Kopatsch）。\n\n接下来 $N$ 行描述城市中挖掘机的初始位置。每行包含 $N$ 个字符，每个字符要么是挖掘机型号对应的字符，要么是表示空格子的 \"`.`\"。保证城市中至少部署了一台挖掘机。\n\n## 输出格式\n\n在第一行输出 \"`YES`\"，表示给定布局下的作业可以成功完成，否则输出 \"`NO`\"。如果作业可以成功完成，还需按照实际执行的先后顺序，逐行输出挖掘机的移动；如果不需要移动，则无需输出这些行。其中第 $i$ 行描述一个步骤，包含四个以空格分隔的整数 $X, Y, W, Z$（$1 \\leq X, Y, W, Z \\leq N$），表示在第 $i$ 步中，一台挖掘机从位置 $(X, Y)$ 移动到位置 $(W, Z)$。位置 $(X, Y)$ 表示第 $X$ 行（从上到下编号）、第 $Y$ 列（从左到右编号）的格子。",
+  "samples": [
+    {
+      "input": "2 K\nK.\nKK\n",
+      "output": "YES\n2 2 2 1\n2 1 1 1\n"
+    },
+    {
+      "input": "3 B\nB..\nB..\n..B\n",
+      "output": "NO\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:52:46.411Z",
+  "translatedAt": "2026-12-07T04:07:16.985Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

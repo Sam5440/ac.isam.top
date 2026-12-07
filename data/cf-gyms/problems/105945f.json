@@ -1,0 +1,24 @@
+{
+  "id": "105945f",
+  "platform": "cf-gyms",
+  "contestId": 105945,
+  "index": "F",
+  "title": "Ranking Prediction",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/105945/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 512,
+  "statementMd": "You and your teammates have just finished an ICPC competition. Five hours of competition have drained your energy, and your teammate has eaten your lunch. Now you can only lean on the desk and look at the ranking board. The award ceremony has not yet taken place, so the ranking is still frozen, meaning that you know the submission times and whether your team passed during the entire competition, but for other teams, you know the time of each submission they made, and you know whether each submission was accepted before the ranking was frozen, but you do not know whether the submissions made after the ranking was frozen were accepted.\n\nWhen you check the ranking, you notice a team you are very concerned about. You know the time and status of each submission they made before the ranking was frozen, as well as the times of each submission made after the ranking was frozen. You want to know whether their team's ranking will be **strictly higher** than your team's. To determine the possibility of their ranking being strictly higher than yours, you also want to know the minimum number of problems they need to solve after the ranking is frozen.\n\nIn ICPC competitions, the penalty time is calculated according to the following rules. Suppose a team **solved** $m$ problems, numbered from $1$ to $m$. For each solved problem $i$, let the time of the first accepted submission be $t_i$, and the number of submissions before solving this problem be $c_i$. The penalty time $p$ is calculated as follows:\n\n$$ p=\\sum_{i=1}^m t_i+20\\cdot c_i $$\n\nIn this problem, special factors such as compile errors that do not count towards penalty time are not considered.\n\nFor two teams $A$ and $B$, team $A$ is said to have a strictly higher ranking than team $B$ if and only if the number of problems solved by $A$ is greater than that solved by $B$, or if the number of problems solved by $A$ and $B$ is equal, and the penalty time of $A$ is less than that of $B$.\n\n## Input\n\nThe first line contains an integer $T$ ($1\\le T\\le 100$), indicating the number of test cases.\n\nFor each test case, the first line contains three integers $n,a,b$ ($10\\le n\\le 15,1\\le a\\le n,0\\le b\\le 10^5$), representing that there are $n$ problems in the competition, your team solved $a$ problems by the end of the competition, and the penalty time is $b$.\n\nThe second line contains an integer $s$ ($0\\le s\\le 10^3$), indicating the number of submissions made by the team you are concerned about during the normal competition.\n\nThe next $s$ lines each contain an integer followed by two strings $t,p,v$ ($0\\le t \\lt 300$). This indicates that at minute $t$, a submission was made for problem $p$, and the result was $v$. It is guaranteed that submissions are given in chronological order (this means that when $t$ is the same, the submit order is the order given by the input), $p$ is one of the first $n$ uppercase letters, and $v\\in \\{\\texttt{ac}, \\texttt{rj}, \\texttt{pd}\\}$. `ac` means this submission was accepted, `rj` means the submission was rejected, and `pd` means this submission is in a frozen ranking state, and it is unknown whether this submission was accepted. It is guaranteed that when $t \\lt 240$, $v$ is not `pd`, and when $t\\ge 240$, $v$ is guaranteed to be `pd`.\n\n## Output\n\nFor each test case, output a single integer on a new line. If it is impossible for the team you are concerned about to have a final ranking strictly higher than your team, output $-1$; otherwise, output the minimum number of problems they need to solve after the ranking is frozen for their final ranking to be strictly higher than yours.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "1\n11 6 900\n13\n11 C ac\n34 J ac\n52 D rj\n61 D ac\n193 A rj\n207 A rj\n220 G ac\n245 A pd\n247 A pd\n262 H pd\n299 A pd\n299 C pd\n299 K pd\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:28:45.792Z"
+}

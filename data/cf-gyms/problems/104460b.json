@@ -1,0 +1,26 @@
+{
+  "id": "104460b",
+  "platform": "cf-gyms",
+  "contestId": 104460,
+  "index": "B",
+  "title": "Grid with Arrows",
+  "titleZh": "箭头网格",
+  "url": "https://codeforces.com/gym/104460/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "BaoBao has just found a grid with $n$ rows and $m$ columns in his left pocket, where the cell in the $j$-th column of the $i$-th row (indicated by $(i, j)$) contains an arrow (pointing either upwards, downwards, leftwards or rightwards) and an integer $a_{i, j}$.\n\nBaoBao decides to play a game with the grid. He will first select a cell as the initial cell and tick it. After ticking a cell (let's say BaoBao has just ticked cell $(i, j)$), BaoBao will go on ticking another cell according to the arrow and the integer in cell $(i, j)$.\n\n- If the arrow in cell $(i, j)$ points upwards, BaoBao will go on ticking cell $(i-a_{i, j}, j)$ if it exists.\n- If the arrow in cell $(i, j)$ points downwards, BaoBao will go on ticking cell $(i+a_{i, j}, j)$ if it exists.\n- If the arrow in cell $(i, j)$ points leftwards, BaoBao will go on ticking cell $(i, j-a_{i, j})$ if it exists.\n- If the arrow in cell $(i, j)$ points rightwards, BaoBao will go on ticking cell $(i, j+a_{i, j})$ if it exists.\n\nIf the cell BaoBao decides to tick does not exist, or if the cell is already ticked, the game ends.\n\nBaoBao is wondering if he can select a proper initial cell, so that he can tick every cell in the grid exactly once before the game ends. Please help him find the answer.\n\n## Input\n\nThere are multiple test cases. The first line contains an integer $T$, indicating the number of test cases. For each test case:\n\nThe first line contains two integers $n$ and $m$ ($1 \\le n \\times m \\le 10^5$), indicating the number of rows and columns of the grid.\n\nFor the following $n$ lines, the $i$-th line contains a string $s_i$ consisting of lowercased English letters ($|s_i| = m$, $s_{i, j} \\in \\{\\text{'u' (ascii: 117)}, \\text{'d' (ascii: 100)}, \\text{'l' (ascii: 108)}, \\text{'r' (ascii: 114)}\\}$), where $s_{i, j}$ indicates the direction of arrow in cell $(i, j)$.\n\n- If $s_{i, j} = \\text{'u'}$, the arrow in cell $(i, j)$ points upwards.\n- If $s_{i, j} = \\text{'d'}$, the arrow in cell $(i, j)$ points downwards.\n- If $s_{i, j} = \\text{'l'}$, the arrow in cell $(i, j)$ points leftwards.\n- If $s_{i, j} = \\text{'r'}$, the arrow in cell $(i, j)$ points rightwards.\n\nFor the following $n$ lines, the $i$-th line contains $m$ integers $a_{i, 1}, a_{i, 2}, \\dots, a_{i, m}$ ($1 \\le a_{i, j} \\le \\max(n, m)$), where $a_{i, j}$ indicates the integer in cell $(i, j)$.\n\nIt's guaranteed that the sum of $n \\times m$ of all test cases does not exceed $10^6$.\n\n## Output\n\nFor each test case output one line. If BaoBao can find a proper initial cell, print \"Yes\" (without quotes), otherwise print \"No\" (without quotes).\n\n## Note\n\nFor the first sample test case, BaoBao can select cell (1, 2) as the initial cell, so that he can tick all the cells exactly once in the following order: (1, 2), (2, 2), (2, 3), (2, 1), (1, 1), (1, 3).\n\nFor the second sample test case, BaoBao can only tick at most 2 cells no matter which cell is selected as the initial cell.",
+  "statementZhMd": "BaoBao 刚刚在他的左口袋里发现了一个 $n$ 行 $m$ 列的网格，其中第 $i$ 行第 $j$ 列的单元格（记为 $(i, j)$）中有一个箭头（指向上、下、左、右四个方向之一）和一个整数 $a_{i, j}$。\n\nBaoBao 决定用这个网格玩一个游戏。他首先选择一个单元格作为起始单元格，并将其标记。每标记一个单元格后（假设 BaoBao 刚刚标记了单元格 $(i, j)$），BaoBao 会根据单元格 $(i, j)$ 中的箭头和整数，继续标记另一个单元格。\n\n- 如果单元格 $(i, j)$ 中的箭头向上，且单元格 $(i-a_{i, j}, j)$ 存在，BaoBao 就会继续标记该单元格。\n- 如果单元格 $(i, j)$ 中的箭头向下，且单元格 $(i+a_{i, j}, j)$ 存在，BaoBao 就会继续标记该单元格。\n- 如果单元格 $(i, j)$ 中的箭头向左，且单元格 $(i, j-a_{i, j})$ 存在，BaoBao 就会继续标记该单元格。\n- 如果单元格 $(i, j)$ 中的箭头向右，且单元格 $(i, j+a_{i, j})$ 存在，BaoBao 就会继续标记该单元格。\n\n如果 BaoBao 准备标记的单元格不存在，或者该单元格已经被标记，游戏就会结束。\n\nBaoBao 想知道，是否可以选择一个合适的起始单元格，使他在游戏结束前恰好将网格中的每个单元格都标记一次。请帮助他找到答案。\n\n## 输入格式\n\n有多组测试数据。第一行包含一个整数 $T$，表示测试数据的组数。对于每组测试数据：\n\n第一行包含两个整数 $n$ 和 $m$（$1 \\le n \\times m \\le 10^5$），表示网格的行数和列数。\n\n接下来的 $n$ 行中，第 $i$ 行包含一个由小写英文字母组成的字符串 $s_i$（$|s_i| = m$，$s_{i, j} \\in \\{\\text{'u' (ascii: 117)}, \\text{'d' (ascii: 100)}, \\text{'l' (ascii: 108)}, \\text{'r' (ascii: 114)}\\}$），其中 $s_{i, j}$ 表示单元格 $(i, j)$ 中箭头的方向。\n\n- 如果 $s_{i, j} = \\text{'u'}$，则单元格 $(i, j)$ 中的箭头向上。\n- 如果 $s_{i, j} = \\text{'d'}$，则单元格 $(i, j)$ 中的箭头向下。\n- 如果 $s_{i, j} = \\text{'l'}$，则单元格 $(i, j)$ 中的箭头向左。\n- 如果 $s_{i, j} = \\text{'r'}$，则单元格 $(i, j)$ 中的箭头向右。\n\n接下来的 $n$ 行中，第 $i$ 行包含 $m$ 个整数 $a_{i, 1}, a_{i, 2}, \\dots, a_{i, m}$（$1 \\le a_{i, j} \\le \\max(n, m)$），其中 $a_{i, j}$ 表示单元格 $(i, j)$ 中的整数。\n\n保证所有测试数据的 $n \\times m$ 之和不超过 $10^6$。\n\n## 输出格式\n\n对于每组测试数据，输出一行。如果 BaoBao 能找到一个合适的起始单元格，输出 \"Yes\"（不含引号），否则输出 \"No\"（不含引号）。\n\n## 说明\n\n对于第一组样例测试数据，BaoBao 可以选择单元格 (1, 2) 作为起始单元格，从而按照以下顺序将所有单元格恰好标记一次：(1, 2)、(2, 2)、(2, 3)、(2, 1)、(1, 1)、(1, 3)。\n\n对于第二组样例测试数据，无论选择哪个单元格作为起始单元格，BaoBao 都最多只能标记 2 个单元格。",
+  "samples": [
+    {
+      "input": "2\n2 3\nrdd\nurl\n2 1 1\n1 1 2\n2 2\nrr\nrr\n1 1\n1 1\n",
+      "output": "Yes\nNo\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T03:03:26.526Z",
+  "translatedAt": "2026-12-07T04:40:14.017Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

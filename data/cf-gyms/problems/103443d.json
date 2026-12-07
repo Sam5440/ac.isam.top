@@ -1,0 +1,42 @@
+{
+  "id": "103443d",
+  "platform": "cf-gyms",
+  "contestId": 103443,
+  "index": "D",
+  "title": "Largest Remainder",
+  "titleZh": "最大余数",
+  "url": "https://codeforces.com/gym/103443/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Given a list of $D$ digits and an integer $K$, we consider all different ways to permute these digits into a $D$-digit decimal number. The target of this problem is to find a permutation $X$, such that when $X$ is divided by $K$, the remainder (between $0$ and $K - 1$) is the largest among all other permutations. If there are more than one possible permutation, output the largest permutation.\n\nFor instance, suppose that we have $D = 3$ digits, and they are respectively $1, 2, 3$.\n\n1. If $K = 1$, then we see that every permutation will give a remainder $0$ when divided by $K$, and $321$ is thus the desired answer, as it is the largest permutation among all.\n\n2. If $K = 10$, then both $123$ and $213$ will give a remainder $3$ when divided by $K$, and this is the largest possible remainder in this case. Consequently, the desired output is $213$ since it is a larger permutation.\n\n3. If $K = 100$, then the largest remainder we can get is $32$, when the permutation is $132$.\n\n## Input\n\nThe first line of the input contains a positive integer $D$ followed by a positive integer $K$. Then, the next line contains $D$ digits, each digit $d$ has value $1 \\le d \\le 9$ and is separated from the next one by a space.\n\n- $1 \\le D \\le 16$\n- $1 \\le K \\le 200$\n- $1 \\le d \\le 9$\n\n## Output\n\nOutput the largest permutation that gives the largest remainder in a single line.\n\n## Note\n\n- Construct a boolean table $T[0..2^D - 1][0..K - 1]$ such that for each subset $S$ of the $D$ digits, and each possible remainder $r$ modulo $K$,\n\n  $$T[S][r] = 1$$\n\n  if and only if there exists an arrangement of the digits of $S$ that gives a decimal number, whose remainder is $r$ when divided by $K$.\n\n- Each entry of the table $T$ can be computed by DP, using $O(D)$ time. Precisely, we count how many digits are there in $S$, and for each digit of $S$, we choose it as the first digit, and check if the remaining digits in $S$ can be arranged as a desired number with a suitable remainder, so that the resulting number has remainder $r$ when divided by $K$.\n\n- Once $T$ is constructed, we can, for each possible remainder $r$, find out the largest arrangement $X(r)$ whose remainder is $r$ when divided by $K$.\n\n  The desired value is the maximum of them, that is, $\\max_r\\{X(r)\\}$.\n\n- Time complexity: $T$ can be constructed in $O(2^D \\times K \\times D)$ time. Each $X(r)$ can be computed in $O(D^2)$ time, so that the overall checking is $O(K \\times D^2)$ time. When $D \\le 16$ and $K \\le 200$, a time limit of $1$ second should be sufficient.",
+  "statementZhMd": "给定由 $D$ 个数字组成的列表和一个整数 $K$，考虑将这些数字排列成一个 $D$ 位十进制数的所有不同方式。本题的目标是找到一个排列 $X$，使得 $X$ 除以 $K$ 所得的余数（介于 $0$ 和 $K - 1$ 之间）在所有排列中最大。如果有多个满足条件的排列，输出其中最大的一个。\n\n例如，假设有 $D = 3$ 个数字，分别为 $1, 2, 3$。\n\n1. 如果 $K = 1$，那么每个排列除以 $K$ 所得的余数都是 $0$，因此所求答案为 $321$，因为它是所有排列中最大的一个。\n\n2. 如果 $K = 10$，那么 $123$ 和 $213$ 除以 $K$ 所得的余数都是 $3$，这也是这种情况下可能得到的最大余数。因此，所求输出为 $213$，因为它是较大的排列。\n\n3. 如果 $K = 100$，那么能得到的最大余数为 $32$，对应的排列为 $132$。\n\n## 输入格式\n\n输入的第一行包含一个正整数 $D$，后跟一个正整数 $K$。接下来一行包含 $D$ 个数字，每个数字 $d$ 的取值满足 $1 \\le d \\le 9$，相邻数字之间用一个空格分隔。\n\n- $1 \\le D \\le 16$\n- $1 \\le K \\le 200$\n- $1 \\le d \\le 9$\n\n## 输出格式\n\n在一行中输出能产生最大余数的最大排列。\n\n## 说明\n\n- 构造一个布尔表 $T[0..2^D - 1][0..K - 1]$，使得对于这 $D$ 个数字的每个子集 $S$，以及模 $K$ 的每个可能余数 $r$，\n\n  $$T[S][r] = 1$$\n\n  当且仅当存在一种对 $S$ 中数字的排列方式，使其构成的十进制数除以 $K$ 所得的余数为 $r$。\n\n- 表 $T$ 中的每个表项都可以通过 DP 在 $O(D)$ 时间内计算。具体来说，先统计 $S$ 中有多少个数字，再依次选择 $S$ 中的每个数字作为首位，并检查 $S$ 中剩余的数字能否排列成一个具有合适余数的数，使得最终得到的数除以 $K$ 所得的余数为 $r$。\n\n- 构造好 $T$ 后，对于每个可能的余数 $r$，我们都可以找到除以 $K$ 后余数为 $r$ 的最大排列 $X(r)$。\n\n  所求的值就是它们中的最大值，即 $\\max_r\\{X(r)\\}$。\n\n- 时间复杂度：构造 $T$ 需要 $O(2^D \\times K \\times D)$ 时间。计算每个 $X(r)$ 需要 $O(D^2)$ 时间，因此整个检查过程需要 $O(K \\times D^2)$ 时间。当 $D \\le 16$ 且 $K \\le 200$ 时，$1$ 秒的时间限制应该足够。",
+  "pdfRawStatementMd": "2021 ICPC Asia Taipei Regional\n                                        Problem D\n                                Largest Remainder\n                                  Time limit: 1 second\n                                Memory limit: 1024 megabytes\n\nProblem Description\nGiven a list of 𝐷 digits and an integer 𝐾, we consider all different ways to permute these digits\ninto a 𝐷-digit decimal number. The target of this problem is to find a permutation 𝑋, such\nthat when 𝑋 is divided by 𝐾, the remainder (between 0 and 𝐾 − 1) is the largest among\nall other permutations. If there are more than one possible permutation, output the largest\npermutation.\n\nFor instance, suppose that we have 𝐷 = 3 digits, and they are respectively 1, 2, 3.\n\n  1. If 𝐾 = 1, then we see that every permutation will give a remainder 0 when divided by 𝐾,\n     and 321 is thus the desired answer, as it is the largest permutation among all.\n\n  2. If 𝐾 = 10, then both 123 and 213 will give a remainder 3 when divided by 𝐾, and this is\n     the largest possible remainder in this case. Consequently, the desired output is 213 since\n     it is a larger permutation.\n\n  3. If 𝐾 = 100, then the largest remainder we can get is 32, when the permutation is 132.\n\nInput Format\nThe first line of the input contains a positive integer 𝐷 followed by a positive integer 𝐾. Then,\nthe next line contains 𝐷 digits, each digit 𝑑 has value 1 ≤ 𝑑 ≤ 9 and is separated from the next\none by a space.\n\nOutput Format\nOutput the largest permutation that gives the largest remainder in a single line.\n\nTechnical Specification\n   ∙ 1 ≤ 𝐷 ≤ 16\n\n   ∙ 1 ≤ 𝐾 ≤ 200\n\n   ∙ 1≤𝑑≤9\n\nSample Input 1                                   Sample Output 1\n3 1                                                 321\n1 2 3\n\nSample Input 2                                   Sample Output 2\n3 10                                                213\n1 2 3\n\n                                               11\n\n2021 ICPC Asia Taipei Regional\n\n\nSample Input 3                                  Sample Output 3\n3 100                                              132\n1 2 3\n\n\nHint\n  ∙ Construct a boolean table 𝑇 [0..2𝐷 − 1][0..𝐾 − 1] such that for each subset 𝑆 of the 𝐷\n    digits, and each possible remainder 𝑟 modulo 𝐾,\n          𝑇 [𝑆][𝑟] = 1\n    if and only if there exists an arrangement of the digits of 𝑆 that gives a decimal number,\n    whose remainder is 𝑟 when divided by 𝐾.\n\n  ∙ Each entry of the table 𝑇 can be computed by DP, using 𝑂(𝐷) time. Precisely, we count\n    how many digits are there in 𝑆, and for each digit of 𝑆, we choose it as the first digit, and\n    check if the remaining digits in 𝑆 can be arranged as a desired number with a suitable\n    remainder, so that the resulting number has remainder 𝑟 when divided by 𝐾.\n\n  ∙ Once 𝑇 is constructed, we can, for each possible remainder 𝑟, find out the largest arrange-\n    ment 𝑋(𝑟) whose remainder is 𝑟 when divided by 𝐾.\n\n    The desired value is the maximum of them, that is, max𝑟 {𝑋(𝑟)}.\n\n  ∙ Time complexity: 𝑇 can be constructed in 𝑂(2𝐷 × 𝐾 × 𝐷) time. Each 𝑋(𝑟) can be\n    computed in 𝑂(𝐷2 ) time, so that the overall checking is 𝑂(𝐾 × 𝐷2 ) time. When 𝐷 ≤ 16\n    and 𝐾 ≤ 200, a time limit of 1 second should be sufficient.\n\n\n                                              12",
+  "statementPdf": "https://codeforces.com/gym/103443/attachments/download/14823/main-with-hint.pdf#page=11",
+  "statementPdfName": "main-with-hint.pdf",
+  "statementPdfPages": "11-12",
+  "statementFormat": "pdf",
+  "samples": [
+    {
+      "input": "3 1\n1 2 3\n",
+      "output": "321\n"
+    },
+    {
+      "input": "3 10\n1 2 3\n",
+      "output": "213\n"
+    },
+    {
+      "input": "3 100\n1 2 3\n",
+      "output": "132\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:39:49.211Z",
+  "pdfFormattedAt": "2026-12-07T04:40:14.119Z",
+  "pdfFormatModel": "auto/gpt-6.1-sol",
+  "pdfFormatImages": 2,
+  "translatedAt": "2026-12-07T04:40:48.516Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

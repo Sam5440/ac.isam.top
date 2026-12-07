@@ -1,0 +1,30 @@
+{
+  "id": "104614f",
+  "platform": "cf-gyms",
+  "contestId": 104614,
+  "index": "F",
+  "title": "It's About Time",
+  "titleZh": "时间问题",
+  "url": "https://codeforces.com/gym/104614/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Greg Orian works for the Temporal Innovations for Multiple Earths (TIME) program. One of his main jobs is determining yearly calendars for the numerous human colonies on various planets (did we mention this problem takes place in $2123$?). One issue when creating calendars is the schedule for leap days. On GoE (Good ol' Earth) the rules for leap years are the following:\n\n1. Any year divisible by $4$ is a leap year, unless\n2. the year is divisible by $100$ in which case the year is not a leap year, unless\n3. the year is divisible by $400$ in which case the year is a leap year.\n\nLeap days are needed since the $365$ days in the calendar year is not exactly equal to the time for GoE to orbit the sun, which is more like $365.24219$ days (known as the *tropical* year). This system does a good job in closely approximating the tropical year while also being fairly simple to remember.\n\nWhile this works fine for GoE, it obviously won't work for planets with different tropical years. The colonists have enough to adjust to already (lower oxygen levels, colonial in-fighting, people-eating plants, etc.) so Greg wants to come up with rules that are similar to the ones for GoE. He's hit on the following scheme for finding three values $n_1$, $n_2$ and $n_3$ for determining when a year is a leap year:\n\n1. The number of days $d$ in a non-leap year is the number of days in a tropical year, rounded to the nearest integer. If the fractional number of days is exactly $0.5$, round the number of days up.\n2. If you rounded the tropical year down then\n- every year divisible by $n_1 \\gt 1$ is a leap year (i.e., you add $1$ day that year), unless\n  - the year is divisible by $n_2$ (where $n_1 \\lt n_2$ and $n_2$ is a multiple of $n_1$) in which case the year is not a leap year, unless\n  - the year is divisible by $n_3$ (where $n_2 \\lt n_3 \\leq 1\\,000$ and $n_3$ is a multiple of $n_2$) in which case the year is a leap year.\n3. If you rounded the tropical year up then the same rules apply except that you subtract $1$ day from leap years instead of adding $1$ (would these be leak years?).\n\nFor GoE these numbers would be $d = 365, n_1=4, n_2=100$ and $n_3=400$. Given the distance a planet is from its sun (we'll assume a circular orbit), the speed the planet travels around its sun and the number of hours in the planet's day determine the $n_i$ values above to best approximate that planet's year. Note that the best approximation may overestimate or underestimate the actual tropical year length, regardless of the direction of rounding.\n\n## Input\n\nInput contains a single line with three positive integers $r$ $s$ $h$ where $r \\leq 1\\,000\\,000\\,000$ is the distance in miles of the planet from the sun, $s \\leq 1\\,000\\,000$ is the speed the planet travels in miles/hour, and $h \\leq 1\\,000$ is the number of hours in the planet's day. The length of a tropical year is guaranteed to be at least one day ($h$ hours) in length.\n\n## Output\n\nOutput the values $n_1$ $n_2$ $n_3$ as described above. It there are multiple values that give the same best approximation, then output any of them.",
+  "statementZhMd": "Greg Orian 在多地球时间创新（TIME）计划工作。他的一项主要工作是为各个星球上为数众多的人类殖民地制定每年的历法（我们提过这道题的故事发生在 $2123$ 年吗？）。制定历法时需要解决的一个问题是如何安排闰日。在 GoE（咱们的老地球）上，闰年的规则如下：\n\n1. 年份能被 $4$ 整除的年份是闰年，除非\n2. 该年份能被 $100$ 整除，此时该年份不是闰年，除非\n3. 该年份能被 $400$ 整除，此时该年份是闰年。\n\n之所以需要闰日，是因为历法中一年的 $365$ 天并不恰好等于 GoE 绕太阳一周所需的时间，后者更接近 $365.24219$ 天（称为*回归年*）。这套规则既能很好地近似回归年的长度，又比较容易记忆。\n\n虽然这套规则很适合 GoE，但对于回归年长度不同的星球，显然就不适用了。殖民者已经有足够多的事情需要适应了（更低的氧气含量、殖民地内斗、食人植物等），所以 Greg 希望制定出与 GoE 类似的规则。他想出了下面这套方案，通过三个值 $n_1$、$n_2$ 和 $n_3$ 来确定某一年是否为闰年：\n\n1. 平年的天数 $d$ 为回归年的天数四舍五入到最接近的整数。如果天数的小数部分恰好为 $0.5$，则向上取整。\n2. 如果你将回归年的天数向下取整，那么\n- 年份能被 $n_1 \\gt 1$ 整除的年份都是闰年（即该年增加 $1$ 天），除非\n  - 该年份能被 $n_2$ 整除（其中 $n_1 \\lt n_2$，且 $n_2$ 是 $n_1$ 的倍数），此时该年份不是闰年，除非\n  - 该年份能被 $n_3$ 整除（其中 $n_2 \\lt n_3 \\leq 1\\,000$，且 $n_3$ 是 $n_2$ 的倍数），此时该年份是闰年。\n3. 如果你将回归年的天数向上取整，则采用相同的规则，只不过闰年要减少 $1$ 天，而不是增加 $1$ 天（这种年份是不是该叫“漏年”？）。\n\n对于 GoE，这些数值为 $d = 365, n_1=4, n_2=100$ 和 $n_3=400$。给定某个星球到其太阳的距离（假设其轨道为圆形）、该星球绕太阳运行的速度，以及该星球一天包含的小时数，请确定上述 $n_i$ 的值，使得该星球历法中的年长尽可能接近其回归年的实际长度。注意，无论取整方向如何，最佳近似值都可能大于或小于实际的回归年长度。\n\n## 输入格式\n\n输入仅一行，包含三个正整数 $r$ $s$ $h$，其中 $r \\leq 1\\,000\\,000\\,000$ 表示该星球到太阳的距离，单位为英里；$s \\leq 1\\,000\\,000$ 表示该星球运行的速度，单位为英里/小时；$h \\leq 1\\,000$ 表示该星球一天包含的小时数。保证一个回归年的长度至少为该星球的一天（$h$ 小时）。\n\n## 输出格式\n\n输出上述 $n_1$ $n_2$ $n_3$ 的值。如果有多组数值能得到相同的最佳近似结果，输出其中任意一组即可。",
+  "samples": [
+    {
+      "input": "92998938 66660 24\n",
+      "output": "4 100 400\n"
+    },
+    {
+      "input": "92998938 66660 25\n",
+      "output": "2 6 30\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:56:55.413Z",
+  "translatedAt": "2026-12-07T04:34:24.825Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

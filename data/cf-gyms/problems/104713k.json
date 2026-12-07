@@ -1,0 +1,26 @@
+{
+  "id": "104713k",
+  "platform": "cf-gyms",
+  "contestId": 104713,
+  "index": "K",
+  "title": "Screamers",
+  "titleZh": "尖叫者",
+  "url": "https://codeforces.com/gym/104713/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The police is preparing a huge sting in which they hope to jail most of the prominent criminal figures in the city. The flow of information on the side of the police has to be as tight as possible to prevent any leaks. Each detective officer (DO) taking part in the sting is under a strict regulation.\n\nThe information shared among DOs is in the form of so-called drops. A drop is always spoken, it must not be recorded on any medium, electronics, paper, etc. Any DO can share a drop only with selected DOs with which he shares a bidirectional connection. Each DO is obliged to pass the drop, as soon as possible and without any change, to all his buddies with which he shares a connection, except for the DO from which he received the drop.\n\nThe Chieft Inspector (CI) has to choose which pairs of DOs will share a connection. This final set of connections is called the final group. In this final group (FG) an additional FG-rule holds: A situation when a drop returns to a DO who passed it to his buddies some time ago must not happen. It would mean there are too many unnecessary connections in the FG network.\n\nThere is a stack of folders, each folder describing one connection between a particular pair of DOs. The selection of FG is done in two steps. First, CI chooses two integer values $S$ and $T$, which may be sometimes the same, and removes from the stack all folders above the $S$-th folder and all folders below the $T$-th folder.\n\nNext, with the reduced folders, CI repeats the operation. He chooses two integer values $U$ and $V$, which may be sometimes the same, and removes from the reduced stack all folders above the $U$-th folder and all folders below the $V$-th folder.\n\nCI wants to use all the connections in the remaining folders in the FG. However, it is not guaranteed that connections can form FG, due to the additional FG-rule. CI tends to forget this rule quite often.\n\nOne cannot change the professional habits of CI. His assistant tries to address the issue diplomatically by employing a programmer who would gradually computerize the process. His first task is to compute the number of different FGs that may be selected by CI after he has chosen the first two values $S$ and $T$. This computation must be efficient for many different values of $S$ and $T$.\n\n## Input\n\nThe first input line contains two numbers, $N$ and $M$ ($1 \\leq N, M \\leq 10^5$), the number of DOs and the number of folders in the CI's stack respectively. The DOs are identified by integers $1 \\ldots N$. Next, there are $M$ lines, each represents one folder and it contains two integers $A$ and $B$ ($1 \\leq A \\lt B \\leq N$), pair of DOs whose connection is described in the folder. The order of lines corresponds to the order of folders in the stack from top to bottom.\n\nThe next line contains one number $Q$ ($1 \\leq Q \\leq 10^5$), the number of queries. Next, there are $Q$ lines, each represents one query and it contains two positive integers $S$ and $T$ ($1 \\leq S \\leq T \\leq M$), the numbers chosen by CI in the first step of FG selection.\n\n## Output\n\nFor each of the $Q$ query input lines print the number of different FGs which can be formed in the second step of the selection process.",
+  "statementZhMd": "警方正在筹备一次大规模诱捕行动，希望借此将城中大多数重要犯罪人物送进监狱。为防止泄密，警方内部必须尽可能严格地控制信息流转。每位参与行动的侦探警官（DO）都必须遵守严格的规定。\n\nDO 之间共享的信息称为情报。情报只能口头传递，不得记录在电子设备、纸张等任何介质上。每位 DO 只能向与自己建立了双向联系的指定 DO 传递情报。每位 DO 收到情报后，都必须尽快将其原封不动地传递给所有与自己有联系的同事，但传来这条情报的 DO 除外。\n\n总督察（CI）需要决定在哪些 DO 之间建立联系。最终选定的联系集合称为最终组（FG）。最终组还必须遵守一条额外的 FG 规则：一条情报不能再次传回曾经将它传递给同事的 DO。出现这种情况，就意味着 FG 网络中存在多余的联系。\n\n有一摞文件夹，每个文件夹描述一对特定 DO 之间的一条联系。FG 的选择分两步进行。首先，CI 选择两个整数 $S$ 和 $T$，它们可以相等，然后从这摞文件夹中移除第 $S$ 个文件夹上方的所有文件夹，以及第 $T$ 个文件夹下方的所有文件夹。\n\n接下来，CI 对剩余的文件夹重复这一操作。他选择两个整数 $U$ 和 $V$，它们可以相等，然后从剩余的文件夹中移除第 $U$ 个文件夹上方的所有文件夹，以及第 $V$ 个文件夹下方的所有文件夹。\n\nCI 希望将最后剩下的文件夹中描述的所有联系都纳入 FG。然而，由于额外的 FG 规则，这些联系未必能构成 FG。CI 却经常忘记这条规则。\n\n谁也无法改变 CI 的职业习惯。他的助手试图委婉地解决这个问题，于是雇用了一名程序员，逐步将这一过程计算机化。程序员的第一项任务是：在 CI 选定前两个数 $S$ 和 $T$ 后，计算他接下来可能选出的不同 FG 的数量。对于许多组不同的 $S$ 和 $T$，都必须能够高效地完成计算。\n\n## 输入格式\n\n输入的第一行包含两个数 $N$ 和 $M$（$1 \\leq N, M \\leq 10^5$），分别表示 DO 的数量和 CI 那摞文件夹的数量。DO 用整数 $1 \\ldots N$ 编号。接下来有 $M$ 行，每行代表一个文件夹，包含两个整数 $A$ 和 $B$（$1 \\leq A \\lt B \\leq N$），表示该文件夹所描述的联系连接的两名 DO。各行的顺序对应文件夹在这摞文件夹中从上到下的顺序。\n\n接下来的一行包含一个数 $Q$（$1 \\leq Q \\leq 10^5$），表示询问的数量。接下来有 $Q$ 行，每行代表一个询问，包含两个正整数 $S$ 和 $T$（$1 \\leq S \\leq T \\leq M$），表示 CI 在选择 FG 的第一步中选定的两个数。\n\n## 输出格式\n\n对于输入中的每个询问，输出在选择过程的第二步中能够形成的不同 FG 的数量。",
+  "samples": [
+    {
+      "input": "4 6\n1 2\n2 3\n1 3\n1 4\n3 4\n2 4\n4\n1 1\n1 3\n2 4\n1 6\n",
+      "output": "1\n5\n6\n13\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:53:11.945Z",
+  "translatedAt": "2026-12-07T04:08:31.427Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

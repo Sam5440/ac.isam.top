@@ -1,0 +1,26 @@
+{
+  "id": "106550k",
+  "platform": "cf-gyms",
+  "contestId": 106550,
+  "index": "K",
+  "title": "Stock Trading",
+  "titleZh": "股票交易",
+  "url": "https://codeforces.com/gym/106550/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Alice is a quantitative trader. She is backtesting a high-frequency trading strategy now. Given a stock's price sequence at $n$ time points, denoted as $v_1, v_2, \\ldots, v_n$.\n\nThe trading bot Alice has set up is controlled by two parameters: a buy threshold $a$ and a sell threshold $b$ ($a \\lt b$), and strictly follows the following rules:\n\n- If the price of the stock at a given time $v_i \\le a$, the bot will buy exactly $1$ share;\n- If the price of the stock at a given time $v_i \\ge b$, and the bot currently holds at least $1$ share, the bot will immediately sell $1$ share;\n- At each time point, the bot can buy or sell at most $1$ share;\n- After the transaction at the $n$-th time point is completed, if the robot still holds unsold shares, a forced liquidation mechanism is triggered, selling all remaining shares at the price $v_n$.\n\nGiven a fixed buy threshold $a$, there are $m$ independent queries, each specifying a sell threshold $b$. For each query, please help Alice calculate the total profit under this strategy (total proceeds from sales minus total costs from purchases).\n\n## Input\n\nThe first line contains a positive integer $T$ ($1 \\le T \\le 10^4$), the number of test cases.\n\nFor each test case, the first line contains two positive integers $n, a$ ($1 \\le n \\le 2 \\times 10^5$, $1 \\le a \\lt 10^9$), representing the number of time points and the buy threshold.\n\nThe second line contains $n$ integers $v_1, v_2, \\ldots, v_n$ ($1 \\le v_i \\le 10^9$), giving the historical stock prices at each time point in chronological order.\n\nThe third line contains an integer $m$ ($1 \\le m \\le 2 \\times 10^5$), representing the number of queries.\n\nThe next line contains $m$ integers $b_1, b_2, \\ldots, b_m$ ($a \\lt b_i \\le 10^9$), representing the sell threshold for each query.\n\nIt is guaranteed that over all test cases, the sum of $n$ and the sum of $m$ do not exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case, output one line containing $m$ integers separated by spaces, representing the final profit of the trading strategy for each query.\n\n## Note\n\nFor the first query on the first test case ($a=10, b=11$), the trading process is as follows:\n\n1. $v_1=5 \\lt a$: Buy 1 share, cumulative profit $-5$, holding $1$ share;\n2. $v_2=8 \\lt a$: Buy 1 share, cumulative profit $-13$, holding $2$ shares;\n3. $v_3=15 \\gt b$: Sell 1 share, cumulative profit $2$, holding $1$ share;\n4. $v_4=12 \\gt b$: Sell 1 share, cumulative profit $14$, holding $0$ shares;\n5. $v_5=1 \\lt a$: Buy 1 share, cumulative profit $13$, holding $1$ share;\n6. Liquidation: Sell the remaining $1$ share at $v_5=1$, final profit $14$.",
+  "statementZhMd": "Alice 是一名量化交易员。她正在对一种高频交易策略进行回测。给定一只股票在 $n$ 个时刻的价格序列，记为 $v_1, v_2, \\ldots, v_n$。\n\nAlice 设置的交易机器人由两个参数控制：买入阈值 $a$ 和卖出阈值 $b$（$a \\lt b$），并严格遵循以下规则：\n\n- 如果某一时刻的股票价格 $v_i \\le a$，机器人就会买入恰好 $1$ 股；\n- 如果某一时刻的股票价格 $v_i \\ge b$，且机器人当前持有至少 $1$ 股，机器人就会立即卖出 $1$ 股；\n- 在每个时刻，机器人最多只能买入或卖出 $1$ 股；\n- 在第 $n$ 个时刻的交易完成后，如果机器人仍持有尚未卖出的股票，则触发强制平仓机制，以价格 $v_n$ 卖出所有剩余股票。\n\n给定一个固定的买入阈值 $a$，有 $m$ 次相互独立的询问，每次询问指定一个卖出阈值 $b$。对于每次询问，请帮助 Alice 计算该策略下的总利润（卖出总收入减去买入总成本）。\n\n## 输入格式\n\n第一行包含一个正整数 $T$（$1 \\le T \\le 10^4$），表示测试用例的数量。\n\n对于每个测试用例，第一行包含两个正整数 $n, a$（$1 \\le n \\le 2 \\times 10^5$，$1 \\le a \\lt 10^9$），分别表示时刻的数量和买入阈值。\n\n第二行包含 $n$ 个整数 $v_1, v_2, \\ldots, v_n$（$1 \\le v_i \\le 10^9$），按时间顺序给出各个时刻的历史股票价格。\n\n第三行包含一个整数 $m$（$1 \\le m \\le 2 \\times 10^5$），表示询问的数量。\n\n接下来一行包含 $m$ 个整数 $b_1, b_2, \\ldots, b_m$（$a \\lt b_i \\le 10^9$），表示每次询问的卖出阈值。\n\n保证所有测试用例中，$n$ 的总和与 $m$ 的总和均不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一行，包含 $m$ 个以空格分隔的整数，表示每次询问中该交易策略的最终利润。\n\n## 说明\n\n对于第一个测试用例中的第一次询问（$a=10, b=11$），交易过程如下：\n\n1. $v_1=5 \\lt a$：买入 1 股，累计利润为 $-5$，持有 $1$ 股；\n2. $v_2=8 \\lt a$：买入 1 股，累计利润为 $-13$，持有 $2$ 股；\n3. $v_3=15 \\gt b$：卖出 1 股，累计利润为 $2$，持有 $1$ 股；\n4. $v_4=12 \\gt b$：卖出 1 股，累计利润为 $14$，持有 $0$ 股；\n5. $v_5=1 \\lt a$：买入 1 股，累计利润为 $13$，持有 $1$ 股；\n6. 平仓：以 $v_5=1$ 的价格卖出剩余的 $1$ 股，最终利润为 $14$。",
+  "samples": [
+    {
+      "input": "2\n5 10\n5 8 15 12 1\n3\n11 13 16\n6 10\n5 5 15 12 20 11\n3\n11 13 16\n",
+      "output": "14 3 -11\n17 25 21\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:19:30.560Z",
+  "translatedAt": "2026-12-07T04:28:57.738Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

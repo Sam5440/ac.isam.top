@@ -1,0 +1,30 @@
+{
+  "id": "104772f",
+  "platform": "cf-gyms",
+  "contestId": 104772,
+  "index": "F",
+  "title": "First Solved, Last Coded",
+  "titleZh": "最先解出，最后编写",
+  "url": "https://codeforces.com/gym/104772/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "In ICPC, teamwork is everything. That's why everyone on your team has a well-defined role: Sol the Solver can solve any problem in the problem set, Codie the Coder can implement any solution that Sol comes up with, and you... are the glue that holds everything together. Sol and Codie are very picky about the order of problems they would solve/code, and your job is to satisfy their preferences.\n\nThere will be $n$ problems in the upcoming contest, and you know the general topic of each problem: greedy, geometry, graphs, etc. For simplicity, we will represent each topic with an integer from $1$ to $n$. These integers don't have to be distinct, that is, multiple problems in the contest can have the same topic.\n\nSol wants to solve problems in a specific order of topics: first, the problem with the topic $a_1$, after that, the problem with the topic $a_2$, ..., and finally, the problem with the topic $a_n$. Codie also has a preference list: $b_1, b_2, \\ldots, b_n$, only willing to code problems in that order of topics.\n\nYour job during the contest will be to take solution sheets from Sol and hand them to Codie in the correct order. As your team only has one table to work with, you don't have enough space to arrange all the solutions neatly. Thus, you came up with the following workflow: you will ask Sol for solutions (who will hand them to you in order $a_1, a_2, \\ldots, a_n$), store them in a stack on your part of the table, and hand them to Codie to code (in order $b_1, b_2, \\ldots, b_n$).\n\nMore formally, at any moment during the contest, you have (at most) two actions you can make:\n\n- If there are still any unsolved problems remaining, ask Sol for another solution and put it on top of your stack of solution sheets. This action is denoted by the character '`S`'.\n- If your stack is not empty, take the solution sheet from the top of your stack and give it to Codie to implement. This action is denoted by the character '`C`'.\n\nFor the given lists of Sol's and Codie's preferences, find a sequence of actions that ensures that all problems are solved and coded in the correct order. Consider all solving and coding times insignificant — managing solution sheets is a much harder and more important job anyway.\n\n## Input\n\nThe first line contains a single integer $n$, denoting the number of problems in the contest ($1 \\le n \\le 100$).\n\nThe second line contains $n$ integers $a_1, a_2, \\ldots, a_n$, denoting Sol's preferred order of topics ($1 \\le a_i \\le n$).\n\nThe third line contains $n$ integers $b_1, b_2, \\ldots, b_n$, denoting Codie's preferred order of topics ($1 \\le b_i \\le n$).\n\nThe given lists are equal as multisets: every integer occurs the same number of times in $A$ and in $B$.\n\n## Output\n\nIf your task is impossible, print \"`NO`\". Otherwise, print \"`YES`\" on the first line, followed by the sequence of actions on the second line: a string consisting of $2n$ characters '`S`' or '`C`' ($n$ of each), describing your actions in order.\n\nYou are not allowed to ask Sol for more solutions if all $n$ problems have already been solved, or give Codie a solution with the wrong topic. If there are multiple answers, print any of them.",
+  "statementZhMd": "在 ICPC 中，团队合作至关重要。因此，你们队的每个人都有明确的分工：解题手 Sol 能解出题目集中的任何一道题，代码手 Codie 能实现 Sol 想出的任何解法，而你……则是将整个团队凝聚在一起的纽带。Sol 和 Codie 对解题和编写代码的顺序都十分挑剔，而你的工作就是满足他们的偏好。\n\n即将到来的比赛共有 $n$ 道题，你知道每道题的大致主题：贪心、几何、图论等。为简单起见，我们用一个从 $1$ 到 $n$ 的整数表示每种主题。这些整数不必互不相同，也就是说，比赛中可以有多道题属于同一主题。\n\nSol 希望按特定的主题顺序解题：先解主题为 $a_1$ 的题，然后解主题为 $a_2$ 的题，……，最后解主题为 $a_n$ 的题。Codie 也有自己的偏好列表：$b_1, b_2, \\ldots, b_n$，他只愿意按照这个主题顺序编写代码。\n\n比赛期间，你的工作是从 Sol 手中接过写有解法的纸张，并按正确顺序交给 Codie。由于你们队只有一张桌子可用，没有足够的空间把所有解法整齐铺开。因此，你想出了如下工作流程：向 Sol 索取解法（他会按 $a_1, a_2, \\ldots, a_n$ 的顺序交给你），将其以栈的形式堆放在桌上属于你的区域，再交给 Codie 编写代码（顺序为 $b_1, b_2, \\ldots, b_n$）。\n\n更正式地说，在比赛的任意时刻，你至多可以选择以下两种操作：\n\n- 如果还有尚未解出的题目，就向 Sol 索取下一份解法，并将其放到解法纸张栈的栈顶。这个操作用字符 '`S`' 表示。\n- 如果栈非空，就取出栈顶的解法纸张，交给 Codie 实现。这个操作用字符 '`C`' 表示。\n\n给定 Sol 和 Codie 的偏好列表，请找出一个操作序列，确保所有题目都按正确顺序解出并完成代码编写。可以忽略所有解题和编写代码所花费的时间——毕竟，管理解法纸张才是更困难、更重要的工作。\n\n## 输入格式\n\n第一行包含一个整数 $n$，表示比赛中的题目数量（$1 \\le n \\le 100$）。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$，表示 Sol 偏好的主题顺序（$1 \\le a_i \\le n$）。\n\n第三行包含 $n$ 个整数 $b_1, b_2, \\ldots, b_n$，表示 Codie 偏好的主题顺序（$1 \\le b_i \\le n$）。\n\n给定的两个列表作为多重集合相等：每个整数在 $A$ 和 $B$ 中出现的次数都相同。\n\n## 输出格式\n\n如果无法完成任务，输出 \"`NO`\"。否则，第一行输出 \"`YES`\"，第二行输出操作序列：一个由 $2n$ 个字符 '`S`' 或 '`C`' 组成的字符串（每种字符各 $n$ 个），按顺序描述你的操作。\n\n如果全部 $n$ 道题都已解出，就不能再向 Sol 索取解法；也不能将主题不符合要求的解法交给 Codie。如果有多个答案，输出任意一个即可。",
+  "samples": [
+    {
+      "input": "4\n4 1 2 2\n1 2 4 2\n",
+      "output": "YES\nSSCSCCSC\n"
+    },
+    {
+      "input": "3\n2 3 1\n1 2 3\n",
+      "output": "NO\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:46:30.061Z",
+  "translatedAt": "2026-12-07T03:57:44.100Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

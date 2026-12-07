@@ -1,0 +1,30 @@
+{
+  "id": "104587d",
+  "platform": "cf-gyms",
+  "contestId": 104587,
+  "index": "D",
+  "title": "Oreperations Research",
+  "titleZh": "矿石运筹学",
+  "url": "https://codeforces.com/gym/104587/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 7000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You run a massive mining facility that extracts ore from a mine and loads it onto long trains for shipment to factories around the nation. A train consists of $n$ cars, where car $i$ has capacity $c_i$, indicating how many tons of ore it can carry. Ore is dropped into the train cars at an overhead loading station from two separate queues of mine carts that run on either side the train. As with the train cars, mine carts hold varying loads of ore. Queue $A$ has $r$ carts, and cart $A_i$ carries a load of $a_i$. Similarly, queue $B$ has $s$ carts, and cart $B_i$ carries a load of $b_i$. Initially train car $1$ is at the loading station, and carts $A_1$ and $B_1$ are available to dump ore into it. The train car currently in the station can be given the load from the front cart in the $A$ queue, the front cart in the $B$ queue, or from both. If a cart doesn't dump its ore, it remains at the loading station; if it does dump its ore, it cycles back into the mine, loads up on ore, and rejoins the end of its queue. Meanwhile, the next cart in the queue moves into place and is available to dump ore. Carts may not drop partial loads of ore and may not leave the loading station until they've emptied. Similarly train cars may not be over-filled and may not leave the loading station until they are filled to capacity. As soon as a train car is filled to capacity it leaves the loading station and the next train car pulls in. Your task is to determine whether given sequences of mine carts can be used to fill a given sequence of train cars to their capacity.\n\nFigure 1 shows an example of the process. Here queue $A$ has three mine carts carrying loads $4$, $3$ and $2$, queue $B$ has four mine carts carrying loads $1$, $5$, $2$ and $2$, and the train has three cars with capacities $8$, $5$ and $4$. The starting setup is shown in the leftmost image. After (say) the first car in queue $A$ dumps its load into the first train car it goes back to the mine and (eventually) returns to the end of the line in queue $A$. This situation is shown in the second image, where the first train car still has capacity $4$ to be filled. This can be accomplished by dumping ore from the front car of both queues $A$ and $B$. Once filled, the first train car moves out of the loading station leaving an alignment of cars and carts shown in the third image. Here, the only way to fill the train car is for the front car of queue $B$ to dump its load. This leads to the final image. Here the last train car can be filled either by the front cars of both queues or the first two cars of queue $B$. Note that if the third train car had capacity $3$ it could not be filled to full capacity.\n\n![image](https://espresso.codeforces.com/3b474cd1acb4aabfb822f73445bf0bce528b9e98.png) Sample Input $1$\n\n## Input\n\nInput begins with a line containing three positive integers $r$ $s$ $n$ ($r,s \\leq 50, n \\leq 100)$ indicating the number of carts in queues $A$ and $B$ and the number of train cars, respectively. This is followed by three lines containing the values $a_1, a_2, \\ldots, a_r$, $b_1, b_2, \\ldots, b_s$, and $c_1, c_2, \\ldots, c_n$, the capacities of the $A$ carts, the $B$ carts and the train cars, respectively. The maximum capacity of any cart is $200$ and the maximum capacity of any train car is $2\\,000\\,000$.\n\n## Output\n\nOutput `Yes` or `No` indicating whether all of the train cars can be filled to capacity.",
+  "statementZhMd": "你经营着一座大型采矿设施，从矿井中开采矿石，并将其装入长长的列车，运往全国各地的工厂。一列火车由 $n$ 节车厢组成，其中第 $i$ 节车厢的容量为 $c_i$，表示它能装载多少吨矿石。在一处高架装载站，矿石从分列于火车两侧的两个矿车队列中倾倒进火车车厢。与火车车厢一样，矿车装载的矿石量也各不相同。队列 $A$ 有 $r$ 辆矿车，其中矿车 $A_i$ 装载了 $a_i$ 吨矿石。同样，队列 $B$ 有 $s$ 辆矿车，其中矿车 $B_i$ 装载了 $b_i$ 吨矿石。最初，第 $1$ 节火车车厢位于装载站，矿车 $A_1$ 和 $B_1$ 可以向其中倾倒矿石。当前位于装载站的火车车厢可以接收队列 $A$ 队首矿车的矿石、队列 $B$ 队首矿车的矿石，或同时接收这两辆矿车的矿石。如果一辆矿车没有倾倒矿石，它就会留在装载站；如果倾倒了矿石，它就会返回矿井，重新装载矿石，然后回到所属队列的末尾。与此同时，队列中的下一辆矿车前移到位，等待倾倒矿石。矿车每次必须倾倒其装载的全部矿石，并且在倒空之前不能离开装载站。同样，火车车厢不能超载，也不能在装满之前离开装载站。一节火车车厢装满后便立即离开装载站，下一节车厢随即驶入。你的任务是判断，能否使用给定的矿车序列，将给定序列中的所有火车车厢恰好装满。\n\n图 1 展示了这一过程的一个例子。这里，队列 $A$ 有三辆矿车，分别装载 $4$、$3$ 和 $2$ 吨矿石；队列 $B$ 有四辆矿车，分别装载 $1$、$5$、$2$ 和 $2$ 吨矿石；火车有三节车厢，容量分别为 $8$、$5$ 和 $4$。最左侧的图展示了初始状态。假设队列 $A$ 中的第一辆矿车先将矿石倒入第一节火车车厢，随后它返回矿井，并最终回到队列 $A$ 的末尾。第二幅图展示了此时的状态，第一节火车车厢还需要装入 $4$ 吨矿石才能装满。让队列 $A$ 和 $B$ 的队首矿车都倾倒矿石即可将其装满。装满后，第一节火车车厢驶离装载站，火车车厢与矿车的位置变为第三幅图所示的状态。此时，装满当前火车车厢的唯一方法是让队列 $B$ 的队首矿车倾倒矿石。这样就得到了最后一幅图所示的状态。此时，既可以让两个队列的队首矿车都倾倒矿石，也可以让队列 $B$ 的前两辆矿车倾倒矿石，从而装满最后一节火车车厢。注意，如果第三节火车车厢的容量为 $3$，就无法将其恰好装满。\n\n![image](https://espresso.codeforces.com/3b474cd1acb4aabfb822f73445bf0bce528b9e98.png) 样例输入 $1$\n\n## 输入格式\n\n输入的第一行包含三个正整数 $r$ $s$ $n$ ($r,s \\leq 50, n \\leq 100)$，分别表示队列 $A$ 和 $B$ 中的矿车数量，以及火车车厢的数量。接下来三行分别包含 $a_1, a_2, \\ldots, a_r$、$b_1, b_2, \\ldots, b_s$ 和 $c_1, c_2, \\ldots, c_n$，依次表示队列 $A$ 中各辆矿车的容量、队列 $B$ 中各辆矿车的容量，以及各节火车车厢的容量。任意一辆矿车的容量最大为 $200$，任意一节火车车厢的容量最大为 $2\\,000\\,000$。\n\n## 输出格式\n\n输出 `Yes` 或 `No`，表示是否能将所有火车车厢恰好装满。",
+  "samples": [
+    {
+      "input": "3 4 3\n4 3 2\n1 5 2 2\n8 5 4\n",
+      "output": "yes\n"
+    },
+    {
+      "input": "3 4 3\n4 3 2\n1 5 2 2\n8 5 3\n",
+      "output": "no\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T02:58:47.395Z",
+  "translatedAt": "2026-12-07T04:36:19.597Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

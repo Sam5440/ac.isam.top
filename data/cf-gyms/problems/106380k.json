@@ -1,0 +1,26 @@
+{
+  "id": "106380k",
+  "platform": "cf-gyms",
+  "contestId": 106380,
+  "index": "K",
+  "title": "Kanon",
+  "titleZh": "Kanon",
+  "url": "https://codeforces.com/gym/106380/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 8000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*A dream.I'm having a long, unending dream—a dream I've had since long, long ago,where I gaze upon the streets through the seasons,hoping to meet again someone who never returns,searching for something long forgotten, even by myself.So much time, so many years have flowed past me.In the endless night, I have waited alone—waiting for the final dawn that finally arrives.*\n\n—*Kanon*\n\nIn the following discussion, we establish the following conventions:\n\n- String indices start from $1$.\n- For a string $s$, $s[l:r]$ denotes the string formed by concatenating $s_l, s_{l+1}, \\cdots, s_r$ in order.\n- $a \\oplus b$ denotes the bitwise XOR of $a$ and $b$ in binary.\n- $\\bigoplus\\limits_{i=1}^n a_i = a_1 \\oplus a_2 \\oplus \\cdots \\oplus a_n$.\n\nIn Ayu's dream, there is a string $s$ of length $n$, consisting only of the digits $0$ and $1$. She needs to partition it into $k$ non-empty substrings $s[1:p_1], s[p_1+1:p_2], \\cdots, s[p_{k-1}+1:n]$, where $1 \\le p_1 \\lt p_2 \\lt \\cdots \\lt p_{k-1} \\lt n$.\n\nFor each substring, she decides to treat its leftmost character as the most significant bit, interpreting it **directly as a binary number**.\n\nFormally, if she partitions a substring $s[l:r]$, this substring is regarded as the binary representation of the decimal number $\\sum\\limits_{i=l}^r (2^{r-i} \\times s_i)$. **Leading zeros are permitted.**\n\nAyu now defines the *weight* of a partitioning scheme as the **bitwise XOR sum** of these binary numbers. She wants to know, among all partitioning schemes, what the maximum possible weight is, and the number of schemes that achieve exactly this maximum weight.\n\nHowever, Ayu has forgotten the value of $k$, so she needs the corresponding answers for each $k = 1, 2, \\cdots, n$.\n\nBut she is just a little girl who struggles even with solving cubic equations, so she comes to Yuuichi—that is, you—for help.\n\n## Input\n\nEach test contains multiple test cases.\n\nThe first line contains an integer $T(1 \\leq T \\leq 10^4)$, indicating the number of test cases.\n\nFor each test case, a single line is given containing a string $s$ composed solely of $0$ and $1$.\n\nIt is guaranteed that the total length of all strings in each test does not exceed $3 \\times 10^6$.\n\n## Output\n\nFor each test case, to avoid excessive output, the following format is required.\n\n(This format is for output reduction only; a correct solution works without it)\n\nLet $p_1, p_2, \\cdots, p_n$ be the maximum values (taken modulo $998244353$) for $k = 1, 2, \\cdots, n$, and let $q_1, q_2, \\cdots, q_n$ be the counts of schemes that achieve the maximum weight (also modulo $998244353$). Output four integers $A, B, C, D$ on a single line, separated by spaces, defined as follows:\n\n$$ \\begin{aligned} A&=\\bigoplus_{i=1}^np_i\\\\ B&=\\bigoplus_{i=1}^nq_i\\\\ C&=\\bigoplus_{i=1}^n(p_i\\times i)\\\\ D&=\\bigoplus_{i=1}^n(q_i\\times i)\\\\ \\end{aligned} $$\n\nNote: The modulo operation applies only to the individual $p_i$ and $q_i$ values. **Do not apply modulo when computing $A, B, C, D$**.",
+  "statementZhMd": "*梦。我正做着一个漫长而没有尽头的梦——一个从很久很久以前便开始的梦，在梦中，我凝望着四季流转中的街道，盼望着与永不归来的人重逢，寻找着连自己都早已遗忘的某样东西。如此漫长的时光，如此多的岁月，已从我身边流逝。在无尽的黑夜中，我独自等待——等待那终于到来的最后的黎明。*\n\n—*Kanon*\n\n在下文中，我们作如下约定：\n\n- 字符串下标从 $1$ 开始。\n- 对于字符串 $s$，$s[l:r]$ 表示将 $s_l, s_{l+1}, \\cdots, s_r$ 按顺序连接而成的字符串。\n- $a \\oplus b$ 表示 $a$ 和 $b$ 的二进制按位异或。\n- $\\bigoplus\\limits_{i=1}^n a_i = a_1 \\oplus a_2 \\oplus \\cdots \\oplus a_n$。\n\n在 Ayu 的梦中，有一个长度为 $n$、仅由数字 $0$ 和 $1$ 组成的字符串 $s$。她需要将其划分为 $k$ 个非空子串 $s[1:p_1], s[p_1+1:p_2], \\cdots, s[p_{k-1}+1:n]$，其中 $1 \\le p_1 \\lt p_2 \\lt \\cdots \\lt p_{k-1} \\lt n$。\n\n对于每个子串，她将最左侧的字符视为最高位，**直接将其解释为一个二进制数**。\n\n形式化地，对于划分出的子串 $s[l:r]$，将其视为十进制数 $\\sum\\limits_{i=l}^r (2^{r-i} \\times s_i)$ 的二进制表示。**允许前导零。**\n\n现在，Ayu 将一种划分方案的*权值*定义为这些二进制数的**按位异或和**。她想知道，在所有划分方案中，最大可能的权值是多少，以及恰好达到这一最大权值的方案数。\n\n然而，Ayu 忘记了 $k$ 的值，因此她需要求出每个 $k = 1, 2, \\cdots, n$ 对应的答案。\n\n但她只是一个连解三次方程都感到吃力的小女孩，于是她来向 Yuuichi——也就是你——寻求帮助。\n\n## 输入格式\n\n每个测试文件包含多组测试用例。\n\n第一行包含一个整数 $T(1 \\leq T \\leq 10^4)$，表示测试用例的数量。\n\n对于每组测试用例，输入一行，包含一个仅由 $0$ 和 $1$ 组成的字符串 $s$。\n\n保证每个测试文件中所有字符串的长度之和不超过 $3 \\times 10^6$。\n\n## 输出格式\n\n对于每组测试用例，为避免输出量过大，要求采用以下格式输出。\n\n（此格式仅用于减少输出量；正确的解法无需依赖这一格式）\n\n设 $p_1, p_2, \\cdots, p_n$ 分别为 $k = 1, 2, \\cdots, n$ 时的最大权值（对 $998244353$ 取模），$q_1, q_2, \\cdots, q_n$ 为达到最大权值的方案数（同样对 $998244353$ 取模）。在一行中输出四个整数 $A, B, C, D$，以空格分隔，其定义如下：\n\n$$ \\begin{aligned} A&=\\bigoplus_{i=1}^np_i\\\\ B&=\\bigoplus_{i=1}^nq_i\\\\ C&=\\bigoplus_{i=1}^n(p_i\\times i)\\\\ D&=\\bigoplus_{i=1}^n(q_i\\times i)\\\\ \\end{aligned} $$\n\n注意：取模操作仅作用于各个 $p_i$ 和 $q_i$ 的值。**计算 $A, B, C, D$ 时不要取模**。",
+  "samples": [
+    {
+      "input": "5\n110\n11010\n1011010\n101111011\n11010101101\n",
+      "output": "5 2 0 6\n19 3 24 9\n101 4 109 30\n405 7 382 33\n1225 6 1144 53\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T04:25:14.839Z",
+  "translatedAt": "2026-12-07T04:31:03.148Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
