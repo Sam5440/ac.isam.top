@@ -1,0 +1,34 @@
+{
+  "id": "106531d",
+  "platform": "cf-gyms",
+  "contestId": 106531,
+  "index": "D",
+  "title": "DJ Sandália's Electric Trio",
+  "titleZh": "DJ Sandália 的电音花车",
+  "url": "https://codeforces.com/gym/106531/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 1024,
+  "statementMd": "Every February, the streets of Salvador surrender to the *Carnaval*, and no one feels it more than DJ Sandália, the legendary selector who rides the oldest *trio elétrico* circling the Campo Grande circuit. The folião crowd shouts song requests all night long, and DJ Sandália has carefully written down, for each of the $N$ songs in the repertoire, an integer \"weight\" $P_i$ that measures how badly the crowd wants to hear song $i$.\n\nTo keep the party fair, DJ Sandália wants to pick the next song at random so that song $i$ is chosen with probability exactly $P_i / (P_1 + P_2 + \\dots + P_N)$.\n\nThere is just one problem: the trio's randomizer is a battered piece of hardware from the 1980s, and the only thing it knows how to do is to draw an integer *uniformly* at random from a given range. It cannot weight anything by itself; every draw it produces is perfectly uniform.\n\nWorking only with this uniform randomizer, DJ Sandália came up with the following strategy. First, choose a single integer $K$ and build three arrays $A$, $B$ and $C$, each of length $N$. Then, to pick a song:\n\n- draw $x$ uniformly from $1$ to $N$;\n- draw $y$ uniformly from $0$ to $K$;\n- if $y  \\lt  C_x$, play song $A_x$; otherwise, play song $B_x$.\n\nHelp DJ Sandália choose $K$ and the arrays $A$, $B$ and $C$ so that this procedure plays song $i$ with probability *exactly* $P_i / (P_1 + \\dots + P_N)$, for every song $i$.\n\n## Input\n\nThe first line contains a single integer $N$ ($1 \\leq N \\leq 1000$), the number of songs.\n\nThe second line contains $N$ integers $P_1, P_2, \\dots, P_N$ ($1 \\leq P_i \\leq 10^{9}$), the weight of each song.\n\n## Output\n\nOn the first line, print a single integer $K$ ($0 \\leq K \\leq 10^{18}$).\n\nOn the second line, print $N$ integers $A_1, \\dots, A_N$ ($1 \\leq A_i \\leq N$).\n\nOn the third line, print $N$ integers $B_1, \\dots, B_N$ ($1 \\leq B_i \\leq N$).\n\nOn the fourth line, print $N$ integers $C_1, \\dots, C_N$ ($0 \\leq C_i \\leq K$).\n\nYour answer is accepted if, for every song $i$, the probability that the described procedure plays song $i$ equals $P_i / (P_1 + \\dots + P_N)$ exactly. Any valid answer will be accepted.\n\n## Note\n\n**Explanation for example 1**\n\nWith a single song, $K = 4$ and the only bucket points to song $1$ on both sides, so song $1$ is always chosen.\n\n**Explanation for example 2**\n\nHere $K = 3$. With the printed table, $\\Pr[1] = \\tfrac14 = \\tfrac{P_1}{S}$ and $\\Pr[2] = \\tfrac34 = \\tfrac{P_2}{S}$, so it is a valid answer.\n\n**Explanation for example 3**\n\nHere $K = 3$. The printed table gives $\\Pr[1] = \\Pr[2] = \\tfrac14$ and $\\Pr[3] = \\tfrac12$, matching $P_i / S$. Any other valid table is also accepted.",
+  "statementZhMd": "每年二月，萨尔瓦多的街头都会沉浸在*狂欢节*的气氛中。对此感受最深的莫过于传奇 DJ Sandália，他乘坐的是沿坎普格兰德路线巡游的最老的一辆*电音花车*。狂欢的人群整夜喊着点歌。DJ Sandália 细心地为曲库中的每一首歌记下了一个整数「权重」。曲库共有 $N$ 首歌，歌曲 $i$ 的权重 $P_i$ 表示观众有多想听到这首歌。\n\n为了公平起见，DJ Sandália 想随机选出下一首歌，使歌曲 $i$ 被选中的概率恰好为 $P_i / (P_1 + P_2 + \\dots + P_N)$。\n\n有一个问题：花车上的随机数生成器是 20 世纪 80 年代留下的一台破旧设备，唯一会做的事就是从给定范围内*均匀*随机抽取一个整数。它本身无法按权重抽取，每次抽取都严格服从均匀分布。\n\n手头只有这台均匀随机数生成器，DJ Sandália 想出了如下办法。首先选定一个整数 $K$，构造三个长度均为 $N$ 的数组 $A$、$B$ 和 $C$。每次选歌时，按以下步骤操作：\n\n- 从 $1$ 到 $N$ 均匀随机抽取 $x$；\n- 从 $0$ 到 $K$ 均匀随机抽取 $y$；\n- 如果 $y  \\lt  C_x$，就播放歌曲 $A_x$；否则，播放歌曲 $B_x$。\n\n请帮助 DJ Sandália 选定 $K$ 并构造数组 $A$、$B$ 和 $C$，使得对于每首歌曲 $i$，按上述步骤播放这首歌的概率*恰好*为 $P_i / (P_1 + \\dots + P_N)$。\n\n## 输入格式\n\n第一行包含一个整数 $N$（$1 \\leq N \\leq 1000$），表示歌曲数量。\n\n第二行包含 $N$ 个整数 $P_1, P_2, \\dots, P_N$（$1 \\leq P_i \\leq 10^{9}$），分别表示每首歌的权重。\n\n## 输出格式\n\n第一行输出一个整数 $K$（$0 \\leq K \\leq 10^{18}$）。\n\n第二行输出 $N$ 个整数 $A_1, \\dots, A_N$（$1 \\leq A_i \\leq N$）。\n\n第三行输出 $N$ 个整数 $B_1, \\dots, B_N$（$1 \\leq B_i \\leq N$）。\n\n第四行输出 $N$ 个整数 $C_1, \\dots, C_N$（$0 \\leq C_i \\leq K$）。\n\n对于每首歌曲 $i$，如果上述过程播放这首歌的概率都恰好等于 $P_i / (P_1 + \\dots + P_N)$，你的答案就会被接受。任何合法答案均可。\n\n## 说明\n\n**样例 1 说明**\n\n这里只有一首歌，$K = 4$，唯一一组的两个选项都指向歌曲 $1$，因此每次都会选中歌曲 $1$。\n\n**样例 2 说明**\n\n这里 $K = 3$。根据输出的数据可得 $\\Pr[1] = \\tfrac14 = \\tfrac{P_1}{S}$ 和 $\\Pr[2] = \\tfrac34 = \\tfrac{P_2}{S}$，因此这是一个合法答案。\n\n**样例 3 说明**\n\n这里 $K = 3$。根据输出的数据可得 $\\Pr[1] = \\Pr[2] = \\tfrac14$ 和 $\\Pr[3] = \\tfrac12$，与 $P_i / S$ 一致。其他合法的输出也会被接受。",
+  "samples": [
+    {
+      "input": "1\n5\n",
+      "output": "4\n1\n1\n4\n"
+    },
+    {
+      "input": "2\n1 3\n",
+      "output": "3\n1 2\n2 2\n2 3\n"
+    },
+    {
+      "input": "3\n1 1 2\n",
+      "output": "3\n1 2 3\n3 3 3\n3 3 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T08:48:21.359Z",
+  "translatedAt": "2026-12-07T08:56:13.511Z",
+  "translateModel": "gpt-6.1-sol"
+}

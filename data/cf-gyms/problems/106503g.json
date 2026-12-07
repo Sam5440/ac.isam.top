@@ -1,0 +1,28 @@
+{
+  "id": "106503g",
+  "platform": "cf-gyms",
+  "contestId": 106503,
+  "index": "G",
+  "title": "Destroy the NPS",
+  "titleZh": null,
+  "url": "https://codeforces.com/gym/106503/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "*The Brigadier is destroying a nuclear power station.*\n\nThere are $n$ cores and $m$ data cables in the nuclear power station. The $i$-th core has energy $a_i$, each cable connects two different cores. To destroy the station, the Brigadier needs to create enough **interference** in it. For a data cable connecting cores $u,v$, it produces interference with value $a_u \\text{ XOR } a_v$. The total interference in the station is the sum of the interference produced by all data cables.\n\nTo help the Brigadier destroy the station, Mari Gold hacked into the factory system and made a button. Each time the button is pressed, the following steps are done in order:\n\n1. Uniformly at random generate an integer $x$ from $1$ to $n$;\n2. Uniformly at random generate an integer $y$ from $1$ to $n$;\n3. Swap the energy values $a_x,a_y$ of the $x$-th core and the $y$-th core.\n\nThe Brigadier wants to know the expected value of the total interference in the station after pressing the button $k$ times in a row.\n\nAs the answer may be very large, you only need to output it modulo $998244353$$^{\\text{∗}}$.\n\n$^{\\text{∗}}$Let $M=998244353$:\n\n- It can be proved that the answer can be written as an irreducible fraction $\\frac{p}{q}$.\n- There exists a unique integer $r$ such that $0 \\leq r  \\lt  M$ and $q \\cdot r \\equiv p \\pmod M$.\n- $r$ is the number you need to output.\n\n## Input\n\nEach test file contains multiple test cases. The first line contains an integer $T$ $(1 \\leq T \\leq 10^3)$, the number of test cases.\n\nFor each test case, the first line contains three positive integers $n,m,k$ $(4 \\leq n \\leq 2 \\times 10^5,1 \\leq m \\leq 5 \\times 10^5,0 \\leq k \\leq 10^{18})$, denoting the number of cores, the number of data cables, and the number of times the button is pressed.\n\nThe second line contains $n$ integers $a_i$ $(0 \\leq a_i  \\lt  2^{30})$, denoting the energy of each core.\n\nThe next $m$ lines each contain two integers $u,v$ $(1 \\leq u,v \\leq n,u \\neq v)$, denoting a data cable whose two ends are connected to cores $u,v$.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\times 10^5$, and the sum of $m$ does not exceed $5 \\times 10^5$.\n\n## Output\n\nFor each test case, output one line containing one integer, the expected value of the total interference modulo $998244353$.\n\n## Note\n\nIn Sample 1, the two random choices when pressing the button and the corresponding total interference values are shown in the table below:\n\n|   | **1** | **2** | **3** | **4** |\n| --- | --- | --- | --- | --- |\n| **1** | 21 | 20 | 18 | 21 |\n| **2** | 20 | 21 | 21 | 27 |\n| **3** | 18 | 21 | 21 | 25 |\n| **4** | 21 | 27 | 25 | 21 |\n\nThe sum of the total interference values over all cases is $348$, so the expected value is $\\frac{348}{16}=\\frac{87}{4} \\equiv 249561110 \\pmod {998244353}$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "1\n4 3 1\n1 2 4 8\n1 2\n2 3\n3 4\n",
+      "output": "249561110\n"
+    },
+    {
+      "input": "1\n4 6 2\n0 2 1 3\n4 2\n3 4\n1 2\n2 1\n2 4\n3 2\n",
+      "output": "62390284\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T08:54:20.223Z"
+}

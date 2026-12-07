@@ -1,0 +1,26 @@
+{
+  "id": "106522f",
+  "platform": "cf-gyms",
+  "contestId": 106522,
+  "index": "F",
+  "title": "How Many Valid Collections?",
+  "titleZh": "有多少个合法选取方案？",
+  "url": "https://codeforces.com/gym/106522/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 32,
+  "statementMd": "For any positive integer $n$, let $S$ be its decimal representation without leading zeros. A subsequence of $n$ of length $k$ is formed by selecting $k$ indices $1 \\le i_1  \\lt  i_2  \\lt  \\dots  \\lt  i_k \\le |S|$.\n\nTwo subsequences are considered **different** if their sets of chosen indices are different, even if the resulting strings of digits are identical.\n\nLet $F(n, k, d)$ be the number of different subsequences of $n$ of length $k$ that consist of **exactly** $d$ distinct digit values.\n\nYou are given a range $[L, R]$ and $Q$ independent queries. For each query $(k, d)$, calculate:\n\n$$ \\sum_{i=L}^{R} F(i, k, d) $$\n\nSince the result can be large, output it modulo $(10^9 + 7)$.\n\n## Input\n\nThe first line contains a single integer $t$ $(1 \\le t \\le 100)$ — the number of test cases. The description of the test cases follows.\n\nThe first line of each test case contains an integer $L$ $(1 \\le L \\le 10^{100})$.\n\nThe second line of each test case contains an integer $R$ $(L \\le R \\le 10^{100})$.\n\nThe third line of each test case contains a single integer $Q$ $(1 \\le Q \\le 10^6)$ — the number of queries.\n\nEach of the next $Q$ lines contains two integers $k$ and $d$ $(1 \\le k \\le |R|, 1 \\le d \\le 10)$.\n\nIt is guaranteed that the sum of $Q$ over all test cases does not exceed $10^6$.\n\nIt is guaranteed that the sum of $|R|^2$ over all test cases does not exceed $12000$, where $|R|$ denotes the number of digits in $R$.\n\n## Output\n\nFor each test case, output $Q$ lines. For each query, print a single integer — the total number of valid subsequences modulo $(10^9 + 7)$.\n\n## Note\n\nIn the first test case, $L=1$ and $R=1$. For the query $(k=1, d=1)$, the only integer is $1$. Its only subsequence of length $1$ is `\"1\"`, which has exactly $1$ distinct digit. Thus, the answer is $1$.\n\nIn the second test case, $L=1$ and $R=12$.\n\nFor $(k=1, d=1)$, any single digit is a valid subsequence. Thus, $F(n, 1, 1)$ is simply the number of digits in $n$:\n\n- Numbers $1$ to $9$ each have $1$ digit, contributing $9 \\times 1 = 9$.\n- Numbers $10, 11, 12$ each have $2$ digits, contributing $3 \\times 2 = 6$.\n\nThe total sum is $9 + 6 = 15$.\n\nFor the second query $(k=1, d=2)$: A subsequence of length $k=1$ contains only one digit. It is mathematically impossible for a single digit to result in $d=2$ distinct values. Therefore, $F(n, 1, 2) = 0$ for all $n$, and the sum is $0$.",
+  "statementZhMd": "对于任意正整数 $n$，令 $S$ 为其不含前导零的十进制表示。选择 $k$ 个下标 $1 \\le i_1  \\lt  i_2  \\lt  \\dots  \\lt  i_k \\le |S|$，即可得到 $n$ 的一个长度为 $k$ 的子序列。\n\n如果两个子序列所选的下标集合不同，即使得到的数字字符串相同，也认为它们是**不同**的子序列。\n\n令 $F(n, k, d)$ 表示 $n$ 的长度为 $k$ 且**恰好**包含 $d$ 种不同数字的子序列个数。\n\n给定一个区间 $[L, R]$ 和 $Q$ 个相互独立的询问。对于每个询问 $(k, d)$，计算：\n\n$$ \\sum_{i=L}^{R} F(i, k, d) $$\n\n由于结果可能很大，请输出其对 $(10^9 + 7)$ 取模后的值。\n\n## 输入格式\n\n第一行包含一个整数 $t$ $(1 \\le t \\le 100)$，表示测试用例的数量。接下来是各个测试用例的描述。\n\n每个测试用例的第一行包含一个整数 $L$ $(1 \\le L \\le 10^{100})$。\n\n每个测试用例的第二行包含一个整数 $R$ $(L \\le R \\le 10^{100})$。\n\n每个测试用例的第三行包含一个整数 $Q$ $(1 \\le Q \\le 10^6)$，表示询问的数量。\n\n接下来的 $Q$ 行，每行包含两个整数 $k$ 和 $d$ $(1 \\le k \\le |R|, 1 \\le d \\le 10)$。\n\n保证所有测试用例的 $Q$ 之和不超过 $10^6$。\n\n保证所有测试用例的 $|R|^2$ 之和不超过 $12000$，其中 $|R|$ 表示 $R$ 的位数。\n\n## 输出格式\n\n对于每个测试用例，输出 $Q$ 行。对于每个询问，输出一个整数，表示合法子序列的总数对 $(10^9 + 7)$ 取模后的值。\n\n## 说明\n\n在第一个测试用例中，$L=1$ 且 $R=1$。对于询问 $(k=1, d=1)$，区间内唯一的整数是 $1$。它唯一的长度为 $1$ 的子序列是 `\"1\"`，恰好包含 $1$ 种不同的数字。因此，答案为 $1$。\n\n在第二个测试用例中，$L=1$ 且 $R=12$。\n\n对于 $(k=1, d=1)$，任意单个数字都是合法的子序列。因此，$F(n, 1, 1)$ 就是 $n$ 的位数：\n\n- 整数 $1$ 到 $9$ 各有 $1$ 位，贡献为 $9 \\times 1 = 9$。\n- 整数 $10, 11, 12$ 各有 $2$ 位，贡献为 $3 \\times 2 = 6$。\n\n总和为 $9 + 6 = 15$。\n\n对于第二个询问 $(k=1, d=2)$：长度为 $k=1$ 的子序列只包含一个数字。单个数字不可能包含 $d=2$ 种不同的值。因此，对于所有 $n$，都有 $F(n, 1, 2) = 0$，总和为 $0$。",
+  "samples": [
+    {
+      "input": "2\n1\n1\n1\n1 1\n1\n12\n2\n1 1\n1 2\n",
+      "output": "1\n15\n0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T08:50:32.339Z",
+  "translatedAt": "2026-12-07T08:58:40.090Z",
+  "translateModel": "gpt-6.1-sol"
+}

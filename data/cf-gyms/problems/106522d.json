@@ -1,0 +1,26 @@
+{
+  "id": "106522d",
+  "platform": "cf-gyms",
+  "contestId": 106522,
+  "index": "D",
+  "title": "Function Ordering",
+  "titleZh": "函数排序",
+  "url": "https://codeforces.com/gym/106522/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given a rooted tree consisting of $n$ vertices, numbered from $1$ to $n$. Vertex $1$ is the root.\n\nEach vertex $v$ initially stores a function\n\n$$ f_v(x) = a_v x + b_v, $$\n\nwhere $a_v$ and $b_v$ are positive integers.\n\nYou have to perform the following operation exactly $n-1$ times until only the root vertex remains:\n\n1. Choose a vertex $u$ $(u \\neq 1)$ that is currently a leaf in the tree.\n2. Let $p$ be the parent of $u$.\n3. Update the function stored at vertex $p$ to be the composition of the function at $u$ and the current function at $p$:\\\n\\\n$$ f_p(x) \\leftarrow f_u(f_p(x)) $$\\\n\\\n4. Remove vertex $u$ and the edge $(u, p)$ from the tree.\n\nAfter $n-1$ operations, only vertex $1$ remains with a final function $F(x)$. Your task is to maximize the value of $F(0)$.\n\n## Input\n\nThe first line contains an integer $t$ $(1 \\le t \\le 100)$ — the number of test cases.\n\nFor each test case:\n\n- The first line contains an integer $n$ $(1 \\le n \\le 2 \\cdot 10^5)$ — the number of vertices.\n- Each of the next $n$ lines contains two integers $a_v$ and $b_v$ $(1 \\le a_v, b_v \\le 10^9)$ — the coefficients of the function at vertex $v$.\n- Each of the next $n-1$ lines contains two integers $p$ and $v$ $(1 \\le p, v \\le n)$, indicating that $p$ is the parent of $v$.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$, and the edges form a valid rooted tree with root $1$.\n\n## Output\n\nFor each test case, print a single integer — the maximum possible value of $F(0)$.\n\n**It is guaranteed that, for all inputs, the maximum possible value of $F(0)$ fits in a signed 64-bit integer.**\n\n## Note\n\nIn the first test case, the root is $1$ with $f_1(x) = x + 5$.\n\nIts children are $2$ [$f_2(x) = 4x + 2$] and $3$ [$f_3(x) = 2x + 3$].\n\n- If vertex $2$ is deleted first and then vertex $3$: $f_1(x) := f_3(f_2(f_1(x))) = 2(4(x+5)+2)+3 = 8x + 47$. $F(0) = 47$.\n- If vertex $3$ is deleted first and then vertex $2$: $f_1(x) := f_2(f_3(f_1(x))) = 4(2(x+5)+3)+2 = 8x + 54$. $F(0) = 54$.\n\nThe maximum value is $54$.\n\nIn the second test case, one optimal deletion order is $4, 5, 2, 3$. The final function is $96x + 148$, so the answer is $148$.",
+  "statementZhMd": "给定一棵由 $n$ 个顶点组成的有根树，顶点编号为 $1$ 到 $n$。顶点 $1$ 为根。\n\n每个顶点 $v$ 最初存储一个函数\n\n$$ f_v(x) = a_v x + b_v, $$\n\n其中 $a_v$ 和 $b_v$ 均为正整数。\n\n你需要恰好执行以下操作 $n-1$ 次，直到只剩下根顶点：\n\n1. 选择一个当前为树中叶子的顶点 $u$ $(u \\neq 1)$。\n2. 设 $p$ 为 $u$ 的父顶点。\n3. 将顶点 $p$ 存储的函数更新为顶点 $u$ 的函数与顶点 $p$ 当前函数的复合：\\\n\\\n$$ f_p(x) \\leftarrow f_u(f_p(x)) $$\\\n\\\n4. 从树中删除顶点 $u$ 以及边 $(u, p)$。\n\n执行 $n-1$ 次操作后，只剩下顶点 $1$，其存储的最终函数记为 $F(x)$。你的任务是最大化 $F(0)$ 的值。\n\n## 输入格式\n\n第一行包含一个整数 $t$ $(1 \\le t \\le 100)$，表示测试用例的数量。\n\n对于每个测试用例：\n\n- 第一行包含一个整数 $n$ $(1 \\le n \\le 2 \\cdot 10^5)$，表示顶点数量。\n- 接下来的 $n$ 行中，每行包含两个整数 $a_v$ 和 $b_v$ $(1 \\le a_v, b_v \\le 10^9)$，表示顶点 $v$ 上函数的系数。\n- 接下来的 $n-1$ 行中，每行包含两个整数 $p$ 和 $v$ $(1 \\le p, v \\le n)$，表示 $p$ 是 $v$ 的父顶点。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\cdot 10^5$，且给出的边构成一棵以 $1$ 为根的合法有根树。\n\n## 输出格式\n\n对于每个测试用例，输出一个整数，表示 $F(0)$ 的最大可能值。\n\n**保证对于所有输入，$F(0)$ 的最大可能值均可用有符号 64 位整数表示。**\n\n## 说明\n\n在第一个测试用例中，根为 $1$，且 $f_1(x) = x + 5$。\n\n它的子顶点为 $2$ [$f_2(x) = 4x + 2$] 和 $3$ [$f_3(x) = 2x + 3$]。\n\n- 如果先删除顶点 $2$，再删除顶点 $3$：$f_1(x) := f_3(f_2(f_1(x))) = 2(4(x+5)+2)+3 = 8x + 47$。$F(0) = 47$。\n- 如果先删除顶点 $3$，再删除顶点 $2$：$f_1(x) := f_2(f_3(f_1(x))) = 4(2(x+5)+3)+2 = 8x + 54$。$F(0) = 54$。\n\n最大值为 $54$。\n\n在第二个测试用例中，一种最优的删除顺序为 $4, 5, 2, 3$。最终函数为 $96x + 148$，因此答案为 $148$。",
+  "samples": [
+    {
+      "input": "2\n3\n1 5\n4 2\n2 3\n1 2\n1 3\n5\n2 1\n2 3\n3 1\n2 2\n4 1\n1 2\n1 3\n2 4\n2 5\n",
+      "output": "54\n148\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T08:50:18.623Z",
+  "translatedAt": "2026-12-07T08:59:27.899Z",
+  "translateModel": "gpt-6.1-sol"
+}
