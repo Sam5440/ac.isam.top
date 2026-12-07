@@ -1,0 +1,26 @@
+{
+  "id": "106063f",
+  "platform": "cf-gyms",
+  "contestId": 106063,
+  "index": "F",
+  "title": "Fantastic Robot",
+  "titleZh": "神奇机器人",
+  "url": "https://codeforces.com/gym/106063/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "The Fantastic Four have been defeated by the evil Doctor Doom, and are being held hostage in his castle in Latveria, and it's up to HERBIE the robot to save them. HERBIE has managed to infiltrate the castle and now just needs to reach the cell where the Fantastic Four are held to free them.\n\nDoom's castle can be represented as 2D binary matrix of $NxM$. If a cell has a value of $1$ it means there is a wall there, while a $0$ means it's a free space. HERBIE can move only through free spaces, but since he's a robot he can only move in some specific ways.\n\nHERBIE can follow one of 4 possible $\\bf{instructions}$. Assuming HERBIE is on position $(x,y)$ then:\n\n- $U$ means HERBIE will try to move to $(x-1,y)$\n\n- $D$ means HERBIE will try to move to $(x+1,y)$\n\n- $L$ means HERBIE will try to move to $(x,y-1)$\n\n- $R$ means HERBIE will try to move to $(x,y+1)$\n\nIf the position HERBIE is trying to move to is a wall or it's outside of the matrix, HERBIE will simply not move and continue with the next instruction.\n\nHowever HERBIE can't just do any instruction he wants, he has to follow one of its many preprogrammed $\\bf{orders}$. An $\\bf{order}$ is an ordered set of instructions. If HERBIE chooses to execute certain order, then he has to do all of the movements described in it and in their given order, without changing them around.\n\nAs time is running out, HERBIE wants to reach the Fantastic Four moving the least amount of time. He has asked you to help him find out the minimum amount of movements he has to do to reach the Fantastic Four and save them! To properly save them HERBIE has to finish at their cell after he completes the instructions of an order. Passing by the cell while not completing an order doesn't count as reaching them.\n\n## Input\n\nIn the first line two numbers $N$, and $M$ ($1\\leq N,M\\leq 10^2$), the dimension of the matrix.\n\nIn the next $N$ lines, $M$ characters $1$ and $0$, the matrix representing the map.\n\nIn the next line 2 numbers $A_x$ and $A_y$($0\\leq A_x\\leq N-1, 0\\leq A_y\\leq M-1$), the place where HERBIE is currently at.\n\nIn the next line 2 numbers $B_x$ and $B_y$($0\\leq B_x\\leq N-1, 0\\leq B_y\\leq M-1$), the place where the Fantastic Four are being held. Is guaranteed both of these places will have a $0$ in the matrix.\n\nIn the next line a number $K$($1\\leq K\\leq 10^4$) the number of different $\\bf{orders}$ HERBIE knows.\n\nIn the next $K$ lines, a string $S_i$ made up of $U$, $D$, $L$, $R$, representing the $i$-th order HERBIE knows (it is guaranteed the sum of the lengths of all the strings is less than $10^4$)\n\n## Output\n\nA number indicating the minimum number of movements HERBIE will need to do. If it's impossible for HERBIE to reach the Fantastic Four print -1.",
+  "statementZhMd": "神奇四侠被邪恶的毁灭博士击败，囚禁在他位于拉托维尼亚的城堡中，营救他们的重任落在了机器人 HERBIE 身上。HERBIE 已经成功潜入城堡，现在只需到达关押神奇四侠的牢房，就能释放他们。\n\n毁灭博士的城堡可以表示为一个 $NxM$ 的二维二进制矩阵。如果某个格子的值为 $1$，表示那里有一堵墙；值为 $0$ 则表示那里是空地。HERBIE 只能在空地上移动，但由于他是机器人，只能按照特定方式移动。\n\nHERBIE 可以执行 4 种可能的$\\bf{instructions}$（指令）之一。假设 HERBIE 当前位于 $(x,y)$，则：\n\n- $U$ 表示 HERBIE 将尝试移动到 $(x-1,y)$\n\n- $D$ 表示 HERBIE 将尝试移动到 $(x+1,y)$\n\n- $L$ 表示 HERBIE 将尝试移动到 $(x,y-1)$\n\n- $R$ 表示 HERBIE 将尝试移动到 $(x,y+1)$\n\n如果 HERBIE 尝试移动到的位置是墙壁或位于矩阵之外，HERBIE 就会停留在原地，并继续执行下一条指令。\n\n然而，HERBIE 不能随意执行指令，而必须执行预先编程好的众多$\\bf{orders}$（指令序列）之一。一个$\\bf{order}$是一组按顺序排列的指令。如果 HERBIE 选择执行某个指令序列，就必须按照给定顺序执行其中描述的所有移动，不能调整顺序。\n\n时间紧迫，HERBIE 希望用最少的移动次数到达神奇四侠所在的位置。他请你帮忙求出，为了到达神奇四侠所在的位置并救出他们，最少需要执行多少次移动！要成功救出他们，HERBIE 必须在执行完一个指令序列后，恰好停在他们所在的格子中。在尚未执行完整个指令序列时经过该格子，不算到达。\n\n## 输入格式\n\n第一行包含两个数 $N$ 和 $M$（$1\\leq N,M\\leq 10^2$），表示矩阵的尺寸。\n\n接下来 $N$ 行，每行包含 $M$ 个字符 $1$ 或 $0$，表示地图矩阵。\n\n接下来一行包含两个数 $A_x$ 和 $A_y$（$0\\leq A_x\\leq N-1, 0\\leq A_y\\leq M-1$），表示 HERBIE 当前所在的位置。\n\n接下来一行包含两个数 $B_x$ 和 $B_y$（$0\\leq B_x\\leq N-1, 0\\leq B_y\\leq M-1$），表示关押神奇四侠的位置。保证这两个位置在矩阵中的值均为 $0$。\n\n接下来一行包含一个数 $K$（$1\\leq K\\leq 10^4$），表示 HERBIE 掌握的不同$\\bf{orders}$的数量。\n\n接下来 $K$ 行，每行包含一个由 $U$、$D$、$L$、$R$ 组成的字符串 $S_i$，表示 HERBIE 掌握的第 $i$ 个指令序列（保证所有字符串的长度之和小于 $10^4$）。\n\n## 输出格式\n\n输出一个数，表示 HERBIE 最少需要执行的移动次数。如果 HERBIE 无法到达神奇四侠所在的位置，输出 -1。",
+  "samples": [
+    {
+      "input": "2 2\n00\n10\n0 0\n1 1\n2\nRR\nD\n",
+      "output": "2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:44:33.465Z",
+  "translatedAt": "2026-12-06T23:45:05.013Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

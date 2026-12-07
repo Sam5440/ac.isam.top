@@ -1,0 +1,34 @@
+{
+  "id": "106124h",
+  "platform": "cf-gyms",
+  "contestId": 106124,
+  "index": "H",
+  "title": "Hidden Permutation",
+  "titleZh": "隐藏的排列",
+  "url": "https://codeforces.com/gym/106124/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "When a fixed shuffle is applied to a deck of cards repeatedly, the deck will eventually return to its original order. The number of times the shuffle must be applied before this happens is called the *period* of the deck for that shuffle. In the present task, we consider the inverse question: rather than starting with a shuffle and finding its period, you are told, for each possible period, how many decks of cards have that period. Your task is to construct any shuffle consistent with this information.\n\nFormally, there is a hidden permutation $f = (f_1, f_2, \\dots, f_N)$, where $N$ is a given positive integer. A permutation is a list of numbers where each number from $1$ to $N$ occurs exactly once. Let $x = x_1x_2 \\dots x_N$ be a binary string. We say that $f(x)$ ($f$ applied to $x$) is the new binary string $x_{f_1}x_{f_2} \\dots x_{f_N}$, and the *period* of $x$ is the smallest positive integer $p$ such that\n\n$$\\underbrace{f(f(\\cdots f(x)\\cdots))}_{p\\ \\text{times}} = x.$$\n\nIt can be proven that for any permutation $f$ and any binary string $x$ of the same length, the period of $x$ exists. In other words, if you apply $f$ to $x$ enough times, you eventually get back $x$.\n\nYou are given the number $N$, and for each possible period $p$ you are given the number of binary strings (out of all $2^N$ possible binary strings) that have period $p$. Your task is to find any permutation $f$ that corresponds to the given information, or conclude that there is no such permutation.\n\n## Input\n\nThe input consists of:\n\n- One line with integers $N$, $K$ ($2 \\leq N \\leq 100$, $1 \\leq K \\leq 1000$), the length of the permutation and the number of possible periods.\n- One line with $K$ integers $p_1, p_2, \\dots, p_K$ ($1 \\leq p_i \\leq 10^9$). These are all the possible periods that binary strings of length $N$ can have, with respect to the hidden permutation. The numbers $p_i$ are all distinct, and are sorted in increasing order.\n- One line with $K$ integers $m_1, m_2, \\dots, m_K$ ($1 \\leq m_i \\leq 2^{100}$). This means that there are $m_i$ binary strings with period $p_i$.\n\nNote that the numbers $m_i$ can be quite large!\n\n## Output\n\nIf there is no permutation $f$ that corresponds to the given information, print \"`impossible`\". Otherwise, print one line with $N$ integers $f_1, f_2, \\dots, f_N$, the permutation that you chose. Recall that the permutation should contain every integer from $1$ to $N$ exactly once. If there are multiple solutions, you can print any one of them.\n\n## Note\n\nIn the second sample, the input almost corresponds to the permutation $(2,3,4,\\dots, 91, 1)$. The only error is that the last digit in the last number of the input should be $0$ instead of $1$.\n\nIn the third sample, all $4$ binary strings have period $1$, which means that the identity permutation $(1,2)$ is a valid answer.",
+  "statementZhMd": "对一副牌反复执行同一种固定的洗牌操作，最终这副牌会恢复原来的顺序。恢复原顺序所需执行的最少洗牌次数，称为这副牌在该洗牌操作下的*周期*。本题考虑其逆问题：不是给定洗牌操作并求出周期，而是告诉你对于每种可能的周期，有多少副牌具有该周期。你的任务是构造任意一种符合这些信息的洗牌操作。\n\n形式化地，存在一个隐藏的排列 $f = (f_1, f_2, \\dots, f_N)$，其中 $N$ 是给定的正整数。排列是一个数列，其中从 $1$ 到 $N$ 的每个数都恰好出现一次。设 $x = x_1x_2 \\dots x_N$ 是一个二进制字符串。我们定义 $f(x)$（将 $f$ 作用于 $x$）为新的二进制字符串 $x_{f_1}x_{f_2} \\dots x_{f_N}$，而 $x$ 的*周期*为满足下式的最小正整数 $p$：\n\n$$\\underbrace{f(f(\\cdots f(x)\\cdots))}_{p\\ \\text{times}} = x.$$\n\n可以证明，对于任意排列 $f$ 和任意与其长度相同的二进制字符串 $x$，$x$ 的周期都存在。换句话说，只要对 $x$ 施加足够多次 $f$，最终就会重新得到 $x$。\n\n给定数 $N$，以及对于每种可能的周期 $p$，所有 $2^N$ 个二进制字符串中周期为 $p$ 的字符串数量。你的任务是找出任意一个符合给定信息的排列 $f$，或判定不存在这样的排列。\n\n## 输入格式\n\n输入包括：\n\n- 一行，包含整数 $N$, $K$（$2 \\leq N \\leq 100$, $1 \\leq K \\leq 1000$），分别表示排列的长度和可能的周期种数。\n- 一行，包含 $K$ 个整数 $p_1, p_2, \\dots, p_K$（$1 \\leq p_i \\leq 10^9$）。这些数是在隐藏排列的作用下，长度为 $N$ 的二进制字符串所有可能的周期。各个 $p_i$ 互不相同，并按递增顺序排列。\n- 一行，包含 $K$ 个整数 $m_1, m_2, \\dots, m_K$（$1 \\leq m_i \\leq 2^{100}$）。这表示周期为 $p_i$ 的二进制字符串有 $m_i$ 个。\n\n注意，$m_i$ 可能非常大！\n\n## 输出格式\n\n如果不存在符合给定信息的排列 $f$，输出“`impossible`”。否则，输出一行，包含 $N$ 个整数 $f_1, f_2, \\dots, f_N$，表示你选择的排列。请注意，排列中从 $1$ 到 $N$ 的每个整数都应恰好出现一次。如果有多个解，可以输出其中任意一个。\n\n## 说明\n\n在第二个样例中，输入几乎与排列 $(2,3,4,\\dots, 91, 1)$ 相符。唯一的错误是输入中最后一个数的最后一位应为 $0$，而不是 $1$。\n\n在第三个样例中，全部 $4$ 个二进制字符串的周期均为 $1$，这意味着恒等排列 $(1,2)$ 是一个合法答案。",
+  "samples": [
+    {
+      "input": "7 6\n1 2 3 4 6 12\n4 4 12 24 12 72\n",
+      "output": "2 3 1 5 6 7 4\n"
+    },
+    {
+      "input": "91 4\n1 7 13 91\n2 126 8190 2475880078570760549798240131\n",
+      "output": "impossible\n"
+    },
+    {
+      "input": "2 1\n1\n4\n",
+      "output": "1 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:42:14.545Z",
+  "translatedAt": "2026-12-06T23:43:10.848Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

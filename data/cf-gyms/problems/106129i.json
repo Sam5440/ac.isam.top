@@ -1,0 +1,30 @@
+{
+  "id": "106129i",
+  "platform": "cf-gyms",
+  "contestId": 106129,
+  "index": "I",
+  "title": "Island Urbanism",
+  "titleZh": "岛屿城市规划",
+  "url": "https://codeforces.com/gym/106129/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 7000,
+  "memoryLimitMb": 1024,
+  "statementMd": "On a small volcanic island far away from any major landmass, the Grand Council for Painless Cycling (GCPC) is facing regular complaints about the bad quality of the bike path network. Their budget is limited, but they would like to improve the situation for all the cyclists on their island. A survey helped to determine the most common destinations of the cyclists. The GCPC expects that the cyclists are satisfied with the bike path replacements if there is a way to cycle between any two destinations using only newly replaced bike paths. In order not to unduly favour any of the villages, the Council has decided that a maximum of $7$ destinations per village should be taken into account.\n\n![image](https://espresso.codeforces.com/95a1ad978ffbf3c8d35fbcaae605a507ff01f52b.png) Illustration of the second sample. Village $1$ consists of Junctions $1$, $2$, $3$, and $4$, Village $2$ consists only of junction $5$, and Village $3$ consists of the remaining junctions. Junctions that are destinations are coloured red.\n\nThere is one main cyclic bike path going around the volcano. On its way, it traverses every village on the island exactly once. Each village may have additional bike paths. How much does the GCPC have to spend at least in order to replace bike paths to connect all destinations via new paths?\n\n## Input\n\nThe input consists of:\n\n- One line with four integers $n$, $m$, $v$ and $k$ ($3\\leq n\\leq 5000$, $n \\leq m \\leq 20\\,000$, $3 \\leq v \\leq n$, $1 \\leq k \\leq n$), the number of junctions, the number of bike paths, the number of villages, and the number of destinations.\n- One line with $v$ integers $u_i$ ($1 \\leq u_i$, $\\sum_{i=1}^v u_i = n$), the $i$th of which describes the number of junctions in village $i$.\n- $m$ lines each containing three integers $a$, $b$ and $c$ ($1 \\leq a,b \\leq n$, $1 \\leq c \\leq 10^9$), describing a bidirectional bike path between junction $a$ and junction $b$ with a replacement cost of $c$.\n- One line with $k$ distinct integers $t$ ($1 \\leq t \\leq n$), the junctions that have to be connected by the replaced bike paths.\n\nAdditionally, the following is guaranteed:\n\n- Village $1$ consists of junctions $1,\\dots, u_1$, village $2$ consists of junctions $u_1 + 1, \\dots, u_1 + u_2$, and so on. The last village consists of junctions $1+ \\sum_{i = 1}^{v-1} u_i , \\dots, n$. Within each village, it is possible to travel between any pair of junctions without leaving the village.\n- There is a bike path between junctions $\\sum_{i=1}^{j} u_i$ and $1 + \\sum_{i=1}^{j} u_i$ for each $1 \\leq j \\leq v-1$, as well as a bike path between junctions $n$ and $1$. There are no other bike paths between different villages.\n- There is at most one bike path between each pair of junctions and no bike path connects a junction to itself.\n- In each village there are at most $7$ junctions that need to be part of the improved cycling network.\n\n## Output\n\nOutput the minimum cost which allows replacing bike paths such that every trip between any two destinations can be done using only newly replaced paths.",
+  "statementZhMd": "在一座远离任何大块陆地的小火山岛上，轻松骑行大委员会（GCPC）经常收到关于自行车道网络质量不佳的投诉。委员会的预算有限，但他们希望改善岛上所有骑行者的骑行条件。一项调查帮助他们确定了骑行者最常前往的目的地。GCPC 认为，只要任意两个目的地之间都能仅通过新更换的自行车道骑行到达，骑行者就会对自行车道的更换情况感到满意。为了避免过度偏袒某些村庄，委员会决定每个村庄最多考虑 $7$ 个目的地。\n\n![image](https://espresso.codeforces.com/95a1ad978ffbf3c8d35fbcaae605a507ff01f52b.png) 第二个样例的示意图。村庄 $1$ 包含路口 $1$、$2$、$3$ 和 $4$，村庄 $2$ 仅包含路口 $5$，村庄 $3$ 包含其余路口。作为目的地的路口以红色标出。\n\n岛上有一条环绕火山的环形自行车主干道，沿途恰好经过岛上的每个村庄一次。每个村庄内部还可能有其他自行车道。为了通过新更换的自行车道连通所有目的地，GCPC 至少需要花费多少钱？\n\n## 输入格式\n\n输入包括：\n\n- 一行，包含四个整数 $n$、$m$、$v$ 和 $k$（$3\\leq n\\leq 5000$，$n \\leq m \\leq 20\\,000$，$3 \\leq v \\leq n$，$1 \\leq k \\leq n$），分别表示路口数、自行车道数、村庄数和目的地数。\n- 一行，包含 $v$ 个整数 $u_i$（$1 \\leq u_i$，$\\sum_{i=1}^v u_i = n$），其中第 $i$ 个整数表示村庄 $i$ 中的路口数。\n- $m$ 行，每行包含三个整数 $a$、$b$ 和 $c$（$1 \\leq a,b \\leq n$，$1 \\leq c \\leq 10^9$），表示路口 $a$ 与路口 $b$ 之间有一条双向自行车道，更换费用为 $c$。\n- 一行，包含 $k$ 个互不相同的整数 $t$（$1 \\leq t \\leq n$），表示必须通过更换后的自行车道连通的路口。\n\n此外，保证满足以下条件：\n\n- 村庄 $1$ 包含路口 $1,\\dots, u_1$，村庄 $2$ 包含路口 $u_1 + 1, \\dots, u_1 + u_2$，依此类推。最后一个村庄包含路口 $1+ \\sum_{i = 1}^{v-1} u_i , \\dots, n$。在每个村庄内，任意两个路口之间都可以在不离开该村庄的情况下互相到达。\n- 对于每个 $1 \\leq j \\leq v-1$，路口 $\\sum_{i=1}^{j} u_i$ 与路口 $1 + \\sum_{i=1}^{j} u_i$ 之间都有一条自行车道，路口 $n$ 与路口 $1$ 之间也有一条自行车道。不同村庄之间没有其他自行车道。\n- 每对路口之间至多有一条自行车道，且不存在连接同一路口自身的自行车道。\n- 每个村庄中至多有 $7$ 个路口需要纳入改善后的骑行网络。\n\n## 输出格式\n\n输出更换自行车道所需的最小费用，使得任意两个目的地之间都可以仅通过新更换的自行车道骑行到达。",
+  "samples": [
+    {
+      "input": "3 3 3 3\n1 1 1\n2 1 5\n2 3 4\n1 3 3\n2 1 3\n",
+      "output": "7\n"
+    },
+    {
+      "input": "8 10 3 6\n4 1 3\n1 2 3\n2 4 2\n1 3 5\n3 4 2\n4 5 3\n5 6 2\n8 6 3\n6 7 2\n7 8 2\n8 1 1\n2 3 1 7 6 8\n",
+      "output": "12\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:41:21.860Z",
+  "translatedAt": "2026-12-06T23:41:55.084Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

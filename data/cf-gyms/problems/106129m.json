@@ -1,0 +1,38 @@
+{
+  "id": "106129m",
+  "platform": "cf-gyms",
+  "contestId": 106129,
+  "index": "M",
+  "title": "Mex Hex",
+  "titleZh": "Mex 魔咒",
+  "url": "https://codeforces.com/gym/106129/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "![image](https://espresso.codeforces.com/079b2d9772093e5d10ac6b96dd0cd6db639a62df.png)\n\nA regular (non-magic) bobcat.\n\n[Photo by Becker1999](https://commons.wikimedia.org/wiki/File:Bobcat_at_Columbus_Zoo_Boo.jpg)\n\nThe peace and quiet of your home city is being disturbed by the loud purrs and nightly creeping of a nearby magic bobcat. The mayor is sending you to scare it off – you are the city's Guardian for Collateral, Personal, and other Catastrophic Damages after all. You take on the challenge and prepare for scaring away the magnificent animal.\n\nTo defend itself against you, the magic bobcat (as the name suggests) tries to hurt you in unconventional ways. When it attacks, it casts a number of magic spells. Each spell is cast with a particular potential, which can be expressed as a natural number.$^{\\text{∗}}$ If you get hit with spells that have the potentials $p_1, p_2, \\dots, p_n$, then the pain that you will feel from them is $\\mathtt{mex}(\\{p_1, p_2, \\dots, p_n\\})$, where $\\mathtt{mex}$ denotes the Minimum Excluded Value.$^{\\text{†}}$ Note that the spells do not hurt you immediately. Only after all spells are cast will you feel the pain based on the $\\mathtt{mex}$ of their potentials.\n\nTo protect yourself, you bring a shield which can, also through magic, deflect the spells. Your shield has an activation duration $d$, which means that when you activate the shield, the next $d$ spells do not hit you. Afterwards, the shield must regenerate its magic and cannot be activated for the following $d$ spells. Apart from that, you can activate the shield as often as you want. To ensure that you give the magic bobcat a good scare, the mayor requested that you sneak up to it. As the bobcat would spot the glow of your activated magic shield, the earliest time you can activate the shield is when you stand before the culprit, right before it casts the first spell.\n\n![image](https://espresso.codeforces.com/319129524382338232b35c0c00df99a0c09659f0.png)  Illustration of Sample 3. The numbers in the boxes indicate the potentials of the spells. In this example, your shield's activation duration is $d = 2$. By activating the shield right before the 5th, 9th, and 14th spell, you block the spells underlined in green. You cannot activate your shield for the spells that are underlined with a dashed red line, because it is regenerating its magic at these times.\n\nYou must now devise a tactic to sustain as little pain as possible. From studying the previous encounters with magic bobcats, you know the potentials of the spells that will be cast against you. What is the minimum pain you can receive from them if you activate your shield optimally?\n\n$^{\\text{∗}}$For the purposes of this task, the natural numbers are defined as $\\mathbb N = \\{0, 1, 2, \\dots\\}$.\n\n$^{\\text{†}}$Given a set $S \\subseteq \\mathbb N, S \\ne \\mathbb N$, $\\mathtt{mex}(S)$ is the smallest number $m \\in \\mathbb N$ that is not contained in $S$.\n\n## Input\n\nThe input consists of:\n\n- One line with two integers $n$ and $d$ ($1 \\leq n \\leq 10^5$, $1 \\leq d \\leq n$), the number of spells and the activation duration of your shield.\n- One line with $n$ integers $p_1, \\dots, p_n$ ($0 \\leq p_i \\lt n$), the potentials of the $n$ spells.\n\n## Output\n\nOutput a single integer, the minimum pain you can receive from the spells.\n\n## Note\n\nIn the first sample, you can activate the shield for the first spell, let it regenerate its magic for the second, activate it again for the third, regenerate for the fourth, and activate again on the fifth spell. This means that only the two spells of potential $1$ hit you. As $\\mathtt{mex}(\\{1, 1\\}) = 0$, you receive $0$ pain.\n\nIn the second sample, no matter how you activate your shield, during the time it regenerates, a spell of potential $0$ and a spell of potential $1$ hit you. Thus, the $\\mathtt{mex}$ of the spells that hit you is at least $2$. This amount of pain can be achieved by not using your shield at all.\n\nIn the third sample, use the shield as depicted in the statement above. Then the spells that hit you have potentials $8$, $1$, $1$, $0$, $0$, $1$, $0$, $6$, and $4$. The $\\mathtt{mex}$ of these potentials is $2$. It can be shown that there is no way of activating your shield so that the $\\mathtt{mex}$ of the potentials of the remaining spells is $0$ or $1$.\n\nIn the fourth sample, recall that you cannot activate your shield any earlier than right before the first spell. Thus, you cannot block both spells of potential $0$. Instead, by blocking the second and third spell, all spells that hit you have potential $0$.",
+  "statementZhMd": "![image](https://espresso.codeforces.com/079b2d9772093e5d10ac6b96dd0cd6db639a62df.png)\n\n一只普通的（不会魔法的）短尾猫。\n\n[照片由 Becker1999 拍摄](https://commons.wikimedia.org/wiki/File:Bobcat_at_Columbus_Zoo_Boo.jpg)\n\n附近一只魔法短尾猫响亮的呼噜声和夜间的潜行，打破了你家乡城市的安宁。市长派你去把它吓跑——毕竟，你可是这座城市负责附带损害、人身伤害及其他灾难性损害的守护者。你接受了挑战，准备吓跑这只威风凛凛的动物。\n\n为了抵御你，魔法短尾猫（正如其名）会尝试用非常规的方式伤害你。攻击时，它会施放一系列魔咒。每个魔咒都有一个特定的势能，可以用一个自然数表示。$^{\\text{∗}}$ 如果你被势能分别为 $p_1, p_2, \\dots, p_n$ 的魔咒击中，那么这些魔咒给你带来的疼痛值为 $\\mathtt{mex}(\\{p_1, p_2, \\dots, p_n\\})$，其中 $\\mathtt{mex}$ 表示最小未出现值。$^{\\text{†}}$ 注意，魔咒不会立即让你感到疼痛。只有在所有魔咒施放完毕后，你才会感受到疼痛，其大小取决于击中你的魔咒的势能的 $\\mathtt{mex}$。\n\n为了保护自己，你带上了一面同样能借助魔法挡开魔咒的盾牌。盾牌的生效时长为 $d$，也就是说，启动盾牌后，接下来的 $d$ 个魔咒都不会击中你。之后，盾牌必须恢复魔力，在随后的 $d$ 个魔咒期间无法再次启动。除此之外，你可以任意多次启动盾牌。为了确保你能狠狠吓这只魔法短尾猫一跳，市长要求你悄悄接近它。由于短尾猫会发现魔法盾牌启动时发出的光芒，你最早只能在站到这个罪魁祸首面前、它即将施放第一个魔咒时启动盾牌。\n\n![image](https://espresso.codeforces.com/319129524382338232b35c0c00df99a0c09659f0.png)  样例 3 的示意图。方框内的数字表示魔咒的势能。在这个例子中，盾牌的生效时长为 $d = 2$。在第 5、9、14 个魔咒施放前启动盾牌，就能挡住下方标有绿色实线的魔咒。对于下方标有红色虚线的魔咒，你无法启动盾牌，因为此时盾牌正在恢复魔力。\n\n现在，你必须制定策略，使自己承受的疼痛尽可能小。通过研究以往与魔法短尾猫的交锋，你已经知道它将对你施放的各个魔咒的势能。如果以最优方式启动盾牌，你承受的疼痛值最小是多少？\n\n$^{\\text{∗}}$在本题中，自然数定义为 $\\mathbb N = \\{0, 1, 2, \\dots\\}$。\n\n$^{\\text{†}}$给定集合 $S \\subseteq \\mathbb N, S \\ne \\mathbb N$，$\\mathtt{mex}(S)$ 是不属于 $S$ 的最小的数 $m \\in \\mathbb N$。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含两个整数 $n$ 和 $d$（$1 \\leq n \\leq 10^5$，$1 \\leq d \\leq n$），分别表示魔咒的数量和盾牌的生效时长。\n- 一行，包含 $n$ 个整数 $p_1, \\dots, p_n$（$0 \\leq p_i \\lt n$），表示这 $n$ 个魔咒的势能。\n\n## 输出格式\n\n输出一个整数，表示这些魔咒能给你带来的最小疼痛值。\n\n## 说明\n\n在第一个样例中，你可以在第一个魔咒施放前启动盾牌，在第二个魔咒期间让它恢复魔力，在第三个魔咒施放前再次启动，在第四个魔咒期间恢复魔力，再在第五个魔咒施放前启动。这样，只有两个势能为 $1$ 的魔咒会击中你。由于 $\\mathtt{mex}(\\{1, 1\\}) = 0$，你承受的疼痛值为 $0$。\n\n在第二个样例中，无论你如何启动盾牌，在盾牌恢复魔力期间，都会有一个势能为 $0$ 的魔咒和一个势能为 $1$ 的魔咒击中你。因此，击中你的魔咒的势能的 $\\mathtt{mex}$ 至少为 $2$。完全不使用盾牌即可达到这一疼痛值。\n\n在第三个样例中，按照上方题面示意图中的方式使用盾牌。这样，击中你的魔咒的势能分别为 $8$、$1$、$1$、$0$、$0$、$1$、$0$、$6$ 和 $4$。这些势能的 $\\mathtt{mex}$ 为 $2$。可以证明，不存在一种启动盾牌的方式，能使未被挡住的魔咒的势能的 $\\mathtt{mex}$ 为 $0$ 或 $1$。\n\n在第四个样例中，请注意，你最早只能在第一个魔咒即将施放时启动盾牌。因此，你无法挡住两个势能为 $0$ 的魔咒。你可以选择挡住第二个和第三个魔咒，这样所有击中你的魔咒的势能都为 $0$。",
+  "samples": [
+    {
+      "input": "5 1\n0 1 0 1 0\n",
+      "output": "0\n"
+    },
+    {
+      "input": "5 2\n0 1 0 1 0\n",
+      "output": "2\n"
+    },
+    {
+      "input": "14 2\n8 1 1 0 0 2 0 1 2 1 0 6 4 2\n",
+      "output": "2\n"
+    },
+    {
+      "input": "4 2\n0 1 2 0\n",
+      "output": "1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:41:37.236Z",
+  "translatedAt": "2026-12-06T23:42:33.198Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

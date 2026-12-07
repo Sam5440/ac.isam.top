@@ -1,0 +1,30 @@
+{
+  "id": "106193a",
+  "platform": "cf-gyms",
+  "contestId": 106193,
+  "index": "A",
+  "title": "Asynchronous Processor",
+  "titleZh": "异步处理器",
+  "url": "https://codeforces.com/gym/106193/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You are given a program consisting of $n$ instructions executed by a processor with a single integer register $A$, initially equal to $0$. Each instruction is one of two types:\n\n- \"`+ v`\" — performs $A := A + v$;\n- \"`= v`\" — performs $A := v$.\n\nThe instructions in the program are numbered from $1$ to $n$. Each instruction $i$ initially has timestamp $i$.\n\nSome instructions are marked as *asynchronous*. If instruction $i$ is asynchronous, its timestamp can be changed to any **real** number greater than $i$.\n\nAfter all timestamp adjustments, all timestamps must be distinct. The processor then executes the instructions in order of increasing timestamp.\n\nDetermine the number of distinct final values of $A$ that can be obtained after all instructions have been executed, considering all possible choices of asynchronous instruction timestamps.\n\n## Input\n\nThe first line contains an integer $n$, denoting the number of instructions in the program ($1 \\le n \\le 2000$).\n\nThe $i$-th of the following $n$ lines describes instruction $i$ and contains three tokens. The first token is either '`+`' or '`=`', denoting the type of the instruction. The second token is an integer $v$, denoting the argument of the instruction ($1 \\le v \\le 500$). Finally, the third token is either \"`async`\" if the instruction is marked as asynchronous, or \"`sync`\" otherwise.\n\n## Output\n\nPrint the number of distinct final values $A$ can take after executing the program.\n\n## Note\n\nIn the first test, the program execution starts with instruction $1$ setting $A$ to $1$. Then, instructions $2$ and $3$ are executed in one of the two orders:\n\n- if \"`= 2`\" is executed before \"`+ 3`\", $A$ will be equal to $5$;\n- if \"`+ 3`\" is executed before \"`= 2`\", $A$ will be equal to $2$.\n\nThus, there are two possible values of $A$ at the end: $5$ and $2$.",
+  "statementZhMd": "给定一个由 $n$ 条指令组成的程序，由一个仅有一个整数寄存器 $A$ 的处理器执行，$A$ 的初始值为 $0$。每条指令属于以下两种类型之一：\n\n- \"`+ v`\" —— 执行 $A := A + v$；\n- \"`= v`\" —— 执行 $A := v$。\n\n程序中的指令从 $1$ 到 $n$ 编号。每条指令 $i$ 的初始时间戳为 $i$。\n\n某些指令被标记为*异步*。如果指令 $i$ 是异步指令，则可以将其时间戳改为任意大于 $i$ 的**实数**。\n\n所有时间戳调整完成后，各条指令的时间戳必须互不相同。随后，处理器按时间戳递增的顺序执行指令。\n\n考虑异步指令时间戳的所有可能选择，求执行完全部指令后，$A$ 可能具有的不同最终值的数量。\n\n## 输入格式\n\n第一行包含一个整数 $n$，表示程序中的指令数量（$1 \\le n \\le 2000$）。\n\n接下来的 $n$ 行中，第 $i$ 行描述指令 $i$，包含三个以空白分隔的部分。第一部分为 '`+`' 或 '`=`'，表示指令的类型。第二部分为一个整数 $v$，表示指令的参数（$1 \\le v \\le 500$）。最后，第三部分为 \"`async`\" 或 \"`sync`\"，前者表示该指令被标记为异步，后者表示该指令未被标记为异步。\n\n## 输出格式\n\n输出执行完程序后，$A$ 可能具有的不同最终值的数量。\n\n## 说明\n\n在第一个测试用例中，程序首先执行指令 $1$，将 $A$ 设为 $1$。随后，指令 $2$ 和 $3$ 按以下两种顺序之一执行：\n\n- 如果先执行 \"`= 2`\"，再执行 \"`+ 3`\"，则 $A$ 的值为 $5$；\n- 如果先执行 \"`+ 3`\"，再执行 \"`= 2`\"，则 $A$ 的值为 $2$。\n\n因此，$A$ 的最终值有两种可能：$5$ 和 $2$。",
+  "samples": [
+    {
+      "input": "3\n+ 1 sync\n= 2 async\n+ 3 async\n",
+      "output": "2\n"
+    },
+    {
+      "input": "10\n= 7 async\n+ 3 async\n+ 5 sync\n+ 3 async\n= 1 sync\n+ 9 async\n+ 10 async\n+ 1 sync\n+ 3 async\n+ 4 sync\n",
+      "output": "30\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:34:54.380Z",
+  "translatedAt": "2026-12-06T23:36:23.719Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

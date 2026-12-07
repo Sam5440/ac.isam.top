@@ -1,0 +1,30 @@
+{
+  "id": "106189m",
+  "platform": "cf-gyms",
+  "contestId": 106189,
+  "index": "M",
+  "title": "Memory Manager",
+  "titleZh": "内存管理器",
+  "url": "https://codeforces.com/gym/106189/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 64,
+  "statementMd": "Memory managers are parts of operating systems and programming systems that manage memory allocation, deallocation, and optimize memory resources for processes. The lowest level of managers operates with pages of physical memory – fix-sized blocks of the same length, into which the entire available address space is divided.\n\nPage managers must work very quickly and implement extremely simple algorithms. Develop a simple page manager that works according to the following rules:\n\n1. Initially, a manager has $n$ free pages, numbered from $0$ to $n - 1$.\n2. A manager can select pages only one at a time. Once a page is selected, it becomes occupied and cannot be selected again.\n3. Each $i$th allocation request specifies a preferred page number $h_i$ – the page that the requester would like to obtain.\n4. If the preferred page with the number $h_i$ is available, then the manager allocates it.\n5. If the preferred page is occupied, then the nearest free one is allocated $r_i$, with a minimum difference of $|r_i - h_i|$. If there are 2 such pages, then the page with the lower number $r_i$ is selected.\n6. After selecting the page, the manager marks it as occupied and returns its number $r_i$ as a response to the request.\n7. It is assumed that the manager has enough free pages to satisfy all incoming requests.\n\n## Input\n\nThe first line contains two numbers $n$ $(0 \\lt n \\le 10^5)$ and $k$ $(0 \\lt k \\le 10^5, k \\le n)$ separated by a space. This is followed by $k$ lines, each describing a request. Each request consists of a single number $h_i$ $(0 \\le h_i \\lt n)$ – the number of the preferred page.\n\n## Output\n\nPrint $k$ lines, each containing a single integer $r_i$ $(0 \\le r_i \\lt n)$ – the number of the page allocated in response to the request $h_i$.",
+  "statementZhMd": "内存管理器是操作系统和程序设计系统中负责内存分配、释放以及优化进程内存资源的组成部分。最底层的内存管理器以物理内存页为单位进行操作——整个可用地址空间被划分为大小相同的固定长度块。\n\n页管理器必须运行得非常快，并采用极其简单的算法。请开发一个简单的页管理器，使其按照以下规则工作：\n\n1. 初始时，管理器有 $n$ 个空闲页，编号从 $0$ 到 $n - 1$。\n2. 管理器每次只能选择一个页。一个页一旦被选中，就会被占用，不能再次被选中。\n3. 第 $i$ 个分配请求会指定一个首选页号 $h_i$，即请求方希望获得的页的编号。\n4. 如果编号为 $h_i$ 的首选页空闲，管理器就分配该页。\n5. 如果首选页已被占用，则分配距离它最近的空闲页 $r_i$，使 $|r_i - h_i|$ 最小。如果有 2 个这样的页，则选择编号 $r_i$ 较小的页。\n6. 选定页后，管理器将其标记为已占用，并返回其编号 $r_i$ 作为对该请求的响应。\n7. 保证管理器有足够的空闲页来满足所有收到的请求。\n\n## 输入格式\n\n第一行包含两个用空格分隔的数 $n$ $(0 \\lt n \\le 10^5)$ 和 $k$ $(0 \\lt k \\le 10^5, k \\le n)$。接下来有 $k$ 行，每行描述一个请求。每个请求包含一个数 $h_i$ $(0 \\le h_i \\lt n)$，表示首选页的编号。\n\n## 输出格式\n\n输出 $k$ 行，每行包含一个整数 $r_i$ $(0 \\le r_i \\lt n)$，表示为请求 $h_i$ 分配的页的编号。",
+  "samples": [
+    {
+      "input": "5 3\n0\n2\n4\n",
+      "output": "0\n2\n4\n"
+    },
+    {
+      "input": "5 3\n2\n2\n2\n",
+      "output": "2\n1\n3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:37:02.005Z",
+  "translatedAt": "2026-12-06T23:37:37.031Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "106073c",
+  "platform": "cf-gyms",
+  "contestId": 106073,
+  "index": "C",
+  "title": "Collatz polynomial",
+  "titleZh": "Collatz 多项式",
+  "url": "https://codeforces.com/gym/106073/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 1024,
+  "statementMd": "Everyone knows (or has heard of) the famous Collatz Conjecture: take a positive integer. If it is odd, multiply by 3 and add 1. If it is even, divide by 2. Repeat the process until you reach 1. Despite its simplicity, no one knows how to prove whether the sequence really always reaches 1, regardless of the initial number.\n\nAline, a fan of this type of curiosity, decided to create a variation using polynomials instead of numbers. To keep things simple, she works only with polynomials whose coefficients are 0 or 1, that is, each power of $x$ appears at most once.\n\nThe game works like this:\n\n- If the polynomial has a constant term (a term that does not depend on $x$), Aline multiplies the polynomial by $(x + 1)$ and then adds 1. If any resulting coefficient equals 2, the corresponding term is discarded (note that coefficients greater than 2 cannot arise).\n- If the polynomial has no constant term, Aline divides the polynomial by $x$.\n\nThis process is repeated until the polynomial reduces to $P(x) = 1$.\n\nConsider $P(x) = x^3 + 1$. In the first step there is a constant term, so we calculate: $$(x^3 + 1) \\cdot (x + 1) + 1 = x^4 + x^3 + x + 1 + 1.$$ Since the coefficient of the constant term is $2$, this term is discarded, leaving: $$ x^4 + x^3 + x.$$\n\nNext, since there is no constant term, we divide by $x$: $$x^3 + x^2 + 1.$$\n\nContinuing:\n\n- Step 3: $x^4 + x^2 + x$\n- Step 4: $x^3 + x + 1$\n- Step 5: $x^4 + x^3 + x^2$\n- Step 6: $x^3 + x^2 + x$\n- Step 7: $x^2 + x + 1$\n- Step 8: $x^3$\n- Step 9: $x^2$\n- Step 10: $x$\n- Step 11: $1$\n\nIn total, it took 11 operations to reach the polynomial $P(x) = 1$.\n\nAline needs help to study this variation of the Collatz Conjecture. Since doing these calculations manually is prone to errors, write a program that determines the number of operations needed until the polynomial becomes $P(x) = 1$.\n\n## Input\n\nThe first line contains an integer $N$ ($0 \\leq N \\leq 20$), indicating the degree of the polynomial.\n\nThe second line contains $N + 1$ integers $a_N,\\ a_{N-1},\\ \\ldots,\\ a_0$ (each equal to 0 or 1), where $a_i = 1$ indicates that the term $x^i$ is present in the polynomial, and $a_i = 0$ indicates that it is not. Note that $a_N = 1$, since the degree of the polynomial is $N$.\n\n## Output\n\nYour program must output a single line, containing an integer, representing the number of operations needed until the polynomial becomes $P(x) = 1$.",
+  "statementZhMd": "大家都知道（或听说过）著名的 Collatz 猜想：取一个正整数。如果它是奇数，就将它乘以 3 再加 1；如果它是偶数，就将它除以 2。重复这一过程，直到得到 1。尽管规则很简单，但至今仍没有人能够证明，无论初始数是多少，这个序列是否总能到达 1。\n\nAline 对这类趣味问题很感兴趣，于是决定用多项式代替整数，设计一种变体。为了简单起见，她只考虑系数为 0 或 1 的多项式，也就是说，$x$ 的每个幂次最多出现一次。\n\n游戏规则如下：\n\n- 如果多项式有常数项（即不含 $x$ 的项），Aline 就将多项式乘以 $(x + 1)$，再加上 1。如果结果中某一项的系数等于 2，就删去这一项（注意，不会出现大于 2 的系数）。\n- 如果多项式没有常数项，Aline 就将多项式除以 $x$。\n\n重复这一过程，直到多项式变为 $P(x) = 1$。\n\n考虑 $P(x) = x^3 + 1$。第一步中，多项式有常数项，因此计算：$$(x^3 + 1) \\cdot (x + 1) + 1 = x^4 + x^3 + x + 1 + 1.$$ 由于常数项的系数为 $2$，删去这一项，得到：$$ x^4 + x^3 + x.$$\n\n接下来，由于没有常数项，将多项式除以 $x$：$$x^3 + x^2 + 1.$$\n\n继续操作：\n\n- 第 3 步：$x^4 + x^2 + x$\n- 第 4 步：$x^3 + x + 1$\n- 第 5 步：$x^4 + x^3 + x^2$\n- 第 6 步：$x^3 + x^2 + x$\n- 第 7 步：$x^2 + x + 1$\n- 第 8 步：$x^3$\n- 第 9 步：$x^2$\n- 第 10 步：$x$\n- 第 11 步：$1$\n\n总共进行了 11 次操作，多项式才变为 $P(x) = 1$。\n\nAline 需要你的帮助来研究 Collatz 猜想的这一变体。由于手工计算容易出错，请编写一个程序，求出使多项式变为 $P(x) = 1$ 所需的操作次数。\n\n## 输入格式\n\n第一行包含一个整数 $N$（$0 \\leq N \\leq 20$），表示多项式的次数。\n\n第二行包含 $N + 1$ 个整数 $a_N,\\ a_{N-1},\\ \\ldots,\\ a_0$（每个数均为 0 或 1），其中 $a_i = 1$ 表示多项式中存在 $x^i$ 这一项，$a_i = 0$ 表示不存在这一项。注意，$a_N = 1$，因为多项式的次数为 $N$。\n\n## 输出格式\n\n程序应输出一行，包含一个整数，表示使多项式变为 $P(x) = 1$ 所需的操作次数。",
+  "samples": [
+    {
+      "input": "3\n1 0 0 1\n",
+      "output": "11\n"
+    },
+    {
+      "input": "2\n1 0 1\n",
+      "output": "6\n"
+    },
+    {
+      "input": "2\n1 0 0\n",
+      "output": "2\n"
+    },
+    {
+      "input": "0\n1\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:43:23.870Z",
+  "translatedAt": "2026-12-06T23:43:47.365Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

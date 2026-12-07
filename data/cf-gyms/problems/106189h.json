@@ -1,0 +1,38 @@
+{
+  "id": "106189h",
+  "platform": "cf-gyms",
+  "contestId": 106189,
+  "index": "H",
+  "title": "IP v6",
+  "titleZh": "IP v6",
+  "url": "https://codeforces.com/gym/106189/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "The canonical full notation of an IP address in TCP/IP version 6 consists of 8 blocks of 4 hexadecimal digits each, separated by colons. However, this notation is very long, so there are several rules for shortening it:\n\n- It is allowed to omit up to three leading zeros in each block of hexadecimal digits. For example, the address \"0001:0000:0001:0000:0001:0000:0001:0000\" it will be shortened to \"1:0:1:0:1:0:1:0\". If a block consists entirely of zeros, then it can be shortened to a single zero, but it cannot be completely empty.\n- **One**, the longest sequence of **consisting entirely of zeros** consecutive blocks may be omitted, leaving two colons in its place \"::\". If there are several such sequences, any of them may be chosen, but only one. So, for example, the address of the loop from \"0000:0000:0000:0000:0000:0000:0000:0001\" can be shortened to \"::1\".\n\nOperations can be applied to an IP address either separately or together, in any order.\n\nIn addition, there is a convention to use lowercase letters when writing the address.\n\nWrite a program that, given a shortened IP address, restores its full canonical notation.\n\n## Input\n\nThe input data consists of a single string, a shortened IP address consisting only of hexadecimal digits and colons. It is guaranteed that the double colon \"::\" appears in this line no more than once.\n\n## Output\n\nPrint a single line containing 8 groups of four-digit hexadecimal numbers separated by colons – the full canonical notation of the IP address.",
+  "statementZhMd": "TCP/IP 第 6 版中，IP 地址的规范完整表示由 8 个块组成，每个块包含 4 位十六进制数字，块与块之间用冒号分隔。然而，这种表示方式很长，因此有以下几种缩写规则：\n\n- 每个十六进制数字块中，最多可以省略三个前导零。例如，地址 \"0001:0000:0001:0000:0001:0000:0001:0000\" 可以缩写为 \"1:0:1:0:1:0:1:0\"。如果一个块全部由零组成，则可以将其缩写为单个零，但不能将其完全省略。\n- 可以省略**一段**最长的、连续的**全部由零组成**的块，并在其位置保留两个冒号 \"::\"。如果有多段这样的最长连续块，可以任选其中一段，但只能选择一段。例如，环回地址 \"0000:0000:0000:0000:0000:0000:0000:0001\" 可以缩写为 \"::1\"。\n\n上述操作可以单独使用，也可以同时使用，顺序不限。\n\n此外，书写地址时约定使用小写字母。\n\n请编写一个程序，根据给定的缩写 IP 地址，还原其规范完整表示。\n\n## 输入格式\n\n输入仅包含一行字符串，表示一个缩写的 IP 地址，其中只含十六进制数字和冒号。保证双冒号 \"::\" 在这一行中至多出现一次。\n\n## 输出格式\n\n输出一行，包含 8 组四位十六进制数，组与组之间用冒号分隔，表示该 IP 地址的规范完整表示。",
+  "samples": [
+    {
+      "input": "2001:0DB8:85A3:0000:0000:8a2e:0370:7334\n",
+      "output": "2001:0db8:85a3:0000:0000:8a2e:0370:7334\n"
+    },
+    {
+      "input": "2001:db8:85a3::8a2e:370:7334\n",
+      "output": "2001:0db8:85a3:0000:0000:8a2e:0370:7334\n"
+    },
+    {
+      "input": "::1\n",
+      "output": "0000:0000:0000:0000:0000:0000:0000:0001\n"
+    },
+    {
+      "input": "1::1:0:1:0:1:0\n",
+      "output": "0001:0000:0001:0000:0001:0000:0001:0000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:36:43.480Z",
+  "translatedAt": "2026-12-06T23:37:20.391Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

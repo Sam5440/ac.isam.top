@@ -1,0 +1,34 @@
+{
+  "id": "106073g",
+  "platform": "cf-gyms",
+  "contestId": 106073,
+  "index": "G",
+  "title": "Generating patterns",
+  "titleZh": "生成模式",
+  "url": "https://codeforces.com/gym/106073/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 1024,
+  "statementMd": "Sandy is developing a new computer as part of the ambitious System for Binary Compression (SBC) project. This project is part of a major technological challenge known as the Interface for Compact Pattern Coding (ICPC), whose goal is to achieve maximum efficiency in writing large volumes of data.\n\nThe SBC proposal is bold: choose a base pattern $B$, consisting of 8 bits $b_0,\\dots,b_7$, and from it generate any other pattern by applying only simple, fast operations.\n\nSandy wants to write a sequence of $N$ bits to memory, with $N \\geq 8$, denoted by $C = c_0,\\dots,c_{N-1}$. Initially, memory contains only zeros. She may then repeat the following operation any number of times:\n\n- Choose an integer $i$ between $-7$ and $N-1$, the position at which $B$ will be applied;\n- For each position of $B$ that overlaps the sequence, that is, for every $j$ from $0$ to $7$ such that $0 \\leq i+j \\leq N-1$, replace $c_{i+j}$ with $b_j \\oplus c_{i+j}$, where $\\oplus$ denotes the XOR (exclusive OR) operation.\n\nThe following example illustrates two applications of the procedure: applying pattern $B$ to content $C$, the final result $C'$ is obtained.\n\n![image](https://espresso.codeforces.com/b003ebf3fd9fe741e2334fd1e902abc1eb0344ce.png)\n\nSince the data we want to write to memory is usually not random, Sandy believes that, with a good choice of base pattern $B$, it will be possible to produce the desired content with few operations.\n\nTo test this hypothesis, she needs your help: given the content $C$ that must be written to memory, determine the base pattern $B$ that minimizes the number of operations needed to generate $C$ as described, and also the number $Q$ of operations required.\n\nIt can be proven that it is always possible to write any content using this procedure. However, for the SBC project to be successful and earn the ICPC seal of excellence, your solution needs to be fast and efficient!\n\n## Input\n\nThe first line contains an integer $N$ ($8 \\leq N \\leq 4096$), the length of $C$.\n\nThe second line contains a sequence of $N$ bits, representing $C$, the content that must be written to memory.\n\n## Output\n\nYour program should print a single line containing the 8-bit sequence $B$, representing the base pattern that minimizes the number of operations, and an integer $Q$, representing the minimum number of operations.\n\nIf there is more than one pattern $B$ that minimizes the number of operations, print the one with the smallest integer value when interpreted in base 2, where $b_0$ is the most significant bit and $b_7$ is the least significant bit.",
+  "statementZhMd": "Sandy 正在开发一台新计算机，这是雄心勃勃的二进制压缩系统（System for Binary Compression，SBC）项目的一部分。该项目属于一项名为紧凑模式编码接口（Interface for Compact Pattern Coding，ICPC）的重大技术挑战，其目标是以最高效率写入大量数据。\n\nSBC 的方案十分大胆：选择一个由 8 个比特 $b_0,\\dots,b_7$ 组成的基本模式 $B$，仅通过简单、快速的操作，就能由它生成任意其他模式。\n\nSandy 想要向内存中写入一个长度为 $N$ 的比特序列，其中 $N \\geq 8$，记为 $C = c_0,\\dots,c_{N-1}$。最初，内存中的所有比特均为零。随后，她可以将以下操作重复任意多次：\n\n- 选择一个介于 $-7$ 和 $N-1$ 之间的整数 $i$，作为应用 $B$ 的位置；\n- 对于 $B$ 中与该序列重叠的每个位置，也就是说，对于所有从 $0$ 到 $7$ 且满足 $0 \\leq i+j \\leq N-1$ 的 $j$，将 $c_{i+j}$ 替换为 $b_j \\oplus c_{i+j}$，其中 $\\oplus$ 表示 XOR（异或）运算。\n\n下例展示了这一过程的两次操作：将模式 $B$ 应用于内容 $C$，得到最终结果 $C'$。\n\n![image](https://espresso.codeforces.com/b003ebf3fd9fe741e2334fd1e902abc1eb0344ce.png)\n\n由于我们想要写入内存的数据通常并非随机数据，Sandy 认为，只要恰当地选择基本模式 $B$，就能够用很少的操作生成所需的内容。\n\n为了验证这一假设，她需要你的帮助：给定必须写入内存的内容 $C$，请确定一个基本模式 $B$，使得按上述方式生成 $C$ 所需的操作次数最少，并求出所需的操作次数 $Q$。\n\n可以证明，使用这一过程总能写入任意内容。不过，要让 SBC 项目取得成功并获得 ICPC 的卓越认证，你的解决方案必须足够快速、高效！\n\n## 输入格式\n\n第一行包含一个整数 $N$（$8 \\leq N \\leq 4096$），表示 $C$ 的长度。\n\n第二行包含一个长度为 $N$ 的比特序列，表示必须写入内存的内容 $C$。\n\n## 输出格式\n\n你的程序应输出一行，包含一个 8 位比特序列 $B$，表示使操作次数最少的基本模式，以及一个整数 $Q$，表示最少操作次数。\n\n如果有多个模式 $B$ 都能使操作次数最少，则输出将其视为二进制整数时数值最小的那个，其中 $b_0$ 为最高位，$b_7$ 为最低位。",
+  "samples": [
+    {
+      "input": "9\n101001111\n",
+      "output": "00111101 2\n"
+    },
+    {
+      "input": "12\n111111001010\n",
+      "output": "00010101 3\n"
+    },
+    {
+      "input": "10\n0101001111\n",
+      "output": "01000011 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:43:38.509Z",
+  "translatedAt": "2026-12-06T23:44:26.346Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

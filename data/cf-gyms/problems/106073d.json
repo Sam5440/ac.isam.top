@@ -1,0 +1,26 @@
+{
+  "id": "106073d",
+  "platform": "cf-gyms",
+  "contestId": 106073,
+  "index": "D",
+  "title": "Dominoes",
+  "titleZh": "多米诺骨牌",
+  "url": "https://codeforces.com/gym/106073/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1500,
+  "memoryLimitMb": 1024,
+  "statementMd": "Alice, tired of going out with her friends, invented her own variation of the classic game of dominoes. Her version uses the same set of domino pieces as the traditional game, where each piece is a tile with two ends, each marked with a number from 1 to 6.\n\nTo start the game, Alice shuffles the domino pieces into a pile and then takes one piece at a time from the top. When Alice takes the first piece from the pile, she simply places it on the table. From the second piece onward, she needs to place it on either the left or right end of the chain formed by the pieces already on the table.\n\nTo place a piece at one end of the chain, one of its numbers must match the number on that end. The other number on the newly played piece becomes the new free end of the chain. If Alice cannot place a piece, she loses the game; otherwise, if she manages to place all pieces successfully, she wins.\n\n![image](https://espresso.codeforces.com/c5fb4c8212f6504c58ed4b6a398de187f6085816.png)\n\nAlice is not interested in games she cannot win, so she would like to know if it is possible to win with a given set of dominoes. Additionally, she may not have a complete set, as she may have lost some pieces.\n\nSince Alice can choose to play with a subset of her pieces (effectively discarding the rest to make the game winnable), you must calculate the total number of subsets of her dominoes for which there is a nonzero chance of winning.\n\n## Input\n\nThe input contains multiple test cases. The first line contains an integer $T$ $(1 \\le T \\le 10^4)$, the number of test cases. Each test case is described as follows:\n\nThe first line of each case contains an integer $N$ $(1 \\le N \\le 21)$, the number of pieces Alice has.\n\nThe following $N$ lines contain two integers $a_i$ and $b_i$ ($1 \\le a_i \\le b_i \\le 6$), indicating that Alice's $i$-th domino tile shows the numbers $a_i$ and $b_i$.\n\nIt is guaranteed that Alice does not have duplicate pieces; in other words, $(a_i,b_i) \\ne (a_j,b_j)$ if $i \\ne j$.\n\n## Output\n\nFor each test case, print a single line containing an integer: the number of subsets of pieces for which Alice has a nonzero chance of winning.\n\n## Note\n\n**Explanation of sample 1:**\n\nFor the third case of input, we have pieces 1-2, 2-2, and 2-3. Considering the subset where all pieces are present, a possible order for the pieces drawn from the pile after shuffling is the one shown in the image: 2-2, followed by 1-2, and finally 2-3. In this order, Alice can place piece 1-2 to the left of 2-2 and then 2-3 to the right, as illustrated in the image. Therefore, for this subset, Alice's chance of winning is greater than zero.",
+  "statementZhMd": "Alice 厌倦了和朋友们一起外出，于是为经典的多米诺骨牌游戏设计了一种自己的玩法。她的版本使用与传统游戏相同的一套骨牌，每张骨牌都有两端，每端都标有一个 1 到 6 之间的数字。\n\n游戏开始时，Alice 将骨牌打乱并堆成一摞，然后每次从顶部取出一张。当 Alice 取出第一张骨牌时，她直接将其放在桌上。从第二张骨牌开始，她需要将其接在桌上已有骨牌组成的链的最左端或最右端。\n\n要将一张骨牌接到链的一端，这张骨牌上的一个数字必须与链的该端数字相同。新放置的骨牌上的另一个数字将成为链的这一端的新数字。如果 Alice 无法放置某张骨牌，她就输掉游戏；否则，如果她成功放置了所有骨牌，她就获胜。\n\n![image](https://espresso.codeforces.com/c5fb4c8212f6504c58ed4b6a398de187f6085816.png)\n\nAlice 对无法获胜的游戏不感兴趣，因此她想知道，给定一组多米诺骨牌，是否有可能获胜。此外，由于她可能弄丢了一些骨牌，她手中的骨牌可能并不完整。\n\nAlice 可以选择只使用手中骨牌的一个子集来进行游戏（相当于丢弃其余骨牌，使游戏有可能获胜）。你需要计算，有多少个骨牌子集能让她以非零概率获胜。\n\n## 输入格式\n\n输入包含多组测试用例。第一行包含一个整数 $T$ $(1 \\le T \\le 10^4)$，表示测试用例的数量。每组测试用例的描述如下：\n\n每组测试用例的第一行包含一个整数 $N$ $(1 \\le N \\le 21)$，表示 Alice 拥有的骨牌数量。\n\n接下来的 $N$ 行，每行包含两个整数 $a_i$ 和 $b_i$（$1 \\le a_i \\le b_i \\le 6$），表示 Alice 的第 $i$ 张骨牌上的数字为 $a_i$ 和 $b_i$。\n\n保证 Alice 没有重复的骨牌；换言之，当 $i \\ne j$ 时，$(a_i,b_i) \\ne (a_j,b_j)$。\n\n## 输出格式\n\n对于每组测试用例，输出一行，包含一个整数：能让 Alice 以非零概率获胜的骨牌子集数量。\n\n## 说明\n\n**样例 1 解释：**\n\n对于输入中的第三组测试用例，我们有骨牌 1-2、2-2 和 2-3。考虑包含全部骨牌的子集，打乱后从牌堆中取出骨牌的一种可能顺序如图所示：先取出 2-2，然后取出 1-2，最后取出 2-3。按照这个顺序，Alice 可以将骨牌 1-2 接在 2-2 的左侧，再将 2-3 接在右侧，如图所示。因此，对于这个子集，Alice 获胜的概率大于零。",
+  "samples": [
+    {
+      "input": "3\n3\n1 2\n2 3\n3 4\n4\n1 1\n1 2\n2 3\n3 4\n3\n1 2\n2 2\n2 3\n",
+      "output": "6\n10\n7\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:43:27.937Z",
+  "translatedAt": "2026-12-06T23:43:46.108Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

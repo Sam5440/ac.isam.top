@@ -1,0 +1,26 @@
+{
+  "id": "106144f",
+  "platform": "cf-gyms",
+  "contestId": 106144,
+  "index": "F",
+  "title": "Jenga",
+  "titleZh": "叠叠乐",
+  "url": "https://codeforces.com/gym/106144/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "Jenga is a game played by two or more players. They start with a tower of $n$ rows, each row consists of $3$ rectangular blocks. Then they remove blocks one by one until the tower falls. The player which breaks the tower loses. Removed blocks are usually placed on top of the tower forming the new row; however, in this problem, we'll consider a modified version of the game: **removed blocks are put aside and are never returned to the tower**.\n\n![image](https://espresso.codeforces.com/0cd058b5c91e25dbf01e4cf721d365136479b324.png)\n\nMonocarp and Polycarp play Jenga a lot. They noticed that a tower row remains stable if it contains either the two side blocks, or the central block. Of course, if there are any additional blocks in the row, it is also stable. Thus, rows `xxx`, `x.x`, `xx.`, `.xx`, `.x.` are stable, while rows `x..`, `..x` and `...` are unstable. Here and further on, the character '`x`' depicts a block which is not removed yet, and '`.`' represents an empty space after removing a block. If at least one row **(even the topmost one)** in the tower becomes unstable, the tower immediately falls.\n\nCurrently, Monocarp and Polycarp have a tower of $n$ rows, where some blocks may already be removed (but each row is stable). It is Monocarp's turn now. Given the state of the tower (which blocks are removed and which are still present), you have to determine who wins, assuming both players play optimally.\n\n## Input\n\nThe first line contains one integer $t$ ($1 \\le t \\le 5 \\cdot 10^4$) — the number of test cases.\n\nThe first line of each test case contains one integer $n$ ($1 \\le n \\le 5 \\cdot 10^4$) — the number of rows in the tower.\n\nThen, $n$ lines follow, the $i$-th of them contains $6$ characters in the format `***===` or `===***`, where each '`*`' is either '`x`' or '`.`' — the state of the $i$-th row from the top. Rows `***===` and `===***` alternate, describing the Jenga tower.\n\nAdditional constraints on the input: the sum of $n$ over all test cases does not exceed $5 \\cdot 10^4$, and each row of the tower is stable.\n\n## Output\n\nFor each test case, print `Monocarp` if Monocarp wins; otherwise, print `Polycarp`.\n\n## Note\n\nIn the first test case, Monocarp should remove the central block from the bottom row. After this, it is possible to remove only two blocks from the Jenga tower: the first block from the first row and the third block from the third row. If any other block is removed, the tower falls. Whatever block Polycarp removes, Monocarp takes the other one, leaving Polycarp with no choice.\n\nIn the second test case, no blocks can be removed without breaking Jenga. So, Polycarp wins.\n\nIn the third test case, Monocarp has a winning strategy.\n\nThe fourth test case represents the configuration shown in the picture.",
+  "statementZhMd": "叠叠乐是一种由两名或更多玩家参与的游戏。游戏开始时，有一座由 $n$ 层组成的塔，每层由 $3$ 个长方体积木块组成。随后，玩家轮流每次抽走一个积木块，直到塔倒塌。使塔倒塌的玩家输掉游戏。抽出的积木块通常会被放到塔顶，组成新的一层；不过，在本题中，我们考虑一种修改后的玩法：**抽出的积木块会被放在一旁，不再放回塔中**。\n\n![image](https://espresso.codeforces.com/0cd058b5c91e25dbf01e4cf721d365136479b324.png)\n\nMonocarp 和 Polycarp 经常玩叠叠乐。他们发现，只要某一层保留着两侧的积木块，或者保留着中间的积木块，这一层就能保持稳定。当然，如果这一层还保留着其他积木块，它也仍然稳定。因此，`xxx`、`x.x`、`xx.`、`.xx`、`.x.` 这些层是稳定的，而 `x..`、`..x` 和 `...` 这些层是不稳定的。这里及下文中，字符 '`x`' 表示尚未被抽走的积木块，字符 '`.`' 表示积木块被抽走后留下的空位。如果塔中至少有一层**（即使是最顶层）**变得不稳定，整座塔就会立即倒塌。\n\n目前，Monocarp 和 Polycarp 有一座 $n$ 层的塔，其中可能已经有一些积木块被抽走了（但每一层都保持稳定）。现在轮到 Monocarp 操作。给定塔的状态（哪些积木块已被抽走，哪些仍然保留），请判断在双方都采取最优策略的情况下，谁会获胜。\n\n## 输入格式\n\n第一行包含一个整数 $t$ ($1 \\le t \\le 5 \\cdot 10^4$)——测试用例的数量。\n\n每个测试用例的第一行包含一个整数 $n$ ($1 \\le n \\le 5 \\cdot 10^4$)——塔的层数。\n\n接下来有 $n$ 行，其中第 $i$ 行包含 $6$ 个字符，格式为 `***===` 或 `===***`，其中每个 '`*`' 都是 '`x`' 或 '`.`'，表示从上往下第 $i$ 层的状态。`***===` 和 `===***` 这两种格式的行交替出现，用于描述这座叠叠乐塔。\n\n输入的额外约束：所有测试用例的 $n$ 之和不超过 $5 \\cdot 10^4$，且塔的每一层都保持稳定。\n\n## 输出格式\n\n对于每个测试用例，如果 Monocarp 获胜，输出 `Monocarp`；否则，输出 `Polycarp`。\n\n## 说明\n\n在第一个测试用例中，Monocarp 应当抽走最底层中间的积木块。此后，整座塔中只有两个积木块可以被安全抽走：第一层的第一个积木块和第三层的第三个积木块。抽走任何其他积木块都会使塔倒塌。无论 Polycarp 抽走哪一个，Monocarp 都可以抽走另一个，使 Polycarp 无路可走。\n\n在第二个测试用例中，抽走任何一个积木块都会使塔倒塌。因此，Polycarp 获胜。\n\n在第三个测试用例中，Monocarp 有必胜策略。\n\n第四个测试用例对应图中所示的状态。",
+  "samples": [
+    {
+      "input": "4\n4\nxx.===\n===x.x\n.xx===\n===xxx\n2\n===x.x\n.x.===\n3\n===xxx\nxxx===\n===xxx\n10\n===xxx\nx.x===\n===xxx\n.xx===\n===xxx\nxx.===\n===xxx\nx.x===\n===xxx\nxxx===\n",
+      "output": "Monocarp\nPolycarp\nMonocarp\nPolycarp\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:40:13.223Z",
+  "translatedAt": "2026-12-06T23:40:49.321Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

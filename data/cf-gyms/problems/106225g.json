@@ -4,7 +4,7 @@
   "contestId": 106225,
   "index": "G",
   "title": "Git Gud",
-  "titleZh": null,
+  "titleZh": "变强吧",
   "url": "https://codeforces.com/gym/106225/problem/G",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "![image](https://espresso.codeforces.com/b3f4f1f5eee1553742804608929278f5adcca55e.png)\n\nYou are an adventurer working for the futuristic corporation RoboCorp. Your initial skill level is an integer in the range $[1, n]$, but you don't know its exact value. Your goal is to reach a skill level of at least $n$ by completing missions for RoboCorp, but each mission costs precious robocoins.\n\nYou can choose missions of any difficulty and any positive integer duration (in hours). However, the cost depends both on the new mission's length, and on how the new mission's difficulty compares to your most recent one.\n\nLet $x$ be the difficulty of your most recent mission. If you want to undertake a new mission of difficulty $y$ and duration $l$:\n\n- If it is your first mission, or $y \\leq x$, the cost is $l$ robocoins.\n- If $y \\gt x$, the cost is $1000 + l$ robocoins.\n\nYour skill improves only when you take on a mission whose difficulty $y$ exactly matches your current skill $s$:\n\n- If $y = s$, then your skill increases by $l$.\n- Otherwise, your skill does not change.\n\nAfter each mission, you still don't know your actual skill value.\n\nYou start with $10^6$ robocoins. Find a strategy (a sequence of missions) that does not exceed your budget and guarantees your skill becomes at least $n$, no matter what your initial skill was.\n\n## Input\n\nThe input contains a single line with an integer $n$ ($1 \\leq n \\leq 250\\,000$) — the target skill level (that is, by the end, your skill must be greater or equal to $n$).\n\n## Output\n\nIn the first line, print a single integer $k$ ($0 \\leq k \\leq 10^6$) — the number of missions you plan to complete.\n\nThen, print $k$ lines. The $i$-th line must contain two integers $y$ and $l$ ($1 \\leq y, l \\leq 10^6$) — the difficulty and duration (in hours) of the $i$-th mission, respectively.\n\n## Note\n\n**Explanation of sample 1.** In the example, your target skill is $n = 4$. You can use the following strategy:\n\n- Take a mission of difficulty $y = 1$ and duration $l = 4$. It's your first mission, so you pay $l = 4$ robocoins.\n- Take a mission of difficulty $y = 3$ and duration $l = 1$. The previous mission had difficulty $x = 1$, so since $y \\gt x$, you pay $l + 1000 = 1001$ robocoins.\n- Take a mission of difficulty $y = 2$ and duration $l = 1$. Now $x = 3$, and since $y \\leq x$, you pay $l = 1$ robocoin.\n- Take a mission of difficulty $y = 3$ and duration $l = 1$. Now $x = 2$, and since $y \\gt x$, you pay $l + 1000 = 1001$ robocoins.\n\nIn total, you spend $2007$ robocoins, which is within your $10^6$-robocoin budget.\n\nNow we verify that this strategy always works:\n\n- If your initial skill was $1$, after the first mission it becomes $5$.\n- If your initial skill was $2$, after the third mission it becomes $3$, and after the fourth mission it becomes $4$.\n- If your initial skill was $3$, after the second mission it becomes $4$.\n- If your initial skill was $4$, it stays $4$.\n\nSo no matter what your starting skill is, you end with skill $\\geq n$.",
-  "statementZhMd": null,
+  "statementZhMd": "![image](https://espresso.codeforces.com/b3f4f1f5eee1553742804608929278f5adcca55e.png)\n\n你是一名为未来企业 RoboCorp 工作的冒险者。你的初始技能等级是 $[1, n]$ 范围内的一个整数，但你不知道它的确切值。你的目标是通过完成 RoboCorp 的任务，将技能等级提升到至少 $n$，但每个任务都需要花费宝贵的机器人币。\n\n你可以选择任意难度、持续时间为任意正整数小时的任务。不过，费用既取决于新任务的持续时间，也取决于新任务的难度与上一次任务的难度之间的关系。\n\n设 $x$ 为你上一次任务的难度。如果你想执行一个难度为 $y$、持续时间为 $l$ 的新任务：\n\n- 如果这是你的第一个任务，或者 $y \\leq x$，则费用为 $l$ 枚机器人币。\n- 如果 $y \\gt x$，则费用为 $1000 + l$ 枚机器人币。\n\n只有当任务难度 $y$ 恰好等于你当前的技能等级 $s$ 时，你的技能才会提升：\n\n- 如果 $y = s$，则你的技能等级增加 $l$。\n- 否则，你的技能等级不变。\n\n每次任务结束后，你仍然不知道自己的实际技能等级。\n\n你最初拥有 $10^6$ 枚机器人币。请找出一种策略（一个任务序列），使总花费不超过预算，并且无论你的初始技能等级是多少，都能保证最终技能等级至少为 $n$。\n\n## 输入格式\n\n输入仅包含一行，其中有一个整数 $n$（$1 \\leq n \\leq 250\\,000$）——目标技能等级（也就是说，最终你的技能等级必须大于或等于 $n$）。\n\n## 输出格式\n\n第一行输出一个整数 $k$（$0 \\leq k \\leq 10^6$）——你计划完成的任务数量。\n\n接下来输出 $k$ 行。第 $i$ 行必须包含两个整数 $y$ 和 $l$（$1 \\leq y, l \\leq 10^6$），分别表示第 $i$ 个任务的难度和持续时间（小时）。\n\n## 说明\n\n**样例 1 解释。** 在该样例中，你的目标技能等级为 $n = 4$。你可以采用以下策略：\n\n- 执行一个难度为 $y = 1$、持续时间为 $l = 4$ 的任务。这是你的第一个任务，因此你支付 $l = 4$ 枚机器人币。\n- 执行一个难度为 $y = 3$、持续时间为 $l = 1$ 的任务。上一次任务的难度为 $x = 1$，由于 $y \\gt x$，你支付 $l + 1000 = 1001$ 枚机器人币。\n- 执行一个难度为 $y = 2$、持续时间为 $l = 1$ 的任务。此时 $x = 3$，由于 $y \\leq x$，你支付 $l = 1$ 枚机器人币。\n- 执行一个难度为 $y = 3$、持续时间为 $l = 1$ 的任务。此时 $x = 2$，由于 $y \\gt x$，你支付 $l + 1000 = 1001$ 枚机器人币。\n\n你总共花费 $2007$ 枚机器人币，没有超过 $10^6$ 枚机器人币的预算。\n\n下面验证该策略在所有情况下都有效：\n\n- 如果你的初始技能等级为 $1$，则在第一个任务结束后变为 $5$。\n- 如果你的初始技能等级为 $2$，则在第三个任务结束后变为 $3$，在第四个任务结束后变为 $4$。\n- 如果你的初始技能等级为 $3$，则在第二个任务结束后变为 $4$。\n- 如果你的初始技能等级为 $4$，则始终保持为 $4$。\n\n因此，无论你的初始技能等级是多少，最终的技能等级都满足 $\\geq n$。",
   "samples": [
     {
       "input": "4\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-06T23:34:19.823Z"
+  "fetchedAt": "2026-12-06T23:34:19.823Z",
+  "translatedAt": "2026-12-06T23:35:18.003Z",
+  "translateModel": "auto/gpt-6.1-sol"
 }

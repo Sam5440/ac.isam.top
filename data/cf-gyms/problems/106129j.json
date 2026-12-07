@@ -1,0 +1,38 @@
+{
+  "id": "106129j",
+  "platform": "cf-gyms",
+  "contestId": 106129,
+  "index": "J",
+  "title": "Jumbled Packets",
+  "titleZh": "错乱的数据包",
+  "url": "https://codeforces.com/gym/106129/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Due to further and further advancements in technology and space exploration, humanity is sending probes to more planets and moons than ever before. One of these probes is currently residing on Phobos, one of the two Martian moons. This probe transmits binary data back to Earth but it can only do so in short time frames every few hours. Its fast orbit combined with its small size and close proximity to Mars means that Mars blocks radio waves most of the time by physically being in between the probe and Earth. During one time frame of data transmission, one large packet of $n$ binary bits is transmitted, exactly the amount possible within the time frame.\n\nThe probe has already been deployed for a few years, so mechanical problems have started to pile up. A recent and very problematic change has been the unreliability of the onboard clock, likely caused by the large and frequent temperature fluctuations ranging from about $-112^\\circ$ to $-4^\\circ$ Celsius. As a result, the probe has been transmitting data packets at incorrect times, when radio waves cannot reach Earth. To mitigate this, the probe is now sending its data packets multiple times in succession.\n\nEven though this has led to Earth receiving $n$ bits of data, researchers are not able to determine the start and end of the data packet, making the data useless. The received data consists of a possibly empty suffix, followed by a prefix of the sent data, totalling to exactly $n$ bits. For example, if the original packet was \"`00101001`\", the received data might be \"`00100101`\".\n\nYou are to write software to encode the data before transmission into a message of the same length, such that you can decode it after receiving the mangled packet. Luckily, the engineering department has managed to improve the design of the receiving antenna, increasing the signal-to-noise ratio so you are now able to use an alphabet of three distinguishable symbols for radio transmission instead of only two.\n\nYour program will be run twice for each test case. In the first pass, your program will be given a binary string to encode. In the second pass, your program will be given your encoded string from the first pass, which may have been modified as explained above. Decode this string to restore the input from the first pass.\n\nA testing tool is provided to help develop your solution.\n\n## Input\n\nThe input consists of:\n\n- One line with either \"`Encode`\" or \"`Decode`\", depending on the action you are to perform.\n- One line with an integer $n$ ($1 \\leq n \\leq 10^5$), the size of the data packet.\n- One line with a string $s$ of $n$ characters, the data packet.\n\nIn the encoding pass, this string consists of the symbols '`0`' and '`1`'.\n\nIn the decoding pass, this string will be a cyclic rotation of your ternary string. In other words, this string is the string you printed in the encoding pass, potentially modified to reflect how this data packet might have been received on Earth, as described in the statement.\n\n## Output\n\nIn the encoding pass, output the encoded string of length $n$ using the symbols '`0`', '`1`', and '`2`'.\n\nIn the decoding pass, output the original binary string, the data packet from the encoding pass.\n\n## Interaction\n\nFor compatibility with the Codeforces platform, your solution runs in interactive mode against a jury program. A poorly implemented interaction may result in *Idleness limit exceeded* or *Runtime Error* instead of *Wrong Answer*. To handle input and output correctly, do not attempt to read extra data from the input. After finishing your output, don't forget to print a newline character and flush your output.\n\n## Note\n\nIn the first sample, the encoded ternary string \"`002`\" was received as \"`200`\".\n\nIn the second sample, the encoded ternary string was received exactly the way it was encoded.",
+  "statementZhMd": "随着技术和太空探索的不断进步，人类正向越来越多的行星和卫星发射探测器。其中一台探测器目前位于火星的两颗卫星之一——火卫一上。这台探测器会向地球传回二进制数据，但每隔几小时才有一小段时间可以进行传输。火卫一绕火星公转速度快、体积小，而且距离火星很近，因此大多数时候，火星都会挡在探测器与地球之间，阻断无线电波。在每个数据传输窗口内，探测器会发送一个包含 $n$ 个二进制位的大数据包，这恰好是在该窗口内能够传输的数据量。\n\n这台探测器已经部署了几年，机械故障开始不断积累。最近出现了一个非常棘手的问题：机载时钟变得不可靠，这很可能是由频繁且剧烈的温度变化造成的，当地温度大约在摄氏 $-112^\\circ$ 到 $-4^\\circ$ 之间波动。因此，探测器开始在错误的时间发送数据包，此时无线电波无法到达地球。为了缓解这一问题，探测器现在会连续多次发送同一个数据包。\n\n虽然这样能让地球接收到 $n$ 位数据，但研究人员无法确定数据包的起点和终点，导致这些数据无法使用。接收到的数据由所发送数据的一个可能为空的后缀，以及紧随其后的一个前缀组成，总长度恰好为 $n$ 位。例如，如果原始数据包是“`00101001`”，接收到的数据可能是“`00100101`”。\n\n你需要编写软件，在传输前将数据编码为一条长度相同的消息，使得接收到错乱的数据包后仍能将其解码。幸运的是，工程部门改进了接收天线的设计，提高了信噪比，因此现在可以使用三种可区分的符号进行无线电传输，而不再局限于两种。\n\n对于每个测试用例，你的程序会运行两次。第一次运行时，程序会收到一个需要编码的二进制字符串。第二次运行时，程序会收到第一次运行时输出的编码字符串，该字符串可能已经按照上述方式发生了变化。你需要将其解码，还原第一次运行时的输入。\n\n题目提供了一个测试工具，帮助你开发解法。\n\n## 输入格式\n\n输入包含：\n\n- 一行，为“`Encode`”或“`Decode`”，表示你需要执行的操作。\n- 一行，包含一个整数 $n$（$1 \\leq n \\leq 10^5$），表示数据包的长度。\n- 一行，包含一个由 $n$ 个字符组成的字符串 $s$，表示数据包。\n\n在编码阶段，这个字符串仅由符号 '`0`' 和 '`1`' 组成。\n\n在解码阶段，这个字符串将是你输出的三元字符串的一次循环移位。换言之，它是你在编码阶段输出的字符串，可能经过了修改，以模拟题目描述中地球实际接收到该数据包的情形。\n\n## 输出格式\n\n在编码阶段，输出编码后的字符串，长度为 $n$，仅使用符号 '`0`'、'`1`' 和 '`2`'。\n\n在解码阶段，输出原始二进制字符串，即编码阶段收到的数据包。\n\n## 交互\n\n为了兼容 Codeforces 平台，你的解法将以交互模式与评测程序运行。交互实现不当可能导致 *超过空闲时间限制* 或 *运行时错误*，而不是 *答案错误*。为了正确处理输入和输出，请勿尝试从输入中读取额外数据。完成输出后，别忘了输出换行符并刷新输出缓冲区。\n\n## 说明\n\n在第一个样例中，编码后的三元字符串“`002`”被接收为“`200`”。\n\n在第二个样例中，接收到的三元字符串与编码时输出的字符串完全相同。",
+  "samples": [
+    {
+      "input": "Encode\n3\n001\n",
+      "output": "002\n"
+    },
+    {
+      "input": "Decode\n3\n200\n",
+      "output": "001\n"
+    },
+    {
+      "input": "Encode\n4\n0100\n",
+      "output": "2100\n"
+    },
+    {
+      "input": "Decode\n4\n2100\n",
+      "output": "0100\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:41:25.622Z",
+  "translatedAt": "2026-12-06T23:41:55.197Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

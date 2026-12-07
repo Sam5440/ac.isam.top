@@ -1,0 +1,38 @@
+{
+  "id": "106110c",
+  "platform": "cf-gyms",
+  "contestId": 106110,
+  "index": "C",
+  "title": "Integer Overflow",
+  "titleZh": "整数溢出",
+  "url": "https://codeforces.com/gym/106110/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Victor completed the solution for the problem and, without waiting for feedback from the team, submitted it to the system.\n\nUpon refreshing the submission page, Victor saw the unpleasant verdict `Wrong Answer`.\n\nIt was unpleasant for two reasons:\n\n- First, it meant an extra $20$ minutes of penalty time;\n- Second, Victor had no idea what he had done wrong — and that frustrated him the most!\n\nHis teammates Aidar and Begimai noticed this.\n\nThey observed that Victor's solution used two integer variables $A$ and $B$, after which the result of their multiplication $C = A \\cdot B$ was computed.\n\nMoreover, all three variables were declared as $32$-bit.\n\nBoth Aidar and Begimai suspected that the program was experiencing **integer overflow** — a situation where the value of an integer does not fit into the specified data type.\n\n- Aidar suggested that perhaps the values of $A$ and/or $B$ themselves do not fit into $32$ bits.\n- Begimai believed that $A$ and $B$ were fine, but their product $C$ did not fit.\n- In response to both suggestions, Victor remarked that he should have written the solution in Python, where integers have unlimited size.\n\nThe team could always rewrite it in Python later — right now they wanted to understand what data types should be used for $A$, $B$, and $C$.\n\n**Important Information**\n\n- The problem assumes only three integer types:\n- $32$-bit type: $[-2^{31}; 2^{31} - 1] = [-2147483648; 2147483647]$;\n  - $64$-bit type: $[-2^{63}; 2^{63} - 1] = [-9223372036854775808; 9223372036854775807]$;\n  - $128$-bit type: $[-2^{127}; 2^{127} - 1]$.\n- If an $X$-bit integer is multiplied by a $Y$-bit integer, the result of their product will be computed as a $Z$-bit number, where $Z = \\max{(X, Y)}$.\n\n## Input\n\nThe first line contains an integer $A$ $(1 \\le A \\le 10^{18})$ — the value of variable $A$.\n\nThe second line contains an integer $B$ $(1 \\le B \\le 10^{18})$ — the value of variable $B$.\n\n## Output\n\nIn the first line, output the integer $T_A$ — the required number of bits for variable $A$.\n\nIn the second line, output the integer $T_B$ — the required number of bits for variable $B$.\n\nIn the third line, output the integer $T_C$ — the required number of bits for variable $C$.\n\nAll three numbers $T_A, T_B, T_C$ can only take values $32$, $64$, or $128$:\n\n- **At least one** of the equalities $T_C = T_A$ or $T_C = T_B$ must hold.\n- If multiple correct answers are possible, output the answer with the **minimum sum** $T_A + T_B + T_C$.\n\n## Note\n\n**A Minute of Useful Information**\n\n- The $32$-bit integer type in C++ and Java is denoted as `int`.\n- The $64$-bit integer type in C++ is denoted as `long long`.\n- The $64$-bit integer type in Java is denoted as `long`.\n- $128$-bit integer types in C++ and Java depend on the compiler, but their use comes with additional difficulties.\n- The `int` type in Python has an unlimited number of bits.\n\n**First** test example\n\n- $A = 2 \\cdot 10^4$;\n- $B = 10^5$;\n- $C = A \\cdot B = 2 \\cdot 10^9$.\n\nAll three numbers fit into a $32$-bit data type.\n\n**Second** test example\n\n- $A = 10^6$;\n- $B = 3 \\cdot 10^5$;\n- $C = A \\cdot B = 3 \\cdot 10^{11}$.\n\n$A$ and $B$ fit into a $32$-bit data type, but $C$ fits only into a $64$-bit one.\n\nIt is necessary to make either variable $A$ or $B$ $64$-bit.\n\n**Third** test example\n\n- $A = 3 \\cdot 10^6$;\n- $B = 3 \\cdot 10^{12}$;\n- $C = A \\cdot B = 9 \\cdot 10^{18}$.\n\n$A$ fits into a $32$-bit data type, but $B$ and $C$ fit only into a $64$-bit one.\n\nSince $B$ is already $64$-bit, $A$ can remain $32$-bit.\n\n**Fourth** test example\n\n- $A = 10^{18}$;\n- $B = 10^{18}$;\n- $C = A \\cdot B = 10^{36}$.\n\n$A$ and $B$ fit into a $64$-bit data type, but $C$ fits only into a $128$-bit one.\n\nIt is necessary to make either variable $A$ or $B$ $128$-bit.",
+  "statementZhMd": "Victor 完成了这道题的解答，还没等队友反馈，就将代码提交到了系统。\n\n刷新提交页面后，Victor 看到了令人不快的评测结果 `Wrong Answer`。\n\n这让他不快有两个原因：\n\n- 首先，这意味着额外增加 $20$ 分钟的罚时；\n- 其次，Victor 完全不知道自己哪里出了错——这才是最让他沮丧的！\n\n他的队友 Aidar 和 Begimai 注意到了这一点。\n\n他们发现，Victor 的代码使用了两个整数变量 $A$ 和 $B$，然后计算了它们的乘积 $C = A \\cdot B$。\n\n而且，这三个变量都被声明为 $32$ 位整数。\n\nAidar 和 Begimai 都怀疑程序发生了**整数溢出**——即整数的值超出了指定数据类型所能表示的范围。\n\n- Aidar 认为，可能 $A$ 和/或 $B$ 本身的值就无法用 $32$ 位表示。\n- Begimai 认为，$A$ 和 $B$ 都没有问题，但它们的乘积 $C$ 无法表示。\n- 对于这两种猜测，Victor 表示，他本该用 Python 来写这道题，因为 Python 中整数的大小没有限制。\n\n队伍随时都可以用 Python 重写代码——但现在，他们想弄清楚 $A$、$B$ 和 $C$ 应该使用什么数据类型。\n\n**重要信息**\n\n- 本题仅考虑以下三种整数类型：\n- $32$ 位类型：$[-2^{31}; 2^{31} - 1] = [-2147483648; 2147483647]$；\n  - $64$ 位类型：$[-2^{63}; 2^{63} - 1] = [-9223372036854775808; 9223372036854775807]$；\n  - $128$ 位类型：$[-2^{127}; 2^{127} - 1]$。\n- 如果一个 $X$ 位整数与一个 $Y$ 位整数相乘，则会以 $Z$ 位整数类型计算乘积，其中 $Z = \\max{(X, Y)}$。\n\n## 输入格式\n\n第一行包含一个整数 $A$ $(1 \\le A \\le 10^{18})$——变量 $A$ 的值。\n\n第二行包含一个整数 $B$ $(1 \\le B \\le 10^{18})$——变量 $B$ 的值。\n\n## 输出格式\n\n第一行输出整数 $T_A$——变量 $A$ 所需的位数。\n\n第二行输出整数 $T_B$——变量 $B$ 所需的位数。\n\n第三行输出整数 $T_C$——变量 $C$ 所需的位数。\n\n这三个数 $T_A, T_B, T_C$ 的取值只能是 $32$、$64$ 或 $128$：\n\n- 等式 $T_C = T_A$ 和 $T_C = T_B$ 中**至少有一个**必须成立。\n- 如果存在多个正确答案，输出总和 $T_A + T_B + T_C$ **最小**的答案。\n\n## 说明\n\n**一分钟实用知识**\n\n- C++ 和 Java 中的 $32$ 位整数类型记为 `int`。\n- C++ 中的 $64$ 位整数类型记为 `long long`。\n- Java 中的 $64$ 位整数类型记为 `long`。\n- C++ 和 Java 中的 $128$ 位整数类型取决于编译器，但使用它们会带来额外的困难。\n- Python 中的 `int` 类型位数没有限制。\n\n**第一个**测试样例\n\n- $A = 2 \\cdot 10^4$；\n- $B = 10^5$；\n- $C = A \\cdot B = 2 \\cdot 10^9$。\n\n这三个数都可以用 $32$ 位数据类型表示。\n\n**第二个**测试样例\n\n- $A = 10^6$；\n- $B = 3 \\cdot 10^5$；\n- $C = A \\cdot B = 3 \\cdot 10^{11}$。\n\n$A$ 和 $B$ 可以用 $32$ 位数据类型表示，但 $C$ 需要使用 $64$ 位数据类型才能表示。\n\n必须将变量 $A$ 或 $B$ 中的一个设为 $64$ 位。\n\n**第三个**测试样例\n\n- $A = 3 \\cdot 10^6$；\n- $B = 3 \\cdot 10^{12}$；\n- $C = A \\cdot B = 9 \\cdot 10^{18}$。\n\n$A$ 可以用 $32$ 位数据类型表示，但 $B$ 和 $C$ 需要使用 $64$ 位数据类型才能表示。\n\n由于 $B$ 已经是 $64$ 位，$A$ 可以保持为 $32$ 位。\n\n**第四个**测试样例\n\n- $A = 10^{18}$；\n- $B = 10^{18}$；\n- $C = A \\cdot B = 10^{36}$。\n\n$A$ 和 $B$ 可以用 $64$ 位数据类型表示，但 $C$ 需要使用 $128$ 位数据类型才能表示。\n\n必须将变量 $A$ 或 $B$ 中的一个设为 $128$ 位。",
+  "samples": [
+    {
+      "input": "20000\n100000\n",
+      "output": "32\n32\n32\n"
+    },
+    {
+      "input": "1000000\n300000\n",
+      "output": "64\n32\n64\n"
+    },
+    {
+      "input": "3000000\n3000000000000\n",
+      "output": "32\n64\n64\n"
+    },
+    {
+      "input": "1000000000000000000\n1000000000000000000\n",
+      "output": "128\n64\n128\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:42:44.385Z",
+  "translatedAt": "2026-12-06T23:43:53.853Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

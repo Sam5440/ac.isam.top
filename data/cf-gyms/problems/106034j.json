@@ -1,0 +1,26 @@
+{
+  "id": "106034j",
+  "platform": "cf-gyms",
+  "contestId": 106034,
+  "index": "J",
+  "title": "Prompts",
+  "titleZh": "提示词",
+  "url": "https://codeforces.com/gym/106034/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "With the introduction of Large Language Models (LLMs), Alex began to actively use them for various purposes: to explain an incomprehensible topic on the subject, make a training plan, and even write a birthday greeting to his friends. To use LLM, you need to write a lead-in called prompt. The aim of the prompt is to explain to the model what is to be done and what is expected as a response. Thus the whole question cannot consist of a prompt only. The prompt usually looks like this:\n\n`You work as a proofreader for educational books. Rewrite the following text, correcting grammatical, punctuation, and semantic errors.`\n\nAlex's friends also began using LLMs and actively sharing their generation results. Alex decided to make a collection of successful prompts to use them more actively later. A prompt is considered successful if the result of most generations with this prompt is considered successful.\n\nAlex has a set of questions that he and his friends have asked LLM. He came up with the following algorithm to find all the prompts from a set of questions:\n\n1. At the beginning, all questions are divided into two non-empty sequences of words called the prefix and suffix of the string. If you write all the words from the prefix and suffix sequentially with a space, you will get the original question. Then only the prefixes are processed.\n2. Next, two random prefixes $q_i$ and $q_j$ are taken. If these prefixes have the largest common non-zero prefix $q^{*}$ such that $q_i = q^{*} + q_i^{+}$ and $q_j = q^{*} + q_j^{+}$, then $q_i$ and $q_j$ are replaced by $q^{*}$ and are not processed further (By $q+$ we mean a non-empty subsequence of words from $q$).\n3. Step 2 is repeated as long as it is possible to replace prefix pairs by the largest common non-zero prefixes.\n\nAt the end of this algorithm, we obtain the set of all prompts for the questions.\n\nHelp Alex: find all the successful prompts from the questions Alex and his friends asked LLM.\n\n## Input\n\nThe first line of the input contains a single non-negative integer $N$ — the number of questions ($1 \\le N \\le 1000$).\n\nThe second line of the input data contains $N$ numbers; the $i$-th number is 0 if the generation result for the $i$-th question was unsuccessful and 1 if the generation result for the $i$th question was successful.\n\nThe following $N$ non-empty lines contain questions — sequences of words separated by a space. A word is a sequence of characters of the Latin alphabet, which may end with a punctuation mark. The length of the line does not exceed 10000, and the number of words in the line does not exceed 1000.\n\n## Output\n\nPrint all the successful prompts that can be obtained from the questions on separate lines in any order.",
+  "statementZhMd": "随着大语言模型（LLM）的出现，Alex 开始积极地将它们用于各种用途：解释学科中难以理解的知识点、制定训练计划，甚至为朋友撰写生日祝福。使用 LLM 时，需要编写一段称为提示词的引导语。提示词的目的是向模型说明需要完成什么任务，以及期望得到怎样的回答。因此，整个提问不能只包含提示词。提示词通常如下所示：\n\n`You work as a proofreader for educational books. Rewrite the following text, correcting grammatical, punctuation, and semantic errors.`\n\nAlex 的朋友们也开始使用 LLM，并积极分享生成结果。Alex 决定收集一些成功的提示词，以便今后更频繁地使用。如果使用某个提示词得到的大多数生成结果都被认为是成功的，那么这个提示词就被认为是成功的。\n\nAlex 收集了他和朋友们向 LLM 提出的一组问题。他设计了以下算法，用于从这组问题中找出所有提示词：\n\n1. 首先，将每个问题划分为两个非空的单词序列，分别称为该字符串的前缀和后缀。将前缀和后缀中的所有单词依次用空格连接起来，就能得到原来的问题。接下来只处理前缀。\n2. 然后，随机选取两个前缀 $q_i$ 和 $q_j$。如果这两个前缀存在最长非空公共前缀 $q^{*}$，使得 $q_i = q^{*} + q_i^{+}$ 且 $q_j = q^{*} + q_j^{+}$，则将 $q_i$ 和 $q_j$ 替换为 $q^{*}$，并且不再处理它们（这里，$q+$ 表示由 $q$ 中的单词组成的一个非空子序列）。\n3. 重复步骤 2，直到无法再将任何一对前缀替换为它们的最长非空公共前缀。\n\n算法结束后，就得到了这些问题的所有提示词组成的集合。\n\n请帮助 Alex：从 Alex 和朋友们向 LLM 提出的问题中找出所有成功的提示词。\n\n## 输入格式\n\n输入的第一行包含一个非负整数 $N$，表示问题的数量（$1 \\le N \\le 1000$）。\n\n输入的第二行包含 $N$ 个数；如果第 $i$ 个问题的生成结果不成功，则第 $i$ 个数为 0；如果第 $i$ 个问题的生成结果成功，则第 $i$ 个数为 1。\n\n接下来的 $N$ 个非空行包含这些问题，每个问题都是由空格分隔的单词序列。一个单词由拉丁字母组成，末尾可以带有一个标点符号。每行的长度不超过 10000，单词数量不超过 1000。\n\n## 输出格式\n\n输出所有能够从这些问题中得到的成功提示词，每个提示词占一行，顺序任意。",
+  "samples": [
+    {
+      "input": "7\n0 1 1 1 1 0 1\nCreate text about my mom\nSummarize Crime and Punishment\nCreate text about my friend\nCreate text about my boss\nSummarize calculus book\nSummarize Harry Potter\nCreate text about my dog\n",
+      "output": "Create text about my\nSummarize\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:46:38.893Z",
+  "translatedAt": "2026-12-06T23:47:14.943Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "106189g",
+  "platform": "cf-gyms",
+  "contestId": 106189,
+  "index": "G",
+  "title": "Card deck",
+  "titleZh": "牌堆",
+  "url": "https://codeforces.com/gym/106189/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 500,
+  "memoryLimitMb": 64,
+  "statementMd": "Student Misha became interested in card tricks, but unfortunately, he never managed to learn professional card shuffling. Since he is studying programming, he came up with the following algorithm for shuffling a deck of cards:\n\n1. Place the deck face down on the table.\n2. Remove the cards one by one from the top of the deck and distribute them into $k$ piles in order: the first card goes to the first pile, the second card to the second pile, the third card to the third pile, and so on $k$-th card to the $k$-th pile. The $(k+1)$-th card goes to the first pile, the $(k+2)$-th to the second, and so forth.\n3. When placing a card on a pile, it goes on top of the existing cards in that pile. For example, the $(k+1)$-th card will be placed on top of the first card in the first pile.\n4. Once all cards are distributed, the piles are stacked together to form a new deck: the first pile goes on top of the second, the second on top of the third, and so on, with the last $k$-th pile at the very bottom.\n5. The resulting deck is considered shuffled.\n\nFor example, if we have a deck of $10$ cards numbered from $0$ to $9$, shuffling them into $3$ piles will get the following order: (from top to bottom) \" 9, 6, 3, 0, 7, 4, 1, 8, 5, 2 \":\n\n| **Before mixing** | **Pile 1** | **Pile 2** | **Pile 3** | **After mixing** |\n| --- | --- | --- | --- | --- |\n| 0 |   |   |   | 9 |\n| 1 |   |   |   | 6 |\n| 2 |   |   |   | 3 |\n| 3 |   |   |   | 0 |\n| 4 |   |   |   | 7 |\n| 5 |   |   |   | 4 |\n| 6 | 9 |   |   | 1 |\n| 7 | 6 | 7 | 8 | 8 |\n| 8 | 3 | 4 | 5 | 5 |\n| 9 | 0 | 1 | 2 | 2 |\n\nTrying to improve the shuffling, Misha applied this algorithm several times in a row and, to his surprise, found that consistent application of this algorithm always brings the cards back to their original order in the end. Only the number of applications of the algorithm depends on the number of initial cards $n$ and the number of piles $k$ used when everything returns to its original order. If $n = k$, then the order of the cards does not change at all.\n\nTo shuffle cards well, Misha wants to determine what minimum number of applications of the algorithm with $k$ piles a deck of $n$ cards will return to its original order.\n\n## Input\n\nA single line contains two integers $n$ ($1 \\le n\\le 800$) and $k$ ($1 \\le k \\le n$), separated by a space – the number of cards in Misha's deck and the number of piles in the algorithm, respectively.\n\n## Output\n\nIn a single line, print the number – the minimum number of consecutive applications of the algorithm, after which the cards will return to their original order.",
+  "statementZhMd": "学生 Misha 对纸牌魔术产生了兴趣，但遗憾的是，他始终没能学会专业的洗牌手法。由于他正在学习编程，于是他想出了下面这个洗牌算法：\n\n1. 将整副牌背面朝上放在桌上。\n2. 从牌堆顶部逐张取牌，依次分到 $k$ 堆中：第一张牌放入第一堆，第二张牌放入第二堆，第三张牌放入第三堆，以此类推，第 $k$ 张牌放入第 $k$ 堆。第 $(k+1)$ 张牌放入第一堆，第 $(k+2)$ 张牌放入第二堆，依此类推。\n3. 向某一堆放牌时，将这张牌放在该堆已有牌的最上方。例如，第 $(k+1)$ 张牌会放在第一堆的第一张牌上方。\n4. 所有牌分配完毕后，将这些牌堆叠在一起，组成新的牌堆：第一堆放在第二堆上方，第二堆放在第三堆上方，以此类推，最后的第 $k$ 堆位于最底部。\n5. 这样得到的牌堆就算完成了一次洗牌。\n\n例如，一副牌有 $10$ 张，编号从 $0$ 到 $9$，将它们分成 $3$ 堆洗牌后，得到的顺序为（从上到下）“ 9, 6, 3, 0, 7, 4, 1, 8, 5, 2 ”：\n\n| **洗牌前** | **第 1 堆** | **第 2 堆** | **第 3 堆** | **洗牌后** |\n| --- | --- | --- | --- | --- |\n| 0 |   |   |   | 9 |\n| 1 |   |   |   | 6 |\n| 2 |   |   |   | 3 |\n| 3 |   |   |   | 0 |\n| 4 |   |   |   | 7 |\n| 5 |   |   |   | 4 |\n| 6 | 9 |   |   | 1 |\n| 7 | 6 | 7 | 8 | 8 |\n| 8 | 3 | 4 | 5 | 5 |\n| 9 | 0 | 1 | 2 | 2 |\n\n为了让牌洗得更充分，Misha 连续执行了几次这个算法。令他惊讶的是，他发现，只要不断重复执行这个算法，所有牌最终总会恢复到最初的顺序。恢复原序所需的算法执行次数只取决于最初的牌数 $n$ 和所使用的牌堆数 $k$。如果 $n = k$，那么牌的顺序完全不会改变。\n\n为了更好地洗牌，Misha 想知道：对于一副有 $n$ 张牌的牌堆，每次使用 $k$ 堆进行洗牌，最少需要执行多少次该算法，才能使所有牌恢复到最初的顺序。\n\n## 输入格式\n\n一行包含两个以空格分隔的整数 $n$（$1 \\le n\\le 800$）和 $k$（$1 \\le k \\le n$），分别表示 Misha 的牌堆中的牌数和算法使用的牌堆数。\n\n## 输出格式\n\n在一行中输出一个数，表示使所有牌恢复到最初顺序所需的最少连续执行算法的次数。",
+  "samples": [
+    {
+      "input": "10 3\n",
+      "output": "4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:36:39.558Z",
+  "translatedAt": "2026-12-06T23:37:29.114Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

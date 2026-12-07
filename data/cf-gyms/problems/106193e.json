@@ -1,0 +1,26 @@
+{
+  "id": "106193e",
+  "platform": "cf-gyms",
+  "contestId": 106193,
+  "index": "E",
+  "title": "Eight-Connected Figures",
+  "titleZh": "八连通图形",
+  "url": "https://codeforces.com/gym/106193/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*This is an interactive problem.*\n\nAn infinite square grid is hidden from you. Every cell is identified by a pair of integers $(x, y)$ and is **randomly** colored either black or white with $50\\%$ probability for each color, independently of other cells.\n\nTwo cells are considered *adjacent* if they share an edge or a corner. Thus, every cell $(x, y)$ has $8$ adjacent cells: $(x-1, y-1)$, $(x-1, y)$, $(x-1, y+1)$, $(x, y-1)$, $(x, y+1)$, $(x+1, y-1)$, $(x+1, y)$, and $(x+1, y+1)$.\n\nA set of cells $S$ is called *8-connected* if for any two cells in $S$, there exists a path between them using only cells from $S$, where consecutive cells in the path are adjacent.\n\nIn one query, you can learn the color of any cell on the grid. Your task is to find an 8-connected set of $n$ cells such that all cells in the set have the same color.\n\nYou need to solve $t$ test cases. In each test case, the grid is colored randomly and independently of the other test cases.\n\nYou are allowed to make at most $30\\,000$ queries **in total** over all test cases.\n\n## Input\n\nThe first line contains two integers $t$ and $n$, denoting the number of test cases and the required size of the 8-connected set ($1 \\le t \\le 50$; $2 \\le n \\le 300$).\n\n## Interaction\n\nIn each test case, you can make zero or more queries to learn the colors of grid cells.\n\nTo make a query, print a line:\n\n- `?` $x$ $y$\n\nwhere $(x, y)$ are the coordinates of the requested cell ($-10^9 \\le x, y \\le 10^9$). After that, read a line containing one letter: '`B`' if the cell $(x, y)$ is black, or '`W`' if the cell $(x, y)$ is white.\n\nOnce you are ready to present an 8-connected set of $n$ cells of the same color, print a line:\n\n- `!` $c$ $x_1$ $y_1$ $x_2$ $y_2$ $\\ldots$ $x_n$ $y_n$\n\nwhere $c$ is a letter denoting the color of the cells in the set ('`B`' for black and '`W`' for white), and $(x_1, y_1), (x_2, y_2), \\ldots, (x_n, y_n)$ are the $n$ distinct cells in the set ($-10^9 \\le x_i, y_i \\le 10^9$). The interactor does not print anything in response to this line.\n\nAfter printing the set, proceed to the next test case, or terminate the program if this was the last one.\n\nYou are allowed to make at most $30\\,000$ queries **in total** over all test cases (not including the lines that print the sets). If you exceed this limit, the interactor will print $0$ instead of its usual response, and your program should terminate immediately to guarantee the \"Wrong Answer\" verdict.\n\nThe interactor is not adaptive: all random grids used in the tests have been pre-generated and remain the same across all submissions.\n\n## Note\n\nIn the example, the queries and the responses are separated by empty lines for clarity. In the actual interaction between your program and the interactor, there will be no empty lines.\n\nYour solution will be evaluated on at most $60$ test files.",
+  "statementZhMd": "*这是一道交互题。*\n\n有一个对你不可见的无限大正方形网格。每个单元格由一对整数 $(x, y)$ 标识，并且独立于其他单元格，以各 $50\\%$ 的概率被**随机**染成黑色或白色。\n\n如果两个单元格共用一条边或一个角，则称它们*相邻*。因此，每个单元格 $(x, y)$ 都有 $8$ 个相邻单元格：$(x-1, y-1)$、$(x-1, y)$、$(x-1, y+1)$、$(x, y-1)$、$(x, y+1)$、$(x+1, y-1)$、$(x+1, y)$ 和 $(x+1, y+1)$。\n\n如果对于单元格集合 $S$ 中的任意两个单元格，都存在一条仅经过 $S$ 中单元格的路径连接它们，且路径中相邻的两个单元格彼此相邻，则称 $S$ 是*八连通*的。\n\n每次询问，你可以获知网格中任意一个单元格的颜色。你的任务是找到一个包含 $n$ 个单元格的八连通集合，使得集合中的所有单元格颜色相同。\n\n你需要处理 $t$ 组测试用例。每组测试用例中的网格均随机染色，且不同测试用例之间相互独立。\n\n在所有测试用例中，你**总共**最多可以进行 $30\\,000$ 次询问。\n\n## 输入格式\n\n第一行包含两个整数 $t$ 和 $n$，分别表示测试用例的数量和所需八连通集合的大小（$1 \\le t \\le 50$；$2 \\le n \\le 300$）。\n\n## 交互\n\n在每组测试用例中，你可以进行零次或多次询问，以获知网格中单元格的颜色。\n\n要进行一次询问，请输出一行：\n\n- `?` $x$ $y$\n\n其中 $(x, y)$ 是要询问的单元格的坐标（$-10^9 \\le x, y \\le 10^9$）。随后，读入一行，其中包含一个字母：若单元格 $(x, y)$ 为黑色，则为 '`B`'；若为白色，则为 '`W`'。\n\n当你准备好给出一个包含 $n$ 个同色单元格的八连通集合时，请输出一行：\n\n- `!` $c$ $x_1$ $y_1$ $x_2$ $y_2$ $\\ldots$ $x_n$ $y_n$\n\n其中 $c$ 是表示集合中单元格颜色的字母（'`B`' 表示黑色，'`W`' 表示白色），$(x_1, y_1), (x_2, y_2), \\ldots, (x_n, y_n)$ 是集合中 $n$ 个互不相同的单元格（$-10^9 \\le x_i, y_i \\le 10^9$）。交互器不会对这一行输出任何响应。\n\n输出集合后，继续处理下一组测试用例；如果这是最后一组测试用例，则终止程序。\n\n在所有测试用例中，你**总共**最多可以进行 $30\\,000$ 次询问（不包括输出集合的行）。如果超过此限制，交互器将输出 $0$，而非通常的响应，此时你的程序应立即终止，以确保得到“答案错误”的评测结果。\n\n交互器不是自适应的：测试中使用的所有随机网格都已预先生成，并且在所有提交中保持不变。\n\n## 说明\n\n在样例中，为了便于阅读，询问和响应之间用空行隔开。在你的程序与交互器的实际交互中，不会有空行。\n\n你的程序将在至多 $60$ 个测试文件上进行评测。",
+  "samples": [
+    {
+      "input": "2 5\n\nW\n\nW\n\nB\n\nB\n\nB\n\nW\n\nB\n\nB\n\nB\n\nB\n\nW\n\nW\n\nB\n\nB\n\nW\n\nW\n\nW\n\nB\n",
+      "output": "? 1 1\n\n? 1 2\n\n? 1 3\n\n? 2 1\n\n? 2 2\n\n? 2 3\n\n? 3 1\n\n? 3 2\n\n? 3 3\n\n! B 2 2 1 3 3 3 2 1 3 2\n? 1 1\n\n? 1 2\n\n? 1 3\n\n? 2 1\n\n? 2 2\n\n? 2 3\n\n? 3 1\n\n? 3 2\n\n? 3 3\n\n! W 1 2 3 2 1 3 2 3 3 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:35:13.018Z",
+  "translatedAt": "2026-12-06T23:36:30.835Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "106110h",
+  "platform": "cf-gyms",
+  "contestId": 106110,
+  "index": "H",
+  "title": "Parallel Checking",
+  "titleZh": "并行检查",
+  "url": "https://codeforces.com/gym/106110/problem/H",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "The competition has ended — and now Artem only needs to check the submissions of the teams for plagiarism.\n\nArtem has a total of $n$ submissions, and checking the $i$-th submission will take $A_i$ quanta of time.\n\nThe problem is that the checking cannot take too long — it must be completed in no more than $T$ quanta of time.\n\nTo speed up the process, Artem can parallelize it by allocating $d$ threads. In this case, the $i$-th submission will be checked in $\\lceil\\frac{A_i}{d}\\rceil$ quanta of time (the result of integer division, rounded up).\n\nHelp Artem find the **minimum** number of threads $d$ such that $\\sum{\\lceil\\frac{A_i}{d}\\rceil} \\le T$.\n\n## Input\n\nThe first line contains two integers $n$ and $T$ $(1 \\le n \\le 2 \\cdot 10^5; n \\le T \\le 10^{12})$ — the number of available submissions.\n\nThe second line contains $n$ integers $A_i$ $(1 \\le A_i \\le 10^{12})$ — the number of quanta of time required to check the $i$-th submission.\n\n## Output\n\nIn a single line, output an integer $d$ $(1 \\le d \\le 10^{12})$ — the minimum number of threads such that $\\sum{\\lceil\\frac{A_i}{d}\\rceil} \\le T$.\n\n## Note\n\n**First** test example\n\nFor $d = 20$, the submissions are checked in:\n\n- $\\lceil\\frac{15}{20}\\rceil = 1$;\n- $\\lceil\\frac{130}{20}\\rceil = 7$;\n- $\\lceil\\frac{120}{20}\\rceil = 6$;\n- $\\lceil\\frac{78}{20}\\rceil = 4$;\n- $\\lceil\\frac{43}{20}\\rceil = 3$.\n\nIn total, for $d = 20$, $1 + 7 + 6 + 4 + 3 = 21$ quanta of time are used.\n\nFor $d = 19$, the submissions are checked in:\n\n- $\\lceil\\frac{15}{19}\\rceil = 1$;\n- $\\lceil\\frac{130}{19}\\rceil = 7$;\n- $\\lceil\\frac{120}{19}\\rceil = 7$;\n- $\\lceil\\frac{78}{19}\\rceil = 5$;\n- $\\lceil\\frac{43}{19}\\rceil = 3$.\n\nIn total, for $d = 19$, $1 + 7 + 7 + 5 + 3 = 23$ quanta of time are used.\n\nSimilarly, it can be shown that for all $1 \\le d \\lt 19$, the number of quanta of time is also at least $23$.\n\nThus, it follows that for $T = 22$, the value $d = 20$ is the minimum possible.",
+  "statementZhMd": "比赛已经结束，现在 Artem 只需要检查各支队伍的提交是否存在抄袭。\n\nArtem 一共有 $n$ 份提交，检查第 $i$ 份提交需要 $A_i$ 个时间单位。\n\n问题在于，检查不能耗时过长，必须在不超过 $T$ 个时间单位内完成。\n\n为了加快检查速度，Artem 可以分配 $d$ 个线程来并行处理。此时，检查第 $i$ 份提交需要 $\\lceil\\frac{A_i}{d}\\rceil$ 个时间单位（即整数除法的结果向上取整）。\n\n请帮助 Artem 求出满足 $\\sum{\\lceil\\frac{A_i}{d}\\rceil} \\le T$ 的**最少**线程数 $d$。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $T$ $(1 \\le n \\le 2 \\cdot 10^5; n \\le T \\le 10^{12})$，其中 $n$ 表示提交的数量。\n\n第二行包含 $n$ 个整数 $A_i$ $(1 \\le A_i \\le 10^{12})$，表示检查第 $i$ 份提交所需的时间单位数。\n\n## 输出格式\n\n在一行中输出一个整数 $d$ $(1 \\le d \\le 10^{12})$，表示满足 $\\sum{\\lceil\\frac{A_i}{d}\\rceil} \\le T$ 的最少线程数。\n\n## 说明\n\n**第一组**样例\n\n当 $d = 20$ 时，检查各份提交所需的时间为：\n\n- $\\lceil\\frac{15}{20}\\rceil = 1$；\n- $\\lceil\\frac{130}{20}\\rceil = 7$；\n- $\\lceil\\frac{120}{20}\\rceil = 6$；\n- $\\lceil\\frac{78}{20}\\rceil = 4$；\n- $\\lceil\\frac{43}{20}\\rceil = 3$。\n\n因此，当 $d = 20$ 时，总共需要 $1 + 7 + 6 + 4 + 3 = 21$ 个时间单位。\n\n当 $d = 19$ 时，检查各份提交所需的时间为：\n\n- $\\lceil\\frac{15}{19}\\rceil = 1$；\n- $\\lceil\\frac{130}{19}\\rceil = 7$；\n- $\\lceil\\frac{120}{19}\\rceil = 7$；\n- $\\lceil\\frac{78}{19}\\rceil = 5$；\n- $\\lceil\\frac{43}{19}\\rceil = 3$。\n\n因此，当 $d = 19$ 时，总共需要 $1 + 7 + 7 + 5 + 3 = 23$ 个时间单位。\n\n同理可以证明，对于所有 $1 \\le d \\lt 19$，所需的时间单位数也都至少为 $23$。\n\n由此可知，当 $T = 22$ 时，$d = 20$ 是最小的可行值。",
+  "samples": [
+    {
+      "input": "5 22\n15 130 120 78 43\n",
+      "output": "20\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-06T23:43:03.905Z",
+  "translatedAt": "2026-12-06T23:43:46.197Z",
+  "translateModel": "auto/gpt-6.1-sol"
+}
