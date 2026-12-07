@@ -81,7 +81,7 @@ import {
   isZhTitle,
   nowcoderProblemUrl,
 } from './lib/nowcoder.mjs';
-import { loadProblem, problemComplete, saveProblem, upsertContest } from './lib/store.mjs';
+import { loadContests, loadProblem, problemComplete, saveProblem, upsertContest } from './lib/store.mjs';
 import { buildIndex } from './build-index.mjs';
 import { buildBackfillSummary, writeRunRecord } from './lib/ci-log.mjs';
 import { updateClistSnapshot } from './lib/clist.mjs';
@@ -412,9 +412,21 @@ async function runCodeforces() {
   const [contests, problemset] = await Promise.all([fetchCfContests(), fetchCfProblemset()]);
   log('cf', `正式赛共 ${contests.length} 场（最新 #${contests[0]?.id}）`);
 
+  // 已存题单：problemset API 对「Div.1/Div.2 共享题」只在其中一场下登记（2274 的
+  // C–F 实际挂在 2273 名下），整表覆盖会把题号从 6 个压成 2 个 —— 题面文件还在，
+  // 但比赛详情页的题单丢了、点不进去（2026-12-07 实测 2274/2280/2288 三场）。
+  // 因此题号一律取「API ∪ 本次解析到 ∪ 磁盘已有」的并集。
+  const existingProblems = new Map(
+    loadContests('codeforces').map((x) => [String(x.id), (x.problems ?? []).map(String)]),
+  );
+
   const contestMeta = (c, extraIds = []) => {
     const ids = [
-      ...new Set([...(problemset.byContest[c.id] ?? []).map((m) => `${c.id}${m.index}`), ...extraIds]),
+      ...new Set([
+        ...(problemset.byContest[c.id] ?? []).map((m) => `${c.id}${m.index}`),
+        ...extraIds,
+        ...(existingProblems.get(String(c.id)) ?? []),
+      ]),
     ];
     ids.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     return {

@@ -109,3 +109,83 @@ test('matchGymJobs: 过滤 + 排序组合，隐藏 gym 保留且排在后面', (
   assert.deepEqual(matchGymJobs(list, m).map((g) => g.id), [1, 3]);
   assert.deepEqual(matchGymJobs(list, null).map((g) => g.id), [2, 1, 4, 3]);
 });
+
+test('buildGymMatcher: cnXcpc 归一（true → xcpc，非法档位抛错）', () => {
+  assert.equal(buildGymMatcher({ cnXcpc: true }).cnXcpcTier, 'xcpc');
+  assert.equal(buildGymMatcher({ cnXcpc: 'core' }).cnXcpcTier, 'core');
+  assert.equal(buildGymMatcher({ cnXcpc: 'all' }).cnXcpcTier, 'all');
+  assert.equal(buildGymMatcher({}).cnXcpcTier, null);
+  assert.throws(() => buildGymMatcher({ cnXcpc: 'bogus' }), /非法的 --cn-xcpc 档位/);
+});
+
+test('isMatchedGym: cnXcpc 只收中国 XCPC，排除其它亚洲/欧洲赛区', () => {
+  const m = buildGymMatcher({ cnXcpc: true });
+  const keep = [
+    'The 2024 ICPC Asia Nanjing Regional Contest',
+    '2022 China Collegiate Programming Contest (CCPC) Guilin Site',
+    'The 2025 Sichuan Provincial Collegiate Programming Contest',
+  ];
+  const drop = [
+    'ICPC Asia Dhaka Regional Onsite 2025 — Replay Contest',
+    '2024-2025 ICPC, NERC, Northern Eurasia Finals',
+    '2026-2027 ICPC Nordic Collegiate Programming Contest (NCPC 2026)',
+    '2026-2027 ICPC German Collegiate Programming Contest (GCPC 2026)',
+    'Kotlin Heroes: Practice 14',
+  ];
+  for (const t of keep) assert.equal(isMatchedGym(gym(1, t), m), true, t);
+  for (const t of drop) assert.equal(isMatchedGym(gym(1, t), m), false, t);
+});
+
+test('isMatchedGym: cnXcpc 档位可切换（core 不含省赛，school 只收校赛）', () => {
+  const core = buildGymMatcher({ cnXcpc: 'core' });
+  assert.equal(isMatchedGym(gym(1, 'The 2024 ICPC Asia Nanjing Regional Contest'), core), true);
+  assert.equal(isMatchedGym(gym(2, 'The 2025 Sichuan Provincial Collegiate Programming Contest'), core), false);
+
+  const school = buildGymMatcher({ cnXcpc: 'school' });
+  assert.equal(isMatchedGym(gym(1, 'The 2024 ICPC Asia Nanjing Regional Contest'), school), false);
+  assert.equal(isMatchedGym(gym(2, 'The 20-th Beihang University Collegiate Programming Contest'), school), true);
+});
+
+test('isMatchedGym: cnXcpc 与 title-match / since 组合（三者都要满足）', () => {
+  const m = buildGymMatcher({ cnXcpc: true, titlePattern: 'ccpc', since: '2020-01-01' });
+  assert.equal(isMatchedGym(gym(1, '2022 China Collegiate Programming Contest (CCPC) Guilin Site', '2022-10-30T00:00:00.000Z'), m), true);
+  // 命中 cnXcpc 但不含 ccpc
+  assert.equal(isMatchedGym(gym(2, 'The 2024 ICPC Asia Nanjing Regional Contest', '2024-11-01T00:00:00.000Z'), m), false);
+  // 命中 cnXcpc + ccpc 但早于 since
+  assert.equal(isMatchedGym(gym(3, 'CCPC 2016-2017, Finals', '2017-01-07T00:00:00.000Z'), m), false);
+  // 非中国赛区即使含 ccpc 也排除
+  assert.equal(isMatchedGym(gym(4, 'CCPC-like Dhaka Contest', '2024-01-01T00:00:00.000Z'), m), false);
+});
+
+test('buildGymMatcher: cnXcpc 归一化（true → xcpc，非法档位抛错）', () => {
+  assert.equal(buildGymMatcher({ cnXcpc: true }).cnXcpcTier, 'xcpc');
+  assert.equal(buildGymMatcher({ cnXcpc: 'core' }).cnXcpcTier, 'core');
+  assert.equal(buildGymMatcher({ cnXcpc: 'all' }).cnXcpcTier, 'all');
+  assert.equal(buildGymMatcher({}).cnXcpcTier, null);
+  assert.equal(buildGymMatcher({ cnXcpc: false }).cnXcpcTier, null);
+  assert.throws(() => buildGymMatcher({ cnXcpc: 'asia' }), /非法的 --cn-xcpc 档位/);
+});
+
+test('isMatchedGym: cnXcpc 只收中国 XCPC 正赛（校赛与外国赛区都排除）', () => {
+  const m = buildGymMatcher({ cnXcpc: true });
+  assert.equal(isMatchedGym(gym(1, 'The 2024 ICPC Asia Nanjing Regional Contest'), m), true);
+  assert.equal(isMatchedGym(gym(2, '2022 China Collegiate Programming Contest (CCPC) Guilin Site'), m), true);
+  assert.equal(isMatchedGym(gym(3, 'The 2025 Sichuan Provincial Collegiate Programming Contest'), m), true);
+  // 校赛不算 XCPC
+  assert.equal(isMatchedGym(gym(4, 'The 20-th Beihang University Collegiate Programming Contest'), m), false);
+  // 外国赛区
+  assert.equal(isMatchedGym(gym(5, 'ICPC Asia Dhaka Regional Onsite 2025'), m), false);
+  assert.equal(isMatchedGym(gym(6, '2026-2027 ICPC Nordic Collegiate Programming Contest (NCPC 2026)'), m), false);
+});
+
+test('isMatchedGym: cnXcpc=school 只收校赛', () => {
+  const m = buildGymMatcher({ cnXcpc: 'school' });
+  assert.equal(isMatchedGym(gym(1, '2025 Hunan University Freshman Contest'), m), true);
+  assert.equal(isMatchedGym(gym(2, 'The 2024 ICPC Asia Nanjing Regional Contest'), m), false);
+});
+
+test('isMatchedGym: cnXcpc 与 since 组合', () => {
+  const m = buildGymMatcher({ cnXcpc: true, since: '2020-01-01' });
+  assert.equal(isMatchedGym(gym(1, 'The 2024 ICPC Asia Nanjing Regional Contest', '2024-12-01T00:00:00.000Z'), m), true);
+  assert.equal(isMatchedGym(gym(2, '2017-2018 ACM-ICPC Asia East Continent League Final', '2017-12-17T00:00:00.000Z'), m), false);
+});

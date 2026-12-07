@@ -40,6 +40,10 @@
  *   --sweep-limit N      本次 ID 探测上限（增量默认 300，full 默认不限）
  *   --title-match REGEX  只处理标题命中该正则（不区分大小写）的 gym，并跳过准入规则 2
  *                        （standings 通过数）判定；判定不落盘，只对本次运行生效
+ *   --cn-xcpc [TIER]     只处理「中国 XCPC」场次（复用 lib/cn-xcpc.mjs 的三级判定），
+ *                        并跳过准入规则 2。不带值 = core+provincial（校赛不算 XCPC）；
+ *                        可指定 core / provincial / school / all。与 --title-match 可组合
+ *                        （两者都要满足）；通常配合 --since 收窄年份窗口
  *   --exclude-title-match REGEX  从队列/verify 中排除标题命中该正则的 gym（可与
  *                        --title-match / --since 组合）；单独使用时不影响准入规则 2
  *   --since DATE         排除开始时间早于 DATE（YYYY-MM-DD 或 ISO 8601）的 gym；
@@ -115,24 +119,30 @@ function parseShard(v) {
   return { part, total };
 }
 
-// 标题/年份过滤（--title-match / --exclude-title-match / --since）：仅显式传参时启用；
-// 不传时 gymMatcher=null，后续所有分支走原逻辑（输出与行为保持不变）。
+// 标题/年份/地区过滤（--title-match / --exclude-title-match / --since / --cn-xcpc）：
+// 仅显式传参时启用；不传时 gymMatcher=null，后续所有分支走原逻辑（行为不变）。
 let gymMatcher = null;
-if (args.titleMatch != null || args.excludeTitleMatch != null || args.since != null) {
+if (
+  args.titleMatch != null ||
+  args.excludeTitleMatch != null ||
+  args.since != null ||
+  args.cnXcpc != null
+) {
   try {
     gymMatcher = buildGymMatcher({
       titlePattern: args.titleMatch ?? null,
       excludePattern: args.excludeTitleMatch ?? null,
       since: args.since ?? null,
+      cnXcpc: args.cnXcpc ?? null,
     });
   } catch (e) {
     log('cf-gyms', `FATAL: ${e.message}`);
     process.exit(2);
   }
 }
-// include 过滤（--title-match）才覆盖准入规则 2；单纯的 --exclude-title-match / --since
-// 只是缩小集合，不能顺带放宽 standings 判定。
-const includeFilter = Boolean(gymMatcher?.regex);
+// include 过滤（--title-match / --cn-xcpc）才覆盖准入规则 2；单纯的
+// --exclude-title-match / --since 只是缩小集合，不能顺带放宽 standings 判定。
+const includeFilter = Boolean(gymMatcher?.regex || gymMatcher?.cnXcpcTier);
 const skipSweep = Boolean(args.noSweep);
 // 题面快速路径（APIRequestContext 直接取 HTML）；CF_PAGE_DEBUG=1 时逐页打印耗时/结果，
 // 供 nav vs 快速路径的对照实验统计（正常日志不受影响）。
@@ -1812,7 +1822,7 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
     'cf-gyms',
     `problems phase: ${jobs.length} gyms queued (budget pages=${maxProblemPages ?? '∞'}, minutes=${minutes ?? '∞'})${
       gymMatcher
-        ? ` [titleMatch=${gymMatcher.titlePattern ?? '*'}${gymMatcher.excludePattern ? ` exclude=${gymMatcher.excludePattern}` : ''} since=${gymMatcher.since ?? '-'}]`
+        ? ` [${gymMatcher.cnXcpcTier ? `cnXcpc=${gymMatcher.cnXcpcTier} ` : ''}titleMatch=${gymMatcher.titlePattern ?? '*'}${gymMatcher.excludePattern ? ` exclude=${gymMatcher.excludePattern}` : ''} since=${gymMatcher.since ?? '-'}]`
         : ''
     }`,
   );
@@ -2093,7 +2103,7 @@ function verify({ failOnGaps }) {
     'cf-gyms',
     `verify: contests=${cs.length}${
       gymMatcher
-        ? ` (titleMatch=${gymMatcher.titlePattern ?? '*'}${gymMatcher.excludePattern ? ` exclude=${gymMatcher.excludePattern}` : ''} since=${gymMatcher.since ?? '-'})`
+        ? ` (${gymMatcher.cnXcpcTier ? `cnXcpc=${gymMatcher.cnXcpcTier} ` : ''}titleMatch=${gymMatcher.titlePattern ?? '*'}${gymMatcher.excludePattern ? ` exclude=${gymMatcher.excludePattern}` : ''} since=${gymMatcher.since ?? '-'})`
         : ''
     } status=${JSON.stringify(counts)} gaps=${gaps.length} warnings=${warnings.length} skippedPull=${skippedPull} reused=${reused} metaIncomplete=${metaIncomplete}`,
   );
@@ -2149,6 +2159,7 @@ function printStatus() {
     ).length;
     Object.assign(out, {
       titleMatch: gymMatcher.titlePattern,
+      cnXcpc: gymMatcher.cnXcpcTier,
       since: gymMatcher.since,
       matchedContests: matched.length,
       matchedProblemsTotal: mTotal,
