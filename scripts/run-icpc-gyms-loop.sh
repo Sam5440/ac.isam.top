@@ -67,7 +67,7 @@ on_signal() {
 }
 trap on_signal TERM INT HUP
 
-# 读取 status：输出 "<matchedGymsPending> <progress> <done> <total>"。
+# 读取 status：输出 "<matchedGymsPending> <progress> <done> <total> <completeGyms>"。
 # progress 取 done+total（两者单调不减），能同时反映「发现新题」与「抓到题面」。
 read_status() {
   local file="$OUT/status.json"
@@ -79,7 +79,8 @@ read_status() {
     const pending = Number.isFinite(j.matchedGymsPending) ? j.matchedGymsPending : -1;
     const done = j.matchedProblemsDone ?? 0;
     const total = j.matchedProblemsTotal ?? 0;
-    process.stdout.write([pending, done + total, done, total].join(" "));
+    const completeGyms = j.matchedGymsComplete ?? 0;
+    process.stdout.write([pending, done + total, done, total, completeGyms].join(" "));
   ' "$file"
 }
 
@@ -88,6 +89,7 @@ log "loop start pid=$$ pattern=$PATTERN since=$SINCE minutes=$MINUTES maxRounds=
 PREV_PROGRESS=""
 PREV_DONE=""
 PREV_TOTAL=""
+PREV_COMPLETE=""
 STALE=0
 EXIT_REASON="达到最大轮数 $MAX_ROUNDS"
 
@@ -103,17 +105,21 @@ for ((round = 1; round <= MAX_ROUNDS; round++)); do
   NODE_PID=""
   log "round $round done rc=$rc"
 
-  read -r pending progress done total <<<"$(read_status)"
+  read -r pending progress done total completeGyms <<<"$(read_status)"
   if [ -z "$PREV_DONE" ]; then
     delta_done=$done
     delta_total=$total
+    delta_complete=$completeGyms
   else
     delta_done=$((done - PREV_DONE))
     delta_total=$((total - PREV_TOTAL))
+    delta_complete=$((completeGyms - PREV_COMPLETE))
   fi
-  log "round $round status matchedGymsPending=$pending problemsDone=$done/$total (+${delta_done} done, +${delta_total} discovered this round) progress=$progress"
+  log "round $round status matchedGymsPending=$pending progress=$progress"
+  log "round $round stats completedGyms=$delta_complete (total=$completeGyms) addedProblems=$delta_total addedDone=$delta_done cumulative=$done/$total"
   PREV_DONE=$done
   PREV_TOTAL=$total
+  PREV_COMPLETE=$completeGyms
 
   if [ "$pending" = "0" ]; then
     EXIT_REASON="matchedGymsPending=0，命中场次已无待办"

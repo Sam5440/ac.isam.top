@@ -18,6 +18,10 @@
  *   --mode problems      只跑题面 + 每轮推进 200 个老 ID 补扫（面板长跑用；不碰列表页质询）
  *   --mode verify        完整性校验（缺漏退出码 1；--repair 顺带回填后复验）
  *   --mode status        打印进度统计（JSON）
+ *   --mode attachments   整场 PDF 附件型 gym 定向回填（下载题册 → 按题号拆页 → 多模态
+ *                        整理 → 翻译）；队列来自 --only-gym 或 attempts 的
+ *                        attachments-only 记录，已有 statementMd 的题跳过（幂等）；
+ *                        此模式下 --max-problem-pages 表示「本次最多处理 N 道题」（试跑用）
  *
  * 拉取准入（两条业务规则，判定持久化在 contests.json 的 pullDecision / reuseOf）：
  *   1) 题名唯一命中站内 codeforces 题库的题目 → 只存 reuseOf 存根复用原题，不重复拉题面；
@@ -26,6 +30,8 @@
  *
  *   --limit-gyms N       题面阶段最多处理 N 场
  *   --only-gym A[,B]     只处理指定 gym（诊断/定向回填）
+ *   --shard i/n          只处理队列里第 i 片（按排队下标取模，题量均衡；附件模式
+ *                        分片并行用，每片独立 CFG_BROWSER_DIR / CFG_LIVE_FILE）
  *   --max-problem-pages N  本次最多抓 N 个题面页
  *   --minutes N          题面阶段时间预算（分钟，到点存档退出，续跑无缝）
  *   --concurrency N      并发页数（默认 1：CF 对同 IP 并发请求会挂起响应，
@@ -42,6 +48,8 @@
  *   --fast-problems      题面页在同源上下文里用页面内 fetch 直接取 HTML（复用 cf_clearance），
  *                        仍走全局限速；质询/空壳/解析失败自动回退 nav()；gym 页与 standings 不变
  *   --login              允许用 CF_HANDLE/CF_PASSWORD 环境变量登录（受限 gym 兜底）
+ *   --no-pdf-format      PDF 题面不调用多模态模型整理（只存 pdftotext 原文）
+ *   --no-translate       attachments 模式不翻译（只整理入库）
  *   --dry-run            打印将要执行的计划，不抓取
  *
  * 凭据只经环境变量/Secrets 传入，绝不写入任何文件。
@@ -56,12 +64,16 @@ import { execFileSync } from 'node:child_process';
 
 import { loadHtml } from './lib/html2md.mjs';
 import { parseCfProblemsPage } from './lib/cf.mjs';
-import { formatPdfStatement, pdfFormatLlmConfig } from './lib/llm.mjs';
+import { formatPdfStatement, llmConfig, pdfFormatLlmConfig, translateStatement } from './lib/llm.mjs';
 import {
   applyFormattedPdfToProblem,
+  downloadPdfDirect,
   downloadPdfWithPage,
   extractAndRenderPdfBuffer,
 } from './lib/pdf-statement.mjs';
+import { fetchBinaryInPage, logPdfWorkspace, openPdfWorkspace } from './lib/gym-attachments.mjs';
+import { locateProblemRanges, pdfUrlWithPageRange, pickStatementPdf } from './lib/gym-pdf-split.mjs';
+import { detectSourceLanguage, NO_TRANSLATION_MODEL, OFFICIAL_SOURCE_MODEL } from '../lib/zh-source.mjs';
 import { sanitizeProblemId } from '../lib/problem-id.mjs';
 import { parseCfDate, resolveGymApiStartTime } from '../lib/cf-gym-time.mjs';
 import { buildGymMatcher, isMatchedGym, sortGymJobs } from '../lib/cf-gym-match.mjs';
@@ -88,6 +100,17 @@ const NAV_HTTP_TIMEOUT_MS = 60000;
 
 const args = parseArgs(process.argv.slice(2));
 const MODE = args.mode || 'incremental';
+
+/** 解析 `--shard i/n`（1-based）；非法值返回 null（不分片）。 */
+function parseShard(v) {
+  if (!v || v === true) return null;
+  const m = /^(\d+)\s*\/\s*(\d+)$/.exec(String(v).trim());
+  if (!m) return null;
+  const part = Number(m[1]);
+  const total = Number(m[2]);
+  if (!(part >= 1 && total >= 1 && part <= total)) return null;
+  return { part, total };
+}
 
 // 标题/年份过滤（--title-match / --exclude-title-match / --since）：仅显式传参时启用；
 // 不传时 gymMatcher=null，后续所有分支走原逻辑（输出与行为保持不变）。
@@ -133,24 +156,74 @@ const saveSweep = () => writeJson(SWEEP_FILE, sweepState);
 
 let attempts = readJson(ATTEMPTS_FILE) ?? {};
 let attemptsDirty = false;
-const fail = (key, err) => {
+// 并发分片共享同一份 .attempts.json：内存里只记录「本进程动过的键」，
+// 落盘时以磁盘为准做增量合并，避免后写的分片把别的分片刚记下的失败覆盖掉。
+const attemptsTouched = new Set();
+const attemptsDeleted = new Set();
+const fail = (key, err, opts = {}) => {
   const a = attempts[key] ?? { fails: 0 };
-  a.fails++;
+  // final: 结果不会随重试改变的失败（如整场附件型/登录墙题面），一次即记满，
+  // 免得多轮重试把预算烧在同一批不可得的题上（4 次 × 1258 题 ≈ 5 小时）。
+  a.fails = opts.final ? Math.max(a.fails + 1, MAX_ATTEMPTS) : a.fails + 1;
   a.lastError = String(err).slice(0, 200);
   a.updatedAt = new Date().toISOString();
   attempts[key] = a;
+  attemptsTouched.add(key);
+  attemptsDeleted.delete(key);
   attemptsDirty = true;
 };
 const succeed = (key) => {
   if (attempts[key]) {
     delete attempts[key];
+    attemptsDeleted.add(key);
+    attemptsTouched.delete(key);
     attemptsDirty = true;
   }
 };
 const exhausted = (key) => (attempts[key]?.fails ?? 0) >= MAX_ATTEMPTS;
+/**
+ * 清理「已经拿到题面」的 attachments-only 重试账本。
+ * 附件模式跑完后必须调用，否则这些记录会永久留在 .attempts.json 里，让日志/统计
+ * 一直显示「还有 N 题待抓」。只删 attachments-only 记录，别的失败原因（质询/解析）
+ * 保持原样。并发长跑进程可能用它内存里的旧快照覆盖文件，下一轮载入时会再清一次，
+ * 所以这里允许重复执行（幂等）。
+ */
+function pruneCompletedAttempts() {
+  let removed = 0;
+  for (const key of Object.keys(attempts)) {
+    const rec = attempts[key];
+    if (!/attachments-only/.test(rec?.lastError ?? '')) continue;
+    const m = /^\/gym\/(\d+)\/problem\/(.+)$/.exec(key);
+    if (!m) continue;
+    if (!problemComplete(PLATFORM, problemId(m[1], m[2]))) continue;
+    delete attempts[key];
+    attemptsDeleted.add(key);
+    attemptsTouched.delete(key);
+    removed++;
+  }
+  if (removed) {
+    attemptsDirty = true;
+    saveAttempts();
+    log('attachments', `已清理 ${removed} 条已完成题目的重试记录`);
+  }
+  return removed;
+}
 const saveAttempts = () => {
   if (!attemptsDirty) return;
-  writeJson(ATTEMPTS_FILE, attempts);
+  // read-modify-write：先读磁盘最新快照，只应用本进程的「新增/更新」与「删除」。
+  // 三个分片并行时，彼此完成的题（succeed）与失败记录都能保留，不会互相覆盖。
+  let disk = {};
+  try {
+    disk = readJson(ATTEMPTS_FILE) ?? {};
+  } catch {
+    disk = {};
+  }
+  for (const key of attemptsDeleted) delete disk[key];
+  for (const key of attemptsTouched) if (attempts[key]) disk[key] = attempts[key];
+  writeJson(ATTEMPTS_FILE, disk);
+  attempts = disk;
+  attemptsTouched.clear();
+  attemptsDeleted.clear();
   attemptsDirty = false;
 };
 
@@ -684,6 +757,133 @@ const gymPageReady = (gymId) => (html) => {
 const isAttachmentsOnlyPage = (html) =>
   !/class="problem-statement"/.test(String(html ?? '')) && /\/gym\/\d+\/attachments/.test(String(html ?? ''));
 
+const ATTACH_ONLY_REASON = 'attachments-only (problem page 重定向到附件/登录页)';
+
+/** 从附件页 HTML 里抽出附件下载链接（文件名 + 绝对 URL）。
+ *  整场 PDF gym 的题面只能从这些附件里切分，侦察阶段先把链接/文件名记下来。 */
+const extractAttachmentLinks = (html, gymId) => {
+  const found = [...String(html ?? '').matchAll(/href="([^"]*\/gym\/\d+\/attachments\/download\/[^"]+)"/g)].map((m) => m[1]);
+  return [...new Set(found)].map((u) => {
+    const abs = u.startsWith('http') ? u : `${CF}${u}`;
+    let name = abs.split('/').pop() || '';
+    try {
+      name = decodeURIComponent(name);
+    } catch {}
+    return { url: abs, name };
+  });
+};
+
+/** 把「整场 PDF / 附件型 gym → 附件链接」记进 .cache/icpc-gyms/attachments-from-loop.json。
+ *  只写本机缓存（不进 data/），供后续把整场 PDF 拆成逐题题面时使用。
+ *  同一场次每轮只打一行日志（附件型场次的每道题都会命中这里）。 */
+const loggedAttachmentGyms = new Set();
+const recordAttachmentLinks = (gymId, html, problems = []) => {
+  try {
+    const links = extractAttachmentLinks(html, gymId);
+    if (!links.length) return links;
+    const file = path.join(process.cwd(), '.cache', 'icpc-gyms', 'attachments-from-loop.json');
+    let map = {};
+    try {
+      map = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {}
+    const prev = map[String(gymId)] || {};
+    map[String(gymId)] = {
+      gymId: Number(gymId),
+      problems: problems.length ? problems : prev.problems || [],
+      links,
+      seenAt: new Date().toISOString(),
+    };
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    writeJson(file, map);
+    if (!loggedAttachmentGyms.has(String(gymId))) {
+      loggedAttachmentGyms.add(String(gymId));
+      log('cf-gyms', `attachments-map gym/${gymId}: ${links.map((l) => l.name).join(' | ')}`);
+    }
+    return links;
+  } catch (e) {
+    log('cf-gyms', `attachments-map failed gym/${gymId}: ${String(e).slice(0, 80)}`);
+    return [];
+  }
+};
+
+/**
+ * 读两条侦察缓存，合并成「附件型 gym → { links, problems }」：
+ *  - `.cache/icpc-gyms/attachments-map.json`：独立的 122 场全量侦察清单
+ *    （111 场整场题册 + 11 场 direct-pdf），带附件链接与题号；
+ *  - `.cache/icpc-gyms/attachments-from-loop.json`：长跑现场记录的链接（可能更新）。
+ * direct-pdf 不归本模式处理（逐题 PDF 由 problems 阶段抓），这里只取整场题册场次。
+ */
+function loadAttachmentGyms() {
+  const root = path.join(process.cwd(), '.cache', 'icpc-gyms');
+  const out = new Map();
+  const map = readJson(path.join(root, 'attachments-map.json'));
+  const mapList = Array.isArray(map) ? map : Object.values(map ?? {});
+  for (const it of mapList) {
+    const id = String(it?.id ?? it?.gymId ?? '');
+    if (!id || (it?.kind && it.kind !== 'attachments')) continue;
+    const links = Array.isArray(it.attachments) ? it.attachments.filter((a) => a?.url).map((a) => ({ url: a.url, name: a.name || a.url.split('/').pop() })) : null;
+    out.set(id, { links, problems: Array.isArray(it.problems) ? it.problems : [] });
+  }
+  for (const [id, it] of Object.entries(readJson(path.join(root, 'attachments-from-loop.json')) ?? {})) {
+    const prev = out.get(String(id)) ?? {};
+    out.set(String(id), {
+      links: it?.links?.length ? it.links : (prev.links ?? null),
+      problems: prev.problems?.length ? prev.problems : Array.isArray(it?.problems) ? it.problems : [],
+    });
+  }
+  return out;
+}
+
+/**
+ * 附件模式自带题库发现：dashboard 解析出的题号写回 contests.json。
+ * 以磁盘快照为准做 read-modify-write（分片并发/长跑同时在写时不会整表覆盖），
+ * 题号只做并集，不删已有项。返回合并后的比赛条目。
+ */
+function recordDiscoveredGym(gymId, g) {
+  const problems = (g.links ?? []).map((l) => problemId(gymId, l.index));
+  const list = loadContests(PLATFORM);
+  let c = list.find((x) => String(x.id) === String(gymId));
+  if (!c) {
+    c = {
+      id: gymId,
+      platform: PLATFORM,
+      title: g.title ?? null,
+      startTime: g.startTime ?? null,
+      durationSeconds: g.durationSeconds ?? null,
+      ratedRange: null,
+      url: `${CF}/gym/${gymId}`,
+      problems,
+      titleZh: null,
+      gymStatus: 'ok',
+      season: g.season ?? null,
+      contestType: g.contestType ?? null,
+      listed: false,
+    };
+    list.push(c);
+  } else {
+    c.problems = [...new Set([...(c.problems ?? []), ...problems])].sort((a, b) =>
+      String(a).localeCompare(String(b), undefined, { numeric: true }),
+    );
+    c.title ??= g.title ?? null;
+    c.startTime ??= g.startTime ?? null;
+    c.durationSeconds ??= g.durationSeconds ?? null;
+    if (!['deleted', 'restricted'].includes(c.gymStatus)) c.gymStatus = 'ok';
+  }
+  saveContests(PLATFORM, list);
+  contestsCache = list;
+  return c;
+}
+
+/** 只改 gymStatus 的轻量写回（同上，以磁盘为准）。 */
+function markGymStatus(gymId, gymStatus) {
+  const list = loadContests(PLATFORM);
+  const c = list.find((x) => String(x.id) === String(gymId));
+  if (!c || c.gymStatus === gymStatus) return;
+  c.gymStatus = gymStatus;
+  saveContests(PLATFORM, list);
+  contestsCache = list;
+}
+
 /** 题面页就绪判定：div.problem-statement 必须已闭合到能解析出非空 statementMd
  *  （开标签过早出现时内容可能还在流式传输）。 */
 const problemPageReady = (gymId, index) => (html) => {
@@ -770,6 +970,383 @@ function cleanSamples(samples) {
     }
     return s;
   });
+}
+
+/* ---------------- 阶段 3b：整场 PDF 附件型 gym ---------------- */
+
+/**
+ * 「整场题面在附件 PDF 里」的 gym（/gym/<id>/problem/X 会 302 到 /gym/<id>/attachments）
+ * 的定向回填：下载题册 → 按题号拆页 → 多模态整理为标准 CF Markdown → 翻译。
+ *
+ * 队列来源（合并去重）：
+ *   - `--only-gym <ids>`：显式指定；
+ *   - `.attempts.json` 里 `attachments-only` 的记录（长跑现场标记）；
+ *   - `.cache/icpc-gyms/attachments-map.json` 的 111 场整场题册清单（侦察产出）；
+ *   - `.cache/icpc-gyms/attachments-from-loop.json` 的现场链接缓存。
+ * 已有 statementMd / statementPdf 的题跳过（幂等，可反复跑）。
+ * `--shard i/n` 按排队下标分片，供 3 个进程并行（各自独立浏览器 profile）。
+ *
+ * 浏览器隔离：与长跑共用 profile 会得到 562B 空白页（实测），所以必须
+ * `CFG_BROWSER_DIR=.cache/cf-gyms-browser-att` 单独开一个 profile（分片再加后缀）。
+ */
+async function fetchAttachmentsPhase({ minutes } = {}) {
+  const startedAt = Date.now();
+  const deadline = minutes ? startedAt + minutes * 60000 : null;
+  const only = args.onlyGym
+    ? String(args.onlyGym)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : null;
+  const shard = parseShard(args.shard);
+  if (args.shard && !shard) log('attachments', `⚠ --shard 取值应为 i/n（收到 ${args.shard}），忽略分片`);
+
+  // 1) 队列：显式 id / attempts 记录 / 两张侦察缓存，合并去重
+  const attachGyms = loadAttachmentGyms();
+  const byGym = new Map();
+  if (only?.length) {
+    for (const id of only) byGym.set(String(id), { wanted: null });
+  } else {
+    for (const [key, rec] of Object.entries(attempts)) {
+      if (!/attachments-only/.test(rec?.lastError ?? '')) continue;
+      const m = /^\/gym\/(\d+)\/problem\/(.+)$/.exec(key);
+      if (!m) continue;
+      if (!byGym.has(m[1])) byGym.set(m[1], { wanted: new Set() });
+      byGym.get(m[1]).wanted.add(m[2].toUpperCase());
+    }
+    for (const id of attachGyms.keys()) if (!byGym.has(id)) byGym.set(id, { wanted: null });
+  }
+
+  const allJobs = [];
+  for (const [gymId, meta] of byGym) {
+    const c = contestById(gymId);
+    const info = attachGyms.get(gymId) ?? null;
+    const known = c?.problems?.length ? c.problems : (info?.problems ?? []).map((i) => problemId(gymId, i));
+    const needsDiscovery = !c?.problems?.length;
+    const pending = known
+      .map((pid) => ({ pid, index: pid.slice(String(gymId).length).toUpperCase() }))
+      .filter(({ pid, index }) => !problemComplete(PLATFORM, pid) && (!meta.wanted || meta.wanted.has(index)));
+    if (!needsDiscovery && !pending.length) continue;
+    if (needsDiscovery && !known.length && !info?.links?.length && !c) {
+      log('attachments', `gym/${gymId}: 无链接也无题号（跳过）`);
+      continue;
+    }
+    allJobs.push({ gymId: String(gymId), contest: c ?? null, cached: info, wanted: meta.wanted, needsDiscovery, pending });
+  }
+  allJobs.sort((a, b) => b.gymId.localeCompare(a.gymId, undefined, { numeric: true }));
+
+  // 分片：按排队下标取模（排序稳定 ⇒ 各片题量均衡），而不是按 id 取模
+  //（id 在 1e5 段分布不均，实测按 id 分会得到 325/478/367 的悬殊题量）。
+  const jobs = shard ? allJobs.filter((_, i) => i % shard.total === shard.part - 1) : allJobs;
+
+  const discoveryGyms = jobs.filter((j) => j.needsDiscovery).length;
+  log(
+    'attachments',
+    `attachments phase: ${jobs.length} gyms queued（${discoveryGyms} 场待发现题库）, ${jobs.reduce(
+      (n, j) => n + j.pending.length,
+      0,
+    )} problems pending${shard ? `, shard=${shard.part}/${shard.total}` : ''}${minutes ? `, budget=${minutes}min` : ''}`,
+  );
+  if (args.dryRun) {
+    for (const j of jobs) {
+      log(
+        'attachments',
+        `  plan: gym/${j.gymId} ${j.needsDiscovery ? '[discover] ' : ''}pending=${j.pending.length}/${
+          j.contest?.problems?.length ?? j.cached?.problems?.length ?? '?'
+        } [${j.pending.map((p) => p.index).join(',')}]${
+          j.cached?.links?.length ? ` links=${j.cached.links.map((l) => l.name).join('|')}` : ''
+        }`,
+      );
+    }
+    log('attachments', 'dry-run: stop before fetching');
+    return { gyms: 0, problems: 0 };
+  }
+
+  const pdfCfg = !args.noPdfFormat ? pdfFormatLlmConfig() : null;
+  const translateCfg = !args.noTranslate ? llmConfig() : null;
+  if (!pdfCfg && !translateCfg) {
+    log('attachments', '⚠ 未配置 PDF_FORMAT_* / TRANSLATE_*，只能写 pdftotext 原文（不整理、不翻译）');
+  }
+  await ensureBrowser();
+
+  let doneGyms = 0;
+  let doneProblems = 0;
+  let failedProblems = 0;
+  const report = [];
+  // --max-problem-pages 在 attachments 模式复用为「本次最多处理 N 道题」（试跑/预算用）
+  const maxProblems = Number(args.maxProblemPages) > 0 ? Number(args.maxProblemPages) : Infinity;
+
+  for (const job of jobs) {
+    if (stopping) break;
+    if (doneProblems + failedProblems >= maxProblems) break;
+    if (deadline && Date.now() > deadline) {
+      log('attachments', 'budget exhausted — 存档退出（已完成的题已落盘，重跑幂等）');
+      break;
+    }
+    const gymId = +job.gymId;
+    const tag = `gym/${gymId}`;
+    let processed = 0;
+    try {
+      // 先落到 gym 页：既拿附件链接，也让页面处于 CF 同源（页面内 fetch 复用 cf_clearance）
+      const r = await nav(`${CF}/gym/${gymId}`, 0, gymPageReady(gymId));
+
+      // 题库发现：contests.json 里没有 problems 时，用 dashboard 的题目链接补全并写回
+      let contest = job.contest;
+      if (job.needsDiscovery) {
+        const g = r.status === 'ok' ? parseGymPage(r.html, gymId) : { links: [] };
+        const merged = [...(g.links ?? [])];
+        for (const i of job.cached?.problems ?? []) {
+          if (!merged.some((l) => String(l.index).toUpperCase() === String(i).toUpperCase())) {
+            merged.push({ index: String(i), title: '' });
+          }
+        }
+        if (merged.length) {
+          contest = recordDiscoveredGym(gymId, { ...g, links: merged });
+          log(
+            'attachments',
+            `${tag}: 题库发现 ${merged.length} 题（dashboard ${g.links?.length ?? 0}）→ contests.json`,
+          );
+        } else {
+          log('attachments', `${tag}: dashboard 未解析出题目链接（status=${r.status}）`);
+        }
+      }
+      if (!contest?.problems?.length) throw new Error(`no problems in contests.json (status=${r.status})`);
+      const pending = contest.problems
+        .map((pid) => ({ pid, index: pid.slice(String(gymId).length).toUpperCase() }))
+        .filter(({ pid, index }) => !problemComplete(PLATFORM, pid) && (!job.wanted || job.wanted.has(index)));
+      if (!pending.length) {
+        log('attachments', `${tag}: 无待抓题目（已全部完成）`);
+        markGymStatus(gymId, 'ok');
+        continue;
+      }
+
+      // 附件链接：页面上的下载链接优先，取不到再用侦察缓存
+      let links = r.status === 'ok' ? extractAttachmentLinks(r.html, gymId) : null;
+      if (!links?.length) links = job.cached?.links ?? [];
+      if (!links?.length) throw new Error(`no attachment links on gym page (status=${r.status})`);
+
+      const picked = pickStatementPdf(links);
+      if (!picked) throw new Error(`no statement PDF among ${links.map((l) => l.name).join(' | ')}`);
+      log('attachments', `${tag}: statement pdf = ${picked.name}（其余 ${links.length - 1} 个忽略）`);
+
+      const page = pages[0] ?? (await newPage());
+      let buf;
+      try {
+        buf = await fetchBinaryInPage(page, picked.url);
+      } catch (e) {
+        // 页面内 fetch 偶发被 Cloudflare 拦（Failed to fetch）：退回 node 直连。
+        // 附件 download URL 是公开直链（实测 200），直连通常可行。
+        log('attachments', `${tag}: 页面内 fetch 失败（${String(e).slice(0, 80)}），改用直连`);
+        buf = await downloadPdfDirect(picked.url);
+        if (!buf) throw e;
+      }
+      const ws = openPdfWorkspace(buf, { tag: `gym-${gymId}` });
+      try {
+        const indices = pending.map((p) => p.index);
+        const titles = Object.fromEntries(pending.map((p) => [p.index, p.title ?? '']));
+        const { ranges, tocPages } = locateProblemRanges(ws.pagesText, { indices, titles, maxPages: 8 });
+        logPdfWorkspace(tag, ws, ranges);
+        if (tocPages.length) log('attachments', `${tag}: 目录页 ${tocPages.join(',')} 已排除`);
+
+        processed = 0;
+        for (const { pid, index } of pending) {
+          if (stopping) break;
+          if (doneProblems + failedProblems >= maxProblems) break;
+          if (deadline && Date.now() > deadline) break;
+          const range = ranges[index];
+          if (!range) {
+            failedProblems++;
+            processed++;
+            fail(attemptKeyFor(gymId, index), 'attachments: 题号未在 PDF 中找到');
+            report.push({ gym: gymId, index, ok: false, reason: 'not-found-in-pdf' });
+            log('attachments', `  ${pid} FAILED: not-found-in-pdf`);
+            continue;
+          }
+          try {
+            const record = await buildProblemFromPdf({
+              contest,
+              pid,
+              index,
+              range,
+              ws,
+              statementPdf: picked.url,
+              pdfName: picked.name,
+              pdfCfg,
+              translateCfg,
+            });
+            saveProblem(PLATFORM, record);
+            succeed(attemptKeyFor(gymId, index));
+            state.stats.problemsFetched++;
+            doneProblems++;
+            processed++;
+            report.push({
+              gym: gymId,
+              index,
+              ok: true,
+              pages: `${range.firstPage}-${range.lastPage}`,
+              samples: record.samples.length,
+              svg: /<svg\b/i.test(record.statementMd ?? ''),
+              zh: Boolean(record.statementZhMd),
+            });
+            log(
+              'attachments',
+              `  ${pid}: p${range.firstPage}-${range.lastPage} md=${(record.statementMd ?? '').length} samples=${record.samples.length}${
+                /<svg\b/i.test(record.statementMd ?? '') ? ' svg' : ''
+              }${record.statementZhMd ? ' zh' : ''}`,
+            );
+          } catch (e) {
+            failedProblems++;
+            processed++;
+            fail(attemptKeyFor(gymId, index), `attachments: ${String(e).slice(0, 120)}`);
+            report.push({ gym: gymId, index, ok: false, reason: String(e).slice(0, 140) });
+            log('attachments', `  ${pid} FAILED: ${String(e).slice(0, 140)}`);
+          }
+          saveAttempts();
+        }
+      } finally {
+        ws.cleanup();
+      }
+      // 只有整场都处理完才算「done gyms」；预算到点中途退出的场次不算
+      if (processed >= pending.length) doneGyms++;
+      // 轻量写回（fresh read-modify-write），不要整表覆盖——分片/长跑可能同时在写
+      markGymStatus(gymId, 'ok');
+    } catch (e) {
+      log('attachments', `${tag} FAILED: ${String(e).slice(0, 160)}`);
+      fail(`/gym/${gymId}`, `attachments: ${String(e).slice(0, 120)}`);
+      report.push({ gym: gymId, ok: false, reason: String(e).slice(0, 160) });
+    }
+    saveAttempts();
+    saveState();
+  }
+
+  const reportFile = path.join(
+    process.cwd(),
+    '.cache',
+    'icpc-gyms',
+    shard ? `attachments-report-shard${shard.part}.json` : 'attachments-report.json',
+  );
+  writeJson(reportFile, {
+    generatedAt: new Date().toISOString(),
+    elapsedMin: Math.round((Date.now() - startedAt) / 60000),
+    gyms: doneGyms,
+    problems: doneProblems,
+    failed: failedProblems,
+    report,
+  });
+  log(
+    'attachments',
+    `attachments phase done: gyms=${doneGyms} problems=${doneProblems} failed=${failedProblems} elapsed=${Math.round(
+      (Date.now() - startedAt) / 60000,
+    )}min → ${reportFile}`,
+  );
+  return { gyms: doneGyms, problems: doneProblems, failed: failedProblems };
+}
+
+/**
+ * 单题：用「该题页图 + 页内文本」整理为 CF 标准 Markdown，随后翻译。
+ * 整理失败（模型不可用/输出不合格）时退化为 pdftotext 原文，仍然入库——
+ * 与既有 PDF 题面路径（statementFormat:'pdf' + pdfRawStatementMd）保持一致。
+ */
+async function buildProblemFromPdf({
+  contest,
+  pid,
+  index,
+  range,
+  ws,
+  statementPdf,
+  pdfName,
+  pdfCfg,
+  translateCfg,
+}) {
+  const rawText = ws.pagesText.slice(range.firstPage - 1, range.lastPage).join('\n\n').trim();
+  let pageImages = [];
+  try {
+    pageImages = ws.render(range.firstPage, range.lastPage, { maxPages: 6, dpi: 150 });
+  } catch (e) {
+    log('attachments', `  ${pid}: 页面渲染失败（仅用文本）${String(e).slice(0, 80)}`);
+  }
+
+  let record = {
+    id: pid,
+    platform: PLATFORM,
+    contestId: contest.id,
+    index,
+    title: range.title || null,
+    titleZh: null,
+    url: `${CF}/gym/${contest.id}/problem/${index}`,
+    difficulty: null,
+    tags: [],
+    points: null,
+    timeLimitMs: null,
+    memoryLimitMb: null,
+    statementMd: rawText || null,
+    statementZhMd: null,
+    pdfRawStatementMd: rawText || null,
+    // 整场附件 PDF：statementPdf 指向该题所在页（#page=N 浏览器原生支持），
+    // statementPdfPages 记录人工可读的页区间。
+    statementPdf: pdfUrlWithPageRange(statementPdf, range),
+    statementPdfName: pdfName,
+    statementPdfPages: `${range.firstPage}-${range.lastPage}`,
+    statementFormat: 'pdf',
+    samples: [],
+    language: 'en',
+    fetchedAt: new Date().toISOString(),
+  };
+
+  if (pdfCfg && (rawText || pageImages.length)) {
+    try {
+      const formatted = await formatPdfStatement(pdfCfg, {
+        title: range.title || '',
+        index,
+        contestTitle: contest.title || '',
+        rawText,
+        pageImages,
+        prevStatementMd: rawText,
+      });
+      record = applyFormattedPdfToProblem(record, formatted, {
+        rawText,
+        model: pdfCfg.model,
+        imageCount: pageImages.length,
+        resetTranslation: false,
+      });
+    } catch (e) {
+      log('attachments', `  ${pid}: pdf-format fallback (${String(e).slice(0, 100)})`);
+    }
+  }
+
+  // 翻译：整场 PDF 常是中文原题（CCPC/ICPC 中国赛区），原文即中文时直接把
+  // statementMd 复制到 statementZhMd（口径同 lib/zh-source.mjs），不送 LLM。
+  if (translateCfg && record.statementMd) {
+    const { kind } = detectSourceLanguage(record.statementMd, { language: record.language });
+    if (kind === 'zh') {
+      record = {
+        ...record,
+        language: 'zh',
+        statementZhMd: record.statementMd,
+        translatedAt: new Date().toISOString(),
+        translateModel: OFFICIAL_SOURCE_MODEL,
+      };
+    } else if (kind === 'neutral') {
+      record = { ...record, translateModel: NO_TRANSLATION_MODEL };
+    } else {
+      try {
+        const { titleZh, bodyZh } = await translateStatement(translateCfg, {
+          title: record.title || index,
+          statementMd: record.statementMd,
+        });
+        record = {
+          ...record,
+          titleZh: titleZh && titleZh !== record.title ? titleZh : record.titleZh,
+          statementZhMd: bodyZh,
+          translatedAt: new Date().toISOString(),
+          translateModel: translateCfg.model,
+        };
+      } catch (e) {
+        log('attachments', `  ${pid}: 翻译失败 ${String(e).slice(0, 100)}`);
+      }
+    }
+  }
+  return record;
 }
 
 /* ---------------- 阶段 1：列表扫描（新→旧） ---------------- */
@@ -1307,7 +1884,8 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
       }
       // 登录墙 / 整场附件型：不是可解析题面，立即记账跳过（不再走 nav 二次重试）
       if (pr.status === 'attachments') {
-        fail(key, 'attachments-only (problem page 重定向到附件/登录页)');
+        recordAttachmentLinks(id, pr.html, (g.links || []).map((l) => l.index));
+        fail(key, ATTACH_ONLY_REASON, { final: true });
         continue;
       }
       if (pr.status === 'pdf') {
@@ -1353,6 +1931,7 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
         // 附件/登录页不做第二次重抓（结果不会变，只白烧一次导航预算）
         if (isAttachmentsOnlyPage(pr.html)) {
           attachmentsOnly = true;
+          recordAttachmentLinks(id, pr.html, (g.links || []).map((l) => l.index));
           break;
         }
         if (GATE_RE.test(pr.html) && !loginDone && args.login && depth === 0 && (await login())) {
@@ -1360,7 +1939,9 @@ async function fetchProblemsPhase({ limitGyms, maxProblemPages, minutes }) {
         }
       }
       if (!stmt) {
-        fail(key, attachmentsOnly ? 'attachments-only (problem page 重定向到附件/登录页)' : 'statement empty/not parsed');
+        fail(key, attachmentsOnly ? ATTACH_ONLY_REASON : 'statement empty/not parsed', {
+          final: attachmentsOnly,
+        });
         continue;
       }
       saveProblem(PLATFORM, {
@@ -1520,6 +2101,9 @@ function printStatus() {
         !exhausted(`/gym/${c.id}`) &&
         (!c.problems.length || c.problems.some((pid) => !problemComplete(PLATFORM, pid))),
     ).length;
+    const mGymsComplete = matched.filter(
+      (c) => c.problems.length > 0 && c.problems.every((pid) => problemComplete(PLATFORM, pid)),
+    ).length;
     Object.assign(out, {
       titleMatch: gymMatcher.titlePattern,
       since: gymMatcher.since,
@@ -1528,6 +2112,7 @@ function printStatus() {
       matchedProblemsDone: mDone,
       matchedProblemsPending: mTotal - mDone,
       matchedGymsPending: mGymsPending,
+      matchedGymsComplete: mGymsComplete,
     });
     if (gymMatcher.excludePattern) out.excludeTitleMatch = gymMatcher.excludePattern;
   }
@@ -1546,12 +2131,30 @@ async function main() {
     return;
   }
 
+  if (MODE === 'attachments') {
+    try {
+      await fetchAttachmentsPhase({ minutes: args.minutes });
+    } finally {
+      pruneCompletedAttempts();
+      saveState();
+      saveAttempts();
+      await ctx?.close().catch(() => {});
+    }
+    return;
+  }
+
   if (MODE === 'verify') {
     if (args.repair) {
       // 先清零缺漏账本再回填，之后复验
       for (const c of contests())
         for (const pid of c.problems)
-          if (!problemComplete(PLATFORM, pid)) delete attempts[attemptKeyFor(c.id, pid.slice(String(c.id).length))];
+          if (!problemComplete(PLATFORM, pid)) {
+            const key = attemptKeyFor(c.id, pid.slice(String(c.id).length));
+            if (attempts[key]) {
+              delete attempts[key];
+              attemptsDeleted.add(key);
+            }
+          }
       attemptsDirty = true;
       saveAttempts();
       await fetchProblemsPhase({
@@ -1598,6 +2201,7 @@ async function main() {
       });
     }
   } finally {
+    pruneCompletedAttempts();
     saveState();
     saveAttempts();
     log('cf-gyms', `run done in ${Math.round((Date.now() - startedAt) / 1000)}s`);
