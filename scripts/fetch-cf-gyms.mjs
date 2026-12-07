@@ -50,6 +50,8 @@
  *   --login              允许用 CF_HANDLE/CF_PASSWORD 环境变量登录（受限 gym 兜底）
  *   --no-pdf-format      PDF 题面不调用多模态模型整理（只存 pdftotext 原文）
  *   --no-translate       attachments 模式不翻译（只整理入库）
+ *   --recheck-pages      attachments 模式重做「记录的页区间与当前拆页结果不一致」的题
+ *                        （拆页规则修正后回填旧数据用）
  *   --dry-run            打印将要执行的计划，不抓取
  *
  * 凭据只经环境变量/Secrets 传入，绝不写入任何文件。
@@ -77,6 +79,7 @@ import { detectSourceLanguage, NO_TRANSLATION_MODEL, OFFICIAL_SOURCE_MODEL } fro
 import { sanitizeProblemId } from '../lib/problem-id.mjs';
 import { parseCfDate, resolveGymApiStartTime } from '../lib/cf-gym-time.mjs';
 import { buildGymMatcher, isMatchedGym, sortGymJobs } from '../lib/cf-gym-match.mjs';
+import { mergeContestLists } from './lib/contest-merge.mjs';
 import { saveContests, loadContests, loadProblem, saveProblem, problemComplete } from './lib/store.mjs';
 import { sleep, rnd, readJson, writeJson, parseArgs, loadEnv, log } from './lib/util.mjs';
 
@@ -231,8 +234,19 @@ const saveAttempts = () => {
 
 let contestsCache = null;
 const contests = () => (contestsCache ??= loadContests(PLATFORM));
+/**
+ * 落盘内存缓存。
+ *
+ * **必须与磁盘做读-改-写合并**：长跑进程与附件模式分片是不同进程，各自持有一份
+ * 内存快照；直接整表覆盖会让后写的一方抹掉对方新发现的题库（实测 104633/104875/
+ * 104797 等 8 场的 `problems` 被长跑进程的旧快照写回 `[]`，题面文件还在但索引里
+ * 找不到）。合并口径见 scripts/lib/contest-merge.mjs（纯函数 + 单测）。
+ */
 const flushContests = () => {
-  if (contestsCache) saveContests(PLATFORM, contestsCache);
+  if (!contestsCache) return;
+  const merged = mergeContestLists(contestsCache, loadContests(PLATFORM));
+  contestsCache = merged;
+  saveContests(PLATFORM, merged);
 };
 const contestById = (id) => contests().find((c) => String(c.id) === String(id));
 
@@ -1026,7 +1040,8 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
     const pending = known
       .map((pid) => ({ pid, index: pid.slice(String(gymId).length).toUpperCase() }))
       .filter(({ pid, index }) => !problemComplete(PLATFORM, pid) && (!meta.wanted || meta.wanted.has(index)));
-    if (!needsDiscovery && !pending.length) continue;
+    // --recheck-pages：已完成但页区间过期的题也要进队列，所以有题目的场次一律保留
+    if (!needsDiscovery && !pending.length && !args.recheckPages) continue;
     if (needsDiscovery && !known.length && !info?.links?.length && !c) {
       log('attachments', `gym/${gymId}: 无链接也无题号（跳过）`);
       continue;
@@ -1111,10 +1126,14 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
         }
       }
       if (!contest?.problems?.length) throw new Error(`no problems in contests.json (status=${r.status})`);
-      const pending = contest.problems
-        .map((pid) => ({ pid, index: pid.slice(String(gymId).length).toUpperCase() }))
-        .filter(({ pid, index }) => !problemComplete(PLATFORM, pid) && (!job.wanted || job.wanted.has(index)));
-      if (!pending.length) {
+      const allProblems = contest.problems.map((pid) => ({
+        pid,
+        index: pid.slice(String(gymId).length).toUpperCase(),
+      }));
+      const pending = allProblems.filter(
+        ({ pid, index }) => !problemComplete(PLATFORM, pid) && (!job.wanted || job.wanted.has(index)),
+      );
+      if (!pending.length && !args.recheckPages) {
         log('attachments', `${tag}: 无待抓题目（已全部完成）`);
         markGymStatus(gymId, 'ok');
         continue;
@@ -1142,14 +1161,33 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
       }
       const ws = openPdfWorkspace(buf, { tag: `gym-${gymId}` });
       try {
-        const indices = pending.map((p) => p.index);
-        const titles = Object.fromEntries(pending.map((p) => [p.index, p.title ?? '']));
+        // 拆页必须用「全题号集合」：目录页判定要求一页出现 >=3 个题号，
+        // 只传待抓子集时目录页认不出来，题目会被定位到第 1 页。
+        const indices = allProblems.map((p) => p.index);
+        const titles = Object.fromEntries(allProblems.map((p) => [p.index, p.title ?? '']));
         const { ranges, tocPages } = locateProblemRanges(ws.pagesText, { indices, titles, maxPages: 8 });
         logPdfWorkspace(tag, ws, ranges);
         if (tocPages.length) log('attachments', `${tag}: 目录页 ${tocPages.join(',')} 已排除`);
 
+        // --recheck-pages：已完成但记录的页区间与当前拆页结果不一致的题也要重做
+        // （拆页规则修好后回填旧数据，例如 103941 的 E/G/J 曾按旧区间切错）。
+        const todo = [...pending];
+        if (args.recheckPages) {
+          for (const { pid, index } of allProblems) {
+            if (todo.some((p) => p.pid === pid)) continue;
+            if (job.wanted && !job.wanted.has(index)) continue;
+            const range = ranges[index];
+            if (!range) continue;
+            const prev = loadProblem(PLATFORM, pid);
+            if (!prev?.statementMd) continue;
+            const want = `${range.firstPage}-${range.lastPage}`;
+            if (prev.statementPdfPages === want) continue;
+            todo.push({ pid, index, stale: `${prev.statementPdfPages ?? '?'} → ${want}` });
+          }
+        }
+
         processed = 0;
-        for (const { pid, index } of pending) {
+        for (const { pid, index, stale } of todo) {
           if (stopping) break;
           if (doneProblems + failedProblems >= maxProblems) break;
           if (deadline && Date.now() > deadline) break;
@@ -1162,6 +1200,7 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
             log('attachments', `  ${pid} FAILED: not-found-in-pdf`);
             continue;
           }
+          if (stale) log('attachments', `  ${pid}: 页区间已变（${stale}），重做`);
           try {
             const record = await buildProblemFromPdf({
               contest,
@@ -1184,6 +1223,7 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
               index,
               ok: true,
               pages: `${range.firstPage}-${range.lastPage}`,
+              stale: stale ?? undefined,
               samples: record.samples.length,
               svg: /<svg\b/i.test(record.statementMd ?? ''),
               zh: Boolean(record.statementZhMd),
@@ -1207,7 +1247,7 @@ async function fetchAttachmentsPhase({ minutes } = {}) {
         ws.cleanup();
       }
       // 只有整场都处理完才算「done gyms」；预算到点中途退出的场次不算
-      if (processed >= pending.length) doneGyms++;
+      if (processed >= todo.length) doneGyms++;
       // 轻量写回（fresh read-modify-write），不要整表覆盖——分片/长跑可能同时在写
       markGymStatus(gymId, 'ok');
     } catch (e) {
