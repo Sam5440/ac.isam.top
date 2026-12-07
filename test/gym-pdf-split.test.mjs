@@ -30,6 +30,8 @@ const loadPages = (name) => fs.readFileSync(path.join(FIXTURES, name), 'utf8').s
 //           旧版会把它误判成目录页；另有 `This page is intentionally left blank.` 页）
 //   103941（2022 河南 CCPC，`Problem F.` 后面直接是「输入文件：standard input」，
 //           题名只出现在首页「题目概况」表里：`F   集合之和   1s   512 MB`）
+//   105544（2023 ICPC Asia Taoyuan，页首题号写成 `Problem PA`：P 是赛区前缀，
+//           第二字母才是题号，31 页 A–M 共 13 题）
 const CASES = [
   {
     name: 'gym-pdf-105941.txt',
@@ -94,6 +96,16 @@ const CASES = [
     expected: {
       A: [2, 2], B: [3, 3], C: [4, 5], D: [6, 8], E: [9, 9], F: [10, 10],
       G: [11, 11], H: [12, 13], I: [14, 16], J: [17, 18], K: [19, 19], L: [20, 21],
+    },
+  },
+  {
+    // 2023 ICPC Asia Taoyuan（105544）：页首题号写成 `Problem PA`（P = 赛区前缀），
+    // 旧版只认 `Problem A`，整场 12 题全部 not-found-in-pdf。
+    name: 'gym-pdf-105544.txt',
+    indices: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'],
+    expected: {
+      A: [1, 2], B: [3, 4], C: [5, 6], D: [7, 8], E: [9, 10], F: [11, 12],
+      G: [13, 15], H: [16, 17], I: [18, 20], J: [21, 23], K: [24, 27], L: [28, 29], M: [30, 31],
     },
   },
 ];

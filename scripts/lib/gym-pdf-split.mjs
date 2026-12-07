@@ -23,10 +23,47 @@ const HEAD_LINES = 12;
 /** 标题行最长长度（PDF 提取的正文段落不会被当成标题）。 */
 const MAX_HEADING_LEN = 120;
 
-/** 带显式前缀的题号标题：`Problem A.` / `Task B —`。前缀本身是强信号。 */
-const PREFIXED_HEADING = /^\s*(?:Problem|Task|問題|题目)\s+([A-Z][0-9]?)\s*(?:[.:：、．\-—]\s*|\s+)(\S.*)$/;
+/** 带显式前缀的题号标题：`Problem A.` / `Task B —`。前缀本身是强信号。
+ *
+ *  题号允许「赛区前缀 + 题号」两个**紧邻**的大写字母（2023 ICPC Asia Taoyuan
+ *  的题册写成 `Problem PA` / `Problem PB`，P = 赛区前缀、A–M 才是题号）。
+ *  必须紧邻：`Problem K Asia Nakhon Pathom` 是「题号 K + 页眉赛区名」，
+ *  K 与 Asia 之间有空格，不会被当成两字母题号。 */
+const PREFIXED_HEADING = /^\s*(?:Problem|Task|問題|题目)\s+([A-Z]{1,2}[0-9]?)\s*(?:[.:：、．\-—]\s*|\s+)(\S.*)$/;
 /** 前缀题号单独占一行、题名在下一行（NWERC 2022：`Problem A` ⏎ `Alternating Algorithm`）。 */
-const PREFIXED_LONE = /^\s*(?:Problem|Task|問題|题目)\s+([A-Z][0-9]?)\s*[.、．：:—\-]?\s*$/;
+const PREFIXED_LONE = /^\s*(?:Problem|Task|問題|题目)\s+([A-Z]{1,2}[0-9]?)\s*[.、．：:—\-]?\s*$/;
+
+/**
+ * 把页首的题号 token 归一成真实题号。
+ *
+ * - 单字母（`A`）：原样返回；
+ * - 双字母（`PA`）：若本场题号集合里就有 `PA`（极少数赛事真的用双字母题号），
+ *   按原样；否则剥掉赛区前缀取第二个字母（`PA` → `A`）；
+ * - 剥完仍不在本场题号集合里 → `null`（这不是本场的标题，别当边界）。
+ *
+ * @param {string} token 页首匹配到的题号 token
+ * @param {Set<string>|null} wanted 本场题号集合（null = 不限）
+ * @returns {string|null}
+ */
+function resolveIndex(token, wanted) {
+  const raw = String(token ?? '').trim().toUpperCase();
+  if (!raw) return null;
+  if (wanted?.has(raw)) return raw;
+  if (/^[A-Z]{2}$/.test(raw)) {
+    const letter = raw[1];
+    return !wanted || wanted.has(letter) ? letter : null;
+  }
+  return raw;
+}
+/**
+ * 赛区前缀题号：`Problem PA`（P = 赛区/组别前缀，A = 题号），题名在下一行。
+ * 台湾赛区题册常用（105544 的 `2023-taiwan.pdf`：31 页全是 `Problem PA`…`Problem PM`）。
+ * 两个字母连写不是合法题号，所以「两字母 token」= 前缀 + 单字母题号。
+ * 只在第二段确实属于本场题号集合时才认，避免把正文里的 `Problem PI` 之类当标题。
+ */
+const PREFIXED_REGION_LONE = /^\s*(?:Problem|Task|問題|题目)\s+([A-Z])([A-Z][0-9]?)\s*[.、．：:—\-]?\s*$/;
+/** 赛区前缀 + 同行题名：`Problem PA — Counterfeit Money`。 */
+const PREFIXED_REGION_HEADING = /^\s*(?:Problem|Task|問題|题目)\s+([A-Z])([A-Z][0-9]?)\s*(?:[.:：、．\-—]\s*|\s+)(\S.*)$/;
 /** 裸题号标题：`A.` / `A .` / `A、` / `A：` / `A – 题名`（CERC 用 en/em dash 分隔）。
  *  PDF 正文里同形文本很多，需要守卫。 */
 const BARE_HEADING = /^\s*([A-Z][0-9]?)\s*[.、．：:–—]\s*(\S.*)$/;
@@ -112,6 +149,30 @@ export function pageHeadings(pageText, { indices = null } = {}) {
       prevLine = line;
       continue;
     }
+    // 赛区前缀题号：`Problem PA`（P = 赛区前缀，A = 题号）。台湾赛区题册常用。
+    // 先于普通 `Problem A` 判定：两字母连写本来就不会被 PREFIXED_* 命中，
+    // 这里显式识别，并且只在第二段属于本场题号集合时才认。
+    const regionHeading = PREFIXED_REGION_HEADING.exec(line) || PREFIXED_REGION_LONE.exec(line);
+    if (regionHeading) {
+      const full = `${regionHeading[1]}${regionHeading[2]}`.toUpperCase();
+      const letter = regionHeading[2].toUpperCase();
+      // 题号集合里若同时有 "AB" 这种双字母题号，优先按完整 token；否则剥掉赛区前缀。
+      const index = wanted && wanted.has(full) ? full : letter;
+      if (!wanted || wanted.has(index)) {
+        const sameLine = regionHeading[3] ? normalizeTitle(regionHeading[3]) : '';
+        let title = sameLine;
+        if (!title) {
+          const nextLine = lines[i + 1] ?? '';
+          const cand = normalizeTitle(nextLine);
+          if (cand && looksLikeBareTitle(cand, { strictWordGuard: false }) && !PROBLEM_PAGE_MARKER.test(nextLine)) {
+            title = cand;
+          }
+        }
+        out.push({ index, title, lineNo: nonEmpty, strong: true });
+        prevLine = line;
+        continue;
+      }
+    }
     const prefixed = PREFIXED_HEADING.exec(line);
     if (prefixed) {
       let title = normalizeTitle(prefixed[2]);
@@ -187,6 +248,15 @@ function tocIndices(pageText, wanted = null) {
   for (const rawLine of String(pageText ?? '').split('\n')) {
     const line = rawLine.trim();
     if (!line || line.length > MAX_HEADING_LEN) continue;
+    // 赛区前缀版式（`Problem PA`）先试：两个紧邻字母里第二个才是题号。
+    const region = PREFIXED_REGION_HEADING.exec(line) || PREFIXED_REGION_LONE.exec(line);
+    if (region) {
+      const full = `${region[1]}${region[2]}`.toUpperCase();
+      const letter = region[2].toUpperCase();
+      const index = wanted && wanted.has(full) ? full : letter;
+      if (!wanted || wanted.has(index)) found.add(index);
+      continue;
+    }
     const m = PREFIXED_HEADING.exec(line) || BARE_HEADING.exec(line);
     if (!m) continue;
     const index = m[1].toUpperCase();
