@@ -85,7 +85,7 @@ async function testWithRealExtension() {
 
     await page.goto(`${BASE}/problems/nowcoder/nc141882pa`, { waitUntil: 'domcontentloaded' });
     const panel = page.locator('[data-origin-panel="true"]');
-    await panel.waitFor({ state: 'visible', timeout: 15000 });
+    await panel.waitFor({ state: 'visible', timeout: 30000 });
 
     // 等待扩展 content-site.js 握手完成
     await page.waitForFunction(
@@ -94,12 +94,23 @@ async function testWithRealExtension() {
       { timeout: 10000 },
     );
     const panelText = await panel.textContent();
-    assert.match(panelText, /扩展已连接 v1\.0\.0/);
+    assert.match(panelText, /扩展已连接 v1\./);
 
-    // 确认完整原站 iframe 已自动嵌入，且指向牛客原题 URL
+    // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe
+    await page.waitForTimeout(1200);
+    assert.equal(await panel.locator('iframe').count(), 0, '默认不应加载原站网页');
+    assert.match(await panel.textContent(), /原题网页已隐藏/);
+
+    // 点击「一键提交」时才真正打开原站网页（空代码也应先打开，再提示去写代码）
+    await panel.getByRole('button', { name: /一键提交/ }).click();
     const iframe = panel.locator('iframe');
     await iframe.waitFor({ state: 'visible', timeout: 10000 });
     assert.equal(await iframe.getAttribute('src'), 'https://ac.nowcoder.com/acm/contest/141882/A');
+    await page.waitForFunction(
+      () => Boolean(document.querySelector('[data-origin-panel="true"] iframe')),
+      null,
+      { timeout: 5000 },
+    );
 
     // 验证 iframe 真实渲染成功（未被 XFO / COEP 拦截）
     const frame = page.frameLocator('[data-origin-panel="true"] iframe');
@@ -134,7 +145,62 @@ async function testWithRealExtension() {
       { timeout: 10000 },
     );
 
-    console.log('✔ 真实 MV3 扩展加载、DNR 去头内嵌、iframe 填码与设置页握手校验全部通过');
+    // 需求：CF（Cloudflare）人机验证必须外显「待完成 / 已通过」
+    let cfChallenged = true;
+    const frameHeaders = {
+      'content-type': 'text/html; charset=utf-8',
+      'cross-origin-embedder-policy': 'credentialless',
+      'cross-origin-resource-policy': 'cross-origin',
+    };
+    await context.route(/codeforces\.com\/(?:contest|problemset)\/(?:problem\/)?1000\/?(?:problem\/)?A\/?$/, async (route) => {
+      if (cfChallenged) {
+        await route.fulfill({
+          status: 403,
+          headers: frameHeaders,
+          body: `<!doctype html><html><head><title>Just a moment...</title></head><body>
+            <div class="cf-turnstile" data-sitekey="mock"></div>
+            <p>Verifying you are human. This may take a few seconds.</p>
+          </body></html>`,
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        headers: frameHeaders,
+        body: `<!doctype html><html><head><title>Problem - 1000A - Codeforces</title></head><body>
+          <div id="pageContent"><h1>1000A Mock Problem</h1></div>
+        </body></html>`,
+      });
+    });
+
+    await page.goto(`${BASE}/problems/codeforces/1000a`, { waitUntil: 'domcontentloaded' });
+    const cfPanel = page.locator('[data-origin-panel="true"]');
+    await cfPanel.waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(
+      () => document.querySelector('[data-origin-panel="true"]')?.getAttribute('data-bridge-ready') === 'true',
+      null,
+      { timeout: 10000 },
+    );
+    await cfPanel.getByRole('button', { name: /打开原题网页/ }).click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-origin-panel="true"]')?.getAttribute('data-captcha-state') === 'pending',
+      null,
+      { timeout: 20000 },
+    );
+    assert.match(await cfPanel.textContent(), /待完成/);
+    assert.equal(await cfPanel.getAttribute('data-frame-platform'), 'codeforces');
+
+    // 放行后（同一次内嵌会话刷新）状态自动变为「已通过」
+    cfChallenged = false;
+    await cfPanel.getByTitle('刷新内嵌原站网页').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-origin-panel="true"]')?.getAttribute('data-captcha-state') === 'passed',
+      null,
+      { timeout: 20000 },
+    );
+    assert.match(await cfPanel.textContent(), /已通过/);
+
+    console.log('✔ 真实 MV3 扩展加载、DNR 去头内嵌、iframe 填码、CF 验证状态外显与设置页握手校验全部通过');
   } finally {
     await context?.close().catch(() => {});
     fs.rmSync(userDataDir, { recursive: true, force: true });

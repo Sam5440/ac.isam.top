@@ -22,6 +22,8 @@ import {
   RefreshCw,
   Send,
   Settings2,
+  ShieldAlert,
+  ShieldCheck,
   XCircle,
 } from 'lucide-react';
 
@@ -34,9 +36,11 @@ import { getCurrentCode, getCurrentEditorLang } from '@/lib/editor-bridge';
 import {
   BRIDGE_TYPES,
   createBridgeMessage,
+  describeCaptchaState,
   EXTENSION_DOWNLOAD_PATH,
   EXTENSION_LOCAL_DIR,
   isBridgeMessage,
+  normalizeCaptchaState,
   normalizeOriginEmbed,
   normalizeOriginVerdict,
   pickPreferredLangOption,
@@ -104,6 +108,41 @@ function VerdictBadge({ verdict }) {
   );
 }
 
+/**
+ * 人机验证状态徽章（外显「待完成 / 已通过」）。
+ * 需求：CF 等平台的验证码必须能在本站题目页上直接看到是否已通过，
+ * 而不是必须打开原站页面自己猜。
+ */
+function CaptchaBadge({ captcha, onLocate }) {
+  const state = normalizeCaptchaState(captcha);
+  if (!state.present) return null;
+  const desc = describeCaptchaState(state);
+  const passed = state.passed;
+  return (
+    <Badge
+      data-captcha-state={passed ? 'passed' : 'pending'}
+      title={desc.hint}
+      className={`gap-1 ${
+        passed
+          ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+          : 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+      }`}
+    >
+      {passed ? <ShieldCheck className="size-3" /> : <ShieldAlert className="size-3" />}
+      {desc.label}
+      {passed || !onLocate ? null : (
+        <button
+          type="button"
+          onClick={onLocate}
+          className="ml-0.5 font-medium underline underline-offset-2"
+        >
+          去验证
+        </button>
+      )}
+    </Badge>
+  );
+}
+
 export default function OriginPanel({
   platform,
   problemId,
@@ -139,6 +178,8 @@ export default function OriginPanel({
   const [syncingCookies, setSyncingCookies] = useState(false);
   const [notice, setNotice] = useState(null);
   const [verdict, setVerdict] = useState(null);
+  const [captcha, setCaptcha] = useState(null);
+  const [framePlatform, setFramePlatform] = useState(null);
 
   const pendingRef = useRef(new Map());
   const pollTimerRef = useRef(null);
@@ -159,6 +200,8 @@ export default function OriginPanel({
     setSelectedLangId('');
     setNotice(null);
     setVerdict(null);
+    setCaptcha(null);
+    setFramePlatform(null);
     setFrameKey((k) => k + 1);
     if (pollTimerRef.current) {
       clearTimeout(pollTimerRef.current);
@@ -225,12 +268,34 @@ export default function OriginPanel({
       }
 
       if (type === BRIDGE_TYPES.FRAME_STATE && payload) {
-        if (payload.hasCaptcha) {
-          setNotice({
-            tone: 'warn',
-            text: '原站触发了人机验证，请在下方内嵌网页中直接完成验证。',
+        if (payload.platform) setFramePlatform(String(payload.platform));
+        const raw = payload.captcha || (payload.hasCaptcha != null ? { present: Boolean(payload.hasCaptcha) } : null);
+        if (raw) {
+          const next = normalizeCaptchaState(raw);
+          setCaptcha((prev) => {
+            const prevState = normalizeCaptchaState(prev);
+            // 挑战页被放行后原站会整页跳转，新页面可能已经没有任何验证组件；
+            // 之前出现过验证的，保留「已通过」状态，直到切题。
+            if (prevState.present && !next.present) {
+              return { present: true, passed: true, provider: prevState.provider, kind: 'passed' };
+            }
+            return next;
           });
+
+          if (next.present && !next.passed) {
+            // 外显：验证未通过时自动展开原站网页，让用户当场完成验证（绝不自动绕过）。
+            setLoaded(true);
+            setNotice({
+              tone: 'warn',
+              text: `${describeCaptchaState(next).hint}`,
+            });
+          } else if (next.present && next.passed) {
+            setNotice((prev) =>
+              prev?.tone === 'warn' ? { tone: 'ok', text: describeCaptchaState(next).hint } : prev,
+            );
+          }
         }
+        return;
       }
     };
 
@@ -396,6 +461,11 @@ export default function OriginPanel({
 
   const handleOneClickSubmit = async () => {
     if (!bridge) return;
+    // 需求：默认隐藏原站完整网页，只有点击提交按钮时才真正开始加载原站页面。
+    if (!loaded) {
+      setLoaded(true);
+      if (urls.submitUrl && urls.submitUrl !== urls.statementUrl) setTab('submit');
+    }
     const { code, siteLang } = resolveCodeToSend();
     if (!code || !code.trim()) {
       setNotice({
@@ -530,6 +600,16 @@ export default function OriginPanel({
     }
   };
 
+  const locateCaptcha = () => {
+    setLoaded(true);
+    if (urls.submitUrl && urls.submitUrl !== urls.statementUrl) setTab('submit');
+    if (typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        document.getElementById('origin-embed-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
   const handleCopyAndOpenFallback = async () => {
     const { code } = resolveCodeToSend();
     if (code && code.trim()) {
@@ -554,6 +634,14 @@ export default function OriginPanel({
       data-platform={platform}
       data-problem-id={problemId}
       data-bridge-ready={bridge ? 'true' : 'false'}
+      data-frame-platform={framePlatform || ''}
+      data-captcha-state={
+        normalizeCaptchaState(captcha).present
+          ? normalizeCaptchaState(captcha).passed
+            ? 'passed'
+            : 'pending'
+          : 'none'
+      }
       className="overflow-hidden"
     >
       <CardHeader className="gap-3 border-b pb-4">
@@ -583,6 +671,7 @@ export default function OriginPanel({
                 </Badge>
               )}
               <VerdictBadge verdict={verdict} />
+              <CaptchaBadge captcha={captcha} onLocate={locateCaptcha} />
             </div>
             <CardDescription className="truncate font-mono text-xs">{activeUrl}</CardDescription>
           </div>
@@ -841,14 +930,15 @@ export default function OriginPanel({
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3 p-6">
               <div className="space-y-1">
-                <p className="text-sm font-medium">原站内嵌已就绪（当前设置为按需加载）</p>
+                <p className="text-sm font-medium">原题网页已隐藏（避免每道题都加载整个原站页面）</p>
                 <p className="text-muted-foreground text-xs">
-                  点击右侧按钮即可在当前页面展开 {urls.label} 完整网页；也可以直接点击上方「一键提交」。
+                  点击上方「一键提交」时会自动打开 {urls.label} 的提交页；也可以点右侧按钮现在打开完整网页。
+                  遇到人机验证时面板会自动展开，并在标题处显示「待完成 / 已通过」。
                 </p>
               </div>
-              <Button type="button" size="sm" onClick={() => setLoaded(true)}>
+              <Button type="button" size="sm" variant="outline" onClick={() => setLoaded(true)}>
                 <Globe className="size-3.5" />
-                加载原站完整网页
+                打开原题网页
               </Button>
             </div>
           )

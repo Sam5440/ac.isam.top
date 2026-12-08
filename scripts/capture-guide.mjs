@@ -309,6 +309,20 @@ async function main() {
         null,
         { timeout: 10000 },
       ).catch(() => {});
+      // 默认隐藏原题网页：截图前像用户一样点开，展示内嵌实景与「验证状态」徽章
+      await extPage
+        .locator('[data-origin-panel="true"]')
+        .getByRole('button', { name: /打开原题网页|一键提交/ })
+        .first()
+        .click()
+        .catch(() => {});
+      await extPage
+        .waitForFunction(
+          () => Boolean(document.querySelector('[data-origin-panel="true"] iframe')),
+          null,
+          { timeout: 15000 },
+        )
+        .catch(() => {});
       await extPage.waitForTimeout(3000);
       await extPage.evaluate(() => {
         document.querySelector('#origin-embed-panel')?.scrollIntoView({ behavior: 'instant', block: 'start' });

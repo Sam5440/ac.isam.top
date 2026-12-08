@@ -41,9 +41,41 @@
   function detectCaptchaInDoc() {
     return Boolean(
       document.querySelector(
-        'iframe[src*="challenges.cloudflare.com"], iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile, .g-recaptcha, .geetest_holder',
+        'iframe[src*="challenges.cloudflare.com"], iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile, .g-recaptcha, .h-captcha, .geetest_holder, #challenge-form, #cf-challenge-form',
       ),
     );
+  }
+
+  /**
+   * 采集人机验证快照（不做判定，判定在 background 的 captcha.js 纯模块里完成）。
+   * 判定放在扩展后台而不是这里，是为了让「验证码是否通过」的规则可以被单测覆盖。
+   */
+  function collectCaptchaSnapshot() {
+    const widgets = [];
+    if (document.querySelector('iframe[src*="challenges.cloudflare.com"], .cf-turnstile, #cf-turnstile')) {
+      widgets.push('cf-turnstile');
+    }
+    if (document.querySelector('iframe[src*="recaptcha"], .g-recaptcha')) widgets.push('g-recaptcha');
+    if (document.querySelector('iframe[src*="hcaptcha"], .h-captcha')) widgets.push('h-captcha');
+    if (document.querySelector('.geetest_holder, .geetest_panel, [class*="geetest_panel"]')) widgets.push('geetest');
+
+    const token = document.querySelector(
+      'input[name="cf-turnstile-response"], textarea[name="g-recaptcha-response"], textarea[name="h-captcha-response"], input[name="geetest_challenge"]',
+    );
+    const tokenText = String(token?.value ?? token?.textContent ?? '').trim();
+
+    return {
+      url: location.href,
+      title: document.title || '',
+      bodyText: (document.body?.innerText || document.body?.textContent || '').slice(0, 3000),
+      widgets,
+      hasContent: Boolean(
+        document.querySelector(
+          '#pageContent, .problem-statement, .problemindexholder, .ttypography, form[action*="/submit"], .ace_editor, .CodeMirror, .cm-editor, textarea[name="source"], textarea[name="sourceCode"], .nc-post-content, .lfe-form',
+        ),
+      ),
+      hasToken: tokenText.length > 0,
+    };
   }
 
   function reportFrameState() {
@@ -55,10 +87,21 @@
           platform: currentPlatform,
           url: location.href,
           hasCaptcha: detectCaptchaInDoc(),
+          snapshot: collectCaptchaSnapshot(),
           ready: true,
         },
       });
     } catch {}
+  }
+
+  // 人机验证可能在页面停留期间出现/通过（CF 会整页跳转，组件验证则是原地变化），
+  // 因此按固定间隔重新上报；扩展后台会做去重，只在状态变化时推给站点。
+  function watchCaptchaState() {
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      reportFrameState();
+    }, 2500);
+    window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
   }
 
   // 如果用户在内嵌 iframe 里手动提交并跳转到了评测记录页，自动捕获最新判题结果同步给站点
@@ -122,6 +165,7 @@
         currentPlatform = res.platform || null;
         applyCompact(Boolean(res.compactOrigin));
         reportFrameState();
+        watchCaptchaState();
         watchInlineVerdict();
       },
     );

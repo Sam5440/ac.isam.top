@@ -130,7 +130,7 @@ export default function OriginEmbedSection() {
 
       <SwitchRow
         label="进入题目页自动加载原站完整网页"
-        hint="检测到扩展时自动展开并加载原题网页；关闭后需手动点击加载，适合低带宽环境。"
+        hint="默认关闭：原题网页保持隐藏，只有点击「一键提交」或手动点「打开原题网页」时才加载，节省流量与渲染开销。"
         checked={cfg.autoLoad}
         disabled={!cfg.enabled}
         onChange={(autoLoad) => patch({ autoLoad })}

@@ -3,7 +3,7 @@
  * 由 test/origin-bridge.test.mjs 自动守卫校验）。
  */
 
-export const EXTENSION_VERSION = '1.0.0';
+export const EXTENSION_VERSION = '1.1.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 
@@ -102,9 +102,24 @@ export function isAllowedSiteUrl(url) {
   }
 }
 
-export function platformByHostname(hostname) {
+/**
+ * 由主机名（可选带完整 URL）解析平台。
+ *
+ * Codeforces 与 CF Gym 共用 codeforces.com 域名，必须靠路径区分：
+ * `/gym/…` 的题面、提交页与记录页都属于 cf-gyms，否则 CF Gym 题目会被
+ * 误判成 codeforces（原站面板的「填码 / 一键提交」会挑错内嵌帧）。
+ */
+export function platformByHostname(hostname, url = '') {
   const host = String(hostname || '').toLowerCase();
+  let pathname = '';
+  try {
+    pathname = url ? new URL(url).pathname : '';
+  } catch {}
+  if (host === 'codeforces.com' || host.endsWith('.codeforces.com')) {
+    return /^\/gyms?(\/|$)/i.test(pathname) ? 'cf-gyms' : 'codeforces';
+  }
   for (const spec of Object.values(PLATFORM_SPECS)) {
+    if (spec.id === 'cf-gyms') continue;
     if (spec.domains.some((d) => host === d || host.endsWith(`.${d}`))) {
       return spec.id;
     }

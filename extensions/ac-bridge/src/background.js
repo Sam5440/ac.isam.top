@@ -12,6 +12,7 @@ import {
   saveExtSettings,
 } from './config.js';
 import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
+import { classifyCaptchaState } from './captcha.js';
 
 const tabFrames = new Map(); // tabId -> Map<frameId, { platform, url, compactOrigin }>
 const tabCompactPref = new Map(); // tabId -> boolean
@@ -37,7 +38,7 @@ function mainWorldFillEditor(payload) {
   // 如果存在验证码，禁止自动点击提交，交由用户手动处理
   const hasCaptcha = Boolean(
     document.querySelector(
-      'iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile, .g-recaptcha, .geetest_holder, #captcha',
+      'iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile, .g-recaptcha, .h-captcha, .geetest_holder, #challenge-form, #cf-challenge-form, #captcha',
     ),
   );
 
@@ -304,7 +305,7 @@ async function handleSiteBridgeRequest(msg, sender) {
       ready: {
         impl: 'extension',
         version: EXTENSION_VERSION,
-        caps: ['frame', 'submit', 'verdict', 'fill', 'cookies'],
+        caps: ['frame', 'submit', 'verdict', 'fill', 'cookies', 'captcha'],
         platforms: Object.keys(ADAPTERS),
         cookieCompat: settings.cookieCompat,
       },
@@ -402,7 +403,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       try {
         host = new URL(sender.url || '').hostname;
       } catch {}
-      const platform = platformByHostname(host);
+      const platform = platformByHostname(host, sender.url || '');
       registerOriginFrame(tabId, frameId, { platform, url: sender.url || '' });
       sendResponse({
         allowed: true,
@@ -412,18 +413,50 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return false;
     }
 
-    if (msg.type === 'ORIGIN_VERDICT' || msg.type === 'ORIGIN_FRAME_STATE') {
+    if (msg.type === 'ORIGIN_VERDICT') {
       chrome.tabs
         .sendMessage(
           tabId,
-          {
-            channel: 'ac-bridge-push',
-            type: msg.type === 'ORIGIN_VERDICT' ? 'VERDICT' : 'FRAME_STATE',
-            payload: msg.payload || {},
-          },
+          { channel: 'ac-bridge-push', type: 'VERDICT', payload: msg.payload || {} },
           { frameId: 0 },
         )
         .catch(() => {});
+      sendResponse({ ok: true });
+      return false;
+    }
+
+    if (msg.type === 'ORIGIN_FRAME_STATE') {
+      // 人机验证状态（尤其 CF 的 Cloudflare 挑战）必须外显：这里把原站快照判定成
+      // { present, passed, provider }，只在状态变化时推给站点页面，避免每 2.5s 刷屏。
+      const frames = tabFrames.get(tabId);
+      const entry = frames?.get(frameId);
+      const captcha = classifyCaptchaState(msg.payload?.snapshot || {});
+      const prev = entry?.captcha;
+      const changed =
+        !prev ||
+        prev.present !== captcha.present ||
+        prev.passed !== captcha.passed ||
+        prev.provider !== captcha.provider;
+      if (entry) entry.captcha = captcha;
+      if (changed) {
+        chrome.tabs
+          .sendMessage(
+            tabId,
+            {
+              channel: 'ac-bridge-push',
+              type: 'FRAME_STATE',
+              payload: {
+                platform: msg.payload?.platform || entry?.platform || null,
+                url: msg.payload?.url || entry?.url || '',
+                hasCaptcha: captcha.present,
+                captcha,
+                ready: true,
+              },
+            },
+            { frameId: 0 },
+          )
+          .catch(() => {});
+      }
       sendResponse({ ok: true });
       return false;
     }

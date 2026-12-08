@@ -23,7 +23,7 @@ import {
   pickPreferredLangOption,
 } from '../lib/origin-bridge.mjs';
 import { ADAPTERS } from '../extensions/ac-bridge/src/adapters/index.js';
-import { PLATFORM_SPECS } from '../extensions/ac-bridge/src/config.js';
+import { PLATFORM_SPECS, platformByHostname } from '../extensions/ac-bridge/src/config.js';
 import { atcoderAdapter, parseAtCoderSubmissionsMe, parseAtCoderSubmitPage } from '../extensions/ac-bridge/src/adapters/atcoder.js';
 import { codeforcesAdapter, parseCodeforcesStatusTable, parseCodeforcesSubmitPage } from '../extensions/ac-bridge/src/adapters/codeforces.js';
 import { nowcoderAdapter, normalizeNowCoderJudgeStatus, parseNowCoderPageInfo } from '../extensions/ac-bridge/src/adapters/nowcoder.js';
@@ -66,7 +66,17 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   }
 });
 
-test('DNR 规则只作用于本站发起的 sub_frame，不干扰用户直接访问原站', () => {
+test('platformByHostname: 共用域名的 CF Gym 按 /gym/ 路径区分', () => {
+  assert.equal(platformByHostname('codeforces.com', 'https://codeforces.com/contest/1000/problem/A'), 'codeforces');
+  assert.equal(platformByHostname('codeforces.com', 'https://codeforces.com/gym/100155/problem/A'), 'cf-gyms');
+  assert.equal(platformByHostname('codeforces.com', 'https://codeforces.com/gym/100155/submit'), 'cf-gyms');
+  assert.equal(platformByHostname('codeforces.com', 'https://codeforces.com/gyms'), 'cf-gyms');
+  assert.equal(platformByHostname('ac.nowcoder.com', 'https://ac.nowcoder.com/acm/contest/1/A'), 'nowcoder');
+  assert.equal(platformByHostname('www.luogu.com.cn', 'https://www.luogu.com.cn/problem/B2175'), 'luogu');
+  assert.equal(platformByHostname('example.org', 'https://example.org/x'), null);
+});
+
+test('DNR 规则只作用于本站发起的 sub frame，不干扰用户直接访问原站', () => {
   const rules = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'rules', 'frame-headers.json'), 'utf8'));
   assert.equal(rules.length, 1);
   assert.deepEqual(rules[0].condition.resourceTypes, ['sub_frame']);

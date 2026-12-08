@@ -100,6 +100,19 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 | `/private/vault/[file]` | 预渲染 | 私有化密文信封（AES-GCM，服务端不解密） | `lib/private-data.mjs` |
 | `/sw.js`、`/ac-build.json`、`/offline-manifest.json` | 预渲染 | PWA 基础设施 | — |
 
+**原站内嵌面板**（`components/origin/OriginPanel.jsx` + `extensions/ac-bridge/`）的三条硬约束
+（2026-12-08）：
+
+1. **默认不加载原站网页**：`DEFAULT_ORIGIN_EMBED.autoLoad = false`，只有用户点「一键提交」/
+   「填码进原站」/「打开原题网页」时才渲染 iframe（此前每道题都拉整页，带宽与渲染成本高）。
+   改面板交互时别把 reveal 逻辑去掉，`e2e/origin-embed.js` 会校验「默认无 iframe、点提交后出现」。
+2. **人机验证必须外显**：原站内容脚本只采集快照（`content-origin.js` 的 `collectCaptchaSnapshot`），
+   判定在 `extensions/ac-bridge/src/captcha.js`（纯模块，`test/origin-captcha.test.mjs` 守着）完成，
+   经 `FRAME_STATE.captcha = { present, passed, provider }` 推到面板：待完成时自动展开 iframe 并提示，
+   通过后显示「已通过」徽章。**任何情况下都不自动绕过验证码**，只做状态展示。
+3. **CF Gym 与 Codeforces 共用域名**：`platformByHostname(host, url)` 按 `/gym/` 路径区分，
+   内嵌帧匹配（填码 / 一键提交挑帧）依赖它——只按 hostname 判断会把 gym 帧误判成 codeforces。
+
 根布局 `app/layout.jsx` 的 `<head>` 有三样东西：`<meta name="ac-build">`、主题引导内联脚本
 `THEME_BOOTSTRAP`、**百度统计**。百度统计的脚本标签必须真的出现在 HTML 源码里（百度
 「代码安装检查」抓的是源码，客户端动态插入的 tag 它看不到），所以是
