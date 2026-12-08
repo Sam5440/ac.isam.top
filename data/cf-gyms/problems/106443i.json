@@ -1,0 +1,30 @@
+{
+  "id": "106443i",
+  "platform": "cf-gyms",
+  "contestId": 106443,
+  "index": "I",
+  "title": "Infinity Money Glitch",
+  "titleZh": "无限刷钱漏洞",
+  "url": "https://codeforces.com/gym/106443/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Tiago was playing the famous Directed Bank game with his friends Leonardo, Gabriel, and Paulo.\n\nAs everyone knows, the Directed Bank board has $N$ positions and $M$ possible moves, with the $i$-th move represented by the tuple $(U_i, V_i, W_i)$; that is, if the player is on position $U_i$, they can move to position $V_i$, adding $W_i$ to their balance. It's possible for the balance to become negative during the game.\n\nThe game always starts from position number 1, and in a round, the player can make a valid move or wait on the same spot, without losing or gaining anything.\n\nBeing an expert Directed Bank player, Tiago soon discovers a bug feature in the game! It's possible to accumulate infinite money! But it's not so clear how this could happen, and Leonardo and Gabriel disagreed with the statement, demanding proof. Tiago said he would demonstrate with an example of infinite moves during the game, which would also take an infinitely long time.\n\nBut since the pizza they ordered was almost arriving, there was only enough time for Tiago to play a finite number of rounds, and the problem remained open.\n\nKnowing that you are a great programmer and that you are training for the UFPE Programming Contest, Paulo proposed you a challenge: prove or disprove Tiago!\n\nBut since infinity is a very long time, you only need to simulate $10^{998244353}$ rounds to convince the group of friends. That is, given the description of the board, state the **largest possible average value per round** that can be obtained on this board after $10^{998244353}$ rounds.\n\n## Input\n\nThe first line of input contains two integers $2 \\le N \\le 2000$, $1 \\le M \\le 2000$, representing the number of positions on the board and the number of possible valid moves.\n\nThe following $M$ lines contain three integers $U_i, V_i, W_i$, with $1 \\le U_i, V_i \\le N$ and $-10^9 \\le W_i \\le 10^9$, where $U_i \\neq V_i$. This represents the list of valid moves.\n\nNote that multiple edges between the same pair of positions are allowed.\n\n## Output\n\nPrint a real number, the answer to the problem. Your solution will be considered correct if it has a relative or absolute error less than or equal to $10^{-6}$.\n\n## Note\n\n**In sample 1**, a valid strategy is to go from square 1 to square 2, return to square 1, then go to square 2, and so on $(1, 2, 1, 2, 1, 2, \\ldots)$. After infinite rounds, the average points accumulated per round will be $0.5$.\n\n**In sample 2**, a valid strategy is to never leave the first square, thus never losing points in the balance.",
+  "statementZhMd": "Tiago 正和他的朋友 Leonardo、Gabriel、Paulo 一起玩著名的《有向银行》游戏。\n\n众所周知，《有向银行》的棋盘上有 $N$ 个位置和 $M$ 种可行的移动方式，第 $i$ 种移动用三元组 $(U_i, V_i, W_i)$ 表示。也就是说，如果玩家位于位置 $U_i$，就可以移动到位置 $V_i$，并使余额增加 $W_i$。游戏过程中，余额可以变为负数。\n\n游戏总是从 1 号位置开始。每一轮，玩家可以进行一次合法移动，也可以停留在原地，既不损失也不获得任何收益。\n\n作为《有向银行》的高手，Tiago 很快就发现了游戏中的一个漏洞（特性）！玩家竟然可以积累无限多的钱！但究竟如何做到这一点还不太清楚，Leonardo 和 Gabriel 都不认同这个说法，要求他给出证明。Tiago 说，他会通过在游戏中进行无限次移动来演示一个例子，而这也需要无限长的时间。\n\n然而，他们点的披萨就快送到了，Tiago 只来得及玩有限轮，因此这个问题仍然悬而未决。\n\nPaulo 知道你是一位优秀的程序员，而且正在为 UFPE 程序设计竞赛进行训练，于是向你提出了一个挑战：证明或推翻 Tiago 的说法！\n\n不过，无限长的时间实在太久了，你只需要模拟 $10^{998244353}$ 轮，就能说服这群朋友。也就是说，给定棋盘的描述，求在这个棋盘上进行 $10^{998244353}$ 轮游戏后，**每轮能够获得的最大平均收益**。\n\n## 输入格式\n\n输入的第一行包含两个整数 $2 \\le N \\le 2000$、$1 \\le M \\le 2000$，分别表示棋盘上的位置数量和合法移动方式的数量。\n\n接下来的 $M$ 行，每行包含三个整数 $U_i, V_i, W_i$，满足 $1 \\le U_i, V_i \\le N$、$-10^9 \\le W_i \\le 10^9$，且 $U_i \\neq V_i$。这些三元组构成了所有合法移动的列表。\n\n注意，同一对位置之间可以有多条边。\n\n## 输出格式\n\n输出一个实数，表示本题的答案。如果你的答案的相对误差或绝对误差不超过 $10^{-6}$，则会被判定为正确。\n\n## 说明\n\n**在样例 1 中**，一种可行的策略是从 1 号格子移动到 2 号格子，再回到 1 号格子，然后再次移动到 2 号格子，如此反复 $(1, 2, 1, 2, 1, 2, \\ldots)$。经过无限轮后，每轮积累的平均分数将为 $0.5$。\n\n**在样例 2 中**，一种可行的策略是始终留在第一个格子，从而使余额中的分数始终不会减少。",
+  "samples": [
+    {
+      "input": "2 2\n1 2 2\n2 1 -1\n",
+      "output": "0.5\n"
+    },
+    {
+      "input": "3 3\n1 2 -5\n2 3 5\n3 1 -5\n",
+      "output": "0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-08T08:33:01.119Z",
+  "translatedAt": "2026-12-08T08:53:14.592Z",
+  "translateModel": "gpt-6.1-sol"
+}

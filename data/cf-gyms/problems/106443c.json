@@ -1,0 +1,30 @@
+{
+  "id": "106443c",
+  "platform": "cf-gyms",
+  "contestId": 106443,
+  "index": "C",
+  "title": "Coach Calculations",
+  "titleZh": "教练的计算",
+  "url": "https://codeforces.com/gym/106443/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "An era has come to an end. With the closing of Leo's legendary legacy, the mission of assembling the MaratonaCIn teams for the Subregional fell on the shoulders of the new coach, Palão.\n\nBut peace in the lab didn't last long. Eol, Leo's eternal arch-nemesis, felt that life was too quiet without his old rival and decided to pick a fight with the successor. In the dead of night, he broke into the selection servers and sabotaged the evaluation system.\n\nPalão's system maintained, for each competitor, a metric represented by a polynomial $R(x)$. To disguise it, Eol split the logic into two separate polynomials, $P(x)$ and $Q(x)$, so that the original metric can only be recovered by computing the composition $R(x)=P(Q(x))$. In other words, if $P(x) = p_0 + p_1 x + p_2 x^2 + \\cdots + p_n x^n$, then\n\n$$R(x) = P(Q(x)) = p_0 + p_1\\, Q(x) + p_2\\, Q(x)^2 + \\cdots + p_n\\, Q(x)^n$$\n\nEol knew that computing this composition naively would produce astronomical coefficients, frying the servers. To keep his sabotage working without blowing everything up (after all, he wants to have fun, not ruin the party), he forced all operations to be performed modulo a specific prime. And, being the arrogant villain he is, he didn't pick just any prime: he configured the system to use exactly his own WhatsApp number, $998244353$.\n\nHelp Palão save the selection. Given the polynomials $P(x)$ and $Q(x)$, compute the coefficients of $R(x) = P(Q(x)) \\pmod{998244353}$\n\n## Input\n\nThe first line contains two integers $n$ and $m$ ($1 \\le n, m \\le 100$): the degrees of $P$ and $Q$, respectively.\n\nThe second line contains $n+1$ integers $p_0, p_1, \\ldots, p_n$ ($0 \\le p_i  \\lt  998244353$):the coefficients of $P(x) = p_0 + p_1 x + \\cdots + p_n x^n$.\n\nThe third line contains $m+1$ integers $q_0, q_1, \\ldots, q_m$ ($0 \\le q_i  \\lt  998244353$): the coefficients of $Q(x) = q_0 + q_1 x + \\cdots + q_m x^m$.\n\nIt is guaranteed that $p_n \\neq 0$ and $q_m \\neq 0$ (i.e., the polynomials have exactly the stated degrees).\n\n## Output\n\nPrint $n \\cdot m + 1$ integers: the coefficients $r_0, r_1, \\ldots, r_{n \\cdot m}$ of $R(x) = P(Q(x)) \\bmod 998244353$, separated by spaces.\n\n## Note\n\nIn the first sample, $P(x) = 1 + 2x + x^2$ and $Q(x) = 1 + x$\n\nThe composition $R(x) = P(Q(x))$ is computed by substituting $x$ with $(1+x)$:\n\n$$R(x) = 1 + 2(1+x) + (1+x)^2 = 1 + 2 + 2x + 1 + 2x + x^2 = 4 + 4x + x^2$$\n\nThe resulting coefficients are 4 4 1.\n\nIn the second sample, $P(x) = x$ and $Q(x) = 1 + x^2$.\n\n$$R(x) = P(Q(x)) = Q(x) = 1 + x^2$$\n\nThe resulting coefficients are 1 0 1.",
+  "statementZhMd": "一个时代结束了。随着 Leo 的传奇篇章落下帷幕，为次区域赛组建 MaratonaCIn 队伍的重任落到了新教练 Palão 的肩上。\n\n然而，实验室里的平静并没有持续多久。Leo 的宿敌 Eol 觉得，没有老对手的日子实在太过平淡，于是决定找这位继任者的麻烦。夜深人静时，他入侵了选拔服务器，破坏了评估系统。\n\nPalão 的系统为每位选手维护了一个用多项式 $R(x)$ 表示的评价指标。为了掩盖这个指标，Eol 将其计算逻辑拆成了两个独立的多项式 $P(x)$ 和 $Q(x)$，使得只有计算复合多项式 $R(x)=P(Q(x))$ 才能恢复原来的指标。换句话说，若 $P(x) = p_0 + p_1 x + p_2 x^2 + \\cdots + p_n x^n$，则\n\n$$R(x) = P(Q(x)) = p_0 + p_1\\, Q(x) + p_2\\, Q(x)^2 + \\cdots + p_n\\, Q(x)^n$$\n\nEol 知道，朴素地计算这个复合多项式会产生天文数字般巨大的系数，把服务器烧坏。为了让破坏行动持续下去，又不至于让一切彻底崩溃（毕竟，他只是想找点乐子，而不是砸场子），他强制所有运算都对某个特定的质数取模。而身为一个傲慢的反派，他选的可不是随便哪个质数：他将系统使用的模数设成了自己的 WhatsApp 号码，$998244353$。\n\n请帮助 Palão 挽救这次选拔。给定多项式 $P(x)$ 和 $Q(x)$，计算 $R(x) = P(Q(x)) \\pmod{998244353}$ 的系数。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$（$1 \\le n, m \\le 100$），分别表示 $P$ 和 $Q$ 的次数。\n\n第二行包含 $n+1$ 个整数 $p_0, p_1, \\ldots, p_n$（$0 \\le p_i  \\lt  998244353$），表示 $P(x) = p_0 + p_1 x + \\cdots + p_n x^n$ 的系数。\n\n第三行包含 $m+1$ 个整数 $q_0, q_1, \\ldots, q_m$（$0 \\le q_i  \\lt  998244353$），表示 $Q(x) = q_0 + q_1 x + \\cdots + q_m x^m$ 的系数。\n\n保证 $p_n \\neq 0$ 且 $q_m \\neq 0$（即两个多项式的次数恰好为所给的次数）。\n\n## 输出格式\n\n输出 $n \\cdot m + 1$ 个整数，即 $R(x) = P(Q(x)) \\bmod 998244353$ 的系数 $r_0, r_1, \\ldots, r_{n \\cdot m}$，以空格分隔。\n\n## 说明\n\n在第一个样例中，$P(x) = 1 + 2x + x^2$，$Q(x) = 1 + x$。\n\n将 $x$ 替换为 $(1+x)$，即可计算复合多项式 $R(x) = P(Q(x))$：\n\n$$R(x) = 1 + 2(1+x) + (1+x)^2 = 1 + 2 + 2x + 1 + 2x + x^2 = 4 + 4x + x^2$$\n\n得到的系数为 4 4 1。\n\n在第二个样例中，$P(x) = x$，$Q(x) = 1 + x^2$。\n\n$$R(x) = P(Q(x)) = Q(x) = 1 + x^2$$\n\n得到的系数为 1 0 1。",
+  "samples": [
+    {
+      "input": "2 1\n1 2 1\n1 1\n",
+      "output": "4 4 1\n"
+    },
+    {
+      "input": "1 2\n0 1\n1 0 1\n",
+      "output": "1 0 1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-08T08:31:53.411Z",
+  "translatedAt": "2026-12-08T08:51:14.187Z",
+  "translateModel": "gpt-6.1-sol"
+}
