@@ -283,6 +283,49 @@ async function main() {
   await goto('/contests/luogu/368856', 1200);
   await shot(page, '25-luogu-contest.png');
 
+  // 26. 题目页底部原站完整网页内嵌与一键提交面板（加载本地扩展拍摄实景）
+  const extDir = path.resolve('extensions/ac-bridge');
+  if (fs.existsSync(path.join(extDir, 'manifest.json'))) {
+    const os = await import('node:os');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-guide-ext-'));
+    let extCtx;
+    try {
+      extCtx = await chromium.launchPersistentContext(tmpDir, {
+        headless: false,
+        args: [
+          '--headless=new',
+          '--no-sandbox',
+          `--disable-extensions-except=${extDir}`,
+          `--load-extension=${extDir}`,
+        ],
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor: 2,
+      });
+      const extPage = await extCtx.newPage();
+      await extPage.goto(new URL('/problems/nowcoder/nc141882pa', BASE).href, { waitUntil: 'domcontentloaded' });
+      await extPage.evaluate(() => document.fonts.ready);
+      await extPage.waitForFunction(
+        () => document.querySelector('[data-origin-panel="true"]')?.getAttribute('data-bridge-ready') === 'true',
+        null,
+        { timeout: 10000 },
+      ).catch(() => {});
+      await extPage.waitForTimeout(3000);
+      await extPage.evaluate(() => {
+        document.querySelector('#origin-embed-panel')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
+      await shot(extPage, '26-problem-origin-embed.png', { wait: 800 });
+    } finally {
+      await extCtx?.close().catch(() => {});
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  } else {
+    await goto('/problems/nowcoder/nc141882pa', 1200);
+    await page.evaluate(() => {
+      document.querySelector('#origin-embed-panel')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    await shot(page, '26-problem-origin-embed.png');
+  }
+
   // 22. 移动端首页 (390x844)
   const mobileCtx = await browser.newContext({
     viewport: { width: 390, height: 844 },

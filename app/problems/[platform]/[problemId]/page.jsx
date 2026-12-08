@@ -7,6 +7,7 @@ import { DifficultyBadge, PlatformBadge } from '@/components/Badges';
 import AiFab from '@/components/chat/AiFab';
 import CopyProblemButton from '@/components/CopyProblemButton';
 import SamplesSection from '@/components/SamplesSection';
+import OriginPanel from '@/components/origin/OriginPanel';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
 import ViewHistoryTracker from '@/components/ViewHistoryTracker';
 import ProblemViewShell, {
@@ -226,6 +227,14 @@ export default async function ProblemPage({ params }) {
           </Card>
 
           {prob.statementMd && <SamplesSection platform={platform} samples={prob.samples} />}
+
+          <OriginPanel
+            platform={platform}
+            problemId={prob.id}
+            contestId={prob.contestId}
+            index={prob.index}
+            url={prob.url}
+          />
       </div>
 
       {/* 元信息（整页模式下收进主列底部；侧栏模式下也在此展示移动端友好） */}

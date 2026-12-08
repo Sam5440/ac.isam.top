@@ -9,6 +9,7 @@ import CopyProblemButton from '@/components/CopyProblemButton';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
 import ProblemViewShell, { ProblemCompiler, ProblemLetterRail, ProblemSwitcher, ProblemTopBar } from '@/components/ProblemViewShell';
 import SamplesSection from '@/components/SamplesSection';
+import OriginPanel from '@/components/origin/OriginPanel';
 import ViewHistoryTracker from '@/components/ViewHistoryTracker';
 import SimTimer from '@/components/simulator/SimTimer';
 import { useSimContest } from '@/components/simulator/useSimContest';
@@ -73,6 +74,14 @@ export default function SimulatorProblemView({ contestId, number }) {
         <CardContent>{result.key === entryKey && result.status === 'error' ? <p className="text-muted-foreground text-sm">{result.message} 可通过右上角原题链接查看。</p> : !problem ? <p className="text-muted-foreground text-sm">正在加载题面…</p> : problem.statementMd || problem.statementPdf ? <ProblemStatementViewer platform={entry.platform} code={problem.id} segments={segments} title={problem.title} titleZh={problem.titleZh} zhModel={problem.translateModel} hasPdf={Boolean(problem.statementPdf)} hasText={Boolean(problem.statementMd)} pdfUrl={problem.statementPdf} pdfFormatted={Boolean(problem.pdfFormattedAt)} pdfFormatModel={problem.pdfFormatModel ?? null} /> : <p className="text-muted-foreground text-sm">题面尚未拉取成功，可通过原题链接查看。</p>}</CardContent>
       </Card>
       {problem?.statementMd && <SamplesSection platform={entry.platform} samples={problem.samples} />}
+      <OriginPanel
+        platform={entry.platform}
+        problemId={entry.id}
+        contestId={problem?.contestId ?? null}
+        index={problem?.index ?? null}
+        url={url}
+        storageKey={`${entry.platform}:${entry.id}`}
+      />
       {problem && <div className="grid gap-4 sm:grid-cols-2"><Card><CardHeader className="pb-3"><CardTitle className="text-sm">题目信息</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><div className="flex items-center gap-2"><Tag className="text-muted-foreground size-4" />{problem.id}</div>{problem.timeLimitMs && <div className="flex items-center gap-2"><Clock className="text-muted-foreground size-4" />{problem.timeLimitMs / 1000} s</div>}{problem.memoryLimitMb && <div className="flex items-center gap-2"><MemoryStick className="text-muted-foreground size-4" />{problem.memoryLimitMb} MB</div>}</CardContent></Card>{problem.tags?.length > 0 && <Card><CardHeader className="pb-3"><CardTitle className="text-sm">标签</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-1.5">{problem.tags.map((tag) => <Badge key={tag} variant="secondary">{tagZh(tag)}</Badge>)}</CardContent></Card>}</div>}
     </div>
   </ProblemViewShell>;

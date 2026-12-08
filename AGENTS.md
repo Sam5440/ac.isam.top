@@ -42,6 +42,7 @@ npm run translate      # 只补 AI 翻译
 npm run index          # 只重建 data/index.json
 npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，幂等；加 --dry-run 只报告）
 npm run runtime        # 只下载浏览器编译器运行时
+npm run ext:pack       # 校验全平台对齐并打包本地扩展至 public/downloads/ac-bridge-extension.zip
 
 # 私有化平台（加密题面，见 §3.6b）
 node scripts/private-vault.mjs list                      # 已入库场次与密文体积
@@ -77,7 +78,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 | --- | --- | --- | --- |
 | `/` | 静态 | 统计 + 最新比赛（类型由设置过滤） | `RecentContests` |
 | `/problems` | 静态 | 题库浏览，服务端分页 | `ProblemsBrowser` |
-| `/problems/[platform]/[problemId]` | 按需 SSG | 题目详情 | `ProblemViewShell`、`ProblemStatementViewer`、`AiFab`、`ProblemCompiler` |
+| `/problems/[platform]/[problemId]` | 按需 SSG | 题目详情（含底部原站完整网页内嵌与提交） | `ProblemViewShell`、`ProblemStatementViewer`、`OriginPanel`、`AiFab`、`ProblemCompiler` |
 | `/contests` | 静态 | 比赛列表（类型/站点筛选，50条/页） | `ContestsBrowser` |
 | `/contests/[platform]/[contestId]` | 按需 SSG | 比赛详情 + 题目清单 | `ContestDetailsView` |
 | `/contests/private` | 静态 | 私有化平台入口（加密场次 + 添加提示词 + 加密用法） | `PrivateHub` |
@@ -909,7 +910,13 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 3. `data/<platform>/contests.json + problems/{id}.json` 结构对齐现有平台；
 4. `scripts/build-index.mjs` / `lib/data.js` 覆盖新目录；`offline-manifest.json`
    路由、`ContestsBrowser` 类型筛选（`lib/contest-type.js`）、`fetch.yml` 流程同步；
-5. 若题面为中文（如牛客），抓取时直接写 `statementZhMd`，来源芯片标「官方中文」。
+5. 若题面为中文（如牛客），抓取时直接写 `statementZhMd`，来源芯片标「官方中文」；
+6. **【强制同步】原站完整网页内嵌与一键提交扩展适配**：
+   - 在 `lib/origin-platforms.mjs` 的 `ORIGIN_PLATFORMS` 注册原题/提交/记录 URL 解析器、域名、会话 Cookie 与语言关键词；
+   - 在 `extensions/ac-bridge/src/config.js` 的 `PLATFORM_SPECS` 与 `DEFAULT_EXT_SETTINGS.cookiePlatforms` 注册新平台；
+   - 在 `extensions/ac-bridge/src/adapters/` 新增适配器（`getLanguages` / `submit` / `pollVerdict`）并登记到 `adapters/index.js`；
+   - 在 `extensions/ac-bridge/manifest.json`（`host_permissions` + `content_scripts[1].matches`）与 `extensions/ac-bridge/rules/frame-headers.json`（`requestDomains`）补齐域名；
+   - 运行 `npm run ext:pack` 重新打包 `public/downloads/ac-bridge-extension.zip`，并确认 `node --test test/origin-bridge.test.mjs` 的平台对齐守卫通过（遗漏任意一项都会导致 `npm test` 失败）。
 
 ### 改 Service Worker / 离线策略
 

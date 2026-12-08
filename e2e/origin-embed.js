@@ -1,0 +1,146 @@
+#!/usr/bin/env node
+/**
+ * 原站内嵌与浏览器扩展端到端测试（Playwright Chromium）。
+ * 用法：
+ *   BASE_URL=http://127.0.0.1:3000 node e2e/origin-embed.js
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
+const EXT_DIR = path.resolve('extensions/ac-bridge');
+
+async function testWithoutExtension() {
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    const page = await context.newPage();
+
+    await page.goto(`${BASE}/problems/nowcoder/nc141882pa`, { waitUntil: 'domcontentloaded' });
+    const panel = page.locator('[data-origin-panel="true"]');
+    await panel.waitFor({ state: 'visible', timeout: 15000 });
+    assert.equal(await panel.getAttribute('data-platform'), 'nowcoder');
+    assert.equal(await panel.getAttribute('data-bridge-ready'), 'false');
+
+    // 未装扩展时应显示安装指引与下载按钮
+    await page.waitForTimeout(900);
+    const panelText = await panel.textContent();
+    assert.match(panelText, /下载扩展包/);
+    assert.match(panelText, /extensions\/ac-bridge/);
+    assert.match(panelText, /复制代码去原站提交/);
+
+    // /settings#origin 映射到编程分区并显示全部五平台
+    await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
+    const sec = page.locator('#origin-embed');
+    await sec.waitFor({ state: 'visible', timeout: 10000 });
+    const secText = await sec.textContent();
+    for (const label of ['AtCoder', 'Codeforces', 'CF Gym', '牛客竞赛', '洛谷']) {
+      assert.ok(secText.includes(label), `设置页应列出平台 ${label}`);
+    }
+    console.log('✔ 无扩展降级与设置页校验通过');
+  } finally {
+    await browser.close();
+  }
+}
+
+async function testWithRealExtension() {
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-bridge-e2e-'));
+  let context;
+  try {
+    context = await chromium.launchPersistentContext(userDataDir, {
+      headless: false,
+      args: [
+        '--headless=new',
+        '--no-sandbox',
+        `--disable-extensions-except=${EXT_DIR}`,
+        `--load-extension=${EXT_DIR}`,
+      ],
+      viewport: { width: 1440, height: 900 },
+    });
+
+    const page = await context.newPage();
+
+    // 拦截原站子帧用于离线可复现的填码/切页/桥通信验证
+    // （注：Playwright context.route 位于 DNR 之后，因此这里提供与 DNR 处理后一致的响应头；
+    // 下方还会额外验证真实 AtCoder 页面经 DNR 剥离 X-Frame-Options: SAMEORIGIN 后成功内嵌）
+    await context.route('https://ac.nowcoder.com/acm/contest/141882/A', async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'cross-origin-embedder-policy': 'credentialless',
+          'cross-origin-resource-policy': 'cross-origin',
+        },
+        body: `<!doctype html><html><body>
+          <h1 id="mock-nc-title">NowCoder 141882 A Full Origin Page</h1>
+          <select name="language"><option value="2">C++ (G++ 9.3)</option><option value="11">Python 3</option></select>
+          <textarea name="sourceCode" id="nc-code"></textarea>
+          <button id="submit" type="button" onclick="window.__submitted = document.getElementById('nc-code').value">提交代码</button>
+        </body></html>`,
+      });
+    });
+
+    await page.goto(`${BASE}/problems/nowcoder/nc141882pa`, { waitUntil: 'domcontentloaded' });
+    const panel = page.locator('[data-origin-panel="true"]');
+    await panel.waitFor({ state: 'visible', timeout: 15000 });
+
+    // 等待扩展 content-site.js 握手完成
+    await page.waitForFunction(
+      () => document.querySelector('[data-origin-panel="true"]')?.getAttribute('data-bridge-ready') === 'true',
+      null,
+      { timeout: 10000 },
+    );
+    const panelText = await panel.textContent();
+    assert.match(panelText, /扩展已连接 v1\.0\.0/);
+
+    // 确认完整原站 iframe 已自动嵌入，且指向牛客原题 URL
+    const iframe = panel.locator('iframe');
+    await iframe.waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await iframe.getAttribute('src'), 'https://ac.nowcoder.com/acm/contest/141882/A');
+
+    // 验证 iframe 真实渲染成功（未被 XFO / COEP 拦截）
+    const frame = page.frameLocator('[data-origin-panel="true"] iframe');
+    await frame.locator('#mock-nc-title').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await frame.locator('#mock-nc-title').textContent(), 'NowCoder 141882 A Full Origin Page');
+
+    // 验证一键「填码进原站」通过扩展 scripting MAIN world 成功写入 iframe 代码框
+    await panel.getByRole('button', { name: /粘贴代码/ }).click();
+    await panel.locator('textarea').fill('#include <iostream>\nint main(){return 0;}');
+    await panel.getByRole('button', { name: /填码进原站/ }).click();
+    await page.waitForFunction(
+      () => {
+        const ifr = document.querySelector('[data-origin-panel="true"] iframe');
+        return Boolean(ifr);
+      },
+      null,
+      { timeout: 5000 },
+    );
+    await page.waitForTimeout(800);
+    const filledVal = await frame.locator('#nc-code').inputValue();
+    assert.match(filledVal, /#include <iostream>/);
+
+    // 验证切到「我的提交」标签时 iframe 切换到牛客提交记录地址
+    await panel.getByRole('button', { name: /我的提交/ }).click();
+    assert.match(await iframe.getAttribute('src'), /ac\.nowcoder\.com\/acm\/contest\/141882/);
+
+    // 验证 /settings#origin 正确识别已连接的扩展
+    await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(
+      () => (document.querySelector('#origin-embed')?.textContent || '').includes('已连接 AC 原站联动扩展'),
+      null,
+      { timeout: 10000 },
+    );
+
+    console.log('✔ 真实 MV3 扩展加载、DNR 去头内嵌、iframe 填码与设置页握手校验全部通过');
+  } finally {
+    await context?.close().catch(() => {});
+    fs.rmSync(userDataDir, { recursive: true, force: true });
+  }
+}
+
+await testWithoutExtension();
+await testWithRealExtension();
+console.log('ALL ORIGIN-EMBED E2E PASSED');

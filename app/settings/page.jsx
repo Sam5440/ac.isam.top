@@ -31,6 +31,7 @@ import DataCleanupSection from '@/components/settings/DataCleanupSection';
 import { Group } from '@/components/settings/controls';
 import CompilerSettingsSection from '@/components/compiler/CompilerSettingsSection';
 import AiCompletionSettingsSection from '@/components/compiler/AiCompletionSettingsSection';
+import OriginEmbedSection from '@/components/settings/OriginEmbedSection';
 import OfflineCacheSection from '@/components/OfflineCacheSection';
 
 const SECTIONS = [
@@ -69,6 +70,7 @@ const HASH_COMPAT = {
   'ai-completion': 'ai',
   chat: 'ai',
   compiler: 'coding',
+  origin: 'coding',
   offline: 'data',
   about: 'data',
   cleanup: 'data',
@@ -99,6 +101,7 @@ function SectionBody({ id }) {
     case 'coding':
       return (
         <div className="space-y-6">
+          <OriginEmbedSection />
           <Group title="编辑器配色">
             <IdeThemeBindingRow />
           </Group>

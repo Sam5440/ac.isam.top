@@ -1,0 +1,301 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { PLATFORMS } from '../lib/platforms.js';
+import {
+  collectAllOriginDomains,
+  findMissingOriginPlatforms,
+  ORIGIN_PLATFORMS,
+  resolveOriginUrls,
+} from '../lib/origin-platforms.mjs';
+import {
+  BRIDGE_NS,
+  BRIDGE_TYPES,
+  BRIDGE_VERSION,
+  createBridgeMessage,
+  DEFAULT_ORIGIN_EMBED,
+  isBridgeMessage,
+  normalizeOriginEmbed,
+  normalizeOriginVerdict,
+  pickPreferredLangOption,
+} from '../lib/origin-bridge.mjs';
+import { ADAPTERS } from '../extensions/ac-bridge/src/adapters/index.js';
+import { PLATFORM_SPECS } from '../extensions/ac-bridge/src/config.js';
+import { atcoderAdapter, parseAtCoderSubmissionsMe, parseAtCoderSubmitPage } from '../extensions/ac-bridge/src/adapters/atcoder.js';
+import { codeforcesAdapter, parseCodeforcesStatusTable, parseCodeforcesSubmitPage } from '../extensions/ac-bridge/src/adapters/codeforces.js';
+import { nowcoderAdapter, normalizeNowCoderJudgeStatus, parseNowCoderPageInfo } from '../extensions/ac-bridge/src/adapters/nowcoder.js';
+import { luoguAdapter, normalizeLuoguRecord, parseLuoguProblemPage } from '../extensions/ac-bridge/src/adapters/luogu.js';
+import { detectCaptchaOrChallenge } from '../extensions/ac-bridge/src/adapters/html-utils.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const EXT_DIR = path.join(ROOT, 'extensions', 'ac-bridge');
+
+/* ---------------- 1. 全平台强制对齐守卫（防未来新增平台漏配） ---------------- */
+
+test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注册表与扩展全链路注册', () => {
+  assert.deepEqual(
+    findMissingOriginPlatforms(),
+    [],
+    '新增平台到 lib/platforms.js 时，必须同步在 lib/origin-platforms.mjs 中注册原站配置',
+  );
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'manifest.json'), 'utf8'));
+  const rules = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'rules', 'frame-headers.json'), 'utf8'));
+  const ruleDomains = rules[0]?.condition?.requestDomains || [];
+  const originContentMatches = manifest.content_scripts.find((c) => c.all_frames)?.matches || [];
+  const { domains, hostPatterns } = collectAllOriginDomains();
+
+  for (const p of PLATFORMS) {
+    assert.ok(ORIGIN_PLATFORMS[p.id], `lib/origin-platforms.mjs 缺少平台 ${p.id}`);
+    assert.ok(PLATFORM_SPECS[p.id], `extensions/ac-bridge/src/config.js 缺少平台 ${p.id}`);
+    assert.ok(ADAPTERS[p.id], `extensions/ac-bridge/src/adapters/index.js 缺少平台 ${p.id} 的适配器`);
+    assert.equal(typeof ADAPTERS[p.id].getLanguages, 'function', `${p.id} 适配器缺少 getLanguages`);
+    assert.equal(typeof ADAPTERS[p.id].submit, 'function', `${p.id} 适配器缺少 submit`);
+    assert.equal(typeof ADAPTERS[p.id].pollVerdict, 'function', `${p.id} 适配器缺少 pollVerdict`);
+  }
+
+  for (const pattern of hostPatterns) {
+    assert.ok(manifest.host_permissions.includes(pattern), `manifest.json host_permissions 缺少 ${pattern}`);
+    assert.ok(originContentMatches.includes(pattern), `manifest.json origin content_script 缺少 ${pattern}`);
+  }
+  for (const domain of domains) {
+    assert.ok(ruleDomains.includes(domain), `rules/frame-headers.json requestDomains 缺少 ${domain}`);
+  }
+});
+
+test('DNR 规则只作用于本站发起的 sub_frame，不干扰用户直接访问原站', () => {
+  const rules = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'rules', 'frame-headers.json'), 'utf8'));
+  assert.equal(rules.length, 1);
+  assert.deepEqual(rules[0].condition.resourceTypes, ['sub_frame']);
+  assert.ok(rules[0].condition.initiatorDomains.includes('ac.yslsy.top'));
+});
+
+/* ---------------- 2. 全五平台 URL 解析 ---------------- */
+
+test('resolveOriginUrls 正确生成当前全部五个平台的原题/提交/记录地址', () => {
+  const nc = resolveOriginUrls('nowcoder', 'nc141882pa', {
+    contestId: '141882',
+    index: 'A',
+    url: 'https://ac.nowcoder.com/acm/contest/141882/A',
+  });
+  assert.equal(nc.statementUrl, 'https://ac.nowcoder.com/acm/contest/141882/A');
+  assert.equal(nc.submitUrl, 'https://ac.nowcoder.com/acm/contest/141882/A');
+  assert.match(nc.statusUrl, /ac\.nowcoder\.com\/acm\/contest\/141882/);
+
+  const ac = resolveOriginUrls('atcoder', 'abc300_a', { contestId: 'abc300' });
+  assert.equal(ac.statementUrl, 'https://atcoder.jp/contests/abc300/tasks/abc300_a');
+  assert.equal(ac.submitUrl, 'https://atcoder.jp/contests/abc300/submit?taskScreenName=abc300_a');
+  assert.equal(ac.statusUrl, 'https://atcoder.jp/contests/abc300/submissions/me');
+
+  const cf = resolveOriginUrls('codeforces', '1000A', { contestId: 1000, index: 'A' });
+  assert.equal(cf.submitUrl, 'https://codeforces.com/contest/1000/submit?submittedProblemIndex=A');
+  assert.equal(cf.statusUrl, 'https://codeforces.com/contest/1000/my');
+
+  const gym = resolveOriginUrls('cf-gyms', '100155A', { contestId: 100155, index: 'A' });
+  assert.equal(gym.statementUrl, 'https://codeforces.com/gym/100155/problem/A');
+  assert.equal(gym.submitUrl, 'https://codeforces.com/gym/100155/submit?submittedProblemIndex=A');
+
+  const lg = resolveOriginUrls('luogu', 'B2175', { url: 'https://www.luogu.com.cn/problem/B2175' });
+  assert.equal(lg.statementUrl, 'https://www.luogu.com.cn/problem/B2175');
+  assert.equal(lg.submitUrl, 'https://www.luogu.com.cn/problem/B2175#submit');
+  assert.equal(lg.statusUrl, 'https://www.luogu.com.cn/record/list?pid=B2175');
+
+  // 未来未知平台带合法 URL 时也能降级构造
+  const future = resolveOriginUrls('future-oj', 'F1', { url: 'https://future.example.org/p/1' });
+  assert.equal(future.statementUrl, 'https://future.example.org/p/1');
+  assert.equal(future.supportsOneClickSubmit, false);
+});
+
+/* ---------------- 3. 协议与配置归一化 ---------------- */
+
+test('origin-bridge 消息构造、校验与设置归一化', () => {
+  const msg = createBridgeMessage(BRIDGE_TYPES.HELLO, { platform: 'nowcoder' }, 'req_1');
+  assert.equal(msg.ns, BRIDGE_NS);
+  assert.equal(msg.v, BRIDGE_VERSION);
+  assert.equal(isBridgeMessage(msg), true);
+  assert.equal(isBridgeMessage({ ns: 'other', v: 1, type: 'HELLO' }), false);
+
+  assert.deepEqual(normalizeOriginEmbed(null), { ...DEFAULT_ORIGIN_EMBED, langMap: {} });
+  const clamped = normalizeOriginEmbed({
+    enabled: false,
+    autoLoad: false,
+    defaultTab: 'invalid',
+    height: 99999,
+    compactOrigin: true,
+    confirmSubmit: true,
+    langMap: { atcoder: { cpp: '5001', python: '5055' } },
+  });
+  assert.equal(clamped.enabled, false);
+  assert.equal(clamped.defaultTab, 'statement');
+  assert.equal(clamped.height, 1600);
+  assert.equal(clamped.compactOrigin, true);
+  assert.equal(clamped.langMap.atcoder.cpp, '5001');
+});
+
+test('判题状态归一化与语言匹配', () => {
+  assert.equal(normalizeOriginVerdict('AC'), 'ac');
+  assert.equal(normalizeOriginVerdict('Accepted'), 'ac');
+  assert.equal(normalizeOriginVerdict('答案正确'), 'ac');
+  assert.equal(normalizeOriginVerdict('WJ'), 'pending');
+  assert.equal(normalizeOriginVerdict('In queue'), 'pending');
+  assert.equal(normalizeOriginVerdict('评测中…'), 'pending');
+  assert.equal(normalizeOriginVerdict('Wrong Answer'), 'fail');
+  assert.equal(normalizeOriginVerdict('TLE'), 'fail');
+
+  const langs = [
+    { id: '1', label: 'C (GCC)' },
+    { id: '5001', label: 'C++ 20 (gcc 12.2)' },
+    { id: '5055', label: 'Python (CPython 3.11)' },
+  ];
+  assert.equal(pickPreferredLangOption(langs, 'cpp', null, { cpp: ['C++ 20'] }).id, '5001');
+  assert.equal(pickPreferredLangOption(langs, 'cpp', '1', { cpp: ['C++ 20'] }).id, '1');
+  assert.equal(pickPreferredLangOption(langs, 'python', null, { python: ['Python'] }).id, '5055');
+});
+
+/* ---------------- 4. 五平台适配器解析与一键提交模拟 ---------------- */
+
+test('AtCoder 适配器：解析语言/CSRF/提交/判题结果', async () => {
+  const submitHtml = `
+    <form>
+      <input type="hidden" name="csrf_token" value="tok_ac_123" />
+      <select name="data.LanguageId">
+        <option value="5001">C++ 20 (gcc 12.2)</option>
+        <option value="5055">Python (CPython 3.11)</option>
+      </select>
+    </form>
+  `;
+  const meHtml = `
+    <table><tbody>
+      <tr>
+        <td><span class="label label-success">AC</span></td>
+        <td>14 ms</td><td>3500 KB</td>
+        <td><a href="/contests/abc300/submissions/987654">Detail</a></td>
+      </tr>
+    </tbody></table>
+  `;
+  const parsed = parseAtCoderSubmitPage(submitHtml);
+  assert.equal(parsed.csrf, 'tok_ac_123');
+  assert.equal(parsed.languages.length, 2);
+
+  const sub = parseAtCoderSubmissionsMe(meHtml, '987654');
+  assert.equal(sub.status, 'AC');
+  assert.equal(sub.timeMs, 14);
+  assert.equal(sub.final, true);
+
+  let postBody = '';
+  const mockFetch = async (url, init = {}) => {
+    if (init.method === 'POST') {
+      postBody = init.body;
+      return { ok: true, status: 200, url: 'https://atcoder.jp/contests/abc300/submissions/me', headers: new Headers(), text: async () => meHtml };
+    }
+    return { ok: true, status: 200, url, headers: new Headers(), text: async () => submitHtml };
+  };
+  const res = await atcoderAdapter.submit(
+    { contestId: 'abc300', problemIndex: 'abc300_a', langId: '5001', code: 'int main(){}' },
+    mockFetch,
+  );
+  assert.equal(res.ok, true);
+  assert.equal(res.data.submissionId, '987654');
+  assert.match(postBody, /csrf_token=tok_ac_123/);
+  assert.match(postBody, /data\.LanguageId=5001/);
+});
+
+test('Codeforces 适配器：解析提交页、检测 Cloudflare 挑战与判题表格', async () => {
+  const cfHtml = `
+    <meta name="X-Csrf-Token" content="cf_tok_99" />
+    <input type="hidden" name="ftaa" value="ftaa_val" />
+    <select name="programTypeId">
+      <option value="89">GNU G++20 (64 bit)</option>
+    </select>
+  `;
+  const parsed = parseCodeforcesSubmitPage(cfHtml);
+  assert.equal(parsed.csrf, 'cf_tok_99');
+  assert.equal(parsed.hidden.ftaa, 'ftaa_val');
+  assert.equal(parsed.languages[0].id, '89');
+
+  const statusHtml = `
+    <tr data-submission-id="24680" waiting="false">
+      <td><span class="submissionVerdictWrapper">Accepted</span></td>
+      <td>31 ms</td><td>1200 KB</td>
+    </tr>
+  `;
+  const row = parseCodeforcesStatusTable(statusHtml, '24680');
+  assert.equal(row.status, 'Accepted');
+  assert.equal(row.final, true);
+
+  // 遇 Cloudflare 挑战时返回 needUser: 'captcha'（绝不绕过）
+  const challengeFetch = async (url) => ({
+    ok: false,
+    status: 403,
+    url,
+    headers: new Headers({ 'cf-mitigated': 'challenge' }),
+    text: async () => '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>',
+  });
+  const blocked = await codeforcesAdapter.submit(
+    { contestId: '1000', problemIndex: 'A', code: 'int main(){}' },
+    challengeFetch,
+  );
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.needUser, 'captcha');
+  assert.equal(detectCaptchaOrChallenge('<div class="cf-turnstile"></div>'), 'captcha');
+});
+
+test('牛客适配器：解析页面信息、直接提交与 iframe 回退', async () => {
+  const ncHtml = `
+    <script>
+      window.pageInfo = { questionId: 556677, tagId: 4, selfType: 2, contestId: 141882, isLogin: true, token: "nc_tok_123456" };
+    </script>
+  `;
+  const info = parseNowCoderPageInfo(ncHtml);
+  assert.equal(info.questionId, '556677');
+  assert.equal(info.contestId, '141882');
+  assert.equal(info.loggedIn, true);
+
+  const mockFetch = async (url, init = {}) => {
+    if (init.method === 'POST') {
+      return { ok: true, status: 200, headers: new Headers(), json: async () => ({ code: 0, data: { submissionId: '88001' } }) };
+    }
+    return { ok: true, status: 200, url, headers: new Headers(), text: async () => ncHtml };
+  };
+  const res = await nowcoderAdapter.submit(
+    { statementUrl: 'https://ac.nowcoder.com/acm/contest/141882/A', contestId: '141882', code: 'int main(){}' },
+    mockFetch,
+  );
+  assert.equal(res.ok, true);
+  assert.equal(res.data.submissionId, '88001');
+
+  const st = normalizeNowCoderJudgeStatus({ status: 5, judgeReplyDesc: '答案正确', timeConsumption: 12, memoryConsumption: 1024 });
+  assert.equal(st.final, true);
+  assert.equal(st.status, '答案正确');
+});
+
+test('洛谷适配器：解析 CSRF/lentille 上下文、提交与记录状态', async () => {
+  const lgHtml = `
+    <meta name="csrf-token" content="lg_csrf_abc" />
+    <script id="lentille-context" type="application/json">{"user":{"uid":123},"data":{"problem":{"acceptLanguages":[28,7]}}}</script>
+  `;
+  const parsed = parseLuoguProblemPage(lgHtml);
+  assert.equal(parsed.csrf, 'lg_csrf_abc');
+  assert.equal(parsed.loggedIn, true);
+  assert.deepEqual(parsed.languages.map((l) => l.id), ['28', '7']);
+
+  const mockFetch = async (url, init = {}) => {
+    if (init.method === 'POST') {
+      return { ok: true, status: 200, headers: new Headers(), json: async () => ({ rid: 991122 }) };
+    }
+    return { ok: true, status: 200, url, headers: new Headers(), text: async () => lgHtml };
+  };
+  const res = await luoguAdapter.submit(
+    { problemId: 'B2175', problemIndex: 'B2175', code: 'int main(){}', langId: '28' },
+    mockFetch,
+  );
+  assert.equal(res.ok, true);
+  assert.equal(res.data.submissionId, '991122');
+
+  const rec = normalizeLuoguRecord({ id: 991122, status: 12, time: 25, memory: 800 });
+  assert.equal(rec.status, 'Accepted');
+  assert.equal(rec.final, true);
+});
