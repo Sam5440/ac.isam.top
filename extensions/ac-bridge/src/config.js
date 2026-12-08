@@ -3,7 +3,7 @@
  * 由 test/origin-bridge.test.mjs 自动守卫校验）。
  */
 
-export const EXTENSION_VERSION = '1.1.0';
+export const EXTENSION_VERSION = '1.2.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 

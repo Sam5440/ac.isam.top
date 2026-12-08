@@ -37,9 +37,11 @@ import {
   BRIDGE_TYPES,
   createBridgeMessage,
   describeCaptchaState,
+  describeExtensionVersionDiff,
   EXTENSION_DOWNLOAD_PATH,
   EXTENSION_LOCAL_DIR,
   isBridgeMessage,
+  LATEST_EXTENSION_VERSION,
   normalizeCaptchaState,
   normalizeOriginEmbed,
   normalizeOriginVerdict,
@@ -561,6 +563,7 @@ export default function OriginPanel({
       const res = await sendRequest(BRIDGE_TYPES.FILL_FRAME, {
         platform,
         problemId,
+        problemIndex: urls.problemIndex,
         langId: selectedLangId || null,
         siteLang,
         langHints: originSpec?.langHints || {},
@@ -623,6 +626,11 @@ export default function OriginPanel({
     window.open(urls.submitUrl || urls.statementUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const versionDiff = useMemo(
+    () => (bridge ? describeExtensionVersionDiff(bridge.version, LATEST_EXTENSION_VERSION) : null),
+    [bridge],
+  );
+
   if (!cfg.enabled || !urls.statementUrl) return null;
 
   const iframeHeight = expanded ? Math.max(1080, customHeight || cfg.height) : customHeight || cfg.height;
@@ -634,6 +642,7 @@ export default function OriginPanel({
       data-platform={platform}
       data-problem-id={problemId}
       data-bridge-ready={bridge ? 'true' : 'false'}
+      data-bridge-version-status={versionDiff?.status || 'none'}
       data-frame-platform={framePlatform || ''}
       data-captcha-state={
         normalizeCaptchaState(captcha).present
@@ -655,10 +664,25 @@ export default function OriginPanel({
                 {urls.label}
               </Badge>
               {bridge ? (
-                <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="size-3" />
-                  扩展已连接 v{bridge.version || '1.0.0'}
-                </Badge>
+                versionDiff?.hasUpdate ? (
+                  <Badge
+                    data-ext-version-diff="outdated"
+                    title={versionDiff.detail}
+                    className="gap-1 border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                  >
+                    <AlertTriangle className="size-3" />
+                    扩展 {versionDiff.label}（有更新）
+                  </Badge>
+                ) : (
+                  <Badge
+                    data-ext-version-diff={versionDiff?.status || 'current'}
+                    title={versionDiff?.detail}
+                    className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                  >
+                    <CheckCircle2 className="size-3" />
+                    扩展已连接 {versionDiff?.label || `v${bridge.version || '1.0.0'}`}
+                  </Badge>
+                )
               ) : probeDone ? (
                 <Badge variant="outline" className="text-muted-foreground gap-1">
                   <Puzzle className="size-3" />
@@ -853,6 +877,38 @@ export default function OriginPanel({
               rows={7}
               className="bg-background w-full rounded-md border p-2.5 font-mono text-xs leading-relaxed outline-none focus:border-primary/60"
             />
+          </div>
+        ) : null}
+
+        {versionDiff?.hasUpdate ? (
+          <div
+            role="status"
+            data-ext-update-banner="true"
+            className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-900 dark:text-amber-200"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2 font-medium">
+                <AlertTriangle className="size-3.5 shrink-0" />
+                <span>{versionDiff.detail}</span>
+              </div>
+              <a
+                href={EXTENSION_DOWNLOAD_PATH}
+                download="ac-bridge-extension.zip"
+                className="border-amber-600/30 bg-background text-foreground hover:bg-muted inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+              >
+                <Download className="size-3.5" />
+                下载最新版 v{versionDiff.latest}
+              </a>
+            </div>
+            {versionDiff.changes.length > 0 ? (
+              <ul className="list-inside list-disc space-y-0.5 text-[11px] opacity-90">
+                {versionDiff.changes.map((item) => (
+                  <li key={item.version}>
+                    <span className="font-mono font-medium">v{item.version}</span>：{item.summary}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         ) : null}
 

@@ -32,15 +32,52 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
  * 可选在 submit=true 时点击原站提交按钮（绝不绕过任何验证码）。
  */
 function mainWorldFillEditor(payload) {
-  const { code, langId, langLabel, siteLang, langHints, triggerSubmit } = payload || {};
-  const result = { ok: false, editorKind: null, langChanged: false, submitted: false, error: null };
+  const { code, langId, langLabel, problemIndex, siteLang, langHints, triggerSubmit } = payload || {};
+  const result = { ok: false, editorKind: null, langChanged: false, submitted: false, filled: false, needUser: null, error: null };
 
-  // 如果存在验证码，禁止自动点击提交，交由用户手动处理
-  const hasCaptcha = Boolean(
-    document.querySelector(
-      'iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile, .g-recaptcha, .h-captcha, .geetest_holder, #challenge-form, #cf-challenge-form, #captcha',
-    ),
-  );
+  // 检查是否存在尚未通过的人机验证：若用户已在可见内嵌页中手动通过（token 已生成），不再误拦；
+  // 绝不自动点击、求解或绕过任何验证码。
+  const hasToken = (selector) =>
+    Array.from(document.querySelectorAll(selector)).some((el) => String(el?.value ?? el?.textContent ?? '').trim().length > 0);
+  const hasUnpassedCaptcha = () => {
+    if (document.querySelector('#challenge-form, #cf-challenge-form')) return true;
+    if (
+      document.querySelector(
+        'iframe[src*="challenges.cloudflare.com"], iframe[src*="turnstile"], .cf-turnstile, #cf-turnstile, .cf-challenge[data-sitekey], .cf-challenge',
+      ) &&
+      !hasToken('input[name="cf-turnstile-response"]')
+    ) {
+      return true;
+    }
+    if (document.querySelector('iframe[src*="recaptcha"], .g-recaptcha') && !hasToken('textarea[name="g-recaptcha-response"]')) {
+      return true;
+    }
+    if (document.querySelector('iframe[src*="hcaptcha"], .h-captcha') && !hasToken('textarea[name="h-captcha-response"]')) {
+      return true;
+    }
+    if (document.querySelector('.geetest_holder, .geetest_panel, #captcha') && !hasToken('input[name="geetest_challenge"]')) {
+      return true;
+    }
+    return false;
+  };
+  const unpassedCaptcha = hasUnpassedCaptcha();
+
+  // 0. AtCoder 提交页如存在题目下拉框，先同步目标题号
+  if (problemIndex) {
+    const taskSelect = document.querySelector('select[name="data.TaskScreenName"]');
+    if (taskSelect) {
+      const opt = Array.from(taskSelect.options).find((o) => String(o.value) === String(problemIndex));
+      if (opt && taskSelect.value !== opt.value) {
+        taskSelect.value = opt.value;
+        taskSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        if (window.jQuery) {
+          try {
+            window.jQuery(taskSelect).trigger('change');
+          } catch {}
+        }
+      }
+    }
+  }
 
   // 1. 尝试切换语言下拉框（标准 <select>）
   const selects = Array.from(document.querySelectorAll('select'));
@@ -159,11 +196,14 @@ function mainWorldFillEditor(payload) {
     result.error = '当前内嵌网页中未检测到代码输入框（可能尚未加载完或当前处于纯题面视图）';
     return result;
   }
+  result.filled = true;
 
-  // 3. 如被显式要求触发提交（仅限无验证码场景）
+  // 3. 如被显式要求触发提交（仅限无待完成验证码场景）
   if (triggerSubmit) {
-    if (hasCaptcha) {
-      result.error = '检测到人机验证，请在下方内嵌页面手动完成验证并提交';
+    if (unpassedCaptcha) {
+      result.ok = false;
+      result.needUser = 'captcha';
+      result.error = '已填入代码，但检测到尚未通过的人机验证，请在下方内嵌页面完成验证后点击提交';
       return result;
     }
     const btns = Array.from(document.querySelectorAll('button, input[type="submit"], a.btn'));
@@ -184,16 +224,18 @@ function mainWorldFillEditor(payload) {
   return result;
 }
 
-async function pickOriginFrameId(tabId, platform) {
+async function pickOriginFrameId(tabId, platform, requirePath = null) {
   const frames = tabFrames.get(tabId);
   if (frames && frames.size > 0) {
-    // 优先匹配同平台且最近活跃的子帧
+    // 优先匹配同平台、满足路径要求且最近活跃的子帧
     let best = null;
     for (const [fid, info] of frames.entries()) {
       if (platform && info.platform && info.platform !== platform) continue;
+      if (requirePath && !(info.url || '').includes(requirePath)) continue;
       if (!best || info.updatedAt > best.updatedAt) best = { fid, ...info };
     }
     if (best) return best.fid;
+    if (requirePath) return null;
     const any = [...frames.entries()].sort((a, b) => b[1].updatedAt - a[1].updatedAt)[0];
     if (any) return any[0];
   }
@@ -201,7 +243,7 @@ async function pickOriginFrameId(tabId, platform) {
 }
 
 async function fillOriginFrame(tabId, payload, triggerSubmit = false) {
-  const frameId = await pickOriginFrameId(tabId, payload?.platform);
+  const frameId = await pickOriginFrameId(tabId, payload?.platform, payload?.requireSubmitPath || null);
   if (frameId == null) {
     return {
       ok: false,
@@ -218,7 +260,12 @@ async function fillOriginFrame(tabId, payload, triggerSubmit = false) {
     const out = injected?.[0]?.result;
     if (!out) return { ok: false, error: '无法访问内嵌窗口脚本环境' };
     if (triggerSubmit && !out.submitted) {
-      return { ok: false, error: out.error || '未能在内嵌页面触发提交按钮' };
+      return {
+        ok: false,
+        needUser: out.needUser || null,
+        filled: Boolean(out.filled),
+        error: out.error || '未能在内嵌页面触发提交按钮',
+      };
     }
     return out;
   } catch (err) {

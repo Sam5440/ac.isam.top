@@ -227,64 +227,82 @@ export default async function ProblemPage({ params }) {
           </Card>
 
           {prob.statementMd && <SamplesSection platform={platform} samples={prob.samples} />}
-
-          <OriginPanel
-            platform={platform}
-            problemId={prob.id}
-            contestId={prob.contestId}
-            index={prob.index}
-            url={prob.url}
-          />
       </div>
 
-      {/* 元信息（整页模式下收进主列底部；侧栏模式下也在此展示移动端友好） */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm">题目信息</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3.5">
-            <MetaItem icon={Tag} label="题号">
-              <span className="font-mono text-sm">{prob.id}</span>
-            </MetaItem>
-            {contest ? (
-              <MetaItem icon={ExternalLink} label="所属比赛">
-                <Link
-                  href={`/contests/${platform}/${encodeURIComponent(String(contest.id))}`}
-                  className="text-primary line-clamp-2 underline-offset-4 hover:underline"
-                >
-                  {contest.titleZh || contest.title}
-                </Link>
-              </MetaItem>
-            ) : null}
-            {prob.timeLimitMs ? (
-              <MetaItem icon={Clock} label="时间限制">
-                {(prob.timeLimitMs / 1000).toFixed(prob.timeLimitMs % 1000 ? 1 : 0)} s
-              </MetaItem>
-            ) : null}
-            {prob.memoryLimitMb ? (
-              <MetaItem icon={MemoryStick} label="内存限制">
-                {prob.memoryLimitMb} MB
-              </MetaItem>
-            ) : null}
-          </CardContent>
-        </Card>
-
-        {prob.tags?.length > 0 && (
-          <Card>
+      {/* 题目信息与标签（宽屏双栏：题号/所属比赛一行、时间限制/内存限制一行；容器过窄自动缩为一栏） */}
+      <div className="@container">
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            prob.tags?.length > 0 ? '@[720px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''
+          }`}
+        >
+          <Card data-problem-meta-card="true" className="@container">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm">标签</CardTitle>
+              <CardTitle className="text-sm">题目信息</CardTitle>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-1.5">
-              {prob.tags.map((t) => (
-                <Badge key={t} variant="secondary" className="font-normal">
-                  {tagZh(t)}
-                </Badge>
-              ))}
+            <CardContent
+              data-problem-meta-grid="true"
+              className="grid grid-cols-1 gap-x-6 gap-y-3.5 @[420px]:grid-cols-2"
+            >
+              <div data-meta-field="id" className="min-w-0">
+                <MetaItem icon={Tag} label="题号">
+                  <span className="font-mono text-sm break-all">{prob.id}</span>
+                </MetaItem>
+              </div>
+              {contest ? (
+                <div data-meta-field="contest" className="min-w-0">
+                  <MetaItem icon={ExternalLink} label="所属比赛">
+                    <Link
+                      href={`/contests/${platform}/${encodeURIComponent(String(contest.id))}`}
+                      className="text-primary line-clamp-2 underline-offset-4 hover:underline"
+                    >
+                      {contest.titleZh || contest.title}
+                    </Link>
+                  </MetaItem>
+                </div>
+              ) : null}
+              {prob.timeLimitMs ? (
+                <div data-meta-field="time" className="min-w-0 @[420px]:col-start-1">
+                  <MetaItem icon={Clock} label="时间限制">
+                    {(prob.timeLimitMs / 1000).toFixed(prob.timeLimitMs % 1000 ? 1 : 0)} s
+                  </MetaItem>
+                </div>
+              ) : null}
+              {prob.memoryLimitMb ? (
+                <div data-meta-field="memory" className="min-w-0">
+                  <MetaItem icon={MemoryStick} label="内存限制">
+                    {prob.memoryLimitMb} MB
+                  </MetaItem>
+                </div>
+              ) : null}
             </CardContent>
           </Card>
-        )}
+
+          {prob.tags?.length > 0 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">标签</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-wrap gap-1.5">
+                {prob.tags.map((t) => (
+                  <Badge key={t} variant="secondary" className="font-normal">
+                    {tagZh(t)}
+                  </Badge>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
+
+      {/* 原站完整网页与站内提交：置于题目信息下方 */}
+      <OriginPanel
+        platform={platform}
+        problemId={prob.id}
+        contestId={prob.contestId}
+        index={prob.index}
+        url={prob.url}
+      />
 
       <p className="text-muted-foreground px-1 text-[11px] leading-5">
         题面与样例版权归 {p?.label} 及出题人所有；中文翻译由 AI 生成（

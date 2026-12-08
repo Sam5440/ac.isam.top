@@ -325,7 +325,8 @@ async function main() {
         .catch(() => {});
       await extPage.waitForTimeout(3000);
       await extPage.evaluate(() => {
-        document.querySelector('#origin-embed-panel')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        const meta = document.querySelector('[data-problem-meta-card="true"]');
+        (meta || document.querySelector('#origin-embed-panel'))?.scrollIntoView({ behavior: 'instant', block: 'start' });
       });
       await shot(extPage, '26-problem-origin-embed.png', { wait: 800 });
     } finally {

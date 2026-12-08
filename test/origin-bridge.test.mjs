@@ -15,20 +15,28 @@ import {
   BRIDGE_NS,
   BRIDGE_TYPES,
   BRIDGE_VERSION,
+  compareSemver,
   createBridgeMessage,
   DEFAULT_ORIGIN_EMBED,
+  describeExtensionVersionDiff,
+  EXTENSION_RELEASE_NOTES,
   isBridgeMessage,
+  LATEST_EXTENSION_VERSION,
   normalizeOriginEmbed,
   normalizeOriginVerdict,
   pickPreferredLangOption,
 } from '../lib/origin-bridge.mjs';
 import { ADAPTERS } from '../extensions/ac-bridge/src/adapters/index.js';
-import { PLATFORM_SPECS, platformByHostname } from '../extensions/ac-bridge/src/config.js';
+import { EXTENSION_VERSION, PLATFORM_SPECS, platformByHostname } from '../extensions/ac-bridge/src/config.js';
 import { atcoderAdapter, parseAtCoderSubmissionsMe, parseAtCoderSubmitPage } from '../extensions/ac-bridge/src/adapters/atcoder.js';
 import { codeforcesAdapter, parseCodeforcesStatusTable, parseCodeforcesSubmitPage } from '../extensions/ac-bridge/src/adapters/codeforces.js';
 import { nowcoderAdapter, normalizeNowCoderJudgeStatus, parseNowCoderPageInfo } from '../extensions/ac-bridge/src/adapters/nowcoder.js';
 import { luoguAdapter, normalizeLuoguRecord, parseLuoguProblemPage } from '../extensions/ac-bridge/src/adapters/luogu.js';
-import { detectCaptchaOrChallenge } from '../extensions/ac-bridge/src/adapters/html-utils.js';
+import {
+  detectBlockingChallenge,
+  detectCaptchaOrChallenge,
+  detectSubmitFormCaptcha,
+} from '../extensions/ac-bridge/src/adapters/html-utils.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXT_DIR = path.join(ROOT, 'extensions', 'ac-bridge');
@@ -64,6 +72,38 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   for (const domain of domains) {
     assert.ok(ruleDomains.includes(domain), `rules/frame-headers.json requestDomains 缺少 ${domain}`);
   }
+
+  // 三端扩展版本号严格一致（防站点与扩展版本声明漂移）
+  assert.equal(manifest.version, EXTENSION_VERSION, 'manifest.json 与 config.js 版本不一致');
+  assert.equal(manifest.version, LATEST_EXTENSION_VERSION, 'manifest.json 与 lib/origin-bridge.mjs 最新版本不一致');
+  assert.equal(EXTENSION_RELEASE_NOTES[0]?.version, LATEST_EXTENSION_VERSION, 'EXTENSION_RELEASE_NOTES 首位应与最新版本一致');
+});
+
+test('扩展版本比较与差异描述（outdated / current / ahead / unknown）', () => {
+  assert.equal(compareSemver('1.0.0', '1.2.0'), -1);
+  assert.equal(compareSemver('1.2.0', '1.2.0'), 0);
+  assert.equal(compareSemver('1.3.0', '1.2.0'), 1);
+  assert.equal(compareSemver('v1.1.0', '1.2.0'), -1);
+  assert.equal(compareSemver('', '1.2.0'), null);
+
+  const outdated = describeExtensionVersionDiff('1.0.0', '1.2.0');
+  assert.equal(outdated.status, 'outdated');
+  assert.equal(outdated.hasUpdate, true);
+  assert.match(outdated.label, /v1\.0\.0 → 最新 v1\.2\.0/);
+  assert.deepEqual(outdated.changes.map((c) => c.version), ['1.2.0', '1.1.0']);
+
+  const current = describeExtensionVersionDiff('1.2.0', '1.2.0');
+  assert.equal(current.status, 'current');
+  assert.equal(current.hasUpdate, false);
+  assert.deepEqual(current.changes, []);
+
+  const ahead = describeExtensionVersionDiff('2.0.0', '1.2.0');
+  assert.equal(ahead.status, 'ahead');
+  assert.equal(ahead.hasUpdate, false);
+
+  const unknown = describeExtensionVersionDiff(null, '1.2.0');
+  assert.equal(unknown.status, 'unknown');
+  assert.equal(unknown.hasUpdate, false);
 });
 
 test('platformByHostname: 共用域名的 CF Gym 按 /gym/ 路径区分', () => {
@@ -211,6 +251,110 @@ test('AtCoder 适配器：解析语言/CSRF/提交/判题结果', async () => {
   assert.equal(res.data.submissionId, '987654');
   assert.match(postBody, /csrf_token=tok_ac_123/);
   assert.match(postBody, /data\.LanguageId=5001/);
+});
+
+test('AtCoder 适配器：页头含 Turnstile 脚本但提交表单无验证组件时不误拦，直接提交成功', async () => {
+  const htmlWithGlobalTurnstileScript = `
+    <html>
+      <head>
+        <title>Submit - AtCoder</title>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+      </head>
+      <body>
+        <form action="/contests/abc300/submit" method="POST">
+          <input type="hidden" name="csrf_token" value="tok_ok" />
+          <select name="data.LanguageId"><option value="5001">C++ 20 (gcc 12.2)</option></select>
+          <textarea name="sourceCode"></textarea>
+        </form>
+      </body>
+    </html>
+  `;
+  const meHtmlWithScript = `
+    <html>
+      <head><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script></head>
+      <body><table><tbody><tr>
+        <td><span class="label label-success">AC</span></td>
+        <td><a href="/contests/abc300/submissions/112233">Detail</a></td>
+      </tr></tbody></table></body>
+    </html>
+  `;
+
+  assert.equal(detectBlockingChallenge(htmlWithGlobalTurnstileScript, 200, new Headers()), null);
+  assert.equal(detectSubmitFormCaptcha(htmlWithGlobalTurnstileScript, 'submit'), null);
+
+  const mockFetch = async (url, init = {}) => {
+    if (init.method === 'POST') {
+      return {
+        ok: true,
+        status: 200,
+        url: 'https://atcoder.jp/contests/abc300/submissions/me',
+        headers: new Headers(),
+        text: async () => meHtmlWithScript,
+      };
+    }
+    return { ok: true, status: 200, url, headers: new Headers(), text: async () => htmlWithGlobalTurnstileScript };
+  };
+
+  const res = await atcoderAdapter.submit(
+    { contestId: 'abc300', problemIndex: 'abc300_a', langId: '5001', code: 'int main(){}' },
+    mockFetch,
+  );
+  assert.equal(res.ok, true);
+  assert.equal(res.data.submissionId, '112233');
+});
+
+test('AtCoder 适配器：提交表单真含 .cf-challenge 组件时支持已验证内嵌页提交，未验证不绕过', async () => {
+  const htmlWithFormWidget = `
+    <html>
+      <head><title>Submit - AtCoder</title></head>
+      <body>
+        <form action="/contests/abc300/submit" method="POST">
+          <input type="hidden" name="csrf_token" value="tok_w" />
+          <select name="data.LanguageId"><option value="5001">C++ 20 (gcc 12.2)</option></select>
+          <div class="cf-challenge" data-sitekey="0x4AAA"></div>
+        </form>
+      </body>
+    </html>
+  `;
+  assert.equal(detectSubmitFormCaptcha(htmlWithFormWidget, 'submit'), 'captcha');
+
+  const getOnlyFetch = async (url) => ({
+    ok: true,
+    status: 200,
+    url,
+    headers: new Headers(),
+    text: async () => htmlWithFormWidget,
+  });
+
+  // 场景 A：用户已在内嵌页完成验证，submitInFrame 直接提交成功
+  const okRes = await atcoderAdapter.submit(
+    { contestId: 'abc300', problemIndex: 'abc300_a', langId: '5001', code: 'int main(){}' },
+    getOnlyFetch,
+    {
+      submitInFrame: async (opts) => {
+        assert.equal(opts.requireSubmitPath, '/contests/abc300/submit');
+        return { ok: true, submitted: true };
+      },
+    },
+  );
+  assert.equal(okRes.ok, true);
+
+  // 场景 B：验证尚未完成，返回 needUser: 'captcha'（绝不绕过）
+  const pendingRes = await atcoderAdapter.submit(
+    { contestId: 'abc300', problemIndex: 'abc300_a', langId: '5001', code: 'int main(){}' },
+    getOnlyFetch,
+    {
+      submitInFrame: async () => ({
+        ok: false,
+        needUser: 'captcha',
+        filled: true,
+        error: '已填入代码，请先完成验证',
+      }),
+    },
+  );
+  assert.equal(pendingRes.ok, false);
+  assert.equal(pendingRes.needUser, 'captcha');
+  assert.equal(pendingRes.filled, true);
 });
 
 test('Codeforces 适配器：解析提交页、检测 Cloudflare 挑战与判题表格', async () => {

@@ -7,7 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
+import { LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
 import { collectAllOriginDomains, findMissingOriginPlatforms } from '../lib/origin-platforms.mjs';
+import { EXTENSION_VERSION } from '../extensions/ac-bridge/src/config.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const EXT_DIR = path.join(ROOT, 'extensions', 'ac-bridge');
@@ -105,6 +107,11 @@ function validateParity() {
     throw new Error(`lib/origin-platforms.mjs 缺少以下平台注册：${missing.join(', ')}`);
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'manifest.json'), 'utf8'));
+  if (manifest.version !== EXTENSION_VERSION || manifest.version !== LATEST_EXTENSION_VERSION) {
+    throw new Error(
+      `扩展版本不一致：manifest.json=${manifest.version}, config.js=${EXTENSION_VERSION}, lib/origin-bridge.mjs=${LATEST_EXTENSION_VERSION}`,
+    );
+  }
   const rules = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'rules', 'frame-headers.json'), 'utf8'));
   const { domains, hostPatterns } = collectAllOriginDomains();
 

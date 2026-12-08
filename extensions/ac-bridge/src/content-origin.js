@@ -41,7 +41,7 @@
   function detectCaptchaInDoc() {
     return Boolean(
       document.querySelector(
-        'iframe[src*="challenges.cloudflare.com"], iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile, .g-recaptcha, .h-captcha, .geetest_holder, #challenge-form, #cf-challenge-form',
+        'iframe[src*="challenges.cloudflare.com"], iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], .cf-turnstile, .cf-challenge[data-sitekey], .cf-challenge, .g-recaptcha, .h-captcha, .geetest_holder, #challenge-form, #cf-challenge-form',
       ),
     );
   }
@@ -52,17 +52,23 @@
    */
   function collectCaptchaSnapshot() {
     const widgets = [];
-    if (document.querySelector('iframe[src*="challenges.cloudflare.com"], .cf-turnstile, #cf-turnstile')) {
+    if (
+      document.querySelector(
+        'iframe[src*="challenges.cloudflare.com"], .cf-turnstile, #cf-turnstile, .cf-challenge[data-sitekey], .cf-challenge',
+      )
+    ) {
       widgets.push('cf-turnstile');
     }
     if (document.querySelector('iframe[src*="recaptcha"], .g-recaptcha')) widgets.push('g-recaptcha');
     if (document.querySelector('iframe[src*="hcaptcha"], .h-captcha')) widgets.push('h-captcha');
     if (document.querySelector('.geetest_holder, .geetest_panel, [class*="geetest_panel"]')) widgets.push('geetest');
 
-    const token = document.querySelector(
-      'input[name="cf-turnstile-response"], textarea[name="g-recaptcha-response"], textarea[name="h-captcha-response"], input[name="geetest_challenge"]',
+    const tokens = Array.from(
+      document.querySelectorAll(
+        'input[name="cf-turnstile-response"], textarea[name="g-recaptcha-response"], textarea[name="h-captcha-response"], input[name="geetest_challenge"]',
+      ),
     );
-    const tokenText = String(token?.value ?? token?.textContent ?? '').trim();
+    const hasToken = tokens.some((el) => String(el?.value ?? el?.textContent ?? '').trim().length > 0);
 
     return {
       url: location.href,
@@ -74,7 +80,7 @@
           '#pageContent, .problem-statement, .problemindexholder, .ttypography, form[action*="/submit"], .ace_editor, .CodeMirror, .cm-editor, textarea[name="source"], textarea[name="sourceCode"], .nc-post-content, .lfe-form',
         ),
       ),
-      hasToken: tokenText.length > 0,
+      hasToken,
     };
   }
 

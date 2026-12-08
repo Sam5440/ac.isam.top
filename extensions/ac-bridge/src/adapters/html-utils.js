@@ -98,11 +98,59 @@ export function detectCaptchaOrChallenge(html, status = 200, headers = null) {
     return 'captcha';
   }
   if (
-    /challenges\.cloudflare\.com\/turnstile|cf-turnstile|g-recaptcha|h-captcha|geetest|captcha-box|tcaptcha/i.test(html)
+    /challenges\.cloudflare\.com\/turnstile|cf-turnstile|cf-challenge|g-recaptcha|h-captcha|geetest|captcha-box|tcaptcha/i.test(html)
   ) {
     return 'captcha';
   }
   return null;
+}
+
+/**
+ * 探测响应是否为整页拦截挑战（如 Cloudflare 403 / cf-mitigated / Just a moment 拦截页），
+ * 区分「页面脚本引入了 Turnstile SDK」与「请求确实被挑战页拦截」。
+ */
+export function detectBlockingChallenge(html, status = 200, headers = null) {
+  const cfMitigated = headers?.get?.('cf-mitigated') || '';
+  if (/challenge/i.test(cfMitigated)) return 'captcha';
+  if (status === 403 && /cloudflare|cf-chl|challenges\.cloudflare\.com|turnstile/i.test(html)) {
+    return 'captcha';
+  }
+  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] || '';
+  if (/just a moment|attention required|checking your browser/i.test(title)) {
+    return 'captcha';
+  }
+  if (/id=["'](?:challenge-form|cf-challenge-form)["']|class=["'][^"']*cf-browser-verification/i.test(html)) {
+    return 'captcha';
+  }
+  return null;
+}
+
+/**
+ * 探测提交表单内部是否实际包含人机验证组件（而不是仅在页头/登录弹窗加载了验证脚本）。
+ */
+export function detectSubmitFormCaptcha(html, formActionHint = 'submit') {
+  const src = String(html || '');
+  const formRe = /<form\b([^>]*)>([\s\S]*?)<\/form>/gi;
+  const widgetRe =
+    /class=["'][^"']*\b(?:cf-turnstile|cf-challenge|g-recaptcha|h-captcha|geetest|captcha-box|tcaptcha)\b|id=["'][^"']*(?:cf-turnstile|cf-challenge|recaptcha|hcaptcha|geetest|captcha-box)|name=["'](?:cf-turnstile-response|g-recaptcha-response|h-captcha-response|geetest_challenge)["']|data-sitekey=["'][^"']+["']/i;
+
+  let m;
+  let matchedSubmitForm = false;
+  while ((m = formRe.exec(src))) {
+    const attrs = m[1] || '';
+    const body = m[2] || '';
+    const action = extractAttr(`<form ${attrs}>`, 'action') || '';
+    const isSubmitForm =
+      (formActionHint && action.toLowerCase().includes(String(formActionHint).toLowerCase())) ||
+      /name=["'](?:data\.LanguageId|sourceCode|programTypeId)["']/i.test(body);
+    if (!isSubmitForm) continue;
+    matchedSubmitForm = true;
+    if (widgetRe.test(body)) return 'captcha';
+  }
+
+  // 如果存在明确的提交表单且表单内不含验证组件，则不误判为需要人机验证
+  if (matchedSubmitForm) return null;
+  return widgetRe.test(src) ? 'captcha' : null;
 }
 
 export function pickLanguageFromList(languages, langId, siteLang = 'cpp', hints = {}) {

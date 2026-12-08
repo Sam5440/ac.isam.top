@@ -32,6 +32,75 @@ async function testWithoutExtension() {
     assert.match(panelText, /extensions\/ac-bridge/);
     assert.match(panelText, /复制代码去原站提交/);
 
+    // 需求：原题面板应位于「题目信息」下方，且「题目信息」宽屏双栏（题号+所属比赛一行，时间+内存一行），窄屏缩为一栏
+    const layoutWide = await page.evaluate(() => {
+      const metaCard = document.querySelector('[data-problem-meta-card="true"]');
+      const originPanel = document.querySelector('[data-origin-panel="true"]');
+      const fId = document.querySelector('[data-meta-field="id"]')?.getBoundingClientRect();
+      const fContest = document.querySelector('[data-meta-field="contest"]')?.getBoundingClientRect();
+      const fTime = document.querySelector('[data-meta-field="time"]')?.getBoundingClientRect();
+      const fMem = document.querySelector('[data-meta-field="memory"]')?.getBoundingClientRect();
+      return {
+        metaBottom: metaCard?.getBoundingClientRect().bottom ?? null,
+        originTop: originPanel?.getBoundingClientRect().top ?? null,
+        fId,
+        fContest,
+        fTime,
+        fMem,
+      };
+    });
+    assert.ok(
+      layoutWide.metaBottom != null && layoutWide.originTop != null && layoutWide.originTop >= layoutWide.metaBottom - 2,
+      `原题面板应位于题目信息下方（metaBottom=${layoutWide.metaBottom}, originTop=${layoutWide.originTop}）`,
+    );
+    assert.ok(
+      Math.abs(layoutWide.fId.top - layoutWide.fContest.top) < 8 && layoutWide.fContest.left > layoutWide.fId.left,
+      '宽屏下题号与所属比赛应在同一行双栏显示',
+    );
+    assert.ok(
+      Math.abs(layoutWide.fTime.top - layoutWide.fMem.top) < 8 &&
+        layoutWide.fMem.left > layoutWide.fTime.left &&
+        layoutWide.fTime.top > layoutWide.fId.top,
+      '宽屏下时间限制与内存限制应在第二行双栏显示',
+    );
+
+    // 窄屏（360px）自动缩为一栏
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.waitForTimeout(200);
+    const layoutNarrow = await page.evaluate(() => ({
+      fId: document.querySelector('[data-meta-field="id"]')?.getBoundingClientRect(),
+      fContest: document.querySelector('[data-meta-field="contest"]')?.getBoundingClientRect(),
+      fTime: document.querySelector('[data-meta-field="time"]')?.getBoundingClientRect(),
+      fMem: document.querySelector('[data-meta-field="memory"]')?.getBoundingClientRect(),
+    }));
+    assert.ok(
+      layoutNarrow.fContest.top > layoutNarrow.fId.top + 8 &&
+        layoutNarrow.fTime.top > layoutNarrow.fContest.top + 8 &&
+        layoutNarrow.fMem.top > layoutNarrow.fTime.top + 8,
+      '宽度不足时题目信息应自动缩为一栏',
+    );
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // 需求：网页应比较当前扩展版本与最新版本差异（模拟旧版 v1.0.0 READY 握手）
+    await page.evaluate(() => {
+      window.postMessage(
+        {
+          ns: 'ac-bridge',
+          v: 1,
+          type: 'READY',
+          payload: { impl: 'extension', version: '1.0.0', caps: ['frame', 'submit'], platforms: ['nowcoder'], cookieCompat: true },
+        },
+        window.location.origin,
+      );
+    });
+    const updateBanner = panel.locator('[data-ext-update-banner="true"]');
+    await updateBanner.waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await panel.getAttribute('data-bridge-version-status'), 'outdated');
+    const bannerText = await updateBanner.textContent();
+    assert.match(bannerText, /v1\.0\.0/);
+    assert.match(bannerText, /v1\.2\.0/);
+    assert.match(bannerText, /v1\.1\.0/);
+
     // /settings#origin 映射到编程分区并显示全部五平台
     await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
     const sec = page.locator('#origin-embed');
@@ -94,7 +163,8 @@ async function testWithRealExtension() {
       { timeout: 10000 },
     );
     const panelText = await panel.textContent();
-    assert.match(panelText, /扩展已连接 v1\./);
+    assert.match(panelText, /扩展已连接 v1\.2\.0/);
+    assert.equal(await panel.getAttribute('data-bridge-version-status'), 'current');
 
     // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe
     await page.waitForTimeout(1200);
