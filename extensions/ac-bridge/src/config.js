@@ -1,17 +1,27 @@
 /**
- * 扩展侧平台注册表与默认设置（与仓库 lib/origin-platforms.mjs 保持严格对齐，
+ * 薄原语扩展配置与域名白名单（与仓库 lib/origin-platforms.mjs 严格对齐，
  * 由 test/origin-bridge.test.mjs 自动守卫校验）。
+ *
+ * 合规说明：
+ * - 扩展自身不执行任何远程代码，仅提供固定、有限的能力原语（FETCH / FILL_FRAME / SNAPSHOT / COOKIES）；
+ * - 生产商店包（`npm run ext:pack:store`）会自动将 STORE_BUILD 置为 true，
+ *   移除 localhost 权限，并将 Cookie SameSite 兼容默认关闭（需用户主动开启）。
  */
 
-export const EXTENSION_VERSION = '1.2.0';
+export const EXTENSION_VERSION = '2.0.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
+export const STORE_BUILD = false;
 
-export const ALLOWED_SITE_ORIGINS = [
-  'https://ac.yslsy.top',
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-];
+export const ALLOWED_FETCH_METHODS = new Set(['GET', 'POST']);
+export const ALLOWED_FETCH_REQUEST_HEADERS = new Set([
+  'accept',
+  'accept-language',
+  'content-type',
+  'x-csrf-token',
+  'x-requested-with',
+]);
+export const EXPOSED_RESPONSE_HEADERS = ['content-type', 'cf-mitigated', 'location'];
 
 export const PLATFORM_SPECS = {
   atcoder: {
@@ -21,10 +31,6 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['atcoder.jp'],
     sessionCookies: ['REVEL_SESSION'],
     origin: 'https://atcoder.jp',
-    langHints: {
-      cpp: ['C++ 23 (gcc', 'C++ 20 (gcc', 'C++23', 'C++20', 'C++ (GCC', 'C++'],
-      python: ['PyPy 3', 'Python (CPython', 'Python (PyPy', 'Python3', 'Python'],
-    },
   },
   codeforces: {
     id: 'codeforces',
@@ -33,10 +39,6 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['codeforces.com', '.codeforces.com'],
     sessionCookies: ['JSESSIONID', 'X-User-Sha1', 'X-User', '39ce7', 'RCPC'],
     origin: 'https://codeforces.com',
-    langHints: {
-      cpp: ['GNU G++23', 'GNU G++20', 'GNU G++17', 'C++23', 'C++20', 'C++17', 'C++'],
-      python: ['PyPy 3-64', 'PyPy 3', 'Python 3', 'Python'],
-    },
   },
   'cf-gyms': {
     id: 'cf-gyms',
@@ -45,10 +47,6 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['codeforces.com', '.codeforces.com'],
     sessionCookies: ['JSESSIONID', 'X-User-Sha1', 'X-User', '39ce7', 'RCPC'],
     origin: 'https://codeforces.com',
-    langHints: {
-      cpp: ['GNU G++23', 'GNU G++20', 'GNU G++17', 'C++23', 'C++20', 'C++17', 'C++'],
-      python: ['PyPy 3-64', 'PyPy 3', 'Python 3', 'Python'],
-    },
   },
   nowcoder: {
     id: 'nowcoder',
@@ -57,10 +55,6 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['nowcoder.com', '.nowcoder.com', 'ac.nowcoder.com'],
     sessionCookies: ['NOWCODERUID', 'NOWCODERCLINETID', 't', 'acw_tc'],
     origin: 'https://ac.nowcoder.com',
-    langHints: {
-      cpp: ['C++20', 'C++17', 'C++14', 'C++11', 'C++(clang', 'C++', 'G++'],
-      python: ['Python 3', 'Python3', 'PyPy 3', 'PyPy3', 'Python'],
-    },
   },
   luogu: {
     id: 'luogu',
@@ -69,15 +63,11 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['luogu.com.cn', '.luogu.com.cn', 'www.luogu.com.cn'],
     sessionCookies: ['__client_id', '_uid', 'C3VK'],
     origin: 'https://www.luogu.com.cn',
-    langHints: {
-      cpp: ['C++20', 'C++17', 'C++14 (GCC 9)', 'C++14', 'C++'],
-      python: ['Python 3', 'PyPy 3', 'Python'],
-    },
   },
 };
 
 export const DEFAULT_EXT_SETTINGS = {
-  cookieCompat: true,
+  cookieCompat: !STORE_BUILD,
   cookiePlatforms: {
     atcoder: true,
     codeforces: true,
@@ -93,7 +83,11 @@ export function isAllowedSiteUrl(url) {
   try {
     const u = new URL(url);
     if (u.origin === 'https://ac.yslsy.top') return true;
-    if ((u.hostname === 'localhost' || u.hostname === '127.0.0.1') && (u.protocol === 'http:' || u.protocol === 'https:')) {
+    if (
+      !STORE_BUILD &&
+      (u.hostname === 'localhost' || u.hostname === '127.0.0.1') &&
+      (u.protocol === 'http:' || u.protocol === 'https:')
+    ) {
       return true;
     }
     return false;
@@ -103,11 +97,34 @@ export function isAllowedSiteUrl(url) {
 }
 
 /**
+ * 校验扩展 FETCH 原语的目标 URL 是否在受信任的 OJ 域名白名单内（含用户显式授权的自定义域名）。
+ * 严格限制仅允许 https 协议，杜绝任意 URL 代理滥用。
+ */
+export function isAllowedOriginRequestUrl(url, customDomains = []) {
+  if (!url) return false;
+  try {
+    const u = new URL(String(url));
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    for (const spec of Object.values(PLATFORM_SPECS)) {
+      if (spec.domains.some((d) => host === d || host.endsWith(`.${d}`))) {
+        return true;
+      }
+    }
+    const extras = Array.isArray(customDomains) ? customDomains : [];
+    for (const raw of extras) {
+      const d = String(raw || '').trim().toLowerCase();
+      if (d && (host === d || host.endsWith(`.${d}`))) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * 由主机名（可选带完整 URL）解析平台。
- *
- * Codeforces 与 CF Gym 共用 codeforces.com 域名，必须靠路径区分：
- * `/gym/…` 的题面、提交页与记录页都属于 cf-gyms，否则 CF Gym 题目会被
- * 误判成 codeforces（原站面板的「填码 / 一键提交」会挑错内嵌帧）。
+ * Codeforces 与 CF Gym 共用 codeforces.com 域名，按 `/gym/` 路径区分。
  */
 export function platformByHostname(hostname, url = '') {
   const host = String(hostname || '').toLowerCase();

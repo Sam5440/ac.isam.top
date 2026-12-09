@@ -26,17 +26,22 @@ import {
   normalizeOriginVerdict,
   pickPreferredLangOption,
 } from '../lib/origin-bridge.mjs';
-import { ADAPTERS } from '../extensions/ac-bridge/src/adapters/index.js';
-import { EXTENSION_VERSION, PLATFORM_SPECS, platformByHostname } from '../extensions/ac-bridge/src/config.js';
-import { atcoderAdapter, parseAtCoderSubmissionsMe, parseAtCoderSubmitPage } from '../extensions/ac-bridge/src/adapters/atcoder.js';
-import { codeforcesAdapter, parseCodeforcesStatusTable, parseCodeforcesSubmitPage } from '../extensions/ac-bridge/src/adapters/codeforces.js';
-import { nowcoderAdapter, normalizeNowCoderJudgeStatus, parseNowCoderPageInfo } from '../extensions/ac-bridge/src/adapters/nowcoder.js';
-import { luoguAdapter, normalizeLuoguRecord, parseLuoguProblemPage } from '../extensions/ac-bridge/src/adapters/luogu.js';
+import { WEB_ADAPTERS, createBridgeFetch } from '../lib/origin-adapters/index.mjs';
+import {
+  EXTENSION_VERSION,
+  isAllowedOriginRequestUrl,
+  PLATFORM_SPECS,
+  platformByHostname,
+} from '../extensions/ac-bridge/src/config.js';
+import { atcoderAdapter, parseAtCoderSubmissionsMe, parseAtCoderSubmitPage } from '../lib/origin-adapters/atcoder.mjs';
+import { codeforcesAdapter, parseCodeforcesStatusTable, parseCodeforcesSubmitPage } from '../lib/origin-adapters/codeforces.mjs';
+import { nowcoderAdapter, normalizeNowCoderJudgeStatus, parseNowCoderPageInfo } from '../lib/origin-adapters/nowcoder.mjs';
+import { luoguAdapter, normalizeLuoguRecord, parseLuoguProblemPage } from '../lib/origin-adapters/luogu.mjs';
 import {
   detectBlockingChallenge,
   detectCaptchaOrChallenge,
   detectSubmitFormCaptcha,
-} from '../extensions/ac-bridge/src/adapters/html-utils.js';
+} from '../lib/origin-adapters/html-utils.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EXT_DIR = path.join(ROOT, 'extensions', 'ac-bridge');
@@ -59,10 +64,10 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   for (const p of PLATFORMS) {
     assert.ok(ORIGIN_PLATFORMS[p.id], `lib/origin-platforms.mjs 缺少平台 ${p.id}`);
     assert.ok(PLATFORM_SPECS[p.id], `extensions/ac-bridge/src/config.js 缺少平台 ${p.id}`);
-    assert.ok(ADAPTERS[p.id], `extensions/ac-bridge/src/adapters/index.js 缺少平台 ${p.id} 的适配器`);
-    assert.equal(typeof ADAPTERS[p.id].getLanguages, 'function', `${p.id} 适配器缺少 getLanguages`);
-    assert.equal(typeof ADAPTERS[p.id].submit, 'function', `${p.id} 适配器缺少 submit`);
-    assert.equal(typeof ADAPTERS[p.id].pollVerdict, 'function', `${p.id} 适配器缺少 pollVerdict`);
+    assert.ok(WEB_ADAPTERS[p.id], `lib/origin-adapters/index.mjs 缺少网页端平台 ${p.id} 的适配器`);
+    assert.equal(typeof WEB_ADAPTERS[p.id].getLanguages, 'function', `${p.id} 网页端适配器缺少 getLanguages`);
+    assert.equal(typeof WEB_ADAPTERS[p.id].submit, 'function', `${p.id} 网页端适配器缺少 submit`);
+    assert.equal(typeof WEB_ADAPTERS[p.id].pollVerdict, 'function', `${p.id} 网页端适配器缺少 pollVerdict`);
   }
 
   for (const pattern of hostPatterns) {
@@ -77,6 +82,33 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   assert.equal(manifest.version, EXTENSION_VERSION, 'manifest.json 与 config.js 版本不一致');
   assert.equal(manifest.version, LATEST_EXTENSION_VERSION, 'manifest.json 与 lib/origin-bridge.mjs 最新版本不一致');
   assert.equal(EXTENSION_RELEASE_NOTES[0]?.version, LATEST_EXTENSION_VERSION, 'EXTENSION_RELEASE_NOTES 首位应与最新版本一致');
+  assert.equal(fs.existsSync(path.join(EXT_DIR, 'src', 'adapters')), false, '薄原语扩展不应再包含各平台适配器目录');
+  assert.equal(fs.existsSync(path.join(EXT_DIR, 'src', 'captcha.js')), false, '薄原语扩展不应再包含 captcha 判定逻辑');
+});
+
+test('薄原语安全边界：FETCH 严格白名单与 createBridgeFetch 封装', async () => {
+  assert.equal(isAllowedOriginRequestUrl('https://atcoder.jp/contests/abc300/submit'), true);
+  assert.equal(isAllowedOriginRequestUrl('https://codeforces.com/contest/1000/submit'), true);
+  assert.equal(isAllowedOriginRequestUrl('https://ac.nowcoder.com/acm/contest/141882/A'), true);
+  assert.equal(isAllowedOriginRequestUrl('https://www.luogu.com.cn/problem/B2175'), true);
+  assert.equal(isAllowedOriginRequestUrl('http://atcoder.jp/contests/abc300/submit'), false, '禁止明文 HTTP');
+  assert.equal(isAllowedOriginRequestUrl('https://evil.example.com/steal'), false, '禁止未授权域名');
+  assert.equal(isAllowedOriginRequestUrl('https://vjudge.net/problem/1', ['vjudge.net']), true, '支持用户授权的自定义域名');
+
+  const calls = [];
+  const bridgeFetch = createBridgeFetch(async (type, payload) => {
+    calls.push({ type, payload });
+    return {
+      ok: true,
+      data: { status: 200, url: payload.url, headers: { 'content-type': 'text/html' }, text: '{"ok":1}' },
+    };
+  }, 'atcoder');
+  const res = await bridgeFetch('https://atcoder.jp/contests/abc300/submit', { method: 'GET' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].type, BRIDGE_TYPES.FETCH);
+  assert.equal(res.ok, true);
+  assert.equal(res.headers.get('content-type'), 'text/html');
+  assert.deepEqual(await res.json(), { ok: 1 });
 });
 
 test('扩展版本比较与差异描述（outdated / current / ahead / unknown）', () => {
@@ -86,22 +118,22 @@ test('扩展版本比较与差异描述（outdated / current / ahead / unknown�
   assert.equal(compareSemver('v1.1.0', '1.2.0'), -1);
   assert.equal(compareSemver('', '1.2.0'), null);
 
-  const outdated = describeExtensionVersionDiff('1.0.0', '1.2.0');
+  const outdated = describeExtensionVersionDiff('1.0.0', '2.0.0');
   assert.equal(outdated.status, 'outdated');
   assert.equal(outdated.hasUpdate, true);
-  assert.match(outdated.label, /v1\.0\.0 → 最新 v1\.2\.0/);
-  assert.deepEqual(outdated.changes.map((c) => c.version), ['1.2.0', '1.1.0']);
+  assert.match(outdated.label, /v1\.0\.0 → 最新 v2\.0\.0/);
+  assert.deepEqual(outdated.changes.map((c) => c.version), ['2.0.0', '1.2.0', '1.1.0']);
 
-  const current = describeExtensionVersionDiff('1.2.0', '1.2.0');
+  const current = describeExtensionVersionDiff('2.0.0', '2.0.0');
   assert.equal(current.status, 'current');
   assert.equal(current.hasUpdate, false);
   assert.deepEqual(current.changes, []);
 
-  const ahead = describeExtensionVersionDiff('2.0.0', '1.2.0');
+  const ahead = describeExtensionVersionDiff('2.1.0', '2.0.0');
   assert.equal(ahead.status, 'ahead');
   assert.equal(ahead.hasUpdate, false);
 
-  const unknown = describeExtensionVersionDiff(null, '1.2.0');
+  const unknown = describeExtensionVersionDiff(null, '2.0.0');
   assert.equal(unknown.status, 'unknown');
   assert.equal(unknown.hasUpdate, false);
 });

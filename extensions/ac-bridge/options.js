@@ -35,7 +35,7 @@
     if (res?.ok) render(res);
   });
 
-  saveBtn.addEventListener('click', () => {
+  saveBtn.addEventListener('click', async () => {
     const cookiePlatforms = {};
     for (const id of platformIds) {
       const cb = listEl.querySelector(`input[data-platform="${id}"]`);
@@ -44,7 +44,22 @@
     const customDomains = customEl.value
       .split(/[\n,\s]+/)
       .map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
-      .filter(Boolean);
+      .filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
+
+    // 为用户新增的自定义 OJ 域名通过浏览器原生弹窗申请 optional_host_permissions
+    if (customDomains.length > 0 && chrome.permissions?.request) {
+      try {
+        const origins = customDomains.map((d) => `https://${d}/*`);
+        const granted = await chrome.permissions.request({ origins });
+        if (!granted) {
+          msgEl.textContent = '未授予自定义域名权限，已取消保存自定义域名';
+          return;
+        }
+      } catch (err) {
+        msgEl.textContent = err?.message || '请求域名权限失败';
+        return;
+      }
+    }
 
     chrome.runtime.sendMessage(
       {

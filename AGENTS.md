@@ -43,6 +43,7 @@ npm run index          # 只重建 data/index.json
 npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，幂等；加 --dry-run 只报告）
 npm run runtime        # 只下载浏览器编译器运行时
 npm run ext:pack       # 校验全平台对齐并打包本地扩展至 public/downloads/ac-bridge-extension.zip
+npm run ext:pack:store # 生成符合 Edge Add-ons 商店规范的生产包与图标/宣传图至 dist/edge-store/
 
 # 私有化平台（加密题面，见 §3.6b）
 node scripts/private-vault.mjs list                      # 已入库场次与密文体积
@@ -106,18 +107,13 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 1. **默认不加载原站网页**：`DEFAULT_ORIGIN_EMBED.autoLoad = false`，只有用户点「一键提交」/
    「填码进原站」/「打开原题网页」时才渲染 iframe（此前每道题都拉整页，带宽与渲染成本高）。
    改面板交互时别把 reveal 逻辑去掉，`e2e/origin-embed.js` 会校验「默认无 iframe、点提交后出现」。
-2. **人机验证必须外显且不误拦**：原站内容脚本只采集快照（`content-origin.js` 的 `collectCaptchaSnapshot`，
-   含 AtCoder 的 `.cf-challenge`），判定在 `extensions/ac-bridge/src/captcha.js`（纯模块，`test/origin-captcha.test.mjs` 守着）完成，
-   经 `FRAME_STATE.captcha = { present, passed, provider }` 推到面板：待完成时自动展开 iframe 并提示，
-   通过后显示「已通过」徽章。AtCoder 适配区分「整页挑战拦截」「提交 `<form>` 内验证组件」与「仅页头脚本」，
-   不因全局脚本误拦提交；**任何情况下都不自动绕过验证码**。
+2. **薄原语扩展 + 网页端适配器（v2.0.0）**：扩展包（`extensions/ac-bridge/`）不包含任何 OJ 业务解析或远程代码执行，只提供受白名单约束的固定原语（`FETCH`、`FILL_FRAME`、`FRAME_SNAPSHOT`、`SYNC_COOKIES`、`CONFIGURE_FRAME`）；全部五平台适配器与人机验证判定在网页端 `lib/origin-adapters/`（`captcha.mjs`、`atcoder.mjs`、`codeforces.mjs`、`nowcoder.mjs`、`luogu.mjs`）完成，后续平台规则变更无需更新扩展。**任何情况下都不自动绕过验证码**。
 3. **CF Gym 与 Codeforces 共用域名**：`platformByHostname(host, url)` 按 `/gym/` 路径区分，
    内嵌帧匹配（填码 / 一键提交挑帧）依赖它——只按 hostname 判断会把 gym 帧误判成 codeforces。
-4. **三端扩展版本严格对齐与布局顺序**：`extensions/ac-bridge/manifest.json`、`extensions/ac-bridge/src/config.js`
+4. **三端扩展版本严格对齐与商店合规**：`extensions/ac-bridge/manifest.json`、`extensions/ac-bridge/src/config.js`
    与 `lib/origin-bridge.mjs` 的 `LATEST_EXTENSION_VERSION` 必须保持一致（由 `scripts/pack-extension.mjs` 与
-   `test/origin-bridge.test.mjs` 守卫），网页据此比对已装版本与最新版本差异；题目页与模拟赛题面页中
-   `OriginPanel` 位于「题目信息」卡片下方，「题目信息」用 `@container` 自适应双栏（题号/所属比赛一行，
-   时间限制/内存限制一行，窄容器自动缩为一栏）。
+   `test/origin-bridge.test.mjs` 守卫）；`npm run ext:pack:store` 会剥离 `localhost` 权限、将 `STORE_BUILD` 置为 `true` 并审计零 `eval`/远程脚本；公开隐私政策位于 `/privacy/extension`。题目页与模拟赛题面页中
+   `OriginPanel` 位于「题目信息」卡片下方，「题目信息」用 `@container` 自适应双栏。
 
 根布局 `app/layout.jsx` 的 `<head>` 有三样东西：`<meta name="ac-build">`、主题引导内联脚本
 `THEME_BOOTSTRAP`、**百度统计**。百度统计的脚本标签必须真的出现在 HTML 源码里（百度

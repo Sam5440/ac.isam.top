@@ -98,8 +98,8 @@ async function testWithoutExtension() {
     assert.equal(await panel.getAttribute('data-bridge-version-status'), 'outdated');
     const bannerText = await updateBanner.textContent();
     assert.match(bannerText, /v1\.0\.0/);
+    assert.match(bannerText, /v2\.0\.0/);
     assert.match(bannerText, /v1\.2\.0/);
-    assert.match(bannerText, /v1\.1\.0/);
 
     // /settings#origin 映射到编程分区并显示全部五平台
     await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
@@ -163,7 +163,7 @@ async function testWithRealExtension() {
       { timeout: 10000 },
     );
     const panelText = await panel.textContent();
-    assert.match(panelText, /扩展已连接 v1\.2\.0/);
+    assert.match(panelText, /扩展已连接 v2\.0\.0/);
     assert.equal(await panel.getAttribute('data-bridge-version-status'), 'current');
 
     // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe

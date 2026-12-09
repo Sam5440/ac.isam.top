@@ -1,25 +1,41 @@
 /**
- * AC 题库原站联动扩展 · MV3 Background Service Worker
+ * AC 题库原站联动扩展 · MV3 薄原语 Background Service Worker (v2.0.0)
+ *
+ * 设计原则（完全符合 Microsoft Edge Add-ons / Chrome Web Store MV3 规范）：
+ * - 扩展内不包含任何各 OJ 平台的业务解析与提交编排逻辑，也不执行任何远程代码；
+ * - 仅提供受严格域名白名单约束的 5 个固定原语：
+ *   1. HELLO            握手与能力声明
+ *   2. FETCH            仅向白名单 OJ 域名发起带会话 Cookie 的 GET/POST，返回纯文本
+ *   3. FILL_FRAME       使用内置写死的编辑器填充函数写入代码/语言（遇未通过验证码绝不提交）
+ *   4. CONFIGURE_FRAME  切换原站内嵌页精简顶栏
+ *   5. SYNC_COOKIES     按用户配置同步白名单 OJ 会话 Cookie（SameSite=None）
  */
 
-import { ADAPTERS, getAdapter } from './adapters/index.js';
 import {
+  ALLOWED_FETCH_METHODS,
+  ALLOWED_FETCH_REQUEST_HEADERS,
+  EXPOSED_RESPONSE_HEADERS,
   EXTENSION_VERSION,
+  isAllowedOriginRequestUrl,
   isAllowedSiteUrl,
   loadExtSettings,
   PLATFORM_SPECS,
   platformByHostname,
   saveExtSettings,
+  STORE_BUILD,
 } from './config.js';
 import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
-import { classifyCaptchaState } from './captcha.js';
 
-const tabFrames = new Map(); // tabId -> Map<frameId, { platform, url, compactOrigin }>
+const MAX_FETCH_TEXT_BYTES = 4 * 1024 * 1024;
+const CUSTOM_CS_ID = 'ac-bridge-custom-origin';
+
+const tabFrames = new Map(); // tabId -> Map<frameId, { platform, url, lastSnapSig, updatedAt }>
 const tabCompactPref = new Map(); // tabId -> boolean
 
 function registerOriginFrame(tabId, frameId, info) {
   if (!tabFrames.has(tabId)) tabFrames.set(tabId, new Map());
-  tabFrames.get(tabId).set(frameId, { ...info, updatedAt: Date.now() });
+  const prev = tabFrames.get(tabId).get(frameId);
+  tabFrames.get(tabId).set(frameId, { ...prev, ...info, updatedAt: Date.now() });
 }
 
 chrome.tabs?.onRemoved?.addListener((tabId) => {
@@ -28,17 +44,24 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
 });
 
 /**
- * 在 iframe 的 MAIN world 内安全填充代码与语言（支持 Monaco / Ace / CodeMirror 5 / CodeMirror 6 / textarea），
- * 可选在 submit=true 时点击原站提交按钮（绝不绕过任何验证码）。
+ * 固定内置的 MAIN world 编辑器填码原语（绝不执行远程代码，绝不绕过任何验证码）。
  */
 function mainWorldFillEditor(payload) {
   const { code, langId, langLabel, problemIndex, siteLang, langHints, triggerSubmit } = payload || {};
-  const result = { ok: false, editorKind: null, langChanged: false, submitted: false, filled: false, needUser: null, error: null };
+  const result = {
+    ok: false,
+    editorKind: null,
+    langChanged: false,
+    submitted: false,
+    filled: false,
+    needUser: null,
+    error: null,
+  };
 
-  // 检查是否存在尚未通过的人机验证：若用户已在可见内嵌页中手动通过（token 已生成），不再误拦；
-  // 绝不自动点击、求解或绕过任何验证码。
   const hasToken = (selector) =>
-    Array.from(document.querySelectorAll(selector)).some((el) => String(el?.value ?? el?.textContent ?? '').trim().length > 0);
+    Array.from(document.querySelectorAll(selector)).some(
+      (el) => String(el?.value ?? el?.textContent ?? '').trim().length > 0,
+    );
   const hasUnpassedCaptcha = () => {
     if (document.querySelector('#challenge-form, #cf-challenge-form')) return true;
     if (
@@ -62,7 +85,7 @@ function mainWorldFillEditor(payload) {
   };
   const unpassedCaptcha = hasUnpassedCaptcha();
 
-  // 0. AtCoder 提交页如存在题目下拉框，先同步目标题号
+  // 0. 题目下拉框（如 AtCoder data.TaskScreenName）
   if (problemIndex) {
     const taskSelect = document.querySelector('select[name="data.TaskScreenName"]');
     if (taskSelect) {
@@ -79,7 +102,7 @@ function mainWorldFillEditor(payload) {
     }
   }
 
-  // 1. 尝试切换语言下拉框（标准 <select>）
+  // 1. 切换语言下拉框（标准 <select>）
   const selects = Array.from(document.querySelectorAll('select'));
   const langSelect =
     selects.find((s) => /lang|programType/i.test(`${s.name || ''} ${s.id || ''} ${s.className || ''}`)) ||
@@ -115,9 +138,8 @@ function mainWorldFillEditor(payload) {
     }
   }
 
-  // 2. 写入代码：依次尝试 Monaco → Ace → CodeMirror 5 → CodeMirror 6 → Textarea
+  // 2. 写入代码：Monaco → Ace → CodeMirror 5 → CodeMirror 6 → Textarea
   if (typeof code === 'string' && code.length > 0) {
-    // 2a. Monaco Editor（牛客新版 / 部分现代 OJ）
     if (!result.ok && window.monaco?.editor?.getModels) {
       try {
         const models = window.monaco.editor.getModels();
@@ -129,7 +151,6 @@ function mainWorldFillEditor(payload) {
       } catch {}
     }
 
-    // 2b. Ace Editor（AtCoder / Codeforces / 牛客旧版）
     if (!result.ok && window.ace) {
       try {
         const aceEl = document.querySelector('.ace_editor');
@@ -144,7 +165,6 @@ function mainWorldFillEditor(payload) {
       } catch {}
     }
 
-    // 2c. CodeMirror 5（AtCoder / 洛谷等）
     if (!result.ok) {
       try {
         const cmEl = document.querySelector('.CodeMirror');
@@ -156,7 +176,6 @@ function mainWorldFillEditor(payload) {
       } catch {}
     }
 
-    // 2d. CodeMirror 6（洛谷新版等）
     if (!result.ok) {
       try {
         const cm6 = document.querySelector('.cm-editor');
@@ -171,7 +190,6 @@ function mainWorldFillEditor(payload) {
       } catch {}
     }
 
-    // 2e. 标准 textarea（兼容 React / Vue 受控输入）
     const textareas = Array.from(document.querySelectorAll('textarea'));
     const codeTa =
       textareas.find((t) => /source|code|editor/i.test(`${t.name || ''} ${t.id || ''} ${t.className || ''}`)) ||
@@ -198,7 +216,7 @@ function mainWorldFillEditor(payload) {
   }
   result.filled = true;
 
-  // 3. 如被显式要求触发提交（仅限无待完成验证码场景）
+  // 3. 如显式要求提交（仅限无未完成验证码场景）
   if (triggerSubmit) {
     if (unpassedCaptcha) {
       result.ok = false;
@@ -227,7 +245,6 @@ function mainWorldFillEditor(payload) {
 async function pickOriginFrameId(tabId, platform, requirePath = null) {
   const frames = tabFrames.get(tabId);
   if (frames && frames.size > 0) {
-    // 优先匹配同平台、满足路径要求且最近活跃的子帧
     let best = null;
     for (const [fid, info] of frames.entries()) {
       if (platform && info.platform && info.platform !== platform) continue;
@@ -274,70 +291,172 @@ async function fillOriginFrame(tabId, payload, triggerSubmit = false) {
 }
 
 /**
- * 动态注册两组 DNR 规则：
- * 1) 扩展自身 Service Worker 发起的一键提交 POST 自动对齐目标站的 Origin/Referer（部分 OJ 校验 Referer）；
- * 2) 用户在选项页手动添加的未来新 OJ 域名，自动应用同样的 sub_frame 放行规则。
+ * 薄原语 FETCH：仅允许向白名单 OJ 域名（含用户显式授权的自定义域名）发 GET/POST 请求，
+ * 过滤请求头与响应头，仅返回纯 HTTP 文本数据，绝不执行任何远程脚本。
  */
-async function syncDynamicRules() {
-  if (!chrome.declarativeNetRequest?.updateDynamicRules) return;
+async function executeAllowlistedFetch(payload) {
   const settings = await loadExtSettings();
-  const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  const removeRuleIds = existing.map((r) => r.id);
-
-  const addRules = [];
-  let nextId = 100;
-
-  // 为扩展后台发起的 API 请求补全目标站 Origin / Referer
-  const seenOrigins = new Set();
-  for (const spec of Object.values(PLATFORM_SPECS)) {
-    if (!spec.origin || seenOrigins.has(spec.origin)) continue;
-    seenOrigins.add(spec.origin);
-    addRules.push({
-      id: nextId++,
-      priority: 1,
-      action: {
-        type: 'modifyHeaders',
-        requestHeaders: [
-          { header: 'origin', operation: 'set', value: spec.origin },
-          { header: 'referer', operation: 'set', value: `${spec.origin}/` },
-        ],
-      },
-      condition: {
-        requestDomains: spec.domains,
-        initiatorDomains: [chrome.runtime.id],
-        resourceTypes: ['xmlhttprequest', 'other'],
-      },
-    });
+  const url = String(payload?.url || '');
+  if (!isAllowedOriginRequestUrl(url, settings.customDomains)) {
+    return { ok: false, error: '目标地址不在已授权的 OJ 域名白名单内' };
   }
 
-  // 用户在选项页补充的自定义未来平台域名
-  if (settings.customDomains.length > 0) {
-    addRules.push({
-      id: 200,
-      priority: 1,
-      action: {
-        type: 'modifyHeaders',
-        responseHeaders: [
-          { header: 'x-frame-options', operation: 'remove' },
-          { header: 'content-security-policy', operation: 'remove' },
-          { header: 'content-security-policy-report-only', operation: 'remove' },
-          { header: 'cross-origin-opener-policy', operation: 'remove' },
-          { header: 'cross-origin-embedder-policy', operation: 'set', value: 'credentialless' },
-          { header: 'cross-origin-resource-policy', operation: 'set', value: 'cross-origin' },
-        ],
-      },
-      condition: {
-        requestDomains: settings.customDomains,
-        initiatorDomains: ['ac.yslsy.top', 'localhost', '127.0.0.1'],
-        resourceTypes: ['sub_frame'],
-      },
-    });
+  const method = String(payload?.method || 'GET').toUpperCase();
+  if (!ALLOWED_FETCH_METHODS.has(method)) {
+    return { ok: false, error: `不支持的请求方法：${method}` };
   }
 
-  try {
-    await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
-  } catch (err) {
-    console.warn('[ac-bridge] updateDynamicRules warning:', err);
+  const headers = {};
+  if (payload?.headers && typeof payload.headers === 'object') {
+    for (const [k, v] of Object.entries(payload.headers)) {
+      const lower = String(k || '').toLowerCase();
+      if (ALLOWED_FETCH_REQUEST_HEADERS.has(lower) && typeof v === 'string') {
+        headers[k] = v.slice(0, 4096);
+      }
+    }
+  }
+
+  if (payload?.platform) {
+    await syncPlatformCookies(payload.platform).catch(() => {});
+  }
+
+  const init = {
+    method,
+    credentials: 'include',
+    redirect: 'follow',
+    headers,
+  };
+  if (method === 'POST' && typeof payload?.body === 'string') {
+    init.body = payload.body;
+  }
+
+  const res = await fetch(url, init);
+  let text = await res.text();
+  if (text.length > MAX_FETCH_TEXT_BYTES) {
+    text = text.slice(0, MAX_FETCH_TEXT_BYTES);
+  }
+
+  const exposedHeaders = {};
+  for (const name of EXPOSED_RESPONSE_HEADERS) {
+    const val = res.headers?.get?.(name);
+    if (val != null) exposedHeaders[name] = val;
+  }
+
+  return {
+    ok: true,
+    data: {
+      status: res.status,
+      url: res.url || url,
+      headers: exposedHeaders,
+      text,
+    },
+  };
+}
+
+/**
+ * 动态注册规则与自定义域内容脚本：
+ * 1) 为扩展自身发出的 OJ API 请求补全目标站 Origin/Referer；
+ * 2) 为用户在选项页授权的自定义新 OJ 域名自动注册 sub_frame 放行规则与 content-origin.js。
+ */
+async function syncDynamicRulesAndScripts() {
+  const settings = await loadExtSettings();
+  const siteInitiators = STORE_BUILD ? ['ac.yslsy.top'] : ['ac.yslsy.top', 'localhost', '127.0.0.1'];
+
+  if (chrome.declarativeNetRequest?.updateDynamicRules) {
+    const existing = await chrome.declarativeNetRequest.getDynamicRules();
+    const removeRuleIds = existing.map((r) => r.id);
+    const addRules = [];
+    let nextId = 100;
+
+    const seenOrigins = new Set();
+    for (const spec of Object.values(PLATFORM_SPECS)) {
+      if (!spec.origin || seenOrigins.has(spec.origin)) continue;
+      seenOrigins.add(spec.origin);
+      addRules.push({
+        id: nextId++,
+        priority: 1,
+        action: {
+          type: 'modifyHeaders',
+          requestHeaders: [
+            { header: 'origin', operation: 'set', value: spec.origin },
+            { header: 'referer', operation: 'set', value: `${spec.origin}/` },
+          ],
+        },
+        condition: {
+          requestDomains: spec.domains,
+          initiatorDomains: [chrome.runtime.id],
+          resourceTypes: ['xmlhttprequest', 'other'],
+        },
+      });
+    }
+
+    if (settings.customDomains.length > 0) {
+      addRules.push({
+        id: 200,
+        priority: 1,
+        action: {
+          type: 'modifyHeaders',
+          responseHeaders: [
+            { header: 'x-frame-options', operation: 'remove' },
+            { header: 'content-security-policy', operation: 'remove' },
+            { header: 'content-security-policy-report-only', operation: 'remove' },
+            { header: 'cross-origin-opener-policy', operation: 'remove' },
+            { header: 'cross-origin-embedder-policy', operation: 'set', value: 'credentialless' },
+            { header: 'cross-origin-resource-policy', operation: 'set', value: 'cross-origin' },
+          ],
+        },
+        condition: {
+          requestDomains: settings.customDomains,
+          initiatorDomains: siteInitiators,
+          resourceTypes: ['sub_frame'],
+        },
+      });
+
+      for (const domain of settings.customDomains) {
+        addRules.push({
+          id: nextId++,
+          priority: 1,
+          action: {
+            type: 'modifyHeaders',
+            requestHeaders: [
+              { header: 'origin', operation: 'set', value: `https://${domain}` },
+              { header: 'referer', operation: 'set', value: `https://${domain}/` },
+            ],
+          },
+          condition: {
+            requestDomains: [domain],
+            initiatorDomains: [chrome.runtime.id],
+            resourceTypes: ['xmlhttprequest', 'other'],
+          },
+        });
+      }
+    }
+
+    try {
+      await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
+    } catch (err) {
+      console.warn('[ac-bridge] updateDynamicRules warning:', err);
+    }
+  }
+
+  if (chrome.scripting?.registerContentScripts && chrome.scripting?.unregisterContentScripts) {
+    try {
+      await chrome.scripting.unregisterContentScripts({ ids: [CUSTOM_CS_ID] }).catch(() => {});
+      if (settings.customDomains.length > 0) {
+        const matches = settings.customDomains.map((d) => `https://${d}/*`);
+        await chrome.scripting.registerContentScripts([
+          {
+            id: CUSTOM_CS_ID,
+            matches,
+            js: ['src/content-origin.js'],
+            allFrames: true,
+            runAt: 'document_idle',
+          },
+        ]);
+      }
+    } catch (err) {
+      console.warn('[ac-bridge] registerContentScripts warning:', err);
+    }
   }
 }
 
@@ -351,18 +470,22 @@ async function handleSiteBridgeRequest(msg, sender) {
       ok: true,
       ready: {
         impl: 'extension',
+        architecture: 'thin-primitives',
         version: EXTENSION_VERSION,
-        caps: ['frame', 'submit', 'verdict', 'fill', 'cookies', 'captcha'],
-        platforms: Object.keys(ADAPTERS),
+        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot'],
+        platforms: Object.keys(PLATFORM_SPECS),
+        customDomains: settings.customDomains,
         cookieCompat: settings.cookieCompat,
       },
     };
   }
 
+  if (type === 'FETCH') {
+    return executeAllowlistedFetch(payload);
+  }
+
   if (type === 'SYNC_COOKIES') {
-    const res = payload.platform
-      ? await syncPlatformCookies(payload.platform)
-      : await syncAllPlatformCookies();
+    const res = payload.platform ? await syncPlatformCookies(payload.platform) : await syncAllPlatformCookies();
     return { ok: true, data: res };
   }
 
@@ -372,11 +495,13 @@ async function handleSiteBridgeRequest(msg, sender) {
       const frames = tabFrames.get(tabId);
       if (frames) {
         for (const frameId of frames.keys()) {
-          chrome.tabs.sendMessage(
-            tabId,
-            { channel: 'ac-bridge-origin', type: 'SET_COMPACT', compactOrigin: Boolean(payload.compactOrigin) },
-            { frameId },
-          ).catch(() => {});
+          chrome.tabs
+            .sendMessage(
+              tabId,
+              { channel: 'ac-bridge-origin', type: 'SET_COMPACT', compactOrigin: Boolean(payload.compactOrigin) },
+              { frameId },
+            )
+            .catch(() => {});
         }
       }
     }
@@ -385,39 +510,10 @@ async function handleSiteBridgeRequest(msg, sender) {
 
   if (type === 'FILL_FRAME') {
     if (tabId == null) return { ok: false, error: '无法定位当前标签页' };
-    return fillOriginFrame(tabId, payload, false);
+    return fillOriginFrame(tabId, payload, Boolean(payload.triggerSubmit));
   }
 
-  const adapter = getAdapter(payload.platform);
-  if (!adapter) {
-    return {
-      ok: false,
-      needUser: 'unsupported',
-      error: `暂未找到平台 ${payload.platform || '未知'} 的提交适配器，请直接在下方内嵌原站页面提交`,
-    };
-  }
-
-  // 在执行后台请求前先确保 Cookie 兼容同步一次
-  if (payload.platform) {
-    await syncPlatformCookies(payload.platform).catch(() => {});
-  }
-
-  if (type === 'GET_LANGS') {
-    return adapter.getLanguages(payload);
-  }
-
-  if (type === 'SUBMIT') {
-    return adapter.submit(payload, fetch, {
-      submitInFrame: (framePayload) =>
-        tabId != null ? fillOriginFrame(tabId, { ...payload, ...framePayload }, true) : Promise.resolve({ ok: false }),
-    });
-  }
-
-  if (type === 'POLL_VERDICT') {
-    return adapter.pollVerdict(payload);
-  }
-
-  return { ok: false, error: `未知桥命令: ${type}` };
+  return { ok: false, error: `薄原语扩展不支持该旧命令（${type}），请刷新站点页面以使用网页端适配器` };
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -435,7 +531,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
-  // 2. 原站 iframe content-origin.js 注册与状态上报
+  // 2. 原站 iframe content-origin.js 注册与原始 DOM 快照上报（判定在网页端完成）
   if (msg.channel === 'ac-bridge-origin') {
     const tabId = sender.tab?.id;
     const frameId = sender.frameId;
@@ -473,19 +569,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
 
     if (msg.type === 'ORIGIN_FRAME_STATE') {
-      // 人机验证状态（尤其 CF 的 Cloudflare 挑战）必须外显：这里把原站快照判定成
-      // { present, passed, provider }，只在状态变化时推给站点页面，避免每 2.5s 刷屏。
       const frames = tabFrames.get(tabId);
       const entry = frames?.get(frameId);
-      const captcha = classifyCaptchaState(msg.payload?.snapshot || {});
-      const prev = entry?.captcha;
-      const changed =
-        !prev ||
-        prev.present !== captcha.present ||
-        prev.passed !== captcha.passed ||
-        prev.provider !== captcha.provider;
-      if (entry) entry.captcha = captcha;
-      if (changed) {
+      const snapshot = msg.payload?.snapshot || {};
+      const sig = JSON.stringify({
+        url: snapshot.url || '',
+        title: snapshot.title || '',
+        widgets: snapshot.widgets || [],
+        hasToken: Boolean(snapshot.hasToken),
+        hasContent: Boolean(snapshot.hasContent),
+        bodyHead: String(snapshot.bodyText || '').slice(0, 240),
+      });
+      if (!entry || entry.lastSnapSig !== sig) {
+        if (entry) entry.lastSnapSig = sig;
         chrome.tabs
           .sendMessage(
             tabId,
@@ -495,8 +591,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               payload: {
                 platform: msg.payload?.platform || entry?.platform || null,
                 url: msg.payload?.url || entry?.url || '',
-                hasCaptcha: captcha.present,
-                captcha,
+                snapshot,
                 ready: true,
               },
             },
@@ -525,7 +620,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'SAVE_SETTINGS') {
       saveExtSettings(msg.patch || {})
         .then(async (settings) => {
-          await syncDynamicRules();
+          await syncDynamicRulesAndScripts();
           if (settings.cookieCompat) await syncAllPlatformCookies();
           sendResponse({ ok: true, settings });
         })
@@ -544,14 +639,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-  syncDynamicRules();
+  syncDynamicRulesAndScripts();
   syncAllPlatformCookies();
 });
 
 chrome.runtime.onStartup?.addListener(() => {
-  syncDynamicRules();
+  syncDynamicRulesAndScripts();
   syncAllPlatformCookies();
 });
 
 installCookieListener();
-syncDynamicRules();
+syncDynamicRulesAndScripts();

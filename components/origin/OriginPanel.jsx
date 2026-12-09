@@ -47,6 +47,8 @@ import {
   normalizeOriginVerdict,
   pickPreferredLangOption,
 } from '@/lib/origin-bridge.mjs';
+import { classifyCaptchaState } from '@/lib/origin-adapters/captcha.mjs';
+import { createBridgeFetch, getWebAdapter } from '@/lib/origin-adapters/index.mjs';
 import { getOriginPlatform, resolveOriginUrls } from '@/lib/origin-platforms.mjs';
 import { platformOf } from '@/lib/platforms';
 import { toast } from '@/lib/toast';
@@ -271,7 +273,11 @@ export default function OriginPanel({
 
       if (type === BRIDGE_TYPES.FRAME_STATE && payload) {
         if (payload.platform) setFramePlatform(String(payload.platform));
-        const raw = payload.captcha || (payload.hasCaptcha != null ? { present: Boolean(payload.hasCaptcha) } : null);
+        // 薄原语扩展 v2.0.0 上报原始 DOM 快照，由网页端实时判定验证状态；
+        // 同时兼容旧版 v1.x 扩展直接上报的 payload.captcha。
+        const raw = payload.snapshot
+          ? classifyCaptchaState(payload.snapshot)
+          : payload.captcha || (payload.hasCaptcha != null ? { present: Boolean(payload.hasCaptcha) } : null);
         if (raw) {
           const next = normalizeCaptchaState(raw);
           setCaptcha((prev) => {
@@ -319,19 +325,28 @@ export default function OriginPanel({
     };
   }, [platform, problemId, probeExtension]);
 
+  const isThinBridge = useMemo(
+    () => Boolean(Array.isArray(bridge?.caps) && bridge.caps.includes('fetch')),
+    [bridge],
+  );
+
   // 扩展就绪后同步精简开关到 iframe，并拉取当前题目的语言列表
   const fetchLanguages = useCallback(async () => {
     if (!bridge || !urls.submitUrl) return;
     setLangsLoading(true);
     try {
-      const res = await sendRequest(BRIDGE_TYPES.GET_LANGS, {
+      const reqPayload = {
         platform,
         problemId,
         contestId: urls.contestId,
         problemIndex: urls.problemIndex,
         statementUrl: urls.statementUrl,
         submitUrl: urls.submitUrl,
-      });
+      };
+      const adapter = isThinBridge ? getWebAdapter(platform) : null;
+      const res = adapter
+        ? await adapter.getLanguages(reqPayload, createBridgeFetch(sendRequest, platform))
+        : await sendRequest(BRIDGE_TYPES.GET_LANGS, reqPayload);
       if (res?.ok && Array.isArray(res.data?.languages) && res.data.languages.length > 0) {
         const list = res.data.languages;
         setLangs(list);
@@ -363,7 +378,7 @@ export default function OriginPanel({
     } finally {
       setLangsLoading(false);
     }
-  }, [bridge, cfg.langMap, originSpec?.langHints, platform, problemId, sendRequest, storageKey, urls]);
+  }, [bridge, cfg.langMap, isThinBridge, originSpec?.langHints, platform, problemId, sendRequest, storageKey, urls]);
 
   useEffect(() => {
     if (!bridge) return;
@@ -422,14 +437,18 @@ export default function OriginPanel({
         attempt += 1;
         if (attempt > 60) return;
         try {
-          const res = await sendRequest(BRIDGE_TYPES.POLL_VERDICT, {
+          const pollPayload = {
             platform,
             problemId,
             contestId: urls.contestId,
             problemIndex: urls.problemIndex,
             submissionId,
             statusUrl: statusUrl || urls.statusUrl,
-          });
+          };
+          const adapter = isThinBridge ? getWebAdapter(platform) : null;
+          const res = adapter
+            ? await adapter.pollVerdict(pollPayload, createBridgeFetch(sendRequest, platform))
+            : await sendRequest(BRIDGE_TYPES.POLL_VERDICT, pollPayload);
           if (res?.ok && res.data) {
             const normalized = normalizeOriginVerdict(res.data.status);
             const nextVerdict = {
@@ -458,7 +477,7 @@ export default function OriginPanel({
 
       pollTimerRef.current = window.setTimeout(tick, 1800);
     },
-    [platform, problemId, sendRequest, urls.contestId, urls.problemIndex, urls.statusUrl],
+    [isThinBridge, platform, problemId, sendRequest, urls.contestId, urls.problemIndex, urls.statusUrl],
   );
 
   const handleOneClickSubmit = async () => {
@@ -488,7 +507,7 @@ export default function OriginPanel({
     setVerdict({ status: '正在提交…', normalized: 'pending', final: false });
 
     try {
-      const res = await sendRequest(BRIDGE_TYPES.SUBMIT, {
+      const submitPayload = {
         platform,
         problemId,
         contestId: urls.contestId,
@@ -500,7 +519,20 @@ export default function OriginPanel({
         siteLang,
         langHints: originSpec?.langHints || {},
         code,
-      });
+      };
+      const adapter = isThinBridge ? getWebAdapter(platform) : null;
+      const res = adapter
+        ? await adapter.submit(submitPayload, createBridgeFetch(sendRequest, platform), {
+            submitInFrame: (framePayload) =>
+              sendRequest(BRIDGE_TYPES.FILL_FRAME, {
+                platform,
+                problemId,
+                problemIndex: urls.problemIndex,
+                ...framePayload,
+                triggerSubmit: true,
+              }),
+          })
+        : await sendRequest(BRIDGE_TYPES.SUBMIT, submitPayload);
 
       if (res?.ok) {
         const subId = res.data?.submissionId || null;

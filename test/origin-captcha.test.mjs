@@ -11,7 +11,7 @@ import {
   classifyCaptchaState,
   detectCaptchaProvider,
   isChallengeInterstitial,
-} from '../extensions/ac-bridge/src/captcha.js';
+} from '../lib/origin-adapters/captcha.mjs';
 
 /* ---------------- 1. 默认隐藏原题网页 ---------------- */
 
