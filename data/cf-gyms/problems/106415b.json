@@ -1,0 +1,30 @@
+{
+  "id": "106415b",
+  "platform": "cf-gyms",
+  "contestId": 106415,
+  "index": "B",
+  "title": "Breaking Bad",
+  "titleZh": "绝命毒师",
+  "url": "https://codeforces.com/gym/106415/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given a number $N$ of \"legal\" labs connected by bidirectional corridors, forming a connected graph. There are $M$ types of crystals. Every lab makes all types of crystals but specializes in some crystal types, as indicated by a binary string in the input. On day 0, lab $i$ owns $x_{ij}$ units of crystal type $j$.\n\nEvery night, all labs update their crystal inventories simultaneously. For a fixed crystal type $k$, lab $i$ performs the following process:\n\nA \"researcher\" from the $i$ th lab will visit **every** other lab that can be reached through exactly $k$ corridors (he can use the same corridor multiple times along his path and it counts). For every possible lab $j$ that can be reached this way:\n\n- If lab $j$ specializes in crystal $k$ and lab $i$ does not, lab $i$ gains $x_{jk}$ (lab $j$ is not affected).\n\n- If lab $i$ specializes in crystal $k$ and lab $j$ does not, lab $i$ gains $x_{jk}$ (lab $j$ is not affected).\n\n- Otherwise, nothing is gained.\n\nThe new amount of crystal $k$ in lab $i$ is: the old amount plus all the gained amounts.\n\nAll labs compute their new inventories using only the previous day's values.\n\nYour task is to determine, on day $D$, whether each lab has an odd or even number of each crystal type.\n\n## Input\n\n$N, M, D$ the number of labs, crystal types, and days, where $(1 \\leq N \\leq 200)$, $(1 \\leq M \\leq 50)$, and $(1 \\leq D \\leq 10^{18})$.\n\nNext $N$ lines: A binary string $s_i$ of length $M$, where $s_{ik} = 1$ if lab $i$ specializes in crystal $k$, otherwise $0$.\n\nNext $N$ lines: $M$ integers $x_{ik}$ per line: the initial crystal quantities for lab $i$ of crystal $k$, $(x_{ik} \\leq 10^{18})$.\n\n$E$ the number of corridors, where $0 \\leq E \\leq \\frac{N(N-1)}{2}$.\n\nNext $E$ lines: Two integers $u, v$ $(1 \\leq u, v \\leq N)$ denoting a bidirectional corridor between labs $u$ and $v$.\n\n## Output\n\nPrint $N$ lines. Each line contains $M$ values:\n\n- $1$ if the amount of that crystal is odd on day $D$.\n\n- $0$ if it is even.",
+  "statementZhMd": "你有 $N$ 个“合法”实验室，它们由双向走廊连接，构成一个连通图。共有 $M$ 种晶体。每个实验室都会生产所有种类的晶体，但会专门研究其中一些种类，具体由输入中的一个二进制字符串表示。第 0 天，实验室 $i$ 拥有 $x_{ij}$ 单位的第 $j$ 种晶体。\n\n每晚，所有实验室会同时更新其晶体库存。对于固定的一种晶体 $k$，实验室 $i$ 会执行以下过程：\n\n来自第 $i$ 个实验室的一名“研究员”会访问所有能通过恰好 $k$ 条走廊到达的其他实验室（路径中可以多次经过同一条走廊，这条走廊每次经过都计数）。对于每个可以这样到达的实验室 $j$：\n\n- 如果实验室 $j$ 专门研究晶体 $k$，而实验室 $i$ 不专门研究，则实验室 $i$ 获得 $x_{jk}$（实验室 $j$ 不受影响）。\n\n- 如果实验室 $i$ 专门研究晶体 $k$，而实验室 $j$ 不专门研究，则实验室 $i$ 获得 $x_{jk}$（实验室 $j$ 不受影响）。\n\n- 否则，不会获得任何晶体。\n\n实验室 $i$ 中晶体 $k$ 的新数量为：旧数量加上所有获得的数量。\n\n所有实验室都只使用前一天的数值计算新库存。\n\n你的任务是确定第 $D$ 天每个实验室中每种晶体的数量是奇数还是偶数。\n\n## 输入格式\n\n$N, M, D$ 分别表示实验室数、晶体种类数和天数，其中 $(1 \\leq N \\leq 200)$、$(1 \\leq M \\leq 50)$、$(1 \\leq D \\leq 10^{18})$。\n\n接下来 $N$ 行：每行一个长度为 $M$ 的二进制字符串 $s_i$，若实验室 $i$ 专门研究晶体 $k$，则 $s_{ik} = 1$；否则 $s_{ik} = 0$。\n\n接下来 $N$ 行：每行 $M$ 个整数 $x_{ik}$，表示实验室 $i$ 中每种晶体的初始数量 $(x_{ik} \\leq 10^{18})$。\n\n$E$ 表示走廊数，其中 $0 \\leq E \\leq \\frac{N(N-1)}{2}$。\n\n接下来 $E$ 行：每行两个整数 $u, v$ $(1 \\leq u, v \\leq N)$，表示实验室 $u$ 和实验室 $v$ 之间有一条双向走廊。\n\n## 输出格式\n\n输出 $N$ 行，每行包含 $M$ 个值：\n\n- 若第 $D$ 天该种晶体的数量为奇数，输出 $1$。\n\n- 若为偶数，输出 $0$。",
+  "samples": [
+    {
+      "input": "3 2 2\n10\n01\n11\n1 2\n3 4\n5 6\n2\n1 2\n2 3\n",
+      "output": "1 0\n1 0\n1 0\n"
+    },
+    {
+      "input": "4 3 5\n100\n010\n001\n111\n10 20 30\n15 25 35\n12 22 32\n18 28 38\n4\n1 2\n2 3\n3 4\n1 4\n",
+      "output": "0 0 0\n0 1 0\n0 0 0\n0 0 0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-09T06:04:48.931Z",
+  "translatedAt": "2026-12-09T06:10:24.571Z",
+  "translateModel": "gpt-6.1-sol"
+}
