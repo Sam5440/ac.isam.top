@@ -1,0 +1,42 @@
+{
+  "id": "106715k",
+  "platform": "cf-gyms",
+  "contestId": 106715,
+  "index": "K",
+  "title": "Trapping Rain Water",
+  "titleZh": "接雨水",
+  "url": "https://codeforces.com/gym/106715/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*How hard can a LeetCode problem be?*\n\n— Some poor soul\n\nTired of the long and complex problem statements of ICPC contests, Samarth has decided to go back to practicing LeetCode. As a LeetCode Guardian, he's able to solve most LeetCode problems and doesn't find them difficult at all, especially since the problem statements tend to be short. He opened up the classic LeetCode problem, Trapping Rain Water. In this problem, you are given a 2D structure and have to compute where water is trapped in it after it rains from above. The 2D structure is given as an elevation map where each column has a certain height (see Sample 1 for a clear example).\n\nHowever, Samarth is rusty when it comes to reading. He's never been particularly good at it and always had an ICPC teammate read problems for him. So when Samarth read the one sentence problem statement in Trapping Rain Water, he did not realize that the 2D structure is an elevation map. Instead, Samarth has the following assumptions about the 2D structure:\n\n- The 2D structure is given as a grid of cells denoted by '`x`' and '`.`', where '`.`' represents an empty cell and '`x`' represents a block in a cell.\n- The bottom row of the 2D structure is a fully occupied row of blocks.\n\nSamarth also has the following assumptions about how water works:\n\n- Water can only flow through empty cells (specifically, it can't flow through the space between adjacent blocks or between diagonally adjacent blocks).\n- Water doesn't stick to blocks; if water runs down the side of a block, it won't stick to the bottom of the block.\n- Water doesn't spread while falling. It falls straight downward due to gravity.\n- Water that exits the grid will never enter the grid again.\n- Air bubbles will not form when water flows into a trapped space.\n- It rains for an arbitrarily long amount of time, and then the water will drain for an arbitrarily long amount of time.\n- The siphon effect does not apply.\n\nHelp Samarth determine which cells will trap rain water. After all, how hard can a LeetCode problem be?\n\n## Input\n\nThe first line of input consists of two integers $n$ and $m$ $(3 \\le n,m \\le 10^6, n\\cdot m \\le 10^6)$ — the dimensions of the grid.\n\nThe following $n$ lines of input each contain a row of the grid, represented as a string of $m$ characters which are either '`.`' or '`x`'.\n\nIt is guaranteed that the last row of the grid only has '`x`'.\n\n## Output\n\nOutput the grid after it has rained. Specifically, output $n$ lines of $m$ characters each. Each character in the grid should be '`x`' (block), '`.`' (empty cell), or '$\\texttt{\\textasciitilde}$' (filled with water).",
+  "statementZhMd": "*LeetCode 的题目能有多难？*\n\n——某个可怜的家伙\n\n厌倦了 ICPC 比赛中冗长复杂的题面后，Samarth 决定重新开始刷 LeetCode。作为一名 LeetCode Guardian，他能解决大多数 LeetCode 题目，而且觉得它们一点也不难，尤其是题面通常都很简短。他打开了 LeetCode 上经典的题目「接雨水」。这道题给定一个二维结构，需要你计算从上方降雨后，水会积在哪里。这个二维结构以高度图的形式给出，其中每一列都有一定的高度（清晰示例见样例 1）。\n\n然而，Samarth 不太擅长阅读。他一直不太擅长读题，总是让 ICPC 队友替他读题。因此，Samarth 读到「接雨水」只有一句话的题面时，并没有意识到这个二维结构是高度图。相反，他对这个二维结构作出了如下假设：\n\n- 二维结构由一个网格表示，网格中的格子用 '`x`' 和 '`.`' 表示，其中 '`.`' 表示空格子，'`x`' 表示格子中的方块。\n- 二维结构的最底行是由方块完全占据的一行。\n\nSamarth 对水的运动方式也作出了如下假设：\n\n- 水只能流经空格子（具体来说，水无法流过相邻方块之间的空隙，也无法流过对角相邻方块之间的空隙）。\n- 水不会附着在方块上；如果水沿着方块侧面流下，就不会附着在方块底部。\n- 水下落时不会扩散，而是受重力影响垂直下落。\n- 流出网格的水不会再进入网格。\n- 水流入被困住的空间时不会形成气泡。\n- 雨会持续任意长的时间，之后水也会排出任意长的时间。\n- 不考虑虹吸效应。\n\n请帮助 Samarth 确定哪些格子会积存雨水。毕竟，LeetCode 的题目能有多难？\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $m$ $(3 \\le n,m \\le 10^6, n\\cdot m \\le 10^6)$，表示网格的尺寸。\n\n接下来的 $n$ 行每行包含一个长度为 $m$ 的字符串，表示网格的一行，其中每个字符都是 '`.`' 或 '`x`'。\n\n保证网格的最后一行只有 '`x`'。\n\n## 输出格式\n\n输出下雨后的网格。具体来说，输出 $n$ 行，每行包含 $m$ 个字符。网格中的每个字符应为 '`x`'（方块）、'`.`'（空格子）或 '$\\texttt{\\textasciitilde}$'（被水填满的格子）。",
+  "samples": [
+    {
+      "input": "5 12\n............\n.......x....\n...x...xx.x.\n.x.xx.xxxxxx\nxxxxxxxxxxxx\n",
+      "output": "............\n.......x....\n...x~~~xx~x.\n.x~xx~xxxxxx\nxxxxxxxxxxxx\n"
+    },
+    {
+      "input": "7 5\n.....\nx...x\nx...x\nxx.xx\nx.x.x\nx...x\nxxxxx\n",
+      "output": ".....\nx~~~x\nx~~~x\nxx~xx\nx.x.x\nx...x\nxxxxx\n"
+    },
+    {
+      "input": "8 7\nxxx.xxx\n.......\n.xx.x..\n...xx..\n.......\nxx.x...\nx..x..x\nxxxxxxx\n",
+      "output": "xxx.xxx\n.......\n.xx~x..\n...xx..\n.......\nxx~x...\nx~~x~~x\nxxxxxxx\n"
+    },
+    {
+      "input": "7 7\nxxx.xxx\n.......\n.......\nx.xxx..\nx.x.x.x\nx.....x\nxxxxxxx\n",
+      "output": "xxx.xxx\n.......\n.......\nx.xxx..\nx~x~x~x\nx~~~~~x\nxxxxxxx\n"
+    },
+    {
+      "input": "5 7\nxxxxx.x\n....x..\nx.x.x.x\nx.x...x\nxxxxxxx\n",
+      "output": "xxxxx.x\n....x..\nx~x~x~x\nx~x~~~x\nxxxxxxx\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:48:14.949Z",
+  "translatedAt": "2026-12-11T03:53:29.098Z",
+  "translateModel": "gpt-6.1-sol"
+}

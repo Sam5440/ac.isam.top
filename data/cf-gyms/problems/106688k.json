@@ -1,0 +1,26 @@
+{
+  "id": "106688k",
+  "platform": "cf-gyms",
+  "contestId": 106688,
+  "index": "K",
+  "title": "Keeping Cactus Alive",
+  "titleZh": "让仙人掌图保持连通",
+  "url": "https://codeforces.com/gym/106688/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "An undirected connected graph is called a cactus if and only if each of its edges belongs to at most one simple cycle$^{\\dagger}$. Note that the cactus graph contains no self-loops, but **may have multiple edges** connecting the same pair of nodes.\n\nThere is an aging circuit network with $n$ nodes and $m$ undirected edges, and the network is guaranteed to be a cactus. Each edge $(u_i, v_i)$ has a durability $d_i$, representing the length of time during which it can transport electricity.\n\nYour task is to choose an activation time $s_i ,(s_i \\ge 0)$ for each edge $(u_i, v_i)$. Once activated, the edge can transport electricity only in the time interval $[s_i, s_i + d_i]$.\n\nHowever, this fragile network must remain connected at all times. First, the edges that can transport electricity at time $0$ must connect all $n$ nodes. After that, if at any moment the network becomes disconnected, the entire power system immediately collapses.\n\nThe question is: how long can you keep the network running?\n\nFormally, if your answer is $A$, then there must exist a choice of activation times $\\{s_i\\}$ such that for every real number $t \\in [0, A]$, all $n$ nodes are connected by the edges that can transport electricity at time $t$.\n\n$\\dagger :$ In this problem, a simple cycle is a pair of a sequence of vertices $(v_0, \\ldots, v_{L-1})$ and a sequence of edges $(e_0, \\ldots, e_{L-1})$ satisfying the following conditions.\n\n- $L\\geq 1$\n- $i\\neq j \\implies v_i\\neq v_j, e_i\\neq e_j$\n- For $0\\leq i  \\lt  L- 1$, the edge $e_i$ connects $v_i$ and $v_{i+1}$\n- The edge $e_{L-1}$ connects $v_{L-1}$ and $v_{0}$\n\n## Input\n\nThe first line of the input contains an integer $T$, indicating the number of the test cases.\n\nFor each test case:\n\nThe first line contains two integers $n,m\\ (2\\le n\\le 10^5, 1\\le m\\le 2\\times 10^5)$, indicating the number of the nodes and the edges in the circuit network.\n\nThen the following $m$ lines, each line contains three integers $u_i,v_i,d_i\\ (1\\le u_i,v_i\\le n, u_i\\not =v_i, 1\\le d_i\\le 10^9)$ , indicating an edge in the given graph. It's guaranteed that the graph is a cactus.\n\nIt is guaranteed that for all test cases, $\\sum n\\le 5\\times 10^5,\\sum m\\le 10^6$.\n\n## Output\n\nFor each test case: print one line containing a single integer, indicating the maximum length of time that you can keep this network running.\n\n## Note\n\nFor the first example, you can set $s_1=s_3=0,s_2=1$ so all the nodes are connected by edge $1$ and edge $3$ in the time interval $[0,1]$ , and by edge $2$ and edge $3$ in the time interval $[1,2]$ .",
+  "statementZhMd": "无向连通图称为仙人掌图，当且仅当其中每条边至多属于一个简单环$^{\\dagger}$。注意，仙人掌图不含自环，但**同一对节点之间可以有多条边**。\n\n有一个老化的电路网络，包含 $n$ 个节点和 $m$ 条无向边，并且保证该网络是一张仙人掌图。每条边 $(u_i, v_i)$ 的耐久度为 $d_i$，表示它能够传输电力的时长。\n\n你的任务是为每条边 $(u_i, v_i)$ 选择一个启动时间 $s_i ,(s_i \\ge 0)$。边启动后，只能在时间区间 $[s_i, s_i + d_i]$ 内传输电力。\n\n然而，这个脆弱的网络必须始终保持连通。首先，在时刻 $0$ 能够传输电力的边必须连接所有 $n$ 个节点。之后，只要网络在任何时刻变得不连通，整个电力系统就会立即崩溃。\n\n问题是：你最多能让网络持续运行多长时间？\n\n形式化地说，如果你的答案是 $A$，那么必须存在一组启动时间 ${s_i\\}$，使得对于每个实数 $t \\in [0, A]$，所有 $n$ 个节点都能通过时刻 $t$ 能够传输电力的边连通。\n\n$\\dagger :$ 在本题中，简单环是由顶点序列 $(v_0, \\ldots, v_{L-1})$ 和边序列 $(e_0, \\ldots, e_{L-1})$ 组成的一对序列，并满足以下条件。\n\n- $L\\geq 1$\n- $i\\neq j \\implies v_i\\neq v_j, e_i\\neq e_j$\n- 对于 $0\\leq i  \\lt  L- 1$，边 $e_i$ 连接 $v_i$ 和 $v_{i+1}$\n- 边 $e_{L-1}$ 连接 $v_{L-1}$ 和 $v_{0}$\n\n## 输入格式\n\n输入的第一行包含一个整数 $T$，表示测试用例的数量。\n\n对于每个测试用例：\n\n第一行包含两个整数 $n,m\\ (2\\le n\\le 10^5, 1\\le m\\le 2\\times 10^5)$，分别表示电路网络中的节点数和边数。\n\n接下来的 $m$ 行中，每行包含三个整数 $u_i,v_i,d_i\\ (1\\le u_i,v_i\\le n, u_i\\not =v_i, 1\\le d_i\\le 10^9)$，表示给定图中的一条边。保证该图是一张仙人掌图。\n\n保证所有测试用例中，$\\sum n\\le 5\\times 10^5,\\sum m\\le 10^6$。\n\n## 输出格式\n\n对于每个测试用例，输出一行，包含一个整数，表示你能让网络持续运行的最长时间。\n\n## 说明\n\n对于第一个样例，可以设 $s_1=s_3=0,s_2=1$。这样，在时间区间 $[0,1]$ 内，所有节点都由边 $1$ 和边 $3$ 连通；在时间区间 $[1,2]$ 内，所有节点都由边 $2$ 和边 $3$ 连通。",
+  "samples": [
+    {
+      "input": "2\n3 3\n1 2 1\n2 3 1\n3 1 2\n5 6\n1 2 3\n1 2 2\n2 3 3\n2 4 5\n2 5 5\n3 4 2\n",
+      "output": "2\n5\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:51:24.918Z",
+  "translatedAt": "2026-12-11T03:55:10.168Z",
+  "translateModel": "gpt-6.1-sol"
+}

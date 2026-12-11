@@ -1,0 +1,30 @@
+{
+  "id": "106715d",
+  "platform": "cf-gyms",
+  "contestId": 106715,
+  "index": "D",
+  "title": "Hurricane Mapping",
+  "titleZh": "飓风测绘",
+  "url": "https://codeforces.com/gym/106715/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*This is a run-twice interactive problem.*\n\nThere is a hurricane brewing in the middle of the Atlantic Ocean and you have some sensors to deploy to track data about the storm, such as wind speeds and trajectory. Over the span of a one-kilometer square, you have placed $n$ sensors so far, such that each side of the square has at least one sensor on it. The resulting area you can then scan with the sensors is the convex hull of the sensors.\n\nYou have one last sensor to place, then you must report the area that you can scan. However, the hurricane is quickly approaching, and with the strength of the hurricane, you know as soon as you get the last sensor in place, you will lose a significant amount of connection to the sensors.\n\nDue to poor planning, you did not write down any of the coordinates of the sensors, and now only have access to one satellite that can communicate with the sensors. The satellite can ping a location within or on a five-kilometer square, however you do not know exactly where the original square is located, only that it is fully within or on the boundaries of the new square. The result of a ping will tell you whether that location is within or on the convex hull of the sensors. Using at most $10000$ pings, you must determine the area of sensors' convex hull.\n\n## Interaction\n\nThis problem will be modeled as a run-twice interactive problem.\n\n**First Run**\n\nThe first line of input consists of the word `ADD`.\n\nThe second line of input consists of a single integer, $n$ ($1 \\leq n \\leq 1000$) — the number of initial sensors placed.\n\nThe following $n$ lines consist of two integers, $x_i$ and $y_i$ ($0 \\leq x_i, y_i \\leq 1000$) — the point corresponding to the location of the $i$-th sensor. It is guaranteed that no two given points will be equal, and that each side of the bounding square will contain at least one point.\n\nYou must print two integers $x_a$ and $y_a$ ($0 \\leq x_a, y_a \\leq 1000$) — the point corresponding to the location of the added sensor.\n\n**Second Run**\n\nThe first line of input consists of the word `AREA`.\n\nYou can make at most $10^4$ queries by printing `QUERY x y` ($0 \\leq x, y \\leq 5000$), where $x$ and $y$ are integers. The interactor will reply with `INSIDE` if the point is inside (or on) the convex hull of all $n+1$ sensors, and `OUTSIDE` otherwise. It is guaranteed that the coordinates of the sensors are integers in the range $0$ to $5000$, inclusive, and that their relative positions to each other were not altered. That is, for all $i$ and $j$, the vector spanning point $i$ to point $j$ is equivalent in both coordinate systems.\n\nOnce you have determined the area of the sensors' convex hull, output a single line consisting of `AREA A`, where $A$ is an integer corresponding to the **twice** the area of the convex hull. It can be proven that doubling the area will always result in an integer value.\n\nIf at any point in the second run:\n\n- your program outputs an incorrect value of $A$;\n- your program outputs a line that doesn't match a format outlined above;\n- your program uses more than $10000$ queries;\n- your program outputs a coordinate outside of the $5000$ by $5000$ bounding box;\n\nthe interactor will output \"`ERROR`\" on a new line. In that case, your program must immediately terminate without erroring, and you will receive a verdict of \"`Wrong Answer`\".\n\nThe interactor is NOT adaptive. That is, the location of the initial bounding box will be determined before the second pass, and at no point will its location change regardless of what your program does.",
+  "statementZhMd": "*这是一道需要运行两次的交互题。*\n\n大西洋中央正有一场飓风形成，你需要部署一些传感器来追踪风速、移动轨迹等风暴数据。你已经在一个边长为一千米的正方形范围内放置了 $n$ 个传感器，并保证正方形的每条边上至少有一个传感器。传感器能够扫描的区域就是这些传感器的凸包。\n\n你还需要放置最后一个传感器，然后报告能够扫描的面积。然而，飓风正在迅速逼近。你知道，最后一个传感器一旦放置完毕，飓风的强度就会让你与传感器之间的连接大幅减弱。\n\n由于规划不周，你没有记录任何传感器的坐标，现在只能通过一颗卫星与传感器通信。卫星可以对一个边长为五千米的正方形范围内或边界上的位置进行探测，但你不知道原来的正方形具体位于何处，只知道它完全位于这个新正方形范围内或边界上。探测结果会告知你该位置是否位于传感器凸包内或边界上。你最多可以进行 $10000$ 次探测，必须据此求出传感器凸包的面积。\n\n## 交互\n\n本题采用需要运行两次的交互模式。\n\n**第一次运行**\n\n输入的第一行是单词 `ADD`。\n\n输入的第二行是一个整数 $n$（$1 \\leq n \\leq 1000$），表示最初放置的传感器数量。\n\n接下来的 $n$ 行各包含两个整数 $x_i$ 和 $y_i$（$0 \\leq x_i, y_i \\leq 1000$），表示第 $i$ 个传感器的位置。保证给出的点互不相同，并且外接正方形的每条边上都至少有一个点。\n\n你必须输出两个整数 $x_a$ 和 $y_a$（$0 \\leq x_a, y_a \\leq 1000$），表示新增传感器的位置。\n\n**第二次运行**\n\n输入的第一行是单词 `AREA`。\n\n你最多可以进行 $10^4$ 次询问，方法是输出 `QUERY x y`（$0 \\leq x, y \\leq 5000$），其中 $x$ 和 $y$ 都是整数。若该点位于全部 $n+1$ 个传感器的凸包内或边界上，交互器会回复 `INSIDE`；否则回复 `OUTSIDE`。保证传感器坐标都是 $0$ 到 $5000$（含）之间的整数，并且它们之间的相对位置保持不变。也就是说，对于任意 $i$ 和 $j$，从点 $i$ 指向点 $j$ 的向量在两套坐标系中都相同。\n\n确定传感器凸包的面积后，输出一行 `AREA A`，其中 $A$ 是一个整数，表示凸包面积的**两倍**。可以证明，面积乘以二后总是整数。\n\n如果在第二次运行期间的任何时刻发生以下情况之一：\n\n- 程序输出了错误的 $A$ 值；\n- 程序输出的行不符合上述格式；\n- 程序进行了超过 $10000$ 次询问；\n- 程序输出了 $5000$ 乘 $5000$ 的边界框之外的坐标；\n\n交互器会在新的一行输出 `ERROR`。此时，程序必须立即正常终止；否则将获得 `Wrong Answer` 判定。\n\n交互器**不是**自适应的。也就是说，初始边界框的位置会在第二次运行开始前确定，并且无论程序如何操作，该位置都不会改变。",
+  "samples": [
+    {
+      "input": "ADD\n4\n0 500\n1000 500\n500 0\n500 1000\n",
+      "output": "500 500\n"
+    },
+    {
+      "input": "AREA\n\nOUTSIDE\n\nINSIDE\n",
+      "output": "QUERY 0 0\n\nQUERY 2500 2500\n\nAREA 1000000\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:47:23.039Z",
+  "translatedAt": "2026-12-11T03:53:23.589Z",
+  "translateModel": "gpt-6.1-sol"
+}

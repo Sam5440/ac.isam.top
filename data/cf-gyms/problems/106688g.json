@@ -1,0 +1,26 @@
+{
+  "id": "106688g",
+  "platform": "cf-gyms",
+  "contestId": 106688,
+  "index": "G",
+  "title": "Game of Quantum Computing Chickens",
+  "titleZh": "量子计算小鸡游戏",
+  "url": "https://codeforces.com/gym/106688/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Colin is studying quantum game theory by watching his two quantum computing chickens, Chi and Ken, play a peculiar seed-picking game. Initially, there are several piles of seeds. The chickens take turns, with Chi moving first. The rules are:\n\n- If all piles are empty, the current chicken loses immediately.\n- Otherwise, the current chicken must take seeds from the **largest pile**. She must take at least one seed and may take all seeds from that pile.\n\n![image](https://espresso.codeforces.com/29d99ba8d71217e89ba252332e07c235fa385364.png)\n\nDue to quantum entanglement, the initial pile sizes are uncertain. Colin models this using a **multiset** $S$, initially empty. He asks you to support two operations:\n\n- `1 x y`: Add $y$ copies of number $x$ to the multiset $S$.\n- `2 l r`: Generate a new multiset $S'$ as follows: for each $x \\in S$, if $l \\le x \\le r$, include $x$ in $S'$ with probability $0.5$; otherwise, do nothing. You then need to compute the probability that Chi has a winning strategy when the piles are exactly the numbers in $S'$, modulo $998244353$. $S'$ will be discarded afterwards and doesn't change $S$.\n\nNote that $S'$ may be empty, in which case the first chicken (Chi) loses.\n\n## Input\n\nThe first line contains an integer $n$ $(1 \\le n \\le 5 \\times 10^5)$, the number of operations.\n\nEach of the next $n$ lines contains three positive integers:\n\n- For type 1: `1 x y` $(1 \\le x, y \\le 10^9)$.\n- For type 2: `2 l r` $(1 \\le l \\le r \\le 10^9)$.\n\n## Output\n\nFor each type 2 operation, output a line with a single integer: the probability that Chi has a winning strategy, modulo $998244353$.\n\n## Note\n\nFor the example:\n\n- First query: $S = \\{1\\}$. $S'$ is empty with $0.5$ probability, or $\\{1\\}$ with $0.5$ probability. Chi wins only if $S' = \\{1\\}$.\n- Second query: $S = \\{1,1\\}$. Possible $S'$: empty (25%), $\\{1\\}$ (50%), $\\{1,1\\}$ (25%). Chi wins only if $S' = \\{1\\}$.\n- Third query: $S = \\{1,1,2,2\\}$. Probability calculation yields $374341633 \\equiv \\frac{5}{8} \\pmod{998244353}$.",
+  "statementZhMd": "Colin 正通过观察他的两只量子计算小鸡 Chi 和 Ken 玩一种奇特的拾种子游戏，来研究量子博弈论。起初有若干堆种子。两只小鸡轮流行动，Chi 先手。规则如下：\n\n- 如果所有种子堆都为空，当前行动的小鸡立即输掉游戏。\n- 否则，当前行动的小鸡必须从**最大的一堆**中取走种子。她必须至少取走一颗，也可以取走该堆中的全部种子。\n\n![image](https://espresso.codeforces.com/29d99ba8d71217e89ba252332e07c235fa385364.png)\n\n由于量子纠缠，初始的种子堆大小并不确定。Colin 用一个**多重集** $S$ 来建模，初始时 $S$ 为空。他请你支持以下两种操作：\n\n- `1 x y`：向多重集 $S$ 中添加 $y$ 个数 $x$。\n- `2 l r`：按如下方式生成一个新的多重集 $S'$：对于 $S$ 中的每个 $x$，如果 $l \\le x \\le r$，则以 $0.5$ 的概率将 $x$ 加入 $S'$；否则不做任何操作。你需要计算当种子堆恰好为 $S'$ 中的数时，Chi 有必胜策略的概率，结果对 $998244353$ 取模。之后会丢弃 $S'$，且它不会改变 $S$。\n\n注意，$S'$ 可能为空；此时先手小鸡 Chi 会输。\n\n## 输入格式\n\n第一行包含一个整数 $n$ $(1 \\le n \\le 5 \\times 10^5)$，表示操作数。\n\n接下来的 $n$ 行，每行包含三个正整数：\n\n- 对于类型 1：`1 x y` $(1 \\le x, y \\le 10^9)$。\n- 对于类型 2：`2 l r` $(1 \\le l \\le r \\le 10^9)$。\n\n## 输出格式\n\n对于每个类型 2 操作，输出一行一个整数：Chi 有必胜策略的概率，对 $998244353$ 取模。\n\n## 说明\n\n对于样例：\n\n- 第一个询问：$S = \\{1\\}$。$S'$ 有 $0.5$ 的概率为空，有 $0.5$ 的概率为 $\\{1\\}$。只有当 $S' = \\{1\\}$ 时，Chi 才能获胜。\n- 第二个询问：$S = \\{1,1\\}$。$S'$ 可能为空（25%）、为 $\\{1\\}$（50%）或为 $\\{1,1\\}$（25%）。只有当 $S' = \\{1\\}$ 时，Chi 才能获胜。\n- 第三个询问：$S = \\{1,1,2,2\\}$。计算得到的概率为 $374341633 \\equiv \\frac{5}{8} \\pmod{998244353}$。",
+  "samples": [
+    {
+      "input": "6\n1 1 1\n2 1 1\n1 1 1\n2 1 1\n1 2 2\n2 1 2\n",
+      "output": "499122177\n499122177\n374341633\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:50:50.256Z",
+  "translatedAt": "2026-12-11T03:54:29.606Z",
+  "translateModel": "gpt-6.1-sol"
+}
