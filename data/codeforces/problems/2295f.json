@@ -1,0 +1,38 @@
+{
+  "id": "2295F",
+  "platform": "codeforces",
+  "contestId": 2295,
+  "index": "F",
+  "title": "Monkey Jumps",
+  "url": "https://codeforces.com/contest/2295/problem/F",
+  "difficulty": null,
+  "tags": [
+    "binary search",
+    "dfs and similar",
+    "graphs",
+    "implementation",
+    "shortest paths",
+    "two pointers"
+  ],
+  "timeLimitMs": 3500,
+  "memoryLimitMb": 512,
+  "statementMd": "There are $n$ branches in the Monkey Kingdom, numbered from $1$ to $n$. The height of the $i$-th branch is $h_i$.\n\nThere is also the Monkey Code, which contains pairs of branches between which direct jumps are allowed. If the pair $(u, v)$ is present in the code, then the monkey may jump directly both from branch $u$ to branch $v$ and from branch $v$ to branch $u$. For example, if the pair $(2,5)$ is in the code, then the jumps $2 \\rightarrow 5$ and $5 \\rightarrow 2$ are both allowed.\n\nInitially, the monkey is on branch $S$. It may jump only in the following ways.\n\n1. Regular jump.If the pair $(u,v)$ is in the code and $h_u \\ge h_v$, then the monkey may jump from branch $u$ to branch $v$.\n2. Jump using the branch's elasticity.Suppose the pairs $(u,v)$ and $(v,k)$ are both present in the code. Then the monkey may jump directly from branch $u$ to branch $k$, using branch $v$ as a springboard, provided that $h_u \\ge h_v$ and $h_k - h_u \\le h_u - h_v$. For example, if $h_u = 10$ and $h_v = 7$, then the height difference is $3$. Therefore, the monkey can jump only to a branch $k$ whose height does not exceed $13$.\n\nFor every branch, determine the **minimum number of jumps** required to reach it from branch $S$. If a branch cannot be reached, output $-1$ for that branch.\n\n## Input\n\nThe first line contains a single integer $t$ — the number of test cases ($1 \\le t \\le 10^4$). Each test case is described as follows.\n\nThe first line contains three integers $n$, $m$, and $S$ ($1 \\le n \\le 2 \\cdot 10^5$, $0 \\le m \\le 2 \\cdot 10^5$, $1 \\le S \\le n$) — the number of branches, the number of pairs of branches in the Monkey Code, and the index of the branch where the monkey initially stands.\n\nThe second line contains $n$ integers $h_1, h_2, \\ldots, h_n$ — the heights of the branches ($1 \\le h_i \\le 10^9$).\n\nEach of the next $m$ lines contains two integers $u$ and $v$ — an unordered pair of branches between which direct jumping is allowed according to the Monkey Code ($1 \\le u, v \\le n$, $u \\ne v$).\n\nIt is guaranteed that each unordered pair of branches appears in the Monkey Code at most once.\n\nIt is guaranteed that the sum of all values of $n$ over all test cases does not exceed $2 \\cdot 10^5$.\n\nIt is guaranteed that the sum of all values of $m$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output $n$ integers. The $i$-th integer should be equal to the minimum number of jumps required to reach branch $i$ from branch $S$. If branch $i$ cannot be reached, output $-1$.\n\n## Note\n\nIn the first test case, the monkey is already on the only branch, so the answer is $0$.\n\nIn the second test case, the monkey can make one regular move from branch $1$ to branch $2$, since $h_1 \\ge h_2$.\n\nIn the fourth test case, branches $3$ and $6$ can be reached in a single springboard jump using branch $2$ as the springboard. After that, branches $4$ and $5$ can be reached in two moves.\n\nIn the fifth test case, no valid move can be made from the initial branch, so all other branches are unreachable.",
+  "samples": [
+    {
+      "input": "4\n1 0 1\n10\n2 1 1\n5 3\n1 2\n3 2 1\n10 7 12\n1 2\n2 3\n6 6 1\n10 6 9 3 8 2\n1 2\n2 3\n3 4\n4 5\n5 6\n2 6\n",
+      "output": "0\n0 1\n0 1 1\n0 1 1 2 2 1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    },
+    {
+      "input": "2\n8 9 5\n7 10 4 9 3 8 2 6\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n2 7\n3 8\n6 12 4\n11 12 1 6 13 15\n1 2\n1 3\n2 4\n3 5\n2 6\n1 5\n1 4\n4 5\n5 6\n4 6\n2 5\n3 6\n",
+      "output": "-1 -1 -1 -1 0 -1 -1 -1\n-1 -1 -1 0 -1 -1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T21:03:42.347Z",
+  "titleZh": "猴子跳跃",
+  "statementZhMd": "猴子王国有 $n$ 根树枝，编号为 $1$ 到 $n$。第 $i$ 根树枝的高度为 $h_i$。\n\n此外，还有一本猴子法典，其中记录了一些允许直接跳跃的树枝对。如果法典中包含树枝对 $(u, v)$，那么猴子可以在树枝 $u$ 和树枝 $v$ 之间双向直接跳跃。例如，如果法典中包含 $(2,5)$，那么跳跃 $2 \\rightarrow 5$ 和 $5 \\rightarrow 2$ 都是允许的。\n\n起初，猴子位于树枝 $S$ 上。它只能通过以下方式跳跃。\n\n1. 普通跳跃。如果法典中包含树枝对 $(u,v)$，且 $h_u \\ge h_v$，那么猴子可以从树枝 $u$ 跳到树枝 $v$。\n2. 利用树枝弹性的跳跃。假设法典中同时包含树枝对 $(u,v)$ 和 $(v,k)$。如果 $h_u \\ge h_v$，且 $h_k - h_u \\le h_u - h_v$，那么猴子可以将树枝 $v$ 作为弹跳点，直接从树枝 $u$ 跳到树枝 $k$。例如，如果 $h_u = 10$ 且 $h_v = 7$，那么高度差为 $3$。因此，猴子只能跳到高度不超过 $13$ 的树枝 $k$ 上。\n\n对于每根树枝，求从树枝 $S$ 到达它所需的**最少跳跃次数**。如果无法到达某根树枝，则输出该树枝对应的 $-1$。\n\n## 输入格式\n\n第一行包含一个整数 $t$，表示测试用例数（$1 \\le t \\le 10^4$）。每个测试用例如下所述。\n\n第一行包含三个整数 $n$、$m$ 和 $S$（$1 \\le n \\le 2 \\cdot 10^5$，$0 \\le m \\le 2 \\cdot 10^5$，$1 \\le S \\le n$），分别表示树枝的数量、猴子法典中的树枝对数量，以及猴子最初所在树枝的编号。\n\n第二行包含 $n$ 个整数 $h_1, h_2, \\ldots, h_n$，表示各树枝的高度（$1 \\le h_i \\le 10^9$）。\n\n接下来 $m$ 行，每行包含两个整数 $u$ 和 $v$，表示猴子法典中允许直接跳跃的无序树枝对（$1 \\le u, v \\le n$，$u \\ne v$）。\n\n保证猴子法典中的每个无序树枝对至多出现一次。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\cdot 10^5$。\n\n保证所有测试用例的 $m$ 之和不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出 $n$ 个整数。第 $i$ 个整数应等于从树枝 $S$ 到达树枝 $i$ 所需的最少跳跃次数。如果无法到达树枝 $i$，则输出 $-1$。\n\n## 说明\n\n在第一个测试用例中，猴子已经位于唯一的树枝上，因此答案为 $0$。\n\n在第二个测试用例中，由于 $h_1 \\ge h_2$，猴子可以从树枝 $1$ 普通跳到树枝 $2$，只需一次跳跃。\n\n在第四个测试用例中，猴子可以将树枝 $2$ 作为弹跳点，一次跳跃到达树枝 $3$ 和树枝 $6$。之后，再经过两次移动即可到达树枝 $4$ 和树枝 $5$。\n\n在第五个测试用例中，猴子无法从起始树枝进行任何有效移动，因此其他树枝都无法到达。",
+  "translatedAt": "2026-12-11T21:06:00.453Z",
+  "translateModel": "gpt-6.1-sol"
+}

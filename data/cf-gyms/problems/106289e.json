@@ -1,0 +1,26 @@
+{
+  "id": "106289e",
+  "platform": "cf-gyms",
+  "contestId": 106289,
+  "index": "E",
+  "title": "Dots and Boxes",
+  "titleZh": "点格棋",
+  "url": "https://codeforces.com/gym/106289/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "*ConsW is an expert in Dots and Boxes. He gathered Alice and Bob for a match.*\n\nAlice and Bob are playing a classic game known as \"Dots and Boxes\".\n\nThe game is played on a rectangular grid of size $n \\times m$. The game proceeds as follows:\n\n- Alice and Bob take turns adding a single horizontal or vertical edge between two adjacent unconnected cells. Alice goes first.\n- If placing an edge completes a $1 \\times 1$ cell (i.e., the cell is surrounded by 4 edges), the current player scores **$1$ point** and **must** take another turn immediately. The player continues to take turns as long as they complete a cell.\n- If the placed edge does not complete any cell, the turn ends, and the other player begins their turn.\n- The game ends when all edges have been drawn and all cells are completed. The player with the higher score wins.\n\nAlice and Bob have paused the game in a specific state. Currently, **every single cell $(i, j)$ in the grid is surrounded by exactly 2 drawn edges and 2 empty edges.** Since no cells are fully completed yet, the current score is $0-0$.\n\nGiven this board state, Alice takes the next move. Determine whether Alice has a winning strategy regardless of how Bob plays. Alice wins if Alice's score is **strictly greater** than Bob's score at the end of the game.\n\n## Input\n\nThe first line contains one integer $t$ ($1 \\le t \\le 10^4$) — the number of test cases.\n\nThe first line of each test case contains two integers $n$ and $m$ ($1\\le n \\cdot m \\le 4 \\cdot 10^5$) — the number of rows and columns of the grid.\n\nThe next $n \\cdot m$ lines of each test case describe the state of each cell. The lines are ordered cell by cell: row $1$ from left to right, then row $2$, and so on, up to row $n$.\n\nEach line contains two characters $c_1, c_2$ ($c_1, c_2 \\in $ { '`U`', '`D`', '`L`', '`R`' }), representing the positions of the two edges already drawn for that cell:\n\n- '`U`': The upper edge is drawn.\n- '`D`': The lower edge is drawn.\n- '`L`': The left edge is drawn.\n- '`R`': The right edge is drawn.\n\nIt is guaranteed that the input describes a valid grid topology (e.g., if cell $(1,1)$ has a right edge '`R`', then cell $(1,2)$ must have a left edge '`L`').\n\nAdditional constraints on the input: the sum of $n \\cdot m$ over all test cases does not exceed $4 \\cdot 10^5$.\n\n## Output\n\nFor each case, print a single line containing `\"YES\"` if Alice has a winning strategy, and `\"NO\"` otherwise. The output is case-insensitive (e.g., `\"Yes\"`, `\"yes\"`, `\"yEs\"` are all accepted).\n\n## Note\n\nIn the first example, the board is a $2 \\times 2$ grid. The outer boundary edges are drawn, but the internal cross is missing. Regardless of which internal edge Alice draws, she will not complete a square on that turn, and Bob will be able to take all $4$ squares in the subsequent turns.\n\n![image](https://espresso.codeforces.com/1f707cad76f301bdef8c7b8962bfa830ccbf9f18.png) The illustration of the first sample.",
+  "statementZhMd": "*ConsW 是点格棋高手。他召集 Alice 和 Bob 来进行一场比赛。*\n\nAlice 和 Bob 正在玩一种名为“点格棋”的经典游戏。\n\n游戏在一个大小为 $n \\times m$ 的矩形网格上进行。游戏规则如下：\n\n- Alice 和 Bob 轮流在两个相邻且尚未连接的格子之间添加一条水平边或竖直边。Alice 先手。\n- 如果添加一条边后完成了一个 $1 \\times 1$ 的格子（即该格子的四周都有边），当前玩家获得 **$1$ 分**，并且**必须**立即再行动一次。只要玩家完成了格子，就可以继续行动。\n- 如果添加的边没有完成任何格子，则当前回合结束，轮到另一名玩家行动。\n- 当所有边均已画出、所有格子均已完成时，游戏结束。得分更高的玩家获胜。\n\nAlice 和 Bob 在某个特定状态下暂停了游戏。目前，**网格中的每个格子 $(i, j)$ 四周都恰好有 2 条已画出的边和 2 条尚未画出的边。** 由于还没有任何格子被完全围住，当前比分为 $0-0$。\n\n给定这一棋盘状态，接下来轮到 Alice 行动。请判断，无论 Bob 如何行动，Alice 是否都有必胜策略。只有在游戏结束时 Alice 的得分**严格大于** Bob 的得分，才算 Alice 获胜。\n\n## 输入格式\n\n第一行包含一个整数 $t$ ($1 \\le t \\le 10^4$) —— 测试用例的数量。\n\n每个测试用例的第一行包含两个整数 $n$ 和 $m$ ($1\\le n \\cdot m \\le 4 \\cdot 10^5$) —— 网格的行数和列数。\n\n接下来的 $n \\cdot m$ 行描述各个格子的状态。这些行按格子顺序排列：先从左到右描述第 $1$ 行，再描述第 $2$ 行，以此类推，直到第 $n$ 行。\n\n每行包含两个字符 $c_1, c_2$ ($c_1, c_2 \\in $ { '`U`', '`D`', '`L`', '`R`' })，表示该格子已经画出的两条边的位置：\n\n- '`U`'：上边已画出。\n- '`D`'：下边已画出。\n- '`L`'：左边已画出。\n- '`R`'：右边已画出。\n\n保证输入描述的网格拓扑合法（例如，如果格子 $(1,1)$ 的右边 '`R`' 已画出，那么格子 $(1,2)$ 的左边 '`L`' 也必须已画出）。\n\n输入的额外约束：所有测试用例的 $n \\cdot m$ 之和不超过 $4 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一行：如果 Alice 有必胜策略，输出 `\"YES\"`，否则输出 `\"NO\"`。输出不区分大小写（例如，`\"Yes\"`、`\"yes\"`、`\"yEs\"` 均可接受）。\n\n## 说明\n\n在第一个样例中，棋盘是一个 $2 \\times 2$ 的网格。外边界上的边均已画出，但内部十字形的边均未画出。无论 Alice 画出哪条内部边，她都无法在这次行动中完成任何格子，而 Bob 可以在随后的连续行动中拿下全部 $4$ 个格子。\n\n![image](https://espresso.codeforces.com/1f707cad76f301bdef8c7b8962bfa830ccbf9f18.png) 第一个样例的示意图。",
+  "samples": [
+    {
+      "input": "2\n2 2\nU L\nU R\nD L\nD R\n3 3\nU L\nU D\nU R\nL D\nU D\nD R\nL U\nU D\nU R\n",
+      "output": "NO\nYES\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T21:16:15.604Z",
+  "translatedAt": "2026-12-11T21:18:15.776Z",
+  "translateModel": "gpt-6.1-sol"
+}
