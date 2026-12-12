@@ -70,7 +70,7 @@
 
 ### 4.1 比赛列表（`/contests`）
 
-按站点与比赛类型（如 AtCoder ABC/ARC/AGC、Codeforces Div. 1–4 / Div. 1+2、CF Gym、牛客周赛/小白月赛/练习赛/挑战赛、洛谷公开赛）分组筛选，每页展示 50 场比赛。
+按站点与比赛类型（如 AtCoder ABC/ARC/AGC、Codeforces Div. 1–4 / Div. 1+2、CF Gym、牛客周赛/小白月赛/练习赛/挑战赛、洛谷公开赛）分组筛选，每页展示 50 场比赛。筛选、搜索和页码保存在地址栏，可刷新、分享链接或用浏览器返回恢复；搜索支持中文、编号与多词标题，点击比赛后可返回原筛选结果。
 
 ![比赛列表](./images/guide/03-contests-list.png)
 

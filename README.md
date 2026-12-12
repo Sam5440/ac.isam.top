@@ -140,6 +140,8 @@ npm run dev                          # http://localhost:3000
 # 浏览器测试在另一终端运行，可用 BASE_URL 指定本地服务地址
 npx playwright install chromium      # 首次运行 Playwright 前按需安装
 node e2e/problems-browser.js         # 筛选、错误重试、键盘与亮暗主题
+node e2e/contests-browser.js         # 比赛分页、筛选 URL、详情回跳与窄屏
+node e2e/history-browser.js          # 浏览历史筛选、清空确认与窄屏
 node e2e/mobile-layout.js            # 移动端主要路由与设置
 ```
 

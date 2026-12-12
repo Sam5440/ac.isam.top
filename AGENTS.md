@@ -68,7 +68,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 | `/` | 静态 | 可配置仪表盘，个人记录来自本机 | `getHomeData`、`HomeDashboard` |
 | `/problems`、`/api/problems` | 静态首屏 + 动态查询 | 平台、难度、关键词筛选，每页 50 题 | `ProblemsBrowser`、`lib/problem-query.mjs` |
 | `/problems/[platform]/[problemId]` | 按需 SSG | 题目详情（含底部原站完整网页内嵌与提交） | `ProblemViewShell`、`ProblemStatementViewer`、`OriginPanel`、`AiFab`、`ProblemIde` |
-| `/contests` | 静态 | 比赛列表（类型/站点筛选，50条/页） | `ContestsBrowser` |
+| `/contests` | 静态首屏 + 动态查询 | 比赛列表（类型/站点筛选、关键词搜索，50条/页；筛选项在 URL 中） | `ContestsBrowser`、`lib/contest-query.mjs` |
 | `/contests/[platform]/[contestId]` | 按需 SSG | 比赛详情 + 题目清单 | `ContestDetailsView` |
 | `/contests/private` | 静态 | 私有化平台入口（加密场次 + 添加提示词 + 加密用法） | `PrivateHub` |
 | `/contests/private/[contestId]` | SSG | 私有化比赛：输密码解锁后的题目清单 | `PrivateContestView`、`VaultUnlock` |

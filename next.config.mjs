@@ -18,6 +18,8 @@ const nextConfig = {
     '/contests/[platform]/[contestId]': ['./data/index.json', './data/*/contests.json', './data/*/problems/*.json'],
     '/api/home': ['./data/index.json', './data/*/contests.json', './data/*/problems/*.json'],
     '/api/contests/clist': ['./data/clist.json'],
+    '/api/contests': ['./data/*/contests.json', './data/private/vault.json'],
+    '/contests': ['./data/*/contests.json', './data/private/vault.json'],
     '/api/problems': ['./data/index.json'],
     '/api/simulator/problems': ['./data/index.json', './data/*/contests.json', './data/*/problems/*.json'],
     '/api/problems/[platform]/[problemId]': ['./data/index.json', './data/*/problems/*.json'],
