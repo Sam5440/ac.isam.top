@@ -54,6 +54,12 @@ test('读取数量：沿用默认 40 条和上下限', () => {
   assert.equal(recentProblemLimit('not a number'), 40);
 });
 
+test('发布索引包含最近抓取摘要，避免首页回退扫描全部题面文件', () => {
+  const index = JSON.parse(fs.readFileSync(path.resolve('data/index.json'), 'utf8'));
+  assert.equal(index.recentFetchedProblems?.length, MAX_RECENT_FETCHED_PROBLEMS);
+  assert.ok(index.recentFetchedProblems.every((problem) => problem.fetchedAt && !('statementMd' in problem)));
+});
+
 test('索引往返：旧版实时回退，新版含空数组不扫描，时间变化单独触发更新', (context) => {
   const root = path.resolve('data');
   const folder = path.join(root, 'atcoder', 'problems');
