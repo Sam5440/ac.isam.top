@@ -1,0 +1,26 @@
+{
+  "id": "106433c",
+  "platform": "cf-gyms",
+  "contestId": 106433,
+  "index": "C",
+  "title": "The Battle for the Ratings",
+  "titleZh": "收视率之战",
+  "url": "https://codeforces.com/gym/106433/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "During the *prime time* slot, television networks compete minute by minute to lead the audience ratings. From the data collected by audience meters, the number of viewers watching each channel at every instant is known.\n\nTelemachus must analyze a time slot of $D$ minutes and determine for how long each channel has been the most watched. Specifically, the $D$ intervals $[m, m+1)$ are considered for $0 \\le m  \\lt  D$.\n\nAt minute 0, the initial audiences of all channels are known. Afterwards, updates are received: at certain minutes, the audience of some channels changes, remaining constant until the next update.\n\nIt is guaranteed that at every minute there is a unique channel with the maximum audience.\n\nThe following figure shows the evolution of the audiences in the sample input. The thicker segments indicate which channel leads during each interval.\n\n![image](https://espresso.codeforces.com/d464794ddbed484a8d524022441232f424220e5c.png)\n\n## Input\n\nThe input begins with a line containing an integer $T$ indicating the number of test cases that follow.\n\nEach case begins with three integers $D$, $C$, and $N$: the duration of the observed time slot (in minutes), the number of channels, and the number of updates.\n\nThen:\n\n- One line with $C$ integers: the audience of each channel at minute $0$, from channel $1$ to channel $C$.\n- $N$ lines, each with the format\\\n\\\n$$ m\\ u\\ c_1\\ e_1\\ \\dots\\ c_u\\ e_u $$\\\n\\\nwhich indicates that at minute $m$ (with $0  \\lt  m  \\lt  D$) a total of $u$ channels (with $u  \\gt  0$) change their state: the channels $c_1, \\dots, c_u$ change their audiences to $e_1, \\dots, e_u$, respectively, from that minute onwards.\n\nUpdates are given in strictly increasing order of minute, and no channel appears more than once within the same update.\n\n## Output\n\nFor each case, print on separate lines every channel that has been the most watched for at least one minute, followed by the number of minutes it has led the audience.\n\nLines must be sorted by the number of minutes in decreasing order, and in case of a tie, by increasing channel identifier.\n\n## Scoring\n\n1. (8 points) $N = 0$\n2. (12 points) $C = 2$\n3. (15 points) Audiences only increase.\n4. (25 points) $C \\le 1000$, $N \\le 1000$\n5. (40 points) No additional constraints.\n\n## Note\n\n- $1 \\le T \\le 1000$\n- $1 \\le D \\le 10^9$\n- $1 \\le C \\le 2\\cdot 10^5$\n- $0 \\le N \\le 2\\cdot 10^5$\n- $1 \\le c_i \\le C$, $0 \\le e_i \\le 10^9$\n- In an update $c_i\\ e_i$, the value $e_i$ is different from the audience of channel $c_i$ immediately before minute $m$. In Subtask 3, it is strictly greater.\n- There are no ties for the maximum audience at any minute.\n- The sum of $C$ over all test cases does not exceed $2\\cdot 10^5$.\n- The sum of all $u_i$ over all test cases does not exceed $3\\cdot 10^5$.",
+  "statementZhMd": "在*黄金时段*，各电视台每分钟都在竞争，力争成为收视率最高的频道。根据观众测量仪收集的数据，可以知道每个时刻收看各频道的观众人数。\n\nTelemachus 需要分析一个时长为 $D$ 分钟的时段，并确定每个频道成为收视人数最多的频道的时长。具体来说，考虑 $D$ 个区间 $[m, m+1)$，其中 $0 \\le m  \\lt  D$。\n\n在第 0 分钟，已知所有频道的初始观众人数。此后会收到一些更新：在某些分钟，部分频道的观众人数会发生变化，并保持不变，直到下一次更新。\n\n保证在每一分钟，观众人数最多的频道都唯一。\n\n下图展示了样例输入中观众人数的变化情况。较粗的线段表示对应区间内领先的频道。\n\n![image](https://espresso.codeforces.com/d464794ddbed484a8d524022441232f424220e5c.png)\n\n## 输入格式\n\n输入的第一行包含一个整数 $T$，表示测试用例的数量。\n\n每个测试用例的第一行包含三个整数 $D$、$C$ 和 $N$，分别表示观测时段的时长（分钟）、频道数量和更新次数。\n\n接下来：\n\n- 一行包含 $C$ 个整数，依次表示频道 $1$ 到频道 $C$ 在第 $0$ 分钟的观众人数。\n- 接下来 $N$ 行，每行的格式为\\\n\\\n$$ m\\ u\\ c_1\\ e_1\\ \\dots\\ c_u\\ e_u $$\\\n\\\n表示在第 $m$ 分钟（满足 $0  \\lt  m  \\lt  D$），共有 $u$ 个频道（满足 $u  \\gt  0$）发生变化：频道 $c_1, \\dots, c_u$ 的观众人数从该分钟起分别变为 $e_1, \\dots, e_u$。\n\n更新按分钟严格递增的顺序给出，且同一次更新中不会有频道重复出现。\n\n## 输出格式\n\n对于每个测试用例，输出若干行，列出至少有一分钟成为观众人数最多频道的每个频道，以及该频道领先的分钟数。\n\n各行按领先分钟数从大到小排序；若分钟数相同，则按频道编号从小到大排序。\n\n## 评分\n\n1.（8 分）$N = 0$\n2.（12 分）$C = 2$\n3.（15 分）观众人数只会增加。\n4.（25 分）$C \\le 1000$, $N \\le 1000$\n5.（40 分）没有额外限制。\n\n## 说明\n\n- $1 \\le T \\le 1000$\n- $1 \\le D \\le 10^9$\n- $1 \\le C \\le 2\\cdot 10^5$\n- $0 \\le N \\le 2\\cdot 10^5$\n- $1 \\le c_i \\le C$, $0 \\le e_i \\le 10^9$\n- 在一次更新 $c_i\\ e_i$ 中，$e_i$ 与频道 $c_i$ 在第 $m$ 分钟之前的观众人数不同。在子任务 3 中，观众人数严格增加。\n- 任意一分钟都不存在观众人数并列最多的情况。\n- 所有测试用例的 $C$ 之和不超过 $2\\cdot 10^5$。\n- 所有测试用例的 $u_i$ 之和不超过 $3\\cdot 10^5$。",
+  "samples": [
+    {
+      "input": "2\n120 3 5\n9000 1000 15000\n15 2 1 13000 3 8000\n30 1 3 11000\n45 2 1 9000 2 3500\n60 1 1 14000\n100 3 2 5000 1 13000 3 10000\n90 3 2\n0 0 100\n30 2 1 100 3 0\n60 2 1 0 2 100\n",
+      "output": "1 90\n3 30\n1 30\n2 30\n3 30\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-08T20:44:42.164Z",
+  "translatedAt": "2026-12-08T20:49:40.756Z",
+  "translateModel": "gpt-6.1-sol"
+}

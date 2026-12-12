@@ -1,0 +1,26 @@
+{
+  "id": "106415f",
+  "platform": "cf-gyms",
+  "contestId": 106415,
+  "index": "F",
+  "title": "The Carthaginian Cipher",
+  "titleZh": "迦太基密码",
+  "url": "https://codeforces.com/gym/106415/problem/F",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 256,
+  "statementMd": "**This is an interactive problem**\n\nIn ancient Carthage, scholars created a secret numerical cipher to protect their most valuable trade secrets. This cipher, believed to be a function $f$, that maps each natural number to a secret value, was known only to the High Council of Merchants. The cipher was lost when *Rome* destroyed *Carthage* in 146 BC.\n\nFor centuries, archaeologists have searched for the legendary *\"Stone of Accounts\"*, the key to unlocking this ancient secret.\n\nRecently, in the ruins of ancient Carthage near modern-day Tunis, you've discovered the fabled *Stone of Accounts*! It's a mysterious device with two input slots and one output display. Ancient Punic inscriptions explain how it works: *\"Place two numbered stones in the slots. If their numbers sum to a power of two, the stone reveals the sum of their hidden values. Otherwise, it reveals nothing.\"*\n\nFormally, The Stone accepts two positive integers $n$ and $m$:\n\n- If $n+m$ is a power of two, it outputs $f(n)+f(m)$\n- Otherwise, it outputs $0$\n\nHere, $f$ is the lost Carthaginian cipher\n\nCenturies ago, archaeologists discovered ancient Carthaginian scrolls containing encrypted trade secrets: $S=[S_1,\\dots,S_n].$ For generations, scholars have tried to decipher them, but without the Stone of Accounts, all attempts failed.\n\nNow, with the Stone finally discovered, you have a chance to succeed where others could not.\n\nYour mission: Recover the true message $M=[f(S_1),\\dots,f(S_n)].$ But be careful! The Stone is ancient and fragile. You can use it at most 10,000 times before it breaks forever.\n\n## Input\n\n1. The first line contains one integer $1 \\le n \\le 100$, denoting the length of the encrypted message.\n2. The second line contains $n$ integers $1 \\le S_1,\\dots,S_n \\le 10^{18}$, denoting the encrypted message.\n\n## Interaction\n\nYour program will interact via standard input/output with the black box.\n\nStarting from $i=1$, two modes of operations are supported:\n\n1. **Query the Stone**, `? n m`: You give two positive integers $1 \\le n,m  \\lt  2^{64}$ to the Stone. The Stone responds with `R s` where:\n- $s=f(n)+f(m)$ if $n+m$ is power of two\n  - $s=0$ otherwise\n2. **Declare a Decrypted Value**, `! d`: This means you've determined that $d=f(S_i)$. After this command:\n- You receive `N`.\n  - You move to the next encrypted number: $i\\leftarrow i+1$\n  - When all numbers are decrypted, your program can exit.\n\n## Note\n\n- It is guaranteed that $f$ exists and is unique.\n- It is guaranteed that:\\\n\\\n$$ \\forall n \\in \\mathbb{N}, \\quad f(n) \\le 10^{18} $$\\\n\\",
+  "statementZhMd": "**这是一道交互题**\n\n在古迦太基，学者们创造了一种秘密数字密码，用来保护最重要的贸易机密。这种密码被认为是一个函数 $f$，它将每个自然数映射到一个秘密值，只有商人议会的高层知晓。公元前 146 年，*罗马*摧毁了*迦太基*，密码也随之失传。\n\n几个世纪以来，考古学家一直在寻找传说中的 *“账目之石”*，希望借此揭开这一古老秘密。\n\n最近，你在如今突尼斯附近的古迦太基遗址中发现了传说中的*账目之石*！这是一个神秘装置，有两个输入槽和一个输出显示屏。古代布匿语铭文解释了它的工作方式：*“将两块带有数字的石头放入槽中。如果它们的数字之和是 2 的幂，石头就会显示它们隐藏值之和；否则，什么也不会显示。”*\n\n形式化地说，账目之石接受两个正整数 $n$ 和 $m$：\n\n- 如果 $n+m$ 是 2 的幂，它会输出 $f(n)+f(m)$\n- 否则，它会输出 $0$\n\n其中，$f$ 是失传的迦太基密码。\n\n几个世纪前，考古学家发现了记载着加密贸易机密的古代迦太基卷轴：$S=[S_1,\\dots,S_n].$ 世世代代的学者都试图破译它们，但由于缺少账目之石，所有尝试都失败了。\n\n如今，账目之石终于重见天日，你有机会完成前人未竟之事。\n\n你的任务是还原真实消息 $M=[f(S_1),\\dots,f(S_n)].$ 但请小心！这件古老而脆弱的装置最多只能使用 10,000 次，之后就会彻底损坏。\n\n## 输入格式\n\n1. 第一行包含一个整数 $1 \\le n \\le 100$，表示加密消息的长度。\n2. 第二行包含 $n$ 个整数 $1 \\le S_1,\\dots,S_n \\le 10^{18}$，表示加密消息。\n\n## 交互\n\n你的程序将通过标准输入/输出与黑盒进行交互。\n\n从 $i=1$ 开始，支持以下两种操作：\n\n1. **查询账目之石**，`? n m`：你向账目之石提供两个正整数 $1 \\le n,m  \\lt  2^{64}$。账目之石会回复 `R s`，其中：\n- 若 $n+m$ 是 2 的幂，则 $s=f(n)+f(m)$\n  - 否则 $s=0$\n2. **声明已解密的值**，`! d`：这表示你已经确定 $d=f(S_i)$。执行此命令后：\n- 你会收到 `N`。\n  - 进入下一个加密数字：$i\\leftarrow i+1$\n  - 当所有数字都解密完成后，你的程序可以退出。\n\n## 说明\n\n- 保证 $f$ 存在且唯一。\n- 保证：\\\n\\\n$$ \\forall n \\in \\mathbb{N}, \\quad f(n) \\le 10^{18} $$\\\n\\",
+  "samples": [
+    {
+      "input": "3\n1 3 4\nR 0\nR 2\nN\nR 4\nN\nR 8\nN\n",
+      "output": "? 1 2\n? 1 1\n! 1\n? 3 1\n! 3\n? 4 4\n! 4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-09T06:05:19.978Z",
+  "translatedAt": "2026-12-09T06:10:41.036Z",
+  "translateModel": "gpt-6.1-sol"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "106688a",
+  "platform": "cf-gyms",
+  "contestId": 106688,
+  "index": "A",
+  "title": "Assembling Strings from a Trie",
+  "titleZh": "从字典树组装字符串",
+  "url": "https://codeforces.com/gym/106688/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 512,
+  "statementMd": "A trie (prefix tree) is a tree-like data structure in which edges are labeled with characters. From any node, all outgoing edges have distinct labels, and the sequence of labels on the path from the root to a node represents a string.\n\nTake the picture below as an example. The path $1\\rightarrow4\\rightarrow8\\rightarrow12$ represents the string \"`caa`\".\n\n![image](https://espresso.codeforces.com/68143a5a83a3340041d4a390d044d18aafcafaa9.png)\n\nIn this problem, the alphabet consists of **all positive integers**, rather than a fixed set of characters.\n\nThere are $n$ non-empty strings $S_1, S_2, \\dots, S_n$ that form a trie $T$ with $m$ nodes. Node $1$ is the root, while the indices of the remaining nodes have been arbitrarily permuted.\n\nGiven the structure of the trie, your task is to reconstruct the original strings.\n\n- If multiple valid reconstructions exist, output the one with the minimum $n$.\n- If there are still multiple valid solutions, output the lexicographically smallest sequence $[S_1, S_2, \\dots, S_n]$.\n\nThe lexicographic order of string sequences is defined as follows: $[A_1, A_2, \\dots, A_n]$ is smaller than $[B_1, B_2, \\dots, B_n]$ if there exists an index $k$ such that $A_i = B_i$ for all $1 \\le i  \\lt  k$ and $A_k  \\lt  B_k$.\n\nThe lexicographic order of two integer strings is defined as follows: a string $C$ is lexicographically smaller than a string $D$ if and only if either $C$ is a prefix of $D$, or there exists an index $k ~(1 \\le k \\le \\min(|C|, |D|))$ such that $C(i) = D(i)$ for all $1 \\le i  \\lt  k$ and $C(k)  \\lt  D(k)$, where $C(k)$ denotes the $k$-th element of string $C$.\n\n## Input\n\nThe first line contains an integer $T~ (1 \\le T \\le 500)$, the number of test cases.\n\nFor each test case:\n\n- One line contains an integer $m~ (2 \\le m \\le 200000)$, the number of nodes in the trie.\n- One line contains $m-1$ integers $f_2, f_3, \\dots, f_m ~(1 \\le f_i  \\lt  i)$, where $f_i$ denotes the parent of node $i$.\n\nThe total number of nodes over all test cases does not exceed $2,000,000$.\n\n## Output\n\nFor each test case:\n\nOutput one integer $n$, the number of reconstructed strings.\n\nThen output $n$ lines. The strings themselves may be extremely long, so only their hash values are required.\n\nThe $i$-th line should contain the hash value of string $S_i$, defined as\n\n$$ \\left( \\sum_{j=1}^{|S_i|} 998244353^{|S_i|-j} \\cdot S_i(j) \\right) \\bmod 2^{64}. $$\n\n## Note\n\nFor the example,\n\n- **testcase 1:** The solution is $S_1 = [1]$.\n- **testcase 2:** The solution is $S_1 = [1],\\; S_2 = [2]$.\n- **testcase 3:** The solution is $S_1 = [1],\\; S_2 = [2, 1]$.\n- **testcase 4:** The solution is $S_1 = [1, 1],\\; S_2 = [2, 1, 1]$.",
+  "statementZhMd": "Trie（前缀树）是一种树形数据结构，其边由字符标记。从任意节点出发，所有出边的标记都互不相同，并且从根节点到某个节点的路径上的标记序列表示一个字符串。\n\n以下图为例，路径 $1\\rightarrow4\\rightarrow8\\rightarrow12$ 表示字符串 `\"caa\"`。\n\n![image](https://espresso.codeforces.com/68143a5a83a3340041d4a390d044d18aafcafaa9.png)\n\n在本题中，字母表由**所有正整数**组成，而不是一个固定的字符集合。\n\n有 $n$ 个非空字符串 $S_1, S_2, \\dots, S_n$，它们构成一棵含有 $m$ 个节点的 Trie $T$。节点 $1$ 是根节点，其余节点的编号被任意打乱。\n\n给定 Trie 的结构，请你还原原始字符串。\n\n- 如果存在多种合法的还原方案，输出 $n$ 最小的方案。\n- 如果仍有多个合法方案，输出字典序最小的序列 $[S_1, S_2, \\dots, S_n]$。\n\n字符串序列的字典序定义如下：如果存在某个下标 $k$，使得对于所有 $1 \\le i \\lt k$ 都有 $A_i = B_i$，且 $A_k \\lt B_k$，则称 $[A_1, A_2, \\dots, A_n]$ 小于 $[B_1, B_2, \\dots, B_n]$。\n\n两个整数串的字典序定义如下：当且仅当满足以下任一条件时，称字符串 $C$ 的字典序小于字符串 $D$：$C$ 是 $D$ 的前缀；或者存在某个下标 $k ~(1 \\le k \\le \\min(|C|, |D|))$，使得对于所有 $1 \\le i \\lt k$ 都有 $C(i) = D(i)$，且 $C(k) \\lt D(k)$。其中，$C(k)$ 表示字符串 $C$ 的第 $k$ 个元素。\n\n## 输入格式\n\n第一行包含一个整数 $T~ (1 \\le T \\le 500)$，表示测试用例的数量。\n\n对于每个测试用例：\n\n- 一行包含一个整数 $m~ (2 \\le m \\le 200000)$，表示 Trie 中节点的数量。\n- 一行包含 $m-1$ 个整数 $f_2, f_3, \\dots, f_m ~(1 \\le f_i \\lt i)$，其中 $f_i$ 表示节点 $i$ 的父节点。\n\n所有测试用例的节点总数不超过 $2,000,000$。\n\n## 输出格式\n\n对于每个测试用例：\n\n输出一个整数 $n$，表示还原出的字符串数量。\n\n然后输出 $n$ 行。字符串本身可能非常长，因此只需输出它们的哈希值。\n\n第 $i$ 行应包含字符串 $S_i$ 的哈希值，定义为\n\n$$ \\left( \\sum_{j=1}^{|S_i|} 998244353^{|S_i|-j} \\cdot S_i(j) \\right) \\bmod 2^{64}. $$\n\n## 说明\n\n对于题面中的示例：\n\n- **测试用例 1：** 方案为 $S_1 = [1]$。\n- **测试用例 2：** 方案为 $S_1 = [1],\\; S_2 = [2]$。\n- **测试用例 3：** 方案为 $S_1 = [1],\\; S_2 = [2, 1]$。\n- **测试用例 4：** 方案为 $S_1 = [1, 1],\\; S_2 = [2, 1, 1]$。",
+  "samples": [
+    {
+      "input": "4\n2\n1\n3\n1 1\n4\n1 2 1\n6\n1 2 1 4 5\n",
+      "output": "1\n1\n2\n1\n2\n2\n1\n1996488707\n2\n998244354\n1992983577591021572\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:50:02.833Z",
+  "translatedAt": "2026-12-11T03:54:51.933Z",
+  "translateModel": "gpt-6.1-sol"
+}

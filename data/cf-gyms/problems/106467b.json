@@ -1,0 +1,26 @@
+{
+  "id": "106467b",
+  "platform": "cf-gyms",
+  "contestId": 106467,
+  "index": "B",
+  "title": "Echo Form",
+  "titleZh": "回声形态",
+  "url": "https://codeforces.com/gym/106467/problem/B",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Constructive Kingdom is still chasing Little T...\n\nDefine the prefix $\\max$ sequence $x$ of a sequence $a$ of length $n$ as $x_i = \\max\\{a_j : 1 \\le j \\le i\\}$, and the prefix $\\min$ sequence $y$ as $y_i = \\min\\{a_j : 1 \\le j \\le i\\}$.\n\nGiven $n$ and $k$, please construct **two** sequences $a$ and $b$, both of length $n$, that satisfy the following conditions. If no such two sequences exist, report that there is no solution:\n\n- $a$ and $b$ are permutations of $1$ to $n$.\n- $a$ and $b$ differ in at least one position, i.e., there exists an $i$ such that $a_i \\ne b_i$.\n- For each of $a$ and $b$, let its prefix $\\max$ sequence be $x$ and its prefix $\\min$ sequence be $y$. It must satisfy:\\\n\\\n$$   \\sum_{i=1}^n (x_i - y_i) = k.  $$\\\n\\\n\n## Input\n\nThe first line contains an integer $T$ ($1 \\le T \\le 10^5$), indicating the number of test cases.\n\nEach test case consists of a single line containing two integers $n$ and $k$ ($2 \\le n \\le 10^5, 0 \\le k \\le 10^{10}$), representing the length of the sequences and the required sum of differences between the prefix $\\max$ and $\\min$.\n\nIt is guaranteed that $\\sum n \\le 3 \\times 10^5$ over all test cases.\n\n## Output\n\nFor each test case, if there exist two sequences satisfying the conditions, output two lines.\n\nThe first line should contain $n$ integers $a_1, a_2, \\ldots, a_n$, representing your constructed sequence $a$.\n\nThe second line should contain $n$ integers $b_1, b_2, \\ldots, b_n$, representing your constructed sequence $b$.\n\nIf no such two sequences exist, output a single line containing the integer $-1$.\n\nIf there are multiple valid answers, you may output any of them.\n\n## Note\n\nFor the 3rd testcase, let's verify if a hypothetical sequence $b = \\{1, 2, 4, 5, 3\\}$ satisfies the conditions:\n\n- $\\{1, 2, 4, 5, 3\\}$ is a permutation of $1$ to $5$ because each integer from $1$ to $5$ appears exactly once.\n- Suppose the second element of sequence $a$ is $a_2 = 3$, and $b_2 = 2$, then $a_2 \\ne b_2$.\n- Its prefix $\\max$ sequence is $x = \\{1, 2, 4, 5, 5\\}$, and its prefix $\\min$ sequence is $y = \\{1, 1, 1, 1, 1\\}$. Thus, we have\\\n\\\n$$   \\sum_{i=1}^n (x_i - y_i) = (1 - 1) + (2 - 1) + (4 - 1) + (5 - 1) + (5 - 1) = 0 + 1 + 3 + 4 + 4 = 12 = k.  $$\\\n\\\n\n**Additional Notes**\n\nA permutation of $1$ to $n$ is a sequence of length $n$ in which every integer from $1$ to $n$ appears exactly once.",
+  "statementZhMd": "构造王国仍在追捕小 T……\n\n对于一个长度为 $n$ 的序列 $a$，定义其前缀 $\\max$ 序列 $x$ 为 $x_i = \\max\\{a_j : 1 \\le j \\le i\\}$，前缀 $\\min$ 序列 $y$ 为 $y_i = \\min\\{a_j : 1 \\le j \\le i\\}$。\n\n给定 $n$ 和 $k$，请构造**两个**长度均为 $n$ 的序列 $a$ 和 $b$，满足以下条件。如果不存在这样的两个序列，请报告无解：\n\n- $a$ 和 $b$ 都是 $1$ 到 $n$ 的排列。\n- $a$ 和 $b$ 至少有一个位置不同，即存在一个 $i$，使得 $a_i \\ne b_i$。\n- 对于 $a$ 和 $b$ 中的每个序列，设其前缀 $\\max$ 序列为 $x$，前缀 $\\min$ 序列为 $y$，则必须满足：\\\n\\\n$$   \\sum_{i=1}^n (x_i - y_i) = k.  $$\\\n\\\n\n## 输入格式\n\n第一行包含一个整数 $T$（$1 \\le T \\le 10^5$），表示测试用例的数量。\n\n每个测试用例仅包含一行，其中有两个整数 $n$ 和 $k$（$2 \\le n \\le 10^5, 0 \\le k \\le 10^{10}$），分别表示序列的长度，以及要求的前缀 $\\max$ 与前缀 $\\min$ 之差的总和。\n\n保证所有测试用例的 $\\sum n \\le 3 \\times 10^5$。\n\n## 输出格式\n\n对于每个测试用例，如果存在满足条件的两个序列，输出两行。\n\n第一行应包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$，表示你构造的序列 $a$。\n\n第二行应包含 $n$ 个整数 $b_1, b_2, \\ldots, b_n$，表示你构造的序列 $b$。\n\n如果不存在这样的两个序列，输出一行，包含整数 $-1$。\n\n如果有多个合法答案，你可以输出其中任意一个。\n\n## 说明\n\n对于第 3 个测试用例，我们来验证假设的序列 $b = \\{1, 2, 4, 5, 3\\}$ 是否满足条件：\n\n- $\\{1, 2, 4, 5, 3\\}$ 是 $1$ 到 $5$ 的一个排列，因为 $1$ 到 $5$ 中的每个整数都恰好出现一次。\n- 假设序列 $a$ 的第二个元素为 $a_2 = 3$，而 $b_2 = 2$，则 $a_2 \\ne b_2$。\n- 它的前缀 $\\max$ 序列为 $x = \\{1, 2, 4, 5, 5\\}$，前缀 $\\min$ 序列为 $y = \\{1, 1, 1, 1, 1\\}$。因此，有\\\n\\\n$$   \\sum_{i=1}^n (x_i - y_i) = (1 - 1) + (2 - 1) + (4 - 1) + (5 - 1) + (5 - 1) = 0 + 1 + 3 + 4 + 4 = 12 = k.  $$\\\n\\\n\n**补充说明**\n\n$1$ 到 $n$ 的排列是一个长度为 $n$ 的序列，其中 $1$ 到 $n$ 中的每个整数都恰好出现一次。",
+  "samples": [
+    {
+      "input": "3\n2 1\n2 0\n5 12\n",
+      "output": "1 2\n2 1\n-1\n1 3 4 2 5\n1 2 4 5 3\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:09:49.535Z",
+  "translatedAt": "2026-12-07T23:16:27.292Z",
+  "translateModel": "gpt-6.1-sol"
+}

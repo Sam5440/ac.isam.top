@@ -1,0 +1,185 @@
+/**
+ * 薄原语扩展配置与域名白名单（与仓库 lib/origin-platforms.mjs 严格对齐，
+ * 由 test/origin-bridge.test.mjs 自动守卫校验）。
+ *
+ * 合规说明：
+ * - 扩展自身不执行任何远程代码，仅提供固定、有限的能力原语（FETCH / FILL_FRAME / SNAPSHOT / COOKIES）；
+ * - 生产商店包（`npm run ext:pack:store`）会自动将 STORE_BUILD 置为 true，
+ *   移除 localhost 权限，并将 Cookie SameSite 兼容默认关闭（需用户主动开启）。
+ */
+
+export const EXTENSION_VERSION = '2.0.0';
+export const BRIDGE_NS = 'ac-bridge';
+export const BRIDGE_VERSION = 1;
+export const STORE_BUILD = false;
+
+export const ALLOWED_FETCH_METHODS = new Set(['GET', 'POST']);
+export const ALLOWED_FETCH_REQUEST_HEADERS = new Set([
+  'accept',
+  'accept-language',
+  'content-type',
+  'x-csrf-token',
+  'x-requested-with',
+]);
+export const EXPOSED_RESPONSE_HEADERS = ['content-type', 'cf-mitigated', 'location'];
+
+export const PLATFORM_SPECS = {
+  atcoder: {
+    id: 'atcoder',
+    label: 'AtCoder',
+    domains: ['atcoder.jp'],
+    cookieDomains: ['atcoder.jp'],
+    sessionCookies: ['REVEL_SESSION'],
+    origin: 'https://atcoder.jp',
+  },
+  codeforces: {
+    id: 'codeforces',
+    label: 'Codeforces',
+    domains: ['codeforces.com'],
+    cookieDomains: ['codeforces.com', '.codeforces.com'],
+    sessionCookies: ['JSESSIONID', 'X-User-Sha1', 'X-User', '39ce7', 'RCPC'],
+    origin: 'https://codeforces.com',
+  },
+  'cf-gyms': {
+    id: 'cf-gyms',
+    label: 'CF Gym',
+    domains: ['codeforces.com'],
+    cookieDomains: ['codeforces.com', '.codeforces.com'],
+    sessionCookies: ['JSESSIONID', 'X-User-Sha1', 'X-User', '39ce7', 'RCPC'],
+    origin: 'https://codeforces.com',
+  },
+  nowcoder: {
+    id: 'nowcoder',
+    label: '牛客竞赛',
+    domains: ['ac.nowcoder.com', 'www.nowcoder.com'],
+    cookieDomains: ['nowcoder.com', '.nowcoder.com', 'ac.nowcoder.com'],
+    sessionCookies: ['NOWCODERUID', 'NOWCODERCLINETID', 't', 'acw_tc'],
+    origin: 'https://ac.nowcoder.com',
+  },
+  luogu: {
+    id: 'luogu',
+    label: '洛谷',
+    domains: ['www.luogu.com.cn'],
+    cookieDomains: ['luogu.com.cn', '.luogu.com.cn', 'www.luogu.com.cn'],
+    sessionCookies: ['__client_id', '_uid', 'C3VK'],
+    origin: 'https://www.luogu.com.cn',
+  },
+};
+
+export const DEFAULT_EXT_SETTINGS = {
+  cookieCompat: !STORE_BUILD,
+  cookiePlatforms: {
+    atcoder: true,
+    codeforces: true,
+    'cf-gyms': true,
+    nowcoder: true,
+    luogu: true,
+  },
+  customDomains: [],
+};
+
+export function isAllowedSiteUrl(url) {
+  if (!url) return false;
+  try {
+    const u = new URL(url);
+    if (u.origin === 'https://ac.yslsy.top') return true;
+    if (
+      !STORE_BUILD &&
+      (u.hostname === 'localhost' || u.hostname === '127.0.0.1') &&
+      (u.protocol === 'http:' || u.protocol === 'https:')
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 校验扩展 FETCH 原语的目标 URL 是否在受信任的 OJ 域名白名单内（含用户显式授权的自定义域名）。
+ * 严格限制仅允许 https 协议，杜绝任意 URL 代理滥用。
+ */
+export function isAllowedOriginRequestUrl(url, customDomains = []) {
+  if (!url) return false;
+  try {
+    const u = new URL(String(url));
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    for (const spec of Object.values(PLATFORM_SPECS)) {
+      if (spec.domains.some((d) => host === d || host.endsWith(`.${d}`))) {
+        return true;
+      }
+    }
+    const extras = Array.isArray(customDomains) ? customDomains : [];
+    for (const raw of extras) {
+      const d = String(raw || '').trim().toLowerCase();
+      if (d && (host === d || host.endsWith(`.${d}`))) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 由主机名（可选带完整 URL）解析平台。
+ * Codeforces 与 CF Gym 共用 codeforces.com 域名，按 `/gym/` 路径区分。
+ */
+export function platformByHostname(hostname, url = '') {
+  const host = String(hostname || '').toLowerCase();
+  let pathname = '';
+  try {
+    pathname = url ? new URL(url).pathname : '';
+  } catch {}
+  if (host === 'codeforces.com' || host.endsWith('.codeforces.com')) {
+    return /^\/gyms?(\/|$)/i.test(pathname) ? 'cf-gyms' : 'codeforces';
+  }
+  for (const spec of Object.values(PLATFORM_SPECS)) {
+    if (spec.id === 'cf-gyms') continue;
+    if (spec.domains.some((d) => host === d || host.endsWith(`.${d}`))) {
+      return spec.id;
+    }
+  }
+  return null;
+}
+
+export async function loadExtSettings() {
+  try {
+    const stored = await chrome.storage.local.get('acBridgeSettings');
+    const raw = stored?.acBridgeSettings || {};
+    return {
+      cookieCompat: typeof raw.cookieCompat === 'boolean' ? raw.cookieCompat : DEFAULT_EXT_SETTINGS.cookieCompat,
+      cookiePlatforms: {
+        ...DEFAULT_EXT_SETTINGS.cookiePlatforms,
+        ...(raw.cookiePlatforms || {}),
+      },
+      customDomains: Array.isArray(raw.customDomains)
+        ? raw.customDomains.map((d) => String(d).trim().toLowerCase()).filter(Boolean)
+        : [],
+    };
+  } catch {
+    return {
+      ...DEFAULT_EXT_SETTINGS,
+      cookiePlatforms: { ...DEFAULT_EXT_SETTINGS.cookiePlatforms },
+      customDomains: [],
+    };
+  }
+}
+
+export async function saveExtSettings(patch) {
+  const prev = await loadExtSettings();
+  const next = {
+    ...prev,
+    ...patch,
+    cookiePlatforms: {
+      ...prev.cookiePlatforms,
+      ...(patch.cookiePlatforms || {}),
+    },
+    customDomains: Array.isArray(patch.customDomains)
+      ? [...new Set(patch.customDomains.map((d) => String(d).trim().toLowerCase()).filter(Boolean))]
+      : prev.customDomains,
+  };
+  await chrome.storage.local.set({ acBridgeSettings: next });
+  return next;
+}

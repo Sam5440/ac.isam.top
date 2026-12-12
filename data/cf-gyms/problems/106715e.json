@@ -1,0 +1,26 @@
+{
+  "id": "106715e",
+  "platform": "cf-gyms",
+  "contestId": 106715,
+  "index": "E",
+  "title": "IPv6 Address Compression",
+  "titleZh": "IPv6 地址压缩",
+  "url": "https://codeforces.com/gym/106715/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Sachin was investigating IPv6 addresses and the way they were compressed, and this gave him an idea for a new compression scheme. First, you have an address of $n$ hexadecimal characters. Hexadecimal characters are the digits $0-9$ and the letters $a-f$. They are separated into blocks of $k$ hexadecimal characters with colons in between blocks. To compress the string, perform the following process:\n\n- Pick a hexadecimal character $c$ and remove all occurrences of c in the string.\n- Remove as few colons as possible so that there are no more than 2 colons in a row.\n\nSachin wants to know for a given string the smallest compression length. He also wants to see how changing the string affects the compression length, so he will give you multiple queries. In the $i$-th query, he will change all characters in the range $[l_i, r_i]$ in the string to the character $c_i$. After each query, report the smallest compression length.\n\n## Input\n\nThe first line of input consists of two integers $n$ and $k$ $(1 \\le k \\le n \\le 10^5)$ — the length of the string and the block size, respectively. It is guaranteed that $n$ is a multiple of $k$.\n\nThe second line of input consists of a string of $n$ characters, where each character is a hexadecimal character ($0-9,a-f$).\n\nThe third line of input consists of a single integer $q$ $(1 \\le q \\le 10^5)$ — the number of queries.\n\nThe next $q$ lines of input each consist of two integers $l_i$ and $r_i$ $(1 \\le l_i \\le r_i \\le n)$, as well as a hexadecimal character $c_i$.\n\n## Output\n\nOutput $q$ lines, where the $i$-th line consists of a single integer representing the smallest compression length of the string after processing the first $i$ queries.\n\n## Note\n\nAfter the first query in the example, the uncompressed string is `00:00:f2:c3`. The optimal character to remove is '0', which results in `::f2:c3`. Since there are no more than 2 colons in a row, no colons can be removed and the answer is 7.\n\nAfter the fifth query in the example, the uncompressed string is `09:99:99:9c`. The optimal character to remove is '9', which results in `0:::c`. One colon needs to be removed, resulting in `0::c` with a length of 4.",
+  "statementZhMd": "Sachin 研究了 IPv6 地址及其压缩方式，并由此想到了一种新的压缩方案。首先，有一个由 $n$ 个十六进制字符组成的地址。十六进制字符包括数字 $0-9$ 和字母 $a-f$。这些字符被分成若干个长度为 $k$ 的十六进制字符块，块与块之间用冒号分隔。要压缩这个字符串，请执行以下过程：\n\n- 选择一个十六进制字符 $c$，并从字符串中删除 $c$ 的所有出现位置。\n- 删除尽可能少的冒号，使得连续的冒号不超过 2 个。\n\n对于给定的字符串，Sachin 想知道压缩后的最小长度。他还想了解修改字符串会如何影响压缩长度，因此他会给出多个查询。在第 $i$ 个查询中，他会将字符串中范围 $[l_i, r_i]$ 内的所有字符修改为字符 $c_i$。每次查询后，请输出压缩后的最小长度。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $k$ $(1 \\le k \\le n \\le 10^5)$，分别表示字符串的长度和块的大小。保证 $n$ 是 $k$ 的倍数。\n\n输入的第二行包含一个长度为 $n$ 的字符串，其中每个字符都是十六进制字符（$0-9,a-f$）。\n\n输入的第三行包含一个整数 $q$ $(1 \\le q \\le 10^5)$，表示查询的数量。\n\n接下来的 $q$ 行中，每行包含两个整数 $l_i$ 和 $r_i$ $(1 \\le l_i \\le r_i \\le n)$，以及一个十六进制字符 $c_i$。\n\n## 输出格式\n\n输出 $q$ 行，其中第 $i$ 行包含一个整数，表示执行前 $i$ 个查询后字符串压缩后的最小长度。\n\n## 说明\n\n样例中的第一次查询之后，未压缩的字符串为 `00:00:f2:c3`。最优的删除字符是 '0'，删除后得到 `::f2:c3`。由于连续的冒号不超过 2 个，因此无法删除任何冒号，答案为 7。\n\n样例中的第五次查询之后，未压缩的字符串为 `09:99:99:9c`。最优的删除字符是 '9'，删除后得到 `0:::c`。需要删除一个冒号，得到长度为 4 的 `0::c`。",
+  "samples": [
+    {
+      "input": "8 2\n0a80f2c3\n5\n2 3 0\n4 6 e\n8 8 c\n2 5 5\n2 7 9\n",
+      "output": "7\n8\n8\n7\n4\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:47:30.795Z",
+  "translatedAt": "2026-12-11T03:52:51.215Z",
+  "translateModel": "gpt-6.1-sol"
+}

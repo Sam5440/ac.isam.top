@@ -1,0 +1,30 @@
+{
+  "id": "106721g",
+  "platform": "cf-gyms",
+  "contestId": 106721,
+  "index": "G",
+  "title": "Danna and the Cheater",
+  "titleZh": "Danna 与作弊者",
+  "url": "https://codeforces.com/gym/106721/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 400,
+  "memoryLimitMb": 1024,
+  "statementMd": "Danna is organizing a downhill tournament called \"*`The Montes Tournament`*\" on a peculiar mountain.\n\nThe mountain consists of $N - 1$ checkpoints, numbered from $2$ to $N$. Each checkpoint is connected by directed paths following a strict rule:\n\nFor each checkpoint $v$, there exists a directed edge $v → u$ if and only if $u$ divides $v$.\n\nNote that the checkpoint with value $1$ **does not exist**.\n\nA player starts at a checkpoint $x$ and wins if they manage to reach a target checkpoint $y$. However, Danna knows that one of the players is a cheater.\n\nAlthough the cheater can bend the rules, they have a serious weakness.\n\nThe cheater has never seen any checkpoint higher than their starting position $x$. The thought of climbing to an unknown height terrifies them.\n\nBecause of this fear, the cheater will never move to any checkpoint $z$ such that $z  \\gt  x$, under any circumstances.\n\nThis restriction applies even when cheating.\n\nThe cheater may perform at most one cheating move during the entire run.\n\nA cheating move allows the player to take an edge that is originally directed into their current checkpoint and move to its origin.\n\nExample:\n\nThere exists a directed edge $4 \\rightarrow 2$. If the player is currently at checkpoint $2$, they may cheat to move to checkpoint $4$.\n\nOnce the cheating move is used, the cheater stop moving.\n\nYou are given $Q$ independent queries.\n\nFor each query, you are given a starting checkpoint $x$. A target checkpoint $y$ is chosen uniformly at random from all integers such that: $2 \\leq y \\leq N$.\n\nYour task is to compute the probability that the cheater cannot reach $y$ starting from $x$, using directed edges and at most one cheating move.\n\n## Input\n\nThe first line contains two integers $N$ and $Q$ $(2 \\leq N \\leq 10^7, 1 \\leq Q \\leq 2*10^5)$.\n\nThe following $Q$ lines each contain a single integer $x_i$ $(2 \\leq x_i \\leq N)$, representing the starting checkpoint for the $i$-th query.\n\n## Output\n\nFor each query, output a single integer representing the probability that a randomly chosen target checkpoint $y$ the cheater starting at checkpoint $x_i$ **can not win**.\n\nThe probability must be expressed as an irreducible fraction $\\frac{P}{Q}$. Print the value of $P \\cdot Q^{-1}$ modulo $10^9 + 7$, where $Q^{-1}$ denotes the modular multiplicative inverse of $Q$ modulo $10^9 + 7$.\n\n## Note\n\nIn the first case, we observe that checkpoint $4$ has a directed edge to checkpoint $2$. By using a cheating move, it is possible to traverse edges in reverse, which would normally allow reaching checkpoints $2$, $4$, $6$, and $8$.\n\nHowever, since the cheater is afraid of visiting checkpoints higher than the original starting point, they are restricted to checkpoints $z \\le x$. Therefore, only checkpoints $2$ and $4$ are reachable.\n\nIf the cheating move is used at checkpoint $4$, the player can only return to the same checkpoint. Thus, out of the $7$ possible checkpoints, only $2$ are reachable and $5$ are not.\n\nHence, the answer is:\n\n$$\\frac{5}{7} \\equiv 714285720$$\n\nIn the second case, the player can reach only checkpoints $\\{2, 3, 4, 6\\}$. This means that exactly $1$ out of the $5$ checkpoints is unreachable.\n\nTherefore, the answer is:\n\n$$\\frac{1}{5} \\equiv 400000003$$",
+  "statementZhMd": "Danna 正在一座特殊的山上组织一场名为“*`The Montes Tournament`*”的下山锦标赛。\n\n这座山共有 $N - 1$ 个检查点，编号从 $2$ 到 $N$。各检查点之间的有向路径遵循以下严格规则：\n\n对于每个检查点 $v$，当且仅当 $u$ 整除 $v$ 时，存在一条有向边 $v → u$。\n\n注意，编号为 $1$ 的检查点**不存在**。\n\n玩家从检查点 $x$ 出发，若能到达目标检查点 $y$，便获胜。然而，Danna 知道其中一名玩家是作弊者。\n\n虽然作弊者可以破坏规则，但他们有一个致命的弱点。\n\n作弊者从未见过比起点 $x$ 更高的检查点。一想到要爬到未知的高度，他们就感到恐惧。\n\n因此，无论在什么情况下，作弊者都不会移动到任何满足 $z  \\gt  x$ 的检查点 $z$。\n\n即使作弊时，这一限制也同样适用。\n\n在整个过程中，作弊者至多可以进行一次作弊移动。\n\n进行作弊移动时，玩家可以沿着一条原本指向当前检查点的边，反向移动到这条边的起点。\n\n例如：\n\n存在一条有向边 $4 \\rightarrow 2$。如果玩家当前位于检查点 $2$，就可以通过作弊移动到检查点 $4$。\n\n一旦使用了作弊移动，作弊者便停止移动。\n\n给定 $Q$ 个相互独立的询问。\n\n每次询问给定一个起始检查点 $x$。目标检查点 $y$ 从所有满足 $2 \\leq y \\leq N$ 的整数中等概率随机选取。\n\n你的任务是计算：从 $x$ 出发，沿有向边移动并至多进行一次作弊移动时，作弊者无法到达 $y$ 的概率。\n\n## 输入格式\n\n第一行包含两个整数 $N$ 和 $Q$ $(2 \\leq N \\leq 10^7, 1 \\leq Q \\leq 2*10^5)$。\n\n接下来的 $Q$ 行，每行包含一个整数 $x_i$ $(2 \\leq x_i \\leq N)$，表示第 $i$ 次询问的起始检查点。\n\n## 输出格式\n\n对于每次询问，输出一个整数，表示从检查点 $x_i$ 出发的作弊者在目标检查点 $y$ 随机选取时**无法获胜**的概率。\n\n该概率必须表示为最简分数 $\\frac{P}{Q}$。输出 $P \\cdot Q^{-1}$ 对 $10^9 + 7$ 取模的值，其中 $Q^{-1}$ 表示 $Q$ 在模 $10^9 + 7$ 意义下的乘法逆元。\n\n## 说明\n\n在第一个样例中，可以看到检查点 $4$ 有一条指向检查点 $2$ 的有向边。通过作弊移动，可以反向沿边移动，通常可以到达检查点 $2$、$4$、$6$ 和 $8$。\n\n然而，由于作弊者害怕前往比原始起点更高的检查点，他们只能前往满足 $z \\le x$ 的检查点。因此，只有检查点 $2$ 和 $4$ 可以到达。\n\n如果在检查点 $4$ 使用作弊移动，玩家只能回到同一个检查点。因此，在 $7$ 个可能的检查点中，只有 $2$ 个可以到达，另有 $5$ 个无法到达。\n\n所以，答案为：\n\n$$\\frac{5}{7} \\equiv 714285720$$\n\n在第二个样例中，玩家只能到达检查点 $\\{2, 3, 4, 6\\}$。这意味着在 $5$ 个检查点中，恰有 $1$ 个无法到达。\n\n因此，答案为：\n\n$$\\frac{1}{5} \\equiv 400000003$$",
+  "samples": [
+    {
+      "input": "8 1\n4\n",
+      "output": "714285720\n"
+    },
+    {
+      "input": "6 1\n6\n",
+      "output": "400000003\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-10T09:59:45.884Z",
+  "translatedAt": "2026-12-10T10:02:59.585Z",
+  "translateModel": "gpt-6.1-sol"
+}

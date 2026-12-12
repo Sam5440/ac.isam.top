@@ -1,0 +1,29 @@
+{
+  "id": "2295C",
+  "platform": "codeforces",
+  "contestId": 2295,
+  "index": "C",
+  "title": "Tedious Problem",
+  "url": "https://codeforces.com/contest/2295/problem/C",
+  "difficulty": null,
+  "tags": [
+    "dp",
+    "greedy"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given an array $a$ of $n$ numbers $a_1, \\ldots, a_n$ and a number $x$. You process each index $i$ from $1$ to $n$ exactly once, independently of the other indices, and choose exactly one of three actions for it:\n\n- replace $a_i$ with $a_i + x$;\n- replace $a_i$ with $a_i \\cdot x$;\n- leave $a_i$ unchanged.\n\nFor example, for the array $[1, 1, 2]$ and $x = 3$, it is possible to obtain, in particular, the arrays $[1, 1, 2]$, $[1, 3, 2]$, or $[1, 3, 6]$, but it is impossible to obtain $[5, 1, 2]$ or $[9, 1, 2]$.\n\nYour task is to make the array $a$ sorted in non-decreasing order, or determine that it is impossible.\n\n## Input\n\nEach test consists of several test cases. The first line contains an integer $t$ $(1 \\le t \\le 10^4)$ — the number of test cases. The description of the test cases follows.\n\nThe first line of each test case contains two integers $n$ and $x$ ($1 \\le n \\le 2 \\cdot 10^5$, $1 \\le x \\le 10^9$) — the length of the array and the number used in the operations.\n\nThe second line of each test case contains $n$ integers $a_1, \\ldots, a_n$ ($1 \\le a_i \\le 10^9$) — the elements of the array.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output a string consisting of $n$ characters. At the $i$-th position, print:\n\n\"+\", if you replaced $a_i$ with $a_i + x$.\n\n\"*\", if you replaced $a_i$ with $a_i \\cdot x$.\n\n\"-\", if you did not perform an operation on $a_i$.\n\nIf there are several valid answers, output any of them.\n\nIf it is impossible to make the array sorted in non-decreasing order, output $-1$.\n\n## Note\n\nIn the first example, no operations need to be performed because the array is already in the required form.\n\nIn the second example, the array becomes $[2, 2, 2, 2, 2]$, which satisfies the condition.\n\nIn the third example, consider the second element. It can be replaced either with $1 + 1 = 2$ or with $1 \\cdot 1 = 1$. In either case, it remains less than $3$, so it is impossible to obtain an array in the required form.",
+  "samples": [
+    {
+      "input": "7\n5 1\n1 1 1 1 1\n5 1\n2 1 1 1 1\n5 1\n3 1 1 1 1\n5 5\n1 5 2 3 5\n5 7\n1 5 12 4 50\n3 1000000000\n1000000000 999999999 999999998\n4 1000000000\n1000000000 999999999 999999998 999999997\n",
+      "output": "-----\n-++++\n-1\n--+++\n---*-\n-+*\n-1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T21:03:42.347Z",
+  "titleZh": "繁琐的问题",
+  "statementZhMd": "你有一个包含 $n$ 个数 $a_1, \\ldots, a_n$ 的数组 $a$，以及一个数 $x$。你需要依次处理每个下标 $i$（从 $1$ 到 $n$），且每个下标恰好处理一次。对每个下标，你必须独立地选择以下三种操作之一：\n\n- 将 $a_i$ 替换为 $a_i + x$；\n- 将 $a_i$ 替换为 $a_i \\cdot x$；\n- 保持 $a_i$ 不变。\n\n例如，对于数组 $[1, 1, 2]$ 和 $x = 3$，可以得到数组 $[1, 1, 2]$、$[1, 3, 2]$ 或 $[1, 3, 6]$，但无法得到 $[5, 1, 2]$ 或 $[9, 1, 2]$。\n\n你的任务是使数组 $a$ 按非递减顺序排列，或者判断这是不可能的。\n\n## 输入格式\n\n每个测试包含多个测试用例。第一行包含一个整数 $t$ $(1 \\le t \\le 10^4)$，表示测试用例的数量。接下来是各个测试用例的描述。\n\n每个测试用例的第一行包含两个整数 $n$ 和 $x$（$1 \\le n \\le 2 \\cdot 10^5$，$1 \\le x \\le 10^9$），分别表示数组的长度和操作中使用的数。\n\n每个测试用例的第二行包含 $n$ 个整数 $a_1, \\ldots, a_n$（$1 \\le a_i \\le 10^9$），表示数组的元素。\n\n保证所有测试用例的 $n$ 之和不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一个由 $n$ 个字符组成的字符串。第 $i$ 个位置输出：\n\n如果将 $a_i$ 替换为 $a_i + x$，输出“+”。\n\n如果将 $a_i$ 替换为 $a_i \\cdot x$，输出“*”。\n\n如果没有对 $a_i$ 执行操作，输出“-”。\n\n如果有多个合法答案，输出任意一个。\n\n如果无法使数组按非递减顺序排列，输出 $-1$。\n\n## 说明\n\n在第一个样例中，数组已经满足要求，因此不需要执行任何操作。\n\n在第二个样例中，数组变为 $[2, 2, 2, 2, 2]$，满足条件。\n\n在第三个样例中，考虑第二个元素。它可以被替换为 $1 + 1 = 2$，也可以被替换为 $1 \\cdot 1 = 1$。无论哪种情况，它都小于 $3$，因此不可能得到符合要求的数组。",
+  "translatedAt": "2026-12-11T21:05:41.508Z",
+  "translateModel": "gpt-6.1-sol"
+}

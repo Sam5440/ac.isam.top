@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AC 题库 · 原站联动</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --card: #f8fafc;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --ok: #10b981;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --card: #161923;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #262b38;
+        --primary: #3b82f6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 320px;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); }
+    .ver { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .actions { display: flex; gap: 8px; }
+    button {
+      flex: 1;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    button.primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+    button:hover { opacity: 0.92; }
+    .status { font-size: 11px; color: var(--muted); margin-top: 8px; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div class="title"><span class="dot"></span>AC 题库 · 原站联动</div>
+    <span class="ver" id="ver">v2.0.0</span>
+  </div>
+
+  <div class="card">
+    <label class="row">
+      <span><strong>Cookie SameSite 兼容</strong></span>
+      <input type="checkbox" id="cookieToggle" />
+    </label>
+    <div class="hint">允许已授权 OJ 会话 Cookie 在 ac.yslsy.top 内嵌页中保持登录态。</div>
+    <div class="chips" id="platforms"></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="syncBtn">同步登录态</button>
+    <button id="optBtn">详细设置</button>
+  </div>
+  <div class="status" id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

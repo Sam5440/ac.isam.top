@@ -4,7 +4,7 @@
   "contestId": 106503,
   "index": "L",
   "title": "As crychic wanes",
-  "titleZh": null,
+  "titleZh": "随着 crychic 逐渐消逝",
   "url": "https://codeforces.com/gym/106503/problem/L",
   "difficulty": null,
   "tags": [],
@@ -12,7 +12,7 @@
   "timeLimitMs": 3000,
   "memoryLimitMb": 256,
   "statementMd": "![image](https://espresso.codeforces.com/8ac1035d27623093ae6f651fc92719b90137bd45.png)\n\n*As her wallet became thinner day by day, Saki realized — those days in crychic would never come back. Carrying the Maybach she bought for 96 yuan on her shoulders, she once again rushed along the muddy roads.*\n\nThe road system of Saki's city can be seen as a tree with $n$ nodes, rooted at node $1$. Initially, each node $u$ has a wage multiplier $a_u$. Because of the war, the passenger flow at some nodes (at most $100$ nodes) is very unstable. These nodes are called special nodes. In the next $q$ days, on day $i$, the wage multipliers of all special nodes will be changed to $p_i$.\n\nLet the set of nodes Saki passes during one trip be $T$. Then the wage of that day is $\\displaystyle \\prod_{u \\in T} a_u$. To keep service quality, Saki follows these rules when making a trip:\n\n- She starts from node $1$.\n- She only moves along edges of the tree to adjacent nodes, but she may pass the same node more than once.\n- If she passes node $u$ during a trip, then in this trip she either passes none of the children of $u$, or passes all children of $u$.\n\nTwo trip plans are different if and only if the sets of nodes they pass are different.\n\nFor day $i$, Saki asks you to calculate the sum of wages of all valid trip plans on that day.\n\nAs the answer may be very large, you only need to output it modulo $10^9+7$.\n\n## Input\n\nEach test file contains multiple test cases. The first line contains an integer $T$ $(1 \\leq T \\leq 10^3)$, the number of test cases.\n\nFor each test case, the first line contains two integers $n,q$ $(1 \\leq n,q \\leq 2 \\times 10^5)$, the number of nodes and the number of days.\n\nThe second line contains $n$ integers $a_i$ $(0 \\leq a_i \\leq 10^6)$, representing the initial wage multiplier of each node. **Among them, the nodes with initial multiplier $0$ are special nodes, and the number of special nodes in each test case does not exceed $100$.**\n\nThe next $n-1$ lines each contain two integers $u_i,v_i$ $(1 \\leq u_i,v_i \\leq n)$, meaning there is an edge connecting nodes $u_i$ and $v_i$.\n\nThe next $q$ lines each contain one integer $p_i$ $(1 \\leq p_i \\leq 10^9)$. Its meaning is described in the statement.\n\nIt is guaranteed that the sums of $n,q$ over all test cases do not exceed $2 \\times 10^5$.\n\n## Output\n\nFor each test case, output $q$ lines, each containing one integer, the sum of wages of all valid trip plans on that day modulo $10^9+7$.\n\n## Note\n\nIn Sample 1, the road structure, the special nodes, and the wage multipliers on each day are as follows:\n\n![image](https://espresso.codeforces.com/491366ab4017e493626bc3bcf6caddda02931b80.png)\n\nOn the first day, the valid trip plans and their wages are:\n\n| **Trip plan** | **Wage** |\n| --- | --- |\n| $[1]$ | $2$ |\n| $[1,2]$ | $2\\times3=6$ |\n| $[1,2,3]$ | $2\\times 3\\times 2=12$ |\n| $[1,2,3,4]$ | $2\\times 3\\times 2\\times 2=24$ |\n\nThe sum of wages of all plans is $2+6+12+24=44$.",
-  "statementZhMd": null,
+  "statementZhMd": "![image](https://espresso.codeforces.com/8ac1035d27623093ae6f651fc92719b90137bd45.png)\n\n*钱包一天天瘪下去，Saki 意识到——在 crychic 的那些日子再也回不来了。她肩扛着花 96 元买来的迈巴赫，再次奔走在泥泞的道路上。*\n\nSaki 所在城市的道路系统可以看作一棵有 $n$ 个节点、以节点 $1$ 为根的树。初始时，每个节点 $u$ 都有一个工资倍率 $a_u$。由于战争，一些节点（至多 $100$ 个）的客流量非常不稳定。这些节点被称为特殊节点。在接下来的 $q$ 天中，第 $i$ 天，所有特殊节点的工资倍率都会变为 $p_i$。\n\n设 Saki 在一次行程中经过的节点集合为 $T$，那么当天的工资为 $\\displaystyle \\prod_{u \\in T} a_u$。为了保证服务质量，Saki 在每次行程中都遵守以下规则：\n\n- 她从节点 $1$ 出发。\n- 她只能沿树上的边移动到相邻节点，但可以多次经过同一个节点。\n- 如果她在一次行程中经过了节点 $u$，那么在这次行程中，她要么不经过 $u$ 的任何子节点，要么经过 $u$ 的所有子节点。\n\n两个行程方案不同，当且仅当它们经过的节点集合不同。\n\n对于第 $i$ 天，Saki 请你计算当天所有合法行程方案的工资之和。\n\n由于答案可能很大，你只需输出其对 $10^9+7$ 取模的结果。\n\n## 输入格式\n\n每个测试文件包含多组测试用例。第一行包含一个整数 $T$ $(1 \\leq T \\leq 10^3)$，表示测试用例的数量。\n\n对于每组测试用例，第一行包含两个整数 $n,q$ $(1 \\leq n,q \\leq 2 \\times 10^5)$，分别表示节点数和天数。\n\n第二行包含 $n$ 个整数 $a_i$ $(0 \\leq a_i \\leq 10^6)$，表示每个节点的初始工资倍率。**其中，初始倍率为 $0$ 的节点是特殊节点，每组测试用例中的特殊节点数量不超过 $100$。**\n\n接下来的 $n-1$ 行，每行包含两个整数 $u_i,v_i$ $(1 \\leq u_i,v_i \\leq n)$，表示节点 $u_i$ 与 $v_i$ 之间有一条边。\n\n接下来的 $q$ 行，每行包含一个整数 $p_i$ $(1 \\leq p_i \\leq 10^9)$，其含义如题目描述所示。\n\n保证所有测试用例的 $n,q$ 各自之和均不超过 $2 \\times 10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出 $q$ 行，每行包含一个整数，表示当天所有合法行程方案的工资之和对 $10^9+7$ 取模的结果。\n\n## 说明\n\n在样例 1 中，道路结构、特殊节点以及每天的工资倍率如下所示：\n\n![image](https://espresso.codeforces.com/491366ab4017e493626bc3bcf6caddda02931b80.png)\n\n第一天的合法行程方案及其工资如下：\n\n| **行程方案** | **工资** |\n| --- | --- |\n| $[1]$ | $2$ |\n| $[1,2]$ | $2\\times3=6$ |\n| $[1,2,3]$ | $2\\times 3\\times 2=12$ |\n| $[1,2,3,4]$ | $2\\times 3\\times 2\\times 2=24$ |\n\n所有方案的工资之和为 $2+6+12+24=44$。",
   "samples": [
     {
       "input": "1\n4 3\n2 0 2 2\n2 3\n3 4\n2 1\n3\n2\n4\n",
@@ -20,5 +20,7 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-07T08:55:08.526Z"
+  "fetchedAt": "2026-12-07T08:55:08.526Z",
+  "translatedAt": "2026-12-07T23:16:15.047Z",
+  "translateModel": "gpt-6.1-sol"
 }

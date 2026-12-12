@@ -1,0 +1,30 @@
+{
+  "id": "106688e",
+  "platform": "cf-gyms",
+  "contestId": 106688,
+  "index": "E",
+  "title": "Expected Inversions",
+  "titleZh": "期望逆序对数",
+  "url": "https://codeforces.com/gym/106688/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Quark the corgi has a bin full of balls, each of which has an integer written on it. The integers form a **multiset** $S=\\{b_1,b_2,\\dots,b_n\\}$, and he wants to use it to generate a random sequence $A=a_1,a_2,\\dots,a_n$, that he will later use to decide in what order to fetch the balls.\n\n![image](https://espresso.codeforces.com/e90980010326090027a32b1f4969ed101e14afa8.png)\n\nInitially, the sequence $A$ is empty. Quark performs the following operation exactly $n$ rounds:\n\nFor the $i$-th round, let $S_i$ be the multiset of the remaining numbers after previous rounds ($S_i=S$ if $i=1$). Let $sum_i$ be the sum of all elements in $S_i$. Quark will randomly select an element from $S_i$ with probability proportional to its value. Specifically, the probability of selecting $b_j\\in S_i$ is $\\frac{b_j}{sum_i}$. Then Quark will append the selected number to the end of the sequence $A$ and remove it from $S_i$.\n\nAfter all $n$ rounds, Quark obtains a random sequence $A$. He is interested in the expected number of inversions in $A$, i.e., the expected number of index pairs $(i, j)$ such that $i  \\lt  j$ and $a_i  \\gt  a_j$.\n\nSince corgis are known to dislike fractions, you only need to output the answer modulo $998244353$.\n\n## Input\n\nThe first line contains a single integer $n\\ (2\\le n\\le 10^6)$, representing the size of the multiset $S$.\n\nThe second line contains $n$ integers $b_1,b_2,\\cdots,b_n\\ (1\\le b_i\\le 10^5)$, representing the elements in $S$.\n\n## Output\n\nA single integer, representing the expected number of inversions in the random sequence $A$, modulo $998244353$.\n\n## Note\n\nFor the first example, the table below shows the number of inversions and the corresponding probability to generate it for each possible sequence $A$.\n\n| **$A$** | **Number of inversions** | **Probability** |\n| --- | --- | --- |\n| $1,2,3$ | $0$ | $\\frac{1}{15}$ |\n| $1,3,2$ | $1$ | $\\frac{1}{10}$ |\n| $2,1,3$ | $1$ | $\\frac{1}{12}$ |\n| $2,3,1$ | $2$ | $\\frac{1}{4}$ |\n| $3,1,2$ | $2$ | $\\frac{1}{6}$ |\n| $3,2,1$ | $3$ | $\\frac{1}{3}$ |\n\nThus, the expected number of inversions equals $\\frac{1}{10} + \\frac{1}{12} + 2 \\times \\frac{1}{4} + 2\\times \\frac{1}{6} + 3\\times \\frac{1}{3} = \\frac{121}{60}$, which equals $715408455$ modulo $998244353$.",
+  "statementZhMd": "Quark 这只柯基有一箱球，每个球上都写着一个整数。这些整数构成一个**多重集** $S=\\{b_1,b_2,\\dots,b_n\\}$。他想用这些整数生成一个随机序列 $A=a_1,a_2,\\dots,a_n$，之后根据这个序列决定按什么顺序取球。\n\n![image](https://espresso.codeforces.com/e90980010326090027a32b1f4969ed101e14afa8.png)\n\n初始时，序列 $A$ 为空。Quark 恰好进行 $n$ 轮以下操作：\n\n在第 $i$ 轮中，令 $S_i$ 表示经过前几轮后剩余数字构成的多重集（当 $i=1$ 时，$S_i=S$）。令 $sum_i$ 为 $S_i$ 中所有元素之和。Quark 按照与元素值成正比的概率，从 $S_i$ 中随机选取一个元素。具体来说，选中 $S_i$ 中的 $b_j$ 的概率为 $\\frac{b_j}{sum_i}$。然后 Quark 将选中的数字添加到序列 $A$ 的末尾，并将其从 $S_i$ 中移除。\n\n完成全部 $n$ 轮后，Quark 得到一个随机序列 $A$。他想知道 $A$ 中逆序对数量的期望，即满足 $i  \\lt  j$ 且 $a_i  \\gt  a_j$ 的下标对 $(i, j)$ 的期望数量。\n\n柯基不喜欢分数，因此你只需要输出答案对 $998244353$ 取模后的结果。\n\n## 输入格式\n\n第一行包含一个整数 $n\\ (2\\le n\\le 10^6)$，表示多重集 $S$ 的大小。\n\n第二行包含 $n$ 个整数 $b_1,b_2,\\cdots,b_n\\ (1\\le b_i\\le 10^5)$，表示 $S$ 中的元素。\n\n## 输出格式\n\n输出一个整数，表示随机序列 $A$ 中逆序对数量的期望对 $998244353$ 取模后的结果。\n\n## 说明\n\n对于第一个样例，下表列出了每种可能的序列 $A$ 对应的逆序对数量，以及生成该序列的概率。\n\n| **$A$** | **逆序对数量** | **概率** |\n| --- | --- | --- |\n| $1,2,3$ | $0$ | $\\frac{1}{15}$ |\n| $1,3,2$ | $1$ | $\\frac{1}{10}$ |\n| $2,1,3$ | $1$ | $\\frac{1}{12}$ |\n| $2,3,1$ | $2$ | $\\frac{1}{4}$ |\n| $3,1,2$ | $2$ | $\\frac{1}{6}$ |\n| $3,2,1$ | $3$ | $\\frac{1}{3}$ |\n\n因此，逆序对数量的期望为 $\\frac{1}{10} + \\frac{1}{12} + 2 \\times \\frac{1}{4} + 2\\times \\frac{1}{6} + 3\\times \\frac{1}{3} = \\frac{121}{60}$，对 $998244353$ 取模后为 $715408455$。",
+  "samples": [
+    {
+      "input": "3\n1 2 3\n",
+      "output": "715408455\n"
+    },
+    {
+      "input": "3\n2 3 3\n",
+      "output": "598946613\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:50:33.859Z",
+  "translatedAt": "2026-12-11T03:54:13.090Z",
+  "translateModel": "gpt-6.1-sol"
+}

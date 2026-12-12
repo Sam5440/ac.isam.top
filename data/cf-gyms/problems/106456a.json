@@ -1,0 +1,26 @@
+{
+  "id": "106456a",
+  "platform": "cf-gyms",
+  "contestId": 106456,
+  "index": "A",
+  "title": "Your Shine Your Be!",
+  "titleZh": "绽放你的光芒，做你自己！",
+  "url": "https://codeforces.com/gym/106456/problem/A",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You are given a sequence of non-negative integers $a_1, a_2, \\dots, a_n$ of length $n$.\n\nThere are $q$ queries. Each query provides an interval $[l, r]$. For each query, you need to consider the multiset $V$ formed by the elements in the interval $[l, r]$, and select a subset $M \\subseteq V$ of maximum size such that all elements in $M$ have pairwise distinct values.\n\nAfter that, you may choose any subset $T \\subseteq M$ (including the empty set). Let $|M|$ denote the size of set $M$, and let $X_T$ denote the bitwise XOR of all elements in $T$ (the XOR of the empty set is defined as $0$). Your task is to compute the minimum possible value of $|M| \\oplus X_T$.\n\nThis problem is online. The query inputs $l', r'$ are encrypted. Let the answer to the previous query be $lastans$ (initially $lastans = 0$). The actual query endpoints $l, r$ are obtained as follows:\n\n$$l = (l' \\oplus lastans) \\bmod n + 1$$\n\n$$r = (r' \\oplus lastans) \\bmod n + 1$$\n\nAfter decryption, if $l  \\gt  r$, you should swap $l$ and $r$.\n\n## Input\n\nThe first line contains two integers $n, q$ ($1 \\le n, q \\le 5 \\cdot 10^5$).\n\nThe second line contains $n$ integers $a_1, a_2, \\dots, a_n$ ($0 \\le a_i \\le n$).\n\nThe following $q$ lines each contain two integers $l', r'$ ($0 \\le l', r' \\le 2 \\cdot 10^9$), representing the encrypted query interval endpoints.\n\n## Output\n\nFor each query, output one integer on a separate line representing the answer.\n\n## Note\n\nInitially, $lastans = 0$.\n\n- For the first query, after decryption we get $l = 1, r = 1$. The set of elements in the interval is $S = \\{4\\}$, and $|S| = 1$. Choose the empty set $\\varnothing$ (whose XOR sum is $0$), then the answer is $1 \\oplus 0 = 1$. Update $lastans = 1$.\n- For the second query, after decryption we get $l = 4, r = 6$. The set of elements in the interval is $S = \\{0, 6\\}$, and $|S| = 2$. Choose the empty set $\\varnothing$ (whose XOR sum is $0$), then the answer is $2 \\oplus 0 = 2$. Update $lastans = 2$.\n- For the third query, after decryption we get $l = 5, r = 2$, so we swap the endpoints and obtain $[2, 5]$. The set of elements in the interval is $S = \\{0, 4, 6\\}$, and $|S| = 3$. Choose the subset $\\{4, 6\\}$ (whose XOR sum is $2$), then the answer is $3 \\oplus 2 = 1$. Update $lastans = 1$.\n\nThe input and output size of this problem is large, so it is recommended to use fast I/O methods. For C++ contestants, it is recommended to use `scanf/printf`, or disable synchronization when using `cin/cout`:\n\n`std::ios::sync_with_stdio(false);`\n\n`std::cin.tie(nullptr);`",
+  "statementZhMd": "给定一个长度为 $n$ 的非负整数序列 $a_1, a_2, \\dots, a_n$。\n\n有 $q$ 次询问。每次询问给出一个区间 $[l, r]$。对于每次询问，你需要考虑由区间 $[l, r]$ 中的元素组成的多重集 $V$，并选出一个大小最大的子集 $M \\subseteq V$，使得 $M$ 中所有元素的值两两不同。\n\n随后，你可以任选一个子集 $T \\subseteq M$（包括空集）。用 $|M|$ 表示集合 $M$ 的大小，用 $X_T$ 表示 $T$ 中所有元素的按位异或和（空集的异或和定义为 $0$）。你的任务是求出 $|M| \\oplus X_T$ 的最小可能值。\n\n本题强制在线。输入的询问端点 $l', r'$ 经过了加密。设上一次询问的答案为 $lastans$（初始时 $lastans = 0$）。实际的询问端点 $l, r$ 按如下方式得到：\n\n$$l = (l' \\oplus lastans) \\bmod n + 1$$\n\n$$r = (r' \\oplus lastans) \\bmod n + 1$$\n\n解密后，如果 $l  \\gt  r$，则交换 $l$ 和 $r$。\n\n## 输入格式\n\n第一行包含两个整数 $n, q$（$1 \\le n, q \\le 5 \\cdot 10^5$）。\n\n第二行包含 $n$ 个整数 $a_1, a_2, \\dots, a_n$（$0 \\le a_i \\le n$）。\n\n接下来 $q$ 行，每行包含两个整数 $l', r'$（$0 \\le l', r' \\le 2 \\cdot 10^9$），表示加密后的询问区间端点。\n\n## 输出格式\n\n对于每次询问，输出一个整数表示答案，每个答案独占一行。\n\n## 说明\n\n初始时，$lastans = 0$。\n\n- 对于第一次询问，解密后得到 $l = 1, r = 1$。区间内元素组成的集合为 $S = \\{4\\}$，且 $|S| = 1$。选择空集 $\\varnothing$（其异或和为 $0$），则答案为 $1 \\oplus 0 = 1$。更新 $lastans = 1$。\n- 对于第二次询问，解密后得到 $l = 4, r = 6$。区间内元素组成的集合为 $S = \\{0, 6\\}$，且 $|S| = 2$。选择空集 $\\varnothing$（其异或和为 $0$），则答案为 $2 \\oplus 0 = 2$。更新 $lastans = 2$。\n- 对于第三次询问，解密后得到 $l = 5, r = 2$，因此交换两个端点，得到 $[2, 5]$。区间内元素组成的集合为 $S = \\{0, 4, 6\\}$，且 $|S| = 3$。选择子集 $\\{4, 6\\}$（其异或和为 $2$），则答案为 $3 \\oplus 2 = 1$。更新 $lastans = 1$。\n\n本题的输入输出量较大，建议使用快速输入输出方式。对于使用 C++ 的选手，建议使用 `scanf/printf`，或在使用 `cin/cout` 时关闭同步：\n\n`std::ios::sync_with_stdio(false);`\n\n`std::cin.tie(nullptr);`",
+  "samples": [
+    {
+      "input": "6 3\n4 4 6 6 0 0\n6 6\n2 4\n6 3\n",
+      "output": "1\n2\n1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:13:41.842Z",
+  "translatedAt": "2026-12-07T23:18:30.844Z",
+  "translateModel": "gpt-6.1-sol"
+}

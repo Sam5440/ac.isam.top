@@ -1,0 +1,26 @@
+{
+  "id": "106456k",
+  "platform": "cf-gyms",
+  "contestId": 106456,
+  "index": "K",
+  "title": "MEX",
+  "titleZh": "MEX",
+  "url": "https://codeforces.com/gym/106456/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You are given an undirected tree with $n$ nodes, numbered from $1$ to $n$. Each node $i$ on the tree has a weight $p_i$. It is guaranteed that the weights $p_1, p_2, \\dots, p_n$ form a permutation.\n\nFor a connected component on the tree (that is, a connected subgraph consisting of some nodes of the tree and the edges between them), we define its MEX value as the smallest non-negative integer that does not appear in the set of node weights within this connected component.\n\nNow there are $q$ queries. Each query gives two integers $A$ and $B$. For each query, you need to determine how many connected components in the tree satisfy both of the following conditions:\n\n1. The connected component contains node $A$.\n2. The MEX value of the connected component is exactly $B$.\n\nSince the number of connected components satisfying the conditions may be very large, output the answer to each query modulo $10^9 + 7$.\n\n- **Permutation**: If a sequence of length $n$ contains every integer from $0$ to $n-1$ exactly once, then it is called a permutation of $0$ to $n-1$. For example, $[2, 0, 3, 1]$ is a permutation, while $[0, 1, 1, 3]$ is not.\n\n## Input\n\nThe input contains multiple test cases.\n\nThe first line contains an integer $t$ ($1 \\le t \\le 10^4$), denoting the number of test cases.\n\nFor each test case, the first line contains two integers $n, q$ ($1 \\le n, q \\le 2 \\cdot 10^5$).\n\nThe second line contains $n$ integers $p_1, p_2, \\dots, p_n$ ($0 \\le p_i  \\lt  n$). It is guaranteed that these numbers form a permutation of $0$ to $n-1$.\n\nThe next $n - 1$ lines each contain two integers $u, v$ ($1 \\le u, v \\le n$), representing an edge in the tree.\n\nThe following $q$ lines each contain two integers $A, B$ ($1 \\le A \\le n, 0 \\le B \\le n$), representing a query.\n\nIt is guaranteed that for each test file, the sum of all $n$ and the sum of all $q$ over all test cases do not exceed $2 \\cdot 10^5$, respectively.\n\n## Output\n\nFor each test case, output $q$ lines. Each line should contain one integer, representing the answer to the corresponding query modulo $10^9 + 7$.\n\n## Note\n\nIn the first sample:\n\n- For the first query ($A=2, B=0$): node $2$ has weight $0$. Any connected component containing node $2$ must have MEX value greater than $0$, so there is no connected component satisfying the conditions.\n- For the second query ($A=4, B=1$): any connected component satisfying the conditions must contain node $4$ and node $2$ (whose weight is $0$), but must not contain node $3$ (whose weight is $1$). Since the unique path connecting node $4$ and node $2$ in the tree must pass through node $3$, it is impossible to construct such a valid connected component.\n- For the third query ($A=4, B=2$): the connected components satisfying the conditions are $\\{2, 3, 4\\}$ and $\\{2, 3, 4, 5\\}$. Both have MEX value $2$ and both contain node $4$, so there are $2$ valid choices.\n- For the fourth query ($A=1, B=3$): the connected components satisfying the conditions are $\\{1, 2, 3\\}$ and $\\{1, 2, 3, 5\\}$, so there are $2$ valid choices.",
+  "statementZhMd": "给定一棵有 $n$ 个节点的无向树，节点编号为 $1$ 到 $n$。树上每个节点 $i$ 的权值为 $p_i$。保证权值 $p_1, p_2, \\dots, p_n$ 构成一个排列。\n\n对于树上的一个连通块（即由树上的若干节点及它们之间的边构成的连通子图），定义其 MEX 值为该连通块的节点权值集合中未出现的最小非负整数。\n\n现在有 $q$ 次询问。每次询问给出两个整数 $A$ 和 $B$。对于每次询问，你需要求出树上有多少个连通块同时满足以下两个条件：\n\n1. 该连通块包含节点 $A$。\n2. 该连通块的 MEX 值恰好为 $B$。\n\n由于满足条件的连通块数量可能非常大，请将每次询问的答案对 $10^9 + 7$ 取模后输出。\n\n- **排列**：如果一个长度为 $n$ 的序列恰好包含从 $0$ 到 $n-1$ 的每个整数各一次，则称其为 $0$ 到 $n-1$ 的一个排列。例如，$[2, 0, 3, 1]$ 是一个排列，而 $[0, 1, 1, 3]$ 不是。\n\n## 输入格式\n\n输入包含多组测试数据。\n\n第一行包含一个整数 $t$（$1 \\le t \\le 10^4$），表示测试数据的组数。\n\n对于每组测试数据，第一行包含两个整数 $n, q$（$1 \\le n, q \\le 2 \\cdot 10^5$）。\n\n第二行包含 $n$ 个整数 $p_1, p_2, \\dots, p_n$（$0 \\le p_i  \\lt  n$）。保证这些数构成 $0$ 到 $n-1$ 的一个排列。\n\n接下来的 $n - 1$ 行，每行包含两个整数 $u, v$（$1 \\le u, v \\le n$），表示树上的一条边。\n\n接下来的 $q$ 行，每行包含两个整数 $A, B$（$1 \\le A \\le n, 0 \\le B \\le n$），表示一次询问。\n\n保证对于每个测试文件，所有测试数据的 $n$ 之和与 $q$ 之和分别不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每组测试数据，输出 $q$ 行。每行包含一个整数，表示对应询问的答案对 $10^9 + 7$ 取模后的结果。\n\n## 说明\n\n在第一个样例中：\n\n- 对于第一次询问（$A=2, B=0$）：节点 $2$ 的权值为 $0$。任何包含节点 $2$ 的连通块，其 MEX 值都必定大于 $0$，因此不存在满足条件的连通块。\n- 对于第二次询问（$A=4, B=1$）：任何满足条件的连通块都必须包含节点 $4$ 和节点 $2$（其权值为 $0$），但不能包含节点 $3$（其权值为 $1$）。由于树上连接节点 $4$ 和节点 $2$ 的唯一路径必定经过节点 $3$，因此无法构造出满足条件的连通块。\n- 对于第三次询问（$A=4, B=2$）：满足条件的连通块为 $\\{2, 3, 4\\}$ 和 $\\{2, 3, 4, 5\\}$。它们的 MEX 值均为 $2$，且都包含节点 $4$，因此共有 $2$ 种合法选择。\n- 对于第四次询问（$A=1, B=3$）：满足条件的连通块为 $\\{1, 2, 3\\}$ 和 $\\{1, 2, 3, 5\\}$，因此共有 $2$ 种合法选择。",
+  "samples": [
+    {
+      "input": "1\n5 5\n2 0 1 3 4\n1 2\n2 3\n3 4\n3 5\n2 0\n4 1\n4 2\n1 3\n2 4\n",
+      "output": "0\n0\n2\n2\n1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:15:04.234Z",
+  "translatedAt": "2026-12-08T08:49:29.596Z",
+  "translateModel": "gpt-6.1-sol"
+}

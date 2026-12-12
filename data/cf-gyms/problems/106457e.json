@@ -1,0 +1,26 @@
+{
+  "id": "106457e",
+  "platform": "cf-gyms",
+  "contestId": 106457,
+  "index": "E",
+  "title": "Gliese-581g",
+  "titleZh": "Gliese-581g",
+  "url": "https://codeforces.com/gym/106457/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Deep-space explorers on Gliese-581g have recovered multiple ancient alien data cores. Its security protocol uses a folding 64-bit hash to verify user identities.\n\nThe hash will take in an unsigned $64$-bit integer $x$, that is, an integer in the range $0 \\le x  \\lt  2^{64}$.\n\nFirst define\n\n$$ p(x)=\\operatorname{rotl}_{64}(Mx+C,23), $$\n\nwhere all arithmetic on $64$-bit integers is performed modulo $2^{64}$, and\n\n$$ M=\\texttt{0x9E3779B97F4A7C15}, \\qquad C=\\texttt{0xD1B54A32D192ED03}. $$\n\nThen define the hash\n\n$$ h(x)=\\operatorname{lo}_{32}(p(x)) \\oplus \\operatorname{hi}_{32}(p(x)). $$\n\nIn the formulas above:\n\n- $\\operatorname{rotl}_{64}(y,r)$ means to rotate the $64$-bit binary representation of $y$ to the left by $r$ positions;\n- $\\operatorname{lo}_{32}(y)$ means the lower $32$ bits of $y$, equivalently\\\n\\\n$$ \\operatorname{lo}_{32}(y)=y \\bmod 2^{32}; $$\\\n\\\n- $\\operatorname{hi}_{32}(y)$ means the upper $32$ bits of $y$, equivalently\\\n\\\n$$ \\operatorname{hi}_{32}(y)=\\left\\lfloor \\frac{y}{2^{32}} \\right\\rfloor; $$\\\n\\\n- $\\oplus$ denotes bitwise XOR.\n\nYou will be given $q$ test cases in which you will try to break the data core's hash function.\n\nFor each test case, you are given a target unsigned $32$-bit integer $t$, that is, an integer in the range $0 \\le t  \\lt  2^{32}$.\n\nOutput two **distinct** unsigned $64$-bit integers $a$ and $b$ such that the hashed values collide with each other on $t$. In other words,\n\n$$ h(a)=h(b)=t. $$\n\nAny valid answer will be accepted.\n\n## Input\n\nThe first line contains a single integer $q$ $(1 \\le q \\le 2\\cdot 10^5)$, the number of test cases.\n\nEach of the next $q$ lines contains one integer $t$ $(0 \\le t  \\lt  2^{32})$.\n\n## Output\n\nFor each test case, print two distinct integers $a$ and $b$ $(0 \\le a,b  \\lt  2^{64})$ such that\n\n$$ h(a)=h(b)=t. $$\n\nIf there are multiple valid answers, print any.\n\n## Note\n\nAs an example, $h(10)=\\texttt{0x521ACDE7}=1377488359$.",
+  "statementZhMd": "Gliese-581g 上的深空探索者发现了多个古老的外星数据核心。这些数据核心的安全协议使用一种折叠式 64 位哈希来验证用户身份。\n\n该哈希函数接受一个无符号 $64$ 位整数 $x$，即满足 $0 \\le x  \\lt  2^{64}$ 的整数。\n\n首先定义\n\n$$ p(x)=\\operatorname{rotl}_{64}(Mx+C,23), $$\n\n其中，对 $64$ 位整数进行的所有算术运算均对 $2^{64}$ 取模，且\n\n$$ M=\\texttt{0x9E3779B97F4A7C15}, \\qquad C=\\texttt{0xD1B54A32D192ED03}. $$\n\n然后定义哈希函数\n\n$$ h(x)=\\operatorname{lo}_{32}(p(x)) \\oplus \\operatorname{hi}_{32}(p(x)). $$\n\n在上述公式中：\n\n- $\\operatorname{rotl}_{64}(y,r)$ 表示将 $y$ 的 $64$ 位二进制表示循环左移 $r$ 位；\n- $\\operatorname{lo}_{32}(y)$ 表示 $y$ 的低 $32$ 位，等价地，\\\n\\\n$$ \\operatorname{lo}_{32}(y)=y \\bmod 2^{32}; $$\\\n\\\n- $\\operatorname{hi}_{32}(y)$ 表示 $y$ 的高 $32$ 位，等价地，\\\n\\\n$$ \\operatorname{hi}_{32}(y)=\\left\\lfloor \\frac{y}{2^{32}} \\right\\rfloor; $$\\\n\\\n- $\\oplus$ 表示按位异或。\n\n给定 $q$ 组测试数据，你需要尝试破解数据核心的哈希函数。\n\n对于每组测试数据，给定一个目标无符号 $32$ 位整数 $t$，即满足 $0 \\le t  \\lt  2^{32}$ 的整数。\n\n输出两个**不同的**无符号 $64$ 位整数 $a$ 和 $b$，使它们的哈希值均为 $t$，从而产生碰撞。换言之，\n\n$$ h(a)=h(b)=t. $$\n\n任何合法答案都会被接受。\n\n## 输入格式\n\n第一行包含一个整数 $q$ $(1 \\le q \\le 2\\cdot 10^5)$，表示测试数据的组数。\n\n接下来的 $q$ 行，每行包含一个整数 $t$ $(0 \\le t  \\lt  2^{32})$。\n\n## 输出格式\n\n对于每组测试数据，输出两个不同的整数 $a$ 和 $b$ $(0 \\le a,b  \\lt  2^{64})$，满足\n\n$$ h(a)=h(b)=t. $$\n\n如果存在多个合法答案，输出任意一个即可。\n\n## 说明\n\n例如，$h(10)=\\texttt{0x521ACDE7}=1377488359$。",
+  "samples": [
+    {
+      "input": "1\n587262709\n",
+      "output": "8878460273963937783 14508321764111559159\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:12:05.866Z",
+  "translatedAt": "2026-12-07T23:17:47.878Z",
+  "translateModel": "gpt-6.1-sol"
+}

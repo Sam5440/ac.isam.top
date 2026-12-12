@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AC 题库 · 原站联动扩展设置</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d12;
+        --card: #141821;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #252b3b;
+        --primary: #3b82f6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 15px; margin: 0 0 8px; }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+    }
+    .row:first-of-type { border-top: 0; }
+    .hint { color: var(--muted); font-size: 12px; }
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+    }
+    .actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    button.primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+    .msg { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>AC 题库 · 原站内嵌与一键提交设置</h1>
+    <p class="sub">规则仅对由 ac.yslsy.top（及本地开发服务）发起的子框架请求生效，不会改变你直接访问各 OJ 原站时的任何行为。</p>
+
+    <div class="card">
+      <h2>Cookie SameSite 兼容（保持内嵌页登录态）</h2>
+      <label class="row">
+        <div>
+          <strong>启用全局 Cookie SameSite=None 同步</strong>
+          <div class="hint">允许 AtCoder、Codeforces、CF Gym、牛客、洛谷的登录会话在内嵌 iframe 中正常携带。</div>
+        </div>
+        <input type="checkbox" id="globalCookie" />
+      </label>
+      <div id="platformToggles"></div>
+    </div>
+
+    <div class="card">
+      <h2>扩展未来新平台域名（可选）</h2>
+      <div class="hint">每行填一个新 OJ 域名（例如 <code>vjudge.net</code>），保存时会弹出浏览器原生权限确认框，授权后立即应用 sub_frame 放行规则与内容脚本。</div>
+      <textarea id="customDomains" placeholder="example-oj.org"></textarea>
+      <div class="actions">
+        <button class="primary" id="saveBtn">保存并应用</button>
+        <button id="syncBtn">立即同步全部登录 Cookie</button>
+        <span class="msg" id="msg"></span>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:8px">
+      隐私与合规声明：本扩展为 Manifest V3 薄原语架构，不执行任何远程代码，不收集或上传 Cookie 与源代码。查看完整
+      <a href="https://ac.yslsy.top/privacy/extension" target="_blank" rel="noreferrer">隐私政策</a>。
+    </p>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

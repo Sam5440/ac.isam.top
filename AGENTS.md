@@ -33,6 +33,8 @@ npm run translate      # 只补 AI 翻译
 npm run index          # 只重建 data/index.json
 npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，幂等；加 --dry-run 只报告）
 npm run runtime        # 只下载浏览器编译器运行时
+npm run ext:pack       # 校验全平台对齐并打包本地扩展至 public/downloads/ac-bridge-extension.zip
+npm run ext:pack:store # 生成符合 Edge Add-ons 商店规范的生产包与图标/宣传图至 dist/edge-store/
 
 # 私有化平台（加密题面，见 §3.6b）
 node scripts/private-vault.mjs list                      # 已入库场次与密文体积
@@ -65,7 +67,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 | --- | --- | --- | --- |
 | `/` | 静态 | 可配置仪表盘，个人记录来自本机 | `getHomeData`、`HomeDashboard` |
 | `/problems`、`/api/problems` | 静态首屏 + 动态查询 | 平台、难度、关键词筛选，每页 50 题 | `ProblemsBrowser`、`lib/problem-query.mjs` |
-| `/problems/[platform]/[problemId]` | 按需 SSG | 题目详情 | `ProblemViewShell`、`ProblemStatementViewer`、`AiFab`、`ProblemIde` |
+| `/problems/[platform]/[problemId]` | 按需 SSG | 题目详情（含底部原站完整网页内嵌与提交） | `ProblemViewShell`、`ProblemStatementViewer`、`OriginPanel`、`AiFab`、`ProblemIde` |
 | `/contests` | 静态 | 比赛列表（类型/站点筛选，50条/页） | `ContestsBrowser` |
 | `/contests/[platform]/[contestId]` | 按需 SSG | 比赛详情 + 题目清单 | `ContestDetailsView` |
 | `/contests/private` | 静态 | 私有化平台入口（加密场次 + 添加提示词 + 加密用法） | `PrivateHub` |
@@ -86,6 +88,20 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 | `/api/img` | 动态 | 题面图片同源代理（PDF canvas；HTTPS + 图床域名白名单） | `lib/image-proxy.mjs`、`lib/secure-proxy.mjs` |
 | `/private/vault/[file]` | 预渲染 | 私有化密文信封（AES-GCM，服务端不解密） | `lib/private-data.mjs` |
 | `/sw.js`、`/ac-build.json`、`/offline-manifest.json` | 预渲染 | PWA 基础设施 | — |
+
+**原站内嵌面板**（`components/origin/OriginPanel.jsx` + `extensions/ac-bridge/`）的四条硬约束
+（2026-12-08）：
+
+1. **默认不加载原站网页**：`DEFAULT_ORIGIN_EMBED.autoLoad = false`，只有用户点「一键提交」/
+   「填码进原站」/「打开原题网页」时才渲染 iframe（此前每道题都拉整页，带宽与渲染成本高）。
+   改面板交互时别把 reveal 逻辑去掉，`e2e/origin-embed.js` 会校验「默认无 iframe、点提交后出现」。
+2. **薄原语扩展 + 网页端适配器（v2.0.0）**：扩展包（`extensions/ac-bridge/`）不包含任何 OJ 业务解析或远程代码执行，只提供受白名单约束的固定原语（`FETCH`、`FILL_FRAME`、`FRAME_SNAPSHOT`、`SYNC_COOKIES`、`CONFIGURE_FRAME`）；全部五平台适配器与人机验证判定在网页端 `lib/origin-adapters/`（`captcha.mjs`、`atcoder.mjs`、`codeforces.mjs`、`nowcoder.mjs`、`luogu.mjs`）完成，后续平台规则变更无需更新扩展。**任何情况下都不自动绕过验证码**。
+3. **CF Gym 与 Codeforces 共用域名**：`platformByHostname(host, url)` 按 `/gym/` 路径区分，
+   内嵌帧匹配（填码 / 一键提交挑帧）依赖它——只按 hostname 判断会把 gym 帧误判成 codeforces。
+4. **三端扩展版本严格对齐与商店合规**：`extensions/ac-bridge/manifest.json`、`extensions/ac-bridge/src/config.js`
+   与 `lib/origin-bridge.mjs` 的 `LATEST_EXTENSION_VERSION` 必须保持一致（由 `scripts/pack-extension.mjs` 与
+   `test/origin-bridge.test.mjs` 守卫）；`npm run ext:pack:store` 会剥离 `localhost` 权限、将 `STORE_BUILD` 置为 `true` 并审计零 `eval`/远程脚本；公开隐私政策位于 `/privacy/extension`。题目页与模拟赛题面页中
+   `OriginPanel` 位于「题目信息」卡片下方，「题目信息」用 `@container` 自适应双栏。
 
 根布局 `app/layout.jsx` 的 `<head>` 有三样东西：`<meta name="ac-build">`、主题引导内联脚本
 `THEME_BOOTSTRAP`、**百度统计**。百度统计的脚本标签必须真的出现在 HTML 源码里（百度
@@ -848,7 +864,13 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 3. `data/<platform>/contests.json + problems/{id}.json` 结构对齐现有平台；
 4. `scripts/build-index.mjs` / `lib/data.js` 覆盖新目录；`offline-manifest.json`
    路由、`ContestsBrowser` 类型筛选（`lib/contest-type.js`）、`fetch.yml` 流程同步；
-5. 若题面为中文（如牛客），抓取时直接写 `statementZhMd`，来源芯片标「官方中文」。
+5. 若题面为中文（如牛客），抓取时直接写 `statementZhMd`，来源芯片标「官方中文」；
+6. **【强制同步】原站完整网页内嵌与一键提交扩展适配**：
+   - 在 `lib/origin-platforms.mjs` 的 `ORIGIN_PLATFORMS` 注册原题/提交/记录 URL 解析器、域名、会话 Cookie 与语言关键词；
+   - 在 `extensions/ac-bridge/src/config.js` 的 `PLATFORM_SPECS` 与 `DEFAULT_EXT_SETTINGS.cookiePlatforms` 注册新平台；
+   - 在 `extensions/ac-bridge/src/adapters/` 新增适配器（`getLanguages` / `submit` / `pollVerdict`）并登记到 `adapters/index.js`；
+   - 在 `extensions/ac-bridge/manifest.json`（`host_permissions` + `content_scripts[1].matches`）与 `extensions/ac-bridge/rules/frame-headers.json`（`requestDomains`）补齐域名；
+   - 运行 `npm run ext:pack` 重新打包 `public/downloads/ac-bridge-extension.zip`，并确认 `node --test test/origin-bridge.test.mjs` 的平台对齐守卫通过（遗漏任意一项都会导致 `npm test` 失败）。
 
 ### 改 Service Worker / 离线策略
 

@@ -763,8 +763,11 @@ export default function CodeEditor({
         stateRef.current.onChange?.(initialModel.getValue()),
       );
       initialModelDispRef.current = initialDisp;
-      // AI 对话面板读取当前代码的桥（lib/editor-bridge），销毁时注销
-      unregisterEditorSource = registerEditorSource(() => editor.getValue());
+      // AI 对话与原站提交面板读取当前代码与语言的桥（lib/editor-bridge），销毁时注销
+      unregisterEditorSource = registerEditorSource(
+        () => editor.getValue(),
+        () => stateRef.current.lang || null,
+      );
       // 自动化/测试钩子：E2E 用它做免焦点的代码注入（Monaco 点击聚焦在
       // headless 下不稳定，曾导致 Ctrl+A 选中整页、运行了旧代码）
       if (typeof window !== "undefined") window.__ysMonaco = { editor, monaco };

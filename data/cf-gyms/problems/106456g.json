@@ -1,0 +1,26 @@
+{
+  "id": "106456g",
+  "platform": "cf-gyms",
+  "contestId": 106456,
+  "index": "G",
+  "title": "Taffy vs Goblins",
+  "titleZh": "Taffy 对战哥布林",
+  "url": "https://codeforces.com/gym/106456/problem/G",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Mage Taffy is fighting against $N$ goblins. She will cast $N$ magic missiles, where the $i$-th missile is fixed to attack the $i$-th goblin.\n\nIt is known that the $i$-th missile has penetration power $A_i$ and potential damage $C_i$, while the $i$-th goblin has defense $B_i$. The missile deals $C_i$ damage if and only if its penetration power is at least the goblin's defense, that is, $A_i \\ge B_i$; otherwise, it deals $0$ damage.\n\nTaffy has one chance to use a secret spell: before damage is resolved, she may choose **at most** one missile and forcibly change its penetration power to $X$ (or she may choose not to modify any missile).\n\nNow there are $Q$ **independent** queries. Each query gives a value $X$. For the current given $X$, please determine the maximum total damage Taffy can deal to the goblins under the optimal modification strategy.\n\n## Input\n\nThe input contains multiple test cases.\n\nThe first line contains an integer $t$ ($1 \\le t \\le 10^4$), denoting the number of test cases.\n\nFor each test case:\n\nThe first line contains two integers $N, Q$ ($1 \\le N, Q \\le 2 \\cdot 10^5$), denoting the number of goblins (and missiles) and the number of queries, respectively.\n\nThe second line contains $N$ integers $A_1, A_2, \\dots, A_N$.\n\nThe third line contains $N$ integers $B_1, B_2, \\dots, B_N$.\n\nThe fourth line contains $N$ integers $C_1, C_2, \\dots, C_N$.\n\nThe next $Q$ lines each contain one integer $X$, representing the given modification value for a query.\n\n**Constraints:**\n\n- $1 \\le A_i, B_i, C_i, X \\le 10^9$\n- It is guaranteed that for each test file, the sum of all $N$ and the sum of all $Q$ over all test cases do not exceed $2 \\cdot 10^5$, respectively.\n\n## Output\n\nFor each test case, output $Q$ lines. Each line should contain one integer, representing the maximum total damage Taffy can deal to the goblins for the corresponding modification value $X$.\n\n## Note\n\nInitially, without using the secret spell, only the $2$nd missile hits, so the base damage is $5$.\n\n**For the first query** $X = 3$: modify the $1$st missile. Since $3 \\ge B_1$, it deals an additional $1$ point of damage. The maximum total damage is $5 + 1 = 6$.\n\n**For the second query** $X = 1$: modifying any missile that originally misses still cannot make it satisfy the hit condition, so not modifying any missile is optimal. The maximum total damage remains the base value $5$.\n\n**For the third query** $X = 7$: modifying the $3$rd missile is optimal. Since $7 \\ge B_3$, it deals an additional $5$ points of damage. The maximum total damage is $5 + 5 = 10$.\n\n**For the fourth query** $X = 8$: it is still optimal to modify the $3$rd missile (for a total damage of $10$); if the $4$th missile were modified instead, the total damage would only be $5 + 2 = 7$. Therefore, the maximum total damage is still $10$.",
+  "statementZhMd": "魔法师 Taffy 正在与 $N$ 只哥布林战斗。她将施放 $N$ 枚魔法飞弹，其中第 $i$ 枚飞弹固定攻击第 $i$ 只哥布林。\n\n已知第 $i$ 枚飞弹的穿透力为 $A_i$，潜在伤害为 $C_i$，而第 $i$ 只哥布林的防御力为 $B_i$。当且仅当飞弹的穿透力不低于哥布林的防御力，即 $A_i \\ge B_i$ 时，该飞弹造成 $C_i$ 点伤害；否则造成 $0$ 点伤害。\n\nTaffy 有一次使用秘术的机会：在结算伤害前，她可以选择**至多**一枚飞弹，将其穿透力强制改为 $X$（也可以不修改任何飞弹）。\n\n现在有 $Q$ 个**相互独立**的询问。每个询问给出一个值 $X$。对于当前给定的 $X$，请确定 Taffy 采用最优修改策略时，能够对哥布林造成的最大总伤害。\n\n## 输入格式\n\n输入包含多组测试用例。\n\n第一行包含一个整数 $t$（$1 \\le t \\le 10^4$），表示测试用例的数量。\n\n对于每组测试用例：\n\n第一行包含两个整数 $N, Q$（$1 \\le N, Q \\le 2 \\cdot 10^5$），分别表示哥布林（以及飞弹）的数量和询问的数量。\n\n第二行包含 $N$ 个整数 $A_1, A_2, \\dots, A_N$。\n\n第三行包含 $N$ 个整数 $B_1, B_2, \\dots, B_N$。\n\n第四行包含 $N$ 个整数 $C_1, C_2, \\dots, C_N$。\n\n接下来 $Q$ 行，每行包含一个整数 $X$，表示该询问给定的修改值。\n\n**约束条件：**\n\n- $1 \\le A_i, B_i, C_i, X \\le 10^9$\n- 保证每个测试文件中，所有测试用例的 $N$ 之和与 $Q$ 之和分别不超过 $2 \\cdot 10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出 $Q$ 行。每行包含一个整数，表示在对应的修改值 $X$ 下，Taffy 能够对哥布林造成的最大总伤害。\n\n## 说明\n\n初始时，如果不使用秘术，只有第 $2$ 枚飞弹命中，因此基础伤害为 $5$。\n\n**对于第一个询问** $X = 3$：修改第 $1$ 枚飞弹。由于 $3 \\ge B_1$，它会额外造成 $1$ 点伤害。最大总伤害为 $5 + 1 = 6$。\n\n**对于第二个询问** $X = 1$：无论修改哪一枚原本未命中的飞弹，都仍然无法使其满足命中条件，因此不修改任何飞弹是最优选择。最大总伤害仍为基础伤害 $5$。\n\n**对于第三个询问** $X = 7$：修改第 $3$ 枚飞弹是最优选择。由于 $7 \\ge B_3$，它会额外造成 $5$ 点伤害。最大总伤害为 $5 + 5 = 10$。\n\n**对于第四个询问** $X = 8$：修改第 $3$ 枚飞弹仍是最优选择（总伤害为 $10$）；如果改为修改第 $4$ 枚飞弹，总伤害仅为 $5 + 2 = 7$。因此，最大总伤害仍为 $10$。",
+  "samples": [
+    {
+      "input": "1\n5 4\n1 2 4 5 6\n3 1 5 8 7\n1 5 5 2 1\n3\n1\n7\n8\n",
+      "output": "6\n5\n10\n10\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:14:29.945Z",
+  "translatedAt": "2026-12-08T08:47:32.169Z",
+  "translateModel": "gpt-6.1-sol"
+}

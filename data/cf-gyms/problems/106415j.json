@@ -1,0 +1,26 @@
+{
+  "id": "106415j",
+  "platform": "cf-gyms",
+  "contestId": 106415,
+  "index": "J",
+  "title": "The Lake of Ichkeul",
+  "titleZh": "伊什克尔湖",
+  "url": "https://codeforces.com/gym/106415/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Miss Amina is organizing an excursion for primary school students to The Lake of Ichkeul, well-known locally as **Bouhayret Echkel**. She's managing the payment queue where students come to settle their trip fees.\n\nThe payment system works as follows:\n\n- Each student in the queue has a payment balance (in dinars).\n- **Positive values** represent payments made by the student.\n- **Negative values** represent refunds, scholarships, or discounts applied to the student.\n\nThe queue is quite dynamic! Students can join from either end:\n\n- **Front**: Priority students (e.g., class representatives, students with urgent matters).\n- **Back**: Regular arrivals.\n\nStudents may also leave the queue in groups from either end (called away for verification, already processed, etc.).\n\nMiss Amina frequently needs to calculate the **net payment** for specific sections of the queue. This is crucial for:\n\n- Verifying which bus groups have fully paid their share.\n- Checking if a specific segment has a deficit that needs attention.\n\nYour task is to help Miss Amina by simulating the queue operations and answering her payment queries.\n\n## Input\n\nThe first line contains a single integer $Q (2 \\leq Q \\leq 10^6)$ — the number of operations.\n\nEach of the next $Q$ lines contains one of the following operations:\n\n- $1 \\ x$ : Add a student with payment balance $x$ dinars to the **back** of the queue $(-10^9 \\leq x \\leq 10^9)$.\n- $2 \\ x$ : Add a student with payment balance $x$ dinars to the **front** of the queue $(-10^9 \\leq x \\leq 10^9)$.\n- $3 \\ k$ : Remove $k$ students from the $back$ of the queue $(1 \\leq k \\leq$ current queue size$)$.\n- $4 \\ k$ : Remove $k$ students from the $front$ of the queue $(1 \\leq k \\leq$ current queue size$)$.\n- $5 \\ l \\ r$ : Calculate the net payment (sum of balances) from position $l$ to position $r$ (inclusive, $0$-indexed from the front) where $0 \\leq l \\leq r  \\lt  $ current queue size.\n\n**It is guaranteed that:**\n\n- Operations $3$ and $4$ will never remove more students than currently in the queue.\n- Operation $5$ will always query valid positions within the current queue.\n- At least one operation of type $5$ will be present.\n\n## Output\n\nFor each operation of type $5$, output a single integer — the net payment (sum of payment balances) in dinars for the specified range.\n\n## Note\n\nThe queue is **$0$-indexed from the front**. So if the queue is $[a, b, c, d]$, then:\n\n- Position $0$ is $a$ (front).\n- Position $1$ is $b$.\n- Position $2$ is $c$.\n- Position $3$ is $d$ (back).",
+  "statementZhMd": "阿米娜女士正在为小学生组织一次前往伊什克尔湖的远足。这里在当地以 **Bouhayret Echkel** 闻名。她负责管理学生缴纳远足费用的队伍。\n\n缴费系统的运作方式如下：\n\n- 队列中的每位学生都有一个缴费余额（单位：第纳尔）。\n- **正数**表示学生已缴纳的费用。\n- **负数**表示退费、奖学金或给予该学生的折扣。\n\n队列变化频繁！学生可以从任一端加入：\n\n- **队首**：优先学生（例如班级代表、有紧急事务的学生）。\n- **队尾**：普通到达的学生。\n\n学生也可能成组地从任一端离开队列（例如被叫去核实、已经办完手续等）。\n\n阿米娜女士经常需要计算队列中某些区间的**净缴费额**。这对于以下情况至关重要：\n\n- 核实哪些大巴上的学生已经足额缴费。\n- 检查某个特定区间是否存在需要处理的欠款。\n\n请你模拟队列操作，并回答关于缴费金额的询问，以帮助阿米娜女士。\n\n## 输入格式\n\n第一行包含一个整数 $Q (2 \\leq Q \\leq 10^6)$，表示操作数。\n\n接下来的 $Q$ 行中，每行包含以下操作之一：\n\n- $1 \\ x$：将一名缴费余额为 $x$ 第纳尔的学生加入队列**队尾** $(-10^9 \\leq x \\leq 10^9)$。\n- $2 \\ x$：将一名缴费余额为 $x$ 第纳尔的学生加入队列**队首** $(-10^9 \\leq x \\leq 10^9)$。\n- $3 \\ k$：从队列**队尾**移除 $k$ 名学生 $(1 \\leq k \\leq$ 当前队列大小$)$。\n- $4 \\ k$：从队列**队首**移除 $k$ 名学生 $(1 \\leq k \\leq$ 当前队列大小$)$。\n- $5 \\ l \\ r$：计算从位置 $l$ 到位置 $r$（包含两端）的净缴费额（余额之和）。位置从队首开始以 $0$ 为起点编号，且 $0 \\leq l \\leq r  \\lt  $ 当前队列大小。\n\n**保证：**\n\n- 操作 $3$ 和 $4$ 移除的学生人数不会超过当前队列中的人数。\n- 操作 $5$ 查询的位置始终在当前队列范围内。\n- 至少会有一次类型为 $5$ 的操作。\n\n## 输出格式\n\n对于每个类型为 $5$ 的操作，输出一个整数，表示指定区间内的净缴费额（缴费余额之和），单位为第纳尔。\n\n## 说明\n\n队列从队首开始以 $0$ 为起点编号。例如，若队列为 $[a, b, c, d]$，则：\n\n- 位置 $0$ 是 $a$（队首）。\n- 位置 $1$ 是 $b$。\n- 位置 $2$ 是 $c$。\n- 位置 $3$ 是 $d$（队尾）。",
+  "samples": [
+    {
+      "input": "7\n2 -50\n1 100\n1 -200\n2 150\n5 1 2\n3 2\n5 0 1\n",
+      "output": "50\n100\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-09T06:05:53.929Z",
+  "translatedAt": "2026-12-09T06:11:02.279Z",
+  "translateModel": "gpt-6.1-sol"
+}

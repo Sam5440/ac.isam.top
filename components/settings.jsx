@@ -25,6 +25,7 @@ import { DEFAULT_HOME_LAYOUT } from '@/lib/home-presets.mjs';
 import { DEFAULT_HOME_WEATHER, normalizeCfHandle, normalizeHomeWeather } from '@/lib/home-layout.mjs';
 import { DEFAULT_WIDGETS, normalizeHomeConfig } from '@/lib/home-grid.mjs';
 import { DEFAULT_ZH_STYLE, normalizeTranslationStyle } from '@/lib/translation-style.mjs';
+import { DEFAULT_ORIGIN_EMBED, normalizeOriginEmbed } from '@/lib/origin-bridge.mjs';
 
 // IDE 主题联动写入：动态 import 编译器偏好纯模块（浏览器端写入 localStorage，
 // 并通知已打开的 CompilerDock 刷新）。binding = 'auto' 时随网页主题切换联动。
@@ -126,6 +127,8 @@ export const DEFAULT_SETTINGS = {
   calendarDaysBefore: 3,
   calendarDaysAfter: 15,
   calendarSites: DEFAULT_CALENDAR_SITES,
+  // 题目页原站内嵌与扩展一键提交
+  originEmbed: DEFAULT_ORIGIN_EMBED,
 };
 
 const LANG_KEY = 'stmt-lang-v2';
@@ -189,6 +192,7 @@ function loadSettings() {
         homeWeather: normalizeHomeWeather(v.homeWeather),
         calendarSites: Array.isArray(v.calendarSites) ? v.calendarSites : DEFAULT_CALENDAR_SITES,
         themeCandidates: normalizeThemeCandidates(v.themeCandidates),
+        originEmbed: normalizeOriginEmbed(v.originEmbed),
       };
       const saved = (Array.isArray(merged.zhPriority) ? merged.zhPriority : []).filter(
         (id) => ARCHIVED_CHANNELS.includes(id) || id === 'ai',

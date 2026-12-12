@@ -1,0 +1,30 @@
+{
+  "id": "106715i",
+  "platform": "cf-gyms",
+  "contestId": 106715,
+  "index": "I",
+  "title": "Pirates on a Boat",
+  "titleZh": "船上的海盗",
+  "url": "https://codeforces.com/gym/106715/problem/I",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "*Catch me on a boat with a whole bunch of pirates*\n\n*It's a ****ing boat, and it's full of pirates*\n\n—Yuno Miles, *Pirates on a Boat 2*\n\nCaptain Oliver is plotting a new expedition for his pirate crew. His navigation skills aren't the strongest, so he decided to randomly choose a point on the shore and a direction. He is now curious about his probability of reaching the opposite shore across the sea. He has now asked for your help to determine this probability by modeling it as a geometry problem!\n\nHe has modeled each shore as a polyline in the Cartesian plane, each starting at $x = 0$ and ending at the same value of $x$. Since the shores are separated by a sea, it is guaranteed that the maximum y value of the starting shore is strictly less than the minimum y of the ending shore. In addition, there are no bays; therefore, it is guaranteed that for each polyline, the x values of the points are strictly increasing.\n\nCaptain Oliver will then pick a point $p$ uniformly randomly on the starting polyline. Let $\\vec{n}$ be the normal vector to the segment that $p$ is on, pointing towards the sea (i.e., it has a positive y component). Relative to $\\vec{n}$, he will then pick an angle, $\\theta$ ($-\\frac{\\pi}{2} \\leq \\theta \\leq \\frac{\\pi}{2}$), with a probability density function of $\\frac{\\cos(\\theta)}{2}$. The boat's trajectory is then the ray starting at $p$ and traveling at angle $\\theta$, in respect to $\\vec{n}$. A trajectory reaches the opposite shore if it intersects the ending polyline and only intersects the starting polyline at $p$.\n\n## Input\n\nThe first line contains two integers, $n$ and $m$ ($2 \\leq n, m \\leq 10^6$) — the number of points on the starting shore's polyline, and the number of points on the ending shore's polyline.\n\nThe following $n$ lines will each contain two integers, $x_{s, i}$ and $y_{s, i}$ ($0 \\leq x_{s, i}, y_{s, i} \\leq 10^9$) — the $i$-th point on the starting shore's polyline. It is guaranteed that $x_{s, i}  \\lt  x_{s, i+1}$ for all $i \\in [1, n-1]$.\n\nThe following $m$ lines will each contain two integers, $x_{e, i}$ and $y_{e, i}$ ($0 \\leq x_{e, i}, y_{e, i} \\leq 10^9$) — the $i$-th point on the ending shore's polyline. It is guaranteed that $x_{e, i}  \\lt  x_{e, i+1}$ for all $i \\in [1, m-1]$.\n\nIt is guaranteed that the maximum value of $y_{s, i}$ is strictly less than the minimum value of $y_{e, i}$ and that $x_{s,1} = x_{e,1} = 0$ and $x_{s,n} = x_{e,m}$.\n\n## Output\n\nOutput a single real number — the probability that the trajectory successfully reaches the ending shore. Your answer will be accepted if it has an absolute or relative error of $10^{-6}$ with the judge's solution.",
+  "statementZhMd": "*在船上和一大群海盗一起抓住我*\n\n*这是一艘该死的船，船上全是海盗*\n\n—Yuno Miles，《船上的海盗 2》\n\n船长 Oliver 正在为他的海盗船员策划一次新的远征。他的航海技术不太好，因此决定在岸边随机选择一个点和一个方向。现在，他想知道自己成功抵达海对岸的概率。于是他请你把这个问题建模为几何问题，并计算这个概率！\n\n他将两岸分别建模为笛卡尔平面上的一条折线，每条折线都从 $x = 0$ 开始，并在相同的 $x$ 值处结束。由于两岸之间隔着一片海，因此保证起始岸的最大 y 值严格小于终点岸的最小 y 值。此外，两岸都没有海湾；因此，每条折线上各点的 x 值都严格递增。\n\n船长 Oliver 随后会在起始岸的折线上均匀随机地选取一个点 $p$。令 $\\vec{n}$ 为点 $p$ 所在线段的法向量，方向指向海面（即 y 分量为正）。然后，他会相对于 $\\vec{n}$ 选取一个角度 $\\theta$（$-\\frac{\\pi}{2} \\leq \\theta \\leq \\frac{\\pi}{2}$），其概率密度函数为 $\\frac{\\cos(\\theta)}{2}$。船的轨迹是从 $p$ 出发、相对于 $\\vec{n}$ 以角度 $\\theta$ 前进的射线。如果轨迹与终点岸的折线相交，且与起始岸的折线仅在 $p$ 处相交，则称该轨迹成功抵达对岸。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$（$2 \\leq n, m \\leq 10^6$），分别表示起始岸折线上的点数和终点岸折线上的点数。\n\n接下来的 $n$ 行中，每行包含两个整数 $x_{s, i}$ 和 $y_{s, i}$（$0 \\leq x_{s, i}, y_{s, i} \\leq 10^9$），表示起始岸折线上的第 $i$ 个点。保证对于所有 $i \\in [1, n-1]$，都有 $x_{s, i} \\lt x_{s, i+1}$。\n\n接下来的 $m$ 行中，每行包含两个整数 $x_{e, i}$ 和 $y_{e, i}$（$0 \\leq x_{e, i}, y_{e, i} \\leq 10^9$），表示终点岸折线上的第 $i$ 个点。保证对于所有 $i \\in [1, m-1]$，都有 $x_{e, i} \\lt x_{e, i+1}$。\n\n保证 $y_{s, i}$ 的最大值严格小于 $y_{e, i}$ 的最小值，且 $x_{s,1} = x_{e,1} = 0$、$x_{s,n} = x_{e,m}$。\n\n## 输出格式\n\n输出一个实数，表示轨迹成功抵达终点岸的概率。若答案与标准答案的绝对误差或相对误差不超过 $10^{-6}$，则会被判为正确。",
+  "samples": [
+    {
+      "input": "3 3\n0 0\n1 3\n2 0\n0 4\n1 5\n2 4\n",
+      "output": "0.0911512657\n"
+    },
+    {
+      "input": "5 7\n0 0\n2 2\n3 1\n4 2\n6 0\n0 6\n1 3\n2 4\n3 7\n4 4\n5 3\n6 6\n",
+      "output": "0.3715825446\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-11T03:48:00.305Z",
+  "translatedAt": "2026-12-11T03:54:51.935Z",
+  "translateModel": "gpt-6.1-sol"
+}

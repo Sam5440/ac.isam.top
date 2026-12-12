@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "AC 题库 · 原站内嵌与一键提交",
+  "short_name": "AC 题库原站联动",
+  "version": "2.0.0",
+  "description": "在 ac.yslsy.top 题目页内嵌各 OJ 原站完整网页，提供受白名单约束的本地原语以支持登录态同步、自动填码与站内提交。",
+  "homepage_url": "https://ac.yslsy.top/guide",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "AC 题库 · 原站联动",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "cookies",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://ac.yslsy.top/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://atcoder.jp/*",
+    "https://codeforces.com/*",
+    "https://ac.nowcoder.com/*",
+    "https://www.nowcoder.com/*",
+    "https://www.luogu.com.cn/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "frame_headers",
+        "enabled": true,
+        "path": "rules/frame-headers.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ac.yslsy.top/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "src/content-site.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://atcoder.jp/*",
+        "https://codeforces.com/*",
+        "https://ac.nowcoder.com/*",
+        "https://www.nowcoder.com/*",
+        "https://www.luogu.com.cn/*"
+      ],
+      "js": [
+        "src/content-origin.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "106421c",
+  "platform": "cf-gyms",
+  "contestId": 106421,
+  "index": "C",
+  "title": "Champion's Meeting (Easy)",
+  "titleZh": "冠军赛会（简单版）",
+  "url": "https://codeforces.com/gym/106421/problem/C",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "**The only difference between the easy and hard versions is the constraint on $k$, $a_i$, and $b_i$.**\n\nIn the game of Umamusume, racers are divided into $k$ prestige levels numbered from $1$ to $k$, inclusive. Prestige levels are ordered, with $1$ being the most *prestigious*, and $k$ being the least *prestigious*.\n\nFor the upcoming Champion's Meeting, Magikarp has prepared two teams of racers, Team A and Team B. Team A has $n$ racers with prestige levels $a_1, a_2, \\cdots, a_n$, and Team B has $m$ racers with prestige levels $b_1, b_2, \\cdots, b_m$. **All of Magikarp's racers have a unique prestige level.** However, organizer Tazuna has informed Magikarp that he is only allowed to submit a single team, so he should merge his two teams into a single team of size $n+m$, Team C.\n\nThe members of both teams are quite stubborn, so members of Team A must remain in the same order in Team C, and members of Team B must remain in the same order in Team C.\n\nTo maximize his chances of success, Magikarp also wants to put more prestigious racers towards the front. He will do this by trying to find a sequence of prestige levels in Team C that is lexicographically smallest.\n\nHelp Magikarp merge his teams and print out any lexicographically minimal solution. If multiple answers exist, print out any of them.\n\n## Input\n\nThe first line of input will contain $3$ space-separated integers $n$, $m$, and $k$ $(1\\le n,m\\le 2\\cdot 10^5, \\mathbf{k=n+m})$ — the number of racers in Team A, the number of racers in Team B, and the number of prestige levels.\n\nThe second line of input will contain $n$ space-separated integers representing $a_1, a_2, \\cdots, a_n$ $(1\\le a_i\\le k)$ — the prestige levels of racers in Team A.\n\nThe third line of input will contain $m$ space-separated integers representing $b_1, b_2, \\cdots, b_m$ $(1\\le b_i\\le k)$ — the prestige levels of racers in Team B.\n\n**All racers will have unique prestige levels.**\n\n## Output\n\nOutput a single string of $n+m$ characters, where each character is either A or B. If the $i$th character is A, then the $i$th racer in Team C is the next unused racer from Team A. If the $i$th character is B, then the $i$th racer in Team C is the next unused racer from Team B.\n\n## Note\n\nHere, we choose the 1st racer from Team B to be the 1st racer in Team C since the 1st character of the output string is B. We then choose the 1st racer from Team A to be the 2nd racer in Team C since the 2nd character of the output string is A. Then we choose the 2nd racer from Team B, the 3rd racer from Team B, the 4th racer from Team B, etc.\n\nThe final array of prestiges we get will then be:\n\n$$ [1,2,4,5,6,8,9,3,10,11,7,12] $$\n\nIt can be shown that this is the only solution to this sample testcase.",
+  "statementZhMd": "**简单版与困难版的唯一区别在于 $k$、$a_i$ 和 $b_i$ 的约束。**\n\n在《赛马娘》的游戏中，赛马娘被分为 $k$ 个等级，从高到低依次编号为 $1$ 到 $k$。其中，$1$ 级最为*尊贵*，而 $k$ 级最不*尊贵*。\n\n在即将举行的冠军赛会中，Magikarp 准备了两支赛马娘队伍：A 队和 B 队。A 队有 $n$ 名赛马娘，等级依次为 $a_1, a_2, \\cdots, a_n$；B 队有 $m$ 名赛马娘，等级依次为 $b_1, b_2, \\cdots, b_m$。**Magikarp 的所有赛马娘等级均不相同。**然而，组织者 Tazuna 告诉 Magikarp，他只能提交一支队伍，因此他需要将两支队伍合并成一支人数为 $n+m$ 的队伍 C。\n\n两支队伍的成员都很固执，因此 A 队成员在 C 队中的顺序必须保持不变，B 队成员在 C 队中的顺序也必须保持不变。\n\n为了尽可能提高获胜机会，Magikarp 还希望让等级更高的赛马娘排在队伍前面。为此，他要找出一种合并方式，使得 C 队的等级序列字典序最小。\n\n请帮助 Magikarp 合并两支队伍，并输出任意一种字典序最小的方案。如果有多种答案，输出其中任意一种即可。\n\n## 输入格式\n\n输入的第一行包含三个以空格分隔的整数 $n$、$m$ 和 $k$ $(1\\le n,m\\le 2\\cdot 10^5, \\mathbf{k=n+m})$，分别表示 A 队的人数、B 队的人数和等级数。\n\n输入的第二行包含 $n$ 个以空格分隔的整数，表示 $a_1, a_2, \\cdots, a_n$ $(1\\le a_i\\le k)$，即 A 队赛马娘的等级。\n\n输入的第三行包含 $m$ 个以空格分隔的整数，表示 $b_1, b_2, \\cdots, b_m$ $(1\\le b_i\\le k)$，即 B 队赛马娘的等级。\n\n**所有赛马娘的等级均不相同。**\n\n## 输出格式\n\n输出一个长度为 $n+m$ 的字符串，其中每个字符都是 A 或 B。如果第 $i$ 个字符是 A，那么 C 队的第 $i$ 名赛马娘就是 A 队中尚未选出的下一名赛马娘；如果第 $i$ 个字符是 B，则对应 B 队中尚未选出的下一名赛马娘。\n\n## 说明\n\n这里，我们选择 B 队的第 1 名赛马娘作为 C 队的第 1 名赛马娘，因为输出字符串的第 1 个字符是 B。接着选择 A 队的第 1 名赛马娘作为 C 队的第 2 名赛马娘，因为输出字符串的第 2 个字符是 A。之后依次选择 B 队的第 2、3、4 名赛马娘，等等。\n\n最终得到的等级数组为：\n\n$$ [1,2,4,5,6,8,9,3,10,11,7,12] $$\n\n可以证明，这是该样例测试数据的唯一解。",
+  "samples": [
+    {
+      "input": "5 7 12\n2 9 3 11 7\n1 4 5 6 8 10 12\n",
+      "output": "BABBBBAABAAB\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-08T20:47:31.524Z",
+  "translatedAt": "2026-12-08T20:49:57.082Z",
+  "translateModel": "gpt-6.1-sol"
+}

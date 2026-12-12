@@ -1,0 +1,26 @@
+{
+  "id": "106457k",
+  "platform": "cf-gyms",
+  "contestId": 106457,
+  "index": "K",
+  "title": "Larila",
+  "titleZh": "拉里拉",
+  "url": "https://codeforces.com/gym/106457/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "points": null,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Chief Scientist Randward Lirili want to explore a $N \\times N$ grid on Larila using rovers.\n\nDue to the high cost, each rover is programmable, but only with a sequence of $M$ instructions moving the rover North (N), East (E), South (S), or West (W). The rover repeats this sequence of instructions infinitely.\n\nSome of the tiles on the grid are too precarious for the rover to travel through, if the rover needs to execute an instruction that will cause the rover to travel onto one of these tiles, the rover will skip this instruction and go to the next one. Moving outside of the grid is also considered precarious.\n\nThe rover is said to have returned to base if the rover reaches one of the ships that have landed in this grid. When the rover reaches the ship, it stops.\n\nGiven a sequence of instructions, determine whether a rover will return to base for every starting tile on the grid. If a rover starts on a tile that is precarious, it crashes and burns and automatically fails to return to base.\n\n## Input\n\nThe first line contains two integers $N$ and $M$ ($1 \\le N, M \\le 500$).\n\nEach of the next $N$ lines contains a string of $N$ characters describing a row of the grid, from north to south. Each character is one of `.` (safe), `#` (precarious), or `S` (ship).\n\nThe last line contains a string of $M$ characters describing the move sequence. Each character is one of `N` (north), `S` (south), `E` (east), or `W` (west).\n\n## Output\n\nPrint $N$ lines, each containing $N$ characters. The character at row $i$, column $j$ should be `1` if a rover starting at that cell returns to base, and `0` otherwise.\n\n## Note\n\n- $(1,1)$ is a ship — returned to base immediately.\n- $(1,2)$ and $(1,3)$: already on row 1, so N moves do nothing. Then W moves slide them toward $(1,1)$, the sink.\n- $(2,1)$ and $(2,3)$ are precarious — output `0`.\n- $(2,2)$: N goes to $(1,2)$, then N does nothing (already row 1), then WW slides to $(1,1)$. Escapes.\n- $(3,1)$: N would go to $(2,1)$, which is precarious. So N does nothing, N does nothing, W does nothing (already column 1), W does nothing. After one cycle it is still at $(3,1)$. Stuck forever — output `0`.\n- $(3,2)$: NN goes to $(1,2)$, WW slides to $(1,1)$. Escapes.\n- $(3,3)$: N would go to $(2,3)$ — precarious, blocked. Stays at $(3,3)$. Repeats forever — output `0`.",
+  "statementZhMd": "首席科学家 Randward Lirili 想使用探测车探索拉里拉上的一个 $N \\times N$ 网格。\n\n由于成本高昂，每辆探测车虽然可以编程，但程序只能由 $M$ 条指令组成，每条指令使探测车向北（N）、东（E）、南（S）或西（W）移动。探测车会无限循环执行这个指令序列。\n\n网格中的某些格子过于危险，探测车无法通过。如果探测车将要执行的指令会使其进入这样的格子，它就会跳过这条指令，继续执行下一条。移出网格也被视为危险操作。\n\n如果探测车到达了降落在这个网格中的任意一艘飞船，就认为它已返回基地。探测车到达飞船后便会停止。\n\n给定一个指令序列，请对网格中的每个起始格子，判断探测车从该格子出发是否会返回基地。如果探测车从危险格子出发，它就会坠毁烧毁，并直接判定为无法返回基地。\n\n## 输入格式\n\n第一行包含两个整数 $N$ 和 $M$（$1 \\le N, M \\le 500$）。\n\n接下来的 $N$ 行，每行包含一个长度为 $N$ 的字符串，按从北到南的顺序描述网格的各行。每个字符为 `.`（安全）、`#`（危险）或 `S`（飞船）之一。\n\n最后一行包含一个长度为 $M$ 的字符串，描述移动指令序列。每个字符为 `N`（北）、`S`（南）、`E`（东）或 `W`（西）之一。\n\n## 输出格式\n\n输出 $N$ 行，每行包含 $N$ 个字符。如果从第 $i$ 行、第 $j$ 列的格子出发的探测车能够返回基地，则该位置的字符应为 `1`，否则应为 `0`。\n\n## 说明\n\n- $(1,1)$ 处是一艘飞船——立即返回基地。\n- $(1,2)$ 和 $(1,3)$：已经位于第 1 行，因此向北的 N 指令不会产生移动。随后，向西的 W 指令会使它们逐步移动到终点 $(1,1)$。\n- $(2,1)$ 和 $(2,3)$ 是危险格子——输出 `0`。\n- $(2,2)$：N 使其移动到 $(1,2)$，接着的 N 不会产生移动（已经位于第 1 行），然后 WW 使其移动到 $(1,1)$。成功返回基地。\n- $(3,1)$：N 会使其进入危险格子 $(2,1)$。因此，第一条 N 不会产生移动，第二条 N 也不会产生移动，第一条 W 不会产生移动（已经位于第 1 列），第二条 W 也不会产生移动。执行一轮后，它仍位于 $(3,1)$。它会永远困在这里——输出 `0`。\n- $(3,2)$：NN 使其移动到 $(1,2)$，WW 使其移动到 $(1,1)$。成功返回基地。\n- $(3,3)$：N 会使其进入危险格子 $(2,3)$，因此移动受阻。它停留在 $(3,3)$，并永远重复这一过程——输出 `0`。",
+  "samples": [
+    {
+      "input": "3 4\nS..\n#.#\n...\nNNWW\n",
+      "output": "111\n010\n010\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-07T23:13:01.325Z",
+  "translatedAt": "2026-12-07T23:18:14.428Z",
+  "translateModel": "gpt-6.1-sol"
+}

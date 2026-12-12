@@ -9,6 +9,7 @@ import CopyProblemButton from '@/components/CopyProblemButton';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
 import ProblemViewShell, { ProblemCompiler, ProblemLetterRail, ProblemSwitcher, ProblemTopBar } from '@/components/ProblemViewShell';
 import SamplesSection from '@/components/SamplesSection';
+import OriginPanel from '@/components/origin/OriginPanel';
 import ViewHistoryTracker from '@/components/ViewHistoryTracker';
 import SimTimer from '@/components/simulator/SimTimer';
 import { useSimContest } from '@/components/simulator/useSimContest';
@@ -73,7 +74,89 @@ export default function SimulatorProblemView({ contestId, number }) {
         <CardContent>{result.key === entryKey && result.status === 'error' ? <p className="text-muted-foreground text-sm">{result.message} 可通过右上角原题链接查看。</p> : !problem ? <p className="text-muted-foreground text-sm">正在加载题面…</p> : problem.statementMd || problem.statementPdf ? <ProblemStatementViewer platform={entry.platform} code={problem.id} segments={segments} title={problem.title} titleZh={problem.titleZh} zhModel={problem.translateModel} hasPdf={Boolean(problem.statementPdf)} hasText={Boolean(problem.statementMd)} pdfUrl={problem.statementPdf} pdfFormatted={Boolean(problem.pdfFormattedAt)} pdfFormatModel={problem.pdfFormatModel ?? null} /> : <p className="text-muted-foreground text-sm">题面尚未拉取成功，可通过原题链接查看。</p>}</CardContent>
       </Card>
       {problem?.statementMd && <SamplesSection platform={entry.platform} samples={problem.samples} />}
-      {problem && <div className="grid gap-4 sm:grid-cols-2"><Card><CardHeader className="pb-3"><CardTitle className="text-sm">题目信息</CardTitle></CardHeader><CardContent className="space-y-3 text-sm"><div className="flex items-center gap-2"><Tag className="text-muted-foreground size-4" />{problem.id}</div>{problem.timeLimitMs && <div className="flex items-center gap-2"><Clock className="text-muted-foreground size-4" />{problem.timeLimitMs / 1000} s</div>}{problem.memoryLimitMb && <div className="flex items-center gap-2"><MemoryStick className="text-muted-foreground size-4" />{problem.memoryLimitMb} MB</div>}</CardContent></Card>{problem.tags?.length > 0 && <Card><CardHeader className="pb-3"><CardTitle className="text-sm">标签</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-1.5">{problem.tags.map((tag) => <Badge key={tag} variant="secondary">{tagZh(tag)}</Badge>)}</CardContent></Card>}</div>}
+      {problem && (
+        <div className="@container">
+          <div
+            className={`grid grid-cols-1 gap-4 ${
+              problem.tags?.length > 0 ? '@[720px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''
+            }`}
+          >
+            <Card data-problem-meta-card="true" className="@container">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">题目信息</CardTitle>
+              </CardHeader>
+              <CardContent
+                data-problem-meta-grid="true"
+                className="grid grid-cols-1 gap-x-6 gap-y-3.5 text-sm @[420px]:grid-cols-2"
+              >
+                <div data-meta-field="id" className="flex min-w-0 items-start gap-2.5">
+                  <Tag className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-muted-foreground text-xs">题号</div>
+                    <div className="mt-0.5 font-mono text-sm break-all">{problem.id}</div>
+                  </div>
+                </div>
+                <div data-meta-field="contest" className="flex min-w-0 items-start gap-2.5">
+                  <ExternalLink className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-muted-foreground text-xs">所属比赛</div>
+                    <div className="mt-0.5">
+                      <Link
+                        href={simContestHref(contest, true, shareMode)}
+                        className="text-primary line-clamp-2 underline-offset-4 hover:underline"
+                      >
+                        {contest.name}
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+                {problem.timeLimitMs ? (
+                  <div data-meta-field="time" className="flex min-w-0 items-start gap-2.5 @[420px]:col-start-1">
+                    <Clock className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-muted-foreground text-xs">时间限制</div>
+                      <div className="mt-0.5">
+                        {(problem.timeLimitMs / 1000).toFixed(problem.timeLimitMs % 1000 ? 1 : 0)} s
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+                {problem.memoryLimitMb ? (
+                  <div data-meta-field="memory" className="flex min-w-0 items-start gap-2.5">
+                    <MemoryStick className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-muted-foreground text-xs">内存限制</div>
+                      <div className="mt-0.5">{problem.memoryLimitMb} MB</div>
+                    </div>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+            {problem.tags?.length > 0 && (
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm">标签</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-wrap gap-1.5">
+                  {problem.tags.map((tag) => (
+                    <Badge key={tag} variant="secondary">
+                      {tagZh(tag)}
+                    </Badge>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      )}
+      <OriginPanel
+        platform={entry.platform}
+        problemId={entry.id}
+        contestId={problem?.contestId ?? null}
+        index={problem?.index ?? null}
+        url={url}
+        storageKey={`${entry.platform}:${entry.id}`}
+      />
     </div>
   </ProblemViewShell>;
 }
