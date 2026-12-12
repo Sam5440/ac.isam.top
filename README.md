@@ -35,7 +35,7 @@
 
 ### 外观与设置
 - **主题系统**：夜间 / 日间 / 墨水屏三内置 + 模板主题库 + 自定义主题（CSS 在本机）+ 全局自定义 CSS；网页主题自动联动 IDE 编辑器主题（可改手动）
-- **设置页**（`/settings`）：5 分区单页切换（题面与翻译 / 外观 / 编程 / AI 助手 / 离线与数据）；全部设置即时保存；支持一键导出/导入（跨设备同步设置）
+- **设置页**（`/settings`）分为题面与翻译、首页布局、外观、编程、AI 助手、离线与数据。首页布局需点击「保存布局」。可用 JSON 导出和导入设置，备份可能含 AI 服务商密钥，请勿公开分享。
 - **长耗时操作**统一加载动画 + 3 秒浮窗提醒
 
 ### PWA 离线
@@ -67,12 +67,12 @@
 
 ```
 app/                        # Next.js 15 App Router
-  page.jsx                  # 首页（统计 + 最新比赛，类型由设置过滤）
+  page.jsx                  # 自定义首页（getHomeData + HomeDashboard）
   problems/                 # 题库浏览 + 题目详情（逐段对照翻译）
   contests/                 # 比赛列表 + 比赛详情
   calendar/  history/  ci/  # 比赛日历 / 浏览历史 / 抓取日志
   ide/                      # IDE 工作台入口
-  settings/                 # 设置页（5 分区单页切换）
+  settings/                 # 设置页（6 分区单页切换）
   ac-build.json/route.js    # SW 版本门卫的构建号探测端点
   sw.js/route.js            # /sw.js 预渲染输出（构建期注入版本号）
   offline-manifest.json/    # 离线同步清单（最近 200 场比赛 URL）
@@ -86,13 +86,15 @@ components/                 # UI 组件
   compiler/                 # CompilerDock 悬浮台 + Monaco 编辑器 + 手机键盘
   ide/                      # IDE 工作台（Workbench/编辑区/文件/终端/对拍）
   chat/                     # AI 对话（AiFab 悬浮窗 + ChatPanel）
-  settings/                 # 设置分区组件（reading/appearance/coding/ai/data）
+  settings.jsx              # SettingsProvider + 主设置定义与迁移
+  settings/                 # 设置分区组件（reading/home/appearance/coding/ai/data）
   calendar/ ci/ history/    # 三个独立页面组件
   KatexRuntime / HighlightRuntime / MathPre # 公式与代码高亮客户端运行时
   PwaRegister / OfflineIndicator / OfflineCacheSection # PWA 注册与离线管理
 lib/
   data.js                   # ★ 服务端数据读取（构建期生成的 data/*.json）
-  settings.jsx              # ★ SettingsProvider + 全部设置定义/迁移（stmt-settings-v1）
+  problem-index.js problem-query.mjs  # 题库索引读取、筛选与分页
+  recent-problems.mjs       # 构建索引和旧索引回退共用的题目摘要与抓取时间排序
   pwa/sw-source.js          # ★ Service Worker 源码（字符串导出，构建期注入版本）
   ai-providers.js           # AI 服务商/模块挑选/代理判定（纯函数可单测）
   themes.js                 # 模板主题库
@@ -113,7 +115,7 @@ scripts/
   cf_gyms_ui.py translate-web.py refetch-nowcoder.mjs backfill-all.mjs # 辅助工具
 data/                       # 提交进仓库的数据（构建期读取，勿手改）
   {platform}/contests.json + problems/{id}.json
-  index.json                # 全量索引 + 统计（119MB / 1.6 万文件量级）
+  index.json                # 全量摘要、统计和首页列表，由 build-index.mjs 生成
   ci-log.json               # 抓取日志（/ci 页展示）
 test/                       # node --test 单元测试（纯函数 + 注入，无 window/网络依赖）
 e2e/                        # Playwright 视觉验证脚本
@@ -122,21 +124,37 @@ e2e/                        # Playwright 视觉验证脚本
   fetch-cf-gyms.yml         # 每天 20:47 UTC cf-gyms 增量 + ICPC/CCPC backlog + verify 校验
   fetch-luogu.yml           # 每天 02:13 UTC 洛谷题库补库 + 比赛题单
   nowcoder-history.yml      # 每天 03:37 UTC 牛客历史场次 / 开始时间 / 题面补齐
-  ci.yml                    # PR 检查（单测 + 构建）
+  ci.yml                    # main 推送和 PR 检查（单测 + 完整构建）
+  archive-logs.yml          # 将已结束的工作流日志归档至 ci-logs 分支
 ```
 
 ## 本地使用
 
-```bash
-npm install
-npx playwright install chromium      # 首次需要（CF 抓取用）
+使用 Node.js 22.x。仓库自带题库快照，启动站点和运行测试无需额外抓取或配置翻译服务。
 
-cp .env.example .env.local           # 填入翻译端点与 Clist Key
+```bash
+npm ci                               # 全新检出时安装依赖
+npm test                             # node --test "test/*.test.mjs"
+npm run dev                          # http://localhost:3000
+
+# 浏览器测试在另一终端运行，可用 BASE_URL 指定本地服务地址
+npx playwright install chromium      # 首次运行 Playwright 前按需安装
+node e2e/problems-browser.js         # 筛选、错误重试、键盘与亮暗主题
+node e2e/mobile-layout.js            # 移动端主要路由与设置
+```
+
+`npm run build` 和 `npm run build:fast` 都会重建 `data/index.json`，检查或下载浏览器编译器运行时。快速构建跳过公开题目与比赛详情的批量预渲染。构建完成后用 `npm run start` 启动。构建前后请核对本地数据差异。
+
+### 可选的数据维护
+
+以下操作可能联网或写入数据。需要翻译或抓取日历时，参照 `.env.example` 在 `.env.local` 中配置相关服务，保留已有设置。
+
+```bash
 
 # 初始化：拉取 ABC/ARC/AGC/CF/牛客 各最新若干场全部题目并翻译
 npm run fetch:init
 
-# 日常增量（与 CI 相同参数）：补最新比赛 + 回填 10 道历史题面 + 翻译
+# 本地增量预设，定时工作流参数见 .github/workflows/fetch.yml
 npm run fetch:ci
 
 # 只补翻译 / 只重建索引 / 只下载编译器运行时
@@ -144,11 +162,7 @@ npm run translate
 npm run index
 npm run runtime
 
-npm run dev                          # http://localhost:3000
-npm run build:fast                   # 跳过 SSG 的快速构建
-npm test                             # 单元测试（node --test）
-
-# cf-gyms 管线（独立于主管道）
+# cf-gyms 专用脚本，主管道尾阶段也会调用
 node scripts/fetch-cf-gyms.mjs               # 增量
 node scripts/fetch-cf-gyms.mjs --mode verify # 完整性校验（缺漏退出码 1）
 node scripts/fetch-cf-gyms.mjs --mode status # 进度统计
@@ -180,10 +194,11 @@ CLIST_API_KEY=…                                            # 仅本地/CI 抓�
 | Workflow | 频率 | 内容 |
 | --- | --- | --- |
 | `fetch.yml` | 每小时（cron `23 * * * *`） | 抓取 Clist 前 30 天～后 60 天日程快照 → 扫描最近 3 场 ABC / 1 场 ARC / 1 场 AGC / 3 场 CF / 2 场牛客，抓新比赛全部题面 → 回填 10 道历史题面 → AI 翻译（并发 4，失败下次重试，单次上限 120，含洛谷英文题）→ **cf-gyms 尾阶段**：小预算 gym 题面回填（10 分钟 / 60 页）+ gym 缺译题面 CI 翻译（上限 40，gym 题默认走 CI 翻译）→ 重建索引 → 有变更则 bot 提交推送 |
-| `fetch-cf-gyms.yml` | 每天 20:47 UTC | cf-gyms 增量：新赛列表 + ID 补扫 + 题面回填（35 分钟预算）→ **ICPC/CCPC backlog**（`--title-match 'icpc\|ccpc' --since 2006-01-01 --no-sweep`，15 分钟，失败不阻断提交）→ 提交 → 严格 verify（原增量集合，缺漏退出码 1）+ ICPC/CCPC 独立 verify（尚未清零，暂不阻断） |
+| `fetch-cf-gyms.yml` | 每天 20:47 UTC | 新赛列表、ID 补扫和题面回填，另补 ICPC/CCPC 历史记录。提交后分别运行两项 `verify`，两者均启用 `continue-on-error`，需查看校验报告确认缺漏。 |
 | `fetch-luogu.yml` | 每天 02:13 UTC | 洛谷题库补库（P1000 起递增，`--target` 默认 3500，30 分钟）+ 比赛列表与题单（10 页 / 200 题 / 15 分钟）；题面为中文原文直接入库，不跑翻译，英文题交由每小时主管道 |
 | `nowcoder-history.yml` | 每天 03:37 UTC | 牛客历史补齐：`--scan` 枚举历史官方赛 → `--times` 补开始时间 → `--statements` 补题面（`--budget` 默认 1500、`--minutes` 默认 45），断点续跑 |
-| `ci.yml` | push / PR | `npm test` + `npm run build` |
+| `ci.yml` | main 推送 / PR | Node 22 下执行 `npm ci`、`npm test` 和 `npm run build` |
+| `archive-logs.yml` | 上述工作流结束或手动触发 | 归档作业文本日志至 `ci-logs` 分支 |
 
 每轮定时抓取 CI 分页读取 Clist 后只更新一次 `data/clist.json`，失败保留上一份。快照随 Vercel 构建打包，比赛日历与首页未来比赛在本地筛选；进入页面、调整日期或切换站点都不会请求 `/api/contests/clist` 或 Clist 上游。新部署生效后使用新快照。
 
@@ -238,6 +253,6 @@ vercel --prod
 ## 声明
 
 题面与样例版权归 AtCoder / Codeforces / 牛客 / 洛谷及各出题人所有；中文翻译由 AI 生成，仅供学习交流。
-`/ci` → 展开运行和作业 →「查看完整过程日志」读取 `ci-logs` 分支的 `jobs/<jobId>.log`，支持搜索、阶段筛选和用量解析。`archive-logs.yml` 在三个业务工作流结束后用自带的 `GITHUB_TOKEN` 下载 GitHub 已脱敏的输出并写入文本文件。该孤儿分支只存日志，因此在根目录带一份 `vercel.json`（`ignoreCommand: "exit 0"`），加上 main 的 `git.deploymentEnabled: { "ci-logs": false }`，保证归档 push 不会触发 Vercel 构建，也不会再报 `NEXT_NO_VERSION`。查看归档无需配置 Vercel 凭据。要补录旧运行，可执行 `gh workflow run archive-logs.yml -f run_id=<运行ID>`。GitHub 已清理或未生成的日志无法补录。可选的 `CI_LOG_READ_TOKEN`（仅本仓库 Actions: Read）只用于未归档日志的兼容回退。
+`/ci` → 展开运行和作业 →「查看完整过程日志」读取 `ci-logs` 分支的 `jobs/<jobId>.log`，支持搜索、阶段筛选和用量解析。`archive-logs.yml` 在 CI 或四个抓取工作流结束后用自带的 `GITHUB_TOKEN` 下载 GitHub 已脱敏的输出并写入文本文件。该孤儿分支只存日志，因此在根目录带一份 `vercel.json`（`ignoreCommand: "exit 0"`），加上 main 的 `git.deploymentEnabled: { "ci-logs": false }`，保证归档 push 不会触发 Vercel 构建，也不会再报 `NEXT_NO_VERSION`。查看归档无需配置 Vercel 凭据。要补录旧运行，可执行 `gh workflow run archive-logs.yml -f run_id=<运行ID>`。GitHub 已清理或未生成的日志无法补录。可选的 `CI_LOG_READ_TOKEN`（仅本仓库 Actions: Read）只用于未归档日志的兼容回退。
 
 CI 翻译会把逐次请求的服务商 `usage` 存入 `ci-log.json`，并写入作业日志的 `[ai-usage]` 行。缓存命中率为缓存命中的输入 token 除以该请求的全部输入 token；历史未记录、服务商未报告或输入为零时显示「未知」。
