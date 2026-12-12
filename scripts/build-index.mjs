@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { isSafeProblemId } from '../lib/problem-id.mjs';
-import { plainTitled } from '../lib/problem-title.mjs';
+import { PLATFORMS } from '../lib/platforms.js';
+import { selectRecentlyFetched, summarizeProblem } from '../lib/recent-problems.mjs';
 import { writeJson } from './lib/util.mjs';
 
 const DATA_ROOT = path.resolve(process.cwd(), 'data');
@@ -47,20 +48,21 @@ function readProblems(platform, brokenRef) {
       if (brokenRef) brokenRef.push(`${platform}/${f}（id 含文件名非法字符，请跑 scripts/normalize-problem-ids.mjs）`);
       continue;
     }
-    out.push(p);
+    out.push(summarizeProblem(p));
   }
   return out;
+}
+
+function withoutFetchedAt({ fetchedAt, ...summary }) {
+  return summary;
 }
 
 export function buildIndex() {
   const problems = [];
   const contests = [];
   const broken = [];
-  for (const platform of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder', 'luogu']) {
-    // 题名在站点里几乎全走纯文本出口（document.title/下拉项/面包屑/列表卡片），
-    // 带 $…$ 的题名会原样显示 LaTeX 源码（2026-11-17 用户反馈）。索引这一层统一
-    // 拍平成纯文本（lib/problem-title.mjs），详情页由 lib/data.js 的 getProblem 同口径处理。
-    for (const p of readProblems(platform, broken)) problems.push(plainTitled(p));
+  for (const { id: platform } of PLATFORMS) {
+    for (const problem of readProblems(platform, broken)) problems.push(problem);
     for (const c of readJsonSafe(path.join(DATA_ROOT, platform, 'contests.json')) ?? []) {
       contests.push(c);
     }
@@ -70,13 +72,13 @@ export function buildIndex() {
   }
 
   const byPlatform = {};
-  for (const platform of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder', 'luogu']) {
+  for (const { id: platform } of PLATFORMS) {
     const ps = problems.filter((p) => p.platform === platform);
     const cs = contests.filter((c) => c.platform === platform);
     byPlatform[platform] = {
       contests: cs.length,
       problems: ps.length,
-      translated: ps.filter((p) => p.statementZhMd).length,
+      translated: ps.filter((problem) => problem.translated).length,
     };
   }
 
@@ -93,7 +95,7 @@ export function buildIndex() {
   }
   // 已翻译题面 id 集合：contests.json 里登记但题面文件缺失/损坏的题，
   // translatedCount 也按登记 id 兜底统计（见 recentContests 映射）
-  const translatedIds = new Set(problems.filter((p) => p.statementZhMd).map((p) => String(p.id)));
+  const translatedIds = new Set(problems.filter((problem) => problem.translated).map((problem) => String(problem.id)));
 
   const t = (c) => (c.startTime ? new Date(c.startTime).getTime() : 0);
   const sortedContests = contests
@@ -110,7 +112,7 @@ export function buildIndex() {
       startTime: c.startTime,
       problemCount: ps.length || (c.problems ?? []).length,
       translatedCount: ps.length
-        ? ps.filter((p) => p.statementZhMd).length
+        ? ps.filter((problem) => problem.translated).length
         : (c.problems ?? []).filter((id) => translatedIds.has(String(id))).length,
     };
   });
@@ -130,38 +132,22 @@ export function buildIndex() {
         String(b.fetchedAt ?? '').localeCompare(String(a.fetchedAt ?? '')),
     )
     .slice(0, 12)
-    .map((p) => ({
-      id: p.id,
-      platform: p.platform,
-      contestId: p.contestId,
-      index: p.index,
-      title: p.title,
-      titleZh: p.titleZh ?? null,
-      difficulty: p.difficulty ?? null,
-      translated: Boolean(p.statementZhMd),
-    }));
+    .map(withoutFetchedAt);
 
   // 全量轻量索引（/problems 浏览页用）
-  const problemIndex = problems.map((p) => ({
-    id: p.id,
-    platform: p.platform,
-    contestId: p.contestId,
-    index: p.index,
-    title: p.title,
-    titleZh: p.titleZh ?? null,
-    difficulty: p.difficulty ?? null,
-    translated: Boolean(p.statementZhMd),
-  }));
+  const problemIndex = problems.map(withoutFetchedAt);
+  const recentFetchedProblems = selectRecentlyFetched(problems);
 
   const body = {
     stats: {
       problems: problems.length,
       contests: contests.length,
-      translated: problems.filter((p) => p.statementZhMd).length,
+      translated: problems.filter((problem) => problem.translated).length,
       byPlatform,
     },
     recentContests,
     recentProblems,
+    recentFetchedProblems,
     problems: problemIndex,
   };
 
@@ -176,6 +162,7 @@ export function buildIndex() {
     existing.stats?.translated === body.stats.translated &&
     JSON.stringify(existing.recentContests) === JSON.stringify(body.recentContests) &&
     JSON.stringify(existing.recentProblems) === JSON.stringify(body.recentProblems) &&
+    JSON.stringify(existing.recentFetchedProblems) === JSON.stringify(body.recentFetchedProblems) &&
     JSON.stringify(existing.problems) === JSON.stringify(body.problems);
 
   const index = {
