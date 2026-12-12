@@ -135,6 +135,7 @@ export default function HistoryList() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="搜索标题 / 题号"
+              aria-label="搜索标题或题号"
               className="pl-8"
             />
           </div>
