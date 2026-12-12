@@ -2,22 +2,19 @@
 
 import { Search, X } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { DifficultyBadge, PlatformBadge, TranslatedBadge } from '@/components/Badges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { normalizeProblemQuery } from '@/lib/problem-query.mjs';
+import { PLATFORMS } from '@/lib/platforms';
+import { normalizeProblemQuery, problemQueryString } from '@/lib/problem-query.mjs';
 
 const PLATFORM_TABS = [
   { id: 'all', label: '全部' },
-  { id: 'atcoder', label: 'AtCoder' },
-  { id: 'codeforces', label: 'Codeforces' },
-  { id: 'cf-gyms', label: 'CF Gym' },
-  { id: 'nowcoder', label: '牛客' },
-  { id: 'luogu', label: '洛谷' },
+  ...PLATFORMS.map(({ id, label }) => ({ id, label: id === 'nowcoder' ? '牛客' : label })),
 ];
 
 const RATING_BANDS = [
@@ -30,18 +27,20 @@ const RATING_BANDS = [
   { id: 'unrated', label: '未评级' },
 ];
 
+function problemSubtitle({ title, titleZh, contestId }) {
+  const original = titleZh && titleZh !== title ? title : '';
+  return [original, contestId].filter((value) => value != null && value !== '').join(' · ');
+}
+
 export default function ProblemsBrowser({ initialPage }) {
   const [tab, setTab] = useState('all');
   const [band, setBand] = useState('all');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState(initialPage);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [response, setResponse] = useState(null);
   const [retry, setRetry] = useState(0);
-
-  const queryKey = `${tab}|${band}|${q}|${page}`;
-  const [resultKey, setResultKey] = useState('all|all||1');
+  const searchInput = useRef(null);
+  const queryKey = problemQueryString({ platform: tab, band, q, page });
 
   useEffect(() => {
     const readUrl = () => {
@@ -55,35 +54,36 @@ export default function ProblemsBrowser({ initialPage }) {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    const query = normalizeProblemQuery({ platform: tab, band, q, page });
-    if (query.platform === 'all' && query.band === 'all' && !query.q && query.page === 1) {
-      setResult(initialPage); setLoading(false); setError('');
-    }
+    setResponse(null);
     const timer = setTimeout(async () => {
-      const params = new URLSearchParams();
-      if (query.platform !== 'all') params.set('platform', query.platform);
-      if (query.band !== 'all') params.set('band', query.band);
-      if (query.q) params.set('q', query.q);
-      if (query.page > 1) params.set('page', String(query.page));
-      const suffix = params.toString();
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${suffix ? `?${suffix}` : ''}`);
-      if (!suffix) return;
-      setLoading(true); setError('');
+      const search = queryKey ? `?${queryKey}` : '';
+      if (window.location.search !== search) {
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
+      }
+      if (!queryKey) return;
       try {
-        const response = await fetch(`/api/problems?${suffix}`, { signal: ctrl.signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-        if (!ctrl.signal.aborted) { setResult(data); setResultKey(queryKey); }
-      } catch (err) {
-        if (!ctrl.signal.aborted) setError(`题目加载失败：${err.message}`);
-      } finally {
-        if (!ctrl.signal.aborted) setLoading(false);
+        const res = await fetch(`/api/problems${search}`, { signal: ctrl.signal });
+        if (!res.ok) {
+          if (!ctrl.signal.aborted) setResponse({ key: queryKey, error: `题目加载失败：HTTP ${res.status}` });
+          return;
+        }
+        const data = await res.json();
+        if (!Array.isArray(data?.items) || ![data.page, data.pages, data.total].every(Number.isInteger)) {
+          throw new SyntaxError();
+        }
+        if (!ctrl.signal.aborted) setResponse({ key: queryKey, data });
+      } catch (error) {
+        const reason = error instanceof SyntaxError ? '返回数据格式异常' : '请检查网络连接';
+        if (!ctrl.signal.aborted) setResponse({ key: queryKey, error: `题目加载失败：${reason}` });
       }
     }, 200);
     return () => { clearTimeout(timer); ctrl.abort(); };
-  }, [tab, band, q, page, initialPage, retry, queryKey]);
-  const showingCurrent = resultKey === queryKey;
-  const shown = showingCurrent ? result : { ...result, items: [] };
+  }, [queryKey, retry]);
+
+  const current = response?.key === queryKey ? response : null;
+  const result = queryKey ? current?.data : initialPage;
+  const error = current?.error;
+  const loading = !result && !error;
 
   return (
     <div className="space-y-4">
@@ -107,7 +107,7 @@ export default function ProblemsBrowser({ initialPage }) {
           value={band}
           onChange={(e) => { setBand(e.target.value); setPage(1); }}
           aria-label="按难度筛选"
-          className="border-input bg-background h-9 rounded-md border px-2.5 text-sm outline-none"
+          className="border-input bg-background focus-visible:ring-ring h-9 rounded-md border px-2.5 text-sm outline-none focus-visible:ring-1"
         >
           {RATING_BANDS.map((b) => (
             <option key={b.id} value={b.id}>
@@ -115,21 +115,22 @@ export default function ProblemsBrowser({ initialPage }) {
             </option>
           ))}
         </select>
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search className="text-muted-foreground absolute left-2.5 top-1/2 size-4 -translate-y-1/2" />
+        <div className="relative min-w-0 grow basis-48 sm:max-w-xs">
+          <Search className="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2" />
           <Input
+            ref={searchInput}
             value={q}
             onChange={(e) => { setQ(e.target.value); setPage(1); }}
             maxLength={200}
             placeholder="搜索题号 / 题名…"
             aria-label="搜索题号或题名"
-            className="pl-8"
+            className="px-8"
           />
           {q && (
             <button
               type="button"
-              onClick={() => { setQ(''); setPage(1); }}
-              className="text-muted-foreground hover:text-foreground absolute right-2 top-1/2 -translate-y-1/2"
+              onClick={() => { setQ(''); setPage(1); searchInput.current?.focus(); }}
+              className="text-muted-foreground hover:text-foreground absolute right-0.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md"
               aria-label="清除搜索"
             >
               <X className="size-3.5" />
@@ -137,33 +138,33 @@ export default function ProblemsBrowser({ initialPage }) {
           )}
         </div>
         <Badge variant="secondary" className="ml-auto tabular-nums">
-          {showingCurrent ? result.total : '…'} 题
+          {result?.total ?? (loading ? '…' : '—')} 题
         </Badge>
       </div>
 
       <div role="status" aria-live="polite" className="text-muted-foreground text-sm">
-        {loading || !showingCurrent ? '题目加载中…' : error || `第 ${result.page} / ${result.pages} 页`}
-        {error && <button type="button" onClick={() => setRetry((n) => n + 1)} className="ml-2 underline">重试</button>}
+        {error || (loading ? '题目加载中…' : `第 ${result.page} / ${result.pages} 页`)}
+        {error && <button type="button" onClick={() => setRetry((previous) => previous + 1)} className="ml-2 underline">重试</button>}
       </div>
-      <Card aria-busy={loading || !showingCurrent}>
+      <Card aria-busy={loading}>
         <CardContent className="divide-y p-0">
-          {showingCurrent && !loading && !error && result.total === 0 && (
+          {result?.total === 0 && (
             <div className="text-muted-foreground p-8 text-center text-sm">没有匹配的题目</div>
           )}
-          {shown.items.map((p) => (
+          {result?.items.map((p) => (
             <Link
               key={`${p.platform}/${p.id}`}
               href={`/problems/${p.platform}/${encodeURIComponent(p.id)}`}
               prefetch={false}
               className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors"
             >
-              <span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-md font-mono text-sm font-bold">
+              <span className="bg-muted text-muted-foreground grid min-h-9 max-w-20 min-w-9 shrink-0 place-items-center rounded-md px-1.5 text-center font-mono text-sm font-bold break-all">
                 {p.index}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{p.titleZh || p.title}</span>
                 <span className="text-muted-foreground block truncate text-xs">
-                  {p.title} · {String(p.contestId)}
+                  {problemSubtitle(p)}
                 </span>
               </span>
               <PlatformBadge platform={p.platform} fixed hideBelow="sm" />
@@ -174,9 +175,9 @@ export default function ProblemsBrowser({ initialPage }) {
         </CardContent>
       </Card>
       <div className="flex items-center justify-center gap-4">
-        <Button variant="outline" disabled={loading || !showingCurrent || result.page <= 1} onClick={() => setPage(result.page - 1)}>上一页</Button>
-        <span className="text-muted-foreground text-sm">{showingCurrent ? `${result.page} / ${result.pages}` : '…'}</span>
-        <Button variant="outline" disabled={loading || !showingCurrent || result.page >= result.pages} onClick={() => setPage(result.page + 1)}>下一页</Button>
+        <Button variant="outline" disabled={!result || result.page <= 1} onClick={() => setPage(result.page - 1)}>上一页</Button>
+        <span className="text-muted-foreground text-sm">{result ? `${result.page} / ${result.pages}` : loading ? '…' : '—'}</span>
+        <Button variant="outline" disabled={!result || result.page >= result.pages} onClick={() => setPage(result.page + 1)}>下一页</Button>
       </div>
     </div>
   );
