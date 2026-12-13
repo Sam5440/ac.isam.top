@@ -20,6 +20,7 @@ import {
   LoaderCircle,
   Play,
   Plus,
+  Square,
   Search,
   Trash2,
   Unlink,
@@ -143,8 +144,10 @@ export default function SamplesPanel({
   results, // [{index, verdict, ...}]
   runningIdx,
   stage,
+  error,
   onRunAll,
   onRunOne,
+  onStop,
   onClearResults,
 }) {
   const [expanded, setExpanded] = useState({});
@@ -185,6 +188,7 @@ export default function SamplesPanel({
         actions={
           <>
             <ActionButton icon={Play} title="运行全部样例 (⌘Enter)" onClick={runAll} disabled={!cases.length} />
+            {running && <ActionButton icon={Square} title="停止样例" onClick={onStop} />}
             <ActionButton icon={Plus} title="新建样例" onClick={addCase} />
             <ActionButton icon={ListX} title="清除运行结果" onClick={onClearResults} disabled={!results.length || running} />
           </>
@@ -214,6 +218,15 @@ export default function SamplesPanel({
 
       {/* 样例列表 */}
       <div className="min-h-0 flex-1 overflow-auto px-2 pb-2">
+        {error && (
+          <div role="alert" aria-label="样例运行错误" className="mb-2 rounded-md border px-2.5 py-2 text-[12px]" style={{ borderColor: "color-mix(in srgb, var(--vsc-error) 45%, var(--vsc-border))", color: "var(--vsc-error)" }}>
+            <p>{error.message}</p>
+            {error.diagnostics?.length > 0 && (
+              <pre className="mt-1 overflow-auto whitespace-pre-wrap font-mono text-[11px]">{error.diagnostics.map((diagnostic) => [diagnostic.file, diagnostic.line, diagnostic.col].filter(Boolean).join(":" ) + (diagnostic.message ? `: ${diagnostic.message}` : "")).join("\n")}</pre>
+            )}
+            {error.rawLog && <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px]">{error.rawLog}</pre>}
+          </div>
+        )}
         {!cases.length && (
           <div className="px-2 py-3 text-[12px] leading-5 opacity-75">
             <p>这个文件还没有样例。</p>
