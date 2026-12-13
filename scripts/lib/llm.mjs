@@ -74,6 +74,8 @@ async function chatOnce(cfg, messages, { temperature = 0.2, timeout = 420000, at
   }
 }
 
+const AUTH_FAILURE = /HTTP 40[13]/;
+
 async function chatWithRetry(cfg, messages, opts = {}) {
   const retries = opts.retries ?? 2;
   let lastErr;
@@ -85,7 +87,7 @@ async function chatWithRetry(cfg, messages, opts = {}) {
     } catch (e) {
       lastErr = e;
       // 401/403 = 密钥失效或被限额，重试无意义，立即抛出让上层快速失败
-      if (/HTTP 40[13]/.test(e.message)) throw e;
+      if (AUTH_FAILURE.test(e.message)) throw e;
       if (attempt < retries) {
         const wait = 8000 * (attempt + 1);
         log('llm', `retry ${attempt + 1}/${retries} — ${e.message}`);
@@ -202,20 +204,16 @@ async function finishFences(cfg, body, blocks) {
   if (!blocks?.length) return body;
   const { bodies, missing } = readProseFences(body, blocks);
   if (missing.length) throw new Error(`prose fence markers lost: ${missing.join(',')}`);
-  const fixed = new Map(bodies);
-  await Promise.all(
-    blocks.map(async ({ n, body: source }) => {
-      const inner = bodies.get(n) ?? '';
-      // 已经是中文 / 没有可翻译正文（纯图、纯公式、纯数字）→ 保留模型输出
-      if (detectSourceLanguage(inner).kind !== 'other') return;
-      try {
-        fixed.set(n, await translateProseBody(cfg, source));
-      } catch (e) {
-        log('llm', `prose fence ${n} 补翻失败（保留原输出）：${e.message}`);
-      }
-    }),
-  );
-  return writeProseFences(body, blocks, fixed);
+  for (const { n: number, body: source } of blocks) {
+    if (detectSourceLanguage(bodies.get(number)).kind !== 'other') continue;
+    try {
+      bodies.set(number, await translateProseBody(cfg, source));
+    } catch (error) {
+      if (AUTH_FAILURE.test(error.message)) throw error;
+      log('llm', `prose fence ${number} 补翻失败（保留原输出）：${error.message}`);
+    }
+  }
+  return writeProseFences(body, blocks, bodies);
 }
 
 /** 围栏正文单独补翻的提示词：短、无 JSON、无代码规则，模型很难再“原样保留”。 */

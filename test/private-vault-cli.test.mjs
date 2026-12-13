@@ -15,6 +15,7 @@ function makeSandbox() {
   fs.mkdirSync(path.join(dir, 'lib'), { recursive: true });
   fs.copyFileSync(path.join(REPO, 'scripts/private-vault.mjs'), path.join(dir, 'scripts/private-vault.mjs'));
   fs.cpSync(path.join(REPO, 'scripts/lib'), path.join(dir, 'scripts/lib'), { recursive: true });
+  fs.copyFileSync(path.join(REPO, 'lib/task-queue.mjs'), path.join(dir, 'lib/task-queue.mjs'));
   fs.copyFileSync(path.join(REPO, 'lib/private-vault.mjs'), path.join(dir, 'lib/private-vault.mjs'));
   // CLI 会 import parse5 / sharp（可选），软链仓库依赖即可
   fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(dir, 'node_modules'), 'dir');

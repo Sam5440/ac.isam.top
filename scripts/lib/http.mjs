@@ -16,6 +16,7 @@ export async function httpGet(url, { retries = 3, timeout = 30000, headers = {},
         redirect: 'follow',
       });
       if (!res.ok) {
+        try { await res.body?.cancel(); } catch {}
         // 404/403 等重试也是同样结果,只烧等待时间;429 是限流,退避后有意义
         if (res.status >= 400 && res.status < 500 && res.status !== 429) {
           throw Object.assign(new Error(`HTTP ${res.status}`), { noRetry: true });
@@ -24,18 +25,16 @@ export async function httpGet(url, { retries = 3, timeout = 30000, headers = {},
       }
       const body = json ? await res.json() : await res.text();
       return body;
-    } catch (e) {
-      lastErr = e;
-      clearTimeout(timer);
-      if (e?.noRetry) throw e;
-      if (attempt < retries) {
-        const wait = 2000 * (attempt + 1) + Math.random() * 1000;
-        log('http', `retry ${attempt + 1}/${retries} ${url.slice(0, 80)} — ${e.message}`);
-        await sleep(wait);
-      }
+    } catch (error) {
+      if (error?.noRetry) throw error;
+      lastErr = error;
     } finally {
-      // 异常路径也清定时器(旧实现 clearTimeout 只在成功路径执行)
       clearTimeout(timer);
+    }
+    if (attempt < retries) {
+      const wait = 2000 * (attempt + 1) + Math.random() * 1000;
+      log('http', `retry ${attempt + 1}/${retries} ${url.slice(0, 80)} — ${lastErr?.message ?? lastErr}`);
+      await sleep(wait);
     }
   }
   throw lastErr;
