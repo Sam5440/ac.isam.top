@@ -9,7 +9,7 @@
  * 到响应返回，看起来就是「卡住了」。
  *
  * 本组件做两件事：
- * 1. 点击站内链接（或 router.push，经 ac-nav-start 事件）后立即在顶部
+ * 1. 点击站内链接（或 router.push，经 ac-nav-start 事件）后在顶部
  *    显示细进度条，渐进逼近 90%，pathname/search 变化时补满并淡出。
  * 2. 鼠标悬停 / 触摸按下站内链接时 router.prefetch，抢回 100–300 ms 的
  *    网络时间（仅在用户明确表现出意图时预取，不会像默认 prefetch 那样
@@ -18,6 +18,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { problemRoute } from '@/lib/problem-motion.mjs';
 
 const START_EVENT = 'ac-nav-start';
 const PREFETCH_TTL = 30_000;
@@ -56,6 +57,7 @@ function ProgressBar() {
   const router = useRouter();
   const [state, setState] = useState({ visible: false, value: 0 });
   const timer = useRef(null);
+  const reveal = useRef(null);
   const hideTimer = useRef(null);
   const deadline = useRef(null);
   const active = useRef(false);
@@ -64,12 +66,14 @@ function ProgressBar() {
 
   const clear = () => {
     clearInterval(timer.current);
+    clearTimeout(reveal.current);
+    reveal.current = null;
     clearTimeout(hideTimer.current);
     clearTimeout(deadline.current);
   };
 
-  const start = () => {
-    clear();
+  const show = () => {
+    reveal.current = null;
     active.current = true;
     deadline.current = setTimeout(done, 15000);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -83,12 +87,27 @@ function ProgressBar() {
     }, 120);
   };
 
+  const start = (target) => {
+    const visible = active.current || hideTimer.current != null;
+    clear();
+    hideTimer.current = null;
+    if (!visible && (problemRoute(location.pathname) || problemRoute(target))) {
+      reveal.current = setTimeout(show, 110);
+    } else {
+      show();
+    }
+  };
+
   const done = () => {
+    if (reveal.current != null) clear();
     if (!active.current) return;
     active.current = false;
     clear();
     setState({ visible: true, value: 100 });
-    hideTimer.current = setTimeout(() => setState({ visible: false, value: 100 }), 260);
+    hideTimer.current = setTimeout(() => {
+      hideTimer.current = null;
+      setState({ visible: false, value: 100 });
+    }, 180);
   };
 
   // 路由完成：pathname 或查询串变化
@@ -103,11 +122,12 @@ function ProgressBar() {
     const onClick = (e) => {
       if (e.defaultPrevented) return;
       const a = e.target.closest?.('a');
+      if (a?.matches('nav a[aria-current="page"][data-problem-link]')) return;
       const url = internalHref(a, e);
       if (!url) return;
       // 同页（仅锚点变化或完全相同）不显示
       if (routeKey(url) === routeKey(location)) return;
-      start();
+      start(url.pathname);
     };
     const prefetch = (e) => {
       const a = e.target.closest?.('a');
@@ -129,20 +149,21 @@ function ProgressBar() {
     };
     const onPop = () => {
       if (routeKey(location) === completed.current) done();
-      else start();
+      else start(completed.current.split('?')[0]);
     };
+    const onStart = () => start(location.pathname);
     document.addEventListener('click', onClick, true);
     document.addEventListener('mouseover', prefetch, { passive: true });
     document.addEventListener('touchstart', prefetch, { passive: true });
     document.addEventListener('focusin', prefetch);
-    window.addEventListener(START_EVENT, start);
+    window.addEventListener(START_EVENT, onStart);
     window.addEventListener('popstate', onPop);
     return () => {
       document.removeEventListener('click', onClick, true);
       document.removeEventListener('mouseover', prefetch);
       document.removeEventListener('touchstart', prefetch);
       document.removeEventListener('focusin', prefetch);
-      window.removeEventListener(START_EVENT, start);
+      window.removeEventListener(START_EVENT, onStart);
       window.removeEventListener('popstate', onPop);
       clear();
     };

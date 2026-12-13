@@ -44,7 +44,6 @@ export default function PrivateProblemView({ contestId, entry, index }) {
     [prob],
   );
 
-  // 编译器/IDE 需要整场题目列表（与站内题目页同口径）
   const problemsList = useMemo(() => problems.map((p) => ({
     id: p.id,
     platform: 'private',
@@ -52,11 +51,7 @@ export default function PrivateProblemView({ contestId, entry, index }) {
     title: p.title,
     titleZh: p.titleZh ?? null,
     difficulty: p.difficulty ?? null,
-    statementZhMd: Boolean(p.statementZhMd),
-    samples: p.samples ?? [],
-    timeLimitMs: p.timeLimitMs ?? null,
-    memoryLimitMb: p.memoryLimitMb ?? null,
-    url: p.url,
+    translated: Boolean(p.statementZhMd),
     href: problemHref(contestId, p.index),
   })), [problems, contestId]);
 
@@ -104,7 +99,11 @@ export default function PrivateProblemView({ contestId, entry, index }) {
   const current = { ...problemsList[position], contestId };
 
   return (
-    <ProblemViewShell rail={<ProblemLetterRail contest={contestForClient} current={current} />}>
+    <ProblemViewShell
+      motionGroup={`private:${contestId}`}
+      motionPosition={position}
+      rail={problemsList.length > 1 && <ProblemLetterRail contest={contestForClient} current={current} />}
+    >
       <ProblemIde
         contest={{ id: contestId, title: payload.title, titleZh: payload.titleZh ?? null }}
         problem={{
@@ -135,7 +134,7 @@ export default function PrivateProblemView({ contestId, entry, index }) {
 
       <div className="min-w-0 space-y-6">
         <ProblemTopBar contest={contestForClient} current={current} />
-        <Card>
+        <Card data-problem-card="">
           <CardHeader>
             <div className="flex flex-wrap items-start gap-4">
               <div className="bg-primary text-primary-foreground grid size-12 shrink-0 place-items-center rounded-lg text-xl font-bold">

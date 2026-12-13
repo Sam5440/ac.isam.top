@@ -21,7 +21,7 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Braces,
@@ -77,7 +77,9 @@ import {
   mergeFolders as wsMergeFolders,
   importFiles,
 } from "@/lib/ide-workspace";
-import { problemMarkdown, problemWorkspacePlan } from "@/lib/problem-workspace.mjs";
+import { problemMarkdown } from "@/lib/problem-workspace.mjs";
+import { createIdeProblemLoader, ideProblemKey, ideWorkspacePlan, initialIdeCode, privateIdeContestId, privateIdeProblem } from "@/lib/ide-problem.mjs";
+import { usePrivateVault } from "@/lib/private-store";
 import { legacyFolderTarget, planFolderMerge } from "@/lib/ide-folder-merge.mjs";
 import { closeTab as closeTabState, loadIdeTabs, openTab, pinTab, restoreIdeTabs, saveIdeTabs, tabsToClose } from "@/lib/ide-tabs";
 import {
@@ -213,28 +215,11 @@ async function runtimeReady(lang, pyVersionId) {
   }
 }
 
-/**
- * 题目全量 JSON 缓存（按 platform:id），避免切文件反复请求。
- *
- * `override` 给「服务端拿不到题面」的入口用（私有化平台：题面只在浏览器
- * 解密后的内存里，/api/problems/private/* 必然 404），调用方直接把已解密的
- * 记录传进来，后续切文件复用同一份缓存。
- */
-const problemCache = new Map();
-async function fetchProblem(platform, id, override = null) {
-  const key = `${platform}:${id}`;
-  if (problemCache.has(key)) return problemCache.get(key);
-  if (override) {
-    problemCache.set(key, override);
-    return override;
-  }
+const fetchProblem = createIdeProblemLoader(async (platform, id) => {
   const res = await fetch(`/api/problems/${platform}/${encodeURIComponent(id)}`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  problemCache.set(key, data);
-  return data;
-}
-
+  return res.json();
+});
 
 export default function IdePage({
   ciSlot = null,
@@ -244,10 +229,6 @@ export default function IdePage({
   embedded = false,
   /** 题目页种子：{ platform, id, index, contest: {id,title,titleZh} }，用来自动建工作区。 */
   problemSeed = null,
-  /**
-   * 题面来源：服务端拿不到题面的平台（私有化：题面只存在于浏览器解密后的
-   * 内存里）直接传已解密的题目对象，免去 /api/problems 请求。
-   */
   problemOverride = null,
   /** 嵌入模式的关闭回调（标题栏 × / 外部）。 */
   onClose = null,
@@ -281,9 +262,8 @@ export default function IdePage({
   const bindingsWriteRef = useRef("");
   const [bindingsTick, setBindingsTick] = useState(0);
   const [resultsMap, setResultsMap] = useState({}); // path → cases[]
-  const [problem, setProblem] = useState(null); // 当前文件绑定题目的全量 JSON
+  const [boundResult, setBoundResult] = useState(null);
   const [seedProblem, setSeedProblem] = useState(null); // 题目页种子（嵌入模式，供题面 / AI 面板使用）
-  const [problemLoading, setProblemLoading] = useState(false);
   const [importing, setImporting] = useState(false);
   // 运行状态与终端
   const [runState, setRunState] = useState("idle"); // idle | running | waiting-input
@@ -298,10 +278,9 @@ export default function IdePage({
   const feedRef = useRef(null);
   const runTokenRef = useRef(0);
   const consoleRef = useRef(null);
-  const saveTimerRef = useRef(null);
+  const pendingSaveRef = useRef(null);
   const contentRef = useRef({});
   const activeRef = useRef(null);
-  const openRef = useRef([]);
   const pinnedRef = useRef(null);
   const seededRef = useRef(new Set()); // 已自动铺开过标签栏的题目键（持久化在 lib/ide-tabs.js）
   const runPathRef = useRef(null); // 本次对拍所属文件（结果落到该文件名下）
@@ -310,7 +289,16 @@ export default function IdePage({
   const lang = activeFile?.lang ?? "cpp";
   const runnable = lang === "cpp" || lang === "python";
   const code = activeFile?.content ?? "";
-  const sampleSet = sampleSetOf(samplesMap, activePath);
+  const privateContest = privateIdeContestId(activePath);
+  const vault = usePrivateVault(privateContest);
+  const vaultProblem = useMemo(() => privateIdeProblem(activePath, vault.payload), [activePath, vault.payload]);
+  const privateRecord = useMemo(() => vaultProblem && { ...vaultProblem, platform: "private", contestId: privateContest }, [vaultProblem, privateContest]);
+  const privateEdits = useRef(new WeakMap());
+  const [, refreshPrivateSamples] = useState(0);
+  const privateSamples = useMemo(() => privateRecord && setFromProblem(privateRecord), [privateRecord]);
+  const sampleSet = vaultProblem
+    ? privateEdits.current.get(vaultProblem) ?? privateSamples
+    : sampleSetOf(samplesMap, activePath);
   const cases = resultsMap[activePath] ?? [];
   const setCases = useCallback((upd) => {
     const path = runPathRef.current ?? activeRef.current;
@@ -319,7 +307,6 @@ export default function IdePage({
 
   contentRef.current = Object.fromEntries(files.map((f) => [f.path, f.content]));
   activeRef.current = activePath;
-  openRef.current = openPaths;
   pinnedRef.current = pinnedPath;
 
   const appendConsole = useCallback((text) => {
@@ -434,6 +421,15 @@ export default function IdePage({
     });
   }, []);
 
+  const setFileSamples = useCallback((set) => {
+    if (vaultProblem) {
+      privateEdits.current.set(vaultProblem, set);
+      refreshPrivateSamples((previous) => previous + 1);
+    } else {
+      updateSamples((previous) => withSampleSet(previous, activePath, set));
+    }
+  }, [activePath, vaultProblem, updateSamples]);
+
   /* ---------- 绑定清单：workspace.json ←→ samplesMap ----------
      打开工作区时把每个目录的 workspace.json 读回来（补齐 localStorage 里
      没有的绑定，例如换了浏览器 / 清了缓存）；绑定变化时写回文件。
@@ -480,7 +476,7 @@ export default function IdePage({
   }, [mounted]);
 
   useEffect(() => {
-    if (!mounted || !files.length) return;
+    if (!mounted || !files.length || problemSeed?.platform === "private") return;
     const chatOf = (scope) => {
       try {
         return loadSessions(scope);
@@ -500,7 +496,7 @@ export default function IdePage({
       : seedProblem?.contestId
         ? { id: seedProblem.contestId, platform: seedProblem.platform ?? null, title: null, titleZh: null }
         : null;
-    const map = buildBindings({ contest, files, samplesMap, chatOf });
+    const map = buildBindings({ contest, files: files.filter((file) => !privateIdeContestId(file.path)), samplesMap, chatOf });
     const signature = JSON.stringify(map);
     if (signature === bindingsWriteRef.current) return;
     bindingsWriteRef.current = signature;
@@ -541,24 +537,26 @@ export default function IdePage({
     };
   }, [mounted]);
 
-  const boundKey = sampleSet.problem ? `${sampleSet.problem.platform}:${sampleSet.problem.id}` : null;
+  const boundKey = ideProblemKey(sampleSet.problem);
+  const availableProblem = privateContest ? privateRecord : problemOverride;
+  const boundOverride = boundKey && boundKey === ideProblemKey(availableProblem) ? availableProblem : null;
+  const problem = boundOverride ?? (boundResult?.key === boundKey ? boundResult.data : null);
+  const problemLoading = Boolean(boundKey && !boundOverride && boundResult?.key !== boundKey);
   useEffect(() => {
-    if (!boundKey) {
-      setProblem(null);
+    if (!boundKey || boundOverride) {
+      setBoundResult(null);
       return;
     }
     const [platform, ...rest] = boundKey.split(":");
     const id = rest.join(":");
     let alive = true;
-    setProblemLoading(true);
-    fetchProblem(platform, id, problemOverride)
-      .then((p) => alive && setProblem(p))
-      .catch(() => alive && setProblem(null))
-      .finally(() => alive && setProblemLoading(false));
+    fetchProblem(platform, id)
+      .then((data) => alive && setBoundResult({ key: boundKey, data }))
+      .catch(() => alive && setBoundResult({ key: boundKey, data: null }));
     return () => {
       alive = false;
     };
-  }, [boundKey, problemOverride]);
+  }, [boundKey, boundOverride]);
 
   /* ---------- 题目页种子：自动创建工作区目录 + 代码文件 + 同名 Markdown ---------- */
   // 路径：<比赛编号>-<比赛名>/<题号>.cpp(.py)、<题号>.md 与 workspace.json。
@@ -566,46 +564,51 @@ export default function IdePage({
   const seedKey = problemSeed
     ? `${problemSeed.platform}:${problemSeed.id}:${problemSeed.contest?.id ?? ""}`
     : null;
-  const seedDoneRef = useRef("");
+  const hasPreferences = Boolean(cp);
   useEffect(() => {
-    if (!mounted || !cp || !seedKey || seedDoneRef.current === seedKey) return;
-    seedDoneRef.current = seedKey;
+    if (!mounted || !hasPreferences || !seedKey) return;
+    const initialPath = activeRef.current;
     let alive = true;
     (async () => {
       try {
         const full = await fetchProblem(problemSeed.platform, problemSeed.id, problemOverride);
         if (!alive) return;
-        setSeedProblem(full);
+        const isPrivate = full.platform === "private";
+        setSeedProblem(isPrivate ? null : full);
         const lang = cp.defaultLang === "python" ? "python" : "cpp";
-        const plan = problemWorkspacePlan({
+        const workspace = {
           contest: problemSeed.contest ?? (full.contestId ? { id: full.contestId } : null),
           problem: full,
           language: lang,
-        });
+        };
+        const plan = ideWorkspacePlan(workspace);
         // 默认代码模板来自编译器偏好（设置里可改）；之前这里写空串，
         // 导致打开题目时编辑器一片空白。
         const template = String(cp.templates?.[lang] ?? "");
-        const before = await listFiles();
+        let [folder, codeFile, markdownFile, bindingsFile] = await Promise.all(
+          [plan.folder, plan.codePath, plan.mdPath, plan.bindingsPath].map((path) => path ? getFile(path) : null),
+        );
         if (!alive) return;
-        const existing = new Set(before.map((f) => f.path));
-        const codeEntry = before.find((f) => f.path === plan.codePath);
-        const created = !existing.has(plan.codePath) || !existing.has(plan.mdPath);
-        // 是否自动把本题文件铺进标签栏：首次见到该题、或文件刚被重建时才做。
-        // 之后用户关掉的标签保持关闭——否则每次刷新都会把 .md 重新塞回来。
-        const firstSeen = !seededRef.current.has(seedKey);
-        seededRef.current.add(seedKey);
-        const reveal = created || firstSeen;
-        await wsCreateFolder(plan.folder);
-        if (!existing.has(plan.mdPath)) {
-          await putFile(plan.mdPath, problemMarkdown(full, { contest: problemSeed.contest }));
+        const created = !codeFile || (!isPrivate && !markdownFile);
+        if (!folder) {
+          await wsCreateFolder(plan.folder);
+          folder = await getFile(plan.folder);
+          if (!alive) return;
+        }
+        if (plan.mdPath && !markdownFile) {
+          markdownFile = await putFile(plan.mdPath, problemMarkdown(full, { contest: problemSeed.contest }));
+          if (!alive) return;
         }
         // 新文件写模板；旧版本写空的存量文件（content 为空白）也补上模板
-        if (!codeEntry || !String(codeEntry.content ?? "").trim()) {
-          await putFile(plan.codePath, template);
+        const fillTemplate = !codeFile || (!codeFile.content?.trim() && !contentRef.current[plan.codePath]?.trim());
+        if (fillTemplate) {
+          const initial = codeFile ? template : initialIdeCode(workspace, contentRef.current, template);
+          codeFile = await putFile(plan.codePath, initial);
+          if (!alive) return;
         }
         // 文件夹的绑定清单：不存在就建一个空清单，已有就原样保留（它是用户数据）。
         const bindingsPath = plan.bindingsPath;
-        if (!existing.has(bindingsPath)) {
+        if (bindingsPath && !bindingsFile) {
           const contestMeta = problemSeed.contest
             ? {
                 id: problemSeed.contest.id ?? null,
@@ -616,7 +619,7 @@ export default function IdePage({
             : full.contestId
               ? { id: full.contestId, platform: problemSeed.platform ?? null, title: null, titleZh: null }
               : null;
-          await putFile(
+          bindingsFile = await putFile(
             bindingsPath,
             JSON.stringify(
               {
@@ -631,39 +634,39 @@ export default function IdePage({
             ),
           );
         }
-        const [list, dirs, folderRecs] = await Promise.all([listFiles(), listFolders(), listFolderRecords()]);
         if (!alive) return;
-        setFolders(dirs);
-        setFolderRecords(folderRecs);
+        if (!isPrivate) seededRef.current.add(seedKey);
+        setFolders((prev) => prev.includes(plan.folder) ? prev : [...prev, plan.folder].sort());
+        setFolderRecords((prev) => !folder || prev.some((record) => record.path === plan.folder) ? prev : [...prev, folder]);
+        const records = [codeFile, markdownFile, bindingsFile].filter(Boolean);
         setFiles((prev) => {
-          const map = new Map(list.map((f) => [f.path, f]));
-          // 保留可能还没落盘的编辑内容（网络慢时用户已经动过键盘）
-          for (const f of prev) {
-            if (map.has(f.path)) map.set(f.path, { ...map.get(f.path), content: f.content });
+          const map = new Map(prev.map((file) => [file.path, file]));
+          for (const record of records) {
+            const current = map.get(record.path);
+            if (!current || (record === codeFile && fillTemplate && !current.content?.trim())) {
+              map.set(record.path, record);
+            }
           }
-          return [...map.values()].sort((a, b) => a.path.localeCompare(b.path));
+          return [...map.values()].sort((left, right) => left.path.localeCompare(right.path));
         });
-        setSavedSnapshot(Object.fromEntries(list.map((f) => [f.path, f.content])));
+        setSavedSnapshot((prev) => {
+          const next = { ...prev };
+          for (const record of records) {
+            if (!Object.hasOwn(prev, record.path) || (record === codeFile && fillTemplate)) next[record.path] = record.content;
+          }
+          return next;
+        });
         // 切到这道题：它的文件移到最左侧、置顶，并成为当前标签。
         // （每次进入题目页都这样做；只有首次/新建时才顺带打开 .md 存档）
         setOpenPaths((prev) => {
-          const add = [plan.codePath, ...(reveal && created ? [plan.mdPath] : []), ...prev];
-          return add.filter((p, i, arr) => arr.indexOf(p) === i);
+          const add = [plan.codePath, ...(created && plan.mdPath ? [plan.mdPath] : []), ...prev];
+          return [...new Set(add)];
         });
         setPinnedPath(plan.codePath);
-        setActivePath(plan.codePath);
-        updateSamples((m) => {
-          const cur = m[plan.codePath];
-          return cur?.problem ? m : withSampleSet(m, plan.codePath, setFromProblem(full));
-        });
-        // reveal 会触发标签持久化 effect；没触发时也要把 seeded 记下来
-        if (!reveal) {
-          saveIdeTabs({
-            openPaths: openRef.current,
-            activePath: activeRef.current,
-            pinnedPath: pinnedRef.current,
-            seeded: [...seededRef.current],
-          });
+        setActivePath((current) => current === initialPath ? plan.codePath : current);
+        if (!isPrivate) {
+          updateSamples((previous) => previous[plan.codePath]?.problem
+            ? previous : withSampleSet(previous, plan.codePath, setFromProblem(full)));
         }
         if (created) toast.success(`已准备 ${plan.folder}/${plan.base}`);
       } catch (exn) {
@@ -675,7 +678,7 @@ export default function IdePage({
     };
     // seedKey 已包含题目与比赛身份；problemSeed 是同一对象的快照
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, cp, seedKey, updateSamples]);
+  }, [mounted, hasPreferences, seedKey, updateSamples]);
 
   const importProblem = useCallback(
     async (item) => {
@@ -685,7 +688,7 @@ export default function IdePage({
       try {
         const full = await fetchProblem(item.platform, item.id);
         const set = setFromProblem(full);
-        updateSamples((m) => withSampleSet(m, path, set));
+        setFileSamples(set);
         setResultsMap((prev) => ({ ...prev, [path]: [] }));
         toast.success(`已导入 ${set.cases.length} 个样例 → ${path}`);
       } catch (exn) {
@@ -694,7 +697,7 @@ export default function IdePage({
         setImporting(false);
       }
     },
-    [updateSamples],
+    [setFileSamples],
   );
 
   /* ---------- 编辑：300ms 防抖落盘 ---------- */
@@ -707,36 +710,41 @@ export default function IdePage({
     }
   }, []);
 
-  const scheduleSave = useCallback(
-    (path, content) => {
-      clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = setTimeout(() => persist(path, content), 300);
-    },
-    [persist],
-  );
+  const flushPendingSave = useCallback((path) => {
+    const pending = pendingSaveRef.current;
+    if (!pending || pending.path !== path) return;
+    clearTimeout(pending.timer);
+    pendingSaveRef.current = null;
+    if (Object.hasOwn(contentRef.current, path)) return persist(path, pending.content);
+  }, [persist]);
+
+  useEffect(() => () => {
+    flushPendingSave(activePath);
+  }, [activePath, flushPendingSave]);
 
   const handleEditorChange = useCallback(
     (value) => {
       const path = activeRef.current;
-      if (!path) return;
+      if (!path || contentRef.current[path] === value) return;
+      const pending = pendingSaveRef.current;
+      if (pending?.path === path) clearTimeout(pending.timer);
+      else if (pending) flushPendingSave(pending.path);
+      contentRef.current[path] = value;
       setFiles((prev) => prev.map((f) => (f.path === path ? { ...f, content: value } : f)));
-      scheduleSave(path, value);
+      pendingSaveRef.current = { path, content: value, timer: setTimeout(() => flushPendingSave(path), 300) };
     },
-    [scheduleSave],
+    [flushPendingSave],
   );
 
   const saveNow = useCallback(async () => {
     const path = activeRef.current;
     if (!path) return;
-    clearTimeout(saveTimerRef.current);
-    await persist(path, contentRef.current[path] ?? "");
+    await (flushPendingSave(path) ?? persist(path, contentRef.current[path] ?? ""));
     toast.success("已保存到工作区");
-  }, [persist]);
+  }, [flushPendingSave, persist]);
 
   // ⌘/Ctrl+S 由 lib/ide-keymap.mjs 的 save 条目统一接管（见下方「快捷键」段），
   // 这里不再单独挂一个 capture 监听——两份监听会让同一次按键保存两次。
-
-  useEffect(() => () => clearTimeout(saveTimerRef.current), []);
 
   /* ---------- 文件 / 文件夹管理 ---------- */
   const openFile = useCallback((path) => {
@@ -892,8 +900,8 @@ export default function IdePage({
         content: Object.hasOwn(contentRef.current, record.path) ? contentRef.current[record.path] : record.content,
       })) : [...files, ...folderRecords];
       if (mode === "cut" && activeRef.current) {
-        clearTimeout(saveTimerRef.current);
-        await persist(activeRef.current, contentRef.current[activeRef.current] ?? "");
+        const path = activeRef.current;
+        await (flushPendingSave(path) ?? persist(path, contentRef.current[path] ?? ""));
       }
       const currentRecords = [...files, ...folderRecords].map((record) => ({
         ...record,
@@ -952,7 +960,7 @@ export default function IdePage({
       toast.error(`粘贴失败：${exn.message}`);
       return false;
     }
-  }, [files, folderRecords, persist, updateSamples]);
+  }, [files, folderRecords, flushPendingSave, persist, updateSamples]);
 
   const renameFile = useCallback(
     async (oldPath, newPath) => {
@@ -1502,7 +1510,8 @@ export default function IdePage({
       ? pythonVersion(cp.pythonVersion).label.split(" · ")[0]
       : (cp.cppStd ?? "c++20").toUpperCase();
   // 嵌入题目页时，当前文件没绑定题目（例如正在编辑 Markdown 存档）也要能看到本题题面
-  const panelProblem = problem ?? (embedded ? seedProblem : null);
+  const pageProblem = ideProblemKey(problemOverride) === ideProblemKey(problemSeed) ? problemOverride : seedProblem;
+  const panelProblem = boundKey ? problem : privateContest ? privateRecord : embedded ? pageProblem : null;
 
   const renderModule = (id) => {
     switch (id) {
@@ -1513,11 +1522,11 @@ export default function IdePage({
             fileLang={lang}
             set={sampleSet}
             onChangeCases={(cs) => {
-              updateSamples((m) => withSampleSet(m, activePath, { ...sampleSet, cases: cs }));
+              setFileSamples({ ...sampleSet, cases: cs });
               setResultsMap((prev) => ({ ...prev, [activePath]: [] }));
             }}
             onImportProblem={importProblem}
-            onUnbindProblem={() => updateSamples((m) => withSampleSet(m, activePath, { ...sampleSet, problem: null }))}
+            onUnbindProblem={() => setFileSamples({ ...sampleSet, problem: null })}
             importing={importing}
             results={cases}
             running={running}
@@ -1595,7 +1604,7 @@ export default function IdePage({
       case "chat":
         return (
           <div className="flex h-full min-h-0 flex-col" style={{ background: "var(--card)" }}>
-            <ChatPanel open embedded problem={panelProblem} onClose={() => {}} />
+            <ChatPanel open embedded problem={panelProblem?.platform === "private" ? null : panelProblem} onClose={() => {}} />
           </div>
         );
       case "settings":

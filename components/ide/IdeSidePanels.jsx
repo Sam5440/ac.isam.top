@@ -248,7 +248,7 @@ export function StatementPanel({ problem, loading, onGoSamples }) {
       <ViewHeader
         title="题面"
         actions={
-          problem?.platform && problem?.id ? (
+          problem?.platform && problem.platform !== "private" && problem.id ? (
             <Link
               href={`/problems/${problem.platform}/${encodeURIComponent(problem.id)}`}
               target="_blank"
@@ -296,6 +296,7 @@ export function StatementPanel({ problem, loading, onGoSamples }) {
                   title={problem.title}
                   titleZh={problem.titleZh}
                   zhModel={problem.translateModel}
+                  offlineOnly={problem.platform === "private"}
                 />
               </div>
             ) : (

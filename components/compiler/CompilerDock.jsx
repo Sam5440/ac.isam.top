@@ -30,7 +30,7 @@
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronRight,
@@ -111,6 +111,28 @@ const CONSOLE_CAP = 200 * 1024;
 const MIN_PANEL_W = 360;
 const MIN_CONSOLE_H = 144;
 
+function usePendingWrite(key, delay) {
+  const pending = useRef(null);
+  const flush = useCallback(() => {
+    const job = pending.current;
+    if (!job) return;
+    clearTimeout(job.timer);
+    pending.current = null;
+    job.write();
+  }, []);
+  useLayoutEffect(() => {
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [key, flush]);
+  return (write) => {
+    clearTimeout(pending.current?.timer);
+    pending.current = write ? { write, timer: setTimeout(flush, delay) } : null;
+  };
+}
+
 export default function CompilerDock({ problems, day, currentCode, currentProblemKey }) {
   const { openSettings } = useSettings();
   const [mounted, setMounted] = useState(false);
@@ -118,10 +140,11 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false); // 快捷键一览（⇧⌘/）
   const [lang, setLang] = useState("cpp");
-  // 默认选中当前浏览的题目（找不到时回落到第一题）
-  const [probIdx, setProbIdx] = useState(() =>
-    Math.max(0, (problems ?? []).findIndex((p) => currentProblemKey != null ? p.selectionKey === currentProblemKey : p.code === currentCode)),
-  );
+  const routeKey = currentProblemKey ?? currentCode;
+  const [manualSelection, setManualSelection] = useState(null);
+  const selection = manualSelection?.routeKey === routeKey ? manualSelection.key : routeKey;
+  const probIdx = Math.max(0, (problems ?? []).findIndex((item) => (item.selectionKey ?? item.code) === selection));
+  useLayoutEffect(() => setManualSelection(null), [routeKey]);
   const [mode, setMode] = useState("samples");
   const [code, setCode] = useState("");
   const [runState, setRunState] = useState("idle"); // idle | running | waiting-input
@@ -160,28 +183,17 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const editorApiRef = useRef(null); // { editor, monaco }，CodeKeyboard 经它输入
   const pyOutRef = useRef(""); // 交互/样例期间收集的 Python stdout
   const runTokenRef = useRef(0); // 使乱序完成的旧运行失效
+  const checkSeqRef = useRef(0);
   const checkTimerRef = useRef(null);
   const toastTimerRef = useRef(null); // Ctrl+S 提示浮窗自动消失
   const codeRef = useRef(""); // 编辑器最新内容（Ctrl+S 下载/落盘用，不进 effect 依赖）
-  const sampleCasesRef = useRef(null); // 自定义样例最新值（切题 flush 用）
-  const draftLangRef = useRef("cpp"); // 草稿语言（切题 flush 用）
   const [portalRoot, setPortalRoot] = useState(null); // layout 顶层的 #compiler-dock-root
 
   const problem = problems?.[probIdx] ?? null;
+  const storageKey = problem?.storageKey ?? problem?.code;
+  const scheduleCode = usePendingWrite(`${storageKey}:${lang}`, 500);
+  const scheduleSamples = usePendingWrite(storageKey, 400);
 
-  // 跟随当前浏览的题目：站内路由切题（切换条 / 侧栏跳转）时同步选题，
-  // 样例、草稿、自定义样例等按 probIdx 的既有 effect 自动随动。
-  // 切题前先同步 flush 上一题的尾窗草稿/样例（codeRef 仍是旧题内容，
-  // 归属正确）——否则去抖窗口内的最后编辑会被丢弃（编译-09）
-  useEffect(() => {
-    if (!currentCode) return;
-    const idx = (problems ?? []).findIndex((p) => currentProblemKey != null ? p.selectionKey === currentProblemKey : p.code === currentCode);
-    if (idx >= 0 && idx !== probIdx) {
-      flushDraftTail();
-      setProbIdx(idx);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentCode, currentProblemKey, day]);
   // 编程键盘可见：移动端 + 设置开启 + 面板展开 + 未被临时收起（点编辑器恢复）。
   // 需在早退 return 之前算好：系统键盘开关联动 effect 的依赖要用它
   const kbVisible = isMobile && !!cp?.mobileKeyboard && open && !kbHidden;
@@ -230,7 +242,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     setMounted(true);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted) return;
     document.body.classList.toggle("compiler-open", open);
     return () => document.body.classList.remove("compiler-open");
@@ -249,7 +261,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   /* 移动端布局模式挂到 body：覆盖切换 / 上下分屏（设置 mobileLayout 可选）。
      关闭态也挂类——面板藏在屏幕外（translateX/Y 100% + pointer-events:none），
      开合才有滑入滑出过渡；退出移动断点（旋转到大屏）自动摘掉回并排分栏 */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted) return;
     const mode = !isMobile
       ? null
@@ -266,7 +278,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   }, [isMobile, cp?.mobileLayout, mounted]);
 
   /* 分屏高度内联到 <html>（null = CSS 默认 50dvh） */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted) return;
     const root = document.documentElement;
     if (splitH) root.style.setProperty("--split-h", `${Math.round(splitH)}px`);
@@ -338,7 +350,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   }, [mounted]);
 
   /* 拖拽过的宽度内联到 <html>（压过 :root 的 clamp 默认；null 时摘掉恢复默认） */
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted) return;
     const root = document.documentElement;
     if (panelW)
@@ -432,65 +444,58 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   }, [mounted, cp?.pythonVersion, refreshAvailability]);
 
   /* ---------- 草稿与模板 ---------- */
-  const effectiveCode = useCallback(
-    (l = lang, i = probIdx) => {
-      const key = problems[i]?.storageKey ?? problems[i]?.code;
-      return loadDraft(key, l) ?? cp?.templates?.[l] ?? "";
-    },
-    [problems, lang, probIdx, cp],
-  );
-
-  useEffect(() => {
-    if (mounted && cp) setCode(effectiveCode());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, cp && true, probIdx, lang]);
-
-  // 去抖落盘：调度时捕获题 key（切题竞态归属正确）；真正的尾窗 flush
-  // 在 switchProblem 包装函数里做（见下,编译-09）
-  useEffect(() => {
-    if (!mounted || !cp) return;
-    const key = problems[probIdx]?.storageKey ?? problems[probIdx]?.code;
-    const t = setTimeout(() => saveDraft(key, lang, codeRef.current), 500);
-    return () => clearTimeout(t);
-  }, [code, mounted, cp, probIdx, lang, problems]);
-
-  /* ---------- 自定义样例（按题存储，null = 用题目默认） ---------- */
-  // 切题时载入该题的自定义样例记录，并清掉上一题的对拍结果展示
-  useEffect(() => {
-    if (!mounted) return;
-    setSampleCases(loadSampleCases(problem?.storageKey ?? problem?.code));
+  useLayoutEffect(() => {
+    if (!mounted || !storageKey) return;
+    const next = loadDraft(storageKey, lang) ?? cp?.templates?.[lang] ?? "";
+    codeRef.current = next;
+    setCode(next);
+    editorApiRef.current?.editor.setValue(next);
+    runTokenRef.current++;
+    checkSeqRef.current++;
+    if (runState !== "idle") {
+      (lang === "cpp" ? cppRef : pyRef).current?.stop();
+      feedRef.current = null;
+      setRunState("idle");
+      setStage("");
+      setDlInfo(null);
+    }
+    setInputLine("");
+    setConsoleText("");
+    setCheckState("");
+    setDiags([]);
     setCases([]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, probIdx, problem?.storageKey, problem?.code]);
+  }, [mounted, storageKey, lang]);
 
-  // 编辑落盘（去抖）；sampleCases 为 null（未自定义）时不写
-  useEffect(() => {
-    if (!mounted || !sampleCases) return;
-    const t = setTimeout(
-      () => saveSampleCases(problem?.storageKey ?? problem?.code, sampleCases),
-      400,
-    );
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sampleCases, mounted]);
+  useLayoutEffect(() => {
+    if (mounted && storageKey) setSampleCases(loadSampleCases(storageKey));
+  }, [mounted, storageKey]);
+
+  const editCode = (next) => {
+    if (next === codeRef.current) return;
+    codeRef.current = next;
+    setCode(next);
+    scheduleCode(() => saveDraft(storageKey, lang, next));
+  };
 
   const resetToTemplate = () => {
     const tpl = cp?.templates?.[lang] ?? "";
-    clearDraft(problem?.storageKey ?? problem?.code, lang);
+    scheduleCode(null);
+    clearDraft(storageKey, lang);
+    codeRef.current = tpl;
     setCode(tpl);
   };
 
   /* ---------- 样例编辑：首次编辑先把默认样例拷贝进可编辑列表 ---------- */
   useEffect(() => {
-    if (!problem?.examplesUnavailable || !problem.platform) return;
+    if (!open || !problem?.examplesUnavailable || !problem.platform) return;
     const controller = new AbortController();
     const key = `${problem.platform}:${problem.code}`;
     fetch(`/api/problems/${problem.platform}/${encodeURIComponent(problem.code)}`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => { if (data) setLoadedExamples({ key, examples: data.samples || [] }); })
+      .then((data) => { if (data && !controller.signal.aborted) setLoadedExamples({ key, examples: data.samples || [] }); })
       .catch(() => {});
     return () => controller.abort();
-  }, [problem?.platform, problem?.code, problem?.examplesUnavailable]);
+  }, [open, problem?.platform, problem?.code, problem?.examplesUnavailable]);
   const examples = problem?.examplesUnavailable && loadedExamples?.key === `${problem.platform}:${problem.code}`
     ? loadedExamples.examples : problem?.examples;
   const defaultSamples = defaultCasesFrom(examples);
@@ -499,10 +504,9 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const samplesCustomized = sampleCases != null;
 
   const editSamples = (fn) => {
-    setSampleCases((prev) => {
-      const base = prev ?? defaultSamples;
-      return fn(base.map((c) => ({ ...c })));
-    });
+    const next = fn(effectiveSamples.map((item) => ({ ...item })));
+    setSampleCases(next);
+    scheduleSamples(() => saveSampleCases(storageKey, next));
   };
   const updateSample = (i, field, value) =>
     editSamples((list) => {
@@ -513,7 +517,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     editSamples((list) => [...list, { input: "", output: "" }]);
   const removeSample = (i) => editSamples((list) => list.filter((_, j) => j !== i));
   const resetSamples = () => {
-    clearSampleCases(problem?.storageKey ?? problem?.code);
+    scheduleSamples(null);
+    clearSampleCases(storageKey);
     setSampleCases(null);
   };
 
@@ -523,24 +528,11 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
      不监听，浏览器默认保存网页。仅面板展开时接管；document 捕获阶段监听
      在 Monaco keybinding 与浏览器默认行为之前拦下（preventDefault +
      stopPropagation）。 */
-  codeRef.current = code;
-  sampleCasesRef.current = sampleCases;
-  draftLangRef.current = lang;
   const flashToast = useCallback((text) => {
-    setToast(text);
+    setSaveToast(text);
     clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 2200);
+    toastTimerRef.current = setTimeout(() => setSaveToast(null), 2200);
   }, []);
-
-  /** 切题前同步落盘当前题的尾窗草稿与自定义样例（编译-09）。
-      codeRef/sampleCasesRef 在渲染期同步为最新值，此刻尚未被新题 effect
-      覆盖，归属正确；无未保存内容时重复写同一值，开销可忽略。 */
-  const flushDraftTail = () => {
-    const key = problems?.[probIdx]?.storageKey ?? problems?.[probIdx]?.code;
-    if (!key) return;
-    saveDraft(key, draftLangRef.current, codeRef.current);
-    if (sampleCasesRef.current != null) saveSampleCases(key, sampleCasesRef.current);
-  };
 
   const downloadCodeFile = useCallback(() => {
     const safeCode = (problems[probIdx]?.code ?? "problem").replace(
@@ -789,7 +781,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   }, [consoleText]);
 
   /* ---------- 语法检查（停顿 2s 自动跑；30s 硬上限 + 过期结果丢弃） ---------- */
-  const checkSeqRef = useRef(0);
   useEffect(() => {
     if (!mounted || !cp || !open) return;
     if (runState !== "idle") return;
@@ -840,6 +831,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     code,
+    storageKey,
     lang,
     mounted,
     cp && true,
@@ -1123,6 +1115,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   };
 
   const runCheck = async () => {
+    const token = ++runTokenRef.current;
     setRunState("running");
     setStage("检查中");
     setCheckState("检查中…");
@@ -1133,6 +1126,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           std: cp.cppStd,
           onLog: appendConsole,
         });
+        if (token !== runTokenRef.current) return;
         setDiags(diagnostics);
         setConsoleText(
           all
@@ -1150,6 +1144,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           code,
           versionId: cp.pythonVersion,
         });
+        if (token !== runTokenRef.current) return;
         setDiags(diagnostics);
         setConsoleText(
           diagnostics.map((d) => `第 ${d.line} 行: ${d.message}`).join("\n") ||
@@ -1162,11 +1157,14 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         );
       }
     } catch (exn) {
+      if (token !== runTokenRef.current) return;
       appendConsole(`✗ ${exn.message}\n`);
       setCheckState(`检查失败：${exn.message}`);
     } finally {
-      setRunState("idle");
-      setStage("");
+      if (token === runTokenRef.current) {
+        setRunState("idle");
+        setStage("");
+      }
     }
   };
 
@@ -1339,8 +1337,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               value={probIdx}
               disabled={busy}
               onChange={(e) => {
-                flushDraftTail();
-                setProbIdx(Number(e.target.value));
+                const selected = problems[Number(e.target.value)];
+                setManualSelection({ routeKey, key: selected.selectionKey ?? selected.code });
               }}
               className="min-w-0 flex-1 truncate rounded-md border bg-background px-2 py-1 text-xs disabled:opacity-50"
               aria-label="选择题目"
@@ -1384,7 +1382,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             <CodeEditor
               language={lang}
               value={code}
-              onChange={setCode}
+              onChange={editCode}
               diagnostics={diags}
               theme={cp.editorTheme}
               getCppContext={() => ({
@@ -1396,6 +1394,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               onStatus={setCompletionStatus}
               onReady={(editor, monaco) => {
                 editorApiRef.current = { editor, monaco };
+                if (editor.getValue() !== codeRef.current) editor.setValue(codeRef.current);
+                if (editor.getModel().getLanguageId() !== lang) monaco.editor.setModelLanguage(editor.getModel(), lang);
               }}
               onFocused={() => setKbHidden(false)}
               suppressSoftKeyboard={kbVisible && !sysKb}

@@ -6,6 +6,7 @@ import KatexRuntime from '@/components/KatexRuntime';
 import HighlightRuntime from '@/components/HighlightRuntime';
 import LanguageSidebar from '@/components/language-sidebar';
 import NavigationProgress from '@/components/NavigationProgress';
+import ProblemNavigation from '@/components/ProblemNavigation';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import PwaRegister from '@/components/PwaRegister';
 import VersionUpdateModal from '@/components/VersionUpdateModal';
@@ -113,7 +114,7 @@ export default function RootLayout({ children }) {
           <div className="compiler-workspace">
             <div className="site-shell">
               <SiteHeader />
-              <main className="mx-auto w-full max-w-6xl flex-1 px-4">{children}</main>
+              <ProblemNavigation>{children}</ProblemNavigation>
               <footer className="border-t">
                 <div className="text-muted-foreground mx-auto w-full max-w-6xl space-y-2.5 px-4 py-6 text-xs">
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px]">

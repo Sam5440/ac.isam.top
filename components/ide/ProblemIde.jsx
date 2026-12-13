@@ -18,12 +18,14 @@
  */
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Braces, ChevronLeft, X } from "lucide-react";
 import { usePanelFocus } from "@/components/compiler/usePanelFocus";
 import { loadCpSettings, saveCpSettings } from "@/lib/compiler/cp-settings";
 import { problemIdeStore } from "@/lib/problem-ide-store.mjs";
+import { problemRoute } from "@/lib/problem-motion.mjs";
 
 const IdePage = dynamic(() => import("@/components/ide/IdePage"), {
   ssr: false,
@@ -40,14 +42,16 @@ const MOBILE_QUERY = "(max-width: 767.98px), (max-width: 920px) and (max-height:
  * 不卸载组件、不收回分栏、不重建 Monaco 编辑器。
  */
 export function ProblemIdeHost() {
-  const [active, setActive] = useState(() => problemIdeStore.get());
+  const pathname = usePathname();
+  const route = problemRoute(pathname);
+  const active = useSyncExternalStore(problemIdeStore.subscribe, problemIdeStore.get, () => null);
 
-  useEffect(() => {
-    setActive(problemIdeStore.get());
-    return problemIdeStore.subscribe(setActive);
-  }, []);
+  useLayoutEffect(() => {
+    const registered = problemIdeStore.get();
+    if (registered && registered.pathname !== pathname) problemIdeStore.reset();
+  }, [pathname]);
 
-  if (!active) return null;
+  if (!active || (route !== 'public' && route !== 'private')) return null;
   return (
     <ProblemIdeView
       contest={active.contest}
@@ -63,17 +67,15 @@ export function ProblemIdeHost() {
  * 避免切换题目时右侧 IDE 关闭再重新滑出。
  */
 export default function ProblemIde({ contest = null, problem = null, problemData = null }) {
+  const pathname = usePathname();
   const tokenRef = useRef(null);
   if (!tokenRef.current) tokenRef.current = Symbol("problem-ide");
 
-  useEffect(() => {
-    problemIdeStore.register(tokenRef.current, { contest, problem, problemData });
-  }, [contest, problem, problemData]);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     const token = tokenRef.current;
+    problemIdeStore.register(token, { pathname, contest, problem, problemData });
     return () => problemIdeStore.release(token);
-  }, []);
+  }, [pathname, contest, problem, problemData]);
 
   return null;
 }
@@ -105,7 +107,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
       }
     : null;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setPortalRoot(document.getElementById("compiler-dock-root"));
     const s = loadCpSettings();
     // 用户上次的开合状态优先（像 CompilerDock 的 panelOpen）；本机没有记录时
@@ -122,7 +124,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     setMounted(true);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mq = window.matchMedia(MOBILE_QUERY);
     const sync = () => setIsMobile(mq.matches);
     sync();
@@ -130,7 +132,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted) return;
     document.body.classList.add("problem-ide-open");
     document.body.classList.toggle("compiler-open", open);
@@ -140,7 +142,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     };
   }, [open, mounted]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted) return;
     document.body.classList.toggle("compiler-cover-mode", isMobile);
     return () => document.body.classList.remove("compiler-cover-mode");
@@ -152,7 +154,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     setOpen(next);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (open) setEverOpened(true);
   }, [open]);
 
@@ -170,7 +172,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     return Math.min(Math.max(Math.round(w), 360), max);
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!mounted) return;
     const body = document.body;
     if (panelW) body.style.setProperty("--compiler-w", `${panelW}px`);
@@ -178,10 +180,14 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     return () => body.style.removeProperty("--compiler-w");
   }, [panelW, mounted]);
 
+  const stopResize = useRef(null);
+  useLayoutEffect(() => () => stopResize.current?.(), [open, isMobile]);
+
   const beginResize = useCallback(
     (e) => {
       if (e.button !== 0 || !open) return;
       e.preventDefault();
+      stopResize.current?.();
       const startX = e.clientX;
       const startW = panelRef.current?.getBoundingClientRect().width ?? window.innerWidth / 2;
       let latest = startW;
@@ -191,14 +197,19 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
         latest = clampPanelW(startW + (startX - ev.clientX));
         setPanelW(latest);
       };
-      const onUp = () => {
+      const stop = () => {
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onUp);
         document.removeEventListener("pointercancel", onUp);
         document.body.classList.remove("compiler-resizing");
+        stopResize.current = null;
         setResizing(false);
+      };
+      const onUp = () => {
+        stop();
         if (Math.round(latest) !== Math.round(startW)) saveCpSettings({ problemIdeWidth: latest });
       };
+      stopResize.current = stop;
       document.addEventListener("pointermove", onMove);
       document.addEventListener("pointerup", onUp);
       document.addEventListener("pointercancel", onUp);

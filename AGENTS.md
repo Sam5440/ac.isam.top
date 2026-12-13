@@ -133,6 +133,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 ### 3.2 服务端数据层
 
+- 公开题的切题条使用 `getContestNavigation`，从同一份摘要索引按平台与题号取数据，避免逐题读取整场题面。当前题的 `getProblemWithReuse` 结果也传给 `ProblemIde`，仅当平台和题号匹配时复用。
 - `lib/data.js` 按需读完整题面，`lib/problem-index.js` 读取 `data/index.json`。题库首屏与 API 共用 `queryProblems`。比赛首屏与 API 直接使用 `lib/contest-data.mjs` 的 `getContestPage`，避免函数包追踪全部题面。索引和各平台 `contests.json` 按 `mtimeMs:size` 缓存，比赛排序也按快照复用，不要原地修改缓存数组。
 - 两个列表通过 `components/usePagedQuery.js` 统一处理 URL、取消请求与重试。只有键入关键词时防抖，原始输入与规范化查询键分离，相同键不得中断在途请求。页码钳制只替换当前历史条目。
 - 同页点击顶栏「题库」或「比赛」时，Next.js 不会重新挂载列表，也不会触发 `popstate`。`SiteHeader` 的 `onNavigate` 通过 `resetCurrentList` 让已挂载的列表清空筛选并保留后退记录。回归见 `e2e/site-shell.js`。
@@ -198,7 +199,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 `sourceIndex` 始终是题单原始下标，题目链接/计时键/编译器草稿都不随排序改变；缺少
 原比赛时间或难度评级的题恒排最后。`/api/simulator/problems` 返回 `startTime`
 （该路由的 `outputFileTracingIncludes` 必须包含 `./data/*/contests.json`）。
-模拟赛编译器按题单序号选题，草稿与自定义样例按 `platform:id` 存储。端到端回归为
+模拟赛编译器按题单序号选题，草稿与自定义样例按 `platform:id` 存储。`problems/layout.jsx` 中的 `SimulatorProblemSession` 按比赛常驻，共享核验结果和当前题面。整批链接用 `simContestLinks` 编码一次。切题或退出时先按原键保存待写入内容。端到端回归为
 `node e2e/simulator-flow.js`（可设 `BASE_URL`），纯逻辑测试在 `test/sim-contest.test.mjs`。
 
 首页布局（`/settings#home`）只用主设置键，点击「保存布局」才写入模式 `homeLayoutMode`、可视组件 `homeWidgets` 和高级 HTML `homeLayout`。组件按优先级排列为 `{ id, type, params, w, h }`，可重复类型，不存坐标。读取与导入都走 `lib/home-grid.mjs` 的 `normalizeHomeConfig`。无显式模式时，非经典的合法旧 HTML（含空字符串）继续用 HTML。无旧自定义内容则用 `DEFAULT_WIDGETS` 的五个组件。空数组是有效布局。
@@ -293,6 +294,8 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 
 ### 3.6 编译器与 IDE
 
+- `ProblemNavigation` 在根布局跟踪已经显示的题目，`ProblemViewShell` 传入 `motionGroup` 与显示顺序 `motionPosition`。切题只对 `[data-problem-card]` 播放动效，禁止移动整个页面、固定竖条、计时器或 IDE。返回上级只淡入 `main`，不要覆盖浏览器滚动恢复。减少动态效果和墨水屏跳过动效。
+- `ProblemIdeHost` 跨题保留 Monaco，注册、分栏尺寸和退出清理要在绘制前完成。`#compiler-dock-root` 为空时不占宽度，只有手动开合才需要过渡。切换文件和卸载要写回正在防抖的草稿。
 - `components/compiler/CompilerDock.jsx`：题目页悬浮台。运行时 C++ 走
   `/compiler/*`（构建期下载，`scripts/fetch-runtime.mjs`），Python 走 Pyodide CDN。
 - `lib/compiler/*` 全是**纯模块**（window 缺失时降级），`node --test` 直接可测——
@@ -492,6 +495,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   SW 页面缓存覆盖，离线也能解锁已下载过的场次）。
 - **明文只在内存中**（`lib/private-store.js`）：解密结果（题名/题面/样例/图片）永远
   不进 localStorage / sessionStorage / IndexedDB。**任何新入口都要守住这条**。
+- 私有题的 `ideWorkspacePlan` 只创建 `private-<比赛编号>/<题号>.cpp|.py`，首次创建可读取旧目录同题代码。禁止自动生成 `.md`、持久化样例和绑定清单，禁止向单题 API 请求或自动附带到 AI 对话。旧文件由用户管理。
 - **免密 30 天与带密码链接**（2026-11-28，用户显式要求的便利功能，覆盖旧版「密码一律
   不落盘」）：密码在用户勾选「记住 30 天」或打开带密码链接时写进
   `localStorage['ac-private-unlock-v1']`（`lib/private-unlock-store.js`，数据类键，
@@ -704,6 +708,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 - Playwright 单独运行。先启动本地服务，按改动选跑 `node e2e/problems-browser.js`（题库）或 `node e2e/mobile-layout.js`（移动端）。两者默认访问 `http://127.0.0.1:3000`，可用 `BASE_URL` 指定本地端口。
 - 比赛分页/查询改动运行 `node e2e/contests-browser.js`；浏览历史交互改动运行 `node e2e/history-browser.js`；二者也支持 `BASE_URL`。
 - `node e2e/compiler-motion.js` 覆盖题面 IDE 与模拟赛编译器的宽度恢复、横竖屏、键盘和减少动态效果。`node e2e/ide-ci.js` 用当前快照复核 IDE 底部 CI 面板。两者支持 `BASE_URL`。
+- `node e2e/problem-motion.js` 检查方向、慢请求、长题单和返回动效。`node e2e/problem-ide-switch.js` 与 `node e2e/sim-switch-motion.js` 检查编辑器实例、首帧宽度、请求和草稿。`node e2e/private-switch.js` 使用纯虚构密文验证切题与存储隔离。均用 `BASE_URL` 指向本地生产构建。
 - `node e2e/site-shell.js` 检查主题引导、IDE 配色联动、预取和导航进度。`node e2e/contest-mobile.js` 检查模拟赛管理、长别名和私有化说明键盘操作。用 `BASE_URL` 指向本地生产构建。
 
 ## 5. 提交与部署约定
