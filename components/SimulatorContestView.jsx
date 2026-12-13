@@ -15,7 +15,7 @@ import {
   normalizeSimSort,
   orderSimProblems,
   simContestHref,
-  simProblemHref,
+  simContestLinks,
   simProblemLabel,
 } from '@/lib/sim-contest.mjs';
 import { formatDate } from '@/lib/utils';
@@ -39,6 +39,7 @@ export default function SimulatorContestView({ contestId }) {
   if (status !== 'ready') return <div className="py-10"><Card><CardContent className="flex flex-col items-center gap-3 p-10 text-center">{status === 'loading' ? <p className="text-muted-foreground text-sm">正在载入自定义比赛…</p> : <><h1 className="text-lg font-semibold">无法打开模拟赛</h1><p className="text-muted-foreground text-sm">{message}</p><Button asChild variant="outline"><Link href="/simulator">返回模拟赛</Link></Button></>}</CardContent></Card></div>;
   const problems = contest.problems;
   const shareMode = normalizeShareMode(contest.shareMode);
+  const { problemHref } = simContestLinks(contest, true, shareMode);
   const sort = normalizeSimSort(contest.sort);
   const ordered = orderSimProblems(problems, sort);
   const translated = problems.filter((p) => p.translated).length;
@@ -73,7 +74,7 @@ export default function SimulatorContestView({ contestId }) {
     })}</div><span className="text-muted-foreground text-xs">{sort.by === 'original' ? '题号随显示位置重排，原题号始终保留' : sort.by === 'time' ? (sort.dir === 'asc' ? '由早到晚 · 再次点击切换' : '由晚到早 · 再次点击切换') : (sort.dir === 'asc' ? '由易到难 · 再次点击切换' : '由难到易 · 再次点击切换')}</span></div><div className="divide-y" aria-label="比赛题目">{ordered.map(({ problem, sourceIndex }, position) => {
       const row = <><span className="bg-muted text-muted-foreground grid h-9 min-w-9 shrink-0 place-items-center rounded-md px-1 font-mono text-sm font-bold">{simProblemLabel(position)}</span><span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><span className="truncate text-sm font-medium">{problem.alias || problem.titleZh || problem.title || problem.id}</span><Badge variant="outline">{PLATFORM_NAMES[problem.platform] || problem.platform}</Badge><Badge variant="secondary">{problem.points} 分</Badge></span><span className="text-muted-foreground mt-1 block truncate text-xs">{problem.id} · {problem.titleZh || problem.title || '原题名称未知'}{sort.by === 'time' && problem.startTime ? ` · ${formatDate(problem.startTime)}` : ''}</span></span>{problem.found === false ? <span className="text-amber-600 inline-flex shrink-0 items-center gap-1 text-xs">本站未收录 · 原题链接<ExternalLink className="size-3.5" /></span> : <span className="flex shrink-0 items-center gap-2"><DifficultyBadge difficulty={problem.difficulty} platform={problem.platform} /><TranslatedBadge translated={Boolean(problem.translated)} /></span>}</>;
       const className = 'hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors sm:px-6';
-      return problem.found === false ? <a key={problem.key || sourceIndex} href={problem.originalUrl} target="_blank" rel="noreferrer" className={className}>{row}</a> : <Link key={problem.key || sourceIndex} href={simProblemHref(contest, sourceIndex, true, shareMode)} className={className}>{row}</Link>;
+      return problem.found === false ? <a key={problem.key || sourceIndex} href={problem.originalUrl} target="_blank" rel="noreferrer" className={className}>{row}</a> : <Link key={problem.key || sourceIndex} href={problemHref(sourceIndex)} prefetch={false} className={className}>{row}</Link>;
     })}</div></CardContent></Card></div>
     <aside className="space-y-4"><Card><CardHeader><CardTitle className="text-sm">比赛信息</CardTitle></CardHeader><CardContent className="space-y-4 text-sm"><div className="flex justify-between gap-2"><span className="text-muted-foreground">翻译程度</span><span>{translated} / {problems.length}</span></div><div className="flex justify-between gap-2"><span className="text-muted-foreground">抓取程度</span><span>{fetched} / {problems.length}</span></div><div className="flex justify-between gap-2"><span className="text-muted-foreground">平均评级</span><span>{rating === null ? '未评级' : rating}</span></div><p className="text-muted-foreground text-xs">平均评级基于 {rated.length} 道有评级的题目。</p></CardContent></Card></aside></div>
   </div>;
