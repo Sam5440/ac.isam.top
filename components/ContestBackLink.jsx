@@ -7,16 +7,10 @@ import { ArrowLeft } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 
-function ContestBackLinkContent({ isSimulator }) {
-  const searchParams = useSearchParams();
-  const requested = searchParams.get('from');
-  const returnToContests = requested === '/contests' || requested?.startsWith('/contests?');
-  const href = isSimulator ? '/simulator' : returnToContests ? requested : '/contests';
-  const label = isSimulator ? '模拟赛工作台' : '全部比赛';
-
+function BackLink({ href, label }) {
   return (
     <Button asChild variant="ghost" size="sm">
-      <Link href={href} className="text-muted-foreground">
+      <Link href={href} prefetch={false} className="text-muted-foreground">
         <ArrowLeft className="size-4" />
         {label}
       </Link>
@@ -24,18 +18,22 @@ function ContestBackLinkContent({ isSimulator }) {
   );
 }
 
-export default function ContestBackLink({ isSimulator = false }) {
-  const fallback = isSimulator ? '/simulator' : '/contests';
+function ContestBackLinkContent({ fallback }) {
+  const requested = useSearchParams().get('from');
+  if (requested === '/contests' || requested?.startsWith('/contests?')) {
+    return <BackLink href={requested} label="全部比赛" />;
+  }
+  return fallback;
+}
+
+export default function ContestBackLink({ isSimulator = false, isPrivate = false }) {
+  if (isSimulator) return <BackLink href="/simulator" label="模拟赛工作台" />;
+  const fallback = isPrivate
+    ? <BackLink href="/contests/private" label="私有化" />
+    : <BackLink href="/contests" label="全部比赛" />;
   return (
-    <Suspense fallback={
-      <Button asChild variant="ghost" size="sm">
-        <Link href={fallback} className="text-muted-foreground">
-          <ArrowLeft className="size-4" />
-          {isSimulator ? '模拟赛工作台' : '全部比赛'}
-        </Link>
-      </Button>
-    }>
-      <ContestBackLinkContent isSimulator={isSimulator} />
+    <Suspense fallback={fallback}>
+      <ContestBackLinkContent fallback={fallback} />
     </Suspense>
   );
 }

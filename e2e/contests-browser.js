@@ -7,7 +7,17 @@ assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname) && /^https
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
 const errors = [];
-page.on('pageerror', (error) => errors.push(error.message));
+const queries = [];
+const prefetched = [];
+page.on('pageerror', (error) => errors.push(`${page.url()} ${error.message}`));
+page.on('request', (request) => {
+  const url = new URL(request.url());
+  if (url.pathname === '/api/contests') queries.push(url.search);
+  if (/^\/contests\/[^/]+\/[^/]+$/.test(url.pathname) && request.headers()['next-router-prefetch']) {
+    prefetched.push(url.pathname);
+  }
+});
+await page.route('**/*', (route) => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
 await page.addInitScript((versionKey) => localStorage.setItem(versionKey, '99.99.99'), VERSION_SEEN_KEY);
 
 try {
@@ -23,14 +33,44 @@ try {
   const [, contestPages] = await readPage();
   assert.ok(contestPages > 1, '测试题库应有多个比赛页');
   const firstTitle = await firstRows.first().innerText();
+  assert.deepEqual(queries, [], '默认首屏不重复查询');
+  assert.deepEqual(prefetched, [], '比赛列表不应主动批量预取详情');
+
+  const searchInput = page.getByRole('textbox', { name: '搜索比赛名称或编号' });
+  const allSites = page.getByRole('button', { name: '全部', exact: true });
+  const waitForList = () => page.locator('main [aria-busy="false"]').waitFor();
+  const initialHistory = await page.evaluate(() => history.length);
+  await Promise.all([
+    page.waitForResponse(`${base.origin}/api/contests?q=Round`),
+    searchInput.pressSequentially('Round '),
+  ]);
+  await waitForList();
+  assert.equal(await searchInput.inputValue(), 'Round ', '保留原始输入尾空格');
+  assert.ok(await firstRows.count() > 0);
+  assert.deepEqual(queries, ['?q=Round'], '相同查询键不能取消或重复发起请求');
+  await allSites.click();
+  assert.equal(await page.evaluate(() => history.length), initialHistory, '重复选择同一筛选项不应插入历史');
+
+  const delayed = Promise.withResolvers();
+  await page.route('**/api/contests?q=slow', (route) => delayed.resolve(route));
+  await Promise.all([page.waitForRequest(`${base.origin}/api/contests?q=slow`), searchInput.fill('slow')]);
+  const slowRoute = await delayed.promise;
+  await allSites.click();
+  await searchInput.fill('slow ');
+  assert.equal(await firstRows.count(), 0, '请求中不显示上一轮结果');
+  await searchInput.fill('');
+  await page.waitForURL(listPath);
+  await waitForList();
+  await slowRoute.fulfill({ json: { items: [], page: 1, pages: 1, total: 0 } });
+  assert.equal(await firstRows.first().innerText(), firstTitle, '清空后过期响应不能覆盖静态首屏');
+  assert.deepEqual(queries, ['?q=Round', '?q=slow'], '清空默认筛选无需重新请求');
 
   const title = await page.evaluate(async () => (await (await fetch('/api/contests')).json()).items[0].title);
-  await page.getByRole('textbox', { name: '搜索比赛名称或编号' }).fill(title);
-  await page.waitForResponse((item) => {
-    if (!item.url().includes('/api/contests?')) return false;
-    return new URL(item.url()).searchParams.get('q') === title;
-  });
-  assert.equal(await page.getByRole('textbox', { name: '搜索比赛名称或编号' }).inputValue(), title);
+  await Promise.all([
+    page.waitForResponse((item) => item.url().includes('/api/contests?') && new URL(item.url()).searchParams.get('q') === title),
+    searchInput.fill(title),
+  ]);
+  assert.equal(await searchInput.inputValue(), title);
   await page.waitForFunction(() => document.querySelector('main [aria-busy]')?.getAttribute('aria-busy') === 'false');
   assert.ok(await firstRows.count() >= 1, '多词标题可搜索且空格保留');
   await page.goto(listPath, { waitUntil: 'networkidle' });
@@ -49,10 +89,16 @@ try {
   await page.waitForFunction((pages) => document.querySelector('main')?.innerText.includes(`1 / ${pages}`), contestPages);
   assert.deepEqual(await readPage(), [1, contestPages]);
 
-  await page.goto(`${listPath}?page=${contestPages + 20}`, { waitUntil: 'networkidle' });
+  queries.length = 0;
+  await page.goto(`${listPath}?page=${contestPages + 20}#list`, { waitUntil: 'networkidle' });
   await page.waitForFunction((pages) => document.querySelector('main')?.innerText.includes(`${pages} / ${pages}`), contestPages);
-  await page.waitForURL(new RegExp(`\\?page=${contestPages}$`));
+  await page.waitForURL(`${listPath}?page=${contestPages}#list`);
+  assert.deepEqual(queries, [`?page=${contestPages + 20}`], '服务端页码回写不应触发第二次查询');
   assert.equal(await page.getByRole('button', { name: '上一页' }).isEnabled(), true);
+  await page.getByRole('button', { name: '上一页' }).click();
+  await page.waitForURL(`${listPath}?page=${contestPages - 1}#list`);
+  await waitForList();
+  assert.deepEqual(await readPage(), [contestPages - 1, contestPages]);
 
   await page.goto(`${listPath}?platform=codeforces&type=div2`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => document.querySelector('main')?.innerText.match(/1 \/ \d+/));
@@ -63,6 +109,18 @@ try {
   await page.waitForURL(/\/contests\/codeforces\//);
   await page.getByRole('link', { name: '全部比赛' }).click();
   await page.waitForURL(/\/contests\?platform=codeforces&type=div2$/);
+  await page.goto(`${listPath}?platform=luogu&type=lg-beginner`, { waitUntil: 'networkidle' });
+  assert.ok(await firstRows.count() > 0, '洛谷基础赛应出现在入门赛里');
+  assert.ok((await firstRows.allTextContents()).every((text) => /入门赛|基础赛|Div\.?\s*[34]/i.test(text)));
+  await page.goto(`${listPath}?platform=private`, { waitUntil: 'networkidle' });
+  if (await firstRows.count()) {
+    const privatePath = new URL(await firstRows.first().getAttribute('href'), base).pathname;
+    await firstRows.first().click();
+    await page.getByRole('link', { name: '全部比赛' }).click();
+    await page.waitForURL(`${listPath}?platform=private`);
+    await page.goto(`${base.origin}${privatePath}`, { waitUntil: 'networkidle' });
+    assert.equal(await page.locator('main').getByRole('link', { name: '私有化', exact: true }).getAttribute('href'), '/contests/private');
+  }
   await page.goto(`${listPath}?platform=atcoder&type=arc`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => document.querySelector('main')?.innerText.match(/1 \/ \d+/));
   assert.ok((await firstRows.count()) <= 50);

@@ -2,9 +2,9 @@
 
 import { Lock, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { PlatformBadge } from '@/components/Badges';
+import usePagedQuery from '@/components/usePagedQuery';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -24,99 +24,23 @@ const SITES = [
 ];
 /** 组内已有站点名，"其他"类去掉站点前缀 */
 const SHORT_LABEL = { 'atcoder-other': '其他', other: '其他', 'nc-other': '其他' };
+
 export default function ContestsBrowser({ initialData, initialQuery }) {
-  const [query, setQuery] = useState(initialQuery);
-  const [searchText, setSearchText] = useState(initialQuery.q);
-  const [result, setResult] = useState(initialData);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [retry, setRetry] = useState(0);
-  const requestedQuery = useRef(contestQueryString(initialQuery));
-  const requestedRetry = useRef(0);
-  const timer = useRef(null);
-  const currentQueryKey = useRef(contestQueryString(initialQuery));
-  const { platform, type, q } = query;
-  const pages = result.pages;
-  const cur = result.page;
-  const queryKey = contestQueryString(query);
-  const requestUrl = `/api/contests${queryKey ? `?${queryKey}` : ''}`;
-  const requestDelay = q ? 180 : 0;
+  const { query, queryKey, searchText, search, result, loading, error, retry, updateQuery } = usePagedQuery({
+    endpoint: '/api/contests',
+    initialData,
+    initialQuery,
+    normalize: normalizeContestQuery,
+    serialize: contestQueryString,
+  });
+  const { platform, type } = query;
+  const pages = result?.pages;
+  const cur = result?.page;
   const returnPath = `/contests${queryKey ? `?${queryKey}` : ''}`;
-
-  const readLocation = useCallback(() => {
-    const next = normalizeContestQuery(new URLSearchParams(window.location.search));
-    const nextKey = contestQueryString(next);
-    setSearchText(next.q);
-    if (currentQueryKey.current === nextKey) return;
-    currentQueryKey.current = nextKey;
-    setQuery(next);
-  }, []);
-
-  const updateQuery = useCallback((next, { replace = false, debounce = false } = {}) => {
-    const normalized = normalizeContestQuery(next);
-    currentQueryKey.current = contestQueryString(normalized);
-    setQuery(normalized);
-    const search = contestQueryString(normalized);
-    const href = `${window.location.pathname}${search ? `?${search}` : ''}`;
-    if (replace) window.history.replaceState(null, '', href);
-    else window.history.pushState(null, '', href);
-    if (!debounce && timer.current) {
-      window.clearTimeout(timer.current);
-      timer.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    readLocation();
-    window.addEventListener('popstate', readLocation);
-    return () => {
-      window.removeEventListener('popstate', readLocation);
-      if (timer.current) window.clearTimeout(timer.current);
-    };
-  }, [readLocation]);
-
-  useEffect(() => {
-    if (requestedQuery.current === queryKey && requestedRetry.current === retry) return;
-    requestedQuery.current = queryKey;
-    requestedRetry.current = retry;
-    if (timer.current) window.clearTimeout(timer.current);
-    const controller = new AbortController();
-    setLoading(true);
-    setError('');
-    timer.current = window.setTimeout(() => {
-      timer.current = null;
-      fetch(requestUrl, { signal: controller.signal })
-        .then(async (response) => {
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const data = await response.json();
-          if (!Array.isArray(data.items) || !Number.isFinite(data.pages)) throw new Error('返回数据格式异常');
-          if (data.page !== query.page) {
-            const normalized = normalizeContestQuery({ ...query, page: data.page });
-            const normalizedKey = contestQueryString(normalized);
-            currentQueryKey.current = normalizedKey;
-            requestedQuery.current = normalizedKey;
-            setQuery(normalized);
-            window.history.replaceState(null, '', `${window.location.pathname}${normalizedKey ? `?${normalizedKey}` : ''}`);
-          }
-          setResult(data);
-        })
-        .catch((cause) => {
-          if (cause.name !== 'AbortError') setError(cause.message === '返回数据格式异常' ? cause.message : '比赛加载失败，请检查网络后重试');
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setLoading(false);
-        });
-    }, requestDelay);
-    return () => {
-      controller.abort();
-      if (timer.current) window.clearTimeout(timer.current);
-    };
-  }, [queryKey, query, requestDelay, requestUrl, retry]);
-
-  const pageItems = loading || error ? [] : result.items;
   const goto = (nextPage) => {
-    updateQuery({ ...query, page: nextPage });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateQuery({ page: nextPage });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
   };
 
   const groups = SITES.filter((s) => platform === 'all' || s.id === platform).map((s) => ({
@@ -133,6 +57,7 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
     <div className="space-y-4">
       <Link
         href="/contests/private"
+        prefetch={false}
         className="border-border bg-muted/40 hover:bg-accent/40 flex flex-wrap items-center gap-3 rounded-lg border border-dashed px-4 py-3 transition-colors"
       >
         <span className="bg-background text-muted-foreground grid size-9 shrink-0 place-items-center rounded-md">
@@ -155,10 +80,7 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
               key={t.id}
               type="button"
               aria-pressed={platform === t.id}
-              onClick={() => {
-                const nextType = t.id !== 'all' && type !== 'all' && CONTEST_TYPES.find((x) => x.id === type)?.platform !== t.id ? 'all' : type;
-                updateQuery({ ...query, platform: t.id, type: nextType, page: 1 });
-              }}
+              onClick={() => updateQuery({ platform: t.id })}
               className={`rounded-md px-3 py-1.5 transition-colors ${
                 platform === t.id ? 'bg-background text-foreground shadow-sm' : ''
               }`}
@@ -172,10 +94,7 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
           <Input
             value={searchText}
             maxLength={200}
-            onChange={(e) => {
-              setSearchText(e.target.value);
-              updateQuery({ ...query, q: e.target.value, page: 1 }, { replace: true, debounce: true });
-            }}
+            onChange={(event) => search(event.target.value)}
             placeholder="搜索比赛名称或编号…"
             aria-label="搜索比赛名称或编号"
             className="pl-8"
@@ -192,9 +111,7 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
             type="button"
             title="全部类型"
             aria-pressed={type === 'all'}
-            onClick={() => {
-              updateQuery({ ...query, type: 'all', page: 1 });
-            }}
+            onClick={() => updateQuery({ type: 'all' })}
             className={chip(type === 'all')}
           >
             全部类型
@@ -209,9 +126,7 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
                 type="button"
                 title={t.desc}
                 aria-pressed={type === t.id}
-                onClick={() => {
-                  updateQuery({ ...query, type: t.id, page: 1 });
-                }}
+                onClick={() => updateQuery({ type: t.id })}
                 className={chip(type === t.id)}
               >
                 {SHORT_LABEL[t.id] ?? t.label}
@@ -230,18 +145,19 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
           )}
           {error && (
             <div role="alert" className="text-destructive p-8 text-center text-sm">
-              {error}{' '}
-              <Button variant="outline" size="sm" onClick={() => setRetry((count) => count + 1)}>重试</Button>
+              {error === '返回数据格式异常' ? error : '比赛加载失败，请检查网络后重试'}{' '}
+              <Button variant="outline" size="sm" onClick={retry}>重试</Button>
             </div>
           )}
-          {!error && !loading && result.total === 0 && (
+          {result?.total === 0 && (
             <div className="text-muted-foreground p-8 text-center text-sm">没有匹配的比赛</div>
           )}
-          {pageItems.map((c) => (
+          {result?.items.map((c) => (
             // 固定列网格：平台 | 类型 | 编号 | 标题(弹性) | rated | 开始时间 | 题数
             // 每列定宽，三个平台、各种类型标签长度不同时各行仍纵向对齐
             <Link
               key={`${c.platform}/${c.id}`}
+              prefetch={false}
               href={`/contests/${c.platform}/${encodeURIComponent(String(c.id))}?from=${encodeURIComponent(returnPath)}`}
               className="contest-row hover:bg-accent/40 grid items-center gap-x-3 px-4 py-3 transition-colors"
             >
@@ -290,7 +206,7 @@ export default function ContestsBrowser({ initialData, initialQuery }) {
         </div>
       )}
 
-      {result.total > 0 && (
+      {result?.total > 0 && (
         <p className="text-muted-foreground text-center text-xs">
           历史比赛由 CI 每次运行回填 10 题，逐步补全全部赛次。
         </p>

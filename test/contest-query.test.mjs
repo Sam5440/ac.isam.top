@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   CONTEST_PAGE_SIZE,
+  compareContests,
   contestQueryString,
   normalizeContestQuery,
   queryContests,
@@ -71,6 +72,23 @@ test('数据集未被查询修改，反复页查询只输出固定大小摘要',
   assert.equal(second.items.length, 50);
   assert.deepEqual(repeated, second);
   assert.deepEqual(contests.map(({ id }) => id), original);
+});
+
+test('预排序的列表在首页、翻页与筛选时均保持顺序且不修改缓存', () => {
+  const ordered = Object.freeze(contests.toSorted(compareContests));
+  for (const query of [{}, { page: 2 }, { platform: 'atcoder' }, { type: 'div2', q: 'Round 1' }]) {
+    assert.deepEqual(queryContests(ordered, query, { sorted: true }), queryContests(contests, query));
+  }
+});
+
+test('洛谷 LGR 前缀不覆盖具体的入门赛、基础赛与团队赛类型', () => {
+  const rounds = ['LGR-1 入门赛', 'LGR-2 基础赛', 'LGR-3 团队公开赛', 'LGR-4', 'LGR-5 月赛'].map((title, id) => ({
+    id, title, platform: 'luogu',
+  }));
+  const matches = (type) => queryContests(rounds, { type, platform: 'luogu' }).items.map(({ id }) => id);
+  assert.deepEqual(matches('lg-beginner'), [1, 0]);
+  assert.deepEqual(matches('lg-team'), [2]);
+  assert.deepEqual(matches('lg-monthly'), [4, 3]);
 });
 
 test('私有化比赛以锁定摘要查询，题数不暴露密文内容', () => {

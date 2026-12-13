@@ -18,11 +18,18 @@ async function checkBrowser(browser, theme) {
   }, { theme, versionKey: VERSION_SEEN_KEY });
   let failedOnce = false;
   const delayed = Promise.withResolvers();
+  const queries = [];
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== base.origin) return route.abort();
     if (url.pathname !== '/api/problems') return route.continue();
+    queries.push(url.search);
     const keyword = url.searchParams.get('q');
+    if (url.searchParams.has('page')) {
+      return route.fulfill({ json: { ...filtered, page: 2, pages: 2, total: 51 } });
+    }
     if (keyword === 'slow') return delayed.resolve(route);
     if (keyword === 'missing') return route.fulfill({ json: { ...filtered, total: 0, items: [] } });
     if (keyword === 'bad') return route.fulfill({ json: { ...filtered, items: null } });
@@ -75,6 +82,13 @@ async function checkBrowser(browser, theme) {
   assert.equal(page.url(), `${listUrl}?platform=codeforces`);
   await button('全部').click();
   await assertRestored();
+  assert.deepEqual(queries, ['?platform=codeforces', '?platform=codeforces'], '默认首屏、重试和恢复不能重复查询');
+  await page.goBack();
+  await page.waitForURL(`${listUrl}?platform=codeforces`);
+  await main.locator('a[href="/problems/codeforces/mock-problem"]').waitFor();
+  await page.goForward();
+  await main.getByText(initialStatus, { exact: true }).waitFor();
+  await assertRestored();
 
   await page.setViewportSize({ width: 320, height: 900 });
   await search.fill('standalone');
@@ -103,10 +117,25 @@ async function checkBrowser(browser, theme) {
 
   await Promise.all([page.waitForRequest(`${base.origin}/api/problems?q=slow`), search.fill('slow')]);
   const slowRoute = await delayed.promise;
+  await search.fill('slow ');
+  assert.equal(await search.inputValue(), 'slow ');
   assert.equal(await main.locator('[aria-busy]').getAttribute('aria-busy'), 'true');
+  assert.equal(await rows.count(), 0, '慢请求不应显示过期记录');
   await button('清除搜索').click();
   await slowRoute.fulfill({ json: filtered });
   await assertRestored();
+  assert.equal(queries.filter((query) => query === '?q=slow').length, 1, '同一查询键不应重复加载');
+
+  queries.length = 0;
+  await page.goto(`${listUrl}?page=99999#list`, { waitUntil: 'networkidle' });
+  await page.waitForURL(`${listUrl}?page=2#list`);
+  assert.equal(await status.innerText(), '第 2 / 2 页');
+  assert.deepEqual(queries, ['?page=99999'], '修正页码只替换地址，不重发请求');
+  await button('上一页').click();
+  await page.waitForURL(`${listUrl}#list`);
+  assert.deepEqual(await rowLinks(), initialRows);
+  assert.deepEqual(queries, ['?page=99999']);
+  assert.deepEqual(errors, []);
   await page.close();
   console.log(`题库 ${theme} 错误重试、筛选恢复、独立题、搜索、延迟响应及四档布局通过`);
 }

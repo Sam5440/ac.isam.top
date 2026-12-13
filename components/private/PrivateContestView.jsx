@@ -9,8 +9,9 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { ArrowLeft, ArrowRight, Clock, ExternalLink, FileLock2, Timer } from 'lucide-react';
+import { ArrowRight, Clock, ExternalLink, FileLock2, Timer } from 'lucide-react';
 
+import ContestBackLink from '@/components/ContestBackLink';
 import VaultUnlock from '@/components/private/VaultUnlock';
 import VaultShareActions from '@/components/private/VaultShareActions';
 import VaultUnlocking from '@/components/private/VaultUnlocking';
@@ -29,12 +30,7 @@ export default function PrivateContestView({ contestId, entry }) {
   if (!payload) {
     return (
       <div className="space-y-6 py-10">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/contests/private" className="text-muted-foreground">
-            <ArrowLeft className="size-4" />
-            私有化
-          </Link>
-        </Button>
+        <ContestBackLink isPrivate />
         <div className="mx-auto w-full max-w-2xl space-y-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight">{entry?.label ?? contestId}</h1>
@@ -59,12 +55,7 @@ export default function PrivateContestView({ contestId, entry }) {
   return (
     <div className="space-y-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/contests/private" className="text-muted-foreground">
-            <ArrowLeft className="size-4" />
-            私有化
-          </Link>
-        </Button>
+        <ContestBackLink isPrivate />
         <VaultShareActions contestId={contestId} />
       </div>
 
