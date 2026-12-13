@@ -24,6 +24,7 @@ async function recordsInWorkspace() {
     });
     return new Promise((resolve, reject) => {
       const transaction = db.transaction('files', 'readonly');
+      transaction.oncomplete = transaction.onabort = () => db.close();
       const all = transaction.objectStore('files').getAll();
       all.onsuccess = () => resolve(all.result);
       all.onerror = () => reject(all.error);
@@ -36,6 +37,64 @@ async function selectRows(fileManager, paths) {
   await rows[0].click();
   for (const row of rows.slice(1)) await row.click({ modifiers: [modifier] });
   await assert.doesNotReject(() => fileManager.getByText(new RegExp(`已选择\\s*${paths.length}\\s*项`)).waitFor());
+}
+
+const workspaceRow = (path) => page.locator(`[aria-label="文件管理"] [data-path="${path}"]`);
+
+async function openDraft(path, expected) {
+  const parent = workspaceRow(path.split('/')[0]);
+  if (await parent.locator('..').getAttribute('aria-expanded') === 'false') await parent.click();
+  await workspaceRow(path).click();
+  await page.locator(`[aria-label="代码编辑器"] [role="tab"][aria-selected="true"][title="${path}"]`).waitFor();
+  await page.waitForFunction((content) => window.__ysMonaco?.editor.getValue() === content, expected);
+}
+
+async function renameWithDraft(path, name, draft) {
+  await workspaceRow(path).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: /重命名/ }).click();
+  const input = page.getByRole('textbox', { name: /^文件(夹)?名$/ });
+  await input.fill(name);
+  await input.evaluate((field, content) => {
+    if (content !== undefined) window.__ysMonaco.editor.setValue(content);
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  }, draft);
+}
+
+async function deleteWithDraft(path, draft) {
+  await workspaceRow(path).click({ button: 'right' });
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('menuitem', { name: /删除/ }).evaluate((button, content) => {
+    window.__ysMonaco.editor.setValue(content);
+    button.click();
+  }, draft);
+  await workspaceRow(path).waitFor({ state: 'detached' });
+}
+
+async function checkAfterReload(expected, removed) {
+  await page.waitForTimeout(400);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await workspaceRow(`${unique}-source`).waitFor();
+  const stored = await recordsInWorkspace();
+  for (const [path, content] of Object.entries(expected)) {
+    assert.equal(stored.find((record) => record.path === path)?.content, content, `刷新后保留最新内容：${path}`);
+  }
+  for (const path of removed) {
+    assert.ok(!stored.some((record) => record.path === path || record.path.startsWith(`${path}/`)), `旧路径不能复活：${path}`);
+  }
+}
+
+async function abortNextSave(path, draft) {
+  await page.evaluate(({ path, draft }) => {
+    const originalPut = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (record, ...args) {
+      const request = originalPut.call(this, record, ...args);
+      if (this.transaction.db.name === 'ac-ide' && this.name === 'files' && record.path === path && record.content === draft) {
+        IDBObjectStore.prototype.put = originalPut;
+        request.addEventListener('success', () => this.transaction.abort(), { once: true });
+      }
+      return request;
+    };
+  }, { path, draft });
 }
 
 try {
@@ -121,8 +180,46 @@ try {
   assert.ok(!paths.includes(fileACopy));
   assert.ok(!paths.includes(fileBCopy));
   assert.equal(await files.getByRole('button', { name: '删除所选项目' }).count(), 0, '批量删除后清除已删除的选择');
+
+  const renamedFolder = `${unique}-renamed`;
+  const fileDraft = '文件改名前的最后一次编辑';
+  const folderDraft = '目录改名前的最后一次编辑';
+  await openDraft(`${folder}/${fileA}`, '');
+  await renameWithDraft(`${folder}/${fileA}`, 'renamed.txt', fileDraft);
+  await workspaceRow(`${folder}/renamed.txt`).waitFor();
+  await checkAfterReload({ [`${folder}/renamed.txt`]: fileDraft }, [`${folder}/${fileA}`]);
+
+  await openDraft(`${folder}/${fileB}`, '');
+  await renameWithDraft(folder, renamedFolder, folderDraft);
+  await workspaceRow(renamedFolder).waitFor();
+  await checkAfterReload({ [`${renamedFolder}/renamed.txt`]: fileDraft, [`${renamedFolder}/${fileB}`]: folderDraft }, [folder]);
+
+  await openDraft(`${renamedFolder}/renamed.txt`, fileDraft);
+  await deleteWithDraft(`${renamedFolder}/renamed.txt`, '删除文件前的编辑');
+  await checkAfterReload({ [`${renamedFolder}/${fileB}`]: folderDraft }, [`${renamedFolder}/renamed.txt`]);
+
+  await openDraft(`${renamedFolder}/${fileB}`, folderDraft);
+  await deleteWithDraft(renamedFolder, '删除目录前的编辑');
+  await checkAfterReload({}, [folder, renamedFolder]);
+
+  const original = `${unique}-source/inside.txt`;
+  const retried = `${unique}-source/retried.txt`;
+  const retryDraft = '写入失败后重试仍应保留的编辑';
+  await openDraft(original, '');
+  await abortNextSave(original, retryDraft);
+  await renameWithDraft(original, 'retried.txt', retryDraft);
+  await page.getByText(/重命名失败/).waitFor();
+  await workspaceRow(original).getByText('M', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => window.__ysMonaco.editor.getValue()), retryDraft);
+  records = await recordsInWorkspace();
+  assert.equal(records.find((record) => record.path === original)?.content, '', '失败的保存保持原始记录');
+  assert.ok(!records.some((record) => record.path === retried), '保存失败时取消重命名');
+  await renameWithDraft(original, 'retried.txt');
+  await workspaceRow(retried).waitFor();
+  await checkAfterReload({ [retried]: retryDraft }, [original, folder, renamedFolder]);
+  await openDraft(retried, retryDraft);
   assert.deepEqual(errors, []);
-  console.log('ide-file-operations: copy, cut, paste and delete ok');
+  console.log('ide-file-operations: copy, cut, paste, pending edits, rename, delete and save retry ok');
 } finally {
   await context.close();
   await browser.close();

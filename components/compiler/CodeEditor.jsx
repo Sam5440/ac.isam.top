@@ -642,6 +642,7 @@ export default function CodeEditor({
   onStatus,
   onReady,
   onFocused,
+  readOnly = false,
   suppressSoftKeyboard,
   wordWrap = false,
   fontSize = 13,
@@ -666,6 +667,7 @@ export default function CodeEditor({
     onStatus,
     onReady,
     onFocused,
+    readOnly,
     suppressSoftKeyboard,
     wordWrap,
   });
@@ -681,6 +683,7 @@ export default function CodeEditor({
     onStatus,
     onReady,
     onFocused,
+    readOnly,
     suppressSoftKeyboard,
     wordWrap,
     fontSize,
@@ -730,6 +733,7 @@ export default function CodeEditor({
         language: monacoLanguage(stateRef.current.language),
         theme: editorThemeDef(stateRef.current.theme).id,
         automaticLayout: true,
+        readOnly: stateRef.current.readOnly,
         fontSize: stateRef.current.fontSize ?? 13,
         lineHeight: Math.round((stateRef.current.fontSize ?? 13) * 1.54),
         minimap: { enabled: false },
@@ -887,6 +891,10 @@ export default function CodeEditor({
     const editor = editorRef.current;
     if (editor) editor.updateOptions({ wordWrap: wordWrap ? "on" : "off" });
   }, [wordWrap]);
+
+  useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly });
+  }, [readOnly]);
 
   // 字号（IDE 快捷键 ⌥⌘= / ⌥⌘- / ⌥⌘0 调整）：行高跟着缩放，否则大字号会挤在一起
   useEffect(() => {

@@ -62,8 +62,7 @@ import { LAYOUT_DEFAULTS, modulesOn, useWorkbenchLayout } from "@/components/ide
 import { detectPlatform, useIdeShortcuts } from "@/components/ide/useIdeShortcuts";
 import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
 import {
-  listFiles,
-  listFolders,
+  readWorkspace,
   listFolderRecords,
   putFile,
   getFile,
@@ -107,6 +106,7 @@ import {
 } from "@/lib/ide-samples";
 import { loadSessions } from "@/lib/chat-store";
 import { planIdeDeletion, planIdeFileTransfer, transferIdeMap } from "@/lib/ide-file-ops.mjs";
+import { createSaveQueue } from "@/lib/ide-save-queue.mjs";
 
 const CONSOLE_CAP = 200 * 1024;
 
@@ -117,10 +117,8 @@ const CONSOLE_CAP = 200 * 1024;
  * 一直带着它）；没有清单的目录不动，避免误伤用户自己建的结构。合并会同时
  * 迁移样例绑定、标签栏与清单里的文件名，保证迁移后绑定关系不丢。
  */
-async function migrateLegacyFolders() {
-  const recs = await listFolderRecords();
+async function migrateLegacyFolders({ files, folderRecords: recs }) {
   if (!recs.length) return false;
-  const files = await listFiles();
   const byPath = new Map(files.map((f) => [f.path, f]));
   const targets = [];
   for (const dir of recs) {
@@ -256,6 +254,7 @@ export default function IdePage({
   const [activePath, setActivePath] = useState(null);
   const [pinnedPath, setPinnedPath] = useState(null);
   const [savedSnapshot, setSavedSnapshot] = useState({});
+  const [lockedPaths, setLockedPaths] = useState(() => new Set());
   // 样例（按文件绑定）与运行结果（按文件）
   const [samplesMap, setSamplesMap] = useState({});
   const bindingsLoadedRef = useRef(false);
@@ -283,12 +282,14 @@ export default function IdePage({
   const [sampleRun, setSampleRun] = useState(null);
   const consoleRef = useRef(null);
   const pendingSaveRef = useRef(null);
+  const lockedPathsRef = useRef(new Set());
   const contentRef = useRef({});
   const activeRef = useRef(null);
   const pinnedRef = useRef(null);
   const seededRef = useRef(new Set()); // 已自动铺开过标签栏的题目键（持久化在 lib/ide-tabs.js）
 
-  const activeFile = files.find((f) => f.path === activePath) ?? null;
+  const workspaceFiles = useMemo(() => new Map(files.map((file) => [file.path, file])), [files]);
+  const activeFile = workspaceFiles.get(activePath) ?? null;
   const lang = activeFile?.lang ?? "cpp";
   const runnable = lang === "cpp" || lang === "python";
   const code = activeFile?.content ?? "";
@@ -304,7 +305,7 @@ export default function IdePage({
     : sampleSetOf(samplesMap, activePath);
   const cases = resultsMap[activePath] ?? [];
 
-  contentRef.current = Object.fromEntries(files.map((f) => [f.path, f.content]));
+  contentRef.current = useMemo(() => Object.fromEntries(files.map((file) => [file.path, file.content])), [files]);
   activeRef.current = activePath;
   pinnedRef.current = pinnedPath;
 
@@ -321,13 +322,16 @@ export default function IdePage({
     (async () => {
       try {
         // 旧版「一题一目录」→「一场比赛一个目录」：幂等，先跑再读工作区
+        let workspace = await readWorkspace();
         try {
-          await migrateLegacyFolders();
-        } catch {}
+          if (await migrateLegacyFolders(workspace)) workspace = await readWorkspace();
+        } catch {
+          workspace = await readWorkspace();
+        }
         // 恢复上次的标签栏：用户关掉过的标签不会因为「启动默认打开前几个文件」回来
         const savedTabs = loadIdeTabs();
         seededRef.current = new Set(savedTabs?.seeded ?? []);
-        const [list, dirs, folderRecs] = await Promise.all([listFiles(), listFolders(), listFolderRecords()]);
+        const { files: list, folders: dirs, folderRecords: folderRecs } = workspace;
         setFolders(dirs);
         setFolderRecords(folderRecs);
         if (list.length) {
@@ -377,6 +381,9 @@ export default function IdePage({
       setAi(loadAiSettings());
     };
     const onCleared = () => {
+      clearTimeout(pendingSaveRef.current?.timer);
+      pendingSaveRef.current = null;
+      contentRef.current = {};
       setFiles([]);
       setFolders([]);
       setFolderRecords([]);
@@ -700,47 +707,74 @@ export default function IdePage({
   );
 
   /* ---------- 编辑：300ms 防抖落盘 ---------- */
-  const persist = useCallback(async (path, content) => {
+  const [saveQueue] = useState(() => createSaveQueue(async (path, content) => {
     try {
       await putFile(path, content);
-      setSavedSnapshot((prev) => ({ ...prev, [path]: content }));
-    } catch {
+      setSavedSnapshot((previous) => ({ ...previous, [path]: content }));
+    } catch (error) {
       toast.error("保存失败：工作区写入出错");
+      throw error;
     }
-  }, []);
+  }));
 
   const flushPendingSave = useCallback((path) => {
     const pending = pendingSaveRef.current;
     if (!pending || pending.path !== path) return;
     clearTimeout(pending.timer);
     pendingSaveRef.current = null;
-    if (Object.hasOwn(contentRef.current, path)) return persist(path, pending.content);
-  }, [persist]);
+    if (Object.hasOwn(contentRef.current, path)) return saveQueue.save(path, pending.content);
+  }, [saveQueue]);
+
+  const withPathLock = useCallback(async (paths, action) => {
+    if (paths.some((path) => lockedPathsRef.current.has(path))) {
+      throw new Error("文件正在保存或变更，请稍后重试");
+    }
+    const locked = new Set(lockedPathsRef.current);
+    paths.forEach((path) => locked.add(path));
+    lockedPathsRef.current = locked;
+    setLockedPaths(locked);
+    try {
+      for (const path of paths) {
+        if (!Object.hasOwn(contentRef.current, path)) continue;
+        const writing = flushPendingSave(path) ?? saveQueue.flush(path, contentRef.current[path], savedSnapshot[path]);
+        if (writing) await writing;
+      }
+      return await action();
+    } finally {
+      const unlocked = new Set(lockedPathsRef.current);
+      paths.forEach((path) => unlocked.delete(path));
+      lockedPathsRef.current = unlocked;
+      setLockedPaths(unlocked);
+    }
+  }, [flushPendingSave, saveQueue, savedSnapshot]);
 
   useEffect(() => () => {
-    flushPendingSave(activePath);
+    flushPendingSave(activePath)?.catch(() => {});
   }, [activePath, flushPendingSave]);
 
   const handleEditorChange = useCallback(
     (value) => {
       const path = activeRef.current;
-      if (!path || contentRef.current[path] === value) return;
+      if (!path || lockedPathsRef.current.has(path) || contentRef.current[path] === value) return;
       const pending = pendingSaveRef.current;
       if (pending?.path === path) clearTimeout(pending.timer);
-      else if (pending) flushPendingSave(pending.path);
+      else if (pending) flushPendingSave(pending.path)?.catch(() => {});
       contentRef.current[path] = value;
       setFiles((prev) => prev.map((f) => (f.path === path ? { ...f, content: value } : f)));
-      pendingSaveRef.current = { path, content: value, timer: setTimeout(() => flushPendingSave(path), 300) };
+      pendingSaveRef.current = { path, content: value, timer: setTimeout(() => flushPendingSave(path)?.catch(() => {}), 300) };
     },
     [flushPendingSave],
   );
 
   const saveNow = useCallback(async () => {
     const path = activeRef.current;
-    if (!path) return;
-    await (flushPendingSave(path) ?? persist(path, contentRef.current[path] ?? ""));
-    toast.success("已保存到工作区");
-  }, [flushPendingSave, persist]);
+    if (!path || lockedPathsRef.current.has(path) || !Object.hasOwn(contentRef.current, path)) return;
+    try {
+      if (pendingSaveRef.current?.path === path) await flushPendingSave(path);
+      else await saveQueue.save(path, contentRef.current[path]);
+      toast.success("已保存到工作区");
+    } catch {}
+  }, [flushPendingSave, saveQueue]);
 
   // ⌘/Ctrl+S 由 lib/ide-keymap.mjs 的 save 条目统一接管（见下方「快捷键」段），
   // 这里不再单独挂一个 capture 监听——两份监听会让同一次按键保存两次。
@@ -797,6 +831,12 @@ export default function IdePage({
     });
   }, []);
 
+  const refreshFolders = useCallback(async () => {
+    const records = await listFolderRecords();
+    setFolderRecords(records);
+    setFolders(records.map(({ path }) => path));
+  }, []);
+
   const createFile = useCallback(
     async (path) => {
       const clean = String(path ?? "").trim().replace(/^\/+/, "");
@@ -806,11 +846,11 @@ export default function IdePage({
         return;
       }
       try {
-        const rec = await putFile(clean, "");
         if (clean.includes("/")) {
           await wsCreateFolder(clean.slice(0, clean.lastIndexOf("/")));
-          setFolders(await listFolders());
+          await refreshFolders();
         }
+        const rec = await putFile(clean, "");
         setFiles((prev) => [...prev, rec].sort((a, b) => a.path.localeCompare(b.path)));
         setSavedSnapshot((prev) => ({ ...prev, [rec.path]: "" }));
         openFile(rec.path);
@@ -818,47 +858,62 @@ export default function IdePage({
         toast.error(`创建失败：${exn.message}`);
       }
     },
-    [files, openFile],
+    [files, openFile, refreshFolders],
   );
 
   const createFolder = useCallback(async (path) => {
     try {
       await wsCreateFolder(path);
-      setFolders(await listFolders());
+      await refreshFolders();
     } catch (exn) {
       toast.error(`创建文件夹失败：${exn.message}`);
     }
-  }, []);
+  }, [refreshFolders]);
 
   const removeFile = useCallback(
     async (path) => {
       if (!window.confirm(`确定删除 ${path}？此操作不可撤销。`)) return;
       try {
-        await wsDeleteFile(path);
-        setFiles((prev) => prev.filter((f) => f.path !== path));
-        updateSamples((m) => removeKeys(m, [path]));
-        closeTab(path);
+        await withPathLock([path], async () => {
+          await wsDeleteFile(path);
+          delete contentRef.current[path];
+          setFiles((prev) => prev.filter((f) => f.path !== path));
+          setSavedSnapshot((prev) => {
+            const next = { ...prev };
+            delete next[path];
+            return next;
+          });
+          updateSamples((m) => removeKeys(m, [path]));
+          setResultsMap((previous) => removeKeys(previous, [path]));
+          closeTab(path);
+        });
       } catch (exn) {
         toast.error(`删除失败：${exn.message}`);
       }
     },
-    [closeTab, updateSamples],
+    [closeTab, updateSamples, withPathLock],
   );
 
   const removeFolder = useCallback(
     async (path) => {
       if (!window.confirm(`确定删除文件夹 ${path} 及其中全部内容？此操作不可撤销。`)) return;
       try {
-        const gone = await wsDeleteFolder(path);
-        setFiles((prev) => prev.filter((f) => !gone.includes(f.path)));
-        setFolders(await listFolders());
-        updateSamples((m) => removeKeys(m, gone));
-        gone.forEach(closeTab);
+        const paths = files.filter((file) => file.path.startsWith(`${path}/`)).map((file) => file.path);
+        await withPathLock(paths, async () => {
+          const gone = await wsDeleteFolder(path);
+          gone.forEach((filePath) => { delete contentRef.current[filePath]; });
+          setFiles((prev) => prev.filter((f) => !gone.includes(f.path)));
+          setSavedSnapshot((prev) => Object.fromEntries(Object.entries(prev).filter(([filePath]) => !gone.includes(filePath))));
+          await refreshFolders();
+          updateSamples((m) => removeKeys(m, gone));
+          setResultsMap((previous) => removeKeys(previous, gone));
+          gone.forEach(closeTab);
+        });
       } catch (exn) {
         toast.error(`删除失败：${exn.message}`);
       }
     },
-    [closeTab, updateSamples],
+    [closeTab, files, refreshFolders, updateSamples, withPathLock],
   );
 
   const removeMany = useCallback(async (selected) => {
@@ -867,30 +922,33 @@ export default function IdePage({
     if (!plan.paths.length) return false;
     if (!window.confirm(`确定删除所选 ${selected.length} 项及其内容？此操作不可撤销。`)) return false;
     try {
-      await wsDeleteEntries(plan.paths);
-      setFiles((previous) => previous.filter((file) => !plan.paths.includes(file.path)));
-      setFolders((previous) => previous.filter((path) => !plan.paths.includes(path)));
-      setFolderRecords((previous) => previous.filter((folder) => !plan.paths.includes(folder.path)));
-      updateSamples((previous) => removeKeys(previous, plan.files));
-      setResultsMap((previous) => Object.fromEntries(Object.entries(previous).filter(([path]) => !plan.files.includes(path))));
-      setSavedSnapshot((previous) => Object.fromEntries(Object.entries(previous).filter(([path]) => !plan.files.includes(path))));
-      const removed = new Set(plan.files);
-      setOpenPaths((previous) => {
-        const next = previous.filter((path) => !removed.has(path));
-        if (!next.includes(activeRef.current)) setActivePath(next.at(-1) ?? null);
-        if (!next.includes(pinnedRef.current)) {
-          pinnedRef.current = null;
-          setPinnedPath(null);
-        }
-        return next;
+      await withPathLock(plan.files, async () => {
+        await wsDeleteEntries(plan.paths);
+        plan.files.forEach((path) => { delete contentRef.current[path]; });
+        setFiles((previous) => previous.filter((file) => !plan.paths.includes(file.path)));
+        setFolders((previous) => previous.filter((path) => !plan.paths.includes(path)));
+        setFolderRecords((previous) => previous.filter((folder) => !plan.paths.includes(folder.path)));
+        updateSamples((previous) => removeKeys(previous, plan.files));
+        setResultsMap((previous) => Object.fromEntries(Object.entries(previous).filter(([path]) => !plan.files.includes(path))));
+        setSavedSnapshot((previous) => Object.fromEntries(Object.entries(previous).filter(([path]) => !plan.files.includes(path))));
+        const removed = new Set(plan.files);
+        setOpenPaths((previous) => {
+          const next = previous.filter((path) => !removed.has(path));
+          if (!next.includes(activeRef.current)) setActivePath(next.at(-1) ?? null);
+          if (!next.includes(pinnedRef.current)) {
+            pinnedRef.current = null;
+            setPinnedPath(null);
+          }
+          return next;
+        });
+        toast.success(`已删除 ${plan.paths.length} 项`);
       });
-      toast.success(`已删除 ${plan.paths.length} 项`);
       return true;
     } catch (exn) {
       toast.error(`批量删除失败：${exn.message}`);
       return false;
     }
-  }, [files, folderRecords, updateSamples]);
+  }, [files, folderRecords, updateSamples, withPathLock]);
 
   const transferMany = useCallback(async (selected, destination, mode, copiedRecords) => {
     try {
@@ -898,68 +956,45 @@ export default function IdePage({
         ...record,
         content: Object.hasOwn(contentRef.current, record.path) ? contentRef.current[record.path] : record.content,
       })) : [...files, ...folderRecords];
-      if (mode === "cut" && activeRef.current) {
-        const path = activeRef.current;
-        await (flushPendingSave(path) ?? persist(path, contentRef.current[path] ?? ""));
-      }
       const currentRecords = [...files, ...folderRecords].map((record) => ({
         ...record,
         content: Object.hasOwn(contentRef.current, record.path) ? contentRef.current[record.path] : record.content,
       }));
-      if (mode === "cut") {
-        const selectedPaths = new Set(selected.flatMap(({ path, type }) => currentRecords
-          .filter((record) => record.path === path || (type === "dir" && record.path.startsWith(`${path}/`)))
-          .map((record) => record.path)));
-        for (const file of files.filter((record) => selectedPaths.has(record.path) && record.path !== activeRef.current)) {
-          const liveContent = contentRef.current[file.path];
-          if (liveContent !== file.content) {
-            await persist(file.path, liveContent ?? file.content);
-          }
-        }
-      }
       const plan = planIdeFileTransfer({ records: currentRecords, copyRecords: allRecords, selected, destination, mode });
       if (!plan.puts.length) {
         toast.info("项目已位于此文件夹");
         return false;
       }
-      await wsApplyEntries({ dels: plan.dels, puts: plan.puts });
-      const [list, dirs, folderRecs] = await Promise.all([listFiles(), listFolders(), listFolderRecords()]);
-      const oldContents = new Map(files.map((file) => [file.path, Object.hasOwn(contentRef.current, file.path) ? contentRef.current[file.path] : file.content]));
-      setFiles((previous) => {
-        const oldByNewPath = new Map([...plan.fileMap].map(([from, to]) => [to, previous.find((file) => file.path === from)]));
-        return list.map((file) => {
-          const existing = previous.find((item) => item.path === file.path);
-          if (existing) return { ...file, content: oldContents.get(file.path) ?? existing.content };
-          const source = oldByNewPath.get(file.path);
-          return source ? { ...file, content: oldContents.get(source.path) ?? source.content } : file;
-        });
-      });
-      setFolders(dirs);
-      setFolderRecords(folderRecs);
-      setSavedSnapshot((previous) => {
-        const next = { ...previous };
-        for (const path of plan.dels) delete next[path];
-        for (const [from, to] of plan.fileMap) {
-          const content = mode === "copy" ? allRecords.find((record) => record.path === from)?.content : oldContents.get(from) ?? previous[from];
-          if (content !== undefined) next[to] = content;
+      const paths = mode === "cut" ? [...plan.fileMap.keys()] : [];
+      return await withPathLock(paths, async () => {
+        await wsApplyEntries(plan);
+        const removed = new Set(plan.dels);
+        const addedFiles = plan.puts.filter((record) => record.type !== "dir");
+        const addedFolders = plan.puts.filter((record) => record.type === "dir");
+        for (const path of paths) delete contentRef.current[path];
+        setFiles((previous) => previous.filter((file) => !removed.has(file.path)).concat(addedFiles).sort((left, right) => left.path.localeCompare(right.path)));
+        setFolders((previous) => previous.filter((path) => !removed.has(path)).concat(addedFolders.map(({ path }) => path)));
+        setFolderRecords((previous) => previous.filter((folder) => !removed.has(folder.path)).concat(addedFolders));
+        setSavedSnapshot((previous) => ({
+          ...removeKeys(previous, paths),
+          ...Object.fromEntries(addedFiles.map((file) => [file.path, file.content])),
+        }));
+        updateSamples((previous) => transferIdeMap(previous, plan.fileMap, mode));
+        setResultsMap((previous) => transferIdeMap(previous, plan.fileMap, mode));
+        if (mode === "cut") {
+          setOpenPaths((previous) => previous.map((path) => plan.fileMap.get(path) ?? path));
+          setActivePath((previous) => plan.fileMap.get(previous) ?? previous);
+          setPinnedPath((previous) => plan.fileMap.get(previous) ?? previous);
         }
-        return next;
+        setBindingsTick((value) => value + 1);
+        toast.success(mode === "cut" ? `已移动 ${plan.fileMap.size} 个文件` : `已复制 ${plan.fileMap.size} 个文件`);
+        return true;
       });
-      updateSamples((previous) => transferIdeMap(previous, plan.fileMap, mode));
-      setResultsMap((previous) => transferIdeMap(previous, plan.fileMap, mode));
-      if (mode === "cut") {
-        setOpenPaths((previous) => previous.map((path) => plan.fileMap.get(path) ?? path).filter((path) => list.some((file) => file.path === path)));
-        setActivePath((previous) => plan.fileMap.get(previous) ?? previous);
-        setPinnedPath((previous) => plan.fileMap.get(previous) ?? previous);
-      }
-      setBindingsTick((value) => value + 1);
-      toast.success(mode === "cut" ? `已移动 ${plan.fileMap.size} 个文件` : `已复制 ${plan.fileMap.size} 个文件`);
-      return true;
     } catch (exn) {
       toast.error(`粘贴失败：${exn.message}`);
       return false;
     }
-  }, [files, folderRecords, flushPendingSave, persist, updateSamples]);
+  }, [files, folderRecords, withPathLock, updateSamples]);
 
   const renameFile = useCallback(
     async (oldPath, newPath) => {
@@ -970,84 +1005,96 @@ export default function IdePage({
         return;
       }
       try {
-        const rec = await wsRenameFile(oldPath, clean);
-        if (clean.includes("/")) await wsCreateFolder(clean.slice(0, clean.lastIndexOf("/")));
-        setFolders(await listFolders());
-        setFiles((prev) => prev.map((f) => (f.path === oldPath ? rec : f)).sort((a, b) => a.path.localeCompare(b.path)));
-        setSavedSnapshot((prev) => {
-          const next = { ...prev };
-          delete next[oldPath];
-          next[rec.path] = rec.content;
-          return next;
+        await withPathLock([oldPath], async () => {
+          if (clean.includes("/")) await wsCreateFolder(clean.slice(0, clean.lastIndexOf("/")));
+          const rec = await wsRenameFile(oldPath, clean);
+          delete contentRef.current[oldPath];
+          contentRef.current[rec.path] = rec.content;
+          if (clean.includes("/")) await refreshFolders();
+          setFiles((prev) => prev.map((f) => (f.path === oldPath ? rec : f)).sort((a, b) => a.path.localeCompare(b.path)));
+          setSavedSnapshot((prev) => {
+            const next = { ...prev };
+            delete next[oldPath];
+            next[rec.path] = rec.content;
+            return next;
+          });
+          updateSamples((m) => renameKey(m, oldPath, rec.path));
+          setResultsMap((prev) => renameKey(prev, oldPath, rec.path));
+          setOpenPaths((prev) => prev.map((p) => (p === oldPath ? rec.path : p)));
+          setActivePath((cur) => (cur === oldPath ? rec.path : cur));
+          setPinnedPath((current) => current === oldPath ? rec.path : current);
         });
-        updateSamples((m) => renameKey(m, oldPath, rec.path));
-        setResultsMap((prev) => renameKey(prev, oldPath, rec.path));
-        setOpenPaths((prev) => prev.map((p) => (p === oldPath ? rec.path : p)));
-        setActivePath((cur) => (cur === oldPath ? rec.path : cur));
       } catch (exn) {
         toast.error(`重命名失败：${exn.message}`);
       }
     },
-    [files, updateSamples],
+    [files, refreshFolders, updateSamples, withPathLock],
   );
 
   const renameFolder = useCallback(
     async (from, to) => {
       try {
-        const { moved } = await wsRenameFolder(from, to);
-        const map = new Map(moved.map((m) => [m.from, m.to]));
-        const [list, dirs, folderRecs] = await Promise.all([listFiles(), listFolders(), listFolderRecords()]);
-        setFolders(dirs);
-        setFolderRecords(folderRecs);
-        setFiles((prev) => {
-          const byPath = new Map(list.map((f) => [f.path, f]));
-          // 保留未落盘的编辑内容
-          return list.map((f) => {
-            const old = prev.find((p) => map.get(p.path) === f.path);
-            return old ? { ...byPath.get(f.path), content: old.content } : f;
+        const paths = files.filter((file) => file.path.startsWith(`${from}/`)).map((file) => file.path);
+        await withPathLock(paths, async () => {
+          const { moved } = await wsRenameFolder(from, to);
+          const map = new Map(moved.map((m) => [m.from, m.to]));
+          const { files: list, folders: dirs, folderRecords: folderRecs } = await readWorkspace();
+          setFolders(dirs);
+          setFolderRecords(folderRecs);
+          setFiles((previous) => {
+            const existing = new Map(previous.map((file) => [file.path, file]));
+            return list.map((file) => existing.get(file.path) ?? file);
           });
+          for (const source of map.keys()) delete contentRef.current[source];
+          setSavedSnapshot((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [map.get(k) ?? k, v])));
+          updateSamples((m) => renamePrefix(m, from, to));
+          setResultsMap((prev) => renamePrefix(prev, from, to));
+          setOpenPaths((prev) => prev.map((p) => map.get(p) ?? p));
+          setActivePath((cur) => map.get(cur) ?? cur);
+          setPinnedPath((cur) => map.get(cur) ?? cur);
         });
-        setSavedSnapshot((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [map.get(k) ?? k, v])));
-        updateSamples((m) => renamePrefix(m, from, to));
-        setResultsMap((prev) => renamePrefix(prev, from, to));
-        setOpenPaths((prev) => prev.map((p) => map.get(p) ?? p));
-        setActivePath((cur) => map.get(cur) ?? cur);
       } catch (exn) {
         toast.error(`移动失败：${exn.message}`);
       }
     },
-    [updateSamples],
+    [files, updateSamples, withPathLock],
   );
 
   const uploadFiles = useCallback(
     async (fileList, dir = "") => {
       try {
-        const imported = await importFiles(fileList, dir);
-        if (!imported.length) return;
-        const [list, dirs, folderRecs] = await Promise.all([listFiles(), listFolders(), listFolderRecords()]);
-        setFiles(list);
-        setFolders(dirs);
-        setFolderRecords(folderRecs);
-        setSavedSnapshot((prev) => ({ ...prev, ...Object.fromEntries(imported.map((r) => [r.path, r.content])) }));
-        openFile(imported[0].path);
-        toast.success(`已导入 ${imported.length} 个文件`);
+        await withPathLock([...workspaceFiles.keys()], async () => {
+          const imported = await importFiles(fileList, dir);
+          if (!imported.length) return;
+          const { files: list, folders: dirs, folderRecords: folderRecs } = await readWorkspace();
+          setFiles(list);
+          setFolders(dirs);
+          setFolderRecords(folderRecs);
+          setSavedSnapshot(Object.fromEntries(list.map((record) => [record.path, record.content])));
+          openFile(imported[0].path);
+          toast.success(`已导入 ${imported.length} 个文件`);
+        });
       } catch (exn) {
         toast.error(`导入失败：${exn.message}`);
       }
     },
-    [openFile],
+    [openFile, withPathLock, workspaceFiles],
   );
 
   const refreshFiles = useCallback(async () => {
     try {
-      const [list, dirs, folderRecs] = await Promise.all([listFiles(), listFolders(), listFolderRecords()]);
-      setFiles(list);
-      setFolders(dirs);
-      setFolderRecords(folderRecs);
-      setSavedSnapshot(Object.fromEntries(list.map((f) => [f.path, f.content])));
-      if (!list.some((f) => f.path === activeRef.current)) setActivePath(list[0]?.path ?? null);
-    } catch {}
-  }, []);
+      await withPathLock([...workspaceFiles.keys()], async () => {
+        const { files: list, folders: dirs, folderRecords: folderRecs } = await readWorkspace();
+        setFiles(list);
+        setFolders(dirs);
+        setFolderRecords(folderRecs);
+        setSavedSnapshot(Object.fromEntries(list.map((file) => [file.path, file.content])));
+        if (!list.some((file) => file.path === activeRef.current)) setActivePath(list[0]?.path ?? null);
+      });
+    } catch (error) {
+      toast.error(`刷新失败：${error.message}`);
+    }
+  }, [withPathLock, workspaceFiles]);
 
   /* ---------- 运行链：终端和样例分别持有独立 Worker ---------- */
   const interruptRun = useCallback((channel) => {
@@ -1808,6 +1855,7 @@ export default function IdePage({
                 code={code}
                 lang={lang}
                 onChange={handleEditorChange}
+                readOnly={lockedPaths.has(activePath)}
                 onSave={saveNow}
                 theme={cp.editorTheme}
                 diagnostics={diags}

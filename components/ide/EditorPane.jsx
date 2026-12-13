@@ -81,6 +81,7 @@ export default function EditorPane({
   problemKey,
   lang,
   onChange,
+  readOnly = false,
   onSave,
   theme,
   diagnostics,
@@ -196,6 +197,7 @@ export default function EditorPane({
               <MarkdownEditor
                 value={code}
                 onChange={onChange}
+                readOnly={readOnly}
                 filePath={activePath}
                 theme={theme}
                 diagnostics={diagnostics}
@@ -209,6 +211,7 @@ export default function EditorPane({
                 language={lang}
                 value={code}
                 onChange={onChange}
+                readOnly={readOnly}
                 wordWrap={wordWrap}
                 fontSize={fontSize}
                 diagnostics={diagnostics}
