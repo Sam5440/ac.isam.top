@@ -1,0 +1,2398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AC 题库 · 工程结构图谱</title>
+<script>
+  try {
+    var t = localStorage.getItem('ac-structure-theme');
+    var dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (dark) document.documentElement.classList.add('dark');
+  } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #fbfbfa;
+    --bg-soft: #f5f4f2;
+    --panel: #ffffff;
+    --panel-2: #f7f6f4;
+    --border: #e7e4df;
+    --border-strong: #d8d4cd;
+    --text: #1b1a18;
+    --muted: #726e67;
+    --faint: #9c978f;
+    --accent: #5b5bd6;
+    --accent-2: #8b5cf6;
+    --accent-soft: rgba(91, 91, 214, .09);
+    --code-bg: #f1efeb;
+    --green: #0f8a5f;
+    --green-soft: rgba(15, 138, 95, .1);
+    --amber: #a15c07;
+    --amber-soft: rgba(161, 92, 7, .1);
+    --sky: #0369a1;
+    --sky-soft: rgba(3, 105, 161, .1);
+    --violet: #7c3aed;
+    --violet-soft: rgba(124, 58, 237, .1);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, .09);
+    --shadow: 0 1px 2px rgba(20, 18, 14, .04), 0 8px 24px -12px rgba(20, 18, 14, .12);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  html.dark {
+    --bg: #0b0b0c;
+    --bg-soft: #101012;
+    --panel: #141416;
+    --panel-2: #19191c;
+    --border: #2a2a30;
+    --border-strong: #3a3a42;
+    --text: #f1f0ee;
+    --muted: #a3a0a8;
+    --faint: #7a777f;
+    --accent: #9292f7;
+    --accent-2: #b79cff;
+    --accent-soft: rgba(146, 146, 247, .13);
+    --code-bg: #1d1d21;
+    --green: #4ade9f;
+    --green-soft: rgba(74, 222, 159, .12);
+    --amber: #f0b35c;
+    --amber-soft: rgba(240, 179, 92, .12);
+    --sky: #6cc4f5;
+    --sky-soft: rgba(108, 196, 245, .12);
+    --violet: #b79cff;
+    --violet-soft: rgba(183, 156, 255, .12);
+    --rose: #fb7da0;
+    --rose-soft: rgba(251, 125, 160, .12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -20px rgba(0, 0, 0, .7);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  .ico { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ico.lg { width: 18px; height: 18px; }
+  .mono { font-family: var(--mono); }
+  .glow {
+    position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(560px 260px at 18% 0%, var(--accent-soft), transparent 70%),
+      radial-gradient(520px 240px at 82% 8%, rgba(139, 92, 246, .07), transparent 70%);
+  }
+
+  /* top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 58px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(145deg, var(--accent), var(--accent-2)); color: #fff;
+    box-shadow: 0 6px 16px -8px var(--accent);
+  }
+  .brand-mark .ico { width: 17px; height: 17px; stroke-width: 2; }
+  .brand-name { font-weight: 650; letter-spacing: .2px; white-space: nowrap; }
+  .brand-branch {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+  }
+  .nav { display: flex; align-items: center; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { font-size: 13px; color: var(--muted); padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+  .nav a:hover { color: var(--text); background: var(--panel-2); }
+  .icon-btn {
+    width: 34px; height: 34px; flex: none; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 9px; background: var(--panel);
+    cursor: pointer; color: var(--muted); transition: .15s;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* layout */
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 54px 0 10px; scroll-margin-top: 74px; }
+  .section-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .section-num {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    background: var(--accent-soft); border-radius: 7px; padding: 3px 8px; margin-top: 5px;
+  }
+  .section-title { font-size: 25px; line-height: 1.25; margin: 0; letter-spacing: -.4px; font-weight: 660; }
+  .section-sub { color: var(--muted); font-size: 13.5px; margin: 0 0 3px; max-width: 620px; }
+
+  /* hero */
+  .hero { padding: 48px 0 8px; }
+  .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; flex-wrap: wrap; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 48px); line-height: 1.12; letter-spacing: -1.2px;
+    margin: 16px 0 14px; font-weight: 700;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(100deg, var(--accent), var(--accent-2) 70%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { max-width: 760px; color: var(--muted); margin: 0; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 26px; }
+  .stat {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px 16px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .stat::after {
+    content: ""; position: absolute; inset: auto -30px -40px auto; width: 110px; height: 110px;
+    border-radius: 50%; background: var(--accent-soft); filter: blur(2px);
+  }
+  .stat-label { font-size: 11.5px; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
+  .stat-value { font-size: 26px; font-weight: 680; letter-spacing: -.6px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-note { font-size: 11.5px; color: var(--faint); margin-top: 2px; }
+
+  /* layer diagram */
+  .layers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .layer {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+  }
+  .layer-top { display: flex; align-items: center; gap: 9px; }
+  .layer-ico {
+    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .layer-name { font-weight: 640; font-size: 14px; }
+  .layer-path { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-left: auto; }
+  .layer-desc { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 40px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    font-family: var(--mono); font-size: 10.5px; padding: 2px 6px; border-radius: 5px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+  }
+  .chip.accent { color: var(--accent); border-color: transparent; background: var(--accent-soft); }
+
+  /* platform */
+  .platforms { display: grid; grid-template-columns: 1.25fr .75fr; gap: 14px; margin-top: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 18px;
+  }
+  .card-title { font-size: 13px; color: var(--muted); margin: 0 0 14px; display: flex; align-items: center; gap: 7px; }
+  .plat-row { display: grid; grid-template-columns: 96px 1fr 90px; gap: 10px; align-items: center; padding: 7px 0; }
+  .plat-name { font-size: 12.5px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .plat-dot { width: 8px; height: 8px; border-radius: 3px; flex: none; }
+  .bar { height: 8px; border-radius: 99px; background: var(--panel-2); overflow: hidden; border: 1px solid var(--border); }
+  .bar > i { display: block; height: 100%; border-radius: 99px; }
+  .plat-num { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .private-note { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: flex-start; }
+  .private-note .ico { color: var(--violet); margin-top: 2px; }
+
+  /* explorer */
+  .view-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: -4px 0 12px; }
+  .view-switch {
+    display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border);
+    background: var(--panel-2); border-radius: 10px;
+  }
+  .view-switch button {
+    border: 0; background: transparent; color: var(--muted); font-size: 12.5px;
+    padding: 5px 12px; border-radius: 7px; cursor: pointer; transition: .15s; white-space: nowrap;
+  }
+  .view-switch button:hover { color: var(--text); }
+  .view-switch button.active {
+    background: var(--panel); color: var(--text); font-weight: 560;
+    box-shadow: 0 1px 2px rgba(20, 18, 14, .08);
+  }
+  html.dark .view-switch button.active { box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  .view-hint { margin: 0; font-size: 12px; color: var(--faint); display: flex; align-items: center; gap: 6px; }
+  .explorer { display: grid; grid-template-columns: minmax(270px, 340px) 1fr; gap: 16px; align-items: start; }
+  .tree-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; position: sticky; top: 74px;
+  }
+  .search-box { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .search-box .ico { color: var(--faint); }
+  .search-box input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
+    font: inherit; font-size: 13px; outline: none;
+  }
+  .search-box input::placeholder { color: var(--faint); }
+  .tree { max-height: min(620px, calc(100vh - 200px)); overflow: auto; padding: 8px 8px 12px; }
+  .tree-row {
+    display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px calc(6px + var(--d, 0) * 14px);
+    border-radius: 7px; cursor: pointer; user-select: none;
+  }
+  .tree-row:hover { background: var(--panel-2); }
+  .tree-row.active { background: var(--accent-soft); }
+  .tree-row.active .tree-label { color: var(--accent); font-weight: 600; }
+  .chev {
+    width: 18px; height: 18px; flex: none; display: grid; place-items: center;
+    border: 0; background: transparent; cursor: pointer; color: var(--faint); border-radius: 4px; padding: 0;
+  }
+  .chev:hover { color: var(--text); background: var(--border); }
+  .chev .ico { width: 13px; height: 13px; transition: transform .15s; }
+  .chev.open .ico { transform: rotate(90deg); }
+  .chev.empty { visibility: hidden; }
+  .tree-ico { color: var(--faint); display: flex; }
+  .tree-row.active .tree-ico { color: var(--accent); }
+  .tree-label { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tree-count { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--faint); padding-left: 8px; }
+  .tree-empty { padding: 24px 12px; text-align: center; color: var(--faint); font-size: 12.5px; }
+
+  .detail {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px 22px 18px; min-height: 420px;
+  }
+  .crumb { font-family: var(--mono); font-size: 11.5px; color: var(--faint); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .crumb .sep { opacity: .5; }
+  .detail h3 { margin: 10px 0 4px; font-size: 22px; letter-spacing: -.3px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .kind {
+    font-size: 10.5px; font-weight: 500; padding: 2px 8px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); letter-spacing: .3px;
+  }
+  .detail-meta { display: flex; gap: 14px; flex-wrap: wrap; color: var(--faint); font-size: 11.5px; font-family: var(--mono); margin-bottom: 12px; }
+  .detail p.lead { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+  .notes { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .notes li { display: flex; gap: 9px; font-size: 12.5px; color: var(--muted); }
+  .notes li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; margin-top: 8px; opacity: .65; }
+  .file-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 8px; }
+  .file-head h4 { margin: 0; font-size: 12px; color: var(--faint); letter-spacing: .6px; text-transform: uppercase; }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted);
+    border: 1px solid var(--border); background: var(--panel-2); border-radius: 7px; padding: 3px 8px; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .files { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .files td { padding: 7px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+  .files td:first-child { width: 40%; font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+  .files td:last-child { color: var(--muted); }
+  .files tr:first-child td { border-top: 0; }
+  .child-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .child-chips button {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); border-radius: 7px; padding: 4px 9px; color: var(--muted);
+  }
+  .child-chips button:hover { color: var(--accent); border-color: var(--accent); }
+  .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 12px; }
+  .tag { font-size: 10.5px; padding: 2px 7px; border-radius: 5px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
+
+  /* routes */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .pill {
+    font-size: 12px; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--muted); cursor: pointer;
+  }
+  .pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .filter-input {
+    flex: 1; min-width: 180px; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--panel); color: var(--text); font-size: 12.5px; outline: none;
+  }
+  .filter-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: auto; }
+  table.routes { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 720px; }
+  table.routes th {
+    text-align: left; font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--faint);
+    padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--panel-2); position: sticky; top: 0;
+  }
+  table.routes td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.routes tr:last-child td { border-bottom: 0; }
+  table.routes tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+  .route-path { font-family: var(--mono); font-size: 11.5px; color: var(--text); word-break: break-all; }
+  .route-desc { color: var(--muted); }
+  .route-comp { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+  .t { font-size: 10px; padding: 2px 7px; border-radius: 99px; white-space: nowrap; display: inline-block; }
+  .t.static { background: var(--green-soft); color: var(--green); }
+  .t.ssg { background: var(--sky-soft); color: var(--sky); }
+  .t.dyn { background: var(--amber-soft); color: var(--amber); }
+  .t.infra { background: var(--violet-soft); color: var(--violet); }
+  .t.api { background: var(--rose-soft); color: var(--rose); }
+  .empty-row td { text-align: center; color: var(--faint); padding: 26px; }
+
+  /* traces */
+  .traces { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .trace { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; }
+  .trace h4 { margin: 0 0 4px; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+  .trace-sub { font-size: 11.5px; color: var(--faint); margin: 0 0 14px; font-family: var(--mono); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .steps li { position: relative; padding: 0 0 14px 24px; font-size: 12px; color: var(--muted); }
+  .steps li::before {
+    content: attr(data-n); position: absolute; left: 0; top: 1px; width: 16px; height: 16px; border-radius: 50%;
+    display: grid; place-items: center; font-family: var(--mono); font-size: 9px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid transparent;
+  }
+  .steps li:not(:last-child)::after {
+    content: ""; position: absolute; left: 7.5px; top: 19px; bottom: 4px; width: 1px; background: var(--border);
+  }
+  .steps b { color: var(--text); font-weight: 560; font-family: var(--mono); font-size: 11px; }
+  .steps .note { display: block; color: var(--faint); font-size: 11px; margin-top: 2px; }
+
+  /* pipeline */
+  .pipe { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .pipe-step {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 15px 16px; display: flex; gap: 13px;
+  }
+  .pipe-num {
+    font-family: var(--mono); font-size: 12px; width: 26px; height: 26px; flex: none; border-radius: 8px;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+  .pipe-step h4 { margin: 0 0 3px; font-size: 13.5px; }
+  .pipe-step p { margin: 0; font-size: 12px; color: var(--muted); }
+  .pipe-step code { font-family: var(--mono); font-size: 10.5px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  .pipe-foot { margin-top: 12px; display: flex; gap: 8px; align-items: flex-start; font-size: 12px; color: var(--muted); padding: 12px 14px; background: var(--panel-2); border: 1px dashed var(--border); border-radius: 10px; }
+  .pipe-foot .ico { color: var(--amber); margin-top: 2px; }
+
+  /* quality */
+  .quality-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .quality-grid .card { padding: 18px; }
+  .q-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .q-stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; }
+  .q-stat b { display: block; font-size: 19px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+  .q-stat span { font-size: 10.5px; color: var(--faint); }
+  .loc-list { display: grid; gap: 8px; }
+  .loc-row { display: grid; grid-template-columns: 178px 1fr 48px; gap: 9px; align-items: center; font-size: 11.5px; }
+  .loc-name { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loc-bar { height: 6px; background: var(--panel-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .loc-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; }
+  .loc-num { font-family: var(--mono); font-size: 10px; color: var(--faint); text-align: right; }
+  .guard-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .guard { font-family: var(--mono); font-size: 10.5px; padding: 3px 7px; border-radius: 5px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); }
+  .wf-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .wf-table td { padding: 6px 0; border-top: 1px solid var(--border); vertical-align: top; }
+  .wf-table tr:first-child td { border-top: 0; }
+  .wf-table td:first-child { font-family: var(--mono); font-size: 10.5px; white-space: nowrap; padding-right: 12px; color: var(--text); }
+  .wf-table td:last-child { color: var(--muted); }
+
+  /* stores */
+  .store-note { display: flex; gap: 9px; padding: 13px 15px; background: var(--amber-soft); border: 1px solid color-mix(in srgb, var(--amber) 25%, transparent); border-radius: 10px; font-size: 12px; color: var(--text); margin-bottom: 14px; }
+  .store-note .ico { color: var(--amber); margin-top: 2px; }
+  table.stores { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+  table.stores th { text-align: left; font-size: 10px; letter-spacing: .5px; text-transform: uppercase; color: var(--faint); padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+  table.stores td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.stores tr:last-child td { border-bottom: 0; }
+  .key { font-family: var(--mono); font-size: 10.5px; color: var(--text); word-break: break-all; }
+  .tagx { font-size: 10px; padding: 1px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .tagx.yes { color: var(--green); background: var(--green-soft); border-color: transparent; }
+
+  footer { margin-top: 60px; border-top: 1px solid var(--border); padding: 26px 0 40px; color: var(--faint); font-size: 11.5px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: var(--text); color: var(--bg); font-size: 12.5px; padding: 8px 14px; border-radius: 9px;
+    transition: .2s; z-index: 99; box-shadow: 0 10px 30px -10px rgba(0,0,0,.4);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1000px) {
+    .layers { grid-template-columns: 1fr 1fr; }
+    .platforms { grid-template-columns: 1fr; }
+    .traces { grid-template-columns: 1fr; }
+    .quality-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .explorer { grid-template-columns: 1fr; }
+    .tree-panel { position: static; }
+    .tree { max-height: 320px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .pipe { grid-template-columns: 1fr; }
+    .nav { display: none; }
+  }
+  @media (max-width: 560px) {
+    .wrap, .topbar-inner { padding-left: 16px; padding-right: 16px; }
+    .section { padding-top: 40px; }
+    .layers { grid-template-columns: 1fr; }
+    .loc-row { grid-template-columns: 130px 1fr 42px; }
+    .brand-branch { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* inline icon sprite */
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark"><svg class="ico"><use href="#i-layers"/></svg></span>
+      <span class="brand-name">AC 题库 · 工程结构图谱</span>
+      <span class="brand-branch">branch: up100x</span>
+    </div>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#overview">概览</a>
+      <a href="#tree">目录树</a>
+      <a href="#routes">路由</a>
+      <a href="#traces">调用链</a>
+      <a href="#pipeline">数据管线</a>
+      <a href="#quality">质量与配置</a>
+      <a href="#stores">本机状态</a>
+    </nav>
+    <button class="icon-btn" id="themeBtn" title="切换亮 / 暗色" aria-label="切换亮暗主题">
+      <svg class="ico" id="themeIcon"><use href="#i-moon"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 01 概览 ============ -->
+  <section class="hero" id="overview">
+    <div class="eyebrow">
+      <span class="dot"></span>
+      <span>Next.js 15 · React 19 · Tailwind 4 · Node 22</span>
+      <span>·</span>
+      <span class="mono">ac.isam.top</span>
+      <span>·</span>
+      <span>快照 2026-12-13</span>
+    </div>
+    <h1>一个站点，<span class="grad">八层结构</span><br />从浏览器界面到离线抓取管线</h1>
+    <p>
+      AC 题库把五个 OJ 平台的比赛与题面抓取、翻译、索引后随部署发布。Next.js 页面与 API 只读 <code class="mono">data/</code> 快照，
+      不依赖后端数据库；IDE、编译器、个人记录都在浏览器本地运行。题目页还能内嵌原站网页，配合浏览器扩展完成登录态同步、填码与一键提交。
+    </p>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">题目</div>
+        <div class="stat-value">32,838</div>
+        <div class="stat-note">5 个抓取平台 + 私有化密文</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">比赛</div>
+        <div class="stat-value">6,510</div>
+        <div class="stat-note">索引内已收录场次</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">代码规模</div>
+        <div class="stat-value">≈ 80k</div>
+        <div class="stat-note">app / components / lib / scripts / test / e2e / extensions</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">翻译覆盖</div>
+        <div class="stat-value">99.86%</div>
+        <div class="stat-note">32,792 / 32,838 题</div>
+      </div>
+    </div>
+
+    <div class="layers">
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-route"/></svg></span>
+          <span class="layer-name">路由层</span>
+          <span class="layer-path">app/</span>
+        </div>
+        <p class="layer-desc">App Router 页面与 API。构建期 / 请求期读快照，按需 SSG 或强制动态。</p>
+        <div class="chips">
+          <span class="chip">page.jsx × 19</span><span class="chip">route.js × 14</span><span class="chip">error.jsx</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-box"/></svg></span>
+          <span class="layer-name">视图层</span>
+          <span class="layer-path">components/</span>
+        </div>
+        <p class="layer-desc">96 个 React 组件。题目渲染、IDE、编译器、聊天、原站内嵌都在这里。</p>
+        <div class="chips">
+          <span class="chip">ide/</span><span class="chip">compiler/</span><span class="chip">chat/</span><span class="chip">settings/</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-cpu"/></svg></span>
+          <span class="layer-name">纯逻辑层</span>
+          <span class="layer-path">lib/</span>
+        </div>
+        <p class="layer-desc">122 个模块，Node / 浏览器同构。数据、渲染、AI、原站联动与安全。</p>
+        <div class="chips">
+          <span class="chip">data.js</span><span class="chip">render.js</span><span class="chip">compiler/</span><span class="chip">pwa/</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-database"/></svg></span>
+          <span class="layer-name">数据快照</span>
+          <span class="layer-path">data/</span>
+        </div>
+        <p class="layer-desc">约 215 MB JSON，随部署发布。每题一个文件，私有化只存 AES-GCM 密文。</p>
+        <div class="chips">
+          <span class="chip">index.json</span><span class="chip">problems/</span><span class="chip">private/</span><span class="chip">clist.json</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-terminal"/></svg></span>
+          <span class="layer-name">离线管线</span>
+          <span class="layer-path">scripts/</span>
+        </div>
+        <p class="layer-desc">39 个脚本：Playwright 抓取、AI 翻译、PDF 题面、扩展打包与数据修复。</p>
+        <div class="chips">
+          <span class="chip">fetch.mjs</span><span class="chip">fetch-cf-gyms</span><span class="chip">build-index</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-puzzle"/></svg></span>
+          <span class="layer-name">原站联动</span>
+          <span class="layer-path">extensions/</span>
+        </div>
+        <p class="layer-desc">题目页内嵌原站完整网页；浏览器扩展只提供白名单原语，平台适配器在网页端。</p>
+        <div class="chips">
+          <span class="chip">OriginPanel</span><span class="chip">origin-bridge</span><span class="chip">ac-bridge</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-shield"/></svg></span>
+          <span class="layer-name">基础设施</span>
+          <span class="layer-path">.github · pwa</span>
+        </div>
+        <p class="layer-desc">GitHub Actions 定时任务、Vercel 构建、Service Worker 版本门卫、百度统计。</p>
+        <div class="chips">
+          <span class="chip">6 workflows</span><span class="chip">sw-source.js</span><span class="chip">vercel.json</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-top">
+          <span class="layer-ico"><svg class="ico lg"><use href="#i-test-tube"/></svg></span>
+          <span class="layer-name">质量守门</span>
+          <span class="layer-path">test/ · e2e/</span>
+        </div>
+        <p class="layer-desc">纯逻辑单测优先，真实浏览器回归补交互；命名与 SW 语法都有守卫测试。</p>
+        <div class="chips">
+          <span class="chip">82 单测</span><span class="chip">24 e2e</span><span class="chip">origin-bridge</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="platforms">
+      <div class="card">
+        <p class="card-title"><svg class="ico"><use href="#i-globe"/></svg> 五平台题目分布（data/index.json）</p>
+        <div class="plat-row">
+          <span class="plat-name"><i class="plat-dot" style="background:#9aa3b5"></i>AtCoder</span>
+          <div class="bar"><i style="width:24%;background:#9aa3b5"></i></div>
+          <span class="plat-num">3,056 题 · 797 场</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name"><i class="plat-dot" style="background:#38bdf8"></i>Codeforces</span>
+          <div class="bar"><i style="width:100%;background:#38bdf8"></i></div>
+          <span class="plat-num">12,716 题 · 2,007 场</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name"><i class="plat-dot" style="background:#818cf8"></i>CF Gym</span>
+          <div class="bar"><i style="width:37%;background:#818cf8"></i></div>
+          <span class="plat-num">4,726 题 · 2,023 场</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name"><i class="plat-dot" style="background:#34d399"></i>牛客竞赛</span>
+          <div class="bar"><i style="width:67%;background:#34d399"></i></div>
+          <span class="plat-num">8,479 题 · 1,424 场</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name"><i class="plat-dot" style="background:#0e90d2"></i>洛谷</span>
+          <div class="bar"><i style="width:30%;background:#0e90d2"></i></div>
+          <span class="plat-num">3,861 题 · 259 场</span>
+        </div>
+        <div class="private-note">
+          <svg class="ico"><use href="#i-shield"/></svg>
+          <span><b>私有化平台</b>刻意不进 <span class="mono">PLATFORMS</span>：仅密文入库，密码在浏览器派生密钥后解密，构建期与服务端都不见明文。</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-title"><svg class="ico"><use href="#i-git-branch"/></svg> 目录规模</p>
+        <div class="plat-row">
+          <span class="plat-name mono">components</span>
+          <div class="bar"><i style="width:79%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div>
+          <span class="plat-num">96 文件</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name mono">lib</span>
+          <div class="bar"><i style="width:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div>
+          <span class="plat-num">122 文件</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name mono">test</span>
+          <div class="bar"><i style="width:85%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div>
+          <span class="plat-num">104 文件</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name mono">app</span>
+          <div class="bar"><i style="width:34%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div>
+          <span class="plat-num">41 文件</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name mono">scripts</span>
+          <div class="bar"><i style="width:32%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div>
+          <span class="plat-num">39 文件</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name mono">e2e</span>
+          <div class="bar"><i style="width:20%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div>
+          <span class="plat-num">24 脚本</span>
+        </div>
+        <div class="plat-row">
+          <span class="plat-name mono">extensions</span>
+          <div class="bar"><i style="width:13%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></i></div>
+          <span class="plat-num">16 文件</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 目录树 ============ -->
+  <section class="section" id="tree">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <div>
+        <h2 class="section-title">目录树与模块职责</h2>
+        <p class="section-sub">按真实文件夹路径浏览，或切换回按领域职责分组；点击任意节点查看它的作用、代表文件与上下游。搜索框可按文件名或职责过滤整棵树。</p>
+      </div>
+    </div>
+    <div class="view-bar">
+      <div class="view-switch" role="tablist" aria-label="目录视图切换">
+        <button type="button" class="active" data-view="real" role="tab" aria-selected="true">按真实文件夹</button>
+        <button type="button" data-view="domain" role="tab" aria-selected="false">按领域职责</button>
+      </div>
+      <p class="view-hint" id="viewHint">按磁盘上的真实文件夹路径浏览</p>
+    </div>
+    <div class="explorer">
+      <div class="tree-panel">
+        <div class="search-box">
+          <svg class="ico"><use href="#i-search"/></svg>
+          <input id="treeSearch" type="search" placeholder="搜索目录、文件或职责…" autocomplete="off" />
+        </div>
+        <div class="tree" id="treeList" role="tree"></div>
+      </div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 路由 ============ -->
+  <section class="section" id="routes">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <div>
+        <h2 class="section-title">页面与 API 路由</h2>
+        <p class="section-sub">19 个页面、14 个 route.js。静态段优先于动态段：<span class="mono">/contests/sim</span> 先于 <span class="mono">/contests/[platform]</span>。</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="pill active" data-kind="all">全部</button>
+      <button class="pill" data-kind="页面">页面</button>
+      <button class="pill" data-kind="API">API</button>
+      <button class="pill" data-kind="基础设施">基础设施</button>
+      <input class="filter-input" id="routeSearch" type="search" placeholder="过滤路由或组件…" autocomplete="off" />
+    </div>
+    <div class="table-wrap">
+      <table class="routes">
+        <thead><tr><th style="width:34%">路由</th><th style="width:12%">渲染</th><th style="width:34%">说明</th><th>关键模块</th></tr></thead>
+        <tbody id="routeBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ 04 调用链 ============ -->
+  <section class="section" id="traces">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <div>
+        <h2 class="section-title">三条典型调用链</h2>
+        <p class="section-sub">从 URL 到数据、到渲染、到 AI 或到 CI，知道每一步落在哪个文件。</p>
+      </div>
+    </div>
+    <div class="traces">
+      <article class="trace">
+        <h4><svg class="ico lg"><use href="#i-file-code"/></svg> 打开一道题</h4>
+        <p class="trace-sub">/problems/codeforces/1282b2</p>
+        <ol class="steps">
+          <li data-n="1"><b>app/problems/[platform]/[problemId]/page.jsx</b><span class="note">按需 SSG；历史题在 Vercel 上按请求渲染</span></li>
+          <li data-n="2"><b>lib/data.js</b> · <span class="mono">getProblemWithReuse()</span><span class="note">读 data/codeforces/problems/1282b2.json，合并 gym 原题</span></li>
+          <li data-n="3"><b>lib/problem-title.mjs</b> · <span class="mono">plainTitle()</span><span class="note">题名出口拍平 LaTeX，避免列表/标题出现 $k$</span></li>
+          <li data-n="4"><b>components/ProblemViewShell.jsx</b><span class="note">页面骨架：来源芯片、语言切换、IDE 与 AI 浮钮</span></li>
+          <li data-n="5"><b>lib/statement-segments.js</b> · <span class="mono">pairSegments()</span><span class="note">中英段落配对，跟踪公式状态</span></li>
+          <li data-n="6"><b>lib/render.js</b> · <span class="mono">renderRich()</span><span class="note">公式 token 化 → marked → sanitizeRichHtml 白名单</span></li>
+          <li data-n="7"><b>KatexRuntime / HighlightRuntime</b><span class="note">客户端全局挂载，接管公式 token 与代码高亮</span></li>
+          <li data-n="8"><b>components/origin/OriginPanel.jsx</b><span class="note">默认不加载原站网页；用户点提交 / 填码才内嵌</span></li>
+        </ol>
+      </article>
+      <article class="trace">
+        <h4><svg class="ico lg"><use href="#i-sparkles"/></svg> AI 对话 / Agent</h4>
+        <p class="trace-sub">AiFab → ChatPanel → Worker</p>
+        <ol class="steps">
+          <li data-n="1"><b>components/chat/AiFab.jsx</b><span class="note">懒加载悬浮入口</span></li>
+          <li data-n="2"><b>lib/chat-context.mjs</b><span class="note">主线程构建 system 提示词（含当前编辑器代码）</span></li>
+          <li data-n="3"><b>lib/chat-worker-client.js</b><span class="note">postMessage 进 Web Worker；切页不中断流式回复</span></li>
+          <li data-n="4"><b>lib/chat-worker-core.mjs</b><span class="note">会话编排、流式增量、Agent 轮次上限</span></li>
+          <li data-n="5"><b>app/api/ai/proxy/route.js</b><span class="note">域名白名单 + DNS 钉死 + SSE 透传</span></li>
+          <li data-n="6"><b>lib/ai-agent.mjs → runner</b><span class="note">解析 &lt;run&gt;/&lt;stdin&gt;，回到主线程 wasm 沙盒真实运行</span></li>
+          <li data-n="7"><b>lib/chat-store.js</b><span class="note">persist 消息回主线程落盘，派发 ysc-chat-saved</span></li>
+        </ol>
+      </article>
+      <article class="trace">
+        <h4><svg class="ico lg"><use href="#i-terminal"/></svg> 每小时数据抓取</h4>
+        <p class="trace-sub">.github/workflows/fetch.yml</p>
+        <ol class="steps">
+          <li data-n="1"><b>fetch.yml</b> · cron <span class="mono">23 * * * *</span><span class="note">65 分钟超时，内容写权限</span></li>
+          <li data-n="2"><b>scripts/fetch.mjs</b> · <span class="mono">updateClistSnapshot()</span><span class="note">Clist 前 30 天～后 60 天，失败保留旧快照</span></li>
+          <li data-n="3"><b>runAtCoder / runCodeforces / runNowcoder</b><span class="note">CF 用 Playwright 真实 Chromium 过质询</span></li>
+          <li data-n="4"><b>collectProblems + runTranslate()</b><span class="note">PDF 整理 → 题面翻译 → 样例说明翻译</span></li>
+          <li data-n="5"><b>runGymPhase()</b><span class="note">子进程调 fetch-cf-gyms 回填，再并入 gym 翻译</span></li>
+          <li data-n="6"><b>scripts/build-index.mjs</b><span class="note">汇总五平台，内容未变则沿用旧 generatedAt</span></li>
+          <li data-n="7"><b>CI 提交 → Vercel</b><span class="note">SW 以 X-AC-Build 比对，旧缓存自动重载</span></li>
+        </ol>
+      </article>
+      <article class="trace">
+        <h4><svg class="ico lg"><use href="#i-puzzle"/></svg> 原站内嵌 / 一键提交</h4>
+        <p class="trace-sub">OriginPanel ↔ ac-bridge 扩展</p>
+        <ol class="steps">
+          <li data-n="1"><b>components/origin/OriginPanel.jsx</b><span class="note">默认 autoLoad = false，不请求原站整页</span></li>
+          <li data-n="2"><b>用户主动操作</b><span class="note">「一键提交 / 填码进原站 / 打开原题网页」才 reveal iframe</span></li>
+          <li data-n="3"><b>lib/origin-platforms.mjs</b><span class="note">解析原题 / 提交 / 记录 URL 与平台域名</span></li>
+          <li data-n="4"><b>src/content-site.js</b><span class="note">扩展在页面上回 READY（版本、能力、平台）</span></li>
+          <li data-n="5"><b>SUBMIT → background.js</b><span class="note">白名单原语；content-origin.js 填入原站编辑器</span></li>
+          <li data-n="6"><b>FRAME_STATE</b><span class="note">登录态 / 验证码外显，用户手动完成，绝不自动绕过</span></li>
+          <li data-n="7"><b>lib/origin-adapters/*</b><span class="note">网页端适配器轮询判题；平台规则变更无需更新扩展</span></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+  <!-- ============ 05 数据管线 ============ -->
+  <section class="section" id="pipeline">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <div>
+        <h2 class="section-title">数据管线：从外部 OJ 到静态 JSON</h2>
+        <p class="section-sub">运行时没有后端数据库。所有数据变化都发生在 GitHub Actions 的脚本里，产物直接提交仓库。</p>
+      </div>
+    </div>
+    <div class="pipe">
+      <div class="pipe-step">
+        <span class="pipe-num">01</span>
+        <div>
+          <h4>比赛日程快照</h4>
+          <p><code>updateClistSnapshot()</code> 分页拉取 Clist 前 30 天～后 60 天，写 <code>data/clist.json</code>；失败保留旧快照，不阻断主流程。</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">02</span>
+        <div>
+          <h4>五平台抓取</h4>
+          <p>AtCoder 深度遍历 h3 切段；CF 走 Playwright 真实浏览器过 Cloudflare；牛客整段围栏正文；洛谷独立工作流。平台阶段互相隔离。</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">03</span>
+        <div>
+          <h4>PDF 题面整理</h4>
+          <p><code>pdftotext + pdftoppm</code> 提取文本与页面截图，多模态模型整理成 Codeforces Markdown，插图转静态 SVG，再进入翻译。</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">04</span>
+        <div>
+          <h4>翻译前置判定</h4>
+          <p><code>lib/zh-source.mjs</code> 先判断原文是否已是中文 / 无可翻正文，写稳定标记（官方原文 / 无需翻译），避免「译完 === 原文」。</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">05</span>
+        <div>
+          <h4>题面与样例翻译</h4>
+          <p>题面逐段翻译、公式逐字符保留；AtCoder 样例说明单独一轮（<code>samples[].note → noteZh</code>），与题面分开计预算。</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">06</span>
+        <div>
+          <h4>cf-gyms 尾阶段</h4>
+          <p>三平台完成后再跑子进程：ID 区间补扫、题面回填、整场题册 PDF 拆分；<code>.attempts.json</code> 是重试账本，verify 缺漏退出码 1。</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">07</span>
+        <div>
+          <h4>索引重建</h4>
+          <p><code>build-index.mjs</code> 汇总五平台，生成 7.4 MB 的 <code>data/index.json</code>：全量摘要、统计与最近更新。</p>
+        </div>
+      </div>
+      <div class="pipe-step">
+        <span class="pipe-num">08</span>
+        <div>
+          <h4>提交与部署</h4>
+          <p>数据提交带 <code>[skip ci]</code> 跳过 Actions，但 Vercel 仍构建新快照；SW 通过 <code>X-AC-Build</code> 识别旧缓存并自愈。</p>
+        </div>
+      </div>
+    </div>
+    <div class="pipe-foot">
+      <svg class="ico"><use href="#i-shield"/></svg>
+      <span>硬约束：<span class="mono">data/</span> 里的大 JSON 不手改，修复数据只跑对应脚本的 backfill / repair 模式；机器本地状态与 PDF 原件不入库；AI Key 永不进仓库。</span>
+    </div>
+  </section>
+
+  <!-- ============ 06 质量与配置 ============ -->
+  <section class="section" id="quality">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <div>
+        <h2 class="section-title">质量守门与仓库配置</h2>
+        <p class="section-sub">纯逻辑优先单测，浏览器行为交给 Playwright；CI 在 main 与 PR 上跑 <span class="mono">npm test</span> + 完整构建。</p>
+      </div>
+    </div>
+    <div class="quality-grid">
+      <div class="card">
+        <p class="card-title"><svg class="ico"><use href="#i-test-tube"/></svg> 测试与回归</p>
+        <div class="q-stats">
+          <div class="q-stat"><b>82</b><span>单元测试文件</span></div>
+          <div class="q-stat"><b>24</b><span>Playwright 脚本</span></div>
+          <div class="q-stat"><b>6</b><span>GitHub 工作流</span></div>
+        </div>
+        <div class="guard-list">
+          <span class="guard">guard-test-discovery</span>
+          <span class="guard">sw-build-guard</span>
+          <span class="guard">error-classify</span>
+          <span class="guard">security-and-query</span>
+          <span class="guard">origin-bridge</span>
+          <span class="guard">origin-captcha</span>
+          <span class="guard">problem-id</span>
+          <span class="guard">cf-mathjax</span>
+          <span class="guard">atcoder-statement</span>
+          <span class="guard">contest-pdf-layout</span>
+          <span class="guard">home-grid</span>
+          <span class="guard">ide-keymap</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--faint);margin:12px 0 0;">
+          <span class="mono">test/</span> 只允许 <span class="mono">*.test.mjs</span>；<span class="mono">e2e/</span> 文件名刻意不含 test/spec，防止被 glob 误收。
+        </p>
+      </div>
+      <div class="card">
+        <p class="card-title"><svg class="ico"><use href="#i-workflow"/></svg> 工作流与配置</p>
+        <table class="wf-table">
+          <tr><td>fetch.yml</td><td>每小时 :23 抓取 + 翻译 + gym 尾阶段，65 分钟上限</td></tr>
+          <tr><td>fetch-cf-gyms.yml</td><td>每日补 gym 题面 / ID 补扫，verify 仅告警</td></tr>
+          <tr><td>fetch-luogu.yml</td><td>每日洛谷增量</td></tr>
+          <tr><td>nowcoder-history.yml</td><td>每日牛客历史场次补库</td></tr>
+          <tr><td>ci.yml</td><td>main 推送与 PR：npm ci → npm test → npm run build</td></tr>
+          <tr><td>archive-logs.yml</td><td>归档已结束作业日志到 ci-logs 孤儿分支</td></tr>
+        </table>
+        <div class="guard-list" style="margin-top:14px;">
+          <span class="guard">next.config.mjs</span>
+          <span class="guard">vercel.json</span>
+          <span class="guard">jsconfig: @/*</span>
+          <span class="guard">.nvmrc: 22</span>
+          <span class="guard">outputFileTracingIncludes</span>
+          <span class="guard">npm run ext:pack</span>
+          <span class="guard">ext:pack:store</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px;">
+      <p class="card-title"><svg class="ico"><use href="#i-file-code"/></svg> 最重的文件（行数）</p>
+      <div class="loc-list" id="locList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 07 本机状态 ============ -->
+  <section class="section" id="stores">
+    <div class="section-head">
+      <span class="section-num">07</span>
+      <div>
+        <h2 class="section-title">浏览器本地状态</h2>
+        <p class="section-sub">站点没有账号系统：设置、草稿、计时、对话都在本机。键名与导出规则由 <span class="mono">lib/settings-io.js</span> 统一管理。</p>
+      </div>
+    </div>
+    <div class="store-note">
+      <svg class="ico"><use href="#i-shield"/></svg>
+      <span>新增设置项必须同时改三处：<span class="mono">DEFAULT_SETTINGS</span>、<span class="mono">loadSettings()</span> 归一化、对应分区 UI。绝不信任 localStorage 里的内容。</span>
+    </div>
+    <div class="table-wrap">
+      <table class="stores">
+        <thead><tr><th style="width:34%">键</th><th style="width:30%">归属</th><th>用途 / 说明</th><th style="width:9%">随设置导出</th></tr></thead>
+        <tbody id="storeBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>AC 题库 · 工程结构图谱 · 生成于 2026-12-13 · 只读快照</span>
+    <span class="mono">main / up100x · Next.js 15 · React 19 · Tailwind 4</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status">已复制路径</div>
+
+<!-- icon sprite -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-file-code" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+  <symbol id="i-test-tube" viewBox="0 0 24 24"><path d="M14.5 2v17.5a2.5 2.5 0 0 1-5 0V2"/><path d="M8.5 2h7"/><path d="M14.5 16h-5"/></symbol>
+  <symbol id="i-workflow" viewBox="0 0 24 24"><rect width="6" height="6" x="3" y="3" rx="1"/><rect width="6" height="6" x="15" y="15" rx="1"/><path d="M9 6h3a3 3 0 0 1 3 3v6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-git-branch" viewBox="0 0 24 24"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/><path d="M5 3v4"/><path d="M3 5h4"/><path d="M19 17v4"/><path d="M17 19h4"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var icon = function (name, cls) {
+    return '<svg class="ico ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  };
+
+  /* ---------------- theme ---------------- */
+  function syncThemeIcon() {
+    var dark = document.documentElement.classList.contains('dark');
+    $('#themeIcon').innerHTML = '<use href="#i-' + (dark ? 'sun' : 'moon') + '"/>';
+  }
+  $("#themeBtn").addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('ac-structure-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    syncThemeIcon();
+  });
+  syncThemeIcon();
+
+  /* ---------------- explorer data ---------------- */
+  var EXPLORER = [
+    {
+      id: 'app', label: 'app', path: 'app/', icon: 'route', kind: '路由层',
+      meta: '41 文件 · 3,462 行 · 19 页面 · 14 API',
+      tags: ['App Router', 'RSC', 'SSG / ISR'],
+      desc: 'Next.js 15 App Router 的全部页面、API 与错误边界。服务端负责读取 data/ 快照并预渲染，交互交给 components/ 的客户端组件。',
+      notes: [
+        '根 layout.jsx 注入主题引导内联脚本、百度统计（必须出现在 HTML 源码里）与构建号 meta。',
+        '题目 / 比赛详情按需 SSG；模拟赛与私有化题面强制动态，避免把整场题面塞进构建产物。',
+        'error.jsx / global-error.jsx 是换版旧缓存与渲染异常的最后防线，比 SW 更靠后。'
+      ],
+      children: [
+        {
+          id: 'app-api', label: 'api/', path: 'app/api/', icon: 'route', kind: '接口',
+          meta: '9 个 route.js',
+          desc: '所有服务端接口。除 AI / MT / 图片代理外，其余只读 data/ 快照；私有化明文永远不经过服务端。',
+          notes: ['流量与安全边界集中在 lib/ai-proxy.mjs、lib/secure-proxy.mjs 与 lib/mt-protect.js。', 'SW 对 /api/ 一律直连不缓存。'],
+          files: [
+            ['problems/route.js', '题库分页查询，与首页共用 lib/problem-query.mjs 的 queryProblems'],
+            ['problems/[platform]/[problemId]/route.js', '单题题面，合并 gym 原题（getProblemWithReuse）'],
+            ['ai/proxy/route.js', 'AI 接口转发：同源校验、域名白名单、DNS 钉死、SSE 透传'],
+            ['mt/[channel]/route.js', 'deepl / youdao / caiyun / iflyrec 四渠道机翻转发'],
+            ['img/route.js', '题面图片同源代理，仅 HTTPS 图床域名、8MB 上限'],
+            ['home/route.js', '首页构建期数据（供设置页实时预览）'],
+            ['simulator/problems/route.js', '模拟赛题单核验与抓取 / 翻译状态'],
+            ['ci/jobs/[id]/log/route.js', 'Actions 作业日志读取（签名跳转不带 Authorization）'],
+            ['contests/clist/route.js', '只读 Clist 快照的兼容接口，不访问上游']
+          ]
+        },
+        {
+          id: 'app-problems', label: 'problems/', path: 'app/problems/', icon: 'file-code', kind: '页面',
+          meta: '2 个页面 + 详情',
+          desc: '题库列表与题目详情。列表首屏静态、翻页走 API；详情页组合题面、样例、编译器与 AI 浮窗。',
+          notes: ['详情页按需 SSG，Vercel 上历史题按请求渲染。', 'outputFileTracingIncludes 必须包含 index / contests / problems，否则函数里缺文件。'],
+          files: [
+            ['page.jsx', '题库首屏；平台 / 难度 / 关键词筛选，每页 50 题'],
+            ['[platform]/[problemId]/page.jsx', '题目详情：ProblemViewShell + 题面 + 样例 + IDE + AiFab']
+          ]
+        },
+        {
+          id: 'app-contests', label: 'contests/', path: 'app/contests/', icon: 'file-code', kind: '页面',
+          meta: '7 个页面',
+          desc: '比赛列表、比赛详情、私有化平台、模拟赛四套路由。静态段 sim / private 优先于 [platform] 动态段。',
+          notes: ['正式赛与模拟赛共用 ContestExportButton 导出 PDF / HTML。', '私有化页面必须给 ProblemStatementViewer 传 offlineOnly。'],
+          files: [
+            ['page.jsx', '比赛列表：类型 / 站点筛选，50 条一页'],
+            ['[platform]/[contestId]/page.jsx', '比赛详情 + 题目清单'],
+            ['private/page.jsx', '私有化入口：场次列表、提示词、加密脚本用法'],
+            ['private/[contestId]/page.jsx', '输密码解锁后的题单（SSG）'],
+            ['private/[contestId]/problems/[index]/page.jsx', '浏览器内解密后渲染题面（强制动态）'],
+            ['sim/[contestId]/page.jsx', '模拟赛详情、题单与统计，分享数据在 #data='],
+            ['sim/[contestId]/problems/[number]/page.jsx', '模拟赛专属题面，按题单序号切题']
+          ]
+        },
+        {
+          id: 'app-ide', label: 'ide/', path: 'app/ide/', icon: 'file-code', kind: '页面',
+          meta: '1 个页面',
+          desc: '/ide 独立工作台，铺满整个视口（body:has(.ide-fullbleed) 接管布局）；题目页内嵌复用同一套组件。',
+          notes: ['非嵌入模式无 max-w / 圆角，页脚隐藏。', '题目页内嵌走 ProblemIde → IdePage embedded，不走 CompilerDock。'],
+          files: [['page.jsx', '挂载 IdePage；工作区、标签、终端、样例、AI 都在客户端']]
+        },
+        {
+          id: 'app-settings', label: 'settings/', path: 'app/settings/', icon: 'file-code', kind: '页面',
+          meta: 'layout + page',
+          desc: '单页六分区设置中心：阅读、首页布局、外观、编程、AI 服务商、数据清理。',
+          notes: ['设置存储于 localStorage 主键，经 components/settings.jsx 的 DEFAULT_SETTINGS + 逐字段归一化。'],
+          files: [['layout.jsx', '设置页专用布局'], ['page.jsx', '六分区切换与导出 / 导入入口']]
+        },
+        {
+          id: 'app-guide', label: 'guide/', path: 'app/guide/', icon: 'book', kind: '页面',
+          meta: '2 个页面 · 12 篇教程',
+          desc: '站内分级图文教程。内容唯一来源是 lib/guide-docs.js，页面只负责渲染；截图由 scripts/capture-guide.mjs 生成。',
+          notes: ['功能或布局变更必须同步 docs/GUIDE.md 与 lib/guide-docs.js。'],
+          files: [['page.jsx', '教程中心'], ['[slug]/page.jsx', '单篇教程（SSG）']]
+        },
+        {
+          id: 'app-privacy', label: 'privacy/extension', path: 'app/privacy/extension/', icon: 'shield', kind: '页面',
+          meta: '1 个页面',
+          desc: '浏览器扩展的隐私政策与权限说明（/privacy/extension）。扩展上架商店要求公开展示，也是权限边界对用户的承诺。',
+          notes: ['逐条说明 declarativeNetRequest / cookies / scripting / storage 的用途：只处理 ac.yslsy.top 发起的子框架请求，Cookie 绝不上传。', '明确不执行远程代码、不自动绕过任何验证码。'],
+          files: [['page.jsx', '权限中英双语说明、扩展版本与数据边界']]
+        },
+        {
+          id: 'app-ci', label: 'ci/', path: 'app/ci/', icon: 'workflow', kind: '页面',
+          meta: 'ISR 5 分钟',
+          desc: '仓库级 Actions 仪表盘：按页同步近 60 天工作流，展开读取 jobs / steps；data/ci-log.json 只补充主抓取产出。',
+          notes: ['/ci 页踩过两次 hydration mismatch：时间输出必须固定时区或客户端守卫。'],
+          files: [['page.jsx', 'ISR 5min，渲染 CiDashboard']]
+        },
+        {
+          id: 'app-misc', label: 'calendar · history · simulator', path: 'app/{calendar,history,simulator}/', icon: 'folder', kind: '页面',
+          meta: '3 个页面',
+          desc: '比赛日历、浏览历史与本地模拟赛管理。日历读构建期 Clist 快照；历史和模拟赛定义都来自本机存储。',
+          notes: ['模拟赛题单分享用 #data=，同时支持百分号编码 JSON 与 Base64URL。'],
+          files: [
+            ['calendar/page.jsx', '比赛日历（lib/contest-schedule.js 本地筛选，不发赛程请求）'],
+            ['history/page.jsx', '本机浏览历史列表'],
+            ['simulator/page.jsx', '本地比赛列表、搜索分页、新建编辑、批量导入导出']
+          ]
+        },
+        {
+          id: 'app-private-vault', label: 'private/vault/', path: 'app/private/vault/[file]/', icon: 'shield', kind: '端点',
+          meta: '1 个 route.js',
+          desc: '私有化密文信封的预渲染端点。服务端只读密文，永不解密；放在 /private 而不是 /api 下，是为了让 SW 页面缓存覆盖，离线也能解锁已下载场次。',
+          notes: ['明文只在浏览器内存中（lib/private-store.js），不进任何持久化存储。'],
+          files: [['route.js', 'force-static + CDN 缓存，按文件名返回 data/private/vault/<id>.json']]
+        },
+        {
+          id: 'app-root', label: '根布局 · 错误边界 · PWA 端点', path: 'app/{layout,error,sw…}', icon: 'folder', kind: '基础设施',
+          meta: '约 10 个文件',
+          desc: '根布局、全局样式、错误边界、404 与 PWA 相关端点。它们是全站所有路由共用的底座。',
+          notes: ['theme bootstrap 内联脚本与 lib/themes.js 必须两侧同步。', 'ac-build.json 是 SW 的轻量版本探测端点，值来自 lib/build-id.mjs。'],
+          files: [
+            ['layout.jsx', '主题引导、百度统计源码标签、ac-build meta、全局 Provider'],
+            ['page.jsx', '首页：可配置仪表盘（getHomeData → HomeDashboard）'],
+            ['error.jsx / global-error.jsx', '错误归类、旧缓存自愈、刷新出口'],
+            ['not-found.jsx', '404 页面'],
+            ['globals.css / translation-style.css', 'Tailwind 4 全局样式与译文效果视觉库'],
+            ['manifest.js', 'PWA manifest'],
+            ['sw.js/route.js', '注入 __AC_SW_VERSION__ 后预渲染 /sw.js'],
+            ['ac-build.json/route.js', '构建号探测端点'],
+            ['ac-version.json/route.js', '线上版本号，供更新弹窗比对'],
+            ['offline-manifest.json/route.js', '离线预缓存清单']
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'components', label: 'components', path: 'components/', icon: 'box', kind: '视图层',
+      meta: '96 文件 · 24,296 行',
+      tags: ['React 19', 'Tailwind 4', 'shadcn/ui'],
+      desc: '按领域分目录的 React 组件，是仓库最大的一层。根目录放跨页面通用件，子目录各自承载 IDE、编译器、聊天、设置与原站内嵌等重交互。',
+      notes: [
+        '题目页渲染链：ProblemViewShell → ProblemStatementViewer → StatementBody / SamplesSection。',
+        '编辑器只有一个实现：CodeEditor（Monaco 0.57），题目页、模拟赛与 /ide 共用。',
+        '原站内嵌面板 OriginPanel 位于「题目信息」卡片下方，默认不加载 iframe，点提交 / 填码 / 打开原题才 reveal。'
+      ],
+      children: [
+        {
+          id: 'c-ide', label: 'ide/', path: 'components/ide/', icon: 'file-code', kind: 'IDE',
+          meta: '18 文件 · 约 7k 行',
+          desc: '独立工作台与题目页内嵌 IDE。文件树、标签、终端、样例、Markdown 分屏、快捷键帮助都在这组组件里。',
+          notes: ['IdePage 是唯一入口，embedded 模式复用；题目页由 ProblemIde 包一层。', '标签栏横排 / 竖排共用，右键菜单经 createPortal 挂到 body 规避 transform 偏移。'],
+          files: [
+            ['IdePage.jsx', '工作台总装：文件、编辑器、终端、侧栏、布局持久化（1,931 行）'],
+            ['IdeShell.jsx / Workbench.jsx', '外壳与可拖拽分栏布局'],
+            ['FileManager.jsx', '文件树：多选、复制剪切粘贴、排序、pathHue 着色'],
+            ['EditorPane.jsx / TabList.jsx', 'Monaco 容器与标签栏（置顶 / 关闭策略 / 换行）'],
+            ['MarkdownEditor.jsx', 'Markdown 原文 / 预览 / 所见即所得三种模式'],
+            ['IdeSidePanels.jsx / SamplesPanel.jsx', '侧栏模块与样例运行'],
+            ['TerminalPane.jsx / DiffView.jsx', '终端与差异视图'],
+            ['ProblemIde.jsx', '题目页嵌入壳，把已解密 / 已抓取题目塞进 IDE'],
+            ['useWorkbenchLayout.js / useIdeShortcuts.js', '布局 schema 与快捷键注册入口'],
+            ['vsc.jsx', 'VSCode 风格基础件（右键菜单、图标等）']
+          ]
+        },
+        {
+          id: 'c-compiler', label: 'compiler/', path: 'components/compiler/', icon: 'cpu', kind: '编译器',
+          meta: '5 文件 · 约 4k 行',
+          desc: '题目页悬浮编译器与编辑器。C++ 走站内 wasm 运行时，Python 走 Pyodide CDN；交互运行依赖 SharedArrayBuffer。',
+          notes: ['CompilerDock 与 IdePage 通过 lib/editor-bridge.js / ide-bus.js 通信。', '超时与停止 = terminate worker，wasm 无法从外部抢占。'],
+          files: [
+            ['CompilerDock.jsx', '悬浮编译器：分栏、样例、运行结果、设置（1,825 行）'],
+            ['CodeEditor.jsx', '唯一 Monaco 实现：补全、签名、hover、格式化、AI ghost（939 行）'],
+            ['CodeKeyboard.jsx', '移动端代码键盘'],
+            ['CompilerSettingsSection.jsx', '编译器分区设置'],
+            ['AiCompletionSettingsSection.jsx', 'AI 补全设置']
+          ]
+        },
+        {
+          id: 'c-chat', label: 'chat/', path: 'components/chat/', icon: 'sparkles', kind: 'AI 对话',
+          meta: '2 文件',
+          desc: 'AI 悬浮入口与对话面板。面板只是 Worker 的订阅者，切换题目不会中断在途流式回复。',
+          notes: ['模式（对话 / Agent）随会话保存到 chat-store 的 session.agent.mode。', '模型下拉只列 aiAssign.chat 绑定服务商的模型。'],
+          files: [
+            ['AiFab.jsx', '懒加载悬浮按钮，按 scope 打开对话'],
+            ['ChatPanel.jsx', '消息流、对话 / Agent 切换、模型下拉、停止生成']
+          ]
+        },
+        {
+          id: 'c-settings', label: 'settings/', path: 'components/settings/', icon: 'folder', kind: '设置',
+          meta: '11 文件 + settings.jsx',
+          desc: '设置中心的六个分区与控件。所有设置读写都必须经过 components/settings.jsx 的归一化。',
+          notes: ['设置项三处同步：DEFAULT_SETTINGS、loadSettings()、分区 UI。'],
+          files: [
+            ['AppearanceSection.jsx', '外观：主题、字号、译文样式'],
+            ['TranslationSection.jsx', '阅读与翻译：语言模式、译文效果预设'],
+            ['HomeLayoutSection.jsx / HomeWidgetEditor.jsx', '首页布局与组件编辑'],
+            ['AiProviderSection.jsx / ModuleAssignPicker.jsx / ProviderEditor.jsx', 'AI 服务商与模块绑定'],
+            ['ChatSection.jsx / DataCleanupSection.jsx / AboutSection.jsx', '对话、数据清理、关于'],
+            ['controls.jsx', 'SectionCard 与「组 → 行」表单控件']
+          ]
+        },
+        {
+          id: 'c-home', label: 'home/', path: 'components/home/', icon: 'layers', kind: '首页',
+          meta: '4 文件',
+          desc: '可配置仪表盘：组件按优先级排列，首页用 packMasonry 按实际内容高度紧凑补位，编辑器用固定行高网格。',
+          notes: ['新增可视组件要同步 CATALOG 参数白名单、编辑器图标与 WidgetNode 映射。'],
+          files: [
+            ['HomeDashboard.jsx', '首页与设置页实时预览共用渲染器'],
+            ['HomeWidgets.jsx', '各类可视组件的实现'],
+            ['widget-grid.js', '编辑器网格与首页瀑布流的布局适配'],
+            ['HomeLivePreview.jsx', '设置页草稿实时预览']
+          ]
+        },
+        {
+          id: 'c-private', label: 'private/', path: 'components/private/', icon: 'shield', kind: '私有化',
+          meta: '7 文件',
+          desc: '加密比赛入口、解锁卡与题面渲染。密码只在内存与可选的 30 天本机记录里，题面渲染必须关闭联网翻译。',
+          notes: ['URL #p= 密码尝试结束后用 replaceState 抹掉，成功失败都抹。'],
+          files: [
+            ['PrivateHub.jsx', '私有化入口与场次列表'],
+            ['PrivateContestView.jsx / PrivateProblemView.jsx', '解锁后的题单与题面'],
+            ['VaultUnlock.jsx / VaultUnlocking.jsx', '解锁卡与解锁中状态'],
+            ['useAutoUnlock.js', 'URL 密码 → 本机记住 → 解锁卡的优先级'],
+            ['VaultShareActions.jsx', '复制带密码链接、重新上锁']
+          ]
+        },
+        {
+          id: 'c-sim', label: 'simulator/', path: 'components/simulator/', icon: 'workflow', kind: '模拟赛',
+          meta: '4 文件',
+          desc: '本地比赛管理、比赛详情与专属题面。计时与完成状态保存在本机，分享链接只携带比赛定义。',
+          notes: ['题目显示标签为「位置编号 + Excel 列名」（1A、2B…27AA）。'],
+          files: [
+            ['Simulator.jsx', '本地比赛列表、搜索分页、新建编辑、导入导出'],
+            ['SimulatorContestView.jsx', '比赛详情、题单、排序与统计'],
+            ['SimulatorProblemView.jsx', '按题单序号切题的专属题面'],
+            ['SimTimer.jsx / useSimContest.js', '计时与比赛状态同步']
+          ]
+        },
+        {
+          id: 'c-ci', label: 'ci/', path: 'components/ci/', icon: 'workflow', kind: 'CI',
+          meta: '4 文件',
+          desc: 'Actions 仪表盘与作业日志查看。数据来自仓库 API 与 data/ci-log.json。',
+          notes: ['图表与日志解析都在客户端，注意时间格式化避免 hydration mismatch。'],
+          files: [
+            ['CiDashboard.jsx', '工作流总览与按页同步'],
+            ['RunJobs.jsx / JobOutput.jsx', '作业列表与逐步日志'],
+            ['charts.jsx', '用量与耗时图表']
+          ]
+        },
+        {
+          id: 'c-ui', label: 'ui/', path: 'components/ui/', icon: 'package', kind: '基础件',
+          meta: '8 文件',
+          desc: 'shadcn/ui Nova 风格基础组件与全局浮层。新页面优先复用这些件，而不是另写一套。',
+          notes: ['暗色变体是 class 驱动（.dark），不是 media query。'],
+          files: [
+            ['button.jsx / card.jsx / input.jsx / select.jsx', 'Radix / CVA 封装的基础控件'],
+            ['badge.jsx / accordion.jsx', '徽章与折叠面板'],
+            ['ToastHost.jsx / LoadingOverlay.jsx', '全局提示与加载遮罩']
+          ]
+        },
+        {
+          id: 'c-render', label: '题目渲染（根级）', path: 'components/{Problem…,Statement…}', icon: 'book', kind: '题目页',
+          meta: '约 15 文件',
+          desc: '题目页专用组件：外壳、题面、样例、译文样式、公式与高亮运行时。它们把 lib/render.js 的输出铺成可读页面。',
+          notes: ['KaTeX / highlight 运行时是全局挂载，别在页面里重复初始化。', 'offlineOnly 必须一路传到 StatementBody，私有化才能不出网。'],
+          files: [
+            ['ProblemViewShell.jsx', '题目页外壳：来源、语言切换、IDE 开合、AI 浮钮'],
+            ['ProblemStatementViewer.jsx', '题面查看器：中英 / 仅中 / 仅英、来源芯片、浮标'],
+            ['StatementBody.jsx', '把 renderRich 的 HTML 挂载并处理离线与 MT'],
+            ['SamplesSection.jsx', '样例渲染、复制原文、样例说明译文'],
+            ['TranslationBlock.jsx / TranslationSection 联动', '译文样式与统一设置'],
+            ['MathPre.jsx / KatexRuntime.jsx / HighlightRuntime.jsx', '公式探测、KaTeX 与代码高亮'],
+            ['language-sidebar.jsx / ai-translate.js', '语言侧栏与浏览器 MT 编排'],
+            ['CopyBox.jsx / CopyProblemButton.jsx / Badges.jsx', '复制与徽章类小件']
+          ]
+        },
+        {
+          id: 'c-origin', label: 'origin/', path: 'components/origin/', icon: 'puzzle', kind: '原站联动',
+          meta: '1 文件 · 1,071 行',
+          desc: '原站完整网页的内嵌面板：探测扩展、内嵌 iframe、自动填码、一键提交与判题轮询。默认不拉原站页面，只有用户主动操作才渲染。',
+          notes: [
+            'DEFAULT_ORIGIN_EMBED.autoLoad = false；e2e/origin-embed.js 校验「默认无 iframe、点提交后出现」。',
+            '人机验证（如 CF Turnstile）必须外显为「待完成 / 已通过」，绝不自动绕过。',
+            'CF Gym 与 Codeforces 共用域名，帧匹配按 /gym/ 路径区分。'
+          ],
+          files: [
+            ['OriginPanel.jsx', '内嵌面板：扩展状态、iframe 显示、填码、提交、判题结果、Cookie 同步入口']
+          ]
+        },
+        {
+          id: 'c-shell', label: '页面与外壳（根级）', path: 'components/{Site…,Browser…}', icon: 'folder', kind: '通用',
+          meta: '约 18 文件',
+          desc: '跨页面外壳与列表页：顶栏、进度条、PWA 注册、离线提示、统计、版本弹窗、浏览器列表与导出按钮。',
+          notes: ['SiteHeader 的导航项按优先级收纳，新增页面要在这里加入口。'],
+          files: [
+            ['SiteHeader.jsx', '顶栏与自适应导航'],
+            ['NavigationProgress.jsx', '站内跳转进度条与悬停预取'],
+            ['PwaRegister.jsx / OfflineIndicator.jsx', 'SW 注册、更新与离线状态'],
+            ['BaiduAnalytics.jsx', '客户端路由补报 pageview（History API）'],
+            ['VersionUpdateModal.jsx', '版本更新弹窗'],
+            ['ProblemsBrowser.jsx / ContestsBrowser.jsx', '题库与比赛列表（客户端筛选）'],
+            ['ContestDetailsView.jsx / SimulatorContestView.jsx', '比赛详情两种入口'],
+            ['ContestExportButton.jsx', '三种版式导出 PDF / HTML'],
+            ['RecentContests.jsx / OfflineCacheSection.jsx', '首页比赛列表与离线缓存提示'],
+            ['ViewHistoryTracker.jsx / GithubMark.jsx', '浏览记录与图标']
+          ]
+        },
+        {
+          id: 'c-misc', label: 'calendar · guide · history', path: 'components/{calendar,guide,history}/', icon: 'folder', kind: '通用',
+          meta: '3 文件',
+          desc: '日历、教程中心与历史列表三个独立视图，数据分别来自 Clist 快照、guide-docs 与本机记录。',
+          notes: [],
+          files: [
+            ['CalendarView.jsx', '月 / 周视图与站点筛选'],
+            ['GuideHub.jsx', '教程目录、分级与搜索'],
+            ['HistoryList.jsx', '浏览历史表格：固定列宽避免标题溢出']
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'lib', label: 'lib', path: 'lib/', icon: 'cpu', kind: '纯逻辑层',
+      meta: '122 文件 · 24,093 行',
+      tags: ['同构模块', 'node:test', '纯函数优先'],
+      desc: '服务端数据读取、题面渲染、状态、IDE、AI、原站联动与导出的逻辑层。绝大多数模块不依赖 window，可以直接在 Node 里单测。',
+      notes: [
+        'lib/compiler/* 与多数 .mjs 是纯模块（window 缺失时降级），node --test 直接可测。',
+        'lib/render.js 是所有 HTML 出口（含 MT / AI 译文）的最后一道 XSS 兜底。',
+        'lib/pwa/sw-source.js 用外层模板字符串导出 SW，内部禁用反引号。'
+      ],
+      children: [
+        {
+          id: 'l-data', label: '数据与索引', path: 'lib/*.mjs（领域：数据）', icon: 'database', kind: '领域',
+          meta: '16 个模块',
+          desc: '服务端与客户端共用的数据读取、筛选、排序与索引工具。所有入口最终都落到 data/ 下的 JSON。',
+          notes: ['索引按 mtimeMs:size 缓存，完整题面按需读取；不要原地修改缓存数组。'],
+          files: [
+            ['data.js', 'getProblem / getProblemWithReuse，读取比赛与题面'],
+            ['problem-index.js', '读取 data/index.json，客户端安全'],
+            ['problem-query.mjs', '题库筛选与分页（首屏与 API 共用）'],
+            ['recent-problems.mjs', '最近比赛 / 最近抓取两条排序路径'],
+            ['clist-snapshot.mjs / contest-schedule.js', 'Clist 快照过滤与日历本地筛选'],
+            ['contest-type.js / contest-sites.js / cn-xcpc.mjs', '比赛类型、站点与 ICPC/CCPC 识别'],
+            ['home-data.js / home-upcoming.mjs', '首页数据与即将开始的比赛'],
+            ['static-params.mjs', 'SSG 预渲染题目挑选'],
+            ['platforms.js', '五平台元数据 + 私有化展示元数据'],
+            ['problem-id.mjs / problem-title.mjs', '题号归一与题名纯文本出口'],
+            ['tags.js', '标签展示与归一']
+          ]
+        },
+        {
+          id: 'l-render', label: '题面渲染与翻译', path: 'lib/{render,statement…}', icon: 'book', kind: '领域',
+          meta: '10 个模块',
+          desc: '把 Markdown + LaTeX 渲染成安全 HTML，并处理中英配对、译文样式与翻译队列口径。',
+          notes: ['render.js 中抽公式的顺序本身带语义，别随意调换。', '改动后用 scripts/audit-statement-render.mjs 对比全库数字，只降不升。'],
+          files: [
+            ['render.js', 'renderRich：公式 token 化、Markdown、白名单 sanitize（1,267 行）'],
+            ['statement-segments.js', 'splitBlocks / pairSegments 中英配对'],
+            ['math-detect.js / MathPre 配套', '公式探测，决定 KaTeX 路径'],
+            ['img-dedup.js', '对照模式下同图与同指纹 SVG 去重'],
+            ['translation-style.mjs', '译文样式的定义与校验（纯模块）'],
+            ['translation-plan.mjs / sample-notes.js', '翻译队列与样例说明口径'],
+            ['zh-source.mjs', '原文语言前置判定（中文 / 无正文）'],
+            ['fence-translate.mjs', '围栏散文解包与回填'],
+            ['pdf-format.mjs', 'PDF 题面是否需要多模态整理']
+          ]
+        },
+        {
+          id: 'l-state', label: '状态、设置与主题', path: 'lib/{settings,themes…}', icon: 'folder', kind: '领域',
+          meta: '9 个模块',
+          desc: '设置导入导出、主题模板、浏览历史、翻译缓存与数据清理。设置读取永远逐字段归一化。',
+          notes: ['新增 localStorage 键要区分「设置」与「设备数据」，后者不参与设置导出。'],
+          files: [
+            ['settings-io.js', '设置导入 / 导出与忽略名单'],
+            ['themes.js', '内置 / 模板 / 用户自定义三层主题'],
+            ['view-history.js', '浏览历史（IndexedDB / localStorage）'],
+            ['zh-store.js', 'MT 翻译缓存（IndexedDB）'],
+            ['data-cleanup.js', '分级数据清理计划'],
+            ['version-update.mjs / changelog.js', '版本比对与更新日志'],
+            ['toast.js / utils.js', '轻量提示与通用工具']
+          ]
+        },
+        {
+          id: 'l-ide', label: 'IDE 与工作区', path: 'lib/ide-*.mjs · markdown-*', icon: 'file-code', kind: '领域',
+          meta: '17 个模块',
+          desc: 'IDE 的文件模型、绑定清单、标签、快捷键、Markdown 序列化与导出。多数是纯函数，方便单测。',
+          notes: ['标签栏持久化在 ysc-tbs-*；空标签栏也是有效记录。', 'DOM → Markdown 的唯一序列化器是 markdown-dom.js。'],
+          files: [
+            ['ide-workspace.js', 'IndexedDB 文件读写、语言识别、ZIP 导入导出'],
+            ['ide-bindings.mjs', '目录级 workspace.json：文件 ↔ 题目 / 样例 / 对话'],
+            ['ide-file-ops.mjs', '多选复制 / 剪切 / 粘贴 / 删除的计划逻辑'],
+            ['ide-folder-merge.mjs', '旧「一题一目录」自动合并'],
+            ['ide-keymap.mjs', '唯一快捷键注册表'],
+            ['ide-tabs.js / ide-ui.js / ide-outline.mjs', '标签、界面偏好与结构大纲'],
+            ['ide-samples.js / ide-zip.js', '样例绑定与压缩包'],
+            ['ide-context-menu.mjs', '右键菜单按实测尺寸定位'],
+            ['ide-bus.js / editor-bridge.js', '组件间通信桥'],
+            ['markdown-dom.js / markdown-export.mjs', 'Markdown 双向转换、打印 / PDF / 图片'],
+            ['problem-workspace.mjs / problem-ide-store.mjs', '题目自动建工作区与 IDE 状态']
+          ]
+        },
+        {
+          id: 'l-ai', label: 'AI 对话与转发', path: 'lib/{chat*,ai-*,mt-*}', icon: 'sparkles', kind: '领域',
+          meta: '15 个模块',
+          desc: 'AI 服务商配置、Worker 编排、上下文构建、Agent 沙盒与 MT 渠道健康度。所有 Key 只存在 localStorage。',
+          notes: ['Worker 没有 localStorage 与 Monaco：落盘回主线程，system 在主线程构建。', 'Agent 用文本协议而不是 tool calling。'],
+          files: [
+            ['ai-providers.js', '服务商与三模块绑定归一化'],
+            ['ai-proxy.mjs / secure-proxy.mjs', '出站代理：白名单、DNS 钉死、禁重定向'],
+            ['ai-agent.mjs / ai-agent-runner.js', 'Agent 协议解析与浏览器 wasm 沙盒执行'],
+            ['chat.js / chat-context.mjs', '对话上下文与 system 提示词'],
+            ['chat-engine-core.mjs / chat-worker-core.mjs', '会话编排与流式回复'],
+            ['chat-worker.js / chat-worker-client.js', 'Worker 入口与主线程单例客户端'],
+            ['chat-store.js / chat-export.js', '多会话存储与导出'],
+            ['client-mt.js / mt-health.js / mt-protect.js', '浏览器机翻客户端、健康度与防滥用']
+          ]
+        },
+        {
+          id: 'l-export', label: '整场导出', path: 'lib/{contest-*,pdf-*}', icon: 'package', kind: '领域',
+          meta: '5 个模块',
+          desc: '正式赛与模拟赛共用：HTML 自包含文档或直接下载 PDF。每题强制从新页开始，图片经同源代理避免画布污染。',
+          notes: ['PDF 用 682px 窄画布切片后合成 A4，不用 window.print。', '分页保护把 table / pre / img / figure 视为原子块，样例框本身是 pre。'],
+          files: [
+            ['contest-export-modes.mjs', '版式常量与文件名（首屏可静态引用）'],
+            ['contest-export.mjs', 'HTML 自包含文档（KaTeX MathML）'],
+            ['contest-pdf.mjs', '画布切片、A4 合成、页码与书签'],
+            ['contest-pdf-layout.mjs', '纯排版参数与分页策略'],
+            ['pdf-images.mjs', '无依赖图片 PDF 写入器']
+          ]
+        },
+        {
+          id: 'l-private', label: '私有化加密', path: 'lib/private-*.mjs', icon: 'shield', kind: '领域',
+          meta: '6 个模块',
+          desc: 'PBKDF2 + AES-256-GCM 信封的加解密、本机免密记录、带密码链接与页面文案。Node / 浏览器同构。',
+          notes: ['明文只在内存中；任何新入口都不能把它写进持久化存储。', '解锁页文案的安全边界写在 private-guide.mjs，改机制时同步改它。'],
+          files: [
+            ['private-vault.mjs', '信封格式、加解密与载荷校验'],
+            ['private-store.js', '内存中的解密结果（不落盘）'],
+            ['private-unlock.mjs', '#p= 链接的编码与解析'],
+            ['private-unlock-store.js', '30 天免密记录（数据类键，不进导出）'],
+            ['private-guide.mjs', '入口文案与分享安全说明'],
+            ['private-data.mjs', '服务端只读索引与密文']
+          ]
+        },
+        {
+          id: 'l-infra', label: '基础设施与安全', path: 'lib/{build-id,error…}', icon: 'shield', kind: '领域',
+          meta: '5 个模块',
+          desc: '构建号、错误归类、统计路径与出站代理安全参数。跨版本缓存与 XSS / SSRF 的防线都在这。',
+          notes: ['错误恢复动作必须是重载 / 清缓存，不能是原地 reset。'],
+          files: [
+            ['build-id.mjs', '构建号唯一来源：meta、响应头、/ac-build.json'],
+            ['error-classify.mjs', 'stale / server / unknown 三类错误识别（有单测）'],
+            ['baidu-analytics.mjs', '统计路径生成：丢弃 hash 与分享载荷'],
+            ['secure-proxy.mjs', 'DNS 预解析 + 连接钉死 + 协议校验'],
+            ['image-proxy.mjs', '题面图片代理的域名与体积限制']
+          ]
+        },
+        {
+          id: 'l-origin', label: '原站联动与扩展协议', path: 'lib/origin-*', icon: 'puzzle', kind: '领域',
+          meta: '10 个模块（含 adapters/）',
+          desc: '原站内嵌与一键提交的单一事实来源：平台 URL / 域名注册表、postMessage 协议、五个平台的网页端适配器与人机验证判定。',
+          notes: [
+            '扩展只提供受白名单约束的固定原语（FETCH / FILL_FRAME / FRAME_SNAPSHOT / SYNC_COOKIES / CONFIGURE_FRAME），业务解析全在网页端适配器。',
+            '五处平台对齐（lib/platforms.js、origin-platforms、扩展 config / manifest / 规则）由 test/origin-bridge.test.mjs 强制守卫。',
+            'CF Gym 与 Codeforces 共用域名，platformByHostname(host, url) 按 /gym/ 路径区分。'
+          ],
+          files: [
+            ['origin-platforms.mjs', '五平台原题 / 提交 / 记录 URL 解析、域名、会话 Cookie 与语言关键词'],
+            ['origin-bridge.mjs', 'ac-bridge/v1 协议、版本记录与扩展通信消息构造'],
+            ['origin-adapters/index.mjs', '适配器注册表（按平台分发）'],
+            ['origin-adapters/atcoder.mjs / codeforces.mjs / nowcoder.mjs / luogu.mjs', '各平台语言列表、提交、判题轮询的网页端实现'],
+            ['origin-adapters/captcha.mjs', '人机验证状态判定（只展示，不绕过）'],
+            ['origin-adapters/html-utils.mjs', '原站响应解析的轻量 HTML 工具']
+          ]
+        },
+        {
+          id: 'l-misc', label: '模拟赛 · CI · 其它', path: 'lib/{sim,ci-*,cf-gym…}', icon: 'workflow', kind: '领域',
+          meta: '约 10 个模块',
+          desc: '模拟赛定义与排序、CI 日志解析、Gym 时间与匹配、首页网格与教程内容。',
+          notes: ['模拟赛的 sourceIndex 始终是题单原始下标，链接 / 计时键 / 草稿不随排序改变。'],
+          files: [
+            ['sim-contest.mjs', '模拟赛定义、排序、分享编解码、状态迁移'],
+            ['ci-actions.mjs / ci-job-log.mjs / ci-usage.mjs', 'Actions 数据、日志与用量'],
+            ['cf-gym-match.mjs / cf-gym-time.mjs', 'Gym 准入匹配与开始时间解析'],
+            ['home-grid.mjs / home-layout.mjs / home-presets.mjs', '首页网格、旧 HTML 布局与预设'],
+            ['guide-docs.js', '教程内容唯一来源']
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'scripts', label: 'scripts', path: 'scripts/', icon: 'terminal', kind: '离线管线',
+      meta: '39 文件 · 13,678 行',
+      tags: ['Node 22', 'Playwright', 'GitHub Actions'],
+      desc: '抓取、翻译、索引、扩展打包与维护脚本。只在 GitHub Actions 或本机手动运行，Next.js 运行时不会执行它们。',
+      notes: [
+        'fetch.mjs 是主管道：Clist 快照 → 五平台抓取 → 翻译 → cf-gyms 尾阶段 → 写 CI 日志。',
+        '对 CF 的任何抓取必须考虑 Cloudflare 质询：现有方案是 Playwright 真实 Chromium + 持久 profile。',
+        '所有 HTTP 请求统一走 scripts/lib/http.mjs 的超时 / UA / 重试封装。'
+      ],
+      children: [
+        {
+          id: 's-main', label: 'fetch.mjs（主管道）', path: 'scripts/fetch.mjs', icon: 'terminal', kind: '管线',
+          meta: '1,115 行',
+          desc: '每小时由 CI 调用的入口。各平台阶段互相隔离，单平台失败不阻断；翻译阶段先探活，401/403 直接中止整轮。',
+          notes: ['CI 参数：--abc 3 --arc 1 --agc 1 --cf 3 --nc 2 --backfill 10 --translate-limit 120。', '--translate-only 用于只补翻译。'],
+          files: [
+            ['updateClistSnapshot()', 'Clist 前 30 天～后 60 天，分页写 data/clist.json'],
+            ['runAtCoder() / runCodeforces() / runNowcoder()', '三平台抓取（CF 走 Playwright）'],
+            ['collectProblems()', '汇总题面与比赛'],
+            ['runTranslate()', 'PDF 整理 → 原文语言判定 → 题面翻译 → 样例说明翻译'],
+            ['runGymPhase()', '子进程调 fetch-cf-gyms，再并入 gym 翻译'],
+            ['writeCiLog()', '写 data/ci-log.json 供 /ci 消费']
+          ]
+        },
+        {
+          id: 's-gym', label: 'fetch-cf-gyms.mjs', path: 'scripts/fetch-cf-gyms.mjs', icon: 'globe', kind: '管线',
+          meta: '2,280 行 · 仓库最大文件',
+          desc: 'CF Gym 的完整性契约：列表全扫 → ID 区间逐个探测（隐藏 gym 也入库）→ 题面以 gym 页链接为权威集合并集 → 失败进重试账本 → verify 枚举缺漏。',
+          notes: ['改之前先读文件头 60 行注释。', '--mode problems / verify / status / attachments；每分片必须用独立浏览器 profile。'],
+          files: [
+            ['--mode 默认', '增量：列表前 3 页 + ID 补扫 + 题面，38 分钟预算'],
+            ['--mode problems', '只跑题面 + 每轮推 200 个老 ID 补扫'],
+            ['--mode verify', '完整性校验，缺漏退出码 1，可 --repair 回填'],
+            ['--mode attachments', '整场题册 PDF 拆分、多模态整理与翻译'],
+            ['--title-match / --since', 'ICPC / CCPC 定向回填'],
+            ['--fast-problems', '复用 cookie 的 APIRequestContext 直取题面 HTML']
+          ]
+        },
+        {
+          id: 's-index', label: 'build-index.mjs', path: 'scripts/build-index.mjs', icon: 'database', kind: '管线',
+          meta: '索引重建',
+          desc: '按 lib/platforms.js 的五平台口径汇总比赛与题面，生成 data/index.json。内容未变时沿用旧 generatedAt，避免空提交。',
+          notes: ['两种构建与 npm run index 都会写 data/index.json；有未提交改动时用隔离副本构建。'],
+          files: [
+            ['stats', '全站与分平台统计（题目 / 比赛 / 已翻译）'],
+            ['problems', '全量题目摘要'],
+            ['recentContests / recentProblems', '最近比赛与最近抓取（最多 200 条）']
+          ]
+        },
+        {
+          id: 's-lib', label: 'scripts/lib/', path: 'scripts/lib/', icon: 'folder', kind: '管线',
+          meta: '20 个模块',
+          desc: '可复用的抓取与翻译模块：平台解析、HTML→Markdown、LLM 调用、PDF 处理、CI 日志与原子写盘。',
+          notes: ['html2md 必须保留 <script type="math/tex"> 里的 TeX 原文，并跳过 MathJax 渲染副产物。'],
+          files: [
+            ['atcoder.mjs / cf.mjs / nowcoder.mjs / luogu.mjs', '四平台页面解析'],
+            ['http.mjs / cf.mjs', 'HTTP 封装与 Cloudflare 风暴熔断'],
+            ['html2md.mjs', 'CF 题面 HTML → Markdown，处理 MathJax'],
+            ['llm.mjs / translate.mjs', 'LLM 调用、围栏回填、翻译系统提示词'],
+            ['pdf-statement.mjs / gym-pdf-split.mjs / gym-attachments.mjs', 'PDF 提字、拆页与多模态整理'],
+            ['source-lang-fix.mjs', '原文语言前置判定与稳定标记'],
+            ['contest-merge.mjs / store.mjs / util.mjs', '比赛合并、原子写 JSON、通用工具'],
+            ['ci-log.mjs', '写 data/ci-log.json']
+          ]
+        },
+        {
+          id: 's-maintain', label: '维护与修复', path: 'scripts/{repair,normalize,…}', icon: 'test-tube', kind: '维护',
+          meta: '约 12 个脚本',
+          desc: '存量数据修复、题号归一、重译、审计与私有化打包。它们都有 dry-run 或 stats 模式，改数据前先看报告。',
+          notes: ['repair-statement-math.mjs 只改 statementMd，绝不覆盖 statementZhMd。', 'normalize-problem-ids.mjs 幂等，可反复跑。'],
+          files: [
+            ['repair-statement-math.mjs', '重抓脏题面（持久 Chrome profile）'],
+            ['normalize-problem-ids.mjs', '题号 / 文件名归一（Windows 安全字符集）'],
+            ['retranslate-statements.mjs / backfill-all.mjs', '批量重译与回填'],
+            ['format-pdf-statements.mjs', '历史 PDF 题面整理'],
+            ['audit-statement-render.mjs', '全库题面渲染体检（只降不升）'],
+            ['private-vault.mjs', '私有化打包 / 校验 / 解密检查'],
+            ['pack-extension.mjs', '校验全平台对齐并打包扩展；--store 生成 Edge 商店包（剥离 localhost、合规扫描）'],
+            ['fetch-runtime.mjs', '下载浏览器编译器 wasm 运行时'],
+            ['capture-guide.mjs', '教程截图'],
+            ['fetch-luogu.mjs / nowcoder-history.mjs / refetch-nowcoder.mjs', '洛谷与牛客补库'],
+            ['run-icpc-gyms-loop.sh / translate-web.py / cf_gyms_ui.py', '长跑监督、网页翻译与本地 UI']
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'data', label: 'data', path: 'data/', icon: 'database', kind: '数据快照',
+      meta: '32,855 文件 · 约 215 MB',
+      tags: ['JSON', '只读', '随部署发布'],
+      desc: '全站数据的唯一来源，随仓库与构建产物发布。运行时只读；任何修复都通过脚本完成，不手改大 JSON。',
+      notes: [
+        'index.json（7.4 MB）是题库索引与统计来源；每题另有独立文件。',
+        '机器本地状态（.attempts.json / .backfill-state.json / .live*.json）与 PDF 原件不入库。',
+        '私有化目录只有明文索引与 AES-GCM 密文，构建期与服务端都不解密。'
+      ],
+      children: [
+        {
+          id: 'd-index', label: 'index.json', path: 'data/index.json', icon: 'database', kind: '索引',
+          meta: '7.4 MB',
+          desc: '全量题目摘要、比赛统计、最近更新与生成时间。题库首屏、API 与静态参数都从这里出发。',
+          notes: ['按 mtimeMs:size 缓存；客户端只拿摘要，不拿完整题面。'],
+          files: [
+            ['stats', '32,838 题 / 6,510 场 / 32,792 已翻译'],
+            ['problems', '全量摘要（id、平台、标题、标签、难度…）'],
+            ['recentContests / recentProblems', '最近比赛 / 最近抓取的题目'],
+            ['generatedAt', '内容未变时沿用旧值，避免空 data 提交']
+          ]
+        },
+        {
+          id: 'd-plat', label: '五平台目录', path: 'data/{atcoder,codeforces,cf-gyms,nowcoder,luogu}/', icon: 'folder', kind: '数据',
+          meta: '每题一个 JSON',
+          desc: '每个平台一份 contests.json 加 problems/ 目录。题目记录含中英题面、样例、限制、标签、难度与复用关系。',
+          notes: ['cf-gyms 的 reuseOf 指向 CF 原题，渲染时合并原题面。', '洛谷由独立工作流增量更新。'],
+          files: [
+            ['atcoder/', '3,056 题 / 797 场（17 MB）'],
+            ['codeforces/', '12,716 题 / 2,007 场（87 MB，最大）'],
+            ['cf-gyms/', '4,726 题 / 2,023 场（37 MB）'],
+            ['nowcoder/', '8,479 题 / 1,424 场（42 MB）'],
+            ['luogu/', '3,861 题 / 259 场（23 MB）'],
+            ['<platform>/contests.json', '场次元数据：开始时间、时长、题单'],
+            ['<platform>/problems/<id>.json', '单题完整记录']
+          ]
+        },
+        {
+          id: 'd-private', label: 'private/', path: 'data/private/', icon: 'shield', kind: '数据',
+          meta: 'vault.json + vault/*.json',
+          desc: '私有化平台的明文索引与密文信封。索引只保留场次名与体积，题名、题面、样例、图片都在密文里。',
+          notes: ['密码不落仓库；打包用 scripts/private-vault.mjs，可经 VAULT_PASSWORD 注入。'],
+          files: [
+            ['vault.json', '明文索引：id / 场次名 / 体积 / 时间'],
+            ['vault/<id>.json', 'AES-GCM 信封：PBKDF2 310,000 次 + 盐 + IV + tag']
+          ]
+        },
+        {
+          id: 'd-logs', label: 'clist.json · ci-log.json', path: 'data/{clist,ci-log}.json', icon: 'workflow', kind: '数据',
+          meta: '96 KB + 1.3 MB',
+          desc: 'Clist 比赛日程快照与 CI 抓取日志。日历直接在本地筛选快照；/ci 页用日志补充主抓取产出。',
+          notes: ['/api/contests/clist 只读快照，不访问上游；失败时保留旧快照。'],
+          files: [
+            ['clist.json', '前 30 天～后 60 天的比赛日程'],
+            ['ci-log.json', '抓取轮次、AI 调用、错误摘要']
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'extensions', label: 'extensions', path: 'extensions/', icon: 'puzzle', kind: '浏览器扩展',
+      meta: '16 文件 · 1,364 行',
+      tags: ['Manifest V3', 'Edge / Chrome', '白名单原语'],
+      desc: 'AC 题库原站联动扩展（ac-bridge，v2.0.0）。它只负责让内嵌原站网页可用、同步登录态、填入代码与提交，不包含任何 OJ 业务解析。',
+      notes: [
+        '扩展包只有固定原语：FETCH、FILL_FRAME、FRAME_SNAPSHOT、SYNC_COOKIES、CONFIGURE_FRAME；平台规则变更只改网页端 lib/origin-adapters/。',
+        'manifest.json、src/config.js 与 lib/origin-bridge.mjs 的 LATEST_EXTENSION_VERSION 三端版本必须一致。',
+        '打包：npm run ext:pack 输出 public/downloads/ac-bridge-extension.zip；ext:pack:store 生成商店合规包到 dist/edge-store/。',
+        '绝不执行远程代码、绝不自动绕过验证码；CF Gym 与 CF 共用域名，按 /gym/ 路径区分。'
+      ],
+      files: [
+        ['manifest.json', 'MV3 清单：权限、host_permissions、DNR 规则、内容脚本'],
+        ['src/background.js', 'Service Worker：扩展原语、Cookie 同步、提交与判题轮询'],
+        ['src/config.js', 'PLATFORM_SPECS、DEFAULT_EXT_SETTINGS、STORE_BUILD（版本对齐锚点）'],
+        ['src/content-site.js', '在 ac.yslsy.top 页面上桥接 postMessage（HELLO / READY）'],
+        ['src/content-origin.js', '在原站 iframe 内执行填码、读取状态等固定动作'],
+        ['src/cookies.js', 'Cookie SameSite=None; Secure 兼容同步（用户主动开启）'],
+        ['rules/frame-headers.json', 'DNR：仅对本站发起的 sub_frame 移除防嵌入头'],
+        ['popup.html / popup.js / options.html / options.js', '扩展弹窗与选项页'],
+        ['icons/ (16 / 48 / 128)', '扩展图标'],
+        ['README.md / EDGE_STORE_LISTING.md', '安装说明与商店上架文案']
+      ]
+    },
+
+    {
+      id: 'test', label: 'test', path: 'test/', icon: 'test-tube', kind: '测试',
+      meta: '104 文件 · 82 个单测 · 9,436 行',
+      tags: ['node:test', 'node:assert/strict', '纯逻辑'],
+      desc: '纯逻辑单元测试。涉及存储、文件或网络时用注入或内存模拟；E2E 不在这里。',
+      notes: [
+        'package.json 保留显式 glob：npm test = node --test "test/*.test.mjs"，裸 node --test 会误收脚本。',
+        'test/ 内只允许 *.test.mjs；e2e/ 文件名不得含 test / spec。',
+        '三个守卫测试（命名、SW、发现规则）曾让 CI 连红，改动测试结构前先看它们。'
+      ],
+      files: [
+        ['guard-test-discovery.test.mjs', '文件命名与 glob 守卫'],
+        ['sw-build-guard.test.mjs', 'SW 源码语法与禁反引号'],
+        ['error-classify.test.mjs', '旧缓存错误识别'],
+        ['origin-bridge.test.mjs', '扩展 / 平台 / 版本五处对齐守卫'],
+        ['origin-captcha.test.mjs', '人机验证状态判定（只展示不绕过）'],
+        ['security-and-query.test.mjs', '代理白名单、限流与查询'],
+        ['render-math-salvage.test.mjs / cf-mathjax.test.mjs', '数学渲染与抓取解析回归'],
+        ['atcoder-statement.test.mjs / luogu-statement.test.mjs', '题面解析版式回归'],
+        ['problem-id.test.mjs', '题号归一与文件名安全'],
+        ['contest-pdf-layout.test.mjs / pdf-images.test.mjs', '导出排版与 PDF 写入'],
+        ['ide-*.test.mjs（9 个）', '文件操作、标签、绑定、快捷键、目录合并'],
+        ['chat-*.test.mjs / ai-*.test.mjs', 'Worker 编排、Agent 协议、服务商配置'],
+        ['home-grid.test.mjs / sim-contest.test.mjs', '首页布局与模拟赛纯逻辑'],
+        ['fixtures/', '22 个抓取 / PDF 样本，供回归解析']
+      ]
+    },
+
+    {
+      id: 'e2e', label: 'e2e', path: 'e2e/', icon: 'globe', kind: '浏览器回归',
+      meta: '24 脚本 · 3,663 行',
+      tags: ['Playwright 1.63', 'BASE_URL'],
+      desc: '真实浏览器回归。先启动本地服务，再按改动选跑；默认访问 http://127.0.0.1:3000，可用 BASE_URL 指定端口。',
+      notes: ['e2e 目录名与文件名刻意避开 test / spec，防止被 npm test 的 glob 误收。', 'macOS 上多选要用 Meta，Control+click 会触发系统右键。'],
+      files: [
+        ['problems-browser.js / mobile-layout.js', '题库与移动端布局'],
+        ['origin-embed.js / origin-embed-platforms.js', '默认无 iframe、点提交后出现、五平台内嵌与填码'],
+        ['simulator-flow.js / contest-export.js', '模拟赛流程与导出下载'],
+        ['ide-file-operations.js / ide-workspace-v3.js', '文件多选与树布局'],
+        ['ide-shortcuts.js / ide-tabs.js / ide-persistence.js', '快捷键、标签与持久化'],
+        ['problem-ide-layout.js / markdown-split.js', '题目页 IDE 分栏与 Markdown 分屏'],
+        ['home-widget-grid.js / home-presets-visual.js', '首页网格与预设'],
+        ['chat-background.js / ai-agent-mode.js', '后台流式回复与 Agent 沙盒'],
+        ['private-unlock.js / translation-style.js', '私有化解锁与译文样式'],
+        ['pdf-statement-svg.js / ide-v2-visual.js', 'PDF 配图与 IDE 视觉回归']
+      ]
+    },
+
+    {
+      id: 'docs', label: 'docs · public', path: 'docs/ + public/', icon: 'book', kind: '文档与资源',
+      meta: '26 + 34 文件',
+      tags: ['GUIDE', '截图', 'WASM', '扩展包'],
+      desc: '用户教程与静态资源。docs/GUIDE.md 与 lib/guide-docs.js 是同一份教程的两个出口；public 放编译器 worker、图标与扩展下载包。',
+      notes: ['功能 / 布局变更必须同步两处教程，并重跑 scripts/capture-guide.mjs 核对截图。'],
+      files: [
+        ['docs/GUIDE.md', '用户教程源文档'],
+        ['docs/images/guide/（25 张）', '教程截图，与 public/images/guide 对应'],
+        ['public/compiler-js/', 'C++ / Python wasm worker 与 shared bridge'],
+        ['public/downloads/ac-bridge-extension.zip', '原站联动扩展安装包（npm run ext:pack 生成）'],
+        ['public/icons/', 'PWA 图标（192 / 512 / maskable / apple-touch）'],
+        ['public/images/guide/', '站内教程图片副本']
+      ]
+    },
+
+    {
+      id: 'workflows', label: '.github/workflows', path: '.github/workflows/', icon: 'workflow', kind: 'CI',
+      meta: '6 个工作流',
+      tags: ['Actions', 'cron', 'Vercel'],
+      desc: '仓库的自动化：每小时抓取、每日补库、代码验证与日志归档。工作流参数是管线预算的权威口径。',
+      notes: ['数据提交的 [skip ci] 只跳过 GitHub Actions，Vercel 仍会构建新快照。', '只存数据 / 日志的分支要禁用 Vercel 部署，别指望提交信息标记。'],
+      files: [
+        ['fetch.yml', '每小时 :23，抓取 + 翻译 + gym 尾阶段，65 分钟上限'],
+        ['fetch-cf-gyms.yml', '每日 gym 题面 / ID 补扫，verify 仅告警'],
+        ['fetch-luogu.yml', '每日洛谷增量'],
+        ['nowcoder-history.yml', '每日牛客历史场次补库'],
+        ['ci.yml', 'main 与 PR：npm ci → npm test → npm run build'],
+        ['archive-logs.yml', '作业日志归档到 ci-logs 孤儿分支']
+      ]
+    },
+
+    {
+      id: 'root', label: '根配置', path: './', icon: 'package', kind: '配置',
+      meta: 'package · next · vercel · AGENTS',
+      tags: ['Node 22', 'Vercel', '@/* 别名'],
+      desc: '工程入口与约定文档。next.config.mjs 声明数据文件追踪与全站安全响应头；AGENTS.md 是开发前必读的约束汇总。',
+      notes: ['新增读 data/ 的路由必须同步 outputFileTracingIncludes。', 'COOP / COEP 不能删：编译器交互运行依赖 SharedArrayBuffer。', 'AGENTS.md 的陷阱清单每条都付过真实修复成本。'],
+      files: [
+        ['package.json', '脚本与依赖；npm test 显式 glob；ext:pack / ext:pack:store 打包扩展'],
+        ['next.config.mjs', '数据追踪、构建号响应头、COOP/COEP'],
+        ['vercel.json', '仅 [vercel skip] 跳过部署；ci-logs 分支禁用部署'],
+        ['jsconfig.json', '@/* → ./* 路径别名'],
+        ['postcss.config.mjs', 'Tailwind 4 PostCSS 插件'],
+        ['.nvmrc / .env.example', 'Node 22 与占位环境变量（绝不放假 Key）'],
+        ['AGENTS.md', '架构地图、原站内嵌硬约束、陷阱清单与任务手册'],
+        ['README.md', '面向使用者的功能、部署与数据来源'],
+        ['FIX / OPTIMIZATION / PLAN / TEST 报告', '历史审查与优化记录（只增不改结论）']
+      ]
+    }
+  ];
+
+  /* ---- 真实文件夹路径（按磁盘上的实际目录组织） ---- */
+  var REAL_META = {
+    './': '33,760 文件 · 204.5 MB',
+    'app/': '41 文件 · 125 KB',
+    'app/ac-build.json/': '1 文件 · 711 B',
+    'app/ac-version.json/': '1 文件 · 614 B',
+    'app/offline-manifest.json/': '1 文件 · 1 KB',
+    'app/sw.js/': '1 文件 · 823 B',
+    'app/api/': '9 文件 · 13 KB',
+    'app/api/ai/': '1 文件 · 205 B',
+    'app/api/ai/proxy/': '1 文件 · 205 B',
+    'app/api/ci/': '1 文件 · 2 KB',
+    'app/api/ci/jobs/': '1 文件 · 2 KB',
+    'app/api/ci/jobs/[id]/': '1 文件 · 2 KB',
+    'app/api/ci/jobs/[id]/log/': '1 文件 · 2 KB',
+    'app/api/contests/': '1 文件 · 893 B',
+    'app/api/contests/clist/': '1 文件 · 893 B',
+    'app/api/home/': '1 文件 · 268 B',
+    'app/api/img/': '1 文件 · 3 KB',
+    'app/api/mt/': '1 文件 · 3 KB',
+    'app/api/mt/[channel]/': '1 文件 · 3 KB',
+    'app/api/problems/': '2 文件 · 1 KB',
+    'app/api/problems/[platform]/': '1 文件 · 689 B',
+    'app/api/problems/[platform]/[problemId]/': '1 文件 · 689 B',
+    'app/api/simulator/': '1 文件 · 2 KB',
+    'app/api/simulator/problems/': '1 文件 · 2 KB',
+    'app/calendar/': '1 文件 · 664 B',
+    'app/ci/': '1 文件 · 2 KB',
+    'app/contests/': '7 文件 · 6 KB',
+    'app/contests/[platform]/': '1 文件 · 1 KB',
+    'app/contests/[platform]/[contestId]/': '1 文件 · 1 KB',
+    'app/contests/private/': '3 文件 · 3 KB',
+    'app/contests/private/[contestId]/': '2 文件 · 2 KB',
+    'app/contests/private/[contestId]/problems/': '1 文件 · 1 KB',
+    'app/contests/private/[contestId]/problems/[index]/': '1 文件 · 1 KB',
+    'app/contests/sim/': '2 文件 · 1 KB',
+    'app/contests/sim/[contestId]/': '2 文件 · 1 KB',
+    'app/contests/sim/[contestId]/problems/': '1 文件 · 362 B',
+    'app/contests/sim/[contestId]/problems/[number]/': '1 文件 · 362 B',
+    'app/guide/': '2 文件 · 9 KB',
+    'app/guide/[slug]/': '1 文件 · 9 KB',
+    'app/history/': '1 文件 · 669 B',
+    'app/ide/': '1 文件 · 1 KB',
+    'app/privacy/': '1 文件 · 8 KB',
+    'app/privacy/extension/': '1 文件 · 8 KB',
+    'app/private/': '1 文件 · 1 KB',
+    'app/private/vault/': '1 文件 · 1 KB',
+    'app/private/vault/[file]/': '1 文件 · 1 KB',
+    'app/problems/': '2 文件 · 14 KB',
+    'app/problems/[platform]/': '1 文件 · 13 KB',
+    'app/problems/[platform]/[problemId]/': '1 文件 · 13 KB',
+    'app/settings/': '2 文件 · 9 KB',
+    'app/simulator/': '1 文件 · 176 B',
+    'components/': '96 文件 · 1.0 MB',
+    'components/calendar/': '1 文件 · 13 KB',
+    'components/chat/': '2 文件 · 36 KB',
+    'components/ci/': '4 文件 · 46 KB',
+    'components/compiler/': '5 文件 · 172 KB',
+    'components/guide/': '1 文件 · 9 KB',
+    'components/history/': '1 文件 · 10 KB',
+    'components/home/': '4 文件 · 36 KB',
+    'components/ide/': '17 文件 · 250 KB',
+    'components/origin/': '1 文件 · 41 KB',
+    'components/private/': '7 文件 · 38 KB',
+    'components/settings/': '12 文件 · 140 KB',
+    'components/simulator/': '4 文件 · 32 KB',
+    'components/ui/': '8 文件 · 14 KB',
+    'lib/': '122 文件 · 984 KB',
+    'lib/ai/': '7 文件 · 63 KB',
+    'lib/compiler/': '12 文件 · 146 KB',
+    'lib/origin-adapters/': '7 文件 · 40 KB',
+    'lib/pwa/': '1 文件 · 27 KB',
+    'scripts/': '39 文件 · 713 KB',
+    'scripts/lib/': '20 文件 · 192 KB',
+    'data/': '33,155 文件 · 155.1 MB',
+    'data/atcoder/': '3,057 文件 · 11.8 MB',
+    'data/atcoder/problems/': '3,056 文件 · 11.5 MB',
+    'data/codeforces/': '12,724 文件 · 61.3 MB',
+    'data/codeforces/problems/': '12,723 文件 · 60.5 MB',
+    'data/cf-gyms/': '5,014 文件 · 28.7 MB',
+    'data/cf-gyms/problems/': '5,012 文件 · 27.5 MB',
+    'data/luogu/': '3,863 文件 · 16.1 MB',
+    'data/luogu/problems/': '3,861 文件 · 16.0 MB',
+    'data/nowcoder/': '8,490 文件 · 27.5 MB',
+    'data/nowcoder/problems/': '8,486 文件 · 26.8 MB',
+    'data/private/': '2 文件 · 475 KB',
+    'data/private/vault/': '1 文件 · 474 KB',
+    'test/': '104 文件 · 718 KB',
+    'test/fixtures/': '22 文件 · 315 KB',
+    'e2e/': '24 文件 · 178 KB',
+    'extensions/': '16 文件 · 64 KB',
+    'extensions/ac-bridge/': '16 文件 · 64 KB',
+    'extensions/ac-bridge/icons/': '3 文件 · 2 KB',
+    'extensions/ac-bridge/rules/': '1 文件 · 972 B',
+    'extensions/ac-bridge/src/': '5 文件 · 41 KB',
+    'docs/': '27 文件 · 11.3 MB',
+    'docs/images/': '26 文件 · 11.2 MB',
+    'docs/images/guide/': '26 文件 · 11.2 MB',
+    'public/': '35 文件 · 11.9 MB',
+    'public/compiler-js/': '4 文件 · 77 KB',
+    'public/downloads/': '1 文件 · 26 KB',
+    'public/icons/': '4 文件 · 549 KB',
+    'public/images/': '26 文件 · 11.2 MB',
+    'public/images/guide/': '26 文件 · 11.2 MB',
+    'gui-test-screenshots/': '76 文件 · 22.2 MB',
+    'gui-test-screenshots/2026-11-11/': '50 文件 · 16.1 MB',
+    '.github/': '6 文件 · 24 KB',
+    '.github/workflows/': '6 文件 · 24 KB'
+  };
+
+  /* [真实路径, 类型, 作用, 代表文件?, 注意点?] */
+  var REAL_DIRS = [
+    ['app/', '路由根目录', 'Next.js App Router 的根目录：目录结构就是 URL。页面、API、错误边界与 PWA 端点都在这里，服务端负责读 data/ 并预渲染。', [
+      ['layout.jsx', '根布局：主题引导、百度统计源码标签、ac-build meta'],
+      ['page.jsx', '首页仪表盘（getHomeData → HomeDashboard）'],
+      ['error.jsx / global-error.jsx', '错误归类与旧缓存自愈'],
+      ['not-found.jsx', '404 页面'],
+      ['globals.css / translation-style.css', 'Tailwind 4 全局样式与译文视觉库'],
+      ['manifest.js', 'PWA manifest']
+    ], ['19 个 page.jsx、14 个 route.js；静态段优先于动态段。']],
+    ['app/ac-build.json/', 'PWA 端点', '预渲染端点 /ac-build.json 的路由文件夹，内部只有 route.js。Service Worker 用它探测线上构建号。', [['route.js', '输出 build-id.mjs 的构建号']]],
+    ['app/ac-version.json/', 'PWA 端点', '预渲染端点 /ac-version.json，供版本更新弹窗比对线上版本。', [['route.js', '输出 APP_VERSION']]],
+    ['app/offline-manifest.json/', 'PWA 端点', '预渲染离线清单 /offline-manifest.json，告诉 SW 预缓存哪些路由。', [['route.js', '生成离线路由清单']]],
+    ['app/sw.js/', 'PWA 端点', '预渲染 /sw.js 的路由文件夹：注入构建时间与 commit SHA 后输出 Service Worker。', [['route.js', '注入 __AC_SW_VERSION__']]],
+    ['app/api/', 'API 根目录', '服务端接口根目录：题库、单题、首页、AI / MT / 图片代理、CI 日志、Clist 兼容、模拟赛核验。', [['problems/', '题库与单题'], ['ai/proxy/', 'AI 转发'], ['mt/[channel]/', '机翻转发']], ['SW 对 /api/ 一律直连不缓存。']],
+    ['app/api/ai/', 'API 分组', 'AI 相关接口的目录分组。', [['proxy/', '唯一的 AI 转发路由']]],
+    ['app/api/ai/proxy/', 'API 端点', 'POST /api/ai/proxy：AI 接口转发，同源校验、域名白名单、DNS 钉死、SSE 透传。', [['route.js', 'lib/ai-proxy.mjs + secure-proxy.mjs']]],
+    ['app/api/ci/', 'API 分组', 'CI 日志接口的目录分组。', [['jobs/', '按作业读取日志']]],
+    ['app/api/ci/jobs/', 'API 分组', 'Actions 作业相关路径。', [['[id]/', '单个作业']]],
+    ['app/api/ci/jobs/[id]/', 'API 分组', '单个作业的动态段。', [['log/', '日志端点']]],
+    ['app/api/ci/jobs/[id]/log/', 'API 端点', 'GET /api/ci/jobs/[id]/log：读取 Actions 作业日志，优先匿名读文件。', [['route.js', 'ci-job-log.mjs']]],
+    ['app/api/contests/', 'API 分组', '比赛相关接口分组（仅兼容用的 Clist 快照）。', [['clist/', 'Clist 只读接口']]],
+    ['app/api/contests/clist/', 'API 端点', 'GET /api/contests/clist：只读 data/clist.json，不访问上游。', [['route.js', 'clist-snapshot.mjs']]],
+    ['app/api/home/', 'API 端点', 'GET /api/home：首页构建期数据，设置页实时预览也调用它。', [['route.js', 'home-data.js']]],
+    ['app/api/img/', 'API 端点', 'GET /api/img?url=：题面图片同源代理，只放行题库图床域名、HTTPS 与 8MB 以内。', [['route.js', 'image-proxy.mjs']]],
+    ['app/api/mt/', 'API 分组', '浏览器机翻接口分组。', [['[channel]/', '四渠道动态段']]],
+    ['app/api/mt/[channel]/', 'API 端点', 'POST /api/mt/[channel]：deepl / youdao / caiyun / iflyrec 转发，带串行与限流。', [['route.js', 'lib/mt-protect.js']]],
+    ['app/api/problems/', 'API 端点', 'GET /api/problems：题库分页查询，与列表首屏共用 queryProblems。', [['route.js', '题库分页查询（queryProblems）'], ['[platform]/', '单题动态段']]],
+    ['app/api/problems/[platform]/', 'API 分组', '单题接口的平台动态段。', [['[problemId]/', '题号动态段']]],
+    ['app/api/problems/[platform]/[problemId]/', 'API 端点', 'GET 单题题面，合并 cf-gyms 的 reuseOf 原题。', [['route.js', 'getProblemWithReuse']]],
+    ['app/api/simulator/', 'API 分组', '模拟赛接口分组。', [['problems/', '题单核验']]],
+    ['app/api/simulator/problems/', 'API 端点', 'POST 模拟赛题单核验，返回抓取 / 翻译 / 评级状态与 startTime。', [['route.js', 'lib/sim-contest.mjs']]],
+    ['app/calendar/', '页面路由', '/calendar 比赛日历：读取构建期 Clist 快照，在本地筛选。', [['page.jsx', 'CalendarView']]],
+    ['app/ci/', '页面路由', '/ci 仓库 Actions 仪表盘，ISR 5 分钟；展开时读取 jobs / steps。', [['page.jsx', 'CiDashboard']]],
+    ['app/contests/', '路由分组', '比赛相关页面根目录：列表、正式赛详情、私有化、模拟赛。', [['page.jsx', '比赛列表'], ['[platform]/', '正式赛详情'], ['private/', '私有化'], ['sim/', '模拟赛']]],
+    ['app/contests/[platform]/', '动态段', '比赛平台动态段。', [['[contestId]/', '具体场次']]],
+    ['app/contests/[platform]/[contestId]/', '页面路由', '/contests/<平台>/<比赛>：比赛详情、题目清单与整场导出（按需 SSG）。', [['page.jsx', 'ContestDetailsView']]],
+    ['app/contests/private/', '页面路由', '私有化平台入口与解锁后的题单、题面。', [['page.jsx', 'PrivateHub'], ['[contestId]/', '场次与题面']]],
+    ['app/contests/private/[contestId]/', '动态段', '单个私有化场次：解锁后的题单（SSG）。', [['page.jsx', 'PrivateContestView']]],
+    ['app/contests/private/[contestId]/problems/', '动态段', '私有化题面分组。', [['[index]/', '按题号切题']]],
+    ['app/contests/private/[contestId]/problems/[index]/', '页面路由', '浏览器内解密后渲染的私有化题面（强制动态，必须 offlineOnly）。', [['page.jsx', 'PrivateProblemView']]],
+    ['app/contests/sim/', '页面路由', '自定义模拟赛：详情与专属题面。', [['[contestId]/', '比赛与题面路径']]],
+    ['app/contests/sim/[contestId]/', '动态段', '模拟赛详情、题单与统计，分享数据在 #data= 中。', [['page.jsx', 'SimulatorContestView']]],
+    ['app/contests/sim/[contestId]/problems/', '动态段', '模拟赛题面分组。', [['[number]/', '题单序号']]],
+    ['app/contests/sim/[contestId]/problems/[number]/', '页面路由', '模拟赛专属题面，按题单序号切题并共用比赛计时。', [['page.jsx', 'SimulatorProblemView']]],
+    ['app/guide/', '页面路由', '/guide 教程中心，内容唯一来源是 lib/guide-docs.js。', [['page.jsx', 'GuideHub'], ['[slug]/', '单篇教程']]],
+    ['app/guide/[slug]/', '动态段', '/guide/<slug> 单篇教程（SSG）。', [['page.jsx', '按 slug 渲染教程']]],
+    ['app/history/', '页面路由', '/history 浏览历史，读取本机 IndexedDB / localStorage。', [['page.jsx', 'HistoryList']]],
+    ['app/ide/', '页面路由', '/ide 独立 IDE 工作台，铺满视口；题目页内嵌复用同一套组件。', [['page.jsx', 'IdePage']]],
+    ['app/privacy/', '合规页面', '扩展商店上架所需的合规页面根目录。', [['extension/', '扩展隐私政策']]],
+    ['app/privacy/extension/', '页面路由', '/privacy/extension：原站联动扩展的隐私政策与权限说明。', [['page.jsx', '逐条解释 DNR / cookies / scripting']]],
+    ['app/private/', '路由分组', '私有化密文端点根目录（不在 /api 下，便于 SW 页面缓存）。', [['vault/', '密文信封']]],
+    ['app/private/vault/', '路由分组', '密文端点 /private/vault/* 的上层目录。', [['[file]/', '按文件名取密文']]],
+    ['app/private/vault/[file]/', '预渲染端点', '/private/vault/<id>.json：返回服务端也不解密的密文信封。', [['route.js', 'private-data.mjs + CDN 缓存']]],
+    ['app/problems/', '页面路由', '题库列表与题目详情的根目录。', [['page.jsx', 'ProblemsBrowser'], ['[platform]/', '平台与题号']]],
+    ['app/problems/[platform]/', '动态段', '题目平台动态段。', [['[problemId]/', '具体题目']]],
+    ['app/problems/[platform]/[problemId]/', '页面路由', '题目详情（按需 SSG）：题面、样例、IDE、AI 浮窗与底部原站内嵌。', [['page.jsx', 'ProblemViewShell · ProblemIde · OriginPanel']]],
+    ['app/settings/', '页面路由', '/settings 六分区单页设置中心（layout 强制单页）。', [['layout.jsx', '设置页布局'], ['page.jsx', '分区切换与导入导出']]],
+    ['app/simulator/', '页面路由', '/simulator 本地模拟赛管理：列表、搜索分页、新建编辑与导入导出。', [['page.jsx', 'Simulator']]],
+
+    ['components/', '组件根目录', '可复用 React 组件根目录：按领域分 13 个子目录，根级文件是跨页面通用件（顶栏、题目渲染、列表页、导出按钮等）。', [
+      ['SiteHeader.jsx / NavigationProgress.jsx', '顶栏与站内跳转进度'],
+      ['ProblemViewShell.jsx / ProblemStatementViewer.jsx', '题目页外壳与题面查看器'],
+      ['StatementBody.jsx / SamplesSection.jsx', '题面渲染与样例'],
+      ['ProblemsBrowser.jsx / ContestsBrowser.jsx', '题库与比赛列表'],
+      ['ContestDetailsView.jsx / ContestExportButton.jsx', '比赛详情与整场导出'],
+      ['PwaRegister.jsx / BaiduAnalytics.jsx', 'SW 注册与统计补报']
+    ], ['唯一编辑器实现是 compiler/CodeEditor.jsx，三处入口共用。']],
+    ['components/calendar/', '组件分组', '/calendar 的日历视图与筛选。', [['CalendarView.jsx', '月 / 周视图']]],
+    ['components/chat/', '组件分组', 'AI 悬浮入口与对话面板。', [['AiFab.jsx', '懒加载入口'], ['ChatPanel.jsx', '消息流 / Agent / 模型下拉']]],
+    ['components/ci/', '组件分组', '/ci 仪表盘、作业列表、日志与图表。', [['CiDashboard.jsx', '工作流总览'], ['RunJobs.jsx / JobOutput.jsx', '作业与日志'], ['charts.jsx', '用量图表']]],
+    ['components/compiler/', '组件分组', '题目页悬浮编译器与唯一 Monaco 编辑器。', [['CompilerDock.jsx', '悬浮编译器'], ['CodeEditor.jsx', '补全 / 格式化 / AI ghost'], ['CodeKeyboard.jsx', '移动端键盘']]],
+    ['components/guide/', '组件分组', '/guide 教程中心的视图。', [['GuideHub.jsx', '目录、分级与搜索']]],
+    ['components/history/', '组件分组', '/history 浏览历史表格。', [['HistoryList.jsx', '固定列宽的历史表']]],
+    ['components/home/', '组件分组', '首页仪表盘、可视组件、实时预览与网格适配。', [['HomeDashboard.jsx', '首页与预览共用'], ['HomeWidgets.jsx', '组件实现'], ['widget-grid.js', '网格 / 瀑布流']]],
+    ['components/ide/', '组件分组', '独立 /ide 与题目页内嵌 IDE 的全部界面。', [['IdePage.jsx', '工作台总装'], ['FileManager.jsx', '文件树'], ['TabList.jsx', '标签栏'], ['MarkdownEditor.jsx', 'Markdown 三模式'], ['ProblemIde.jsx', '题目页嵌入']]],
+    ['components/origin/', '组件分组', '原站完整网页的内嵌面板与一键提交入口。', [['OriginPanel.jsx', '默认不加载 iframe；扩展探测 / 填码 / 提交 / 判题']]],
+    ['components/private/', '组件分组', '私有化入口、解锁卡、题单与题面。', [['PrivateHub.jsx', '场次入口'], ['VaultUnlock.jsx', '解锁卡'], ['useAutoUnlock.js', 'URL → 本机 → 解锁卡']]],
+    ['components/settings/', '组件分组', '设置中心六个分区的表单组件。', [['AppearanceSection.jsx', '外观'], ['TranslationSection.jsx', '阅读 / 翻译'], ['AiProviderSection.jsx', 'AI 服务商'], ['DataCleanupSection.jsx', '数据清理']]],
+    ['components/simulator/', '组件分组', '本地模拟赛列表、详情、题面与计时。', [['Simulator.jsx', '比赛管理'], ['SimTimer.jsx', '计时器'], ['useSimContest.js', '状态同步']]],
+    ['components/ui/', '组件分组', 'shadcn/ui Nova 风格基础控件与全局浮层。', [['button.jsx / card.jsx / input.jsx / select.jsx', '基础控件'], ['badge.jsx / accordion.jsx', '徽章与折叠'], ['ToastHost.jsx / LoadingOverlay.jsx', '全局提示']]],
+
+    ['lib/', '逻辑根目录', '纯逻辑层根目录：数据读取、题面渲染、状态设置、IDE、AI、导出、私有化、原站联动与安全。多数模块 Node / 浏览器同构。', [
+      ['data.js / problem-index.js / problem-query.mjs', '数据与查询'],
+      ['render.js / statement-segments.js', '题面渲染与中英配对'],
+      ['settings-io.js / themes.js', '设置与主题'],
+      ['chat-worker-core.mjs / ai-proxy.mjs', 'AI 编排与代理'],
+      ['contest-pdf.mjs / pdf-images.mjs', '整场导出'],
+      ['private-vault.mjs / origin-bridge.mjs', '私有化与扩展协议']
+    ], ['约 94 个根级 .mjs / .js 模块。']],
+    ['lib/ai/', '组件分组', '浏览器内 AI 补全、FIM 模板、本地模型与用量统计。', [['inlineCompletion.js', '行内补全'], ['fimTemplates.js', 'FIM 提示模板'], ['webllm.js', '本地模型'], ['tokenStats.js', '用量统计']]],
+    ['lib/compiler/', '组件分组', 'wasm 编译器客户端、补全表、运行缓存、主题与样例。', [['cpp-client.js / py-client.js', 'C++ / Python 客户端'], ['completions.js', '静态补全表'], ['runtime-cache.js', '运行时缓存'], ['cp-settings.js', '编译器偏好']]],
+    ['lib/origin-adapters/', '组件分组', '五平台网页端适配器与人机验证判定（扩展只提供原语）。', [['index.mjs', '适配器注册表'], ['atcoder.mjs / codeforces.mjs / nowcoder.mjs / luogu.mjs', '语言 / 提交 / 判题'], ['captcha.mjs', '验证码状态判定'], ['html-utils.mjs', 'HTML 轻量解析']]],
+    ['lib/pwa/', '组件分组', 'Service Worker 源码模板。', [['sw-source.js', '缓存桶、导航版本门卫；内部禁用反引号']]],
+
+    ['scripts/', '脚本根目录', '离线抓取、翻译、索引、扩展打包与维护脚本；只在 Actions 或本机运行，Next.js 运行时不会执行。', [
+      ['fetch.mjs', '主管道'],
+      ['fetch-cf-gyms.mjs', 'Gym 完整性契约'],
+      ['build-index.mjs', '重建 data/index.json'],
+      ['fetch-runtime.mjs', '下载 wasm 运行时'],
+      ['pack-extension.mjs', '打包扩展 / 商店包'],
+      ['private-vault.mjs', '私有化打包与校验']
+    ], ['统一走 scripts/lib/http.mjs；CF 必须 Playwright 真实浏览器。']],
+    ['scripts/lib/', '脚本模块', '抓取与翻译的可复用模块：HTTP、四平台解析、HTML→Markdown、LLM、PDF、日志与原子写盘。', [['atcoder.mjs / cf.mjs / nowcoder.mjs / luogu.mjs', '平台解析'], ['html2md.mjs', 'CF 题面 HTML→Markdown'], ['llm.mjs / translate.mjs', 'LLM 与翻译'], ['pdf-statement.mjs', 'PDF 题面整理'], ['ci-log.mjs', 'CI 日志']]],
+
+    ['data/', '数据根目录', '随部署发布的 JSON 快照：索引、五平台比赛与题面、私有化密文、Clist 日程与 CI 日志。', [
+      ['index.json', '7.4 MB 全站索引与统计'],
+      ['clist.json', '比赛日程快照'],
+      ['ci-log.json', '抓取轮次与 AI 调用日志']
+    ], ['运行时只读；机器本地状态与 PDF 原件不入库。']],
+    ['data/atcoder/', '数据平台', 'AtCoder 的比赛索引与题面目录。', [['contests.json', '797 场比赛'], ['problems/', '3,056 道题']]],
+    ['data/atcoder/problems/', '题目数据', 'AtCoder 单题 JSON：中英题面、样例、限制、标签与难度。', [['<id>.json', '一题一个文件']]],
+    ['data/codeforces/', '数据平台', 'Codeforces 的比赛索引与题面目录（最大）。', [['contests.json', '2,007 场比赛'], ['problems/', '12,723 道题']]],
+    ['data/codeforces/problems/', '题目数据', 'Codeforces 单题 JSON，含 reuseOf 之外的完整记录。', [['<id>.json', '一题一个文件']]],
+    ['data/cf-gyms/', '数据平台', 'CF Gym 的比赛索引、题面与补扫状态。', [['contests.json', '2,023 场比赛'], ['problems/', '5,012 道题'], ['sweep-state.json', 'ID 补扫游标']]],
+    ['data/cf-gyms/problems/', '题目数据', 'CF Gym 单题 JSON；reuseOf 指向 CF 原题的存根与 PDF 提取题面都在这里。', [['<id>.json', '一题一个文件']]],
+    ['data/nowcoder/', '数据平台', '牛客竞赛的比赛索引与题面目录。', [['contests.json', '1,424 场比赛'], ['problems/', '8,486 道题']]],
+    ['data/nowcoder/problems/', '题目数据', '牛客单题 JSON，中文原文常直接写入 statementZhMd。', [['<id>.json', '一题一个文件']]],
+    ['data/luogu/', '数据平台', '洛谷的比赛索引、题面与爬取状态。', [['contests.json', '259 场比赛'], ['problems/', '3,861 道题'], ['crawl-state.json', '增量游标']]],
+    ['data/luogu/problems/', '题目数据', '洛谷单题 JSON。', [['<id>.json', '一题一个文件']]],
+    ['data/private/', '私有化数据', '私有化平台的明文索引与密文信封目录。', [['vault.json', '场次名 / 体积 / 时间'], ['vault/', '单场密文']]],
+    ['data/private/vault/', '私有化数据', '单场 AES-GCM 密文，服务端与构建期都不解密。', [['<id>.json', 'PBKDF2 + AES-256-GCM 信封']]],
+
+    ['test/', '测试根目录', 'node:test 单元测试与固定样本；纯逻辑优先，存储 / 网络用注入或内存模拟。', [['*.test.mjs', '82 个单测文件'], ['fixtures/', '抓取与 PDF 样本'], ['guard-test-discovery.test.mjs', '命名与 glob 守卫'], ['origin-bridge.test.mjs', '扩展 / 平台对齐守卫']]],
+    ['test/fixtures/', '测试数据', '抓取解析与 PDF 处理的固定样本，供回归测试直接读取。', [['*.html / *.json / *.txt', '22 个样本']]],
+
+    ['e2e/', '浏览器回归', 'Playwright 浏览器回归脚本，默认访问 127.0.0.1:3000，可用 BASE_URL 指定端口。', [['problems-browser.js', '题库筛选'], ['origin-embed.js', '原站内嵌默认不加载'], ['ide-*.js', 'IDE 各类交互'], ['contest-export.js', '导出下载校验']], ['文件名刻意不含 test / spec，防止被 npm test 误收。']],
+
+    ['extensions/', '扩展根目录', '浏览器扩展根目录。', [['ac-bridge/', '原站联动扩展']]],
+    ['extensions/ac-bridge/', '浏览器扩展', '原站联动扩展（Manifest V3，v2.0.0）：只提供受白名单约束的固定原语，平台规则在网页端适配器里。', [['manifest.json', 'MV3 清单与权限'], ['src/', '后台与内容脚本'], ['rules/', 'DNR 规则'], ['README.md / EDGE_STORE_LISTING.md', '安装与上架说明']]],
+    ['extensions/ac-bridge/icons/', '扩展资源', '扩展图标（16 / 48 / 128）。', [['icon16.png / icon48.png / icon128.png', 'PNG 图标']]],
+    ['extensions/ac-bridge/rules/', '扩展规则', 'declarativeNetRequest 规则：仅对本站发起的子框架移除防嵌入头并补齐跨域隔离头。', [['frame-headers.json', 'sub_frame 规则']]],
+    ['extensions/ac-bridge/src/', '扩展源码', 'Service Worker、内容脚本、平台配置与 Cookie 同步。', [['background.js', '扩展原语与提交'], ['config.js', 'PLATFORM_SPECS 与版本'], ['content-site.js', '本站桥接'], ['content-origin.js', '原站 iframe 动作'], ['cookies.js', 'SameSite 兼容同步']]],
+
+    ['docs/', '文档目录', '用户文档与教程截图。', [['GUIDE.md', '教程源文档'], ['images/', '截图']]],
+    ['docs/images/', '文档资源', '文档用图片。', [['guide/', '教程截图']]],
+    ['docs/images/guide/', '文档资源', '25+ 张教程截图，与 public/images/guide 保持对应。', [['*.png', '分步骤界面截图']]],
+
+    ['public/', '静态资源', 'Next 静态资源根目录：编译器 worker、扩展安装包、PWA 图标与教程图。', [['compiler-js/', 'wasm worker'], ['downloads/', '扩展包'], ['icons/', 'PWA 图标'], ['images/', '图片']]],
+    ['public/compiler-js/', '静态资源', 'C++ / Python wasm worker 与 shared bridge，随站点同源加载。', [['bridge.js', '运行桥'], ['cpp-worker.js / py-worker.js', '编译器 worker'], ['shared.js', '共享逻辑']]],
+    ['public/downloads/', '静态资源', '浏览器扩展安装包下载目录。', [['ac-bridge-extension.zip', 'npm run ext:pack 生成']]],
+    ['public/icons/', '静态资源', 'PWA 图标。', [['icon-192.png / icon-512.png', '标准图标'], ['maskable-512.png', '自适应图标'], ['apple-touch-icon.png', 'iOS 图标']]],
+    ['public/images/', '静态资源', '站内图片资源。', [['guide/', '教程截图副本']]],
+    ['public/images/guide/', '静态资源', '站内教程图片，与 docs/images/guide 对应。', [['*.png', '教程截图']]],
+
+    ['gui-test-screenshots/', '历史存档', '历史 GUI 回归截图存档（按日期分目录），不参与构建。', [['2026-11-11/', '某一轮回归截图']]],
+    ['gui-test-screenshots/2026-11-11/', '历史存档', '2026-11-11 这轮回归的截图集合。', [['*.png', '50 张界面截图']]],
+
+    ['.github/', 'GitHub 配置', 'GitHub 仓库配置根目录。', [['workflows/', 'Actions 工作流']]],
+    ['.github/workflows/', 'CI 配置', '6 个 GitHub Actions 工作流：抓取、每日补库、代码验证与日志归档。', [['fetch.yml', '每小时抓取 + 翻译'], ['fetch-cf-gyms.yml', '每日 gym 补库'], ['fetch-luogu.yml', '每日洛谷'], ['nowcoder-history.yml', '每日牛客历史'], ['ci.yml', 'npm test + build'], ['archive-logs.yml', '日志归档']]]
+  ];
+
+  function realIcon(kind) {
+    var map = {
+      '路由根目录': 'route', '路由分组': 'folder', '动态段': 'folder', '页面路由': 'file-code',
+      'API 根目录': 'route', 'API 分组': 'folder', 'API 端点': 'route', 'PWA 端点': 'shield',
+      '预渲染端点': 'shield', '合规页面': 'shield', '组件根目录': 'box', '组件分组': 'folder',
+      '逻辑根目录': 'cpu', '脚本根目录': 'terminal', '脚本模块': 'folder', '数据根目录': 'database',
+      '数据平台': 'database', '题目数据': 'database', '私有化数据': 'shield', '测试根目录': 'test-tube',
+      '测试数据': 'folder', '浏览器回归': 'globe', '扩展根目录': 'puzzle', '浏览器扩展': 'puzzle',
+      '扩展资源': 'package', '扩展规则': 'shield', '扩展源码': 'file-code', '文档目录': 'book',
+      '文档资源': 'book', '静态资源': 'package', '历史存档': 'folder', 'GitHub 配置': 'git-branch',
+      'CI 配置': 'workflow'
+    };
+    return map[kind] || 'folder';
+  }
+
+  var REAL_ROOT = {
+    id: 'real:./', label: 'ac.isam.top/', path: './', icon: 'folder', kind: '项目根目录',
+    meta: REAL_META['./'], desc: '仓库根目录：Next.js 配置、工程约定、五个代码主目录（app / components / lib / scripts / test）、数据快照、扩展与文档。',
+    notes: ['先看 AGENTS.md 的架构地图与陷阱清单，再看 package.json 的命令。', 'data/ 是构建产物快照，不手改；修复数据只跑脚本。'],
+    files: [
+      ['package.json', '脚本与依赖；npm test 使用显式 glob'],
+      ['next.config.mjs', '数据文件追踪、构建号响应头、COOP / COEP'],
+      ['vercel.json', '仅 [vercel skip] 跳过部署；ci-logs 分支禁用部署'],
+      ['jsconfig.json', '@/* → ./* 路径别名'],
+      ['postcss.config.mjs', 'Tailwind 4 PostCSS 插件'],
+      ['.nvmrc / .env.example', 'Node 22 与占位环境变量'],
+      ['AGENTS.md', '架构地图、硬约束与陷阱清单'],
+      ['README.md', '面向使用者的功能与部署说明'],
+      ['clist_api.txt', 'Clist API 备注'],
+      ['FIX / OPTIMIZATION / PLAN / TEST 报告', '历史审查与优化记录']
+    ],
+    children: []
+  };
+
+  var REAL_TREE = (function buildRealTree() {
+    var map = { './': REAL_ROOT };
+    REAL_DIRS.forEach(function (row) {
+      var raw = row[0].replace(/\/+$/, '');
+      var parts = raw.split('/');
+      var node = {
+        id: 'real:' + raw,
+        label: parts[parts.length - 1] + '/',
+        path: raw + '/',
+        icon: realIcon(row[1]),
+        kind: row[1],
+        meta: REAL_META[row[0]] || '',
+        desc: row[2],
+        files: row[3] || null,
+        notes: row[4] || null,
+        children: []
+      };
+      map[raw] = node;
+      var parentKey = parts.slice(0, -1).join('/') || './';
+      if (map[parentKey]) map[parentKey].children.push(node);
+      else REAL_ROOT.children.push(node);
+    });
+    return [REAL_ROOT];
+  })();
+
+  function buildIndex(roots) {
+    var idx = {};
+    (function walk(nodes, parent) {
+      nodes.forEach(function (n) {
+        n.parent = parent || null;
+        idx[n.id] = n;
+        if (n.children) walk(n.children, n);
+      });
+    })(roots, null);
+    return idx;
+  }
+
+  var VIEWS = {
+    real: {
+      data: REAL_TREE,
+      index: buildIndex(REAL_TREE),
+      expanded: { 'real:./': true, 'real:app': true, 'real:components': true },
+      selected: 'real:./',
+      hint: '按磁盘上的真实文件夹路径浏览'
+    },
+    domain: {
+      data: EXPLORER,
+      index: buildIndex(EXPLORER),
+      expanded: { app: true, components: true, lib: true },
+      selected: 'app',
+      hint: '按领域职责分组浏览（原有视图）'
+    }
+  };
+  var view = VIEWS.real;
+
+  function haystack(n) {
+    var parts = [n.label, n.path, n.kind, n.meta, n.desc || ''];
+    if (n.tags) parts = parts.concat(n.tags);
+    if (n.notes) parts = parts.concat(n.notes);
+    if (n.files) n.files.forEach(function (f) { parts.push(f[0] + ' ' + f[1]); });
+    if (n.children) n.children.forEach(function (c) { parts.push(c.label + ' ' + (c.desc || '')); });
+    return parts.join(' ').toLowerCase();
+  }
+
+  function nodeMatches(n, q) {
+    if (!q) return true;
+    if (haystack(n).indexOf(q) !== -1) return true;
+    return (n.children || []).some(function (c) { return nodeMatches(c, q); });
+  }
+
+  function countNodes(n) {
+    var c = 1;
+    (n.children || []).forEach(function (k) { c += countNodes(k); });
+    return c;
+  }
+
+  var treeEl = $('#treeList');
+  var detailEl = $('#detail');
+  var query = '';
+
+  function renderTree() {
+    var html = '';
+    var shown = 0;
+    function row(n, depth) {
+      if (!nodeMatches(n, query)) return;
+      var hasKids = !!(n.children && n.children.length);
+      var open = query ? true : !!view.expanded[n.id];
+      var active = n.id === view.selected;
+      shown++;
+      html += '<div role="treeitem" aria-expanded="' + (hasKids ? (open ? 'true' : 'false') : '') + '">' +
+        '<div class="tree-row' + (active ? ' active' : '') + '" data-id="' + n.id + '" style="--d:' + depth + '">' +
+          '<button class="chev' + (hasKids ? (open ? ' open' : '') : ' empty') + '" data-toggle="' + n.id + '" aria-label="展开或收起">' +
+            icon('chevron') +
+          '</button>' +
+          '<span class="tree-ico">' + icon(n.icon || (hasKids ? 'folder' : 'file-code')) + '</span>' +
+          '<span class="tree-label">' + esc(n.label) + '</span>' +
+          (hasKids ? '<span class="tree-count">' + (n.children.length) + '</span>' : '') +
+        '</div>';
+      if (hasKids && open) {
+        n.children.forEach(function (c) { row(c, depth + 1); });
+      }
+      html += '</div>';
+    }
+    view.data.forEach(function (n) { row(n, 0); });
+    treeEl.innerHTML = shown ? html : '<div class="tree-empty">没有匹配的目录或文件<br />试试「render」「密钥」「fetcher」</div>';
+  }
+
+  function renderDetail() {
+    var n = view.index[view.selected];
+    if (!n) return;
+    var crumbs = [];
+    var p = n;
+    while (p) { crumbs.unshift(p.label); p = p.parent; }
+    var h = '';
+    h += '<div class="crumb">' + crumbs.map(function (c, i) {
+      return (i ? '<span class="sep">/</span>' : '') + esc(c);
+    }).join('') + '</div>';
+    h += '<h3>' + esc(n.label) + '<span class="kind">' + esc(n.kind) + '</span></h3>';
+    h += '<div class="detail-meta"><span>' + esc(n.path) + '</span><span>' + esc(n.meta) + '</span></div>';
+    if (n.tags) {
+      h += '<div class="tag-row">' + n.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>';
+    }
+    h += '<p class="lead">' + esc(n.desc) + '</p>';
+    if (n.notes && n.notes.length) {
+      h += '<ul class="notes">' + n.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    }
+    if (n.files && n.files.length) {
+      h += '<div class="file-head"><h4>关键文件与职责</h4>' +
+        '<button class="copy-btn" data-copy="' + esc(n.path) + '">' + icon('copy') + '复制路径</button></div>';
+      h += '<table class="files"><tbody>' + n.files.map(function (f) {
+        return '<tr><td>' + esc(f[0]) + '</td><td>' + esc(f[1]) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    } else {
+      h += '<div class="file-head"><h4>路径</h4>' +
+        '<button class="copy-btn" data-copy="' + esc(n.path) + '">' + icon('copy') + '复制路径</button></div>';
+    }
+    if (n.children && n.children.length) {
+      h += '<div class="file-head"><h4 style="margin-top:20px">包含 ' + n.children.length + ' 个节点</h4></div>';
+      h += '<div class="child-chips">' + n.children.map(function (c) {
+        return '<button data-jump="' + c.id + '">' + icon(c.icon || 'folder') + esc(c.label) + '</button>';
+      }).join('') + '</div>';
+    }
+    detailEl.innerHTML = h;
+  }
+
+  treeEl.addEventListener('click', function (e) {
+    var toggle = e.target.closest('[data-toggle]');
+    if (toggle) {
+      var tid = toggle.getAttribute('data-toggle');
+      view.expanded[tid] = !view.expanded[tid];
+      renderTree();
+      return;
+    }
+    var row = e.target.closest('.tree-row');
+    if (row) {
+      view.selected = row.getAttribute('data-id');
+      view.expanded[view.selected] = true;
+      renderTree();
+      renderDetail();
+      if (window.innerWidth < 860) {
+        detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  });
+
+  detailEl.addEventListener('click', function (e) {
+    var jump = e.target.closest('[data-jump]');
+    if (jump) {
+      view.selected = jump.getAttribute('data-jump');
+      view.expanded[view.selected] = true;
+      var parent = view.index[view.selected].parent;
+      while (parent) { view.expanded[parent.id] = true; parent = parent.parent; }
+      renderTree();
+      renderDetail();
+      detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    var copy = e.target.closest('[data-copy]');
+    if (copy) {
+      var text = copy.getAttribute('data-copy');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showToast, function () { showToast(); });
+      } else { showToast(); }
+    }
+  });
+
+  $('#treeSearch').addEventListener('input', function (e) {
+    query = e.target.value.trim().toLowerCase();
+    renderTree();
+  });
+
+  $$('.view-switch button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var key = b.getAttribute('data-view');
+      if (VIEWS[key] === view) return;
+      view = VIEWS[key];
+      query = '';
+      $('#treeSearch').value = '';
+      $$('.view-switch button').forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $('#viewHint').textContent = view.hint;
+      renderTree();
+      renderDetail();
+    });
+  });
+
+  /* ---------------- routes ---------------- */
+  var ROUTES = [
+    ['/', '静态', '页面', '可配置仪表盘；个人记录来自本机', 'getHomeData · HomeDashboard'],
+    ['/problems', '静态首屏', '页面', '平台 / 难度 / 关键词筛选，每页 50 题；翻页走 API', 'ProblemsBrowser · lib/problem-query.mjs'],
+    ['/problems/[platform]/[problemId]', '按需 SSG', '页面', '题目详情：中英题面、样例、编译器、AI 浮窗、底部原站内嵌与提交', 'ProblemViewShell · StatementBody · OriginPanel · ProblemIde'],
+    ['/contests', '静态', '页面', '比赛列表，类型 / 站点筛选，50 条一页', 'ContestsBrowser'],
+    ['/contests/[platform]/[contestId]', '按需 SSG', '页面', '比赛详情 + 题目清单 + 整场导出', 'ContestDetailsView · ContestExportButton'],
+    ['/contests/private', '静态', '页面', '私有化入口：加密场次、添加提示词、加密用法', 'PrivateHub'],
+    ['/contests/private/[contestId]', 'SSG', '页面', '输密码解锁后的题目清单', 'PrivateContestView · VaultUnlock'],
+    ['/contests/private/[contestId]/problems/[index]', '强制动态', '页面', '浏览器内解密后渲染题面（offlineOnly）', 'PrivateProblemView'],
+    ['/contests/sim/[contestId]', '强制动态', '页面', '自定义模拟赛详情、题单与统计（#data= 分享）', 'SimulatorContestView · SimTimer'],
+    ['/contests/sim/[contestId]/problems/[number]', '强制动态', '页面', '模拟赛专属题面，按题单序号切题', 'SimulatorProblemView · CompilerDock'],
+    ['/calendar', '静态', '页面', '比赛日历，读取构建期 Clist 快照', 'CalendarView · contest-schedule.js'],
+    ['/history', '静态', '页面', '浏览历史（IndexedDB / localStorage）', 'HistoryList'],
+    ['/ci', 'ISR 5min', '页面', 'Actions 仪表盘，展开读取 jobs / steps', 'CiDashboard · ci-actions.mjs'],
+    ['/simulator', '静态壳', '页面', '本地比赛列表、搜索分页、新建编辑、导入导出', 'Simulator · sim-contest.mjs'],
+    ['/ide', '静态', '页面', '独立 IDE 工作台，铺满视口', 'IdePage · Workbench'],
+    ['/guide · /guide/[slug]', '静态 / SSG', '页面', '分级图文教程中心（内容来自 guide-docs）', 'GuideHub · lib/guide-docs.js'],
+    ['/settings', '静态', '页面', '六分区单页设置中心', 'settings.jsx + sections/'],
+    ['/privacy/extension', '静态', '页面', '原站联动扩展的隐私政策与权限说明（商店上架要求）', 'app/privacy/extension/page.jsx'],
+    ['/api/problems', '动态', 'API', '题库分页查询（与首屏共用 queryProblems）', 'problem-query.mjs'],
+    ['/api/problems/[platform]/[problemId]', '动态', 'API', '单题题面，合并 gym 原题', 'data.js · getProblemWithReuse'],
+    ['/api/ai/proxy', '动态', 'API', 'AI 接口转发：白名单 + DNS 钉死 + SSE', 'ai-proxy.mjs · secure-proxy.mjs'],
+    ['/api/mt/[channel]', '动态', 'API', 'deepl / youdao / caiyun / iflyrec 转发', 'client-mt.js · mt-protect.js'],
+    ['/api/img', '动态', 'API', '题面图片同源代理（PDF canvas 需要）', 'image-proxy.mjs'],
+    ['/api/home', '动态', 'API', '首页构建期数据（设置页实时预览）', 'home-data.js'],
+    ['/api/simulator/problems', '动态', 'API', '模拟赛题单核验与状态', 'sim-contest.mjs'],
+    ['/api/ci/jobs/[id]/log', '动态', 'API', 'Actions 作业日志读取', 'ci-job-log.mjs'],
+    ['/api/contests/clist', '动态', 'API', '只读 Clist 快照（兼容接口）', 'clist-snapshot.mjs'],
+    ['/private/vault/[file]', '预渲染', '基础设施', '私有化密文信封，服务端不解密', 'private-data.mjs · SW 页面缓存'],
+    ['/sw.js · /ac-build.json · /ac-version.json · /offline-manifest.json', '预渲染', '基础设施', 'PWA 与版本探测端点', 'sw-source.js · build-id.mjs']
+  ];
+
+  function typeClass(t) {
+    if (t === '静态' || t === '静态首屏' || t === '静态壳') return 'static';
+    if (t.indexOf('SSG') !== -1) return 'ssg';
+    if (t.indexOf('ISR') !== -1) return 'infra';
+    return 'dyn';
+  }
+  var routeKind = 'all';
+  var routeQuery = '';
+  var routeBody = $('#routeBody');
+
+  function renderRoutes() {
+    var rows = ROUTES.filter(function (r) {
+      if (routeKind !== 'all' && r[2] !== routeKind) return false;
+      if (!routeQuery) return true;
+      return (r[0] + ' ' + r[1] + ' ' + r[3] + ' ' + r[4]).toLowerCase().indexOf(routeQuery) !== -1;
+    });
+    if (!rows.length) {
+      routeBody.innerHTML = '<tr class="empty-row"><td colspan="4">没有匹配的路由</td></tr>';
+      return;
+    }
+    routeBody.innerHTML = rows.map(function (r) {
+      return '<tr>' +
+        '<td><span class="route-path">' + esc(r[0]) + '</span></td>' +
+        '<td><span class="t ' + typeClass(r[1]) + '">' + esc(r[1]) + '</span></td>' +
+        '<td class="route-desc">' + esc(r[3]) + '</td>' +
+        '<td class="route-comp">' + esc(r[4]) + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  $$('.pill[data-kind]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.pill[data-kind]').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      routeKind = b.getAttribute('data-kind');
+      renderRoutes();
+    });
+  });
+  $('#routeSearch').addEventListener('input', function (e) {
+    routeQuery = e.target.value.trim().toLowerCase();
+    renderRoutes();
+  });
+
+  /* ---------------- loc bars ---------------- */
+  var LOC = [
+    ['scripts/fetch-cf-gyms.mjs', 2280],
+    ['components/ide/IdePage.jsx', 1931],
+    ['components/compiler/CompilerDock.jsx', 1825],
+    ['lib/render.js', 1267],
+    ['scripts/fetch.mjs', 1115],
+    ['components/origin/OriginPanel.jsx', 1071],
+    ['components/compiler/CodeEditor.jsx', 939],
+    ['components/chat/ChatPanel.jsx', 869],
+    ['components/ide/MarkdownEditor.jsx', 708],
+    ['lib/pwa/sw-source.js', 622]
+  ];
+  var maxLoc = LOC.reduce(function (m, r) { return Math.max(m, r[1]); }, 1);
+  $('#locList').innerHTML = LOC.map(function (r) {
+    return '<div class="loc-row">' +
+      '<span class="loc-name" title="' + esc(r[0]) + '">' + esc(r[0]) + '</span>' +
+      '<span class="loc-bar"><i style="width:' + Math.round(r[1] / maxLoc * 100) + '%"></i></span>' +
+      '<span class="loc-num">' + r[1].toLocaleString('en-US') + '</span>' +
+    '</div>';
+  }).join('');
+
+  /* ---------------- stores ---------------- */
+  var STORES = [
+    ['stmt-settings-v1', '站点设置', '阅读、外观、首页布局、AI 服务商、对话默认值等全部主设置', 1],
+    ['stmt-custom-themes-v1', '自定义主题', '用户自定义配色与模板主题选择', 1],
+    ['ysc-cp-settings-v1', '编译器 / IDE', '编译器偏好、IDE 界面偏好、快捷键总开关、题目页 IDE 开合与宽度', 0],
+    ['ysc-cp-draft-&lt;problem&gt;-&lt;lang&gt;', '代码草稿', '按题目与语言保存的编辑器草稿', 0],
+    ['ysc-vec-mdppy-i6', 'IDE 布局', '侧栏布局与嵌入题目页的 compact 布局', 0],
+    ['ysc-tbs-kqmwjz-r9', 'IDE 标签', '已打开标签与当前标签（空标签栏也是有效记录）', 0],
+    ['ysc-uia-qznhxe-b3', 'IDE 界面', 'Markdown 模式、分屏比例、展开的文件夹、最近文件', 0],
+    ['stmt-chat-v1-&lt;scope&gt;', 'AI 对话', '按范围保存的多个会话与 Agent 模式', 0],
+    ['ac-simulator-contests-v1', '模拟赛', '比赛定义、总计时、每题用时与完成状态', 0],
+    ['ac-private-unlock-v1', '私有化', '「记住 30 天」的场次密码（敏感，不进设置导出）', 0],
+    ['ac-seen-version-v1', '版本弹窗', '本机已读的版本号，避免重复弹窗', 0],
+    ['IndexedDB / Cache API', '缓存', 'MT 翻译缓存、编译器运行时；与设置导出无关', 0]
+  ];
+  $('#storeBody').innerHTML = STORES.map(function (r) {
+    return '<tr>' +
+      '<td><span class="key">' + r[0] + '</span></td>' +
+      '<td>' + esc(r[1]) + '</td>' +
+      '<td class="route-desc">' + esc(r[2]) + '</td>' +
+      '<td><span class="tagx ' + (r[3] ? 'yes' : '') + '">' + (r[3] ? '是' : '否') + '</span></td>' +
+    '</tr>';
+  }).join('');
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function showToast() {
+    var t = $('#toast');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1600);
+  }
+
+  renderTree();
+  renderDetail();
+  renderRoutes();
+})();
+</script>
+</body>
+</html>
