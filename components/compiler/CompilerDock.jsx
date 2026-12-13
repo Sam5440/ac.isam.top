@@ -854,8 +854,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
       }, 30000);
       try {
         const { diagnostics } = lang === "cpp"
-          ? await task.client.check({ source: code, std: cp.cppStd })
-          : await task.client.lint({ code, versionId: cp.pythonVersion });
+          ? await task.client.check({ source: code, std: cp.cppStd, lane: "background" })
+          : await task.client.lint({ code, versionId: cp.pythonVersion, lane: "background" });
         if (stale || !task.current()) return;
         setDiags(diagnostics);
         const errs = diagnostics.filter((d) => d.severity === "error");

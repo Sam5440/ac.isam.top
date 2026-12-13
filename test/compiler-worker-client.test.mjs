@@ -120,6 +120,93 @@ test('C++ 正常诊断复用 worker，真正重跑时终止旧 worker', async (c
   client.dispose();
 });
 
+test('后台语法检查让位给前台运行', async (context) => {
+  const workers = mockWorkers(context);
+  const client = new CppClient();
+  const check = client.check({ source: 'background', lane: 'background' });
+  workers[0].emit({ type: 'ready' });
+  assert.equal(workers[0].sent[0].type, 'check');
+  const run = client.run({ source: 'foreground' });
+  await assert.rejects(check, /抢占/);
+  assert.equal(workers[0].stopped, true);
+  workers[1].emit({ type: 'ready' });
+  assert.equal(workers[1].sent[0].type, 'run');
+  workers[1].reply({ ok: true, run: { exitCode: 0 } });
+  assert.deepEqual(await run, { exitCode: 0 });
+  client.dispose();
+});
+
+test('预先取消的编译与低优先级检查不会终止前台运行', async (context) => {
+  const workers = mockWorkers(context);
+  const client = new PyClient();
+  const running = client.run({ code: 'current' });
+  await assert.rejects(client.run({ code: 'cancelled', signal: AbortSignal.abort() }), { name: 'AbortError' });
+  await assert.rejects(client.lint({ code: 'background', lane: 'background' }), /高优先级/);
+  assert.equal(workers.length, 1);
+  assert.equal(workers[0].stopped, false);
+  workers[0].reply({ ok: true, run: { success: true } });
+  assert.deepEqual(await running, { success: true });
+  client.dispose();
+});
+
+test('停止或卸载会取消等待旧任务清理的重跑请求', async (context) => {
+  const workers = mockWorkers(context);
+  for (const action of ['stop', 'dispose']) {
+    const client = new CppClient();
+    const cleanup = Promise.withResolvers();
+    const previous = client.run({ source: 'loop', cleanup: () => cleanup.promise });
+    const pending = client.run({ source: 'next' });
+    const count = workers.length;
+    client[action]();
+    cleanup.resolve();
+    await Promise.all([assert.rejects(previous, /替代/), assert.rejects(pending, /终止/)]);
+    assert.equal(workers.length, count);
+    assert.equal(client.worker, null);
+  }
+});
+
+test('样例客户端停止不会中断另一个客户端的交互运行', async (context) => {
+  const workers = mockWorkers(context);
+  const samples = new CppClient();
+  const terminal = new CppClient();
+  const output = [];
+  const cases = samples.runCases({ source: 'cases' });
+  const running = terminal.run({ source: 'terminal', interactive: true, onOutput: (kind, text) => output.push([kind, text]) });
+  for (const worker of workers) worker.emit({ type: 'ready' });
+  samples.stop();
+  await assert.rejects(cases, /终止/);
+  assert.equal(workers[1].stopped, false);
+  workers[0].reply({ type: 'out', text: 'stale' });
+  workers[1].reply({ type: 'out', text: 'ok' });
+  workers[1].reply({ ok: true, run: { exitCode: 0 } });
+  assert.deepEqual(await running, { exitCode: 0 });
+  assert.deepEqual(output, [['out', 'ok']]);
+  terminal.dispose();
+});
+
+test('同一 Worker 旧回调与崩溃不影响等待清理的新任务', async (context) => {
+  const workers = mockWorkers(context);
+  const client = new CppClient();
+  const cleanup = Promise.withResolvers();
+  const started = Promise.withResolvers();
+  const previous = client.run({ source: 'old', cleanup: () => { started.resolve(); return cleanup.promise; } });
+  workers[0].emit({ type: 'ready' });
+  workers[0].reply({ ok: true, run: { exitCode: 0 } });
+  await started.promise;
+  const stages = [];
+  const next = client.run({ source: 'next', onStage: (stage) => stages.push(stage) });
+  workers[0].onerror({ message: 'late' });
+  cleanup.resolve();
+  await previous;
+  workers[1].emit({ type: 'ready' });
+  workers[0].reply({ type: 'stage', stage: 'old' });
+  workers[1].reply({ type: 'stage', stage: 'next' });
+  workers[1].reply({ ok: true, run: { exitCode: 0 } });
+  assert.deepEqual(await next, { exitCode: 0 });
+  assert.deepEqual(stages, ['next']);
+  client.dispose();
+});
+
 test('交互等待时暂停预算，旧输入回调不影响新请求', async (context) => {
   const workers = mockWorkers(context);
   const client = new CppClient();
