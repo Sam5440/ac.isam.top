@@ -22,11 +22,11 @@ test('抓取摘要：按抓取时间降序，跳过无时间记录，不带入�
   assert.deepEqual(selectRecentlyFetched(problems.map(summarizeProblem)), [
     {
       id: 'new', platform: 'codeforces', contestId: '2', index: 'B', title: 'New',
-      titleZh: '新题', difficulty: null, translated: true, fetchedAt: '2026-02-01',
+      titleZh: '新题', difficulty: null, translated: true, fetched: true, reuseOf: null, fetchedAt: '2026-02-01',
     },
     {
       id: 'old', platform: 'atcoder', contestId: '1', index: 'A', title: 'n Old',
-      titleZh: null, difficulty: null, translated: false, fetchedAt: '2026-01-01',
+      titleZh: null, difficulty: null, translated: false, fetched: false, reuseOf: null, fetchedAt: '2026-01-01',
     },
   ]);
   assert.equal(problems[0].title, '$n$ Old');
@@ -84,7 +84,7 @@ test('索引往返：旧版实时回退，新版含空数组不扫描，时间�
   context.mock.method(fs, 'mkdirSync', () => {});
   context.mock.method(fs, 'writeFileSync', (file, contents) => files.set(file, contents));
   context.mock.method(fs, 'renameSync', (from, to) => {
-    assert.equal(to, indexFile);
+    assert.ok([indexFile, path.join(root, 'metadata.json')].includes(to));
     files.set(to, files.get(from));
     version++;
   });

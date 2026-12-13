@@ -7,6 +7,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { compareContests, contestStart } from '../lib/contest-query.mjs';
 
 import { isSafeProblemId } from '../lib/problem-id.mjs';
 import { PLATFORMS } from '../lib/platforms.js';
@@ -23,12 +25,12 @@ function readJsonSafe(file) {
   }
 }
 
-function readProblems(platform, brokenRef) {
-  const dir = path.join(DATA_ROOT, platform, 'problems');
+function readProblems(platform, brokenRef, dataRoot = DATA_ROOT) {
+  const dir = path.join(dataRoot, platform, 'problems');
   const out = [];
   let files = [];
   try {
-    files = fs.readdirSync(dir);
+    files = fs.readdirSync(dir).sort();
   } catch {
     return out;
   }
@@ -57,13 +59,13 @@ function withoutFetchedAt({ fetchedAt, ...summary }) {
   return summary;
 }
 
-export function buildIndex() {
+export function buildIndex(dataRoot = DATA_ROOT) {
   const problems = [];
   const contests = [];
   const broken = [];
   for (const { id: platform } of PLATFORMS) {
-    for (const problem of readProblems(platform, broken)) problems.push(problem);
-    for (const c of readJsonSafe(path.join(DATA_ROOT, platform, 'contests.json')) ?? []) {
+    for (const problem of readProblems(platform, broken, dataRoot)) problems.push(problem);
+    for (const c of readJsonSafe(path.join(dataRoot, platform, 'contests.json')) ?? []) {
       contests.push(c);
     }
   }
@@ -95,12 +97,9 @@ export function buildIndex() {
   }
   // 已翻译题面 id 集合：contests.json 里登记但题面文件缺失/损坏的题，
   // translatedCount 也按登记 id 兜底统计（见 recentContests 映射）
-  const translatedIds = new Set(problems.filter((problem) => problem.translated).map((problem) => String(problem.id)));
+  const translatedIds = new Set(problems.filter((problem) => problem.translated).map((problem) => `${problem.platform}:${String(problem.id).toLowerCase()}`));
 
-  const t = (c) => (c.startTime ? new Date(c.startTime).getTime() : 0);
-  const sortedContests = contests
-    .slice()
-    .sort((a, b) => t(b) - t(a) || String(b.id).localeCompare(String(a.id), undefined, { numeric: true }));
+  const sortedContests = contests.slice().sort(compareContests);
 
   const recentContests = sortedContests.slice(0, 12).map((c) => {
     const ps = problemsByContest.get(contestKey(c)) ?? [];
@@ -113,7 +112,7 @@ export function buildIndex() {
       problemCount: ps.length || (c.problems ?? []).length,
       translatedCount: ps.length
         ? ps.filter((problem) => problem.translated).length
-        : (c.problems ?? []).filter((id) => translatedIds.has(String(id))).length,
+        : (c.problems ?? []).filter((id) => translatedIds.has(`${c.platform}:${String(id).toLowerCase()}`)).length,
     };
   });
 
@@ -121,7 +120,7 @@ export function buildIndex() {
   // 旧实现按 fetchedAt 排序 —— 每轮 CI 的 backfill 都会给历史老题打上新鲜
   // 的 fetchedAt,把新比赛的题挤出前 12（2026-11-09 实际触发：周赛 Round 169
   // 入库当晚,首页被 CF 1267 等 2018 年回填题占满,看起来像「新赛没拉到」）。
-  const startTimeByContest = new Map(contests.map((c) => [contestKey(c), t(c)]));
+  const startTimeByContest = new Map(contests.map((contest) => [contestKey(contest), contestStart(contest)]));
   const recentProblems = problems
     .slice()
     .sort(
@@ -139,6 +138,7 @@ export function buildIndex() {
   const recentFetchedProblems = selectRecentlyFetched(problems);
 
   const body = {
+    schemaVersion: 2,
     stats: {
       problems: problems.length,
       contests: contests.length,
@@ -151,26 +151,24 @@ export function buildIndex() {
     problems: problemIndex,
   };
 
-  // generatedAt 仅在内容实体变化时更新（审查 管线-3 根因组合之一）：旧实现
-  // 无条件取 new Date(),零数据变更的运行也必然产生一个新提交,与人工 push
-  // 撞车概率最大化。内容未变时沿用旧时间戳 → git diff 为空 → CI 跳过提交。
-  const existing = readJsonSafe(path.join(DATA_ROOT, 'index.json'));
-  const unchanged =
-    existing &&
-    existing.stats?.problems === body.stats.problems &&
-    existing.stats?.contests === body.stats.contests &&
-    existing.stats?.translated === body.stats.translated &&
-    JSON.stringify(existing.recentContests) === JSON.stringify(body.recentContests) &&
-    JSON.stringify(existing.recentProblems) === JSON.stringify(body.recentProblems) &&
-    JSON.stringify(existing.recentFetchedProblems) === JSON.stringify(body.recentFetchedProblems) &&
-    JSON.stringify(existing.problems) === JSON.stringify(body.problems);
+  const contentHash = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+
+  const existing = readJsonSafe(path.join(dataRoot, 'index.json'));
+  const unchanged = existing?.contentHash === contentHash;
 
   const index = {
     generatedAt: unchanged && existing.generatedAt ? existing.generatedAt : new Date().toISOString(),
+    contentHash,
     ...body,
   };
 
-  writeJson(path.join(DATA_ROOT, 'index.json'), index);
+  writeJson(path.join(dataRoot, 'index.json'), index);
+  writeJson(path.join(dataRoot, 'metadata.json'), {
+    schemaVersion: index.schemaVersion,
+    contentHash: index.contentHash,
+    generatedAt: index.generatedAt,
+    stats: index.stats,
+  });
   return index;
 }
 

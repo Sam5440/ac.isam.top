@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import ContestDetailsView from '@/components/ContestDetailsView';
-import { getAllContests, getContest, getProblemsOfContest, platformOf } from '@/lib/data';
+import { getAllContests, getContest, getContestProblemSummaries } from '@/lib/data';
 import { staticLimit } from '@/lib/static-params.mjs';
 
 export const dynamicParams = true;
@@ -24,7 +24,6 @@ export default async function ContestPage({ params }) {
   const { platform, contestId } = await params;
   const contest = getContest(platform, contestId);
   if (!contest) notFound();
-  const p = platformOf(platform);
-  const problems = getProblemsOfContest(contest);
+  const problems = getContestProblemSummaries(contest);
   return <ContestDetailsView contest={contest} problems={problems} platform={platform} />;
 }

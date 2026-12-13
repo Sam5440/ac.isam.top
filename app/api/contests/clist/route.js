@@ -1,21 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
 import { queryClistSnapshot } from '../../../../lib/clist-snapshot.mjs';
+import { jsonSnapshot } from '../../../../lib/json-snapshot.mjs';
 
 export const dynamic = 'force-dynamic';
 
-const SNAPSHOT_FILE = path.join(process.cwd(), 'data', 'clist.json');
-let snapshot;
-
-function getSnapshot() {
-  if (snapshot !== undefined) return snapshot;
-  try {
-    snapshot = JSON.parse(fs.readFileSync(SNAPSHOT_FILE, 'utf8'));
-  } catch {
-    snapshot = null;
-  }
-  return snapshot;
-}
+const getSnapshot = jsonSnapshot(path.join(process.cwd(), 'data', 'clist.json'));
 
 export function GET(request) {
   const data = getSnapshot();

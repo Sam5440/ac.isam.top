@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockSnapshot, decodeSimShare, encodeSimShare, exportSimContests, formatElapsed, importSimContests, normalizeSimSort, orderSimProblems, originalProblemUrl, parseSimProblemList, reconcileSimProblems, simContestLinks, simProblemLabel, simProblemLetter, withSimProblemKeys } from '../lib/sim-contest.mjs';
+import { clockSnapshot, decodeSimShare, encodeSimShare, exportSimContests, formatElapsed, importSimContests, normalizeSimSort, orderSimProblems, originalProblemUrl, parseSimProblemList, reconcileSimProblems, simContestLinks, simProblemLabel, simProblemLetter, summarizeSimulatorProblem, withSimProblemKeys } from '../lib/sim-contest.mjs';
+
+test('模拟赛题目摘要兼容旧索引复用题与缺失文件', () => {
+  const oldIndex = { id: '100A', title: 'Gym', translated: false };
+  const restored = summarizeSimulatorProblem('cf-gyms', '100A', oldIndex, {
+    legacyIndex: true,
+    reused: { translated: true, fetched: true },
+    legacyProblem: { statementMd: '原题面', statementZhMd: '译文' },
+  });
+  assert.equal(restored.found, true);
+  assert.equal(restored.fetched, true);
+  assert.equal(restored.translated, true);
+
+  const missing = summarizeSimulatorProblem('codeforces', '100A', oldIndex, { legacyIndex: true });
+  assert.equal(missing.found, false);
+  assert.equal(missing.fetched, false);
+
+  const current = summarizeSimulatorProblem('cf-gyms', '100A', oldIndex, { reused: { translated: true, fetched: true } });
+  assert.equal(current.found, true);
+  assert.equal(current.fetched, true);
+  assert.equal(current.translated, true);
+});
 
 test('暂停不计时，恢复后从已用预算继续；休眠越过截止时间只结算剩余预算', () => {
   const paused = { minutes: 1, elapsedMs: 40000, activeProblem: 'A', problemTimes: { A: 15000 }, runningSince: null, activeProblemSince: null };

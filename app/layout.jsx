@@ -16,7 +16,7 @@ import { SettingsProvider } from '@/components/settings';
 import GithubMark from '@/components/GithubMark';
 import { BUILD_ID } from '@/lib/build-id.mjs';
 import { BAIDU_HM_SRC } from '@/lib/baidu-analytics.mjs';
-import { getIndex } from '@/lib/data';
+import { getIndexMetadata } from '@/lib/problem-index';
 import { DEFAULT_THEME_ID, TEMPLATE_THEMES } from '@/lib/themes';
 import { formatDateTime } from '@/lib/utils';
 import { Analytics } from '@vercel/analytics/next';
@@ -92,7 +92,7 @@ if(s.customCss)style('ac-user-css',String(s.customCss));
 }catch(e){}})();`;
 
 export default function RootLayout({ children }) {
-  const idx = getIndex();
+  const idx = getIndexMetadata();
   return (
     <html lang="zh-CN" className="dark" suppressHydrationWarning>
       <head>

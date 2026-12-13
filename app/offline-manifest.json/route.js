@@ -1,4 +1,4 @@
-import { getAllContests, getProblemsOfContest } from '@/lib/data';
+import { getAllContests, getContestProblemSummaries } from '@/lib/data';
 
 export const dynamic = 'force-static';
 
@@ -11,16 +11,16 @@ export const dynamic = 'force-static';
 export async function GET() {
   const contests = getAllContests()
     .slice(0, 200)
-    .map((c) => ({
-      platform: c.platform,
-      id: String(c.id),
-      title: c.title ?? '',
-      startTime: c.startTime ?? null,
-      page: `/contests/${c.platform}/${encodeURIComponent(String(c.id))}`,
-      problems: getProblemsOfContest(c).map((p) => ({
-        platform: c.platform,
-        id: p.id,
-        page: `/problems/${c.platform}/${encodeURIComponent(String(p.id))}`,
+    .map((contest) => ({
+      platform: contest.platform,
+      id: String(contest.id),
+      title: contest.title ?? '',
+      startTime: contest.startTime ?? null,
+      page: `/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`,
+      problems: getContestProblemSummaries(contest).map((problem) => ({
+        platform: contest.platform,
+        id: problem.id,
+        page: `/problems/${contest.platform}/${encodeURIComponent(String(problem.id))}`,
       })),
     }));
   const problemCount = contests.reduce((n, c) => n + c.problems.length, 0);

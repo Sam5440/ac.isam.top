@@ -1,4 +1,5 @@
 import { translateWithPlatform } from '@/scripts/lib/translate.mjs';
+import { readBodyLimited } from '@/lib/secure-proxy.mjs';
 
 /**
  * Same-origin relay for the MT channels that reject browser CORS requests
@@ -46,12 +47,12 @@ export async function POST(req, { params }) {
   // 先验长度再 parse：避免超包整体进内存（与 /api/ai/proxy 同口径）
   let text = '';
   try {
-    const buf = await req.arrayBuffer();
-    if (buf.byteLength > MAX_BODY) {
-      return Response.json({ error: 'request body too large' }, { status: 413 });
-    }
-    text = String(JSON.parse(new TextDecoder().decode(buf))?.text || '');
-  } catch {}
+    const bytes = await readBodyLimited(req, MAX_BODY, req.signal);
+    if (bytes === null) return Response.json({ error: 'request body too large' }, { status: 413 });
+    text = String(JSON.parse(bytes.toString('utf8'))?.text || '');
+  } catch (error) {
+    if (req.signal.aborted) return new Response(null, { status: 499 });
+  }
   if (!text.trim()) {
     return Response.json({ error: 'empty text' }, { status: 400 });
   }
