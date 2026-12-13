@@ -27,16 +27,20 @@ async function checkSwitch(width) {
   });
   await page.addInitScript(({ compilerKey, versionKey }) => {
     localStorage.setItem(versionKey, '99.99.99');
-    localStorage.setItem(compilerKey, JSON.stringify({ panelOpen: true, mobileLayout: 'split', templates: { cpp: 'int fresh;' } }));
+    localStorage.setItem(compilerKey, JSON.stringify({ panelOpen: true, mobileLayout: 'split', templates: { cpp: 'int fresh;', python: 'print(0)' } }));
   }, { compilerKey: CP_SETTINGS_KEY, versionKey: VERSION_SEEN_KEY });
 
-  const monaco = page.locator('.compiler-box .monaco-editor');
+  const edge = page.locator('body:not(.compiler-open) .compiler-edge-tab:enabled');
+  const panel = page.locator('.compiler-box');
+  const panelOpen = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)).panelOpen, CP_SETTINGS_KEY);
+  const monaco = panel.locator('.monaco-editor');
   const sample = page.getByLabel('样例 1 输入', { exact: true });
+  const editCode = (text) => page.evaluate((code) => {
+    const { editor } = window.__ysMonaco;
+    editor.executeEdits('keyboard', [{ range: editor.getModel().getFullModelRange(), text: code }]);
+  }, text);
   const edit = async (code, input) => {
-    await page.evaluate((text) => {
-      const { editor } = window.__ysMonaco;
-      editor.executeEdits('keyboard', [{ range: editor.getModel().getFullModelRange(), text }]);
-    }, code);
+    await editCode(code);
     await sample.fill(input);
   };
   const saved = async ({ platform, id }) => {
@@ -48,8 +52,33 @@ async function checkSwitch(width) {
   try {
     await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
     await page.goto(start);
-    if (width === 390) await page.locator('body.compiler-split-mode .compiler-edge-tab').click();
+    if (width === 390) {
+      await edge.waitFor();
+      await page.locator('[data-problem-meta-card]').waitFor({ state: 'attached' });
+      assert.equal(await panelOpen(), true, '手机默认收起不能覆盖桌面展开偏好');
+      assert.equal(await monaco.count(), 0, '首次展开前不应挂载编辑器');
+      assert.equal(await page.evaluate(() => Boolean(window.__ysMonaco)), false);
+      await edge.click();
+      await page.locator('body.compiler-open.compiler-split-mode').waitFor();
+    }
     await monaco.waitFor({ timeout: 90_000 });
+    const original = await page.evaluateHandle(() => window.__ysMonaco.editor);
+    await editCode('int retained;');
+    await panel.getByRole('button', { name: '收起编译器' }).click();
+    await edge.waitFor();
+    assert.equal(await panelOpen(), false, '主动收起应保存关闭偏好');
+    await edge.click();
+    await page.locator('body.compiler-open .compiler-box:not([inert]) .monaco-editor').waitFor();
+    assert.equal(await panelOpen(), true, '主动展开应保存展开偏好');
+    assert.ok(await original.evaluate((editor) => editor === window.__ysMonaco.editor), '重新展开应复用编辑器实例');
+    assert.equal(await original.evaluate((editor) => editor.getValue()), 'int retained;', '重新展开应保留编辑内容');
+    await panel.getByRole('button', { name: 'Python', exact: true }).click();
+    await page.waitForFunction(() => window.__ysMonaco.editor.getModel().getLanguageId() === 'python');
+    assert.equal(await original.evaluate((editor) => editor.getValue()), 'print(0)', 'Python 应使用独立模板');
+    await panel.getByRole('button', { name: 'C++', exact: true }).click();
+    await page.waitForFunction(() => window.__ysMonaco.editor.getModel().getLanguageId() === 'cpp');
+    assert.equal(await original.evaluate((editor) => editor.getValue()), 'int retained;', '切回 C++ 应恢复原草稿');
+    await original.dispose();
     await page.getByRole('button', { name: /样例管理/ }).click();
     await sample.waitFor();
     await page.keyboard.press('Control+s');
@@ -108,7 +137,7 @@ async function checkSwitch(width) {
 
 try {
   for (const width of [1440, 390]) await checkSwitch(width);
-  console.log('模拟赛桌面与手机分屏切题连续，题面请求去重，草稿和样例在切题及退出时保存');
+  console.log('模拟赛首次展开加载编辑器，开合和切题复用实例，语言草稿独立，题面请求去重，切题及退出时保存草稿和样例');
 } finally {
   await browser.close();
 }

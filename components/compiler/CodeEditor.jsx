@@ -629,6 +629,8 @@ function registerAiProvider(monaco, getAi, onAiStatus) {
  * @param {number} [props.fontSize] 编辑器字号（默认 13；IDE 的 ⌥⌘= / ⌥⌘- 会改它）
  */
 export default function CodeEditor({
+  provideEditorSource = true,
+  problemKey = null,
   language,
   value,
   onChange,
@@ -668,6 +670,7 @@ export default function CodeEditor({
     wordWrap,
   });
   stateRef.current = {
+    problemKey,
     language,
     onChange,
     getCppContext,
@@ -764,10 +767,13 @@ export default function CodeEditor({
       );
       initialModelDispRef.current = initialDisp;
       // AI 对话与原站提交面板读取当前代码与语言的桥（lib/editor-bridge），销毁时注销
-      unregisterEditorSource = registerEditorSource(
-        () => editor.getValue(),
-        () => stateRef.current.lang || null,
-      );
+      if (provideEditorSource) {
+        unregisterEditorSource = registerEditorSource(
+          () => editor.getValue(),
+          () => stateRef.current.language,
+          () => stateRef.current.problemKey,
+        );
+      }
       // 自动化/测试钩子：E2E 用它做免焦点的代码注入（Monaco 点击聚焦在
       // headless 下不稳定，曾导致 Ctrl+A 选中整页、运行了旧代码）
       if (typeof window !== "undefined") window.__ysMonaco = { editor, monaco };

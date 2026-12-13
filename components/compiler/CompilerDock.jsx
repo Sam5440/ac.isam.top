@@ -44,6 +44,7 @@ import {
 } from "lucide-react";
 import { judgeCase, truncate } from "@/lib/compiler/diff";
 import { emit } from "@/lib/ide-bus";
+import { registerEditorSource } from "@/lib/editor-bridge";
 import {
   loadCpSettings,
   saveCpSettings,
@@ -75,7 +76,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { detectPlatform, useIdeShortcuts } from "@/components/ide/useIdeShortcuts";
-import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
+const ShortcutsHelp = dynamic(() => import("@/components/ide/ShortcutsHelp"), { ssr: false });
 
 const CodeEditor = dynamic(() => import("./CodeEditor"), {
   ssr: false,
@@ -137,7 +138,13 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const { openSettings } = useSettings();
   const [mounted, setMounted] = useState(false);
   const [cp, setCp] = useState(null); // 编译器偏好
-  const [open, setOpen] = useState(false);
+  const [open, setPanelOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false);
+  const openTouched = useRef(false);
+  const setOpen = useCallback((next) => {
+    openTouched.current = true;
+    setPanelOpen(next);
+  }, []);
   const [helpOpen, setHelpOpen] = useState(false); // 快捷键一览（⇧⌘/）
   const [lang, setLang] = useState("cpp");
   const routeKey = currentProblemKey ?? currentCode;
@@ -153,7 +160,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const [cases, setCases] = useState([]); // [{index, verdict, actual, expected, diff, elapsedMs, note}]
   const [diags, setDiags] = useState([]);
   const [checkState, setCheckState] = useState(""); // 语法检查状态文案
-  const [available, setAvailable] = useState({ cpp: false, python: false });
+  const [available, setAvailable] = useState({ cpp: null, python: null });
   const [inputLine, setInputLine] = useState("");
   const [completionStatus, setCompletionStatus] = useState(null);
   // AI 补全状态：'idle' | 'thinking' | {error} | null（未启用）
@@ -203,7 +210,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const aiChip = (() => {
     let ai = null;
     try {
-      ai = mounted ? loadAiSettings() : null;
+      ai = open ? loadAiSettings() : null;
     } catch {
       return null;
     }
@@ -227,7 +234,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   })();
 
   /* ---------- 初始化 ---------- */
-  useEffect(() => {
+  useLayoutEffect(() => {
     setPortalRoot(document.getElementById("compiler-dock-root"));
     const s = loadCpSettings();
     setCp(s);
@@ -238,7 +245,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     setSplitH(Number.isFinite(s.mobileSplitH) ? s.mobileSplitH : null);
     // <900px 没有并排阅读空间：加载时不自动展开，用户手动点开才开；
     // ≥900px 尊重上次的展开偏好。不回写保存值，偏好保持原样
-    setOpen(window.innerWidth >= 900 ? s.panelOpen : false);
+    setPanelOpen(window.innerWidth >= 900 && s.panelOpen);
     setMounted(true);
   }, []);
 
@@ -250,7 +257,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
 
   /* 移动端断点（matchMedia）：手机竖屏 / 矮屏横屏。覆盖切换与上下分屏都只在
      该断点生效，桌面端始终是文档流并排分栏 */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mq = window.matchMedia(MOBILE_QUERY);
     const upd = () => setIsMobile(mq.matches);
     upd();
@@ -325,7 +332,10 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
 
   /* 面板每次展开都把临时收起的编程键盘带回（准备写码） */
   useEffect(() => {
-    if (open) setKbHidden(false);
+    if (open) {
+      setEverOpened(true);
+      setKbHidden(false);
+    }
   }, [open]);
 
   /* 设置弹窗改动编译器偏好后刷新本组件（mobileLayout / mobileKeyboard 即时生效） */
@@ -376,7 +386,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   }, [mounted]);
 
   useEffect(() => {
-    if (mounted) saveCpSettings({ panelOpen: open });
+    if (mounted && openTouched.current) saveCpSettings({ panelOpen: open });
   }, [open, mounted]);
 
   /* 顶部「编译器」按钮（SiteHeader）经该事件开合面板 */
@@ -432,16 +442,18 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         pyTarget,
       ]);
       setAvailable({ cpp: cppOk, python: pyOk });
-    } catch {}
+    } catch {
+      setAvailable({ cpp: false, python: false });
+    }
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!everOpened) return;
     refreshAvailability(cp?.pythonVersion);
     const onChange = () => refreshAvailability(cp?.pythonVersion);
     window.addEventListener("ysc-runtime-changed", onChange);
     return () => window.removeEventListener("ysc-runtime-changed", onChange);
-  }, [mounted, cp?.pythonVersion, refreshAvailability]);
+  }, [everOpened, cp?.pythonVersion, refreshAvailability]);
 
   /* ---------- 草稿与模板 ---------- */
   useLayoutEffect(() => {
@@ -469,6 +481,11 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   useLayoutEffect(() => {
     if (mounted && storageKey) setSampleCases(loadSampleCases(storageKey));
   }, [mounted, storageKey]);
+
+  useLayoutEffect(() => {
+    if (!mounted) return;
+    return registerEditorSource(() => codeRef.current, () => lang, () => storageKey);
+  }, [mounted, lang, storageKey]);
 
   const editCode = (next) => {
     if (next === codeRef.current) return;
@@ -1168,12 +1185,12 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     }
   };
 
-  const doRun = () => {
-    if (runState !== "idle") return;
-    if (lang === "cpp" && !available.cpp) return openSettings("coding");
-    if (lang === "python" && !available.python) return openSettings("coding");
-    if (mode === "samples") runSamples();
-    else if (mode === "interactive") runInteractive();
+  const langAvailable = lang === "cpp" ? available.cpp : available.python;
+  const doRun = (runMode) => {
+    if (runState !== "idle" || langAvailable == null) return;
+    if (!langAvailable) return openSettings("coding");
+    if (runMode === "samples") runSamples();
+    else if (runMode === "interactive") runInteractive();
     else runCheck();
   };
 
@@ -1197,9 +1214,9 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     enabled: mounted && open && cp?.keymap !== false && !helpOpen,
     scopeRef: panelRef,
     handlers: {
-      run: () => runState === "idle" && doRun(),
+      run: () => doRun(mode),
       stop: () => stopRun(),
-      runAllSamples: () => runState === "idle" && runSamples(),
+      runAllSamples: () => doRun("samples"),
       help: () => setHelpOpen(true),
     },
   });
@@ -1221,7 +1238,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
 
   if (!mounted || !cp || !portalRoot) return null;
 
-  const langAvailable = lang === "cpp" ? available.cpp : available.python;
   const busy = runState !== "idle";
   const passCount = cases.filter((c) => c.verdict === "AC").length;
   // 移动端布局：'cover' 全屏覆盖来回切换 | 'split' 上下分屏 | null 桌面并排
@@ -1379,7 +1395,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           <div
             className={`relative flex-1 ${kbVisible ? "min-h-[84px]" : "min-h-[140px]"}`}
           >
-            <CodeEditor
+            {(open || everOpened) && <CodeEditor
+              provideEditorSource={false}
               language={lang}
               value={code}
               onChange={editCode}
@@ -1400,7 +1417,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               onFocused={() => setKbHidden(false)}
               suppressSoftKeyboard={kbVisible && !sysKb}
               fontSize={cp.editorFontSize ?? 13}
-            />
+            />}
           </div>
 
           {/* 上下分栏拖拽手柄：改下方运行/检查区高度，双击恢复默认（键盘显示时隐藏让位） */}
@@ -1505,10 +1522,11 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               <Button
                 size="sm"
                 className="h-7 gap-1 px-2.5"
-                onClick={doRun}
+                onClick={() => doRun(mode)}
+                disabled={langAvailable == null}
                 aria-label={mode === "check" ? "检查程序" : "运行程序"}
                 title={
-                  langAvailable ? "" : "尚未下载该语言运行时，点击前往设置"
+                  langAvailable == null ? "正在检查运行时" : langAvailable ? "" : "尚未下载该语言运行时，点击前往设置"
                 }
               >
                 <Play className="size-3" />
@@ -1773,7 +1791,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               </div>
             )}
 
-            {!langAvailable && (
+            {langAvailable === false && (
               <p className="mt-2 rounded-md border border-dashed px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
                 {lang === "cpp" ? CPP_VERSION.label : "Pyodide"} 运行时未下载。{" "}
                 <button
@@ -1800,12 +1818,12 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               onHide={hideKb}
             />
           )}
-          <ShortcutsHelp
+          {helpOpen && <ShortcutsHelp
             open={helpOpen}
             onClose={() => setHelpOpen(false)}
             platform={detectPlatform()}
             enabled={cp?.keymap !== false}
-          />
+          />}
         </aside>,
         portalRoot,
       )}

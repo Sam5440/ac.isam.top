@@ -1742,6 +1742,7 @@ export default function IdePage({
           <div ref={wb.bodyRef} className="flex min-w-0 flex-1 flex-col" style={{ background: "var(--vsc-editor)" }}>
             <div className="flex min-h-0 flex-1 flex-col">
               <EditorPane
+                problemKey={boundKey}
                 openPaths={openPaths}
                 files={files}
                 activePath={activePath}

@@ -58,7 +58,7 @@ const PROBE_GRACE_MS = 700;
 const REQUEST_TIMEOUT_MS = 25000;
 
 function readEditorSnapshot(platform, problemId, storageKey) {
-  const liveCode = getCurrentCode();
+  const liveCode = getCurrentCode(`${platform}:${problemId}`);
   const liveLang = getCurrentEditorLang();
   const cp = loadCpSettings();
   const siteLang = liveLang === 'python' || liveLang === 'cpp' ? liveLang : cp.defaultLang || 'cpp';

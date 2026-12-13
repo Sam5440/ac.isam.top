@@ -296,6 +296,7 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 
 - `ProblemNavigation` 在根布局跟踪已经显示的题目，`ProblemViewShell` 传入 `motionGroup` 与显示顺序 `motionPosition`。切题只对 `[data-problem-card]` 播放动效，禁止移动整个页面、固定竖条、计时器或 IDE。返回上级只淡入 `main`，不要覆盖浏览器滚动恢复。减少动态效果和墨水屏跳过动效。
 - `ProblemIdeHost` 跨题保留 Monaco，注册、分栏尺寸和退出清理要在绘制前完成。`#compiler-dock-root` 为空时不占宽度，只有手动开合才需要过渡。切换文件和卸载要写回正在防抖的草稿。
+- 模拟赛的 `CompilerDock` 首次展开才挂载 Monaco 和检查运行时，收起后保留实例。手机初始收起不写回 `panelOpen`。`CompilerDock` 自己注册代码读取器，普通 IDE 由 `CodeEditor` 注册。题目相关的代码读取传入 `platform:id` 校验绑定，避免手动跨题切换时读错代码。
 - `components/compiler/CompilerDock.jsx`：题目页悬浮台。运行时 C++ 走
   `/compiler/*`（构建期下载，`scripts/fetch-runtime.mjs`），Python 走 Pyodide CDN。
 - `lib/compiler/*` 全是**纯模块**（window 缺失时降级），`node --test` 直接可测——
@@ -405,7 +406,7 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 1. **worker 没有 `localStorage`**：会话落盘由 `persist` 消息回到主线程写
    `lib/chat-store.js` 并派发 `ysc-chat-saved`（IDE 镜像 `workspace.json` 依赖它）；
 2. **worker 没有 Monaco**：`system` 提示词（`lib/chat-context.mjs`）必须在主线程
-   用 `getCurrentCode()` 构建后随 `send` 消息传入；
+   用 `getCurrentCode(problemKey)` 构建后随 `send` 消息传入；
 3. **worker 里不嵌套 wasm worker**：Agent 沙盒经 `sandbox-run` RPC 回到主线程执行
    （`runAgentSandbox` 依赖 `cp-settings` 的 localStorage 与 `/compiler-js/*`）。
 `Worker` 不可用或脚本加载失败时，`chat-worker-client` 自动改用同一份编排逻辑

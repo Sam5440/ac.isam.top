@@ -78,6 +78,7 @@ export default function EditorPane({
   tabsPanelOpen = false,
   onToggleTabsPanel,
   code,
+  problemKey,
   lang,
   onChange,
   onSave,
@@ -206,6 +207,7 @@ export default function EditorPane({
               />
             ) : (
               <CodeEditor
+                problemKey={problemKey}
                 language={lang}
                 value={code}
                 onChange={onChange}
