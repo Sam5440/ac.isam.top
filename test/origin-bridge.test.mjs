@@ -112,6 +112,9 @@ test('薄原语安全边界：FETCH 严格白名单与 createBridgeFetch 封装'
 });
 
 test('扩展版本比较与差异描述（outdated / current / ahead / unknown）', () => {
+  const patch = describeExtensionVersionDiff('2.0.0', '2.0.1');
+  assert.deepEqual(patch.changes.map((change) => change.version), ['2.0.1']);
+  assert.match(patch.changes[0].summary, /4 MiB/);
   assert.equal(compareSemver('1.0.0', '1.2.0'), -1);
   assert.equal(compareSemver('1.2.0', '1.2.0'), 0);
   assert.equal(compareSemver('1.3.0', '1.2.0'), 1);

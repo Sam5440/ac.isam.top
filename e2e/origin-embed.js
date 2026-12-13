@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const EXT_DIR = path.resolve('extensions/ac-bridge');
@@ -98,7 +99,7 @@ async function testWithoutExtension() {
     assert.equal(await panel.getAttribute('data-bridge-version-status'), 'outdated');
     const bannerText = await updateBanner.textContent();
     assert.match(bannerText, /v1\.0\.0/);
-    assert.match(bannerText, /v2\.0\.0/);
+    assert.ok(bannerText.includes(`v${LATEST_EXTENSION_VERSION}`));
     assert.match(bannerText, /v1\.2\.0/);
 
     // /settings#origin 映射到编程分区并显示全部五平台
@@ -163,7 +164,7 @@ async function testWithRealExtension() {
       { timeout: 10000 },
     );
     const panelText = await panel.textContent();
-    assert.match(panelText, /扩展已连接 v2\.0\.0/);
+    assert.ok(panelText.includes(`扩展已连接 v${LATEST_EXTENSION_VERSION}`));
     assert.equal(await panel.getAttribute('data-bridge-version-status'), 'current');
 
     // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe

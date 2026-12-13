@@ -219,7 +219,10 @@ export default function OriginPanel({
       const id = `req_${Date.now()}_${++reqSeqRef.current}`;
       const timer = window.setTimeout(() => {
         pendingRef.current.delete(id);
-        reject(new Error('扩展响应超时，请确认扩展已启用后重试'));
+        const submitting = type === BRIDGE_TYPES.SUBMIT || (type === BRIDGE_TYPES.FETCH && payload.method === 'POST');
+        reject(new Error(submitting
+          ? '扩展响应超时，提交结果未知。请先查看原站提交记录，避免重复提交。'
+          : '扩展响应超时，请确认扩展已启用后重试'));
       }, REQUEST_TIMEOUT_MS);
       pendingRef.current.set(id, { resolve, reject, timer });
       window.postMessage(createBridgeMessage(type, payload, id), window.location.origin);
