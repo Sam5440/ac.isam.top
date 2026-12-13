@@ -4,11 +4,16 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useSettings } from '@/components/settings';
 import { Skeleton } from '@/components/ui/LoadingOverlay';
+import { abortSwSync, syncResult } from '@/lib/pwa/sync-client.mjs';
 import { toast } from '@/lib/toast';
 
 const LIMIT_OPTIONS = [30, 50, 100, 200];
 const CACHE_NAMES = ['ac-shell', 'ac-pages', 'ac-assets', 'ac-runtime', 'ac-imgs'];
 const META_KEY = '/__offline_meta__';
+
+function isSyncing(progress) {
+  return ['pages', 'manifest', 'compiler'].includes(progress?.phase);
+}
 
 /**
  * 设置面板「离线缓存」区块：PWA 安装状态、离线题库（最近 N 场比赛）同步进度
@@ -24,6 +29,7 @@ export default function OfflineCacheSection() {
   const [cleared, setCleared] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [actionError, setActionError] = useState('');
+  const [pendingAction, setPendingAction] = useState('');
 
   const refresh = useCallback(async () => {
     if (!('caches' in window)) return;
@@ -55,25 +61,23 @@ export default function OfflineCacheSection() {
   }, []);
 
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return undefined;
+    if (!navigator.serviceWorker) return undefined;
     // ready Promise 在 SW 激活后 resolve（PWA-15:旧实现只在挂载时读一次
     // registration,SW 晚于挂载激活后按钮永久保持禁用）
     navigator.serviceWorker.ready.then(() => setSwActive(true)).catch(() => {});
-    const onMsg = (e) => {
-      const d = e.data || {};
-      if (d.type === 'OFFLINE_SYNC') {
-        setProg(d);
-        if (d.phase === 'done') {
-          refresh();
-          toast.success(d.meta?.compilerFiles
-            ? `C++ 运行时同步完成：${d.meta.compilerFiles} 个文件`
-            : `离线题库同步完成：${d.meta?.pages ?? d.total} 页`);
-        } else if (d.phase === 'error') {
-          refresh();
-          toast.error(`同步失败：${d.error || '未知错误'}`);
-        } else if (d.phase === 'aborted') {
-          refresh();
-        }
+    const onMsg = ({ data }) => {
+      if (data?.type !== 'OFFLINE_SYNC') return;
+      setProg(data);
+      if (data.phase === 'done') {
+        refresh();
+        const result = syncResult(data);
+        if (result.ok) toast.success(result.message);
+        else toast.error(result.message);
+      } else if (data.phase === 'error') {
+        refresh();
+        toast.error(`同步失败：${data.error || '未知错误'}`);
+      } else if (data.phase === 'aborted') {
+        refresh();
       }
     };
     navigator.serviceWorker.addEventListener('message', onMsg);
@@ -85,55 +89,65 @@ export default function OfflineCacheSection() {
     };
   }, [refresh]);
 
-  const syncNow = async () => {
+  const startSync = async (message, notice) => {
     setActionError('');
-    toast.info('开始同步离线题库…');
+    setCleared(false);
     try {
-      const reg = await navigator.serviceWorker.ready;
-      reg.active?.postMessage({ type: 'SYNC_OFFLINE', limit: settings.offlineLimit || 100 });
-    } catch (error) { setActionError(error.message || '无法开始同步'); toast.error(`同步失败：${error.message || '无法开始同步'}`); }
+      const worker = (await navigator.serviceWorker.ready).active;
+      if (!worker) throw new Error('Service Worker 不可用');
+      worker.postMessage(message);
+      setProg({ phase: message.type === 'SYNC_COMPILER' ? 'compiler' : 'manifest', done: 0, total: 0 });
+      toast.info(notice);
+    } catch (error) {
+      setActionError(error.message || '无法开始同步');
+      toast.error(`同步失败：${error.message || '无法开始同步'}`);
+    }
   };
 
-  const syncCompiler = async () => {
+  const syncNow = () => startSync({ type: 'SYNC_OFFLINE', limit }, '开始同步离线题库…');
+
+  const syncCompiler = () => {
     if (!window.confirm('下载 C++ 离线编译器（约 139 MiB）？建议在 Wi-Fi 下进行。')) return;
-    setActionError('');
-    toast.info('开始下载 C++ 编译器（约 139 MiB）…');
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      reg.active?.postMessage({ type: 'SYNC_COMPILER' });
-    } catch (error) { setActionError(error.message || '无法开始下载'); toast.error(`下载失败：${error.message || '无法开始下载'}`); }
+    return startSync({ type: 'SYNC_COMPILER' }, '开始下载 C++ 编译器（约 139 MiB）…');
   };
 
   const stopSync = async () => {
-    const reg = await navigator.serviceWorker.getRegistration();
-    reg?.active?.postMessage({ type: 'ABORT_SYNC' });
+    setActionError('');
+    setPendingAction('正在停止同步…');
+    try {
+      const aborted = await abortSwSync();
+      setProg((current) => aborted || isSyncing(current) ? { phase: 'aborted' } : current);
+      refresh();
+    } catch (error) {
+      setActionError(error.message || '无法停止同步');
+    } finally {
+      setPendingAction('');
+    }
   };
 
   const clearAll = async () => {
     if (!window.confirm('清除全部离线缓存（题库页面 / 静态资源 / 编译器运行时）？已下载的 Pyodide 缓存不受影响。')) return;
-    // 先中止进行中的同步（PWA-7 竞态:否则 worker 会继续写回并重写 meta）
+    setActionError('');
+    setPendingAction('正在停止同步并清理缓存…');
+    setCleared(false);
     try {
-      const reg = await navigator.serviceWorker.getRegistration();
-      reg?.active?.postMessage({ type: 'ABORT_SYNC' });
-      await new Promise((r) => setTimeout(r, 300));
-    } catch {}
-    let failed = 0;
-    for (const n of CACHE_NAMES) {
-      try {
-        await caches.delete(n);
-      } catch {
-        failed++;
-      }
+      await abortSwSync();
+      setProg(null);
+      for (const name of CACHE_NAMES) await caches.delete(name);
+      setCleared(true);
+      setMeta(null);
+    } catch (error) {
+      setActionError(`清理已中止，${error.message || '请稍后重试'}`);
+    } finally {
+      setPendingAction('');
+      refresh();
     }
-    setCleared(true);
-    setMeta(null);
-    setProg(null);
-    await refresh();
-    if (failed) window.alert(`${failed} 个缓存桶删除失败（可能被占用），稍后会自动重建。`);
   };
 
   const limit = settings.offlineLimit || 100;
-  const syncing = prog && (prog.phase === 'pages' || prog.phase === 'manifest' || prog.phase === 'compiler');
+  const syncing = isSyncing(prog);
+  const result = prog?.phase === 'done' ? syncResult(prog) : null;
+  const busy = !!pendingAction;
   const fmtTime = (t) => (t ? new Date(t).toLocaleString('zh-CN', { hour12: false }) : '尚未同步');
 
   return (
@@ -166,7 +180,7 @@ export default function OfflineCacheSection() {
         <span>SW：{swActive ? '✓ 运行中' : '首次访问后生效'}</span>
         <span>上次同步：{fmtTime(meta?.lastSyncAt)}</span>
         {refreshing && !meta ? <Skeleton className="h-3 w-40" /> : meta?.contests != null && (
-          <span>已离线 {meta.contests} 场 / {meta.pages} 页</span>
+          <span>{meta.failed ? `上次同步失败 ${meta.failed} 项` : `已离线 ${meta.contests} 场 / ${stats?.pages ?? meta.pages} 页`}</span>
         )}
         {refreshing && !stats ? <Skeleton className="h-3 w-52" /> : stats && (
           <span>
@@ -192,13 +206,12 @@ export default function OfflineCacheSection() {
         </div>
       )}
       {prog?.phase === 'error' && <p className="text-[11px] text-red-400">✗ 同步失败：{prog.error}</p>}
+      {pendingAction && <p role="status" className="text-muted-foreground text-[11px]">{pendingAction}</p>}
       {actionError && <p className="text-[11px] text-red-400">✗ {actionError}</p>}
       {prog?.phase === 'aborted' && <p className="text-muted-foreground text-[11px]">已中止同步。</p>}
-      {prog?.phase === 'done' && (
-        <p className="text-[11px] text-emerald-500">
-          ✓ {prog.meta?.compilerFiles
-            ? `C++ 运行时同步完成：${prog.meta.compilerFiles} 个文件`
-            : `同步完成：${prog.meta?.pages ?? prog.total} 页 · 新增 ${prog.added}`}
+      {result && (
+        <p role="status" className={`text-[11px] ${result.ok ? 'text-emerald-500' : 'text-destructive'}`}>
+          {result.ok ? '✓' : '✗'} {result.message}
         </p>
       )}
       {cleared && <p className="text-muted-foreground text-[11px]">已清除，下次在线访问将自动重建。</p>}
@@ -207,7 +220,7 @@ export default function OfflineCacheSection() {
         <button
           type="button"
           onClick={syncNow}
-          disabled={!swActive}
+          disabled={!swActive || syncing || busy}
           className="hover:bg-accent rounded-md border px-2.5 py-1 text-xs text-foreground transition-colors disabled:opacity-50"
         >
           同步题库
@@ -215,20 +228,21 @@ export default function OfflineCacheSection() {
         <button
           type="button"
           onClick={syncCompiler}
-          disabled={!swActive || syncing}
+          disabled={!swActive || syncing || busy}
           className="hover:bg-accent rounded-md border px-2.5 py-1 text-xs text-foreground transition-colors disabled:opacity-50"
         >
           下载 C++ 编译器
         </button>
         {syncing && (
-          <button type="button" onClick={stopSync} className="text-muted-foreground rounded-md border px-2.5 py-1 text-xs">
+          <button type="button" onClick={stopSync} disabled={busy} className="text-muted-foreground rounded-md border px-2.5 py-1 text-xs disabled:opacity-50">
             停止
           </button>
         )}
         <button
           type="button"
           onClick={clearAll}
-          className="text-muted-foreground hover:text-foreground rounded-md border px-2.5 py-1 text-xs transition-colors"
+          disabled={busy}
+          className="text-muted-foreground hover:text-foreground rounded-md border px-2.5 py-1 text-xs transition-colors disabled:opacity-50"
         >
           清除离线缓存
         </button>

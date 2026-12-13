@@ -31,7 +31,7 @@ test('导航存在版本门卫：构建号不一致不回缓存', () => {
   const start = SW_SOURCE.indexOf("cached.headers.get('x-ac-build') !== netBuild");
   const end = SW_SOURCE.indexOf('return cached;', start) + 'return cached;'.length;
   const staleBranch = SW_SOURCE.slice(start, end);
-  assert.match(staleBranch, /await fetch\(req\)/);
+  assert.match(staleBranch, /await fetch\(req(?:,\s*\{[^}]*cache:\s*'no-store'[^}]*\})?\)/s);
   assert.match(staleBranch, /return fresh/);
   assert.match(staleBranch, /return cached/);
 });
@@ -48,7 +48,7 @@ test('revalidate 换版时通知页面自愈重载（AC_STALE_RELOAD）', () => 
 
 test('构建号探测带 TTL 与超时，失败退回 SWR 不阻塞离线', () => {
   assert.match(SW_SOURCE, /var BUILD_URL = '\/ac-build\.json';/);
-  assert.match(SW_SOURCE, /signal: timeoutSignal\(BUILD_TIMEOUT\)/);
+  assert.match(SW_SOURCE, /fetchWithTimeout\(BUILD_URL, [^,]+, BUILD_TIMEOUT,/);
   assert.match(SW_SOURCE, /self\.navigator && self\.navigator\.onLine === false/);
 });
 
