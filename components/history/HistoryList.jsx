@@ -11,7 +11,6 @@ import Link from 'next/link';
 import { History, Search, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { PlatformBadge } from '@/components/Badges';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/LoadingOverlay';
@@ -61,7 +60,7 @@ export default function HistoryList() {
 
   useEffect(() => {
     let alive = true;
-    listHistory({ minDwellMs: MIN_DWELL_MS }).then((rows) => {
+    listHistory({ minDwellMs: 0 }).then((rows) => {
       if (alive) setRecords(rows);
     });
     return () => {
@@ -69,21 +68,21 @@ export default function HistoryList() {
     };
   }, []);
 
+  const visibleRecords = useMemo(() => records?.filter((record) => record.totalDwellMs >= MIN_DWELL_MS) ?? [], [records]);
   const filtered = useMemo(() => {
-    if (!records) return [];
     const kw = q.trim().toLowerCase();
-    return records.filter((r) => {
-      if (platform !== 'all' && r.platform !== platform) return false;
-      if (judge !== 'all' && (r.lastJudge?.verdict ?? 'none') !== judge) return false;
+    return visibleRecords.filter((record) => {
+      if (platform !== 'all' && record.platform !== platform) return false;
+      if (judge !== 'all' && (record.lastJudge?.verdict ?? 'none') !== judge) return false;
       if (kw) {
-        const hay = `${r.title ?? ''} ${r.titleZh ?? ''} ${r.problemId ?? ''}`.toLowerCase();
+        const hay = `${record.title ?? ''} ${record.titleZh ?? ''} ${record.problemId ?? ''}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }
       return true;
     });
-  }, [records, platform, judge, q]);
+  }, [visibleRecords, platform, judge, q]);
 
-  const hasFilter = platform !== 'all' || judge !== 'all' || q.trim() !== '';
+  const hasFilter = visibleRecords.length > 0 && (platform !== 'all' || judge !== 'all' || q.trim() !== '');
 
   const doClear = async () => {
     if (!window.confirm('确定清空全部浏览历史？该操作不可恢复。')) return;
@@ -164,8 +163,10 @@ export default function HistoryList() {
           <History className="size-8 opacity-50" />
           {hasFilter ? (
             <span>没有符合筛选条件的历史记录</span>
+          ) : records.length ? (
+            <span>还没有累计停留满 1 分钟的题目</span>
           ) : (
-            <span>还没有浏览记录 —— 去题库逛逛，停留超过 1 分钟的题目会出现在这里</span>
+            <span>还没有浏览记录</span>
           )}
           {!hasFilter && (
             <Link href="/problems" className="text-primary underline-offset-4 hover:underline">
@@ -204,6 +205,7 @@ export default function HistoryList() {
                         <div className="min-w-0 flex-1">
                           <Link
                             href={`/problems/${r.platform}/${encodeURIComponent(String(r.problemId))}`}
+                            prefetch={false}
                             title={name}
                             className="block truncate font-medium underline-offset-4 hover:underline"
                           >
@@ -246,7 +248,7 @@ export default function HistoryList() {
 
       {records !== null && filtered.length > 0 && (
         <p className="text-muted-foreground px-1 text-xs">
-          共 {filtered.length} 条记录{records.length !== filtered.length ? `（总 ${records.length} 条）` : ''}
+          共 {filtered.length} 条记录{visibleRecords.length !== filtered.length ? `（总 ${visibleRecords.length} 条）` : ''}
         </p>
       )}
     </div>

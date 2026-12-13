@@ -71,7 +71,14 @@ try {
 
   const page = await context.newPage();
   const pageErrors = [];
+  const backgroundDetails = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith('/problems/') && request.headers()['next-router-prefetch']) {
+      backgroundDetails.push(url.pathname);
+    }
+  });
   await page.addInitScript(() => {
     window.__historyConfirmAnswer = false;
     window.confirm = (message) => {
@@ -81,7 +88,7 @@ try {
   });
   await page.goto(new URL('/history', base).href, { waitUntil: 'domcontentloaded' });
 
-  await page.evaluate(async (rows) => {
+  const seedHistory = (records) => page.evaluate(async (rows) => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('ac-ide', 2);
       request.onupgradeneeded = () => {
@@ -104,7 +111,24 @@ try {
       transaction.onabort = () => reject(transaction.error);
     });
     db.close();
-  }, fixtures);
+  }, records);
+  const readHistory = () => page.evaluate(async () => {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('ac-ide', 2);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const request = database.transaction('view-history').objectStore('view-history').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      database.close();
+    }
+  });
+  await seedHistory(fixtures);
   await page.reload({ waitUntil: 'domcontentloaded' });
 
   const main = page.getByRole('main');
@@ -142,53 +166,69 @@ try {
 
   await platformSelect.selectOption('all');
   await judgeSelect.selectOption('all');
+  assert.deepEqual(backgroundDetails, [], '历史列表不应批量预取题面');
   const targetLink = main.getByRole('link', { name: /水中覆盖/ });
+  await page.evaluate(() => {
+    const putRecord = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (row, ...args) {
+      if (this.name === 'view-history' && row.problemId === '1900A') {
+        this.transaction.addEventListener('complete', () => { window.__historyTouched = true; });
+      }
+      return putRecord.call(this, row, ...args);
+    };
+  });
   await targetLink.click();
   await page.waitForURL('**/problems/codeforces/1900A');
+  await page.waitForFunction(() => window.__historyTouched);
   await page.goBack();
   await page.waitForURL('**/history');
   await page.waitForFunction(() => document.querySelectorAll('main tbody tr').length === 4);
   assert.equal(await rows.count(), 4, '从题目页返回后历史列表可恢复');
+  const visited = (await readHistory()).find((record) => record.problemId === '1900A');
+  assert.ok(visited.totalDwellMs > fixtures[0].totalDwellMs, '站内跳转时应结算未满一个心跳周期的尾差');
+  assert.equal(visited.lastJudge.verdict, 'ac');
 
-  await clear.evaluate((button) => button.click());
+  await clear.click();
   assert.match(await page.evaluate(() => window.__historyConfirmMessage), /确定清空全部浏览历史/);
   assert.equal(await rows.count(), 4, '取消确认不应清除历史');
 
-  await page.evaluate(() => { window.__historyConfirmAnswer = true; });
-  await clear.evaluate((button) => button.click());
+  await page.evaluate(() => {
+    window.__historyConfirmAnswer = true;
+    const clearStore = IDBObjectStore.prototype.clear;
+    IDBObjectStore.prototype.clear = function () {
+      const request = clearStore.call(this);
+      if (this.name === 'view-history') {
+        IDBObjectStore.prototype.clear = clearStore;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  });
+  await clear.click();
+  await page.getByText('清空失败，请重试', { exact: true }).waitFor();
+  assert.equal(await rows.count(), 4, '事务中止时列表应保持原状');
+  assert.equal((await readHistory()).length, fixtures.length, '事务中止时记录应仍在本机');
+  await clear.click();
   await page.waitForFunction(() => document.querySelector('main tbody') === null);
   assert.match(await page.evaluate(() => window.__historyConfirmMessage), /该操作不可恢复/);
   await main.getByText('还没有浏览记录', { exact: false }).waitFor();
   await page.getByText('已清空浏览历史', { exact: true }).waitFor();
   assert.equal(await rows.count(), 0, '确认清空后列表应为空');
   assert.equal(await clear.isDisabled(), true, '无记录时清空按钮应禁用');
-  const remaining = await page.evaluate(() => new Promise((resolve, reject) => {
-    const request = indexedDB.open('ac-ide', 2);
-    request.onsuccess = () => {
-      const database = request.result;
-      const transaction = database.transaction('view-history', 'readonly');
-      const getAll = transaction.objectStore('view-history').getAll();
-      getAll.onsuccess = () => resolve(getAll.result.length);
-      getAll.onerror = () => reject(getAll.error);
-      transaction.oncomplete = () => database.close();
-    };
-    request.onerror = () => reject(request.error);
-  }));
-  assert.equal(remaining, 0, '清空操作应从 IndexedDB 移除记录');
+  assert.deepEqual(await readHistory(), [], '清空操作应从 IndexedDB 移除记录');
 
+  await seedHistory(fixtures.slice(-1));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await main.getByText('还没有累计停留满 1 分钟的题目').waitFor();
+  assert.equal(await clear.isEnabled(), true, '仅有短时记录时仍可清空');
+  await page.evaluate(() => { window.__historyConfirmAnswer = true; });
+  await clear.click();
+  await main.getByText('还没有浏览记录', { exact: true }).waitFor();
+  assert.deepEqual(await readHistory(), []);
+
+  await seedHistory(fixtures.slice(0, 4));
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.evaluate((rowsToAdd) => new Promise((resolve, reject) => {
-      const request = indexedDB.open('ac-ide', 2);
-      request.onsuccess = () => {
-        const database = request.result;
-        const transaction = database.transaction('view-history', 'readwrite');
-        for (const row of rowsToAdd) transaction.objectStore('view-history').put(row);
-        transaction.oncomplete = () => { database.close(); resolve(); };
-        transaction.onerror = () => reject(transaction.error);
-      };
-      request.onerror = () => reject(request.error);
-    }), fixtures.slice(0, 4));
     await page.reload({ waitUntil: 'domcontentloaded' });
     await main.getByText('共 4 条记录', { exact: true }).waitFor();
     assert.ok(await platformSelect.isVisible(), `${width}px 平台筛选应可见`);
@@ -204,7 +244,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], `页面报错：${pageErrors.join('; ')}`);
-  console.log('浏览历史 IndexedDB、筛选、清空确认、返回导航与窄屏回归通过');
+  console.log('浏览历史 IndexedDB、筛选、清空失败重试、短时记录、离页计时与窄屏回归通过');
 } finally {
   await context.close();
   await browser.close();
