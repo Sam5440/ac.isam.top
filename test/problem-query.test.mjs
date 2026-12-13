@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { normalizeProblemQuery, problemQueryString, PROBLEM_PAGE_SIZE, queryProblems } from '../lib/problem-query.mjs';
+import { matchesProblemBand, normalizeProblemQuery, problemQueryString, PROBLEM_PAGE_SIZE, queryProblems } from '../lib/problem-query.mjs';
 
 test('默认查询与空白词共用首屏，组合条件编码后可还原', () => {
   assert.equal(problemQueryString(), '');
@@ -42,4 +42,54 @@ test('题库按平台、比赛号数字逆序、题号数字正序排列，同�
     ['abc1_a', '10B2', '10B2again', '10B10', '2A', 'P1000']);
   assert.equal(queryProblems(problems, { platform: 'luogu', q: ' p1000 ' }).total, 1);
   assert.equal(normalizeProblemQuery({ platform: 'private' }).platform, 'all');
+});
+
+test('预解析难度区间保留四舍五入、负分、未评级与自定义区间语义', () => {
+  assert.equal(matchesProblemBand(-5, '0-1199'), true);
+  assert.equal(matchesProblemBand(1199.49, '0-1199'), true);
+  assert.equal(matchesProblemBand(1199.5, '1200-1599'), true);
+  assert.equal(matchesProblemBand(null, '1200-1599'), false);
+  assert.equal(matchesProblemBand(undefined, 'unrated'), true);
+  assert.equal(matchesProblemBand(0, 'unrated'), false);
+  assert.equal(matchesProblemBand(null, 'all'), true);
+  assert.equal(matchesProblemBand('1234', '1230-1240'), true);
+  assert.equal(matchesProblemBand(10000, '2400-9999'), false);
+});
+
+test('题库缓存按规范化条件复用空结果，最近使用的八组筛选跨页保留', () => {
+  let scans = 0;
+  const problems = [{
+    id: '1A', platform: 'codeforces', contestId: 1, index: 'A',
+    get title() { scans += 1; return 'Example'; },
+  }];
+  const search = (keyword, page = 1) => queryProblems(problems, { q: keyword, page });
+  for (let index = 0; index < 8; index += 1) search(`missing-${index}`);
+  assert.equal(scans, 8);
+  assert.equal(search(' MISSING-0 ', 2).total, 0);
+  assert.equal(scans, 8);
+  search('missing-8');
+  search('missing-0');
+  assert.equal(scans, 9);
+  search('missing-1');
+  assert.equal(scans, 10);
+});
+
+test('题库快照切换重建筛选，改写返回数据不会影响原题、缓存或其他页面', () => {
+  const problems = Object.freeze(Array.from({ length: PROBLEM_PAGE_SIZE + 1 }, (_, index) => Object.freeze({
+    id: `${index}A`, platform: 'codeforces', contestId: index, index: 'A',
+    title: 'Tree', titleZh: `树 ${index}`, difficulty: 1599.5, statementZhMd: '译文',
+  })));
+  const filter = { platform: 'codeforces', band: '1600-2099', q: 'tree' };
+  const first = queryProblems(problems, filter);
+  first.items[0].title = 'changed';
+  first.items.pop();
+  const repeated = queryProblems(problems, filter);
+  assert.equal(repeated.items.length, PROBLEM_PAGE_SIZE);
+  assert.equal(repeated.items[0].title, 'Tree');
+  assert.equal(repeated.items[0].translated, true);
+  assert.equal(queryProblems(problems, { ...filter, page: 2 }).items[0].id, '0A');
+  assert.equal(queryProblems(problems, { ...filter, band: '1200-1599' }).total, 0);
+  assert.equal(queryProblems(problems, { ...filter, platform: 'atcoder' }).total, 0);
+  assert.equal(queryProblems([{ ...problems[0], title: 'Graph' }], filter).total, 0);
+  assert.equal(queryProblems(problems, filter).total, problems.length);
 });
