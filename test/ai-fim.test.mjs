@@ -140,6 +140,21 @@ test('requestAiCompletion parses direct SSE and reports cumulative cleaned progr
   assert.equal(JSON.parse(calls[0].init.body).stream, true);
 });
 
+test('stream progress removes suffix overlap before showing ghost text', async (context) => {
+  context.mock.method(globalThis, 'fetch', async () => streamResponse([
+    'data: {"choices":[{"text":"return;\\n"}]}\n\n',
+    'data: [DONE]\n\n',
+  ]));
+  const progress = [];
+  const text = await requestAiCompletion(deepSeek(), {
+    prefix: 'return',
+    suffix: ';\n',
+    onProgress: (value) => progress.push(value),
+  });
+  assert.equal(text, 'return');
+  assert.deepEqual(progress, ['return']);
+});
+
 test('requestAiCompletion parses proxy SSE and JSON fallback without a key', async (context) => {
   const calls = [];
   context.mock.method(globalThis, 'fetch', async (url, init) => {
