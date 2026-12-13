@@ -86,3 +86,10 @@
 
 未触发真实第三方抓取或翻译请求，未提交 OJ 答案，未部署生产网站，也未上传扩展到 Edge 商店。
 本次工作只验证所改功能和已记录的架构路线；并非对每一条历史边界或所有用户设备作形式化证明。
+
+## 同日后续复核
+
+- 本机机器翻译的内存与 IndexedDB 译文现在都绑定当前原文指纹；原文更新或段落重排后不会把旧译文贴到新段落。缓存清除代数令已经开始的异步翻译和待执行的 IndexedDB 写入失效。
+- 旧索引离线清单回退会跳过缺失题面；首页近期题目兼容模块改为仅在旧索引确实缺字段时动态导入。
+- 构建 trace 守卫现覆盖首页与 `/api/home`。Next 的静态预渲染 trace 可能合并页面数据依赖，不以静态 `.nft.json` 单独推断部署函数包体积；本轮针对改动执行的最终构建结果见提交验收。
+- 最终验证使用 Node 22.24 的隔离 worktree：`npm test` 通过 **799/799**，完整 `npm run build` 生成 515 个静态页面并通过构建 trace 检查。生成的 root、`/api/home`、`/api/problems` 与 `/api/simulator/problems` trace 分别为 23、17、8、22 个文件；四条均未包含逐题 JSON 文件。生产构建 Playwright 回归通过 `site-shell.js`、`problems-browser.js`、`simulator-flow.js` 与 `offline-sync.js`。

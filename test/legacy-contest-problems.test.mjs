@@ -20,3 +20,14 @@ test('旧比赛摘要仅按题回退缺漏记录并保持数字题号排序', (c
   assert.deepEqual(result.map(({ id, index }) => [id, index]), [['abc2_a2', 'A2'], ['abc2_a10', 'A10']]);
   assert.equal('statementMd' in result[1], false);
 });
+
+test('旧比赛题面文件缺失时跳过空记录', (context) => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-legacy-contest-missing-'));
+  context.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  const result = legacyContestProblemSummaries(
+    { platform: 'atcoder', problems: ['abc404_a'] },
+    new Map(),
+    fixture,
+  );
+  assert.deepEqual(result, []);
+});
