@@ -670,6 +670,7 @@ export default function CodeEditor({
     wordWrap,
   });
   stateRef.current = {
+    value,
     problemKey,
     language,
     onChange,
@@ -725,8 +726,8 @@ export default function CodeEditor({
       activeCppContextFn = myContextFn;
       registerProviders(monaco);
       editor = monaco.editor.create(hostRef.current, {
-        value,
-        language: monacoLanguage(language),
+        value: stateRef.current.value,
+        language: monacoLanguage(stateRef.current.language),
         theme: editorThemeDef(stateRef.current.theme).id,
         automaticLayout: true,
         fontSize: stateRef.current.fontSize ?? 13,

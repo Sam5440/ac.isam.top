@@ -276,14 +276,14 @@ export default function IdePage({
   const cppRef = useRef(null);
   const pyRef = useRef(null);
   const feedRef = useRef(null);
-  const runTokenRef = useRef(0);
+  const currentRun = useRef(null);
+  const [sampleRun, setSampleRun] = useState(null);
   const consoleRef = useRef(null);
   const pendingSaveRef = useRef(null);
   const contentRef = useRef({});
   const activeRef = useRef(null);
   const pinnedRef = useRef(null);
   const seededRef = useRef(new Set()); // 已自动铺开过标签栏的题目键（持久化在 lib/ide-tabs.js）
-  const runPathRef = useRef(null); // 本次对拍所属文件（结果落到该文件名下）
 
   const activeFile = files.find((f) => f.path === activePath) ?? null;
   const lang = activeFile?.lang ?? "cpp";
@@ -300,10 +300,6 @@ export default function IdePage({
     ? privateEdits.current.get(vaultProblem) ?? privateSamples
     : sampleSetOf(samplesMap, activePath);
   const cases = resultsMap[activePath] ?? [];
-  const setCases = useCallback((upd) => {
-    const path = runPathRef.current ?? activeRef.current;
-    setResultsMap((prev) => ({ ...prev, [path]: typeof upd === "function" ? upd(prev[path] ?? []) : upd }));
-  }, []);
 
   contentRef.current = Object.fromEntries(files.map((f) => [f.path, f.content]));
   activeRef.current = activePath;
@@ -1051,18 +1047,17 @@ export default function IdePage({
   }, []);
 
   /* ---------- 运行链（与 CompilerDock 同一客户端） ---------- */
-  const getCpp = useCallback(() => {
-    if (!cppRef.current) {
-      const c = new CppClient();
-      c.onLog = (t) => appendConsole(t);
-      cppRef.current = c;
-    }
-    return cppRef.current;
-  }, [appendConsole]);
-  const getPy = useCallback(() => (pyRef.current ??= new PyClient()), []);
+  const interruptRun = useCallback(() => {
+    const previous = currentRun.current;
+    currentRun.current = null;
+    feedRef.current = null;
+    previous?.client.stop();
+  }, []);
 
   useEffect(
     () => () => {
+      currentRun.current = null;
+      feedRef.current = null;
       cppRef.current?.dispose();
       pyRef.current?.dispose();
     },
@@ -1070,7 +1065,6 @@ export default function IdePage({
   );
 
   const timeoutMs = (cp?.timeoutSec ?? 10) * 1000;
-  const runToken = () => runTokenRef.current;
 
   /** 广播运行结果（ide-bus 'run-finished'，source:'ide'）。 */
   const emitRunFinished = useCallback((list, exn) => {
@@ -1116,53 +1110,78 @@ export default function IdePage({
   );
 
   const beginRun = useCallback(
-    async (langId) => {
-      const token = ++runTokenRef.current;
-      if (!(await runtimeReady(langId, cp?.pythonVersion))) {
-        toast.info(langId === "python" ? "正在下载 Python 运行时…" : "正在下载编译运行时…");
-      }
+    (langId, sampleIndex = null) => {
+      interruptRun();
+      const client = langId === "cpp" ? (cppRef.current ??= new CppClient()) : (pyRef.current ??= new PyClient());
+      const task = { client, langId };
+      currentRun.current = task;
+      const isCurrent = () => currentRun.current === task;
+      const onLog = (text) => { if (isCurrent()) appendConsole(text); };
+      const onStage = (value) => { if (isCurrent()) setStage(value); };
+      const finish = () => {
+        if (!isCurrent()) return;
+        currentRun.current = null;
+        feedRef.current = null;
+        setSampleRun(null);
+        setRunState("idle");
+        setStage("");
+      };
+      client.onLog = onLog;
+      runtimeReady(langId, cp?.pythonVersion).then((ready) => {
+        if (!ready && isCurrent()) toast.info(langId === "python" ? "正在下载 Python 运行时…" : "正在下载编译运行时…");
+      });
+      setSampleRun(sampleIndex == null ? null : { path: activePath, index: sampleIndex });
       setRunState("running");
       setStage("");
       setDiags([]);
-      return token;
+      setConsoleText("");
+      return { client, isCurrent, onLog, onStage, finish };
     },
-    [cp?.pythonVersion],
+    [cp?.pythonVersion, interruptRun, appendConsole, activePath],
   );
 
   /** 运行全部样例（编译一次多例复用 / Python 逐例）。 */
   const runAllSamples = useCallback(
-    async (samples) => {
-      if (runState !== "idle" || !samples.length) return;
+    async (samples, sampleIndex = -1) => {
+      if (!activePath || !samples.length) return;
       if (lang !== "cpp" && lang !== "python") {
         toast.info("当前文件不是可运行代码（Markdown / 纯文本）");
         return;
       }
-      runPathRef.current = activeRef.current;
-      const token = await beginRun(lang);
+      const { client, isCurrent, onLog, onStage, finish } = beginRun(lang, sampleIndex);
+      const setCases = (update) => {
+        setResultsMap((previous) => {
+          const stored = previous[activePath] ?? [];
+          const next = typeof update === "function" ? update(stored) : update;
+          if (sampleIndex < 0) return { ...previous, [activePath]: next };
+          const keep = stored.filter((item) => item.index !== sampleIndex);
+          if (next.length) keep.push({ ...next.at(-1), index: sampleIndex });
+          return { ...previous, [activePath]: keep.sort((left, right) => left.index - right.index) };
+        });
+      };
       setCases([]);
-      setConsoleText("");
       appendConsole(`── 对拍 ${samples.length} 个样例（${lang === "cpp" ? `C++ · ${cp?.cppStd ?? "c++20"}` : "Python"}）──\n`);
-      const source = contentRef.current[activeRef.current] ?? "";
+      const source = contentRef.current[activePath] ?? "";
       const ranCases = [];
       try {
         if (lang === "cpp") {
-          const res = await getCpp().runCases({
+          const res = await client.runCases({
             source,
             std: cp?.cppStd ?? "c++20",
             stdins: samples.map((e) => e.input),
             timeoutMs: 30000 + samples.length * timeoutMs,
             perCaseTimeoutMs: timeoutMs,
-            onLog: appendConsole,
-            onStage: setStage,
+            onLog,
+            onStage,
             onCase: ({ index, total, result }) => {
-              if (token !== runToken()) return;
+              if (!isCurrent()) return;
               const c = { index, ...mapCppResult(samples[index], result) };
               ranCases[index] = c;
               setCases((prev) => [...prev, c]);
               appendConsole(`样例 ${index + 1}/${total}: ${c.verdict}（${c.elapsedMs}ms）\n`);
             },
           });
-          if (token !== runToken()) return;
+          if (!isCurrent()) return;
           const all = res.results.map((r, i) => ({ index: i, ...mapCppResult(samples[i], r) }));
           all.forEach((c, i) => (ranCases[i] = c));
           setCases(all);
@@ -1170,32 +1189,34 @@ export default function IdePage({
           emitRunFinished(ranCases.filter(Boolean));
         } else {
           for (let i = 0; i < samples.length; i++) {
-            if (token !== runToken()) return;
+            if (!isCurrent()) return;
             setStage(`样例 ${i + 1}/${samples.length}`);
             appendConsole(`\n—— 样例 ${i + 1} ——\n`);
             let out = "";
             let res;
             try {
-              res = await getPy().run({
+              res = await client.run({
                 code: source,
                 stdin: samples[i].input,
                 versionId: cp?.pythonVersion,
                 timeoutMs,
                 onOutput: (kind, text) => {
+                  if (!isCurrent()) return;
                   if (kind === "out") out += text;
                   appendConsole(text);
                 },
-                onNeedInput: (feed) => feed?.(""),
+                onNeedInput: (feed) => { if (isCurrent()) feed?.(""); },
               });
             } catch (exn) {
-              if (token !== runToken()) return;
+              if (!isCurrent()) return;
+              if (exn.error?.kind !== "timeout") throw exn;
               const c = { index: i, verdict: "TE", expected: "", actual: "", diff: null, note: exn.message };
               ranCases[i] = c;
               setCases((prev) => [...prev, c]);
               appendConsole(`样例 ${i + 1}/${samples.length}: TE\n`);
               continue;
             }
-            if (token !== runToken()) return;
+            if (!isCurrent()) return;
             const j = judgeCase(samples[i].output, out);
             const c = res.success
               ? { index: i, ...j, elapsedMs: res.elapsedMs }
@@ -1207,116 +1228,107 @@ export default function IdePage({
           emitRunFinished(ranCases.filter(Boolean));
         }
       } catch (exn) {
-        if (token !== runToken()) return;
+        if (!isCurrent()) return;
+        wb.showTerm("terminal");
         appendConsole(`\n✗ ${exn.message}\n`);
         if (exn.error?.diagnostics) setDiags(exn.error.diagnostics);
         emitRunFinished(ranCases.filter(Boolean), exn);
       } finally {
-        if (token === runToken()) {
-          setRunState("idle");
-          setStage("");
-        }
+        finish();
       }
     },
-    [runState, lang, cp, beginRun, appendConsole, getCpp, getPy, mapCppResult, emitRunFinished, timeoutMs],
+    [activePath, lang, cp, beginRun, appendConsole, mapCppResult, emitRunFinished, timeoutMs, wb.showTerm],
   );
 
   /** 运行单个样例（Python 逐例；C++ 也走 runCases 单例，复用编译缓存）。 */
   const runOneSample = useCallback(
-    async (index, samples) => {
+    (index, samples) => {
       const sample = samples[index];
-      if (runState !== "idle" || !sample) return;
-      const keep = (resultsMap[activeRef.current] ?? []).filter((c) => c.index !== index);
-      await runAllSamples([sample]);
-      // 单例结果归位到原样例序号，其余样例的上次结果保留
-      setCases((prev) => (prev[0] ? [...keep, { ...prev[0], index }].sort((a, b) => a.index - b.index) : keep));
+      if (sample) return runAllSamples([sample], index);
     },
-    [runState, runAllSamples, resultsMap],
+    [runAllSamples],
   );
 
   /** 终端「运行」：以 stdin 文本框内容喂入运行当前文件（同 dock 交互路径，
       需要输入时经 onNeedInput 由终端续行喂入）。 */
   const runInTerminal = useCallback(async () => {
-    if (runState !== "idle" || !activePath) return;
+    if (!activePath) return;
     if (lang !== "cpp" && lang !== "python") {
       toast.info("当前文件不是可运行代码（Markdown / 纯文本）");
       return;
     }
-    const token = await beginRun(lang);
-    setConsoleText("");
+    const { client, isCurrent, onLog, onStage, finish } = beginRun(lang);
     appendConsole(`—— 运行 ${activePath}（${lang === "cpp" ? `C++ · ${cp?.cppStd ?? "c++20"}` : "Python"}）——\n`);
     const source = contentRef.current[activePath] ?? "";
     const onNeedInput = (feed) => {
+      if (!isCurrent() || !feed) return;
       feedRef.current = feed;
       setRunState("waiting-input");
     };
     try {
       if (lang === "cpp") {
-        const res = await getCpp().run({
+        const res = await client.run({
           source,
           std: cp?.cppStd ?? "c++20",
           stdin: stdinText,
           interactive: true,
           timeoutMs,
-          onLog: appendConsole,
-          onStage: setStage,
+          onLog,
+          onStage,
           onNeedInput,
         });
-        if (token !== runToken()) return;
+        if (!isCurrent()) return;
+        if (res.trap) appendConsole(`\n运行时错误：${truncate(res.trap, 600)}\n`);
         appendConsole(`\n程序结束（退出码 ${res.exitCode}，${(res.elapsedMs / 1000).toFixed(2)}s）\n`);
       } else {
-        let out = "";
-        const res = await getPy().run({
+        const res = await client.run({
           code: source,
           stdin: stdinText,
           interactive: true,
           versionId: cp?.pythonVersion,
           timeoutMs,
-          onOutput: (kind, text) => {
-            if (kind === "out") out += text;
-            appendConsole(text);
-          },
-          onStage: setStage,
+          onOutput: (kind, text) => onLog(text),
+          onStage,
           onNeedInput,
         });
-        if (token !== runToken()) return;
+        if (!isCurrent()) return;
         appendConsole(res.success ? `\n程序结束（${(res.elapsedMs / 1000).toFixed(2)}s）\n` : `\n${res.error}\n`);
       }
     } catch (exn) {
-      if (token !== runToken()) return;
+      if (!isCurrent()) return;
       appendConsole(`\n✗ ${exn.message}\n`);
       if (exn.error?.diagnostics) setDiags(exn.error.diagnostics);
     } finally {
-      feedRef.current = null;
-      if (token === runToken()) {
-        setRunState("idle");
-        setStage("");
-      }
+      finish();
     }
-  }, [runState, activePath, lang, cp, beginRun, stdinText, timeoutMs, appendConsole, getCpp, getPy]);
+  }, [activePath, lang, cp, beginRun, stdinText, timeoutMs, appendConsole]);
 
   const sendLine = useCallback(
     (line) => {
+      if (!feedRef.current) return;
       appendConsole(`≫ ${line}\n`);
-      feedRef.current?.(lang === "cpp" ? `${line}\n` : line);
+      feedRef.current(currentRun.current?.langId === "cpp" ? `${line}\n` : line);
+      feedRef.current = null;
       setRunState("running");
     },
-    [appendConsole, lang],
+    [appendConsole],
   );
   const sendEof = useCallback(() => {
+    if (!feedRef.current) return;
     appendConsole("≪ EOF\n");
-    feedRef.current?.("");
+    feedRef.current("");
+    feedRef.current = null;
     setRunState("running");
   }, [appendConsole]);
 
   const stopRun = useCallback(() => {
-    runTokenRef.current++;
-    (lang === "cpp" ? cppRef : pyRef).current?.stop();
-    feedRef.current = null;
+    if (!currentRun.current) return;
+    interruptRun();
+    setSampleRun(null);
     setRunState("idle");
     setStage("");
     appendConsole("\n（已手动终止）\n");
-  }, [lang, appendConsole]);
+  }, [interruptRun, appendConsole]);
 
 
   /* ---------- 快捷键 ----------
@@ -1387,13 +1399,12 @@ export default function IdePage({
     zoomReset: () => patchCp({ editorFontSize: 13 }),
     fullscreen: () => toggleFullscreenRef.current?.(),
     run: () => {
-      if (runState !== "idle") return;
       wb.showTerm("terminal");
       runInTerminal();
     },
     stop: () => stopRun(),
     runAllSamples: () => {
-      if (runState !== "idle" || !sampleSet.cases.length) return;
+      if (!sampleSet.cases.length) return;
       wb.showModule("samples");
       runAllSamples(sampleSet.cases);
     },
@@ -1529,7 +1540,7 @@ export default function IdePage({
             onUnbindProblem={() => setFileSamples({ ...sampleSet, problem: null })}
             importing={importing}
             results={cases}
-            running={running}
+            runningIdx={sampleRun?.path === activePath ? sampleRun.index : null}
             stage={stage}
             onRunAll={runAllSamples}
             onRunOne={runOneSample}
@@ -1708,11 +1719,8 @@ export default function IdePage({
   const termActions =
     termTab === "terminal" ? (
       <>
-        {running ? (
-          <ActionButton icon={Square} title="终止运行" onClick={stopRun} />
-        ) : (
-          <ActionButton icon={Play} title="运行当前文件 (F5)" onClick={runInTerminal} disabled={!activePath || !runnable} />
-        )}
+        <ActionButton icon={Play} title={running ? "重新运行当前文件 (F5)" : "运行当前文件 (F5)"} onClick={runInTerminal} disabled={!activePath || !runnable} />
+        {running && <ActionButton icon={Square} title="终止运行" onClick={stopRun} />}
         <ActionButton icon={Trash2} title="清除终端" onClick={() => setConsoleText("")} />
       </>
     ) : termTab === "problems" ? (

@@ -188,9 +188,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const { triggerRef, closeRef } = usePanelFocus(open, panelRef);
   const resultsRef = useRef(null); // 结果区：高度拖拽的起始测量
   const editorApiRef = useRef(null); // { editor, monaco }，CodeKeyboard 经它输入
-  const pyOutRef = useRef(""); // 交互/样例期间收集的 Python stdout
-  const runTokenRef = useRef(0); // 使乱序完成的旧运行失效
-  const checkSeqRef = useRef(0);
+  const activeTask = useRef(null);
   const checkTimerRef = useRef(null);
   const toastTimerRef = useRef(null); // Ctrl+S 提示浮窗自动消失
   const codeRef = useRef(""); // 编辑器最新内容（Ctrl+S 下载/落盘用，不进 effect 依赖）
@@ -200,6 +198,14 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const storageKey = problem?.storageKey ?? problem?.code;
   const scheduleCode = usePendingWrite(`${storageKey}:${lang}`, 500);
   const scheduleSamples = usePendingWrite(storageKey, 400);
+
+  const interruptTask = useCallback(() => {
+    clearTimeout(checkTimerRef.current);
+    const previous = activeTask.current;
+    activeTask.current = null;
+    feedRef.current = null;
+    previous?.client.stop();
+  }, []);
 
   // 编程键盘可见：移动端 + 设置开启 + 面板展开 + 未被临时收起（点编辑器恢复）。
   // 需在早退 return 之前算好：系统键盘开关联动 effect 的依赖要用它
@@ -462,21 +468,16 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     codeRef.current = next;
     setCode(next);
     editorApiRef.current?.editor.setValue(next);
-    runTokenRef.current++;
-    checkSeqRef.current++;
-    if (runState !== "idle") {
-      (lang === "cpp" ? cppRef : pyRef).current?.stop();
-      feedRef.current = null;
-      setRunState("idle");
-      setStage("");
-      setDlInfo(null);
-    }
+    setRunState("idle");
+    setStage("");
+    setDlInfo(null);
     setInputLine("");
     setConsoleText("");
     setCheckState("");
     setDiags([]);
     setCases([]);
-  }, [mounted, storageKey, lang]);
+    return interruptTask;
+  }, [mounted, storageKey, lang, interruptTask]);
 
   useLayoutEffect(() => {
     if (mounted && storageKey) setSampleCases(loadSampleCases(storageKey));
@@ -756,15 +757,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     return `下载 ${dl.name} ${got.toFixed(1)} MB`;
   }, []);
 
-  const getCpp = () => {
-    if (!cppRef.current) {
-      const c = new CppClient();
-      c.onLog = (t) => appendConsole(t);
-      c.onProgress = onDlProgress;
-      cppRef.current = c;
-    }
-    return cppRef.current;
-  };
+  const getCpp = () => (cppRef.current ??= new CppClient());
   const getPy = () => (pyRef.current ??= new PyClient());
 
   useEffect(
@@ -792,6 +785,48 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     }
   }, []);
 
+  const startTask = (background = false) => {
+    interruptTask();
+    const client = lang === "cpp" ? getCpp() : getPy();
+    const current = () => activeTask.current === task;
+    const task = {
+      client,
+      background,
+      current,
+      onLog: (text) => { if (current() && !background) appendConsole(text); },
+      onProgress: (progress) => { if (current() && !background) onDlProgress(progress); },
+      onStage: (label) => {
+        if (!current() || background) return;
+        setStage(label);
+        setDlInfo(null);
+      },
+    };
+    activeTask.current = task;
+    client.onLog = task.onLog;
+    client.onProgress = task.onProgress;
+    if (!background) {
+      setRunState("running");
+      setStage("");
+      setCheckState("");
+      setInputLine("");
+      setDlInfo(null);
+      setCases([]);
+      setConsoleText("");
+      setDiags([]);
+    }
+    return task;
+  };
+
+  const finishTask = (task) => {
+    if (!task.current()) return;
+    activeTask.current = null;
+    feedRef.current = null;
+    if (task.background) return;
+    setRunState("idle");
+    setStage("");
+    setDlInfo(null);
+  };
+
   useEffect(() => {
     const el = consoleRef.current;
     if (el) el.scrollTop = el.scrollHeight;
@@ -806,52 +841,47 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
       (lang === "python" && !available.python)
     )
       return;
-    clearTimeout(checkTimerRef.current);
+    let stale = false;
     checkTimerRef.current = setTimeout(async () => {
-      // 慢网首跑 py lint 触发全量下载、病态模板让 clang -fsyntax-only 长挂,
-      // 都会让「检查中…」永不结束且「停止」不可见（编译-05）。给检查加
-      // 30s 硬上限;过期序号的结果不落 UI。注:worker 内的检查本身无法
-      // 抢占,超时只解除 UI 等待,worker 队列随其自然结束恢复。
-      const seq = ++checkSeqRef.current;
+      if (stale || (activeTask.current && !activeTask.current.background)) return;
+      const task = startTask(true);
       setCheckState("检查中…");
-      let toId;
-      const timeoutP = new Promise((_, rej) => {
-        toId = setTimeout(() => rej(new Error("检查超时（30s 硬上限）")), 30000);
-      });
+      const timeout = setTimeout(() => {
+        if (!task.current()) return;
+        activeTask.current = null;
+        task.client.stop();
+        if (!stale) setCheckState("检查超时（30s 硬上限）");
+      }, 30000);
       try {
-        let diagnostics;
-        if (lang === "cpp") {
-          ({ diagnostics } = await Promise.race([
-            getCpp().check({ source: code, std: cp.cppStd }),
-            timeoutP,
-          ]));
-        } else {
-          ({ diagnostics } = await Promise.race([
-            getPy().lint({ code, versionId: cp.pythonVersion }),
-            timeoutP,
-          ]));
-        }
-        if (seq !== checkSeqRef.current) return;
+        const { diagnostics } = lang === "cpp"
+          ? await task.client.check({ source: code, std: cp.cppStd })
+          : await task.client.lint({ code, versionId: cp.pythonVersion });
+        if (stale || !task.current()) return;
         setDiags(diagnostics);
         const errs = diagnostics.filter((d) => d.severity === "error");
         setCheckState(
           errs.length ? `发现 ${errs.length} 个错误` : "语法检查通过",
         );
       } catch (exn) {
-        if (seq !== checkSeqRef.current) return;
+        if (stale || !task.current()) return;
         setCheckState(`检查失败：${exn.message}`);
       } finally {
-        clearTimeout(toId);
+        clearTimeout(timeout);
+        finishTask(task);
       }
     }, 2000);
-    return () => clearTimeout(checkTimerRef.current);
+    return () => {
+      stale = true;
+      clearTimeout(checkTimerRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     code,
     storageKey,
     lang,
     mounted,
-    cp && true,
+    cp?.cppStd,
+    cp?.pythonVersion,
     open,
     runState,
     available.cpp,
@@ -912,18 +942,15 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
 
   const runSamples = async () => {
     if (!problem) return;
-    const token = ++runTokenRef.current;
+    const task = startTask();
+    const { client, onLog, onProgress, onStage } = task;
+    const source = codeRef.current;
     const samples = effectiveSamples;
-    setRunState("running");
-    setCases([]);
-    setConsoleText("");
-    setDiags([]);
-    pyOutRef.current = "";
     if (!samples.length) {
       appendConsole(
         "该题没有样例数据：可展开「样例管理」添加自定义样例，或用「交互运行」自己喂输入。\n",
       );
-      setRunState("idle");
+      finishTask(task);
       return;
     }
     appendConsole(
@@ -932,31 +959,27 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     const ranCases = []; // 本轮全部样例结果（ide-bus 广播用，避开 setState 闭包滞后）
     try {
       if (lang === "cpp") {
-        const client = getCpp();
         const caseOf = (i, r) => ({ index: i, ...mapCppResult(samples[i], r) });
         const res = await client.runCases({
-          source: code,
+          source,
           std: cp.cppStd,
           stdins: samples.map((e) => e.input),
           // 总预算仍交看门狗兜底(死循环只能 terminate);逐例语义由
           // bridge 的 perCaseTimeoutMs 标记 overtime → TE
           timeoutMs: 30000 + samples.length * timeoutMs,
           perCaseTimeoutMs: timeoutMs,
-          onLog: appendConsole,
-          onStage: (s) => {
-            setStage(s);
-            setDlInfo(null);
-          },
-          onProgress: onDlProgress,
+          onLog,
+          onStage,
+          onProgress,
           onCase: ({ index, total, result }) => {
-            if (token !== runTokenRef.current) return;
+            if (!task.current()) return;
             const c = caseOf(index, result);
             ranCases[index] = c;
             setCases((prev) => [...prev, c]);
             appendConsole(`样例 ${index + 1}/${total}: ${c.verdict}（${c.elapsedMs}ms）\n`);
           },
         });
-        if (token !== runTokenRef.current) return;
+        if (!task.current()) return;
         const all = res.results.map((r, i) => caseOf(i, r));
         all.forEach((c, i) => (ranCases[i] = c));
         setCases(all);
@@ -981,30 +1004,31 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         appendConsole(`\n编译一次，运行 ${res.results.length} 个样例完成。\n`);
         emitRunFinished(ranCases.filter(Boolean));
       } else {
-        const client = getPy();
         for (let i = 0; i < samples.length; i++) {
-          if (token !== runTokenRef.current) return;
+          if (!task.current()) return;
           setStage(`样例 ${i + 1}/${samples.length}`);
           appendConsole(`\n—— 样例 ${i + 1} ——\n`);
-          pyOutRef.current = "";
+          let output = "";
           let res;
           try {
             res = await client.run({
-              code,
+              code: source,
               stdin: samples[i].input,
               versionId: cp.pythonVersion,
               timeoutMs,
               onOutput: (kind, text) => {
-                if (kind === "out") pyOutRef.current += text;
+                if (!task.current()) return;
+                if (kind === "out") output += text;
                 appendConsole(text);
               },
               onNeedInput: (feed) => {
                 // 样例模式不该要输入；喂 EOF 防挂起
-                feed?.("");
+                if (task.current()) feed?.("");
               },
             });
           } catch (exn) {
-            if (token !== runTokenRef.current) return;
+            if (!task.current()) return;
+            if (!/超时/.test(exn.message)) throw exn;
             const c = {
               index: i,
               verdict: "TE",
@@ -1018,8 +1042,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             appendConsole(`样例 ${i + 1}/${samples.length}: TE\n`);
             continue;
           }
-          if (token !== runTokenRef.current) return;
-          const j = judgeCase(samples[i].output, pyOutRef.current);
+          if (!task.current()) return;
+          const j = judgeCase(samples[i].output, output);
           // 展开顺序同 C++ 路径：...j 在前，verdict 覆盖才生效
           const c = res.success
             ? { index: i, ...j, elapsedMs: res.elapsedMs }
@@ -1038,36 +1062,25 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         emitRunFinished(ranCases.filter(Boolean));
       }
     } catch (exn) {
-      if (token !== runTokenRef.current) return;
+      if (!task.current()) return;
       appendConsole(`\n✗ ${exn.message}\n`);
       if (exn.error?.diagnostics) setDiags(exn.error.diagnostics);
       emitRunFinished(ranCases.filter(Boolean), exn);
     } finally {
-      if (token === runTokenRef.current) {
-        setRunState("idle");
-        setStage("");
-        setDlInfo(null);
-      }
+      finishTask(task);
     }
   };
 
   const runInteractive = async () => {
-    const token = ++runTokenRef.current;
-    setRunState("running");
-    setCases([]);
-    setDiags([]);
-    setConsoleText("");
-    pyOutRef.current = "";
+    const task = startTask();
+    const { client, onLog, onStage, onProgress } = task;
     appendConsole(
       `—— 交互运行（${lang === "cpp" ? "C++ · Clang 22" : `Python · ${pythonVersion(cp.pythonVersion).label}`}）——\n`,
     );
     const needInput = (feed) => {
+      if (!task.current()) return;
       feedRef.current = feed;
       setRunState("waiting-input");
-    };
-    const onOutput = (kind, text) => {
-      if (kind === "out") pyOutRef.current += text;
-      appendConsole(text);
     };
     try {
       if (lang === "cpp") {
@@ -1076,21 +1089,18 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             "\n⚠ 当前环境不支持交互输入（需要跨域隔离），程序将以空输入运行。固定输入请用「样例测试」模式。\n",
           );
         }
-        const res = await getCpp().run({
-          source: code,
+        const res = await client.run({
+          source: codeRef.current,
           std: cp.cppStd,
           stdin: "",
           interactive: true,
           timeoutMs,
-          onLog: appendConsole,
-          onStage: (s) => {
-            setStage(s);
-            setDlInfo(null);
-          },
-          onProgress: onDlProgress,
+          onLog,
+          onStage,
+          onProgress,
           onNeedInput: needInput,
         });
-        if (token !== runTokenRef.current) return;
+        if (!task.current()) return;
         appendConsole(
           `\n程序结束（退出码 ${res.exitCode}${res.trap ? `，${truncate(res.trap, 160)}` : ""}，${(res.elapsedMs / 1000).toFixed(2)}s）\n`,
         );
@@ -1100,17 +1110,17 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             "\n⚠ 当前环境不支持交互输入（需要跨域隔离），程序将以空输入运行。固定输入请用「样例测试」模式。\n",
           );
         }
-        const res = await getPy().run({
-          code,
+        const res = await client.run({
+          code: codeRef.current,
           stdin: "",
           interactive: true,
           versionId: cp.pythonVersion,
           timeoutMs,
-          onOutput,
-          onStage: setStage,
+          onOutput: (kind, text) => onLog(text),
+          onStage,
           onNeedInput: needInput,
         });
-        if (token !== runTokenRef.current) return;
+        if (!task.current()) return;
         appendConsole(
           res.success
             ? `\n程序结束（${(res.elapsedMs / 1000).toFixed(2)}s）\n`
@@ -1118,32 +1128,26 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         );
       }
     } catch (exn) {
-      if (token !== runTokenRef.current) return;
+      if (!task.current()) return;
       appendConsole(`\n✗ ${exn.message}\n`);
       if (exn.error?.diagnostics) setDiags(exn.error.diagnostics);
     } finally {
-      feedRef.current = null;
-      if (token === runTokenRef.current) {
-        setRunState("idle");
-        setStage("");
-        setDlInfo(null);
-      }
+      finishTask(task);
     }
   };
 
   const runCheck = async () => {
-    const token = ++runTokenRef.current;
-    setRunState("running");
+    const task = startTask();
     setStage("检查中");
     setCheckState("检查中…");
     try {
       if (lang === "cpp") {
-        const { diagnostics, all } = await getCpp().check({
-          source: code,
+        const { diagnostics, all } = await task.client.check({
+          source: codeRef.current,
           std: cp.cppStd,
-          onLog: appendConsole,
+          onLog: task.onLog,
         });
-        if (token !== runTokenRef.current) return;
+        if (!task.current()) return;
         setDiags(diagnostics);
         setConsoleText(
           all
@@ -1157,11 +1161,11 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             : "编译检查通过",
         );
       } else {
-        const { diagnostics } = await getPy().lint({
-          code,
+        const { diagnostics } = await task.client.lint({
+          code: codeRef.current,
           versionId: cp.pythonVersion,
         });
-        if (token !== runTokenRef.current) return;
+        if (!task.current()) return;
         setDiags(diagnostics);
         setConsoleText(
           diagnostics.map((d) => `第 ${d.line} 行: ${d.message}`).join("\n") ||
@@ -1174,32 +1178,32 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         );
       }
     } catch (exn) {
-      if (token !== runTokenRef.current) return;
+      if (!task.current()) return;
       appendConsole(`✗ ${exn.message}\n`);
       setCheckState(`检查失败：${exn.message}`);
     } finally {
-      if (token === runTokenRef.current) {
-        setRunState("idle");
-        setStage("");
-      }
+      finishTask(task);
     }
   };
 
   const langAvailable = lang === "cpp" ? available.cpp : available.python;
   const doRun = (runMode) => {
-    if (runState !== "idle" || langAvailable == null) return;
+    if (langAvailable == null) return;
     if (!langAvailable) return openSettings("coding");
+    setMode(runMode);
     if (runMode === "samples") runSamples();
     else if (runMode === "interactive") runInteractive();
     else runCheck();
   };
 
   const stopRun = () => {
-    runTokenRef.current++;
-    (lang === "cpp" ? cppRef : pyRef).current?.stop();
-    feedRef.current = null;
+    if (!activeTask.current) return;
+    interruptTask();
     setRunState("idle");
     setStage("");
+    setCheckState("");
+    setDlInfo(null);
+    setInputLine("");
     appendConsole("\n（已手动终止）\n");
   };
 
@@ -1222,23 +1226,28 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   });
 
   const sendInput = () => {
+    if (!feedRef.current) return;
     const line = inputLine;
     setInputLine("");
     appendConsole(`≫ ${line}\n`);
     feedRef.current?.(lang === "cpp" ? `${line}\n` : line);
+    feedRef.current = null;
     setRunState("running");
   };
 
   const sendEof = () => {
+    if (!feedRef.current) return;
     setInputLine("");
     appendConsole("≪ EOF\n");
     feedRef.current?.("");
+    feedRef.current = null;
     setRunState("running");
   };
 
   if (!mounted || !cp || !portalRoot) return null;
 
   const busy = runState !== "idle";
+  const actionLabel = mode === "check" ? (busy ? "重新检查" : "检查程序") : (busy ? "重新运行" : "运行程序");
   const passCount = cases.filter((c) => c.verdict === "AC").length;
   // 移动端布局：'cover' 全屏覆盖来回切换 | 'split' 上下分屏 | null 桌面并排
   const mobileMode =
@@ -1445,8 +1454,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           )}
 
           {/* 模式页签 + 操作行 */}
-          <div className="flex items-center gap-2 border-t px-3 pt-2">
-            <div className="flex rounded-md border p-0.5">
+          <div className="flex flex-wrap items-center gap-2 border-t px-3 pt-2">
+            <div className="flex shrink-0 rounded-md border p-0.5">
               {MODES.map((m) => (
                 <button
                   key={m.id}
@@ -1508,31 +1517,29 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                   ? fmtDl(dlInfo)
                   : checkState || stage || "")}
             </span>
-            {busy ? (
+            {busy && (
               <Button
                 variant="destructive"
                 size="sm"
-                className="h-7 gap-1 px-2.5"
+                className="size-7 p-0"
+                aria-label="停止"
+                title="停止"
                 onClick={stopRun}
               >
                 <Square className="size-3" />
-                停止
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                className="h-7 gap-1 px-2.5"
-                onClick={() => doRun(mode)}
-                disabled={langAvailable == null}
-                aria-label={mode === "check" ? "检查程序" : "运行程序"}
-                title={
-                  langAvailable == null ? "正在检查运行时" : langAvailable ? "" : "尚未下载该语言运行时，点击前往设置"
-                }
-              >
-                <Play className="size-3" />
-                {mode === "check" ? "检查" : "运行"}
               </Button>
             )}
+            <Button
+              size="sm"
+              className="h-7 gap-1 px-2.5"
+              onClick={() => doRun(mode)}
+              disabled={langAvailable == null}
+              aria-label={actionLabel}
+              title={langAvailable == null ? "正在检查运行时" : langAvailable ? actionLabel : "尚未下载该语言运行时，点击前往设置"}
+            >
+              {busy ? <RotateCcw className="size-3" /> : <Play className="size-3" />}
+              {busy ? actionLabel : mode === "check" ? "检查" : "运行"}
+            </Button>
           </div>
 
           {/* 结果区：拖过高度则锁定 px（编辑器 flex-1 吃剩余），否则维持 flex 比例；编程键盘显示时整体让位 */}

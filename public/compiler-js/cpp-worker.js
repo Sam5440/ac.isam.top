@@ -56,28 +56,15 @@ async function readBuffer(name, onProgress) {
 
   // 2) 同源 /compiler/<name>（deploy 注入产物 / 本地 dev public 目录）。
   //    弱网重试 2 次（共 3 次，退避 300ms/900ms）。
-  const preferGz = typeof DecompressionStream === 'function' && typeof TransformStream === 'function';
   let lastErr = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, 300 * 3 ** (attempt - 1)));
-    const useGz = preferGz && attempt === 0; // 首试 .gz（精确进度 + 更小传输），404 回退裸文件
     try {
-      const response = await fetch(`/compiler/${name}${useGz ? '.gz' : ''}`);
+      const response = await fetch(`/compiler/${name}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       if (!response.body?.getReader) return await response.arrayBuffer();
       const total = Number(response.headers.get('content-length')) || 0;
-      let stream = response.body;
-      if (useGz) {
-        let reported = 0;
-        stream = stream.pipeThrough(new TransformStream({
-          transform(chunk, ctrl) {
-            reported += chunk.byteLength;
-            onProgress?.(name, reported, total);
-            ctrl.enqueue(chunk);
-          },
-        })).pipeThrough(new DecompressionStream('gzip'));
-      }
-      const reader = stream.getReader();
+      const reader = response.body.getReader();
       const chunks = [];
       let got = 0;
       for (;;) {
@@ -85,7 +72,7 @@ async function readBuffer(name, onProgress) {
         if (done) break;
         chunks.push(value);
         got += value.byteLength;
-        if (!useGz) onProgress?.(name, got, total);
+        onProgress?.(name, got, total);
       }
       const buf = new Uint8Array(got);
       let off = 0;

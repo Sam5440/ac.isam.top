@@ -138,7 +138,7 @@ e2e/                        # Playwright 视觉验证脚本
 ```bash
 npm ci                               # 全新检出时安装依赖
 npm test                             # node --test "test/*.test.mjs"
-npm run dev                          # http://localhost:3000
+npm run dev                          # 先校验 C++ 运行时，缺失时下载，再启动 http://localhost:3000
 
 # 浏览器测试在另一终端运行，可用 BASE_URL 指定本地服务地址
 npx playwright install chromium      # 首次运行 Playwright 前按需安装

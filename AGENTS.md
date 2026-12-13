@@ -20,7 +20,7 @@ Next.js 15 App Router + React 19 + Tailwind 4 + Node 22，部署 Vercel。
 
 ```bash
 npm ci                 # 全新检出时按锁文件安装，Node 22.x（.nvmrc）
-npm run dev            # 开发服务器 http://localhost:3000
+npm run dev            # predev 校验或下载 C++ 运行时，再启动 http://localhost:3000
 npm run build          # 重建索引，检查或下载编译器运行时，执行 next build
 npm run build:fast     # 同样重建索引并检查运行时，跳过公开题目和比赛详情的批量预渲染
 npm run start          # 启动已构建的站点
@@ -293,6 +293,8 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 `extractVisualKeys` / `dedupVisuals` 负责对照模式下的同图与同指纹 SVG 去重。
 
 ### 3.6 编译器与 IDE
+
+- 同一面板内新运行先终止旧 Worker，旧回调不得更新新任务。后台补全与自动检查不得抢占前台任务。运行 `node --test test/compiler-worker-client.test.mjs` 和 `node e2e/compiler-restart.js` 验证取消、重启与真实 C++ 输出。
 
 - `ProblemNavigation` 在根布局跟踪已经显示的题目，`ProblemViewShell` 传入 `motionGroup` 与显示顺序 `motionPosition`。切题只对 `[data-problem-card]` 播放动效，禁止移动整个页面、固定竖条、计时器或 IDE。返回上级只淡入 `main`，不要覆盖浏览器滚动恢复。减少动态效果和墨水屏跳过动效。
 - `ProblemIdeHost` 跨题保留 Monaco，注册、分栏尺寸和退出清理要在绘制前完成。`#compiler-dock-root` 为空时不占宽度，只有手动开合才需要过渡。切换文件和卸载要写回正在防抖的草稿。
