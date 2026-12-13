@@ -180,7 +180,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
   - IndexedDB：MT 翻译缓存（`lib/zh-store.js`）、编译运行时（Cache API）
 - 主题：`lib/themes.js` 模板主题 + `<html>` 上 `data-theme`/`dark`/`eink` 类。首帧防
   闪白靠 `app/layout.jsx` 的 `THEME_BOOTSTRAP` 内联脚本（服务端生成）——改主题机制时
-  两侧必须同步。
+  两侧必须同步。`SettingsProvider` 读取本机配置后才能同步主题和自定义 CSS，手动模式不写 IDE 配色。全局设置只从 `lib/home-config.mjs` 引入首页校验，避免通过 `lib/home-layout.mjs` 把 HTML 解析器带入所有页面。
 
 模拟赛定义、总计时、每题用时与完成状态保存在 `ac-simulator-contests-v1`，
 `useSimContest` 在详情和专属题面之间同步。分享链接的 `#data=` 只携带比赛定义，

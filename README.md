@@ -87,6 +87,7 @@ components/                 # UI 组件
   ide/                      # IDE 工作台（Workbench/编辑区/文件/终端/对拍）
   chat/                     # AI 对话（AiFab 悬浮窗 + ChatPanel）
   settings.jsx              # SettingsProvider + 主设置定义与迁移
+  usePagedQuery.js          # 题库与比赛共享查询、历史记录与请求取消
   settings/                 # 设置分区组件（reading/home/appearance/coding/ai/data）
   calendar/ ci/ history/    # 三个独立页面组件
   KatexRuntime / HighlightRuntime / MathPre # 公式与代码高亮客户端运行时
@@ -94,6 +95,8 @@ components/                 # UI 组件
 lib/
   data.js                   # ★ 服务端数据读取（构建期生成的 data/*.json）
   problem-index.js problem-query.mjs  # 题库索引读取、筛选与分页
+  contest-data.mjs contest-query.mjs  # 赛事快照、筛选与分页
+  home-config.mjs           # 全局使用的首页偏好校验，独立于 HTML 解析器
   recent-problems.mjs       # 构建索引和旧索引回退共用的题目摘要与抓取时间排序
   pwa/sw-source.js          # ★ Service Worker 源码（字符串导出，构建期注入版本）
   ai-providers.js           # AI 服务商/模块挑选/代理判定（纯函数可单测）

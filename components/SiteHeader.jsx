@@ -139,7 +139,7 @@ export default function SiteHeader() {
       <div ref={rowRef} className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4 sm:gap-6">
         {/* 品牌区不收缩：由上方 level 逐级隐藏域名 / 站名 / 图标，而不是 truncate 成「AC …」 */}
         {!(has('name') && has('acIcon')) && (
-          <Link href="/" className="flex shrink-0 items-center gap-2.5" title="AC 题库 ac.isam.top" aria-label="AC 题库首页">
+          <Link href="/" prefetch={false} className="flex shrink-0 items-center gap-2.5" title="AC 题库 ac.isam.top" aria-label="AC 题库首页">
             {!has('acIcon') && (
               <span className="bg-primary text-primary-foreground grid size-7 shrink-0 place-items-center rounded-md text-[13px] font-bold">
                 AC

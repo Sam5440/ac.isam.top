@@ -20,7 +20,7 @@ function DomNode({ node, data, now, config }) {
   if (node.tag === 'a' && attrs.href) {
     const props = { ...attrs, className: attrs.class };
     delete props.class;
-    return attrs.href.startsWith('/') ? <Link {...props}>{children}</Link> : <a {...props}>{children}</a>;
+    return attrs.href.startsWith('/') ? <Link {...props} prefetch={false}>{children}</Link> : <a {...props}>{children}</a>;
   }
   const props = { ...attrs, className: attrs.class };
   delete props.class;
@@ -111,7 +111,7 @@ export default function HomeDashboard({ data, config: override, preview = false 
   return (
     <div className="pb-12" data-home-root={preview ? 'preview' : 'home'}>
       {!preview && <div className="flex justify-end pt-4">
-        <Link href="/settings#home" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-xs transition-colors">
+        <Link href="/settings#home" prefetch={false} className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 rounded-md border bg-card px-2.5 py-1.5 text-xs transition-colors">
           <PencilLine className="size-3.5" />自定义首页
         </Link>
       </div>}
@@ -131,7 +131,7 @@ export default function HomeDashboard({ data, config: override, preview = false 
           <LayoutDashboard className="text-muted-foreground mx-auto size-10" />
           <h1 className="mt-4 text-2xl font-semibold">这个首页还是空白</h1>
           <p className="text-muted-foreground mt-2 text-sm">添加小组件，或在高级 HTML 模式中选择预设。</p>
-          <Link href="/settings#home" className="text-primary mt-4 inline-block text-sm underline underline-offset-4">开始布局</Link>
+          <Link href="/settings#home" prefetch={false} className="text-primary mt-4 inline-block text-sm underline underline-offset-4">开始布局</Link>
         </div>
       )}
     </div>

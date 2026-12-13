@@ -20,6 +20,12 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 
 const START_EVENT = 'ac-nav-start';
+const PREFETCH_TTL = 30_000;
+const PREFETCH_LIMIT = 128;
+
+function routeKey(url) {
+  return `${url.pathname}?${new URLSearchParams(url.search)}`;
+}
 
 /** 供 router.push 调用方手动触发进度条。 */
 export function startNavProgress() {
@@ -51,17 +57,25 @@ function ProgressBar() {
   const [state, setState] = useState({ visible: false, value: 0 });
   const timer = useRef(null);
   const hideTimer = useRef(null);
+  const deadline = useRef(null);
   const active = useRef(false);
-  const prefetched = useRef(new Set());
+  const completed = useRef(`${pathname}?${search}`);
+  const prefetched = useRef(new Map());
 
   const clear = () => {
     clearInterval(timer.current);
     clearTimeout(hideTimer.current);
+    clearTimeout(deadline.current);
   };
 
   const start = () => {
     clear();
     active.current = true;
+    deadline.current = setTimeout(done, 15000);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setState({ visible: true, value: 100 });
+      return;
+    }
     setState({ visible: true, value: 8 });
     // 渐进：每次走剩余距离的一小部分，越接近 90% 越慢，永远不会「卡在 100%」
     timer.current = setInterval(() => {
@@ -79,6 +93,7 @@ function ProgressBar() {
 
   // 路由完成：pathname 或查询串变化
   useEffect(() => {
+    completed.current = `${pathname}?${search}`;
     done();
   }, [pathname, search]);
 
@@ -91,7 +106,7 @@ function ProgressBar() {
       const url = internalHref(a, e);
       if (!url) return;
       // 同页（仅锚点变化或完全相同）不显示
-      if (url.pathname === location.pathname && url.search === location.search) return;
+      if (routeKey(url) === routeKey(location)) return;
       start();
     };
     const prefetch = (e) => {
@@ -99,15 +114,23 @@ function ProgressBar() {
       const url = internalHref(a);
       if (!url) return;
       const key = url.pathname + url.search;
-      if (key === location.pathname + location.search || prefetched.current.has(key)) return;
-      prefetched.current.add(key);
+      if (key === location.pathname + location.search || navigator.connection?.saveData) return;
+      const cache = prefetched.current;
+      const now = performance.now();
+      if (cache.get(key) > now) return;
       try {
         router.prefetch(key);
+        cache.delete(key);
+        if (cache.size >= PREFETCH_LIMIT) cache.delete(cache.keys().next().value);
+        cache.set(key, now + PREFETCH_TTL);
       } catch {
         /* 预取失败无所谓，点击时照常请求 */
       }
     };
-    const onPop = () => start();
+    const onPop = () => {
+      if (routeKey(location) === completed.current) done();
+      else start();
+    };
     document.addEventListener('click', onClick, true);
     document.addEventListener('mouseover', prefetch, { passive: true });
     document.addEventListener('touchstart', prefetch, { passive: true });
@@ -124,13 +147,6 @@ function ProgressBar() {
       clear();
     };
   }, [router]);
-
-  // 兜底：异常情况下（导航被取消 / 出错）15 s 后自动收起
-  useEffect(() => {
-    if (!state.visible || state.value >= 100) return;
-    const t = setTimeout(done, 15000);
-    return () => clearTimeout(t);
-  }, [state.visible]);
 
   return (
     <div

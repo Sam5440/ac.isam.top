@@ -22,19 +22,21 @@ import {
 } from '@/lib/themes';
 import { CONTEST_TYPES } from '@/lib/contest-type';
 import { DEFAULT_HOME_LAYOUT } from '@/lib/home-presets.mjs';
-import { DEFAULT_HOME_WEATHER, normalizeCfHandle, normalizeHomeWeather } from '@/lib/home-layout.mjs';
+import { DEFAULT_HOME_WEATHER, normalizeCfHandle, normalizeHomeWeather } from '@/lib/home-config.mjs';
 import { DEFAULT_WIDGETS, normalizeHomeConfig } from '@/lib/home-grid.mjs';
 import { DEFAULT_ZH_STYLE, normalizeTranslationStyle } from '@/lib/translation-style.mjs';
 import { DEFAULT_ORIGIN_EMBED, normalizeOriginEmbed } from '@/lib/origin-bridge.mjs';
 
 // IDE 主题联动写入：动态 import 编译器偏好纯模块（浏览器端写入 localStorage，
 // 并通知已打开的 CompilerDock 刷新）。binding = 'auto' 时随网页主题切换联动。
-async function syncIdeTheme(webThemeId, customs) {
-  try {
-    const { saveCpSettings } = await import('@/lib/compiler/cp-settings');
-    saveCpSettings({ editorTheme: mappedIdeTheme(webThemeId, customs) });
+function syncIdeTheme(editorTheme) {
+  let cancelled = false;
+  import('@/lib/compiler/cp-settings').then(({ loadCpSettings, saveCpSettings }) => {
+    if (cancelled || loadCpSettings().editorTheme === editorTheme) return;
+    saveCpSettings({ editorTheme });
     window.dispatchEvent(new Event('ysc-cp-settings-changed'));
-  } catch {}
+  }).catch(() => {});
+  return () => { cancelled = true; };
 }
 
 /* ---------------- constants ---------------- */
@@ -238,9 +240,10 @@ function ensureStyleEl(id, css) {
   if (!el) {
     el = document.createElement('style');
     el.id = id;
-    document.head.appendChild(el);
+    const userStyle = id === 'ac-theme-css' ? document.getElementById('ac-user-css') : null;
+    document.head.insertBefore(el, userStyle);
   }
-  el.textContent = css;
+  if (el.textContent !== css) el.textContent = css;
 }
 
 /* ---------------- context ---------------- */
@@ -254,6 +257,7 @@ export function useSettings() {
 export function SettingsProvider({ children }) {
   const router = useRouter();
   const [settings, setSettingsState] = useState(DEFAULT_SETTINGS);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [lang, setLangState] = useState({ mode: 'both', channel: DEFAULT_SETTINGS.defaultZhChannel });
   const [customThemes, setCustomThemes] = useState([]);
   // 用户在哪个页面上手动切换过题面语言（用于「牛客默认不翻译」的单页覆盖）
@@ -263,6 +267,7 @@ export function SettingsProvider({ children }) {
     const s = loadSettings();
     setSettingsState(s);
     setCustomThemes(loadCustomThemes());
+    setSettingsLoaded(true);
     // 每次打开网页重置为默认翻译（可关）：默认语言模式 + 默认翻译渠道（CI 翻译）
     if (s.resetLangOnLoad) {
       const ch = LANG_CHANNELS.includes(s.defaultZhChannel) ? s.defaultZhChannel : 'ai';
@@ -279,21 +284,22 @@ export function SettingsProvider({ children }) {
   // 注入 <style id="ac-theme-css">。base 类始终保留（dark: 变体 / eink 特例）。
   // 绑定为 auto 时同步联动 IDE（Monaco）主题（含程序化换肤，如保存自定义主题即应用）。
   useEffect(() => {
-    const t = findTheme(settings.theme, customThemes) || findTheme(DEFAULT_THEME_ID, customThemes);
+    if (!settingsLoaded) return;
+    const theme = findTheme(settings.theme, customThemes) || findTheme(DEFAULT_THEME_ID, customThemes);
     const root = document.documentElement;
-    root.classList.toggle('dark', t.base === 'dark');
-    root.classList.toggle('eink', t.base === 'eink');
-    const css = t.kind === 'builtin' ? '' : t.css || '';
-    if (css) root.setAttribute('data-theme', t.id);
-    else root.removeAttribute('data-theme');
+    root.classList.toggle('dark', theme.base === 'dark');
+    root.classList.toggle('eink', theme.base === 'eink');
+    const css = theme.kind === 'builtin' ? '' : theme.css || '';
+    if (!css) root.removeAttribute('data-theme');
+    else if (root.dataset.theme !== theme.id) root.dataset.theme = theme.id;
     ensureStyleEl('ac-theme-css', css);
-    if ((settings.ideThemeBinding || 'auto') === 'auto') syncIdeTheme(settings.theme, customThemes);
-  }, [settings.theme, customThemes, settings.ideThemeBinding]);
+    if ((settings.ideThemeBinding || 'auto') === 'auto') return syncIdeTheme(mappedIdeTheme(theme.id, customThemes));
+  }, [settingsLoaded, settings.theme, customThemes, settings.ideThemeBinding]);
 
   // 全局自定义 CSS → <style id="ac-user-css">，叠加在主题之上
   useEffect(() => {
-    ensureStyleEl('ac-user-css', settings.customCss || '');
-  }, [settings.customCss]);
+    if (settingsLoaded) ensureStyleEl('ac-user-css', settings.customCss || '');
+  }, [settingsLoaded, settings.customCss]);
 
   const setSettings = (next) => {
     setSettingsState((prev) => {
@@ -368,6 +374,7 @@ export function SettingsGearButton() {
   return (
     <Link
       href="/settings"
+      prefetch={false}
       title="设置"
       aria-label="设置"
       className="text-muted-foreground hover:text-foreground inline-flex size-8 items-center justify-center rounded-md border bg-card transition-colors"
@@ -399,8 +406,6 @@ function PaletteIcon({ className }) {
   );
 }
 
-/** 外观快捷切换：仅在候选列表内循环切换，图标反映当前外观。
-    绑定为 auto 时切换后同步联动 IDE（Monaco）主题（Provider 的 effect 兜底程序化换肤）。 */
 export function ThemeToggleButton() {
   const { settings, setSettings, customThemes } = useSettings();
   const candidates = normalizeThemeCandidates(settings.themeCandidates, customThemes);
@@ -413,7 +418,6 @@ export function ThemeToggleButton() {
         const next = nextCandidateTheme(settings.theme, candidates, customThemes);
         if (!next) return;
         setSettings({ theme: next.id });
-        if ((settings.ideThemeBinding || 'auto') === 'auto') syncIdeTheme(next.id, customThemes);
       }}
       title={`外观：${cur.label}（点击在 ${candidates.length} 个候选主题间切换，管理候选列表见设置）`}
       aria-label={`界面外观：${cur.label}，点击切换`}
