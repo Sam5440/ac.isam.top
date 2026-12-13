@@ -73,7 +73,10 @@ function loadWorker({ cacheStore = createCacheStore(), fetchImpl = globalThis.fe
     Error,
     console,
   };
-  runInNewContext(SW_SOURCE.replace('__AC_SW_VERSION__', "'test'"), context);
+  const source = SW_SOURCE
+    .replace('__AC_SW_VERSION__', "'test'")
+    .replace('__AC_COMPILER_VERSION__', "'test-build'");
+  runInNewContext(source, context);
   return { listeners, cacheStore, self };
 }
 
@@ -198,4 +201,26 @@ test('fetchAndCache 把单一响应流交给缓存，不额外 clone 分叉', as
   assert.equal(result, response);
   assert.equal(cloneCalls, 0);
   assert.equal(cachedResponse, response);
+});
+
+test('版本化编译器脚本缓存离线仍按精确 URL 命中', async () => {
+  let networkCalls = 0;
+  const url = 'https://site.invalid/compiler-js/cpp-worker.js?v=test-build';
+  const store = createCacheStore({
+    'ac-runtime': [[url, new Response('versioned worker')]],
+  });
+  const { listeners } = loadWorker({
+    cacheStore: store,
+    fetchImpl: async () => {
+      networkCalls++;
+      throw new Error('offline');
+    },
+  });
+  let responsePromise;
+  listeners.get('fetch')({
+    request: new Request(url),
+    respondWith(promise) { responsePromise = promise; },
+  });
+  assert.equal(await (await responsePromise).text(), 'versioned worker');
+  assert.equal(networkCalls, 0);
 });

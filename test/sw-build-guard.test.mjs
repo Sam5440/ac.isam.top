@@ -24,6 +24,23 @@ test('SW 源码不含模板字符串（外层模板字面量约束）', () => {
   assert.equal(SW_SOURCE.includes('`'), false);
 });
 
+test('编译器脚本预取键使用独立构建版本，运行时缓存桶保持稳定', () => {
+  assert.match(SW_SOURCE, /const COMPILER_VERSION = __AC_COMPILER_VERSION__;/);
+  assert.match(SW_SOURCE, /path\.indexOf\('\/compiler-js\/'\) === 0 \? path \+ '\?v=' \+ encodeURIComponent\(COMPILER_VERSION\) : path/);
+  assert.match(SW_SOURCE, /const RUNTIME = 'ac-runtime';/);
+  assert.match(SW_SOURCE, /keep\.add\('compiler-runtime-v1'\)/);
+  const route = readFileSync(join(root, 'app/sw.js/route.js'), 'utf8');
+  assert.match(route, /import \{ BUILD_ID \} from '@\/lib\/build-id\.mjs';/);
+  assert.match(route, /replace\('__AC_COMPILER_VERSION__', JSON\.stringify\(BUILD_ID\)\)/);
+});
+
+test('C++ Worker 将当前版本查询串传给 bridge 与 shared 依赖', () => {
+  const worker = readFileSync(join(root, 'public/compiler-js/cpp-worker.js'), 'utf8');
+  assert.match(worker, /url\.search = new URL\(SELF_URL\)\.search/);
+  assert.match(worker, /importScripts\(versionedDependencyUrl\('\.\/bridge\.js'\)\)/);
+  assert.match(worker, /fetch\(versionedDependencyUrl\('\.\/shared\.js'\)\)/);
+});
+
 test('导航存在版本门卫：构建号不一致不回缓存', () => {
   assert.match(SW_SOURCE, /var netBuild = cached \? await getBuild\(\) : null;/);
   assert.match(SW_SOURCE, /cached\.headers\.get\('x-ac-build'\) !== netBuild/);

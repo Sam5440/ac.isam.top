@@ -1,7 +1,7 @@
 import { BUILD_ID } from './lib/build-id.mjs';
 import { getIndexMetadata } from './lib/problem-index.js';
 
-const indexedStatus = getIndexMetadata()?.schemaVersion === 2;
+const indexedStatus = (getIndexMetadata()?.schemaVersion ?? 1) >= 2;
 
 /**
  * 构建号：随每次部署变化（Vercel 每次部署注入 VERCEL_GIT_COMMIT_SHA，

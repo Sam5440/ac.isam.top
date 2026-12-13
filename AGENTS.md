@@ -151,6 +151,12 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
   `lib/data.js` 的 `getProblemWithReuse()`，题目页、单题 API 和模拟赛核验共用此入口。
 - `outputFileTracingIncludes`（next.config.mjs）按路由声明 data 文件依赖——**新增读
   data 的路由必须同步加**，否则 Vercel 函数里缺文件。
+- `data/metadata.json` 在构建期由 `scripts/build-index.mjs` 从索引摘要生成。题目与比赛
+  详情路由明确保留按需题面文件；schema v1 的动态模拟赛核验回退需要逐题文件。Next.js
+  将部分静态预渲染路由的 trace 合并，因此不能把静态 HTML/JSON 路由 `.nft.json` 的题面数
+  当成部署函数依赖；以实际预渲染 `.html`/`.body` 为产物边界。动态的 schema v2 模拟赛 API
+  必须只追踪摘要。两种构建末尾都执行 `scripts/check-build-traces.mjs`，纯函数回归在
+  `test/build-trace-check.test.mjs`；修改 `outputFileTracingIncludes` 时同时检查实际部署路由。
 
 ### 3.3 客户端状态与设置（最大的一致性约束）
 
@@ -247,9 +253,10 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 其它 SW 要点：RSC 离线未命中 307 回整页导航（绝不能把 503 HTML 当 flight 载荷）；
 `pruneAssets` 用 `asset_refs__` 保护仍在被引用的 chunk；`activate` 不删
-`compiler-runtime-v1`（用户手动下载的运行时）。**遗留缺口**：`compiler-runtime-v1`
-里的 wasm bridge/worker 会被旧版 SW 缓存，且版本握手尚未实现——升级 bridge/worker
-后要让用户清掉该桶重新下载运行时（改 SW 前先确认是否涉及）。
+`compiler-runtime-v1`（用户手动下载的运行时）。编译器 worker 与 `/compiler-js/*` 依赖
+使用 `<meta name="ac-build">` 的 BUILD_ID 版本查询串；SW 预取键、主线程 Worker URL、
+C++ 的 bridge/shared 必须同版本，离线依赖固定 `ac-runtime` 桶里的精确 URL。不改变桶名，
+保留已缓存的旧 worker 以服务旧页面；更新 WASM 时按 §3.6 的显式运行时下载策略另行处理。
 
 ### 3.5 题面渲染链
 
@@ -294,11 +301,13 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 
 ### 3.6 编译器与 IDE
 
-- 同一入口内新运行先终止旧 Worker，旧回调不得更新新任务。独立 IDE 的右侧样例对拍与底部终端是两个独立运行通道：各自持有 C++/Python Worker、状态、输入回调和错误展示，可以并行；样例重跑/停止不得终止终端，终端重跑/停止不得终止样例。后台补全与自动检查不得抢占前台任务。运行 `node --test test/compiler-worker-client.test.mjs`、`node e2e/compiler-restart.js` 和 `node e2e/compiler-parallel.js` 验证取消、并行隔离、重启与真实 C++ 输出。
+- 同一入口内新运行先终止旧 Worker，旧回调不得更新新任务。独立 IDE 的右侧样例对拍与底部终端是两个独立运行通道：各自持有 C++/Python Worker、状态、输入回调和错误展示，可以并行；样例重跑/停止不得终止终端，终端重跑/停止不得终止样例。`lib/task-scheduler.mjs` 按 channel/lane 统一取消、超时、重试与清理，后台补全和自动检查不得抢占前台任务。运行 `node --test test/task-scheduler.test.mjs test/compiler-worker-client.test.mjs`、`node e2e/compiler-restart.js` 和 `node e2e/compiler-parallel.js` 验证取消、并行隔离、重启与真实 C++ 输出。
 
 - `ProblemNavigation` 在根布局跟踪已经显示的题目，`ProblemViewShell` 传入 `motionGroup` 与显示顺序 `motionPosition`。切题只对 `[data-problem-card]` 播放动效，禁止移动整个页面、固定竖条、计时器或 IDE。返回上级只淡入 `main`，不要覆盖浏览器滚动恢复。减少动态效果和墨水屏跳过动效。
 - `ProblemIdeHost` 跨题保留 Monaco，注册、分栏尺寸和退出清理要在绘制前完成。`#compiler-dock-root` 为空时不占宽度，只有手动开合才需要过渡。切换文件和卸载要写回正在防抖的草稿。
 - 模拟赛的 `CompilerDock` 首次展开才挂载 Monaco 和检查运行时，收起后保留实例。手机初始收起不写回 `panelOpen`。`CompilerDock` 自己注册代码读取器，普通 IDE 由 `CodeEditor` 注册。题目相关的代码读取传入 `platform:id` 校验绑定，避免手动跨题切换时读错代码。
+- IDE 工作区破坏性文件操作统一经过 `lib/ide-save-queue.mjs` 按路径串行写入。重命名/移动/删除必须先写入在途草稿并在持久化失败时取消结构操作；Monaco / Markdown 编辑器须对受影响路径设只读，避免异步刷新与编辑交错。`lib/ide-file-operations.mjs` 保留目录树共享读取与原子冲突检查；回归使用 `node e2e/ide-file-operations.js`。
+- `createIdeProblemLoader` 只缓存最近 32 条公开题，私有题永不缓存；在途同键合并、页面显式题面优先。改容量、迟到请求处理或 IDE 题面加载时运行 `node --test test/ide-problem.test.mjs`。
 - `components/compiler/CompilerDock.jsx`：题目页悬浮台。运行时 C++ 走
   `/compiler/*`（构建期下载，`scripts/fetch-runtime.mjs`），Python 走 Pyodide CDN。
 - `lib/compiler/*` 全是**纯模块**（window 缺失时降级），`node --test` 直接可测——
@@ -321,7 +330,7 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   Python worker 必须是 **module worker**，别改成经典 worker。
 - **编辑器只有一个实现**：题目页 IDE（`ProblemIde` → `IdePage`）、模拟赛题目页
   `CompilerDock` 与 `/ide` 都用
-  `components/compiler/CodeEditor.jsx`（Monaco 0.57），补全/签名/hover/格式化/AI
+  `components/compiler/CodeEditor.jsx`（Monaco 0.58），补全/签名/hover/格式化/AI
   ghost 全在这一个文件里注册；两处要一致的行为改这里，别在 IDE 侧另写一份。
 - **补全的数据层在 `lib/compiler/completions.js`**（纯表 + 纯函数，可单测）。
   成员访问（`.` / `->`）的静态表**按接收者类型过滤**：`CPP_CONTAINER_MEMBERS`
@@ -553,6 +562,11 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 
 ### 3.8 抓取管线（scripts/）
 
+- 批处理共享 `scripts/lib/util.mjs` 导出的 `pLimit`（实现位于 `lib/task-queue.mjs`）：
+  并发数必须是正安全整数，FIFO 入/出队 O(1)，同步返回、同步异常与异步拒绝都会
+  释放名额。围栏散文补译在每题任务名额内串行，不能在同一限流池中嵌套排队造成死锁。
+  HTTP 非成功响应应取消未读 body；4xx（除 429）不重试，失败重试耗尽立即返回。纯逻辑
+  回归位于 `test/task-queue.test.mjs`、`test/http-get.test.mjs` 与 `test/fence-translate.test.mjs`。
 - `fetch.mjs` 主管道：`updateClistSnapshot()`（Clist 前 30 天～后 60 天，分页写
   `data/clist.json`，失败保留旧快照）→ `runAtCoder()` / `runCodeforces()`（Playwright 过 CF）/
   `runNowcoder()` → `collectProblems()` → `runTranslate()` → **`runGymPhase()`** →

@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CppClient } from '../lib/compiler/cpp-client.js';
 import { PyClient } from '../lib/compiler/py-client.js';
+import { versionedWorkerUrl } from '../lib/compiler/worker-client.js';
+
+test('编译 Worker URL 使用页面构建号并保留已有查询参数', () => {
+  assert.equal(versionedWorkerUrl('/compiler-js/cpp-worker.js', 'build-123'), '/compiler-js/cpp-worker.js?v=build-123');
+  assert.equal(versionedWorkerUrl('/compiler-js/py-worker.js?mode=module', 'build-123'), '/compiler-js/py-worker.js?mode=module&v=build-123');
+});
 
 function mockWorkers(context) {
   const original = globalThis.Worker;

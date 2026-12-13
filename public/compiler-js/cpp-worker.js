@@ -34,7 +34,13 @@
 const SELF_URL = self.location.href;
 const CACHE_NAME = 'compiler-runtime-v1';
 
-importScripts(new URL('./bridge.js', SELF_URL)); // 挂载 self.CPBridge
+function versionedDependencyUrl(path) {
+  const url = new URL(path, SELF_URL);
+  url.search = new URL(SELF_URL).search;
+  return url;
+}
+
+importScripts(versionedDependencyUrl('./bridge.js')); // 挂载 self.CPBridge
 
 let bridge = null;
 let initPromise = null;
@@ -110,7 +116,7 @@ async function supportsExnref() {
 }
 
 async function init() {
-  const sharedSrc = await (await fetch(new URL('./shared.js', SELF_URL))).text();
+  const sharedSrc = await (await fetch(versionedDependencyUrl('./shared.js'))).text();
   // shared.js 的 MemFS 类在 IIFE 闭包内部不外露（顶层只导出 API）；借用其
   // 返回语句把类一起带出来 —— stdin 交互补丁必须打在原型上、且先于
   // new API()（emscripten 导入表在构造时 bind 固化）。vendored 副本固定
