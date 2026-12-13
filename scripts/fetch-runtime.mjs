@@ -13,12 +13,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { pipeline } from 'node:stream/promises';
 import { createWriteStream } from 'node:fs';
+import { gitBlobSha } from './lib/git-blob-sha.mjs';
 
 const OUT = path.resolve(process.cwd(), 'public', 'compiler');
 const SLUG = process.env.RUNTIME_REPO || 'Sam5440/ys_problem_web';
@@ -34,18 +34,17 @@ const EXPECTED_BLOBS = {
   'manifest.json': '036789be60d2b48385a0c1f149c2531e2b227361',
 };
 
-function blobSha(file) {
-  const bytes = fs.readFileSync(file);
-  return crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-}
-
-function localRuntimeValid() {
+async function localRuntimeValid() {
   if (!fs.existsSync(path.join(OUT, 'manifest.json'))) return false;
-  return FILES.every((file) => fs.existsSync(path.join(OUT, file)) && blobSha(path.join(OUT, file)) === EXPECTED_BLOBS[file]);
+  for (const file of FILES) {
+    const filePath = path.join(OUT, file);
+    if (!fs.existsSync(filePath) || await gitBlobSha(filePath) !== EXPECTED_BLOBS[file]) return false;
+  }
+  return true;
 }
 
 async function main() {
-  if (!process.env.FORCE_RUNTIME && localRuntimeValid()) {
+  if (!process.env.FORCE_RUNTIME && await localRuntimeValid()) {
     console.log('fetch-runtime: public/compiler/manifest.json 已存在，跳过');
     return;
   }
@@ -72,8 +71,7 @@ async function main() {
     if (missing.length) throw new Error(`runtime 产物缺少文件：${missing.join(', ')}`);
     for (const f of FILES) {
       const file = path.join(src, f);
-      const bytes = fs.readFileSync(file);
-      const sha = blobSha(file);
+      const sha = await gitBlobSha(file);
       if (sha !== EXPECTED_BLOBS[f]) throw new Error(`runtime ${f} 摘要不匹配：${sha}`);
     }
     // staging 建在 OUT 同一文件系统内再原子改名：Vercel 上 os.tmpdir() 与项目
@@ -85,7 +83,7 @@ async function main() {
     try {
       for (const f of FILES) {
         fs.copyFileSync(path.join(src, f), path.join(staging, f));
-        if (blobSha(path.join(staging, f)) !== EXPECTED_BLOBS[f]) {
+        if (await gitBlobSha(path.join(staging, f)) !== EXPECTED_BLOBS[f]) {
           throw new Error(`runtime ${f} 落盘后摘要不匹配`);
         }
       }
