@@ -238,6 +238,7 @@ let providersRegistered = false;
 // AI 补全 provider 全局只注册一次（editor 实例可随面板开合重建，Monaco provider
 // 注册在 languages 上是全局的，重复注册会导致每次触发跑多份请求）
 let aiRegistered = false;
+const aiBridges = new Set();
 // clang 补全竞态序号：慢请求返回时序号已变则丢弃（Monaco 不会替我们取消）
 let clangCompleteSeq = 0;
 // 最近一次 clang 成员补全缓存：key 是触发时的「光标前全文」。后台跑完后
@@ -603,11 +604,18 @@ function registerProviders(monaco) {
 /** AI FIM 内联补全（ghost text）：Tab 接受、Esc 关闭、Alt+\ 手动触发。
     getAi 返回 lib/ai/ai-settings 的实时设置；onStatus 上报补全状态供面板展示。 */
 function registerAiProvider(monaco, getAi, onAiStatus) {
-  if (aiRegistered || !monaco) return;
-  aiRegistered = true;
-  import("../../lib/ai/inlineCompletion.js").then(({ registerAiInlineCompletions }) => {
-    registerAiInlineCompletions(monaco, () => getAi?.(), (s) => onAiStatus?.(s));
-  });
+  if (!monaco) return () => {};
+  const bridge = { getAi, onAiStatus };
+  aiBridges.add(bridge);
+  if (!aiRegistered) {
+    aiRegistered = true;
+    import("../../lib/ai/inlineCompletion.js").then(({ registerAiInlineCompletions }) =>
+      registerAiInlineCompletions(monaco, () => [...aiBridges].at(-1)?.getAi?.(), (s) => [...aiBridges].at(-1)?.onAiStatus?.(s)),
+    );
+  }
+  return () => {
+    aiBridges.delete(bridge);
+  };
 }
 
 /**
@@ -708,6 +716,7 @@ export default function CodeEditor({
     let editor = null;
     let initialModel = null;
     let unregisterEditorSource = null;
+    let unregisterAiProvider = null;
     let myContextFn = null;
     loadMonaco().then((monaco) => {
       if (disposed || !hostRef.current) return;
@@ -820,7 +829,7 @@ export default function CodeEditor({
           editor.trigger("tab", "tab", null); // 无 ghost → 常规 Tab 缩进
         }
       });
-      registerAiProvider(
+      unregisterAiProvider = registerAiProvider(
         monaco,
         () => stateRef.current.getAi?.(),
         (s) => stateRef.current.onAiStatus?.(s),
@@ -841,6 +850,7 @@ export default function CodeEditor({
     });
     return () => {
       disposed = true;
+      unregisterAiProvider?.();
       unregisterEditorSource?.();
       if (myContextFn && activeCppContextFn === myContextFn) {
         // 仅当仍是本实例注册的读取器时让位(后挂载实例已覆盖则保留新实例)

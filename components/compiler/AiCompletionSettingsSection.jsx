@@ -92,10 +92,12 @@ function TokenStatsSection({ activeId }) {
       completion: acc.completion + p.completion,
       promptEst: acc.promptEst + p.promptEst,
       completionEst: acc.completionEst + p.completionEst,
+      promptCacheHit: acc.promptCacheHit + (p.promptCacheHit || 0),
+      promptCacheMiss: acc.promptCacheMiss + (p.promptCacheMiss || 0),
       requests: acc.requests + p.requests,
       errors: acc.errors + p.errors,
     }),
-    { prompt: 0, completion: 0, promptEst: 0, completionEst: 0, requests: 0, errors: 0 },
+    { prompt: 0, completion: 0, promptEst: 0, completionEst: 0, promptCacheHit: 0, promptCacheMiss: 0, requests: 0, errors: 0 },
   );
   const totalTok = total.prompt + total.completion + total.promptEst + total.completionEst;
 
@@ -135,6 +137,7 @@ function TokenStatsSection({ activeId }) {
                   <th className="py-1 pr-2 font-medium">补全 tok</th>
                   <th className="py-1 pr-2 font-medium">合计</th>
                   <th className="py-1 pr-2 font-medium">最近延迟</th>
+                  <th className="py-1 pr-2 font-medium">缓存命中</th>
                   <th className="py-1 font-medium"></th>
                 </tr>
               </thead>
@@ -156,6 +159,9 @@ function TokenStatsSection({ activeId }) {
                       {fmtTokens((p.prompt || 0) + (p.completion || 0) + (p.promptEst || 0) + (p.completionEst || 0))}
                     </td>
                     <td className="py-1 pr-2">{p.lastLatencyMs ? `${p.lastLatencyMs}ms` : "—"}</td>
+                    <td className="py-1 pr-2" title={`命中 ${p.promptCacheHit || 0} · 未命中 ${p.promptCacheMiss || 0}`}>
+                      {(p.promptCacheHit || 0) + (p.promptCacheMiss || 0) ? `${fmtTokens(p.promptCacheHit || 0)} / ${fmtTokens((p.promptCacheHit || 0) + (p.promptCacheMiss || 0))}` : "—"}
+                    </td>
                     <td className="py-1">
                       <button type="button" className={btnGhostCls} onClick={() => doReset(p.id)} title="清零该方案统计">
                         清零
@@ -170,7 +176,9 @@ function TokenStatsSection({ activeId }) {
                   <td className="py-1 pr-2">{num(total.prompt, total.promptEst)}</td>
                   <td className="py-1 pr-2">{num(total.completion, total.completionEst)}</td>
                   <td className="py-1 pr-2 font-medium">{fmtTokens(totalTok)}</td>
-                  <td className="py-1 pr-2" colSpan={2}>
+                  <td className="py-1 pr-2">—</td>
+                  <td className="py-1 pr-2">{total.promptCacheHit + total.promptCacheMiss ? `${fmtTokens(total.promptCacheHit)} / ${fmtTokens(total.promptCacheHit + total.promptCacheMiss)}` : "—"}</td>
+                  <td className="py-1 pr-2">
                     自 {new Date(stats.since || Date.now()).toLocaleDateString()}
                   </td>
                 </tr>
@@ -670,10 +678,10 @@ export default function AiCompletionSettingsSection() {
                   <input
                     className={`${inputCls} w-24`}
                     type="number"
-                    min={200}
-                    step={100}
+                    min={0}
+                    step={25}
                     value={ai.debounceMs}
-                    onChange={(e) => patchAi({ debounceMs: Math.max(200, Number(e.target.value) || 800) })}
+                    onChange={(e) => patchAi({ debounceMs: Math.max(0, Math.min(3000, Number(e.target.value) || 0)) })}
                   />
                   <span className="text-muted-foreground">ms</span>
                 </label>
