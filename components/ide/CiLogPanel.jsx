@@ -3,16 +3,14 @@
 /**
  * CI 日志面板（/ide 底部「CI 日志」标签页）：把 /ci 页的核心信息浓缩进
  * IDE——摘要统计卡 + 本轮抓取明细 + 未完成任务 / 下次计划 + 错误明细。
- * 数据由服务端 app/ide/page.jsx 读 data/ci-log.json 传入（最近 20 次）。
  */
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight, CircleAlert, Clock, FileText, Languages, RefreshCw } from "lucide-react";
 
 import { PlatformBadge } from "@/components/Badges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/LoadingOverlay";
 
 const STATUS_META = {
   fetched: { label: "已抓取", cls: "border-sky-500/40 bg-sky-500/10 text-sky-500" },
@@ -60,20 +58,13 @@ function StatusBadge({ status }) {
   return <Badge variant="outline" className={`px-1.5 py-0 text-[10px] ${meta.cls}`}>{meta.label}</Badge>;
 }
 
-export default function CiLogPanel({ runs = [], actionsUrl }) {
-  const latest = runs[0];
+export default function CiLogPanel({ latest, history, actionsUrl }) {
   const stats = latest?.stats ?? {};
   const fetched = latest?.fetched ?? [];
   const [showAll, setShowAll] = useState(false);
   const list = showAll ? fetched : fetched.slice(0, 20);
 
-  const platformCounts = useMemo(() => {
-    const m = {};
-    for (const x of fetched) m[x.platform] = (m[x.platform] || 0) + 1;
-    return m;
-  }, [fetched]);
-
-  if (!runs.length) {
+  if (!latest) {
     return (
       <div className="text-muted-foreground grid h-full place-items-center p-6 text-center text-xs">
         <div>
@@ -157,14 +148,14 @@ export default function CiLogPanel({ runs = [], actionsUrl }) {
             <p className="text-muted-foreground text-[11px]">没有未完成任务 —— 全部抓取顺利。</p>
           ) : (
             <ul className="space-y-1">
-              {latest.incomplete.slice(0, 6).map((x, i) => (
-                <li key={i} className="flex items-center gap-1.5">
-                  <span className="font-mono text-[10px]">{x.problemId}</span>
-                  <span className="text-muted-foreground min-w-0 flex-1 truncate text-[10px]">{x.reason}</span>
+              {latest.incomplete.map((task, index) => (
+                <li key={index} className="flex items-center gap-1.5">
+                  <span className="font-mono text-[10px]">{task.problemId}</span>
+                  <span className="text-muted-foreground min-w-0 flex-1 truncate text-[10px]">{task.reason}</span>
                 </li>
               ))}
-              {latest.incomplete.length > 6 && (
-                <li className="text-muted-foreground text-[10px]">…共 {latest.incomplete.length} 项</li>
+              {latest.incompleteCount > latest.incomplete.length && (
+                <li className="text-muted-foreground text-[10px]">…共 {latest.incompleteCount} 项</li>
               )}
             </ul>
           )}
@@ -175,15 +166,15 @@ export default function CiLogPanel({ runs = [], actionsUrl }) {
             <p className="text-muted-foreground text-[11px]">队列为空。</p>
           ) : (
             <div className="flex flex-wrap gap-1">
-              {latest.nextPlan.slice(0, 12).map((x, i) => (
-                <Badge key={i} variant="outline" className="px-1 py-0 font-mono text-[10px]">
-                  <span className="text-muted-foreground">{x.platform.slice(0, 2)}</span>
-                  {x.problemId}
-                  <span className="text-muted-foreground">×{x.attempts}</span>
+              {latest.nextPlan.map((task, index) => (
+                <Badge key={index} variant="outline" className="px-1 py-0 font-mono text-[10px]">
+                  <span className="text-muted-foreground">{String(task.platform ?? "").slice(0, 2)}</span>
+                  {task.problemId}
+                  <span className="text-muted-foreground">×{task.attempts}</span>
                 </Badge>
               ))}
-              {latest.nextPlan.length > 12 && (
-                <span className="text-muted-foreground text-[10px]">…{latest.nextPlan.length} 项</span>
+              {latest.nextPlanCount > latest.nextPlan.length && (
+                <span className="text-muted-foreground text-[10px]">…{latest.nextPlanCount} 项</span>
               )}
             </div>
           )}
@@ -194,10 +185,10 @@ export default function CiLogPanel({ runs = [], actionsUrl }) {
             <p className="text-muted-foreground text-[11px]">本轮无错误。</p>
           ) : (
             <ul className="max-h-24 space-y-1 overflow-y-auto">
-              {latest.errors.slice(0, 6).map((e, i) => (
-                <li key={i} className="flex gap-1.5 text-[10px]">
-                  <span className="text-muted-foreground shrink-0 font-mono">[{e.scope}]</span>
-                  <span className="min-w-0 break-all">{e.message}</span>
+              {latest.errors.map((error, index) => (
+                <li key={index} className="flex gap-1.5 text-[10px]">
+                  <span className="text-muted-foreground shrink-0 font-mono">[{error.scope}]</span>
+                  <span className="min-w-0 break-all">{error.message}</span>
                 </li>
               ))}
             </ul>
@@ -206,23 +197,20 @@ export default function CiLogPanel({ runs = [], actionsUrl }) {
       </div>
 
       {/* 历史运行（压缩单行） */}
-      {runs.length > 1 && (
+      {history.length > 0 && (
         <div className="rounded-lg border">
           <div className="text-muted-foreground border-b px-2 py-1 text-[10px]">历史运行</div>
           <ul className="divide-y text-[11px]">
-            {runs.slice(1, 6).map((r, i) => {
-              const s = r.stats ?? {};
-              return (
-                <li key={r.startedAt ?? i} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-2 py-1">
-                  <span className="w-28 shrink-0 tabular-nums">{fmtTime(r.startedAt)}</span>
-                  <span className="text-muted-foreground">{fmtDuration(r.durationMs)}</span>
-                  <span className="text-muted-foreground ml-auto">
-                    新抓 {s.new ?? 0} · 回填 {s.updated ?? 0} · 翻译 {s.translated ?? 0}
-                    {s.failed ? ` · 失败 ${s.failed}` : ""}
-                  </span>
-                </li>
-              );
-            })}
+            {history.map((run, index) => (
+              <li key={run.startedAt ?? index} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-2 py-1">
+                <span className="w-28 shrink-0 tabular-nums">{fmtTime(run.startedAt)}</span>
+                <span className="text-muted-foreground">{fmtDuration(run.durationMs)}</span>
+                <span className="text-muted-foreground ml-auto">
+                  新抓 {run.stats.new} · 回填 {run.stats.updated} · 翻译 {run.stats.translated}
+                  {run.stats.failed ? ` · 失败 ${run.stats.failed}` : ""}
+                </span>
+              </li>
+            ))}
           </ul>
         </div>
       )}

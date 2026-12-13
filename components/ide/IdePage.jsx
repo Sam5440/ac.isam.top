@@ -238,7 +238,7 @@ async function fetchProblem(platform, id, override = null) {
 
 export default function IdePage({
   ciSlot = null,
-  ciRuns = null,
+  ciCount = 0,
   ciActionsUrl = null,
   /** 嵌入模式：铺满父容器（题目页右半屏），不再主动占满视口 / 限宽居中。 */
   embedded = false,
@@ -1491,7 +1491,6 @@ export default function IdePage({
   const errCount = diags.filter((d) => d.severity !== "warning" && d.severity !== "note" && d.severity !== "info").length;
   const warnCount = diags.filter((d) => d.severity === "warning").length;
   const passCount = cases.filter((c) => c.verdict === "AC").length;
-  const ciCount = Array.isArray(ciRuns) ? ciRuns.length : 0;
   const termTab = L.termTab === "ci" && !ciSlot ? "terminal" : L.termTab;
   const langLabel =
     lang === "python" ? "Python" : lang === "markdown" ? "Markdown" : lang === "text" ? "纯文本" : "C++";
