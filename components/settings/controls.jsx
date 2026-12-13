@@ -62,22 +62,43 @@ export function ToggleRow({ label, hint, checked, onChange, disabled, children }
 
 /** 分段选择（2-4 个互斥选项）。 */
 export function SegButtons({ options, value, onChange, ariaLabel, size = 'md' }) {
+  const layout = options.length === 4 ? 'grid grid-cols-2 sm:flex' : 'flex flex-wrap';
+  const moveSelection = (event) => {
+    const radios = [...event.currentTarget.querySelectorAll('[role="radio"]')];
+    const current = radios.indexOf(event.target);
+    if (current < 0) return;
+    const destinations = {
+      ArrowRight: (current + 1) % radios.length,
+      ArrowDown: (current + 1) % radios.length,
+      ArrowLeft: (current + radios.length - 1) % radios.length,
+      ArrowUp: (current + radios.length - 1) % radios.length,
+      Home: 0,
+      End: radios.length - 1,
+    };
+    const next = destinations[event.key];
+    if (!Number.isInteger(next)) return;
+    event.preventDefault();
+    radios[next].focus();
+    onChange?.(options[next].id);
+  };
+  const selected = Math.max(0, options.findIndex((option) => option.id === value));
   return (
-    <div className={`flex rounded-md border p-0.5 ${size === 'sm' ? 'text-[11px]' : ''}`} role="radiogroup" aria-label={ariaLabel}>
-      {options.map((o) => {
-        const active = value === o.id;
+    <div className={`${layout} max-w-full min-w-0 rounded-md border p-0.5 ${size === 'sm' ? 'text-[11px]' : ''}`} role="radiogroup" aria-label={ariaLabel} onKeyDown={moveSelection}>
+      {options.map((option, index) => {
+        const active = value === option.id;
         return (
           <button
-            key={o.id}
+            key={option.id}
             type="button"
             role="radio"
+            tabIndex={index === selected ? 0 : -1}
             aria-checked={active}
-            onClick={() => onChange?.(o.id)}
+            onClick={() => onChange?.(option.id)}
             className={`flex-1 whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors ${
               active ? 'bg-primary font-medium text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            {o.label}
+            {option.label}
           </button>
         );
       })}

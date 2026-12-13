@@ -148,6 +148,8 @@ node e2e/history-browser.js          # 浏览历史筛选、清空确认与窄�
 node e2e/compiler-motion.js          # 分栏宽度、手机旋转、减弱动效与焦点
 node e2e/ide-ci.js                   # IDE 底部 CI 明细与计数
 node e2e/mobile-layout.js            # 移动端主要路由与设置
+node e2e/contest-mobile.js           # 模拟赛管理、长别名与私有化入口
+node e2e/site-shell.js               # 首帧主题、IDE 配色、按需预取与导航进度
 ```
 
 `npm run build` 和 `npm run build:fast` 都会重建 `data/index.json`，检查或下载浏览器编译器运行时。快速构建跳过公开题目与比赛详情的批量预渲染。构建完成后用 `npm run start` 启动。构建前后请核对本地数据差异。
