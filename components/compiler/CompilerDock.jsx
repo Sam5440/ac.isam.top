@@ -70,6 +70,7 @@ import { PyClient, isCrossOriginIsolated } from "@/lib/compiler/py-client";
 import { loadAiSettings } from "@/lib/ai/ai-settings";
 import { getTokenStats, fmtTokens } from "@/lib/ai/tokenStats";
 import { useSettings } from "@/components/settings";
+import { usePanelFocus } from "./usePanelFocus";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
@@ -154,6 +155,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const feedRef = useRef(null);
   const consoleRef = useRef(null);
   const panelRef = useRef(null); // aside 本体：宽度拖拽的起始测量 + 结果区上限
+  const { triggerRef, closeRef } = usePanelFocus(open, panelRef);
   const resultsRef = useRef(null); // 结果区：高度拖拽的起始测量
   const editorApiRef = useRef(null); // { editor, monaco }，CodeKeyboard 经它输入
   const pyOutRef = useRef(""); // 交互/样例期间收集的 Python stdout
@@ -709,8 +711,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   };
 
   const nudgeWidth = (d) => {
-    const base =
-      panelW ?? panelRef.current?.getBoundingClientRect().width ?? 480;
+    const base = panelRef.current?.getBoundingClientRect().width ?? 480;
     const w = clampW(base + d);
     setPanelW(w);
     saveCpSettings({ panelWidth: w });
@@ -1237,9 +1238,12 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           包含块一起带出屏幕，收起态入口就消失了 */}
       {createPortal(
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={open ? "收起编译器" : "展开编译器"}
+          disabled={open}
+          aria-hidden={open}
+          aria-label="展开编译器"
           aria-controls="compiler-panel"
           aria-expanded={open}
           title="展开编译器（与题目并排各占一侧）"
@@ -1319,10 +1323,10 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft") {
                 e.preventDefault();
-                nudgeWidth(e.shiftKey ? -64 : -16);
+                nudgeWidth(e.shiftKey ? 64 : 16);
               } else if (e.key === "ArrowRight") {
                 e.preventDefault();
-                nudgeWidth(e.shiftKey ? 64 : 16);
+                nudgeWidth(e.shiftKey ? -64 : -16);
               }
             }}
             className="compiler-resize-w"
@@ -1361,6 +1365,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               ))}
             </div>
             <Button
+              ref={closeRef}
               variant="ghost"
               size="icon"
               className="size-7"

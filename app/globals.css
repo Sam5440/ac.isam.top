@@ -297,10 +297,7 @@
    body.compiler-open 开合动画；窄屏由 compiler-cover-mode 接管为全屏。 */
 body.problem-ide-open {
   --compiler-w: 50vw;
-}
-/* 内联 --compiler-w（拖动分栏手柄写入 body）优先于上面的 50vw */
-body.problem-ide-open.compiler-open .compiler-track {
-  flex-basis: min(var(--compiler-w), max(360px, 100vw - 320px));
+  --compiler-site-min: 320px;
 }
 
 /* Markdown 预览：禁止段落内部横向滚动（题面样式的 overflow-x:auto 是给卡片
@@ -472,6 +469,7 @@ code.zs-math {
   container: site-shell / inline-size;
 }
 .compiler-track {
+  --compiler-track-w: clamp(360px, var(--compiler-w), 100vw - var(--compiler-site-min, 280px));
   position: sticky;
   top: 0;
   height: 100vh;
@@ -483,10 +481,10 @@ code.zs-math {
   transition: flex-basis var(--compiler-motion) var(--compiler-ease);
 }
 body.compiler-open .compiler-track {
-  flex-basis: var(--compiler-w);
+  flex-basis: var(--compiler-track-w);
 }
 .compiler-box {
-  width: var(--compiler-w);
+  width: var(--compiler-track-w);
   height: 100%;
   border-left: 1px solid var(--border);
   transform: translateX(24px);
@@ -498,13 +496,10 @@ body.compiler-open .compiler-box {
 
 /* ---------- 分栏拖拽（CompilerDock 的两个手柄） ----------
    左右：面板左缘竖向手柄改 --compiler-w（px，内联在 <html> 上，优先于
-   :root 的 clamp 默认）；flex-basis 用 min() 兜底，存过的宽度超过视口时
+   :root 的 clamp 默认）；面板与轨道共用宽度，存过的宽度超过视口时
    自动收，保证左列至少剩 280px（窄屏保底 320px），整栏不溢出。
    上下：编辑器下的横向手柄改下方运行/检查区高度（CompilerDock state，
    编辑器 flex-1 吃剩余）。双击任一手柄恢复默认。 */
-body.compiler-open .compiler-track {
-  flex-basis: min(var(--compiler-w), max(320px, 100vw - 280px));
-}
 body.compiler-resizing {
   user-select: none;
 }
@@ -660,9 +655,12 @@ html {
     transform: translateX(0);
     pointer-events: auto;
   }
+  body.compiler-split-mode {
+    --split-effective-h: clamp(min(240px, 50dvh), var(--split-h), max(50dvh, 100dvh - 220px));
+  }
   body.compiler-split-mode .compiler-track {
     inset: auto 0 0 0;
-    height: var(--split-h);
+    height: var(--split-effective-h);
     transform: translateY(100%);
   }
   body.compiler-split-mode.compiler-open .compiler-track {
@@ -682,9 +680,8 @@ html {
     display: none;
   }
   /* 上下分屏：题目列垫出编译器高度 */
-  body.compiler-split-mode .site-shell {
-    min-height: calc(100dvh - var(--split-h));
-    padding-bottom: var(--split-h);
+  body.compiler-split-mode.compiler-open .site-shell {
+    padding-bottom: var(--split-effective-h);
   }
 }
 
@@ -806,10 +803,13 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .compiler-track,
-  .compiler-box,
-  .compiler-edge-tab {
-    transition-duration: 1ms;
+  :root {
+    --compiler-motion: 0ms;
+  }
+  .compiler-edge-tab,
+  .compiler-toast,
+  .cp-kb-key {
+    transition: none;
   }
 }
 
@@ -826,11 +826,6 @@ html {
 }
 .chat-panel-anim {
   animation: chat-slide-in 180ms ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .chat-panel-anim {
-    animation-duration: 1ms;
-  }
 }
 
 /* IDE（app/ide/page.jsx）：放宽 layout 的 max-w-6xl 约束（IDE 自身限宽居中） */
@@ -1008,13 +1003,15 @@ body:has(.ide-fullbleed) .site-shell > footer {
 }
 @keyframes toast-progress-run {
   from {
-    width: 100%;
+    transform: scaleX(1);
   }
   to {
-    width: 0%;
+    transform: scaleX(0);
   }
 }
 .toast-progress {
+  width: 100%;
+  transform-origin: left;
   animation-name: toast-progress-run;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
@@ -1041,10 +1038,16 @@ body:has(.ide-fullbleed) .site-shell > footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .chat-panel-anim,
+  .animate-pulse,
+  .animate-spin,
   .toast-in,
   .toast-progress,
   .skeleton-shimmer {
-    animation-duration: 1ms;
+    animation: none;
+  }
+  .toast-progress {
+    display: none;
   }
 }
 

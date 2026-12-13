@@ -701,6 +701,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 - 保留 `package.json` 中的显式 glob。裸 `node --test` 会误收脚本，`e2e/` 下不要使用 `.test.*`、`.spec.*` 等测试后缀，详见 `test/guard-test-discovery.test.mjs`。
 - Playwright 单独运行。先启动本地服务，按改动选跑 `node e2e/problems-browser.js`（题库）或 `node e2e/mobile-layout.js`（移动端）。两者默认访问 `http://127.0.0.1:3000`，可用 `BASE_URL` 指定本地端口。
 - 比赛分页/查询改动运行 `node e2e/contests-browser.js`；浏览历史交互改动运行 `node e2e/history-browser.js`；二者也支持 `BASE_URL`。
+- `node e2e/compiler-motion.js` 覆盖题面 IDE 与模拟赛编译器的宽度恢复、横竖屏、键盘和减少动态效果。`node e2e/ide-ci.js` 用当前快照复核 IDE 底部 CI 面板。两者支持 `BASE_URL`。
 
 ## 5. 提交与部署约定
 

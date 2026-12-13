@@ -21,6 +21,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Braces, ChevronLeft, X } from "lucide-react";
+import { usePanelFocus } from "@/components/compiler/usePanelFocus";
 import { loadCpSettings, saveCpSettings } from "@/lib/compiler/cp-settings";
 import { problemIdeStore } from "@/lib/problem-ide-store.mjs";
 
@@ -87,6 +88,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
   const [panelW, setPanelW] = useState(null);
   const [resizing, setResizing] = useState(false);
   const panelRef = useRef(null);
+  const { triggerRef, closeRef } = usePanelFocus(open, panelRef);
 
   const seed = problem
     ? {
@@ -176,14 +178,6 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     return () => body.style.removeProperty("--compiler-w");
   }, [panelW, mounted]);
 
-  // 视口变窄时把宽度收回可用范围，避免题目列被挤没
-  useEffect(() => {
-    if (!mounted || !panelW) return;
-    const onResize = () => setPanelW((w) => (w ? clampPanelW(w) : w));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [mounted, panelW, clampPanelW]);
-
   const beginResize = useCallback(
     (e) => {
       if (e.button !== 0 || !open) return;
@@ -243,9 +237,12 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
     <>
       {createPortal(
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpenSaved(true)}
-          aria-label={open ? "收起 IDE" : "展开 IDE"}
+          disabled={open}
+          aria-hidden={open}
+          aria-label="展开 IDE"
           aria-controls="compiler-panel"
           aria-expanded={open}
           title="展开题目 IDE（右半屏，与题目并排）"
@@ -284,7 +281,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
               if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
               e.preventDefault();
               const step = (e.shiftKey ? 64 : 16) * (e.key === "ArrowLeft" ? 1 : -1);
-              const base = panelW ?? panelRef.current?.getBoundingClientRect().width ?? window.innerWidth / 2;
+              const base = panelRef.current?.getBoundingClientRect().width ?? window.innerWidth / 2;
               const next = clampPanelW(base + step);
               setPanelW(next);
               saveCpSettings({ problemIdeWidth: next });
@@ -297,6 +294,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
               {problem ? `${problem.index ?? ""} ${problem.titleZh || problem.title || ""}` : "IDE 工作台"}
             </span>
             <button
+              ref={closeRef}
               type="button"
               onClick={close}
               title="关闭 IDE（Ctrl/⌘+J）"

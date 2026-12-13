@@ -142,6 +142,8 @@ npx playwright install chromium      # 首次运行 Playwright 前按需安装
 node e2e/problems-browser.js         # 筛选、错误重试、键盘与亮暗主题
 node e2e/contests-browser.js         # 比赛分页、筛选 URL、详情回跳与窄屏
 node e2e/history-browser.js          # 浏览历史筛选、清空确认与窄屏
+node e2e/compiler-motion.js          # 分栏宽度、手机旋转、减弱动效与焦点
+node e2e/ide-ci.js                   # IDE 底部 CI 明细与计数
 node e2e/mobile-layout.js            # 移动端主要路由与设置
 ```
 
