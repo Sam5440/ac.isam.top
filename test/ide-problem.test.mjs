@@ -100,3 +100,73 @@ test('IDE 失败的请求可重试，不清除后到的同题数据', async () =
   await assert.rejects(load('atcoder', 'arc233_b'), /offline/);
   assert.equal((await load('atcoder', 'arc233_b')).id, 'arc233_b');
 });
+
+test('IDE 默认只缓存最近 32 道公开题，命中时更新淘汰顺序', async () => {
+  const load = createIdeProblemLoader(async (platform, id) => ({ platform, id }));
+  const first = await load('nowcoder', 1);
+  const second = await load('nowcoder', 2);
+  for (let index = 3; index <= 32; index++) await load('nowcoder', index);
+  assert.equal(await load('nowcoder', '1'), first);
+  await load('nowcoder', 33);
+  assert.equal(await load('nowcoder', 1), first);
+  assert.notEqual(await load('nowcoder', 2), second);
+});
+
+test('IDE 页面数据遵循容量限制，私有题和在途请求不挤占公开题缓存', async () => {
+  const waiting = Promise.withResolvers();
+  const requests = [];
+  const load = createIdeProblemLoader((platform, id) => {
+    requests.push(id);
+    return id === 'slow' ? waiting.promise : { platform, id };
+  }, { maxEntries: 1 });
+  const current = { platform: 'atcoder', id: 'current' };
+  await load('atcoder', current.id, current);
+  const first = load('atcoder', 'slow');
+  await load('private', 'secret', { platform: 'private', id: 'secret' });
+  await assert.rejects(load('private', 'secret'), /解锁/);
+  assert.equal(await load('atcoder', current.id), current);
+  await load('atcoder', 'next');
+  const second = load('atcoder', 'slow');
+  waiting.resolve({ platform: 'atcoder', id: 'slow' });
+  assert.equal(await first, await second);
+  assert.notEqual(await load('atcoder', current.id), current);
+  assert.deepEqual(requests, ['slow', 'next', 'current']);
+});
+
+test('IDE 页面数据被淘汰后，旧请求成功或失败都不影响新请求', async () => {
+  for (const failed of [false, true]) {
+    const stale = Promise.withResolvers();
+    const fresh = Promise.withResolvers();
+    let calls = 0;
+    const load = createIdeProblemLoader(() => ++calls === 1 ? stale.promise : fresh.promise, { maxEntries: 1 });
+    const previous = load('atcoder', 'same');
+    await load('atcoder', 'same', { platform: 'atcoder', id: 'same' });
+    await load('atcoder', 'other', { platform: 'atcoder', id: 'other' });
+    const current = load('atcoder', 'same');
+    if (failed) {
+      stale.reject(new Error('offline'));
+      await assert.rejects(previous, /offline/);
+    } else {
+      stale.resolve({ platform: 'atcoder', id: 'same', stale: true });
+      await previous;
+    }
+    const duplicate = load('atcoder', 'same');
+    const problem = { platform: 'atcoder', id: 'same', fresh: true };
+    fresh.resolve(problem);
+    assert.equal(await current, problem);
+    assert.equal(await duplicate, problem);
+    assert.equal(await load('atcoder', 'same'), problem);
+    assert.equal(calls, 2);
+  }
+});
+
+test('IDE 零容量只合并在途请求，非法容量直接报错', async () => {
+  const fetchProblem = async (platform, id) => ({ platform, id });
+  const load = createIdeProblemLoader(fetchProblem, { maxEntries: 0 });
+  const [first, duplicate] = await Promise.all([load('nowcoder', 1), load('nowcoder', '1')]);
+  assert.equal(first, duplicate);
+  assert.notEqual(await load('nowcoder', 1), first);
+  for (const maxEntries of [-1, 1.5, Infinity, NaN]) {
+    assert.throws(() => createIdeProblemLoader(fetchProblem, { maxEntries }), RangeError);
+  }
+});
