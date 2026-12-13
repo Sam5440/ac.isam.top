@@ -1,0 +1,30 @@
+{
+  "id": "agc080_e",
+  "platform": "atcoder",
+  "contestId": "agc080",
+  "index": "E",
+  "title": "Unfair Game on Tree",
+  "titleZh": "树上的不公平游戏",
+  "url": "https://atcoder.jp/contests/agc080/tasks/agc080_e",
+  "difficulty": null,
+  "tags": [],
+  "points": 1400,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nThere is a rooted tree with $N$ vertices numbered from $0$ to $N-1$. The root is vertex $0$, and the parent of vertex $i$ $(1 \\leq i \\leq N-1)$ is vertex $p_i$ $(p_i \\lt i)$.\\\nEach vertex other than the root holds one coin. The coin on vertex $i$ $(1 \\leq i \\leq N-1)$ has value $A_i$.\\\nAlice and Bob play a game. Starting with Alice, they take turns as follows until all coins have been removed from the tree.\n\n- On Alice's turn, she chooses any vertex $v$ that holds a coin and takes the coin on $v$.\n- On Bob's turn, he chooses a vertex $v$ satisfying both of the following conditions and takes the coin on $v$.\n- Vertex $v$ holds a coin.\n  - None of the ancestors of vertex $v$ (excluding $v$ itself) hold a coin.\n\nIn either case, the coin is removed from the vertex when taken.\n\nFind the total value of the coins Alice obtains by the end of the game if both players play to maximize the total value of their own coins.\n\nYou are given $T$ test cases. Solve each of them.\n\n## Constraints\n\n- $1 \\leq T \\leq 10^5$\n- $2 \\leq N \\leq 2 \\times 10^5$\n- $0 \\leq p_i \\lt i$\n- $1 \\leq A_i \\leq 10^9$\n- The sum of $N$ over all test cases is at most $2 \\times 10^5$.\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format.\n\n$T$\\\n$\\mathrm{case}_1$\\\n$\\mathrm{case}_2$\\\n$\\vdots$\\\n$\\mathrm{case}_T$\n\nEach test case $\\mathrm{case}_t$ is given in the following format.\n\n$N$\\\n$p_1$ $p_2$ $\\dots$ $p_{N-1}$\\\n$A_1$ $A_2$ $\\dots$ $A_{N-1}$\n\n## Output\n\nPrint $T$ lines. On the $i$-th line, print the total value of the coins Alice obtains in the $i$-th test case if both players play to maximize the total value of their own coins.",
+  "statementZhMd": "## 题目描述\n\n有一棵包含 $N$ 个顶点的有根树，顶点编号为 $0$ 到 $N-1$。根是顶点 $0$，顶点 $i$ $(1 \\leq i \\leq N-1)$ 的父亲是顶点 $p_i$ $(p_i \\lt i)$。\\\\\n除根以外的每个顶点上都有一枚硬币。顶点 $i$ $(1 \\leq i \\leq N-1)$ 上的硬币价值为 $A_i$。\\\\\nAlice 和 Bob 进行如下游戏。从 Alice 开始，双方轮流进行操作，直到树上的所有硬币都被取走。\n\n- 在 Alice 的回合，她选择任意一个有硬币的顶点 $v$，并取走顶点 $v$ 上的硬币。\n- 在 Bob 的回合，他选择一个同时满足以下条件的顶点 $v$，并取走顶点 $v$ 上的硬币。\n- 顶点 $v$ 上有硬币。\n  - 顶点 $v$ 的所有祖先（不包括顶点 $v$ 自身）上都没有硬币。\n\n无论哪一方取走硬币，被取走的硬币都会从其所在顶点上移除。\n\n求当双方都以最大化自己所获得硬币总价值为目标进行游戏时，游戏结束时 Alice 获得的硬币总价值。\n\n给定 $T$ 个测试用例，请分别求出每个测试用例的答案。\n\n## 约束条件\n\n- $1 \\leq T \\leq 10^5$\n- $2 \\leq N \\leq 2 \\times 10^5$\n- $0 \\leq p_i \\lt i$\n- $1 \\leq A_i \\leq 10^9$\n- 所有测试用例的 $N$ 之和不超过 $2 \\times 10^5$。\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入从标准输入按以下格式给出。\n\n$T$\\\\\n$\\mathrm{case}_1$\\\\\n$\\mathrm{case}_2$\\\\\n$\\vdots$\\\\\n$\\mathrm{case}_T$\n\n每个测试用例 $\\mathrm{case}_t$ 按以下格式给出。\n\n$N$\\\\\n$p_1$ $p_2$ $\\dots$ $p_{N-1}$\\\\\n$A_1$ $A_2$ $\\dots$ $A_{N-1}$\n\n## 输出格式\n\n输出 $T$ 行。第 $i$ 行输出第 $i$ 个测试用例中，当双方都以最大化自己所获得硬币总价值为目标进行游戏时，Alice 获得的硬币总价值。",
+  "samples": [
+    {
+      "input": "6\n4\n0 1 0\n1 6 3\n5\n0 0 0 1\n4 5 8 5\n5\n0 0 1 2\n1 9 4 8\n6\n0 1 0 1 4\n37 38 92 30 70\n8\n0 0 0 0 3 3 2\n83 67 7 85 39 51 58\n10\n0 1 0 3 2 3 5 5 3\n795083007 5951398 910924165 487751110 508812085 336306545 105322777 770374871 610670157\n",
+      "output": "9\n13\n13\n200\n242\n2885043080\n",
+      "note": "Here is one possible way the game can proceed in the first test case.\n\n- First, Alice chooses $v=3$ and takes the coin on vertex $3$.\n- Next, Bob chooses $v=1$ and takes the coin on vertex $1$. At this point, vertex $1$ is his only legal choice.\n- Finally, Alice chooses $v=2$ and takes the coin on vertex $2$.\n\nIn this example, the total value of Alice's coins is $3 + 6 = 9$. Alice takes exactly two coins, and their total value cannot exceed $9$, so the answer to this test case is $9$.",
+      "noteZh": "以下是第一组测试用例中一种可能的游戏过程。\n\n- 首先，Alice 选择 $v=3$ 并拿走顶点 $3$ 上的硬币。\n- 接下来，Bob 选择 $v=1$ 并拿走顶点 $1$ 上的硬币。此时，顶点 $1$ 是他唯一的合法选择。\n- 最后，Alice 选择 $v=2$ 并拿走顶点 $2$ 上的硬币。\n\n在这个例子中，Alice 的硬币总价值为 $3 + 6 = 9$。Alice 恰好拿走两枚硬币，且它们的总价值不可能超过 $9$，因此该测试用例的答案是 $9$。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-13T18:00:44.912Z",
+  "translatedAt": "2026-12-13T18:03:39.581Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-13T18:04:47.925Z",
+  "noteTranslateModel": "gpt-6.1-sol"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "agc080_a",
+  "platform": "atcoder",
+  "contestId": "agc080",
+  "index": "A",
+  "title": "Add 2^i to 2^i Integers",
+  "titleZh": "给 2^i 个整数加上 2^i",
+  "url": "https://atcoder.jp/contests/agc080/tasks/agc080_a",
+  "difficulty": null,
+  "tags": [],
+  "points": 800,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nYou are given a positive integer $N$ and a sequence $A=(A_0,A_1,\\ldots,A_{2^N-1})$ of $2^N$ non-negative integers. It is guaranteed that $A_0=0$.\n\nThere is an integer sequence $x=(x_1,x_2,\\ldots,x_{10^9})$ of length $10^9$, initially consisting entirely of zeros. For $i=0,1,\\ldots,N-1$ in this order, perform the following operation.\n\n- Choose $2^i$ integers satisfying $1\\leq j_1&lt;j_2&lt;\\ldots&lt;j_{2^i}\\leq 10^9$ and increase each of $x_{j_1},x_{j_2},\\ldots,x_{j_{2^i}}$ by $2^i$.\n\nFind the maximum possible value of $\\displaystyle\\sum_{i=1}^{10^9}A_{x_i}$ after all the operations.\n\nEach input contains $T$ test cases. Solve each of them.\n\n## Constraints\n\n- $1\\leq T\\leq 2^{19}$\n- $1\\leq N\\leq 20$\n- $0\\leq A_i\\leq 10^9$ $(0\\leq i\\leq 2^N-1)$\n- $A_0=0$\n- The sum of $2^N$ over all $T$ test cases is at most $2^{20}$.\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format.\n\n$T$\\\n$case_1$\\\n$case_2$\\\n$\\vdots$\\\n$case_T$\n\nEach test case is given in the following format.\n\n$N$\\\n$A_0$ $A_1$ $\\ldots$ $A_{2^N-1}$\n\n## Output\n\nPrint the answer for each test case.",
+  "statementZhMd": "## 题目描述\n\n给定一个正整数 $N$ 和一个由 $2^N$ 个非负整数组成的序列 $A=(A_0,A_1,\\ldots,A_{2^N-1})$。保证 $A_0=0$。\n\n有一个长度为 $10^9$ 的整数序列 $x=(x_1,x_2,\\ldots,x_{10^9})$，初始时所有元素均为零。按 $i=0,1,\\ldots,N-1$ 的顺序，依次执行以下操作。\n\n- 选择 $2^i$ 个满足 $1\\leq j_1&lt;j_2&lt;\\ldots&lt;j_{2^i}\\leq 10^9$ 的整数，并将 $x_{j_1},x_{j_2},\\ldots,x_{j_{2^i}}$ 各增加 $2^i$。\n\n求所有操作结束后，$\\displaystyle\\sum_{i=1}^{10^9}A_{x_i}$ 的最大可能值。\n\n每个输入包含 $T$ 组测试用例。请分别求解每组测试用例。\n\n## 约束条件\n\n- $1\\leq T\\leq 2^{19}$\n- $1\\leq N\\leq 20$\n- $0\\leq A_i\\leq 10^9$ $(0\\leq i\\leq 2^N-1)$\n- $A_0=0$\n- 所有 $T$ 组测试用例的 $2^N$ 之和不超过 $2^{20}$。\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入从标准输入以如下格式给出。\n\n$T$\\\n$case_1$\\\n$case_2$\\\n$\\vdots$\\\n$case_T$\n\n每组测试用例以如下格式给出。\n\n$N$\\\n$A_0$ $A_1$ $\\ldots$ $A_{2^N-1}$\n\n## 输出格式\n\n输出每组测试用例的答案。",
+  "samples": [
+    {
+      "input": "5\n3\n0 4 7 3 6 15 2 19\n2\n0 3 2 8\n1\n0 0\n2\n0 10 4 1\n4\n0 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+      "output": "47\n10\n0\n18\n15000000000\n",
+      "note": "In the first test case, choose $x_1$ for $i=0$, $x_2,x_3$ for $i=1$, and $x_1,x_4,x_5,x_6$ for $i=2$. After the operations, we have $x_1=5$, $x_2=x_3=2$, and $x_4=x_5=x_6=4$, and all other elements remain $0$. The sum is $A_5+2A_2+3A_4=15+2\\times 7+3\\times 6=47$, which is the maximum possible value.\n\nIn the second test case, choose $x_1$ for $i=0$ and $x_1,x_2$ for $i=1$. After the operations, we have $x_1=3$ and $x_2=2$, and all other elements remain $0$. The sum is $A_3+A_2=8+2=10$, which is the maximum possible value.",
+      "noteZh": "在第一个测试用例中，当 $i=0$ 时选择 $x_1$，当 $i=1$ 时选择 $x_2,x_3$，当 $i=2$ 时选择 $x_1,x_4,x_5,x_6$。操作后，有 $x_1=5$、$x_2=x_3=2$、$x_4=x_5=x_6=4$，其余所有元素仍为 $0$。总和为 $A_5+2A_2+3A_4=15+2\\times 7+3\\times 6=47$，这是可能的最大值。\n\n在第二个测试用例中，当 $i=0$ 时选择 $x_1$，当 $i=1$ 时选择 $x_1,x_2$。操作后，有 $x_1=3$、$x_2=2$，其余所有元素仍为 $0$。总和为 $A_3+A_2=8+2=10$，这是可能的最大值。"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-13T18:00:36.799Z",
+  "translatedAt": "2026-12-13T18:03:22.188Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-13T18:04:26.866Z",
+  "noteTranslateModel": "gpt-6.1-sol"
+}
