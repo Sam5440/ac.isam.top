@@ -135,6 +135,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 - `lib/data.js` 按需读完整题面，`lib/problem-index.js` 读取 `data/index.json`。题库首屏与 API 共用 `queryProblems`。比赛首屏与 API 直接使用 `lib/contest-data.mjs` 的 `getContestPage`，避免函数包追踪全部题面。索引和各平台 `contests.json` 按 `mtimeMs:size` 缓存，比赛排序也按快照复用，不要原地修改缓存数组。
 - 两个列表通过 `components/usePagedQuery.js` 统一处理 URL、取消请求与重试。只有键入关键词时防抖，原始输入与规范化查询键分离，相同键不得中断在途请求。页码钳制只替换当前历史条目。
+- 同页点击顶栏「题库」或「比赛」时，Next.js 不会重新挂载列表，也不会触发 `popstate`。`SiteHeader` 的 `onNavigate` 通过 `resetCurrentList` 让已挂载的列表清空筛选并保留后退记录。回归见 `e2e/site-shell.js`。
 - `scripts/build-index.mjs` 按 `lib/platforms.js` 的 `PLATFORMS` 汇总五个平台。`stats.byPlatform` 记录规模，`problems` 是全量摘要。`recentProblems` 按比赛时间排序，`recentFetchedProblems` 按抓取时间排序，最多 200 条。后者缺失时回退扫描题面，空数组表示没有记录。两条路径共用 `lib/recent-problems.mjs`，重建用 `npm run index`。
 - 题目记录字段：`id/platform/index/title/titleZh/statementMd/statementZhMd/samples/
   timeLimitMs/memoryLimitMb/tags/difficulty/translateModel/reuseOf?`，以及样例说明

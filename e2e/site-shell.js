@@ -72,6 +72,25 @@ try {
     await page.waitForURL(`${base.origin}/contests#one`);
     await page.locator('.nav-progress[data-visible="0"]').waitFor({ state: 'attached', timeout: 3000 });
     assert.equal(await page.evaluate(() => window.editorChanges), binding === 'manual' ? 0 : 1);
+    const path = binding === 'manual' ? '/contests' : '/problems';
+    const filtered = `${base.origin}${path}?platform=atcoder&q=abc`;
+    const unfiltered = `${base.origin}${path}`;
+    const assertFilter = async (url, platform, keyword) => {
+      await page.waitForURL(url);
+      const selected = page.locator('main button[aria-pressed="true"]').first();
+      await selected.filter({ hasText: platform }).waitFor({ timeout: 3000 });
+      await page.locator('main [aria-busy="false"]').waitFor();
+      assert.equal(await page.locator('main input').inputValue(), keyword);
+      assert.equal(await selected.textContent(), platform);
+    };
+    await page.goto(filtered);
+    await assertFilter(filtered, 'AtCoder', 'abc');
+    await page.locator(`header a[href="${path}"]`).click();
+    await assertFilter(unfiltered, '全部', '');
+    await page.goBack();
+    await assertFilter(filtered, 'AtCoder', 'abc');
+    await page.goForward();
+    await assertFilter(unfiltered, '全部', '');
     assert.deepEqual(errors, []);
     await page.close();
     console.log(`${binding} 首帧主题、编辑器联动、按需预取、锚点和跨页返回通过`);

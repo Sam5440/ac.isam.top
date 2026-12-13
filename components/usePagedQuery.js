@@ -2,6 +2,17 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+const RESET_EVENT = 'ac-paged-query-reset';
+
+export function resetCurrentList(href, navigation) {
+  if (href !== window.location.pathname) return;
+  const reset = new CustomEvent(RESET_EVENT, { cancelable: true });
+  if (window.dispatchEvent(reset)) return;
+  navigation.preventDefault();
+  if (window.location.search || window.location.hash) window.history.pushState(null, '', href);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
 function writeLocation(key, push) {
   const search = key ? `?${key}` : '';
   if (window.location.search === search) return;
@@ -43,9 +54,19 @@ export default function usePagedQuery({ endpoint, initialData, initialQuery, nor
       setSearchText(query.q);
       select(query, 'restore');
     };
+    const reset = (event) => {
+      if (window.location.pathname !== pathname) return;
+      event.preventDefault();
+      setSearchText('');
+      select({}, 'restore');
+    };
     restore();
+    window.addEventListener(RESET_EVENT, reset);
     window.addEventListener('popstate', restore);
-    return () => window.removeEventListener('popstate', restore);
+    return () => {
+      window.removeEventListener(RESET_EVENT, reset);
+      window.removeEventListener('popstate', restore);
+    };
   }, [normalize, select, serialize]);
 
   useEffect(() => {

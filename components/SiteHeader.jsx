@@ -16,6 +16,7 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { SettingsGearButton, ThemeToggleButton } from '@/components/settings';
+import { resetCurrentList } from '@/components/usePagedQuery';
 import GithubMark from '@/components/GithubMark';
 
 const GITHUB_URL = 'https://github.com/Sam5440/ac.isam.top';
@@ -101,6 +102,10 @@ export default function SiteHeader() {
   const shownNav = ALL_NAV.slice(0, visibleCount);
   const overflowNav = ALL_NAV.slice(visibleCount);
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+  const onNavigate = (href) => (navigation) => {
+    setMoreOpen(false);
+    resetCurrentList(href, navigation);
+  };
   const ghInMore = has('ghIcon');
   const moreActive = overflowNav.some((item) => isActive(item.href));
   const showMore = overflowNav.length > 0 || ghInMore;
@@ -158,7 +163,7 @@ export default function SiteHeader() {
           <nav className="flex min-w-0 items-center gap-1 whitespace-nowrap" aria-label="站点导航">
             {shownNav.map((item) => (
               <Button key={item.href} asChild variant="ghost" size="sm">
-                <Link href={item.href} prefetch={false} className={isActive(item.href) ? 'text-foreground' : 'text-muted-foreground'}>
+                <Link href={item.href} prefetch={false} onNavigate={onNavigate(item.href)} className={isActive(item.href) ? 'text-foreground' : 'text-muted-foreground'}>
                   {item.label}
                 </Link>
               </Button>
@@ -190,6 +195,7 @@ export default function SiteHeader() {
                         key={item.href}
                         href={item.href}
                         role="menuitem"
+                        onNavigate={onNavigate(item.href)}
                         prefetch={false}
                         className={`flex items-start gap-2.5 px-3 py-2.5 text-sm transition-colors hover:bg-accent ${
                           isActive(item.href) ? 'text-foreground font-medium' : ''
