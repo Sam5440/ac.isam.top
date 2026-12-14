@@ -399,10 +399,14 @@ export default function IdePage({
       bindingsWriteRef.current = "";
     };
     window.addEventListener("ysc-cp-settings-changed", reload);
+    window.addEventListener("ysc-ai-settings-changed", reload);
+    window.addEventListener("ac-providers-changed", reload);
     window.addEventListener("storage", reload);
     window.addEventListener("ysc-ide-files-cleared", onCleared);
     return () => {
       window.removeEventListener("ysc-cp-settings-changed", reload);
+      window.removeEventListener("ysc-ai-settings-changed", reload);
+      window.removeEventListener("ac-providers-changed", reload);
       window.removeEventListener("storage", reload);
       window.removeEventListener("ysc-ide-files-cleared", onCleared);
     };

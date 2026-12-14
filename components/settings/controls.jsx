@@ -10,13 +10,14 @@ export const inputCls =
 
 export const textareaCls = `${inputCls} min-h-24 font-mono text-[12px] leading-relaxed`;
 
-export function Field({ label, hint, children }) {
+export function Field({ label, hint, children, group = false }) {
+  const Tag = group ? 'div' : 'label';
   return (
-    <label className="block space-y-1">
-      <span className="text-muted-foreground text-xs font-medium">{label}</span>
+    <Tag className="block space-y-1">
+      <span className="text-muted-foreground block text-xs font-medium">{label}</span>
       {children}
       {hint && <span className="text-muted-foreground/70 block text-[11px] leading-relaxed">{hint}</span>}
-    </label>
+    </Tag>
   );
 }
 
@@ -30,7 +31,7 @@ export function ToggleSwitch({ checked, onChange, disabled, label }) {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange?.(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors ${
+      className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         checked ? 'border-primary bg-primary' : 'bg-input border-transparent'
       } disabled:cursor-not-allowed disabled:opacity-40`}
     >
@@ -94,7 +95,7 @@ export function SegButtons({ options, value, onChange, ariaLabel, size = 'md' })
             tabIndex={index === selected ? 0 : -1}
             aria-checked={active}
             onClick={() => onChange?.(option.id)}
-            className={`flex-1 whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors ${
+            className={`flex-1 cursor-pointer whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               active ? 'bg-primary font-medium text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -114,7 +115,7 @@ export function ChipToggle({ on, onClick, children, title }) {
       onClick={onClick}
       title={title}
       aria-pressed={on}
-      className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
+      className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         on ? 'border-primary/60 bg-primary/10 text-foreground' : 'text-muted-foreground hover:text-foreground'
       }`}
     >
@@ -255,7 +256,7 @@ export function SmallButton({ children, onClick, disabled, tone = 'default', tit
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors disabled:opacity-40 ${cls}`}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 ${cls}`}
     >
       {children}
     </button>

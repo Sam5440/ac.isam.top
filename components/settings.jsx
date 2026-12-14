@@ -10,6 +10,7 @@ import {
   DEFAULT_AI_PROVIDERS,
   normalizeAssign,
   normalizeProviders,
+  providerReady,
 } from '@/lib/ai-providers';
 import {
   DEFAULT_THEME_CANDIDATES,
@@ -331,10 +332,10 @@ export function SettingsProvider({ children }) {
     customThemes,
     reloadCustomThemes: () => setCustomThemes(loadCustomThemes()),
     openSettings: (hash) => (location.pathname !== '/settings' && startNavProgress(), router.push(hash ? `/settings#${hash}` : '/settings')),
-    // 翻译模块接口是否就绪（全局服务商已配置 baseUrl+Key）
+    // 翻译模块接口是否就绪（全局服务商已配置 baseUrl + Key 或本机免 Key 服务）
     aiReady: !!(
       settings.aiProviders &&
-      settings.aiProviders.list.some((p) => p.baseUrl && p.apiKey)
+      settings.aiProviders.list.some((p) => providerReady(p))
     ),
   };
 
