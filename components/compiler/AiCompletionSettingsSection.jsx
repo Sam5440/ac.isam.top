@@ -1529,7 +1529,7 @@ export default function AiCompletionSettingsSection() {
                 <Field
                   group
                   label="流式响应（SSE）"
-                  hint="开启后首段代码到达即渲染幽灵文本；自动模式仅对 DeepSeek FIM 开启流式"
+                  hint="开启后流式接收并收齐完整首行/短段即渲染幽灵文本；自动模式仅对 DeepSeek FIM 开启流式"
                 >
                   <SegButtons
                     ariaLabel="补全流式响应"

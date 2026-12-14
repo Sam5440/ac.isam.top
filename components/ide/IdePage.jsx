@@ -1980,8 +1980,13 @@ export default function IdePage({
                     </StatusItem>
                   )}
                   {aiStatus && typeof aiStatus === "object" && aiStatus.error && (
-                    <StatusItem title={String(aiStatus.error)} className="text-[color:var(--vsc-error)]">
-                      <Sparkles className="size-3.5" strokeWidth={1.5} /> AI 出错
+                    <StatusItem
+                      title={String(aiStatus.error)}
+                      onClick={() => wb.showModule("settings")}
+                      className="text-[color:var(--vsc-error)]"
+                    >
+                      <Sparkles className="size-3.5" strokeWidth={1.5} />{" "}
+                      {aiStatus.timeout || /超时/.test(String(aiStatus.error)) ? "AI 超时" : "AI 出错"}
                     </StatusItem>
                   )}
                   {cp.statusShowCharStats && (

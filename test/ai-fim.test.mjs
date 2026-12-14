@@ -176,3 +176,100 @@ test('requestAiCompletion parses proxy SSE and JSON fallback without a key', asy
   assert.equal(fallback, 'json');
   assert.equal(calls[1].url, 'https://api.deepseek.com/beta/completions');
 });
+
+test('SSE stream finishes within finishGraceMs when finish_reason arrives without [DONE]', async (context) => {
+  let cancelled = false;
+  let sentFirst = false;
+  context.mock.method(globalThis, 'fetch', async () => {
+    const body = new ReadableStream({
+      pull(controller) {
+        if (!sentFirst) {
+          sentFirst = true;
+          controller.enqueue(encoder.encode('data: {"choices":[{"text":"int x = 1;","finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":4}}\n\n'));
+          return;
+        }
+        // Keep stream open without sending [DONE]
+        return new Promise(() => {});
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } });
+  });
+
+  let usage = null;
+  const text = await requestAiCompletion(deepSeek(), {
+    prefix: 'p',
+    suffix: '',
+    streamIdleTimeoutMs: 500,
+    finishGraceMs: 40,
+    onUsage: (u) => { usage = u; },
+  });
+  assert.equal(text, 'int x = 1;');
+  assert.equal(cancelled, true);
+  assert.equal(usage?.prompt, 3);
+  assert.equal(usage?.completion, 4);
+});
+
+test('SSE stream throws TimeoutError when stream sends only keep-alive without output', async (context) => {
+  let cancelled = false;
+  let sentKeepAlive = false;
+  context.mock.method(globalThis, 'fetch', async () => {
+    const body = new ReadableStream({
+      pull(controller) {
+        if (!sentKeepAlive) {
+          sentKeepAlive = true;
+          controller.enqueue(encoder.encode(': keep-alive\n\n'));
+          return;
+        }
+        return new Promise(() => {});
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } });
+  });
+
+  await assert.rejects(
+    requestAiCompletion(deepSeek(), {
+      prefix: 'p',
+      suffix: '',
+      streamIdleTimeoutMs: 45,
+      finishGraceMs: 20,
+    }),
+    (err) => err?.name === 'TimeoutError' && /流式响应超时/.test(err.message),
+  );
+  assert.equal(cancelled, true);
+});
+
+test('SSE stream returns partial text gracefully when stream stalls mid-output', async (context) => {
+  let cancelled = false;
+  let sentChunk = false;
+  context.mock.method(globalThis, 'fetch', async () => {
+    const body = new ReadableStream({
+      pull(controller) {
+        if (!sentChunk) {
+          sentChunk = true;
+          controller.enqueue(encoder.encode('data: {"choices":[{"text":"cin >> a;"}]}\n\n'));
+          return;
+        }
+        return new Promise(() => {});
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } });
+  });
+
+  const text = await requestAiCompletion(deepSeek(), {
+    prefix: 'p',
+    suffix: '',
+    streamIdleTimeoutMs: 45,
+    finishGraceMs: 20,
+  });
+  assert.equal(text, 'cin >> a;');
+  assert.equal(cancelled, true);
+});

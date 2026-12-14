@@ -48,6 +48,7 @@ import { formatCode } from "../../lib/compiler/format.js";
 import { registerEditorSource } from "../../lib/editor-bridge.js";
 
 let monacoPromise = null;
+let monacoCancelGuardInstalled = false;
 
 /** IDE 语言 id → Monaco language id（markdown / 纯文本也走同一个编辑器）。 */
 const MONACO_LANGUAGES = {
@@ -143,6 +144,17 @@ function installLineClipboard(editor, monaco) {
 }
 
 function loadMonaco() {
+  if (typeof window !== "undefined" && !monacoCancelGuardInstalled) {
+    monacoCancelGuardInstalled = true;
+    // Monaco 0.58 InlineCompletionsController 的无障碍定时提示在 50ms 内被清除时会
+    // 抛出未捕获的 CancellationError('Canceled')，在此精确拦截以免污染运行日志
+    window.addEventListener("unhandledrejection", (event) => {
+      const err = event?.reason;
+      if (err instanceof Error && err.name === "Canceled" && err.message === "Canceled") {
+        event.preventDefault();
+      }
+    });
+  }
   if (!monacoPromise) {
     self.MonacoEnvironment = {
       getWorker() {
