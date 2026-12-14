@@ -7,10 +7,11 @@
     "node": "22.x"
   },
   "scripts": {
-    "predev": "node scripts/fetch-runtime.mjs",
+    "predev": "node scripts/fetch-runtime.mjs && npm run language-services",
+    "language-services": "node scripts/prepare-clangd.mjs && node scripts/prepare-pyright.mjs",
     "dev": "next dev",
-    "build": "node scripts/build-index.mjs && node scripts/fetch-runtime.mjs && next build && node scripts/check-build-traces.mjs",
-    "build:fast": "AC_SKIP_SSG=1 node scripts/build-index.mjs && AC_SKIP_SSG=1 node scripts/fetch-runtime.mjs && AC_SKIP_SSG=1 next build && node scripts/check-build-traces.mjs",
+    "build": "node scripts/build-index.mjs && node scripts/fetch-runtime.mjs && npm run language-services && next build && node scripts/check-build-traces.mjs",
+    "build:fast": "AC_SKIP_SSG=1 node scripts/build-index.mjs && AC_SKIP_SSG=1 node scripts/fetch-runtime.mjs && npm run language-services && AC_SKIP_SSG=1 next build && node scripts/check-build-traces.mjs",
     "start": "next start",
     "test": "node --test \"test/*.test.mjs\"",
     "fetch": "node scripts/fetch.mjs",
@@ -46,6 +47,8 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@algoproclub/clangd-wasm": "0.2.0",
+    "browser-basedpyright": "1.40.2",
     "cheerio": "^1.1.2",
     "playwright": "^1.63.0"
   },

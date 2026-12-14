@@ -224,3 +224,14 @@ test('版本化编译器脚本缓存离线仍按精确 URL 命中', async () => 
   assert.equal(await (await responsePromise).text(), 'versioned worker');
   assert.equal(networkCalls, 0);
 });
+
+test('增强语言服务按完整版本路径缓存，离线时不请求网络', async () => {
+  const url = 'https://site.invalid/language-services/clangd-0.2.0-r1/worker.mjs';
+  const cacheStore = createCacheStore({ 'ac-runtime': [[url, new Response('engine')]] });
+  let fetches = 0;
+  const { listeners } = loadWorker({ cacheStore, fetchImpl: async () => { fetches++; throw new Error('offline'); } });
+  let response;
+  listeners.get('fetch')({ request: new Request(url), respondWith(value) { response = value; } });
+  assert.equal(await (await response).text(), 'engine');
+  assert.equal(fetches, 0);
+});

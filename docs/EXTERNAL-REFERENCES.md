@@ -10,7 +10,7 @@
 
 | 类别 | 数量 | 关键事实 |
 | --- | --- | --- |
-| npm 直接依赖 | 21（20 运行时 + 1 开发） | 全部来自 `registry.npmjs.org`，无 git/tarball 依赖 |
+| npm 直接依赖 | 23（19 运行时 + 4 开发） | 全部来自 `registry.npmjs.org`，无 git/tarball 依赖 |
 | npm 传递依赖 | 148 个包 | 含 LGPL-3.0（sharp-libvips）、MPL-2.0（lightningcss）、CC-BY-4.0（caniuse-lite） |
 | 上游 GitHub 仓库（非 npm） | 3 | `Sam5440/ys_problem_web`（运行时二进制 + 代码参考）、`cppstudio-io/wasm-clang-runtime`、`beijixiaohu/OJBetter` |
 | 抓取数据上游 | 6 个 API + 5 个 OJ 站点 | kenkoooo / Codeforces API / Clist / AtCoder / CF / 牛客 / 洛谷 |
@@ -43,14 +43,13 @@
 | `katex` | `^0.16.22` | 0.16.47 | MIT | 公式渲染（含 `katex.min.css` 与字体，随包自托管） |
 | `marked` | `^15.0.12` | 15.0.12 | MIT | Markdown → HTML |
 | `highlight.js` | `^11.12.0` | 11.12.0 | BSD-3-Clause | 代码高亮 |
-| `monaco-editor` | `^0.57.0` | 0.57.0 | MIT | IDE 编辑器（ESM 本地打包，**无 CDN loader**） |
+| `monaco-editor` | `0.58.0` | 0.58.0 | MIT | IDE 编辑器（ESM 本地打包，**无 CDN loader**） |
 | `lucide-react` | `^1.50.0` | 1.65.0 | ISC | 图标 |
 | `@radix-ui/react-accordion` | `^1.2.20` | 1.3.1 | MIT | 无障碍折叠 |
 | `@radix-ui/react-slot` | `^1.3.3` | 1.5.0 | MIT | Slot 原语 |
 | `class-variance-authority` | `^0.7.1` | 0.7.1 | Apache-2.0 | 变体样式 |
 | `clsx` | `^2.1.1` | 2.1.1 | MIT | className 拼接 |
 | `tailwind-merge` | `^3.7.0` | 3.7.0 | MIT | className 去冲突 |
-| `cheerio` | `^1.1.2` | 1.2.0 | MIT | 服务端 HTML 解析（抓取脚本） |
 | `parse5` | `^7.3.0` | 7.3.0 | MIT | 题面 XSS 白名单重建（`lib/render.js`） |
 | `@mlc-ai/web-llm` | `^0.2.87` | 0.2.87 | Apache-2.0 | 浏览器 WebGPU 本地补全引擎 |
 | `@vercel/analytics` | `^2.0.1` | 2.0.1 | MIT | 访问统计 |
@@ -61,6 +60,9 @@
 | 包 | 声明 | 实际 | 许可证 | 用途 |
 | --- | --- | --- | --- | --- |
 | `playwright` | `^1.63.0` | 1.64.1 | Apache-2.0 | E2E 回归 + 抓取时的真实 Chromium |
+| `cheerio` | `^1.1.2` | 1.2.0 | MIT | 服务端 HTML 解析（抓取脚本） |
+| `@algoproclub/clangd-wasm` | `0.2.0` | 0.2.0 | Apache-2.0 WITH LLVM-exception | C++ 语义服务，构建时校验并改写加载脚本，不分发 GNU 头文件和系统索引。第三方说明见 `public/licenses/clangd-wasm.txt` |
+| `browser-basedpyright` | `1.40.2` | 1.40.2 | MIT | Python 语义服务，构建时复制含 typeshed 的 Worker 及 `LICENSE.txt` |
 
 ### 1.3 传递依赖的许可证分布（148 个包）
 
@@ -136,6 +138,7 @@
 | --- | --- | --- | --- | --- |
 | **Pyodide**（4 个版本线） | `cdn.jsdelivr.net/pyodide/v{314.0.7,0.29.3,0.27.7,0.26.4}/full/` | 用户运行 Python 且未下载运行时 | `lib/compiler/runtimes.js:21,27,33,39` | Python 编译不可用；Cache API 命中时离线可用 |
 | **C++ 运行时** | **同源** `/compiler/*`（由外部仓库注入） | 首次运行 C++ | `lib/compiler/runtimes.js:66`、`public/compiler-js/cpp-worker.js` | 无外部网络依赖（这是刻意的） |
+| **增强语言服务** | **同源** `/language-services/` 版本目录，clangd 另复用 `/compiler/sysroot22.tar` | 首次启用相应语言或手动下载 | `scripts/prepare-clangd.mjs`、`scripts/prepare-pyright.mjs` | 独立 Worker 在本机分析当前文件，离线使用 `ac-runtime`，加载失败临时回退轻量检查 |
 | **WebLLM 权重** | `huggingface.co` → 失败回落 `hf-mirror.com` / `modelscope.cn` | 用户选择 WebGPU 本地补全 | `lib/ai/webllm.js:71-73,89,117,162` | 本地补全不可用 |
 | **WebLLM wasm 库** | `raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs` | 同上 | `node_modules/@mlc-ai/web-llm` 内置 | 同上 |
 | **百度统计** | `hm.baidu.com/hm.js?e95fdee4…` | 全站（`<head>` 内联 `<script async src>`） | `lib/baidu-analytics.mjs:7`、`app/layout.jsx:106` | 统计丢失，无功能影响 |
@@ -237,7 +240,7 @@ api.minimax.chat
 
 ### 7.3 部署
 
-Vercel（`vercel.json`）：`buildCommand` = `build-index → fetch-runtime → next build`，`ignoreCommand` 仅在提交标题含 `[vercel skip]` 时跳过；孤儿分支 `ci-logs` 通过 `git.deploymentEnabled` 关闭部署。构建期唯一外部下载就是 §2 的运行时 tarball。
+Vercel（`vercel.json`）使用 `npm run build`，依次生成索引、下载运行时、从已锁定的开发依赖准备语言服务、执行 Next 构建和路由追踪检查。安装时需包含开发依赖。`ignoreCommand` 仅在提交标题含 `[vercel skip]` 时跳过，孤儿分支 `ci-logs` 通过 `git.deploymentEnabled` 关闭部署。构建期唯一外部下载就是 §2 的运行时 tarball。
 
 ---
 

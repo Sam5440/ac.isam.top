@@ -11,6 +11,7 @@ try {
   await page.route('**/*', (route) => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
   await page.addInitScript(() => {
     localStorage.setItem('ac-seen-version-v1', '99.99.99');
+    localStorage.setItem('ysc-cp-settings-v1', JSON.stringify({ languageMode: 'light' }));
     window.requests = [];
     window.workerCount = 0;
     window.Worker = class extends Worker {

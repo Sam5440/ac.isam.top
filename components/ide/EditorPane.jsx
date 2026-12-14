@@ -14,6 +14,7 @@ import dynamic from "next/dynamic";
 import { Braces, ChevronRight, Expand, ListTree, Maximize, Minimize, Play, Save, Shrink, Square, X } from "lucide-react";
 import { ActionButton, FileIcon } from "@/components/ide/vsc";
 import TabList from "@/components/ide/TabList";
+import EditorLagNotice from "@/components/compiler/EditorLagNotice";
 
 const CodeEditor = dynamic(() => import("@/components/compiler/CodeEditor"), {
   ssr: false,
@@ -86,6 +87,9 @@ export default function EditorPane({
   theme,
   diagnostics,
   getCppContext,
+  languageService,
+  analysisMode,
+  monitorLag,
   getAi,
   onAiStatus,
   onCursor,
@@ -193,7 +197,8 @@ export default function EditorPane({
               );
             })()}
           </nav>
-          <div className="min-h-0 flex-1">
+          <div className="relative min-h-0 flex-1" data-language-mode={analysisMode}>
+            <EditorLagNotice active={monitorLag} />
             {lang === "markdown" ? (
               <MarkdownEditor
                 value={code}
@@ -217,6 +222,7 @@ export default function EditorPane({
                 fontSize={fontSize}
                 diagnostics={diagnostics}
                 getCppContext={getCppContext}
+                languageService={languageService}
                 theme={theme}
                 getAi={getAi}
                 onAiStatus={onAiStatus}

@@ -33,6 +33,7 @@ npm run translate      # 只补 AI 翻译
 npm run index          # 只重建 data/index.json
 npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，幂等；加 --dry-run 只报告）
 npm run runtime        # 只下载浏览器编译器运行时
+npm run language-services # 按锁定依赖准备 clangd 与 BasedPyright，dev 和两种 build 均自动执行
 npm run ext:pack       # 校验全平台对齐并打包本地扩展至 public/downloads/ac-bridge-extension.zip
 npm run ext:pack:store # 生成符合 Edge Add-ons 商店规范的生产包与图标/宣传图至 dist/edge-store/
 
@@ -332,15 +333,16 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   `CompilerDock` 与 `/ide` 都用
   `components/compiler/CodeEditor.jsx`（Monaco 0.58），补全/签名/hover/格式化/AI
   ghost 全在这一个文件里注册；两处要一致的行为改这里，别在 IDE 侧另写一份。
-- 三处编辑器共用 `components/compiler/useCodeAnalysis.js`，检查与 Clang 补全复用空闲的终端或模拟赛 Worker。诊断绑定文件、源码和语言版本。`diagnostics` 为一基行号、零基 UTF-16 列，`endCol` 右开，界面显示列号要加一。`all` 保留编译器原始坐标。`cp.autoCheck` 控制自动检查和后台成员补全。
+- 三处编辑器共用 `components/compiler/useCodeAnalysis.js`。`cp.languageMode` 默认 `enhanced`，通过 `lib/compiler/language-service.mjs` 在独立 Worker 中运行 clangd WASM 或 BasedPyright，按当前文件版本同步 LSP。`light` 和引擎不可用时的临时回退复用空闲的终端或模拟赛 Worker。两条自动检查路径互斥，`cp.autoCheck=false` 停止两者。只在增强服务就绪、编辑器可见且空闲时测量输入到下一帧的延迟，20 秒内独立卡顿三次才提示，禁止自动改偏好。
+- 诊断绑定文件、源码、服务和语言版本。`diagnostics` 为一基行号、零基 UTF-16 列，`endCol` 右开，界面显示列号要加一。`all` 保留编译器原始坐标。语义候选与签名、悬浮提示映射在 `lib/compiler/monaco-language.mjs`。生产站回归用 `node e2e/language-services.js`、`node e2e/language-python.js`、`node e2e/language-offline.js` 和 `node e2e/compiler-analysis.js`。
+- `/language-services/` 由 `scripts/prepare-{clangd,pyright}.mjs` 生成，按版本路径在 `ac-runtime` 缓存，按需加载。改 Worker、依赖或胶水时同步升级引擎的资源目录版本，核对许可证、clangd 脚本校验值及 WASI 头文件路径。离线切语言还依赖 Monaco 初始化时预加载的 C++ 和 Python 高亮模块。
 - **补全的数据层在 `lib/compiler/completions.js` 和 `lib/compiler/local-symbols.js`**（纯表 + 纯函数，可单测）。
   成员访问（`.` / `->`）的静态表**按接收者类型过滤**：`CPP_CONTAINER_MEMBERS`
   是「容器 → 合法成员 label」白名单，`cppReceiverMembers()` 从光标前的可见声明中
   猜变量声明类型（`queue<int> q` → queue），推不出来就回整表——**这是有意为之**
   （宁可多给也不错给：`queue` 曾经能补出 `push_back`）。白名单里的 label 必须
   真实存在于 `CPP_MEMBERS`，有单测守着（`test/compiler-completions.test.mjs`）。
-  精确补全仍由 clang `-code-completion-at` 异步合并，静态表只负责「先弹出来的
-  那批别胡说」。
+  增强模式收到语义结果后替换通用成员表，轻量模式用 clang `-code-completion-at` 异步合并。
 - **Monaco 的整行复制/剪切是自己接的**（`CodeEditor.jsx` 的 `installLineClipboard`）：
   编辑器容器**捕获阶段**监听 `copy`/`cut`，空选区时写剪贴板并删除整行，有选区
   一律放行。别依赖 Monaco 的 `emptySelectionClipboard`（默认值按内核判断，行为

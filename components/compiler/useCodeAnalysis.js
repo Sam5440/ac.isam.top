@@ -2,24 +2,57 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CP_DEFAULTS } from "@/lib/compiler/cp-settings";
+import { createLanguageService } from "@/lib/compiler/language-service.mjs";
+import { createClangd } from "@/lib/compiler/clangd-engine.mjs";
+import { createPyright } from "@/lib/compiler/pyright-engine.mjs";
 
 const EMPTY = [];
 
+function describe(diagnostics) {
+  const errors = diagnostics.filter((item) => item.severity === "error").length;
+  const warnings = diagnostics.filter((item) => item.severity === "warning").length;
+  return [errors && `${errors} 个错误`, warnings && `${warnings} 个警告`].filter(Boolean).join("，") || "语法检查通过";
+}
+
 export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient, runtimeReady }) {
   const version = lang === "cpp" ? cp?.cppStd : cp?.pythonVersion;
-  const snapshot = useMemo(() => ({ path, lang, code, version }), [path, lang, code, version]);
+  const enabled = !!cp?.autoCheck && !!path && (lang === "cpp" || lang === "python");
+  const enhanced = enabled && cp.languageMode === "enhanced";
+  const snapshot = useMemo(() => ({ path, lang, code, version }), [path, lang, code, version, enhanced]);
   const current = useRef(snapshot);
   const pending = useRef(null);
   const [result, setResult] = useState(null);
   const [progress, setProgress] = useState(null);
   const [hidden, setHidden] = useState(false);
-  const enabled = !!cp?.autoCheck && (lang === "cpp" || lang === "python");
-  const shown = result?.snapshot === snapshot && (!result.automatic || enabled) ? result : null;
+  const [runtimeRevision, setRuntimeRevision] = useState(0);
+  const [status, setStatus] = useState(null);
+  const service = useMemo(() => enhanced ? createLanguageService({
+    create: lang === "cpp" ? createClangd : createPyright,
+    version,
+    source: lang === "cpp" ? "clangd" : "BasedPyright",
+    onState: (state) => setStatus({ service, state }),
+    onDiagnostics: (document, diagnostics) => {
+      if (current.current !== document) return;
+      setResult((previous) => previous?.snapshot === document && !previous.automatic ? previous : {
+        snapshot: document, diagnostics, status: describe(diagnostics), automatic: true, service,
+      });
+    },
+  }) : null, [enhanced, lang, version, runtimeRevision]);
+  const state = service && service === status?.service ? status.state : null;
+  const languageService = state === "unavailable" ? null : service;
+  const inactive = hidden || !visible || busy;
+  const shown = result?.snapshot === snapshot && (!result.automatic || (enabled && result.service === languageService)) ? result : null;
 
   useLayoutEffect(() => {
     current.current = snapshot;
     return () => { current.current = null; };
   }, [snapshot]);
+
+  useLayoutEffect(() => () => service?.dispose(), [service]);
+
+  useLayoutEffect(() => {
+    languageService?.edit(snapshot, inactive, code.length > 50000 ? 900 : 400);
+  }, [languageService, snapshot, inactive, code.length]);
 
   useEffect(() => {
     const refresh = () => setHidden(document.hidden);
@@ -44,7 +77,6 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
     }
   }, [busy, visible, hidden, lang, getClient, version]);
 
-  const [runtimeRevision, setRuntimeRevision] = useState(0);
   useEffect(() => {
     const refresh = () => setRuntimeRevision((previous) => previous + 1);
     window.addEventListener("ysc-runtime-changed", refresh);
@@ -55,7 +87,7 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
     };
   }, []);
 
-  const paused = !enabled || !visible || hidden || busy || !path || !!shown;
+  const paused = !enabled || inactive || !!languageService || !!shown;
   useEffect(() => {
     setProgress(null);
     if (paused || !code.trim() || code === CP_DEFAULTS.templates[lang]) return;
@@ -79,10 +111,7 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
         try {
           const { diagnostics } = await request;
           if (!valid()) return;
-          const errors = diagnostics.filter((item) => item.severity === "error").length;
-          const warnings = diagnostics.filter((item) => item.severity === "warning").length;
-          const status = [errors && `${errors} 个错误`, warnings && `${warnings} 个警告`].filter(Boolean).join("，") || "语法检查通过";
-          setResult({ snapshot, diagnostics, status, automatic: true });
+          setResult({ snapshot, diagnostics, status: describe(diagnostics), automatic: true, service: null });
         } finally {
           if (pending.current === request) pending.current = null;
         }
@@ -98,7 +127,11 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
 
   return {
     diags: shown?.diagnostics ?? EMPTY,
-    checkState: shown?.status ?? (!paused && progress?.snapshot === snapshot ? progress.status : ""),
+    checkState: shown?.status ?? (languageService && !inactive ? (state === "loading" ? "语言服务加载中…" : "检查中…") :
+      !paused && progress?.snapshot === snapshot ? progress.status : ""),
+    languageService,
+    monitorLag: state === "ready" && !inactive,
+    analysisMode: !enabled ? "off" : state === "unavailable" ? "fallback" : enhanced ? "enhanced" : "light",
     report,
     complete,
   };

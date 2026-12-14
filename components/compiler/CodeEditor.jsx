@@ -39,6 +39,12 @@ import {
   localCompletionContext,
   pyPrefixPath,
 } from "../../lib/compiler/completions.js";
+import {
+  languageCompletions,
+  languageHover,
+  languageRequest,
+  languageSignature,
+} from "../../lib/compiler/monaco-language.mjs";
 import { lineClipboardPayload } from "../../lib/compiler/line-clipboard.js";
 import { EDITOR_THEMES, editorThemeDef } from "../../lib/compiler/themes.js";
 import { formatCode } from "../../lib/compiler/format.js";
@@ -168,6 +174,9 @@ function loadMonaco() {
       },
     };
     monacoPromise = import("monaco-editor").then((monaco) => {
+      for (const language of monaco.languages.getLanguages()) {
+        if (language.id === "cpp" || language.id === "python") language.loader?.().catch(() => {});
+      }
       // 全部主题一次性注册（ys-dark 为默认；设置里可切 One Dark / Dracula 等）
       for (const t of EDITOR_THEMES) {
         monaco.editor.defineTheme(t.id, {
@@ -276,7 +285,7 @@ function memberContextMatches(model, editor, prefix, suffix) {
 async function clangSuggestions(model, position, range, local, manual, token) {
   const owner = modelContexts.get(model);
   const context = owner?.getContext();
-  if (!context || (!manual && !context.auto)) return [];
+  if (!context || owner.getService() || (!manual && !context.auto)) return [];
   const { editor } = owner;
   const source = model.getValue();
   const version = model.getVersionId();
@@ -290,7 +299,7 @@ async function clangSuggestions(model, position, range, local, manual, token) {
   const request = { prefix, suffix, path, std, items: [] };
   owner.members = request;
   const valid = () => {
-    if (model.isDisposed() || owner.members !== request || editor.getModel() !== model) return false;
+    if (model.isDisposed() || owner.getService() || owner.members !== request || editor.getModel() !== model) return false;
     const latest = owner.getContext();
     if (!latest || latest.path !== path || latest.std !== std) return false;
     if (manual) return !token.isCancellationRequested && model.getVersionId() === version;
@@ -325,6 +334,80 @@ async function clangSuggestions(model, position, range, local, manual, token) {
   return [];
 }
 
+function semanticSuggestions(monaco, model, position, range, suggestions, member, manual, token) {
+  const owner = modelContexts.get(model);
+  const service = owner.getService();
+  const version = model.getVersionId();
+  const path = owner.getContext()?.path;
+  const key = `${version}:${position.lineNumber}:${position.column}`;
+  const cached = owner.semantic;
+  owner.semantic = null;
+  if (!manual && cached?.key === key && cached.service === service && cached.path === path) return cached.result;
+  owner.completion?.dispose(true);
+  const pending = new monaco.CancellationTokenSource(token);
+  owner.completion = pending;
+  const valid = () => !pending.token.isCancellationRequested && !model.isDisposed() &&
+    owner.getService() === service && owner.getContext()?.path === path &&
+    owner.editor.getModel() === model && model.getVersionId() === version;
+  const run = async () => {
+    try {
+      if (!valid()) return null;
+      return await languageRequest(owner, model, position, pending.token, "completion",
+        (result) => result && languageCompletions(result, monaco.languages, range, suggestions, member),
+        () => null);
+    } finally {
+      pending.dispose();
+      if (owner.completion === pending) owner.completion = null;
+    }
+  };
+  const prefix = model.getWordUntilPosition(position).word.toLowerCase();
+  const matched = !prefix || suggestions.some((item) => item.label.toLowerCase().startsWith(prefix));
+  if (!matched) {
+    return new Promise((resolve) => setTimeout(resolve, manual ? 0 : 90))
+      .then(run)
+      .then((result) => result ?? { suggestions, incomplete: true });
+  }
+  const refresh = async () => {
+    const result = await run();
+    if (!result || !valid() || !owner.editor.hasTextFocus()) return;
+    const cursor = owner.editor.getPosition();
+    if (cursor?.lineNumber !== position.lineNumber || cursor.column !== position.column) return;
+    const controller = owner.editor.getContribution("editor.contrib.suggestController");
+    if (!controller?.model?.state) return;
+    owner.semantic = { service, key, result, path };
+    triggerSuggestions(owner.editor, !manual);
+  };
+  setTimeout(refresh, manual ? 0 : 90);
+  return { suggestions, incomplete: true };
+}
+
+function staticSignature(lang, text) {
+  const hit = lang === "cpp"
+    ? lookupSignature(text, [CPP_FUNCTIONS], [CPP_MEMBERS])
+    : lookupSignature(text, [PY_FUNCTIONS], [...Object.values(PY_MEMBER_TABLES), PY_TYPE_MEMBERS]);
+  if (!hit) return null;
+  const info = toSignatureInfo(hit, lang);
+  return {
+    value: {
+      signatures: [info],
+      activeSignature: 0,
+      activeParameter: Math.min(hit.activeParameter, Math.max(0, info.parameters.length - 1)),
+    },
+    dispose() {},
+  };
+}
+
+function staticHover(lang, model, position, word) {
+  const path = pyPrefixPath(model.getLineContent(position.lineNumber), word.startColumn);
+  const table = lang === "cpp"
+    ? [...CPP_FUNCTIONS, ...CPP_TYPES, ...CPP_OBJECTS, ...CPP_MEMBERS]
+    : PY_MEMBER_TABLES[path] ?? [...PY_FUNCTIONS, ...PY_TYPE_MEMBERS];
+  const item = table.find((entry) => entry.label === word.word);
+  if (!item) return null;
+  const signature = item.signature ? "```" + lang + "\n" + item.signature + "\n```\n" : "";
+  return { contents: [{ value: signature + (item.doc ?? "") }] };
+}
+
 function registerProviders(monaco) {
   if (providersRegistered || !monaco) return;
   providersRegistered = true;
@@ -355,6 +438,7 @@ function registerProviders(monaco) {
       const manual = modelContexts.get(model)?.consumeManualInvoke();
 
       if (inc) {
+        if (localContext(model, range).inLiteral) return { suggestions };
         const close = inc === "<" ? ">" : '"';
         const opening = before.indexOf(inc);
         if (opening >= 0) range.startColumn = opening + 2;
@@ -443,6 +527,9 @@ function registerProviders(monaco) {
         }
         suggestions = withLocalSymbols(K, local.symbols, range, suggestions);
       }
+      if (modelContexts.get(model)?.getService()) {
+        return semanticSuggestions(monaco, model, position, range, suggestions, !!access, manual, token);
+      }
       if (manual || allowAuto) {
         const items = await clangSuggestions(model, position, range, local, manual, token);
         mergeClangItems(suggestions, items, K, range, access);
@@ -451,85 +538,28 @@ function registerProviders(monaco) {
     },
   });
 
-  monaco.languages.registerSignatureHelpProvider("cpp", {
-    signatureHelpTriggerCharacters: ["(", ","],
-    provideSignatureHelp(model, position) {
-      const text = model.getValueInRange({
-        startLineNumber: 1,
-        startColumn: 1,
-        endLineNumber: position.lineNumber,
-        endColumn: position.column,
-      });
-      const hit = lookupSignature(text, [CPP_FUNCTIONS], [CPP_MEMBERS]);
-      if (!hit) return null;
-      const info = toSignatureInfo(hit, "cpp");
-      return {
-        value: {
-          signatures: [info],
-          activeSignature: 0,
-          activeParameter: Math.min(
-            hit.activeParameter,
-            Math.max(0, info.parameters.length - 1),
-          ),
-        },
-        dispose() {},
-      };
-    },
-  });
-
-  monaco.languages.registerHoverProvider("cpp", {
-    provideHover(model, position) {
-      const word = model.getWordAtPosition(position);
-      if (!word) return null;
-      const item = [
-        ...CPP_FUNCTIONS,
-        ...CPP_TYPES,
-        ...CPP_OBJECTS,
-        ...CPP_MEMBERS,
-      ].find((x) => x.label === word.word);
-      if (!item) return null;
-      const md =
-        (item.signature ? "```cpp\n" + item.signature + "\n```\n" : "") +
-        (item.doc ?? "");
-      return { contents: [{ value: md }] };
-    },
-  });
-
   /* ---------------- Python ---------------- */
 
   monaco.languages.registerCompletionItemProvider("python", {
     triggerCharacters: ["."],
-    provideCompletionItems(model, position) {
+    provideCompletionItems(model, position, context, token) {
       const range = wordRange(model, position);
       const lineText = model.getLineContent(position.lineNumber);
       const path = pyPrefixPath(lineText, range.startColumn);
       const prev = lineText[range.startColumn - 2];
+      const owner = modelContexts.get(model);
+      const manual = owner?.consumeManualInvoke();
       const local = localContext(model, range);
       if (local.inLiteral) return { suggestions: [] };
-
-      // 模块成员：heapq.|sys.|...
-      if (path && PY_MEMBER_TABLES[path]) {
-        return {
-          suggestions: PY_MEMBER_TABLES[path].map((m) =>
-            toSuggestion(monaco, m, K.Method, {
-              sortBoost: "0",
-              lang: "python",
-              range,
-            }),
-          ),
-        };
-      }
-      // 变量成员：str/list/dict/set 方法并集兜底（精确类型推断需要 Jedi，静态并集够竞赛用）
-      if (prev === ".") {
-        return {
-          suggestions: PY_TYPE_MEMBERS.map((m) =>
-            toSuggestion(monaco, m, K.Method, {
-              sortBoost: "1",
-              lang: "python",
-              range,
-            }),
-          ),
-        };
+      const finish = (suggestions, member) => owner?.getService()
+        ? semanticSuggestions(monaco, model, position, range, suggestions, member, manual, token)
+        : { suggestions };
+      if (prev === "." || path) {
+        const table = PY_MEMBER_TABLES[path] ?? PY_TYPE_MEMBERS;
+        const members = table.map((item) => toSuggestion(monaco, item, K.Method, {
+          sortBoost: table === PY_TYPE_MEMBERS ? "1" : "0", lang: "python", range,
+        }));
+        return finish(members, true);
       }
 
       const suggestions = [
@@ -552,58 +582,7 @@ function registerProviders(monaco) {
           sortText: `4${s.label}`,
         })),
       ];
-      return { suggestions: withLocalSymbols(K, local.symbols, range, suggestions) };
-    },
-  });
-
-  monaco.languages.registerSignatureHelpProvider("python", {
-    signatureHelpTriggerCharacters: ["(", ","],
-    provideSignatureHelp(model, position) {
-      const text = model.getValueInRange({
-        startLineNumber: 1,
-        startColumn: 1,
-        endLineNumber: position.lineNumber,
-        endColumn: position.column,
-      });
-      const hit = lookupSignature(
-        text,
-        [PY_FUNCTIONS],
-        [...Object.values(PY_MEMBER_TABLES), PY_TYPE_MEMBERS],
-      );
-      if (!hit) return null;
-      const info = toSignatureInfo(hit, "python");
-      return {
-        value: {
-          signatures: [info],
-          activeSignature: 0,
-          activeParameter: Math.min(
-            hit.activeParameter,
-            Math.max(0, info.parameters.length - 1),
-          ),
-        },
-        dispose() {},
-      };
-    },
-  });
-
-  monaco.languages.registerHoverProvider("python", {
-    provideHover(model, position) {
-      const word = model.getWordAtPosition(position);
-      if (!word) return null;
-      const lineText = model.getLineContent(position.lineNumber);
-      const path = pyPrefixPath(lineText, word.startColumn);
-      let item = null;
-      if (path && PY_MEMBER_TABLES[path]) {
-        item = PY_MEMBER_TABLES[path].find((x) => x.label === word.word);
-      } else {
-        item = PY_FUNCTIONS.find((x) => x.label === word.word);
-        if (!item) item = PY_TYPE_MEMBERS.find((x) => x.label === word.word);
-      }
-      if (!item) return null;
-      const md =
-        (item.signature ? "```python\n" + item.signature + "\n```\n" : "") +
-        (item.doc ?? "");
-      return { contents: [{ value: md }] };
+      return finish(withLocalSymbols(K, local.symbols, range, suggestions), false);
     },
   });
 
@@ -612,6 +591,23 @@ function registerProviders(monaco) {
      editor.action.formatDocument（面板上的「格式化」按钮走同一 action，
      一次编辑一整个 undo 步）。格式化器语义边界见 format.js 文件头。 */
   for (const langId of ["cpp", "python"]) {
+    monaco.languages.registerSignatureHelpProvider(langId, {
+      signatureHelpTriggerCharacters: ["(", ","],
+      provideSignatureHelp(model, position, token) {
+        const local = localContext(model, { startLineNumber: position.lineNumber, startColumn: position.column });
+        if (local.inLiteral) return null;
+        return languageRequest(modelContexts.get(model), model, position, token, "signatureHelp",
+          languageSignature, () => staticSignature(langId, local.prefix));
+      },
+    });
+    monaco.languages.registerHoverProvider(langId, {
+      provideHover(model, position, token) {
+        const word = model.getWordAtPosition(position);
+        if (!word || localContext(model, wordRange(model, position)).inLiteral) return null;
+        return languageRequest(modelContexts.get(model), model, position, token, "hover",
+          languageHover, () => staticHover(langId, model, position, word));
+      },
+    });
     monaco.languages.registerDocumentFormattingEditProvider(langId, {
       provideDocumentFormattingEdits(model) {
         const before = model.getValue();
@@ -665,6 +661,7 @@ export default function CodeEditor({
   value,
   onChange,
   diagnostics = [],
+  languageService = null,
   getCppContext,
   getAi,
   onAiStatus,
@@ -681,12 +678,14 @@ export default function CodeEditor({
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
   const initialModelDispRef = useRef(null); // 初始 model 的 onChange 监听(卸载时释放)
+  const changingLanguage = useRef(false);
   const suppressionRef = useRef(null); // watchSoftKeyboardSuppression 的清理函数
   const lineClipboardRef = useRef(null); // 整行复制/剪切的 copy-cut 监听清理函数
   const [ready, setReady] = useState(false);
   const stateRef = useRef({
     language,
     onChange,
+    languageService,
     getCppContext,
     getAi,
     onAiStatus,
@@ -703,6 +702,7 @@ export default function CodeEditor({
     problemKey,
     language,
     onChange,
+    languageService,
     getCppContext,
     getAi,
     onAiStatus,
@@ -777,6 +777,7 @@ export default function CodeEditor({
         if (!model) return;
         const owner = {
           editor,
+          getService: () => disposed ? null : stateRef.current.languageService,
           getContext: () => stateRef.current.getCppContext?.(),
           onStatus: (status) => { if (!disposed) stateRef.current.onStatus?.(status); },
           consumeManualInvoke() {
@@ -786,21 +787,23 @@ export default function CodeEditor({
           },
         };
         modelContexts.set(model, owner);
+        const cancel = editor.getContribution("editor.contrib.suggestController")?.model?.onDidCancel?.(
+          () => owner.completion?.dispose(true),
+        );
+        model.onWillDispose(() => {
+          cancel?.dispose();
+          owner.completion?.dispose(true);
+        });
         owner.onStatus(null);
       };
       bindContext();
       editor.onDidChangeModel(bindContext);
       // 空选区整行复制/剪切（Ctrl/Cmd+C、Ctrl/Cmd+X）
       lineClipboardRef.current = installLineClipboard(editor, monaco);
-      // create 的隐式初始 model 不随 editor.dispose() 释放 —— 语言切换 effect
-      // 只 dispose 它自建的 model,本引用兜底防每实例泄漏一个(编译-17①)
       initialModel = editor.getModel();
-      // onChange 挂 model 级:初始 model 也要挂(语言切换 effect 只管它自建的
-      // model;漏掉初始 model 时用户在首次挂载的 model 上编辑不会同步到
-      // onChange → 运行时发的是旧 state —— 本会话实测踩中的回归)
-      const initialDisp = initialModel.onDidChangeContent(() =>
-        stateRef.current.onChange?.(initialModel.getValue()),
-      );
+      const initialDisp = initialModel.onDidChangeContent(() => {
+        if (!changingLanguage.current) stateRef.current.onChange?.(initialModel.getValue());
+      });
       initialModelDispRef.current = initialDisp;
       // AI 对话与原站提交面板读取当前代码与语言的桥（lib/editor-bridge），销毁时注销
       if (provideEditorSource) {
@@ -882,28 +885,28 @@ export default function CodeEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 语言切换：换 model（保留 undo 栈分离）
-  useEffect(() => {
+  useLayoutEffect(() => {
     const monaco = monacoRef.current;
     const editor = editorRef.current;
-    if (!monaco || !editor) return;
-    const model = monaco.editor.createModel(
-      value,
-      monacoLanguage(language),
-    );
-    editor.setModel(model);
+    const model = editor?.getModel();
+    if (!monaco || !model || model.getLanguageId() === monacoLanguage(language)) return;
+    const owner = modelContexts.get(model);
+    editor.trigger("language", "hideSuggestWidget", null);
+    if (owner) {
+      owner.completion?.dispose(true);
+      owner.semantic = owner.members = owner.manual = null;
+      owner.onStatus(null);
+    }
+    localCache.delete(model);
+    changingLanguage.current = true;
+    try {
+      monaco.editor.setModelLanguage(model, monacoLanguage(language));
+      model.setValue(stateRef.current.value);
+    } finally {
+      changingLanguage.current = false;
+    }
     editor.updateOptions({ wordBasedSuggestions: ["cpp", "python"].includes(language) ? "off" : "currentDocument" });
-    // 旧 model 的标记随 model 丢弃;新 model 先清零,待父组件 diagnostics
-    // 变化时重打(编译-17③:语言切换后标记不残留错位)
     monaco.editor.setModelMarkers(model, "compiler", []);
-    const disp = model.onDidChangeContent(() =>
-      stateRef.current.onChange?.(model.getValue()),
-    );
-    return () => {
-      disp.dispose();
-      model.dispose();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
   // 主题切换（设置弹窗改动 ysc-cp-settings 后经 CompilerDock 传入）
@@ -959,7 +962,7 @@ export default function CodeEditor({
             : d.severity === "warning"
               ? monaco.MarkerSeverity.Warning
               : monaco.MarkerSeverity.Info,
-        source: language === "python" ? "python" : "clang",
+        source: d.source ?? (language === "python" ? "python" : "clang"),
       })),
     );
   }, [diagnostics, language, ready]);

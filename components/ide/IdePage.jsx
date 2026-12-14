@@ -298,7 +298,7 @@ export default function IdePage({
     const clients = language === "cpp" ? cppRefs.current : pyRefs.current;
     return clients[channel] ??= language === "cpp" ? new CppClient() : new PyClient();
   }, []);
-  const { diags, report, checkState, complete } = useCodeAnalysis({
+  const { diags, report, checkState, complete, languageService, analysisMode, monitorLag } = useCodeAnalysis({
     path: activePath, lang, code, cp, visible: mounted && visible,
     busy: termRunState !== "idle" || !!sampleRun, getClient, runtimeReady,
   });
@@ -1870,6 +1870,9 @@ export default function IdePage({
                 onSave={saveNow}
                 theme={cp.editorTheme}
                 diagnostics={diags}
+                languageService={languageService}
+                analysisMode={analysisMode}
+                monitorLag={monitorLag}
                 getCppContext={() => ({ complete, path: activePath, std: cp.cppStd, auto: cp.autoCheck })}
                 getAi={() => loadAiSettings()}
                 onAiStatus={setAiStatus}

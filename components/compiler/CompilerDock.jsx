@@ -68,6 +68,7 @@ import {
 import { hasRuntime } from "@/lib/compiler/runtime-cache";
 import { CppClient } from "@/lib/compiler/cpp-client";
 import { useCodeAnalysis } from "./useCodeAnalysis";
+import EditorLagNotice from "./EditorLagNotice";
 import { PyClient, isCrossOriginIsolated } from "@/lib/compiler/py-client";
 import { loadAiSettings } from "@/lib/ai/ai-settings";
 import { getTokenStats, fmtTokens } from "@/lib/ai/tokenStats";
@@ -756,7 +757,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     ? (cppRef.current ??= new CppClient())
     : (pyRef.current ??= new PyClient()), []);
   const runtimeReady = useCallback((language) => available[language], [available]);
-  const { diags, report, checkState, complete } = useCodeAnalysis({
+  const { diags, report, checkState, complete, languageService, analysisMode, monitorLag } = useCodeAnalysis({
     path: storageKey, lang, code, cp, visible: mounted && open,
     busy: runState !== "idle", getClient, runtimeReady,
   });
@@ -1337,13 +1338,16 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           {/* 编辑器（编程键盘显示时压低最小高度给键盘让位） */}
           <div
             className={`relative flex-1 ${kbVisible ? "min-h-[84px]" : "min-h-[140px]"}`}
+            data-language-mode={analysisMode}
           >
+            <EditorLagNotice active={monitorLag} />
             {(open || everOpened) && <CodeEditor
               provideEditorSource={false}
               language={lang}
               value={code}
               onChange={editCode}
               diagnostics={diags}
+              languageService={languageService}
               theme={cp.editorTheme}
               getCppContext={() => ({ complete, path: storageKey, std: cp.cppStd, auto: cp.autoCheck })}
               getAi={() => loadAiSettings()}

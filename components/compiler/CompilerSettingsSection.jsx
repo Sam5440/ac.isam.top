@@ -30,6 +30,61 @@ import {
 } from "@/lib/compiler/cp-settings";
 import { detectPlatform } from "@/components/ide/useIdeShortcuts";
 import ShortcutsHelp from "@/components/ide/ShortcutsHelp";
+import { CLANGD_ASSETS } from "@/lib/compiler/clangd-engine.mjs";
+import { PYRIGHT_WORKER_URL } from "@/lib/compiler/pyright-engine.mjs";
+import { Button } from "@/components/ui/button";
+import { Download, LoaderCircle } from "lucide-react";
+
+const pyrightAssets = [PYRIGHT_WORKER_URL];
+
+function OfflineService({ label, assets }) {
+  const [state, setState] = useState("checking");
+  useEffect(() => {
+    let stale = false;
+    async function check() {
+      try {
+        const cached = await Promise.all(assets.map((url) => caches.match(url)));
+        if (!stale) setState(cached.every(Boolean) ? "ready" : "idle");
+      } catch {
+        if (!stale) setState("idle");
+      }
+    }
+    check();
+    window.addEventListener("ysc-runtime-changed", check);
+    return () => {
+      stale = true;
+      window.removeEventListener("ysc-runtime-changed", check);
+    };
+  }, [assets]);
+
+  async function download() {
+    setState("loading");
+    try {
+      const cache = await caches.open("ac-runtime");
+      for (const url of assets) {
+        if (await caches.match(url)) continue;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        await cache.put(url, response);
+      }
+      setState("ready");
+      window.dispatchEvent(new Event("ysc-runtime-changed"));
+    } catch {
+      setState("error");
+    }
+  }
+
+  return (
+    <Row label={label} hint={state === "error" ? "缓存失败，请检查网络和可用空间。" : undefined}>
+      {state === "ready" ? <span className="text-xs text-muted-foreground">已缓存</span> : (
+        <Button type="button" variant="outline" size="sm" onClick={download} disabled={state === "loading" || state === "checking"}>
+          {state === "loading" ? <LoaderCircle className="animate-spin" /> : <Download />}
+          {state === "loading" ? "下载中…" : "下载离线资源"}
+        </Button>
+      )}
+    </Row>
+  );
+}
 
 const inputCls =
   "w-full rounded-md border bg-background px-2.5 py-1.5 text-sm outline-none placeholder:text-muted-foreground/60 focus:border-primary/60";
@@ -242,10 +297,20 @@ export default function CompilerSettingsSection() {
         </Pad>
       </Group>
 
+      <Group title="语言服务" desc="增强模式在浏览器内分析当前文件，首次使用时按语言加载。也可以预先缓存语言服务，方便离线使用。">
+        <Row label="语言服务模式" hint="增强模式提供类型检查、语义补全和函数签名。轻量模式使用本地符号表与按需编译检查。">
+          <select className={selCls} aria-label="语言服务模式" value={cp.languageMode} onChange={(event) => patch({ languageMode: event.target.value })}>
+            <option value="enhanced">增强模式（默认）</option>
+            <option value="light">轻量模式</option>
+          </select>
+        </Row>
+        <OfflineService label="C++ · clangd" assets={CLANGD_ASSETS} />
+        <OfflineService label="Python · BasedPyright" assets={pyrightAssets} />
+      </Group>
       <Group title="编辑与运行">
         <SwitchRow
           label="自动检查代码"
-          hint="停止输入后在浏览器内检查 C++ 或 Python。关闭可减少后台编译，不影响手动运行和本地符号补全。"
+          hint="关闭后停止后台检查和增强语言服务，保留本地符号补全和手动运行。"
           checked={cp.autoCheck}
           onChange={(enabled) => patch({ autoCheck: enabled })}
         />

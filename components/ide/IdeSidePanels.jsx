@@ -531,6 +531,12 @@ export function IdeSettingsPanel({
         </Group>
 
         <Group title="编辑器">
+          <Row label="语言服务模式" hint="增强模式提供类型检查、语义补全和函数签名。">
+            <select aria-label="语言服务模式" value={cp.languageMode} onChange={(event) => onCp({ languageMode: event.target.value })} className="vsc-input !h-6 !w-auto !text-[12px]">
+              <option value="enhanced">增强模式（默认）</option>
+              <option value="light">轻量模式</option>
+            </select>
+          </Row>
           <Row label="自动检查代码" hint="停止输入后检查当前文件。关闭可减少后台编译。">
             <Switch checked={cp.autoCheck} onChange={(enabled) => onCp({ autoCheck: enabled })} label="自动检查代码" />
           </Row>
