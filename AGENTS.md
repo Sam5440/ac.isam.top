@@ -907,6 +907,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 ## 8. 相关文档
 
 - [`docs/GUIDE.md`](docs/GUIDE.md) 和 [`lib/guide-docs.js`](lib/guide-docs.js) 为用户教程，同步规则见本文开头。
+- [`docs/EXTERNAL-REFERENCES.md`](docs/EXTERNAL-REFERENCES.md)：**外部引用总表**——npm 依赖、上游仓库与二进制来源、抓取数据源、浏览器 CDN、服务端代理白名单、CI/部署外部依赖、数据正文里的 226 个外链域名与代理白名单缺口。新增/替换任何外部来源（依赖、CDN、代理白名单、抓取上游）后同步更新它。
 - `README.md`：面向使用者的功能/部署/数据来源说明。
 - `FIX-REPORT.md` / `OPTIMIZATION-REPORT-2026-11-10.md` / `PLAN-2026-11-11.md` /
   `TEST-REPORT*.md`：历史审查与优化记录——陷阱清单（§6）多半出自这里，改相关模块前
