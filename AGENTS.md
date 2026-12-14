@@ -332,9 +332,10 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   `CompilerDock` 与 `/ide` 都用
   `components/compiler/CodeEditor.jsx`（Monaco 0.58），补全/签名/hover/格式化/AI
   ghost 全在这一个文件里注册；两处要一致的行为改这里，别在 IDE 侧另写一份。
-- **补全的数据层在 `lib/compiler/completions.js`**（纯表 + 纯函数，可单测）。
+- 三处编辑器共用 `components/compiler/useCodeAnalysis.js`，检查与 Clang 补全复用空闲的终端或模拟赛 Worker。诊断绑定文件、源码和语言版本。`diagnostics` 为一基行号、零基 UTF-16 列，`endCol` 右开，界面显示列号要加一。`all` 保留编译器原始坐标。`cp.autoCheck` 控制自动检查和后台成员补全。
+- **补全的数据层在 `lib/compiler/completions.js` 和 `lib/compiler/local-symbols.js`**（纯表 + 纯函数，可单测）。
   成员访问（`.` / `->`）的静态表**按接收者类型过滤**：`CPP_CONTAINER_MEMBERS`
-  是「容器 → 合法成员 label」白名单，`cppReceiverMembers()` 用轻量正则从源码里
+  是「容器 → 合法成员 label」白名单，`cppReceiverMembers()` 从光标前的可见声明中
   猜变量声明类型（`queue<int> q` → queue），推不出来就回整表——**这是有意为之**
   （宁可多给也不错给：`queue` 曾经能补出 `push_back`）。白名单里的 label 必须
   真实存在于 `CPP_MEMBERS`，有单测守着（`test/compiler-completions.test.mjs`）。

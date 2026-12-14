@@ -67,6 +67,7 @@ import {
 } from "@/lib/compiler/runtimes";
 import { hasRuntime } from "@/lib/compiler/runtime-cache";
 import { CppClient } from "@/lib/compiler/cpp-client";
+import { useCodeAnalysis } from "./useCodeAnalysis";
 import { PyClient, isCrossOriginIsolated } from "@/lib/compiler/py-client";
 import { loadAiSettings } from "@/lib/ai/ai-settings";
 import { getTokenStats, fmtTokens } from "@/lib/ai/tokenStats";
@@ -158,8 +159,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const [stage, setStage] = useState("");
   const [consoleText, setConsoleText] = useState("");
   const [cases, setCases] = useState([]); // [{index, verdict, actual, expected, diff, elapsedMs, note}]
-  const [diags, setDiags] = useState([]);
-  const [checkState, setCheckState] = useState(""); // 语法检查状态文案
   const [available, setAvailable] = useState({ cpp: null, python: null });
   const [inputLine, setInputLine] = useState("");
   const [completionStatus, setCompletionStatus] = useState(null);
@@ -189,7 +188,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const resultsRef = useRef(null); // 结果区：高度拖拽的起始测量
   const editorApiRef = useRef(null); // { editor, monaco }，CodeKeyboard 经它输入
   const activeTask = useRef(null);
-  const checkTimerRef = useRef(null);
   const toastTimerRef = useRef(null); // Ctrl+S 提示浮窗自动消失
   const codeRef = useRef(""); // 编辑器最新内容（Ctrl+S 下载/落盘用，不进 effect 依赖）
   const [portalRoot, setPortalRoot] = useState(null); // layout 顶层的 #compiler-dock-root
@@ -200,7 +198,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const scheduleSamples = usePendingWrite(storageKey, 400);
 
   const interruptTask = useCallback(() => {
-    clearTimeout(checkTimerRef.current);
     const previous = activeTask.current;
     activeTask.current = null;
     feedRef.current = null;
@@ -473,8 +470,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     setDlInfo(null);
     setInputLine("");
     setConsoleText("");
-    setCheckState("");
-    setDiags([]);
     setCases([]);
     return interruptTask;
   }, [mounted, storageKey, lang, interruptTask]);
@@ -757,8 +752,14 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     return `下载 ${dl.name} ${got.toFixed(1)} MB`;
   }, []);
 
-  const getCpp = () => (cppRef.current ??= new CppClient());
-  const getPy = () => (pyRef.current ??= new PyClient());
+  const getClient = useCallback((language) => language === "cpp"
+    ? (cppRef.current ??= new CppClient())
+    : (pyRef.current ??= new PyClient()), []);
+  const runtimeReady = useCallback((language) => available[language], [available]);
+  const { diags, report, checkState, complete } = useCodeAnalysis({
+    path: storageKey, lang, code, cp, visible: mounted && open,
+    busy: runState !== "idle", getClient, runtimeReady,
+  });
 
   useEffect(
     () => () => {
@@ -785,18 +786,17 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     }
   }, []);
 
-  const startTask = (background = false) => {
+  const startTask = () => {
     interruptTask();
-    const client = lang === "cpp" ? getCpp() : getPy();
+    const client = getClient(lang);
     const current = () => activeTask.current === task;
     const task = {
       client,
-      background,
       current,
-      onLog: (text) => { if (current() && !background) appendConsole(text); },
-      onProgress: (progress) => { if (current() && !background) onDlProgress(progress); },
+      onLog: (text) => { if (current()) appendConsole(text); },
+      onProgress: (progress) => { if (current()) onDlProgress(progress); },
       onStage: (label) => {
-        if (!current() || background) return;
+        if (!current()) return;
         setStage(label);
         setDlInfo(null);
       },
@@ -804,16 +804,12 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     activeTask.current = task;
     client.onLog = task.onLog;
     client.onProgress = task.onProgress;
-    if (!background) {
-      setRunState("running");
-      setStage("");
-      setCheckState("");
-      setInputLine("");
-      setDlInfo(null);
-      setCases([]);
-      setConsoleText("");
-      setDiags([]);
-    }
+    setRunState("running");
+    setStage("");
+    setInputLine("");
+    setDlInfo(null);
+    setCases([]);
+    setConsoleText("");
     return task;
   };
 
@@ -821,7 +817,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     if (!task.current()) return;
     activeTask.current = null;
     feedRef.current = null;
-    if (task.background) return;
     setRunState("idle");
     setStage("");
     setDlInfo(null);
@@ -831,62 +826,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     const el = consoleRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [consoleText]);
-
-  /* ---------- 语法检查（停顿 2s 自动跑；30s 硬上限 + 过期结果丢弃） ---------- */
-  useEffect(() => {
-    if (!mounted || !cp || !open) return;
-    if (runState !== "idle") return;
-    if (
-      (lang === "cpp" && !available.cpp) ||
-      (lang === "python" && !available.python)
-    )
-      return;
-    let stale = false;
-    checkTimerRef.current = setTimeout(async () => {
-      if (stale || (activeTask.current && !activeTask.current.background)) return;
-      const task = startTask(true);
-      setCheckState("检查中…");
-      const timeout = setTimeout(() => {
-        if (!task.current()) return;
-        activeTask.current = null;
-        task.client.stop();
-        if (!stale) setCheckState("检查超时（30s 硬上限）");
-      }, 30000);
-      try {
-        const { diagnostics } = lang === "cpp"
-          ? await task.client.check({ source: code, std: cp.cppStd, lane: "background" })
-          : await task.client.lint({ code, versionId: cp.pythonVersion, lane: "background" });
-        if (stale || !task.current()) return;
-        setDiags(diagnostics);
-        const errs = diagnostics.filter((d) => d.severity === "error");
-        setCheckState(
-          errs.length ? `发现 ${errs.length} 个错误` : "语法检查通过",
-        );
-      } catch (exn) {
-        if (stale || !task.current()) return;
-        setCheckState(`检查失败：${exn.message}`);
-      } finally {
-        clearTimeout(timeout);
-        finishTask(task);
-      }
-    }, 2000);
-    return () => {
-      stale = true;
-      clearTimeout(checkTimerRef.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    code,
-    storageKey,
-    lang,
-    mounted,
-    cp?.cppStd,
-    cp?.pythonVersion,
-    open,
-    runState,
-    available.cpp,
-    available.python,
-  ]);
 
   /* ---------- 运行 ---------- */
   const timeoutMs = (cp?.timeoutSec ?? 10) * 1000;
@@ -922,7 +861,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
       const compileErr = exn?.error?.diagnostics?.length
         ? exn.error.diagnostics
             .map((d) =>
-              (d.file ? `${d.file}:${d.line}:${d.col}: ` : d.line ? `第 ${d.line} 行: ` : '') +
+              (d.file ? `${d.file}:${d.line}:${(d.col ?? 0) + 1}: ` : d.line ? `第 ${d.line} 行: ` : '') +
               (d.message || ''),
             )
             .join('\n')
@@ -1064,7 +1003,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     } catch (exn) {
       if (!task.current()) return;
       appendConsole(`\n✗ ${exn.message}\n`);
-      if (exn.error?.diagnostics) setDiags(exn.error.diagnostics);
+      if (exn.error?.diagnostics) report(exn.error.diagnostics);
       emitRunFinished(ranCases.filter(Boolean), exn);
     } finally {
       finishTask(task);
@@ -1130,7 +1069,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     } catch (exn) {
       if (!task.current()) return;
       appendConsole(`\n✗ ${exn.message}\n`);
-      if (exn.error?.diagnostics) setDiags(exn.error.diagnostics);
+      if (exn.error?.diagnostics) report(exn.error.diagnostics);
     } finally {
       finishTask(task);
     }
@@ -1139,7 +1078,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const runCheck = async () => {
     const task = startTask();
     setStage("检查中");
-    setCheckState("检查中…");
     try {
       if (lang === "cpp") {
         const { diagnostics, all } = await task.client.check({
@@ -1148,14 +1086,12 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           onLog: task.onLog,
         });
         if (!task.current()) return;
-        setDiags(diagnostics);
         setConsoleText(
           all
-            .filter((d) => d.severity === "error")
             .map((d) => `${d.file}:${d.line}:${d.col}: ${d.message}`)
             .join("\n") || "编译检查通过，没有发现错误。",
         );
-        setCheckState(
+        report(diagnostics,
           diagnostics.some((d) => d.severity === "error")
             ? `发现 ${diagnostics.filter((d) => d.severity === "error").length} 个错误`
             : "编译检查通过",
@@ -1166,12 +1102,11 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           versionId: cp.pythonVersion,
         });
         if (!task.current()) return;
-        setDiags(diagnostics);
         setConsoleText(
           diagnostics.map((d) => `第 ${d.line} 行: ${d.message}`).join("\n") ||
             "语法检查通过。",
         );
-        setCheckState(
+        report(diagnostics,
           diagnostics.length
             ? `发现 ${diagnostics.length} 个语法错误`
             : "语法检查通过",
@@ -1180,7 +1115,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     } catch (exn) {
       if (!task.current()) return;
       appendConsole(`✗ ${exn.message}\n`);
-      setCheckState(`检查失败：${exn.message}`);
+      report([], `检查失败：${exn.message}`);
     } finally {
       finishTask(task);
     }
@@ -1201,7 +1136,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     interruptTask();
     setRunState("idle");
     setStage("");
-    setCheckState("");
     setDlInfo(null);
     setInputLine("");
     appendConsole("\n（已手动终止）\n");
@@ -1411,10 +1345,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               onChange={editCode}
               diagnostics={diags}
               theme={cp.editorTheme}
-              getCppContext={() => ({
-                complete: ({ source, line, col }) =>
-                  getCpp().complete({ source, line, col, std: cp.cppStd }),
-              })}
+              getCppContext={() => ({ complete, path: storageKey, std: cp.cppStd, auto: cp.autoCheck })}
               getAi={() => loadAiSettings()}
               onAiStatus={setAiStatus}
               onStatus={setCompletionStatus}
@@ -1515,7 +1446,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
               {completionStatus ??
                 (dlInfo
                   ? fmtDl(dlInfo)
-                  : checkState || stage || "")}
+                  : stage || checkState || "")}
             </span>
             {busy && (
               <Button

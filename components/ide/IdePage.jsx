@@ -46,6 +46,7 @@ import { CPP_FILES, pythonVersion } from "@/lib/compiler/runtimes";
 import { hasRuntime } from "@/lib/compiler/runtime-cache";
 import { editorThemeDef } from "@/lib/compiler/themes";
 import { CppClient } from "@/lib/compiler/cpp-client";
+import { useCodeAnalysis } from "@/components/compiler/useCodeAnalysis";
 import { PyClient } from "@/lib/compiler/py-client";
 import { toast } from "@/lib/toast";
 import { Spinner } from "@/components/ui/LoadingOverlay";
@@ -225,6 +226,7 @@ export default function IdePage({
   ciActionsUrl = null,
   /** 嵌入模式：铺满父容器（题目页右半屏），不再主动占满视口 / 限宽居中。 */
   embedded = false,
+  visible = true,
   /** 题目页种子：{ platform, id, index, contest: {id,title,titleZh} }，用来自动建工作区。 */
   problemSeed = null,
   problemOverride = null,
@@ -267,7 +269,6 @@ export default function IdePage({
   const [termRunState, setTermRunState] = useState("idle"); // idle | running | waiting-input
   const [termStage, setTermStage] = useState("");
   const [consoleText, setConsoleText] = useState("");
-  const [diags, setDiags] = useState([]);
   const [stdinText, setStdinText] = useState("");
   const [sampleError, setSampleError] = useState(null);
   const [sampleStage, setSampleStage] = useState("");
@@ -293,6 +294,14 @@ export default function IdePage({
   const lang = activeFile?.lang ?? "cpp";
   const runnable = lang === "cpp" || lang === "python";
   const code = activeFile?.content ?? "";
+  const getClient = useCallback((language, channel = "terminal") => {
+    const clients = language === "cpp" ? cppRefs.current : pyRefs.current;
+    return clients[channel] ??= language === "cpp" ? new CppClient() : new PyClient();
+  }, []);
+  const { diags, report, checkState, complete } = useCodeAnalysis({
+    path: activePath, lang, code, cp, visible: mounted && visible,
+    busy: termRunState !== "idle" || !!sampleRun, getClient, runtimeReady,
+  });
   const privateContest = privateIdeContestId(activePath);
   const vault = usePrivateVault(privateContest);
   const vaultProblem = useMemo(() => privateIdeProblem(activePath, vault.payload), [activePath, vault.payload]);
@@ -1129,7 +1138,7 @@ export default function IdePage({
       if (!problem?.platform || !problem?.id) return;
       const compileErr = exn?.error?.diagnostics?.length
         ? exn.error.diagnostics
-            .map((d) => (d.file ? `${d.file}:${d.line}:${d.col}: ` : d.line ? `第 ${d.line} 行: ` : "") + (d.message || ""))
+            .map((d) => (d.file ? `${d.file}:${d.line}:${(d.col ?? 0) + 1}: ` : d.line ? `第 ${d.line} 行: ` : "") + (d.message || ""))
             .join("\n")
         : null;
       emit("run-finished", {
@@ -1170,8 +1179,7 @@ export default function IdePage({
     (channel, langId, sampleIndex = null) => {
       interruptRun(channel);
       const runRef = channel === "samples" ? sampleRunRef : terminalRunRef;
-      const clients = langId === "cpp" ? cppRefs.current : pyRefs.current;
-      const client = clients[channel] ?? (clients[channel] = langId === "cpp" ? new CppClient() : new PyClient());
+      const client = getClient(langId, channel);
       const task = {
         client,
         langId,
@@ -1209,7 +1217,6 @@ export default function IdePage({
         feedRef.current = null;
         setTermRunState("running");
         setTermStage("");
-        setDiags([]);
         setConsoleText("");
       } else {
         setSampleRun(sampleIndex == null ? null : { path: activePath, index: sampleIndex });
@@ -1218,7 +1225,7 @@ export default function IdePage({
       }
       return { client, isCurrent, onLog, onStage, finish, generation: task.generation };
     },
-    [cp?.pythonVersion, interruptRun, appendConsole, activePath],
+    [cp?.pythonVersion, interruptRun, appendConsole, activePath, getClient],
   );
 
   /** 运行全部样例（编译一次多例复用 / Python 逐例）。 */
@@ -1375,11 +1382,11 @@ export default function IdePage({
     } catch (exn) {
       if (!isCurrent()) return;
       appendConsole(`\n✗ ${exn.message}\n`);
-      if (exn.error?.diagnostics) setDiags(exn.error.diagnostics);
+      if (exn.error?.diagnostics) report(exn.error.diagnostics);
     } finally {
       finish();
     }
-  }, [activePath, lang, cp, beginRun, stdinText, timeoutMs, appendConsole]);
+  }, [activePath, lang, cp, beginRun, stdinText, timeoutMs, appendConsole, report]);
 
   const sendLine = useCallback(
     (line) => {
@@ -1813,7 +1820,7 @@ export default function IdePage({
         <ActionButton icon={Trash2} title="清除终端" onClick={() => setConsoleText("")} />
       </>
     ) : termTab === "problems" ? (
-      <ActionButton icon={Trash2} title="清除问题" onClick={() => setDiags([])} disabled={!diags.length} />
+      <ActionButton icon={Trash2} title="清除问题" onClick={() => report([])} disabled={!diags.length} />
     ) : ciActionsUrl ? (
       <a
         href={ciActionsUrl}
@@ -1863,6 +1870,7 @@ export default function IdePage({
                 onSave={saveNow}
                 theme={cp.editorTheme}
                 diagnostics={diags}
+                getCppContext={() => ({ complete, path: activePath, std: cp.cppStd, auto: cp.autoCheck })}
                 getAi={() => loadAiSettings()}
                 onAiStatus={setAiStatus}
                 onCursor={setCursor}
@@ -1921,7 +1929,7 @@ export default function IdePage({
                       consoleRef={consoleRef}
                     />
                   )}
-                  {termTab === "problems" && <ProblemsList diags={diags} filePath={activePath} />}
+                  {termTab === "problems" && <ProblemsList diags={diags} filePath={activePath} lang={lang} status={checkState} />}
                   {termTab === "ci" && ciSlot}
                 </div>
               </section>

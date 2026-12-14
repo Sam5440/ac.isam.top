@@ -317,7 +317,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
           </div>
           <div className="min-h-0 flex-1">
             {everOpened ? (
-              <IdePage embedded problemSeed={seed} problemOverride={problemData} onClose={close} />
+              <IdePage embedded visible={open} problemSeed={seed} problemOverride={problemData} onClose={close} />
             ) : null}
           </div>
         </aside>,

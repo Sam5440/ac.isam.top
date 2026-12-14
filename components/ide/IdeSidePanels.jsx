@@ -531,6 +531,9 @@ export function IdeSettingsPanel({
         </Group>
 
         <Group title="编辑器">
+          <Row label="自动检查代码" hint="停止输入后检查当前文件。关闭可减少后台编译。">
+            <Switch checked={cp.autoCheck} onChange={(enabled) => onCp({ autoCheck: enabled })} label="自动检查代码" />
+          </Row>
           <Row label="显示运行按钮" hint="编辑器标签栏右侧的「运行 / 停止」按钮（F5 始终可用）">
             <Switch checked={layout.showRun} onChange={(v) => onPatch({ showRun: v })} label="显示运行按钮" />
           </Row>

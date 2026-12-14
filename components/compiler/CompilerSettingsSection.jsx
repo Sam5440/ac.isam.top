@@ -243,6 +243,12 @@ export default function CompilerSettingsSection() {
       </Group>
 
       <Group title="编辑与运行">
+        <SwitchRow
+          label="自动检查代码"
+          hint="停止输入后在浏览器内检查 C++ 或 Python。关闭可减少后台编译，不影响手动运行和本地符号补全。"
+          checked={cp.autoCheck}
+          onChange={(enabled) => patch({ autoCheck: enabled })}
+        />
         <Row label="默认语言">
           <select className={selCls} aria-label="默认语言" value={cp.defaultLang} onChange={(e) => patch({ defaultLang: e.target.value })}>
             <option value="cpp">C++</option>

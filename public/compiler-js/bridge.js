@@ -26,8 +26,13 @@
     const clean = String(text ?? '').replace(ANSI_RE, '');
     const diags = [];
     for (const rawLine of clean.split('\n')) {
-      const m = DIAG_RE.exec(rawLine.trim());
-      if (!m) continue;
+      const line = rawLine.trim();
+      const m = DIAG_RE.exec(line);
+      if (!m) {
+        const error = /^(?:clang: )?(?:fatal )?error: (.+)$/.exec(line);
+        if (error) diags.push({ file: 'clang', line: 1, col: 1, severity: 'error', message: error[1] });
+        continue;
+      }
       diags.push({
         file: m[1],
         line: Number(m[2]),
@@ -43,10 +48,50 @@
     return diags.some((d) => d.severity === 'error');
   }
 
+  function editorColumn(text, byteColumn) {
+    let col = 0;
+    let bytes = 1;
+    while (col < text.length && bytes < byteColumn) {
+      const point = text.codePointAt(col);
+      bytes += point < 0x80 ? 1 : point < 0x800 ? 2 : point < 0x10000 ? 3 : 4;
+      col += point < 0x10000 ? 1 : 2;
+    }
+    return col;
+  }
+
+  function editorDiagnostics(all, input, contents) {
+    if (!all.length) return [];
+    const lines = contents.split(/\r\n?|\n/);
+    const diagnostics = [];
+    let headerError = null;
+    for (const diagnostic of all) {
+      if (diagnostic.severity !== 'note') headerError = null;
+      if (diagnostic.file !== input && diagnostic.file !== `/${input}`) {
+        if (diagnostic.severity === 'error') headerError = diagnostic;
+        continue;
+      }
+      const text = lines[diagnostic.line - 1] ?? '';
+      const col = editorColumn(text, diagnostic.col);
+      const token = /^[\p{ID_Continue}]+|^./u.exec(text.slice(col));
+      const marker = { ...diagnostic, col, endCol: col + (token?.[0].length ?? 1) };
+      if (headerError) {
+        marker.severity = 'error';
+        marker.message = `${headerError.message}\n${diagnostic.message}`;
+        headerError = null;
+      }
+      diagnostics.push(marker);
+    }
+    if (!hasErrors(diagnostics) && hasErrors(all)) {
+      const first = all.find((diagnostic) => diagnostic.severity === 'error');
+      diagnostics.push({ ...first, file: input, line: 1, col: 0, endCol: 1, message: `${first.file}: ${first.message}` });
+    }
+    return diagnostics;
+  }
+
   class CompileError extends Error {
     constructor(diagnostics, rawLog) {
       const first = diagnostics.find((d) => d.severity === 'error') ?? diagnostics[0];
-      super(first ? `${first.line}:${first.col} ${first.message}` : '编译失败');
+      super(first ? `${first.line}:${first.col + 1} ${first.message}` : '编译失败');
       this.name = 'CompileError';
       this.diagnostics = diagnostics;
       this.rawLog = rawLog;
@@ -80,7 +125,7 @@
   // 方的编译选项完全一致（含优化级别！），因此构建与消费都固定带 -O2，
   // 消费方（-fsyntax-only / -code-completion-at）原本不带 -O 也要补上。
   const PCH_HEADER = '/include/wasm32-wasip1/noeh/c++/v1/bits/stdc++.h';
-  const BITS_INCLUDE_RE = /#\s*include\s*<\s*bits\s*\/\s*stdc\+\+\.h\s*>/;
+  const BITS_INCLUDE_RE = /^\uFEFF?(?:[ \t\r\n]|\/\/[^\\\r\n]*\r?\n|\/\*(?:[^*\\]|\*(?!\/))*\*\/)*#[ \t]*include[ \t]*(?:<bits\/stdc\+\+\.h>|"bits\/stdc\+\+\.h")/;
 
   /**
    * 创建 clang API 实例 + 独立日志缓冲，并给 MemFS 打上「预喂 stdin + SAB
@@ -212,11 +257,11 @@
     });
 
     /** 每次 run 前调用：绑定交互 SAB、输出上限并复位状态。 */
-    function runSetup({ sab, stdoutCap }) {
+    function runSetup({ sab, stdoutCap, silent = false }) {
       // 复位请求级缓冲（注释见 createClangApi 顶部；P1-6 修复）
       log.text = '';
       log.truncated = false;
-      forwarded = 0;
+      forwarded = silent ? OUT_CAP : 0;
       errLog.text = '';
       divertStderr = false;
       interactive.i32 = sab ? new Int32Array(sab) : null;
@@ -314,18 +359,11 @@
       await api.compile({ input, contents, obj, extraArgs: [...extra, ...(std ? [`-std=${std}`] : [])] });
     } catch (exn) {
       const slice = sliceFrom(log, start);
-      const diagnostics = parseClangDiagnostics(slice);
+      const diagnostics = editorDiagnostics(parseClangDiagnostics(slice), input, contents);
       if (hasErrors(diagnostics)) throw new CompileError(diagnostics, slice);
       throw exn;
     }
     return { ms: Date.now() - t0, pch: pchInfo };
-  }
-
-  /** -fsyntax-only / -code-completion-at 的 PCH 消费参数（无 PCH 时为空）。 */
-  async function pchConsumeArgs(bundle, contents, std) {
-    if (!std || !BITS_INCLUDE_RE.test(String(contents ?? ''))) return [];
-    const entry = await bundle.ensurePch(std);
-    return entry ? ['-O2', '-include-pch', entry.path] : [];
   }
 
   /** 从日志切片提取程序 stdout：剥掉命令回显、计时行与运行时错误尾块。
@@ -468,44 +506,50 @@
     }
   }
 
-  /** -fsyntax-only：返回主文件诊断（头文件内诊断不产生编辑器标记）。 */
-  async function syntaxCheck(bundle, { input, contents, std = 'c++20' }) {
-    const { api, log } = bundle;
-    const pchArgs = await pchConsumeArgs(bundle, contents, std);
-    const start = log.text.length;
+  async function analyze(bundle, { input, contents, std = 'c++20' }, ...extraArgs) {
+    const { api, log, runSetup, runTeardown } = bundle;
+    runSetup({ silent: true });
     try {
-      await api.run(await api.getModule(api.clangFilename), 'clang', '-cc1', '-fsyntax-only',
-        ...api.clangCommonArgs, ...pchArgs, `-std=${std}`, '-x', 'c++', input);
-    } catch (exn) {
-      if (typeof exn.code !== 'number') throw exn;
+      const pch = std && BITS_INCLUDE_RE.test(contents) ? await bundle.ensurePch(std) : null;
+      const start = log.text.length;
+      let failure = null;
+      try {
+        await api.run(await api.getModule(api.clangFilename), 'clang', '-cc1', '-fsyntax-only',
+          ...api.clangCommonArgs, '-O2', ...(pch ? ['-include-pch', pch.path] : []),
+          `-std=${std}`, '-fno-caret-diagnostics', ...extraArgs, '-x', 'c++', input);
+      } catch (exn) {
+        if (typeof exn.code !== 'number') throw exn;
+        failure = exn;
+      }
+      return { text: sliceFrom(log, start), failure };
+    } finally {
+      runTeardown();
     }
-    const diags = parseClangDiagnostics(sliceFrom(log, start));
-    return {
-      diagnostics: diags.filter((d) => d.file === input || d.file === `/${input}`),
-      all: diags,
-    };
   }
 
-  /** -code-completion-at：返回 [{name, pattern, kind}]。 */
-  async function codeComplete(bundle, { input, contents, line, col, std = 'c++20' }) {
-    const { api, log } = bundle;
-    const pchArgs = await pchConsumeArgs(bundle, contents, std);
-    const start = log.text.length;
-    try {
-      await api.run(await api.getModule(api.clangFilename), 'clang', '-cc1',
-        ...api.clangCommonArgs, ...pchArgs, `-std=${std}`, '-code-completion-at', `${input}:${line}:${col}`,
-        '-x', 'c++', input);
-    } catch (exn) {
-      if (typeof exn.code !== 'number') throw exn;
+  async function syntaxCheck(bundle, request) {
+    const { text, failure } = await analyze(bundle, request, '-ferror-limit', '100');
+    const all = parseClangDiagnostics(text);
+    if (failure && !hasErrors(all)) throw failure;
+    return { diagnostics: editorDiagnostics(all, request.input, request.contents), all };
+  }
+
+  async function codeComplete(bundle, request) {
+    const { input, contents, line, col } = request;
+    const prefix = contents.split(/\r\n?|\n/, line)[line - 1]?.slice(0, col - 1);
+    if (prefix == null) return [];
+    const byteCol = new TextEncoder().encode(prefix).length + 1;
+    const { text } = await analyze(bundle, request, '-code-completion-at', `${input}:${line}:${byteCol}`);
+    const names = new Map();
+    for (const raw of text.split('\n')) {
+      const match = /^COMPLETION: (\S+) : ?(.*)$/.exec(raw.trim());
+      if (!match || names.has(match[1])) continue;
+      names.set(match[1], { name: match[1], pattern: match[2].trim() });
     }
-    const slice = sliceFrom(log, start);
-    const completions = [];
-    for (const raw of slice.split('\n')) {
-      const m = /^COMPLETION: (\S+) : ?(.*)$/.exec(raw.trim());
-      if (m) completions.push({ name: m[1], pattern: m[2].trim() });
-      if (completions.length >= 120) break;
-    }
-    return completions;
+    const items = [...names.values()];
+    if (items.length <= 120) return items;
+    const sourceNames = new Set(contents.match(/[\p{ID_Start}_][\p{ID_Continue}]*/gu));
+    return items.sort((left, right) => Number(sourceNames.has(right.name)) - Number(sourceNames.has(left.name))).slice(0, 120);
   }
 
   self.CPBridge = {

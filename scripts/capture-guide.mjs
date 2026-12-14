@@ -189,6 +189,22 @@ async function main() {
 
   // 12. IDE 工作台
   await goto('/ide', 1600);
+  await page.waitForFunction(() => window.__ysMonaco?.editor.getModel()?.getLanguageId() === 'cpp');
+  await page.evaluate(() => {
+    window.__ysMonaco.editor.setValue([
+      'int sum(int left, int right) {',
+      '    return left + right;',
+      '}',
+      '',
+      'int main() {',
+      '    int first = 1, second = 2;',
+      '    int total = sum(first, secnod);',
+      '    return 0;',
+      '}',
+    ].join('\n'));
+  });
+  await page.locator('[title^="错误: 1,"]').first().click({ timeout: 45000 });
+  await page.getByRole('button').filter({ hasText: 'secnod' }).first().click();
   await shot(page, '12-ide.png');
 
   // 13. 私有化平台

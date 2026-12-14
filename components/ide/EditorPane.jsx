@@ -85,6 +85,7 @@ export default function EditorPane({
   onSave,
   theme,
   diagnostics,
+  getCppContext,
   getAi,
   onAiStatus,
   onCursor,
@@ -215,6 +216,7 @@ export default function EditorPane({
                 wordWrap={wordWrap}
                 fontSize={fontSize}
                 diagnostics={diagnostics}
+                getCppContext={getCppContext}
                 theme={theme}
                 getAi={getAi}
                 onAiStatus={onAiStatus}

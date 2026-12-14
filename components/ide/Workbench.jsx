@@ -44,13 +44,13 @@ export function PanelHeader({ tabs, active, onTab, actions, onClose }) {
 }
 
 /** 问题列表（编译诊断）：点击跳转到编辑器对应行列。 */
-export function ProblemsList({ diags, filePath }) {
+export function ProblemsList({ diags, filePath, lang, status }) {
   if (!diags.length)
-    return <p className="px-5 py-1 text-[13px] opacity-80">尚未在工作区检测到问题。</p>;
+    return <p className="px-5 py-1 text-[13px] opacity-80">{status || "当前文件暂无诊断。"}</p>;
   const jump = (d) => {
     const ed = typeof window !== "undefined" ? window.__ysMonaco?.editor : null;
     if (!ed || !d.line) return;
-    ed.setPosition({ lineNumber: d.line, column: d.col || 1 });
+    ed.setPosition({ lineNumber: d.line, column: (d.col ?? 0) + 1 });
     ed.revealLineInCenter(d.line);
     ed.focus();
   };
@@ -74,8 +74,8 @@ export function ProblemsList({ diags, filePath }) {
             <Icon className="mt-px size-4 shrink-0" strokeWidth={1.5} style={{ color }} />
             <span className="min-w-0 flex-1 break-words">{d.message}</span>
             <span className="shrink-0 opacity-60">
-              {d.source || (d.severity === "syntax" ? "python" : "clang")}
-              {d.line ? ` [行 ${d.line}${d.col ? `, 列 ${d.col}` : ""}]` : ""}
+              {d.source || (lang === "python" ? "python" : "clang")}
+              {d.line ? ` [行 ${d.line}${d.col != null ? `, 列 ${d.col + 1}` : ""}]` : ""}
             </span>
           </button>
         );

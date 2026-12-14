@@ -222,7 +222,7 @@ export default function SamplesPanel({
           <div role="alert" aria-label="样例运行错误" className="mb-2 rounded-md border px-2.5 py-2 text-[12px]" style={{ borderColor: "color-mix(in srgb, var(--vsc-error) 45%, var(--vsc-border))", color: "var(--vsc-error)" }}>
             <p>{error.message}</p>
             {error.diagnostics?.length > 0 && (
-              <pre className="mt-1 overflow-auto whitespace-pre-wrap font-mono text-[11px]">{error.diagnostics.map((diagnostic) => [diagnostic.file, diagnostic.line, diagnostic.col].filter(Boolean).join(":" ) + (diagnostic.message ? `: ${diagnostic.message}` : "")).join("\n")}</pre>
+              <pre className="mt-1 overflow-auto whitespace-pre-wrap font-mono text-[11px]">{error.diagnostics.map((diagnostic) => [diagnostic.file, diagnostic.line, diagnostic.col == null ? null : diagnostic.col + 1].filter(Boolean).join(":") + (diagnostic.message ? `: ${diagnostic.message}` : "")).join("\n")}</pre>
             )}
             {error.rawLog && <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px]">{error.rawLog}</pre>}
           </div>

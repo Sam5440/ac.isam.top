@@ -4,22 +4,18 @@
  * Monaco 编辑器封装：C++/Python 高亮、诊断标记、补全 / 签名提示 / 悬停文档。
  *
  * Monaco 经 next/dynamic 按需加载（仅编译器面板打开时拉取 ~几百 KB chunk）。
- * editor.worker 走 webpack 的 new Worker(new URL(...)) 打包。诊断标记由父组件
- * 通过 ref 调 setDiagnostics() 注入（clang -fsyntax-only / py ast.parse）。
+ * editor.worker 走 webpack 的 new Worker(new URL(...)) 打包。
  *
  * 补全分层（参考 VS Code 的体验）：
  *  - 打字即弹静态表（裸名 + 签名 + 文档，0ms，覆盖竞赛常用符号）
- *  - `.`/`->`/`::` 成员访问与 `#include <` 头文件：静态表即时出；成员场景同时
- *    异步跑 clang -code-completion-at 补精确项（秒级，过期结果按序号丢弃）
- *  - Ctrl+Space：手动触发的 clang 全量补全（keydown 打标，与打字母的自动
- *    Invoke 区分开——Monaco 两种场景的 triggerKind 相同，必须自己区分，
- *    否则每次击键都会触发一次全量编译）
+ *  - `.`/`->`/`::` 与 `#include <` 用静态表，未知成员按需调用 clang。
+ *  - Ctrl+Space：手动触发 clang 补全。
  *  - `(`/`,` 触发 signature help（参数高亮），悬停显示原型文档
  *
  * 补全数据与纯函数在 lib/compiler/completions.js（node/浏览器同源，可单测）。
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CPP_FUNCTIONS,
   CPP_TYPES,
@@ -40,6 +36,7 @@ import {
   includeContext,
   cppAccessKind,
   cppReceiverMembers,
+  localCompletionContext,
   pyPrefixPath,
 } from "../../lib/compiler/completions.js";
 import { lineClipboardPayload } from "../../lib/compiler/line-clipboard.js";
@@ -186,31 +183,30 @@ function loadMonaco() {
   return monacoPromise;
 }
 
-/** 文档内已有标识符作低优先级补全（ excludes 关键词）。 */
-function docTokenSuggestions(mon, model, exclude) {
-  const seen = new Set();
-  const out = [];
-  // captureMatches 必须 true：false 时 FindMatch.matches 是 null（取 [0] 即抛）
-  for (const m of model.findMatches(
-    "[A-Za-z_][A-Za-z0-9_]*",
-    true,
-    true,
-    false,
-    null,
-    true,
-  )) {
-    const t = m.matches[0];
-    if (t.length > 2 && !exclude.has(t) && !seen.has(t)) {
-      seen.add(t);
-      out.push({
-        label: t,
-        kind: mon.languages.CompletionItemKind.Text,
-        insertText: t,
-        sortText: `3${t}`,
-      });
-    }
-  }
-  return out;
+const modelContexts = new WeakMap();
+const localCache = new WeakMap();
+
+function localContext(model, range) {
+  const prefix = model.getValueInRange({
+    startLineNumber: 1, startColumn: 1,
+    endLineNumber: range.startLineNumber, endColumn: range.startColumn,
+  });
+  const lang = model.getLanguageId();
+  const cached = localCache.get(model);
+  if (cached?.prefix === prefix && cached.lang === lang) return cached;
+  const context = { prefix, lang, ...localCompletionContext(prefix, lang) };
+  localCache.set(model, context);
+  return context;
+}
+
+function withLocalSymbols(kinds, symbols, range, suggestions) {
+  const names = new Set(symbols.map((symbol) => symbol.label));
+  return [
+    ...symbols.map(({ label, kind, detail }) => ({
+      label, detail, range, kind: kinds[kind], insertText: label, sortText: `0${label}`,
+    })),
+    ...suggestions.filter((item) => !names.has(item.label)),
+  ];
 }
 
 /** 由签名文本组 Monaco SignatureInformation（参数 label 必须是 label 的子串）。 */
@@ -230,16 +226,24 @@ function toSignatureInfo(hit, lang) {
 }
 
 /** clang 补全项（{name, pattern}）以最高优先级并入建议列表。 */
-function mergeClangItems(suggestions, items, kind, range) {
+function mergeClangItems(suggestions, items, kinds, range, access) {
   if (!Array.isArray(items) || !items.length) return;
+  const existing = new Map(suggestions.map((item) => [item.label, item]));
   for (const item of items) {
-    suggestions.unshift({
+    if (!/^[\p{ID_Start}_]\p{ID_Continue}*$/u.test(item.name) || item.name === "Pattern") continue;
+    const known = existing.get(item.name);
+    if (known) {
+      known.sortText = `0${item.name}`;
+      continue;
+    }
+    const callable = item.pattern?.includes("(");
+    suggestions.push({
       label: item.name,
       detail: item.pattern ?? "",
       documentation: item.pattern
         ? { value: "```cpp\n" + item.pattern + "\n```" }
         : undefined,
-      kind,
+      kind: callable ? (access ? kinds.Method : kinds.Function) : (access ? kinds.Field : kinds.Variable),
       range,
       insertText: item.name,
       sortText: `0${item.name}`,
@@ -252,25 +256,79 @@ let providersRegistered = false;
 // 注册在 languages 上是全局的，重复注册会导致每次触发跑多份请求）
 let aiRegistered = false;
 const aiBridges = new Set();
-// clang 补全竞态序号：慢请求返回时序号已变则丢弃（Monaco 不会替我们取消）
-let clangCompleteSeq = 0;
-// 最近一次 clang 成员补全缓存：key 是触发时的「光标前全文」。后台跑完后
-// 不刷新已开的 widget（Monaco 0.57 无可靠公开机制，hide+triggerSuggest 互踩），
-// 由后续成员上下文里的击键按前缀命中缓存同步合并
-let clangCache = { key: null, items: null };
-// 当前实例的 clang 上下文读取器（编译-12 修复）：provider 是模块级单次注册,
-// 闭包若捕获首个实例的 stateRef,路由切换后补全会打到旧 CompilerDock 的
-// CppClient(幽灵 worker + 旧 cp 快照)。每个实例挂载时覆盖此引用,卸载时
-// 若仍是自己则清空,provider 永远读「当前挂载实例」。
-let activeCppContextFn = null;
+
+function triggerSuggestions(editor, automatic) {
+  const controller = editor.getContribution("editor.contrib.suggestController");
+  if (controller?.triggerSuggest) controller.triggerSuggest(undefined, automatic);
+  else editor.trigger("keyboard", "editor.action.triggerSuggest", null);
+}
+
+function memberContextMatches(model, editor, prefix, suffix) {
+  if (editor.getModel() !== model || !editor.hasTextFocus()) return false;
+  const cursor = editor.getPosition();
+  if (!cursor) return false;
+  const offset = model.getOffsetAt(cursor);
+  if (offset < prefix.length || model.getValueLength() !== offset + suffix.length) return false;
+  const value = model.getValue();
+  return value.startsWith(prefix) && value.endsWith(suffix) && /^\p{ID_Continue}*$/u.test(value.slice(prefix.length, offset));
+}
+
+async function clangSuggestions(model, position, range, local, manual, token) {
+  const owner = modelContexts.get(model);
+  const context = owner?.getContext();
+  if (!context || (!manual && !context.auto)) return [];
+  const { editor } = owner;
+  const source = model.getValue();
+  const version = model.getVersionId();
+  const prefix = local.prefix;
+  const suffix = source.slice(model.getOffsetAt(position));
+  const { path, std } = context;
+  const cached = owner.members;
+  if (!manual && cached?.prefix === prefix && cached.suffix === suffix && cached.path === path && cached.std === std) {
+    return cached.items;
+  }
+  const request = { prefix, suffix, path, std, items: [] };
+  owner.members = request;
+  const valid = () => {
+    if (model.isDisposed() || owner.members !== request || editor.getModel() !== model) return false;
+    const latest = owner.getContext();
+    if (!latest || latest.path !== path || latest.std !== std) return false;
+    if (manual) return !token.isCancellationRequested && model.getVersionId() === version;
+    return latest.auto && memberContextMatches(model, editor, prefix, suffix);
+  };
+  const run = async () => {
+    try {
+      if (!valid()) return [];
+      owner.onStatus(manual ? "clang 补全中…" : "clang 成员补全中…");
+      const items = await context.complete({
+        source, line: position.lineNumber, col: manual ? position.column : range.startColumn,
+      }, valid);
+      if (!valid() || !items?.length) return [];
+      if (!manual) {
+        request.items = items;
+        if (editor._contextKeyService?.getContextKeyValue("suggestWidgetVisible")) {
+          triggerSuggestions(editor, true);
+        }
+      }
+      return items;
+    } catch {
+      return [];
+    } finally {
+      if (owner.members === request) {
+        if (!request.items.length) owner.members = null;
+        owner.onStatus(null);
+      }
+    }
+  };
+  if (manual) return run();
+  setTimeout(run, 250);
+  return [];
+}
 
 function registerProviders(monaco) {
   if (providersRegistered || !monaco) return;
   providersRegistered = true;
   const K = monaco.languages.CompletionItemKind;
-  const Invoke = monaco.languages.CompletionTriggerKind.Invoke;
-  const TriggerCharacter =
-    monaco.languages.CompletionTriggerKind.TriggerCharacter;
 
   const wordRange = (model, position) => {
     const word = model.getWordUntilPosition(position);
@@ -288,25 +346,26 @@ function registerProviders(monaco) {
 
   monaco.languages.registerCompletionItemProvider("cpp", {
     triggerCharacters: [".", ">", ":", "<", '"'],
-    async provideCompletionItems(model, position, context) {
+    async provideCompletionItems(model, position, context, token) {
       const range = wordRange(model, position);
       const lineText = model.getLineContent(position.lineNumber);
-      const suggestions = [];
-      const inc = includeContext(lineText);
-      const word = model.getWordUntilPosition(position);
+      let suggestions = [];
+      const before = lineBefore(model, position);
+      const inc = includeContext(before);
+      const manual = modelContexts.get(model)?.consumeManualInvoke();
 
-      // #include 头文件补全：刚敲 < / "（word 为空）插入时自动补闭合符，
-      // 继续打字过滤时不带闭合（用户自己收尾）
       if (inc) {
-        const autoClose = !word.word && Boolean(context.triggerCharacter);
         const close = inc === "<" ? ">" : '"';
+        const opening = before.indexOf(inc);
+        if (opening >= 0) range.startColumn = opening + 2;
+        const needsClose = opening >= 0 && lineText[position.column - 1] !== close;
         return {
           suggestions: CPP_HEADERS.map((h) => ({
             label: h,
             kind: K.Module,
             detail: "头文件",
             range,
-            insertText: autoClose ? h + close : h,
+            insertText: needsClose ? h + close : h,
             sortText: `0${h}`,
           })),
         };
@@ -322,7 +381,12 @@ function registerProviders(monaco) {
       // 成员访问分三态：`.`/`->` 出通用成员表；`::`（std:: 等）出全量 std
       // 符号——不带 using namespace std 的写法在作用域里也要能补 sort
       const access = cppAccessKind(lineText, position.column);
+      if (context.triggerCharacter && !access) return { suggestions };
+      const local = localContext(model, range);
+      if (local.inLiteral) return { suggestions };
+      let allowAuto = false;
       if (access === "scope") {
+        allowAuto = !/\bstd\s*::\s*$/.test(local.prefix);
         for (const f of CPP_FUNCTIONS)
           suggestions.push(
             toSuggestion(monaco, f, K.Function, { sortBoost: "1", range }),
@@ -344,11 +408,9 @@ function registerProviders(monaco) {
         // （push_back 属于 vector，不该出现）。推断走 lib/compiler/completions.js
         // 的轻量正则，推不出类型（迭代器/返回值/成员链）时原样回整表；
         // 精确结果仍由下面的 clang 补全异步修正。
-        for (const m of cppReceiverMembers(
-          model.getValue(),
-          lineText,
-          position.column,
-        ))
+        const members = cppReceiverMembers(local, lineText, position.column);
+        allowAuto = members === CPP_MEMBERS;
+        for (const m of members)
           suggestions.push(
             toSuggestion(monaco, m, K.Method, { sortBoost: "2", range }),
           );
@@ -367,9 +429,6 @@ function registerProviders(monaco) {
           suggestions.push(
             toSuggestion(monaco, o, K.Variable, { sortBoost: "1", range }),
           );
-        suggestions.push(
-          ...docTokenSuggestions(monaco, model, new Set(CPP_KEYWORDS)),
-        );
         for (const s of CPP_SNIPPETS) {
           suggestions.push({
             label: s.label,
@@ -382,65 +441,11 @@ function registerProviders(monaco) {
             sortText: `4${s.label}`,
           });
         }
+        suggestions = withLocalSymbols(K, local.symbols, range, suggestions);
       }
-
-      // clang -code-completion-at 分层（单次 provider 调用无法两段返回，
-      // 静态表不能被秒级编译拖住）：
-      //  - Ctrl+Space 手动触发：await clang（用户明确要求，等待合理）
-      //  - 成员访问：静态表立即返回；触发字符（`.`/`->`/`::`）那一下后台跑
-      //    clang，完成后只写缓存（刷新已开 widget 不可行，见上）。后续成员
-      //    上下文里的击键按前缀命中缓存合并，不再逐键发起编译
-      //  - 打字母的自动 Invoke 不跑 clang（每次击键全量编译代价秒级）
-      //  注意打字母与手动触发的 triggerKind 相同（实测都是 Invoke），手动
-      //  靠 keydown 打标区分
-      const ctx = activeCppContextFn?.();
-      if (ctx) {
-        const manual = ctx.consumeManualInvoke?.();
-        const before = model.getValueInRange({
-          startLineNumber: 1,
-          startColumn: 1,
-          endLineNumber: position.lineNumber,
-          endColumn: position.column,
-        });
-        const hitCache = clangCache.items && before.startsWith(clangCache.key);
-        if (manual) {
-          const seq = ++clangCompleteSeq;
-          try {
-            ctx.onStatus?.("clang 补全中…");
-            const items = await ctx.complete?.({
-              source: model.getValue(),
-              line: position.lineNumber,
-              col: position.column,
-            });
-            if (seq !== clangCompleteSeq) return { suggestions };
-            if (Array.isArray(items)) {
-              clangCache = { key: before, items };
-              mergeClangItems(suggestions, items, K.Method, range);
-            }
-          } catch {
-            // clang 补全失败静默回退静态表
-          } finally {
-            ctx.onStatus?.(null);
-          }
-        } else if (access && hitCache) {
-          mergeClangItems(suggestions, clangCache.items, K.Method, range);
-        } else if (access && context.triggerKind === TriggerCharacter) {
-          // 后台跑：不阻塞本次返回；期间有新输入/新请求（seq 变化）则丢弃
-          const seq = ++clangCompleteSeq;
-          const source = model.getValue();
-          const { lineNumber, column } = position;
-          const pending = ctx.complete?.({ source, line: lineNumber, col: column });
-          if (pending && typeof pending.then === "function") {
-            ctx.onStatus?.("clang 成员补全中…");
-            pending
-              .then((items) => {
-                if (seq !== clangCompleteSeq || !Array.isArray(items)) return;
-                clangCache = { key: before, items };
-              })
-              .catch(() => {})
-              .finally(() => ctx.onStatus?.(null));
-          }
-        }
+      if (manual || allowAuto) {
+        const items = await clangSuggestions(model, position, range, local, manual, token);
+        mergeClangItems(suggestions, items, K, range, access);
       }
       return { suggestions };
     },
@@ -499,6 +504,8 @@ function registerProviders(monaco) {
       const lineText = model.getLineContent(position.lineNumber);
       const path = pyPrefixPath(lineText, range.startColumn);
       const prev = lineText[range.startColumn - 2];
+      const local = localContext(model, range);
+      if (local.inLiteral) return { suggestions: [] };
 
       // 模块成员：heapq.|sys.|...
       if (path && PY_MEMBER_TABLES[path]) {
@@ -525,7 +532,6 @@ function registerProviders(monaco) {
         };
       }
 
-      const keywords = new Set(PY_KEYWORDS);
       const suggestions = [
         ...PY_KEYWORDS.map((k) => keywordSuggestion(monaco, k, range)),
         ...PY_FUNCTIONS.map((f) =>
@@ -535,7 +541,6 @@ function registerProviders(monaco) {
             range,
           }),
         ),
-        ...docTokenSuggestions(monaco, model, keywords),
         ...PY_SNIPPETS.map((s) => ({
           label: s.label,
           detail: s.detail,
@@ -547,7 +552,7 @@ function registerProviders(monaco) {
           sortText: `4${s.label}`,
         })),
       ];
-      return { suggestions };
+      return { suggestions: withLocalSymbols(K, local.symbols, range, suggestions) };
     },
   });
 
@@ -678,10 +683,7 @@ export default function CodeEditor({
   const initialModelDispRef = useRef(null); // 初始 model 的 onChange 监听(卸载时释放)
   const suppressionRef = useRef(null); // watchSoftKeyboardSuppression 的清理函数
   const lineClipboardRef = useRef(null); // 整行复制/剪切的 copy-cut 监听清理函数
-  // 手动 clang 补全标记：Ctrl/Cmd+Space 的 keydown 置位，provider 的 Invoke 消费。
-  // Monaco 里「打字母自动弹补全」与「手动触发」的 triggerKind 相同（都是 Invoke），
-  // 不区分的话每次击键都会跑一次秒级全量编译。
-  const manualInvokeRef = useRef(false);
+  const [ready, setReady] = useState(false);
   const stateRef = useRef({
     language,
     onChange,
@@ -734,26 +736,8 @@ export default function CodeEditor({
     let initialModel = null;
     let unregisterEditorSource = null;
     let unregisterAiProvider = null;
-    let myContextFn = null;
     loadMonaco().then((monaco) => {
       if (disposed || !hostRef.current) return;
-      // 本实例成为「当前 clang 上下文」；卸载时若仍是自己则让位(编译-12)
-      myContextFn = () => {
-        const s = stateRef.current;
-        if (s.language !== "cpp") return null;
-        const cppCtx = s.getCppContext?.();
-        if (!cppCtx || typeof cppCtx.complete !== "function") return null;
-        return {
-          complete: (p) => cppCtx.complete(p),
-          onStatus: (t) => s.onStatus?.(t),
-          consumeManualInvoke: () => {
-            const v = manualInvokeRef.current;
-            manualInvokeRef.current = false;
-            return v;
-          },
-        };
-      };
-      activeCppContextFn = myContextFn;
       registerProviders(monaco);
       editor = monaco.editor.create(hostRef.current, {
         value: stateRef.current.value,
@@ -772,6 +756,7 @@ export default function CodeEditor({
         // Monaco 0.57 默认 quickSuggestions=offWhenInlineCompletions（实测不弹），
         // 必须 显式开启字母自动补全
         quickSuggestions: { other: "on", comments: false, strings: false },
+        wordBasedSuggestions: ["cpp", "python"].includes(stateRef.current.language) ? "off" : "currentDocument",
         // AI ghost text（FIM 内联补全）：显式开启（Monaco standalone 默认 on，这里写明以免版本默认变动）
         inlineSuggest: { enabled: true },
         renderLineHighlight: "line",
@@ -786,6 +771,25 @@ export default function CodeEditor({
       });
       editorRef.current = editor;
       monacoRef.current = monaco;
+      setReady(true);
+      const bindContext = () => {
+        const model = editor.getModel();
+        if (!model) return;
+        const owner = {
+          editor,
+          getContext: () => stateRef.current.getCppContext?.(),
+          onStatus: (status) => { if (!disposed) stateRef.current.onStatus?.(status); },
+          consumeManualInvoke() {
+            const manual = this.manual === model.getVersionId();
+            this.manual = null;
+            return manual;
+          },
+        };
+        modelContexts.set(model, owner);
+        owner.onStatus(null);
+      };
+      bindContext();
+      editor.onDidChangeModel(bindContext);
       // 空选区整行复制/剪切（Ctrl/Cmd+C、Ctrl/Cmd+X）
       lineClipboardRef.current = installLineClipboard(editor, monaco);
       // create 的隐式初始 model 不随 editor.dispose() 释放 —— 语言切换 effect
@@ -811,16 +815,14 @@ export default function CodeEditor({
       if (typeof window !== "undefined") window.__ysMonaco = { editor, monaco };
       // onChange 只挂 model 级(下方语言切换 effect):编辑器级再挂一份会
       // 双触发(编译-17②)
-      // Ctrl/Cmd+Space → 手动触发 clang 补全：keydown 打标 + triggerSuggest。
-      // 普通打字的自动补全不消费该标记，只出静态表
-      editor.onKeyDown((e) => {
-        if (e.keyCode === monaco.KeyCode.Space && (e.ctrlKey || e.metaKey)) {
-          manualInvokeRef.current = true;
-        }
-      });
-      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Space, () => {
-        editor.trigger("keyboard", "editor.action.triggerSuggest", null);
-      });
+      const triggerSuggest = () => {
+        const model = editor.getModel();
+        const owner = modelContexts.get(model);
+        if (owner) owner.manual = model.getVersionId();
+        triggerSuggestions(editor, false);
+      };
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Space, triggerSuggest);
+      editor.addCommand(monaco.KeyMod.WinCtrl | monaco.KeyCode.Space, triggerSuggest);
       // Alt+\：AI 补全手动触发（手动模式下唯一的补全入口，自动模式下即时补一发）
       editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.Backslash, () => {
         try {
@@ -870,10 +872,6 @@ export default function CodeEditor({
       disposed = true;
       unregisterAiProvider?.();
       unregisterEditorSource?.();
-      if (myContextFn && activeCppContextFn === myContextFn) {
-        // 仅当仍是本实例注册的读取器时让位(后挂载实例已覆盖则保留新实例)
-        activeCppContextFn = null;
-      }
       lineClipboardRef.current?.();
       lineClipboardRef.current = null;
       initialModelDispRef.current?.dispose();
@@ -894,6 +892,7 @@ export default function CodeEditor({
       monacoLanguage(language),
     );
     editor.setModel(model);
+    editor.updateOptions({ wordBasedSuggestions: ["cpp", "python"].includes(language) ? "off" : "currentDocument" });
     // 旧 model 的标记随 model 丢弃;新 model 先清零,待父组件 diagnostics
     // 变化时重打(编译-17③:语言切换后标记不残留错位)
     monaco.editor.setModelMarkers(model, "compiler", []);
@@ -931,7 +930,14 @@ export default function CodeEditor({
     editor.updateOptions({ fontSize, lineHeight: Math.round(fontSize * 1.54) });
   }, [fontSize]);
 
-  // 诊断标记
+  const renderedVersion = editorRef.current?.getModel()?.getVersionId();
+  useLayoutEffect(() => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    if (!model || model.getVersionId() !== renderedVersion) return;
+    if (model.getValue() !== value) editor.setValue(value);
+  }, [value]);
+
   useEffect(() => {
     const monaco = monacoRef.current;
     const editor = editorRef.current;
@@ -953,17 +959,10 @@ export default function CodeEditor({
             : d.severity === "warning"
               ? monaco.MarkerSeverity.Warning
               : monaco.MarkerSeverity.Info,
-        source: d.severity === "syntax" ? "python" : "clang",
+        source: language === "python" ? "python" : "clang",
       })),
     );
-  }, [diagnostics]);
-
-  // 外部值同步（重置为模板等）
-  useEffect(() => {
-    const editor = editorRef.current;
-    if (editor && editor.getValue() !== value) editor.setValue(value);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [diagnostics, language, ready]);
 
   // 站内编程键盘开合/系统键盘手动开关切换时，重接系统软键盘的抑制与恢复
   useEffect(() => {

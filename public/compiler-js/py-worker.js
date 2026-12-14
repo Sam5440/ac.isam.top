@@ -136,18 +136,44 @@ import ast, json
 
 def _ys_lint(code):
     try:
-        ast.parse(code)
-        return json.dumps([])
+        compile(code, "<editor>", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT, dont_inherit=True)
+        return "[]"
     except SyntaxError as e:
+        lines = code.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n")
+        def column(line, offset):
+            text = lines[line - 1] if 1 <= line <= len(lines) else ""
+            index = max(0, (offset or 1) - 1)
+            prefix = text.encode()[:index].decode(errors="ignore") if e.text is None else text[:index]
+            return len(prefix.encode("utf-16-le")) // 2
+        line = e.lineno or 1
+        end_line = getattr(e, "end_lineno", None) or line
+        col = column(line, e.offset)
+        end_col = column(end_line, getattr(e, "end_offset", None))
         return json.dumps([{
-            "line": e.lineno or 1,
-            "col": (e.offset or 1) - 1,
-            "endLine": getattr(e, "end_lineno", None) or (e.lineno or 1),
-            "endCol": getattr(e, "end_offset", None) or (e.offset or 1),
+            "line": line,
+            "col": col,
+            "endLine": end_line,
+            "endCol": max(col + 1, end_col) if line == end_line else end_col,
             "message": e.msg or "语法错误",
             "severity": "error",
         }])
+
+_ys_lint
 `;
+
+const linters = new WeakMap();
+
+function lint(py, code) {
+  if (!linters.has(py)) {
+    const globals = py.toPy({});
+    try {
+      linters.set(py, py.runPython(LINT_SETUP, { globals }));
+    } finally {
+      globals.destroy();
+    }
+  }
+  return JSON.parse(linters.get(py)(code));
+}
 
 self.onmessage = (ev) => {
   const data = ev.data;
@@ -256,8 +282,7 @@ self.onmessage = (ev) => {
         errSink.end();
         postMessage({ id, ok: true, run: { success, error, elapsedMs: Date.now() - t0 } });
       } else if (data.type === 'lint') {
-        if (!py.globals.has('_ys_lint')) py.runPython(LINT_SETUP);
-        const diagnostics = JSON.parse(py.runPython(`_ys_lint(${JSON.stringify(data.code)})`));
+        const diagnostics = lint(py, data.code);
         postMessage({ id, ok: true, lint: { diagnostics } });
       } else {
         postMessage({ id, ok: false, error: { kind: 'internal', message: `未知请求类型 ${data.type}` } });

@@ -21,10 +21,6 @@
  *   ← { id, ok:true, completions:[{name, pattern}] }
  *   ← { id, ok:false, error:{kind, message, diagnostics?, rawLog?} }
  *
- * 初始化完成后立即预热默认标准（c++20）的 bits/stdc++.h 预编译头（PCH），
- * 之后源码含万能头的编译/检查/补全注入 -include-pch 复用（实测编译耗时
- * 3.9s → 1.1s）。预热期的日志/下载进度无请求 id，主线程全局兜底接收。
- *
  * 交互 stdin：主线程创建 SharedArrayBuffer 随 run 请求传入（需跨域隔离）。
  * 布局：Int32[0]=state(0空闲/1等输入/2有数据/3EOF)，Int32[1]=字节长，
  * byte 8 起为数据区。worker 在 fd_read 阻塞 Atomics.wait，主线程喂入后 notify。
@@ -147,12 +143,6 @@ async function init() {
   });
   await bridge.api.ready; // memfs 启动 + sysroot 解包
   postMessage({ type: 'ready', exnref });
-  // 后台预热默认标准（c++20）的 bits/stdc++.h 预编译头：把一次性构建
-  // 成本移到首个用户请求之前（期间产生的下载/构建日志无请求 id，由
-  // cpp-client 的全局 onLog/onProgress 兜底转发）。
-  // 挂进请求串行队列（编译-12）：预热与用户请求并行会同时起两个完整
-  // clang 实例，内存峰值翻倍（移动端低内存设备 OOM 面）。
-  queue = queue.catch(() => {}).then(() => bridge.ensurePch('c++20'));
 }
 
 function getBundle() {
@@ -165,7 +155,6 @@ function getBundle() {
   return initPromise;
 }
 
-/** 唯一文件名：memfs.addFile 不保证覆盖同名节点。 */
 const nextInput = (prefix) => `${prefix}${++reqCounter}.cc`;
 
 function wrapError(exn) {
@@ -189,7 +178,6 @@ self.onmessage = (ev) => {
       if (data.type === 'run') {
         postMessage({ id, type: 'stage', stage: '编译中' });
         const input = nextInput('m');
-        api.memfs.addFile(input, data.source);
         const run = await self.CPBridge.compileLinkRunResult(bridge, {
           input,
           contents: data.source,
@@ -205,7 +193,6 @@ self.onmessage = (ev) => {
         // 样例对拍：编译一次，逐例重跑（每例独立 stdin）
         postMessage({ id, type: 'stage', stage: '编译中' });
         const input = nextInput('s');
-        api.memfs.addFile(input, data.source);
         const runCases = await self.CPBridge.runCases(bridge, {
           input,
           contents: data.source,
@@ -216,21 +203,18 @@ self.onmessage = (ev) => {
           perCaseTimeoutMs: data.perCaseTimeoutMs ?? 0,
         });
         postMessage({ id, ok: true, runCases });
-      } else if (data.type === 'check') {
-        postMessage({ id, type: 'stage', stage: '语法检查中' });
-        const input = nextInput('c');
+      } else if (data.type === 'check' || data.type === 'complete') {
+        const input = 'editor.cc';
         api.memfs.addFile(input, data.source);
-        const check = await self.CPBridge.syntaxCheck(bridge, {
-          input, contents: data.source, std: data.std,
-        });
-        postMessage({ id, ok: true, check });
-      } else if (data.type === 'complete') {
-        const input = nextInput('k');
-        api.memfs.addFile(input, data.source);
-        const completions = await self.CPBridge.codeComplete(bridge, {
-          input, contents: data.source, line: data.line, col: data.col, std: data.std,
-        });
-        postMessage({ id, ok: true, completions });
+        const request = { input, contents: data.source, std: data.std };
+        if (data.type === 'check') {
+          postMessage({ id, type: 'stage', stage: '语法检查中' });
+          const check = await self.CPBridge.syntaxCheck(bridge, request);
+          postMessage({ id, ok: true, check });
+        } else {
+          const completions = await self.CPBridge.codeComplete(bridge, { ...request, line: data.line, col: data.col });
+          postMessage({ id, ok: true, completions });
+        }
       } else {
         postMessage({ id, ok: false, error: { kind: 'internal', message: `未知请求类型 ${data.type}` } });
       }

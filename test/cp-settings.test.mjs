@@ -8,6 +8,15 @@ function memStore(initial = {}) {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) };
 }
 
+test('cp-settings: 自动检查默认开启，允许关闭，损坏值回退', () => {
+  const store = memStore();
+  assert.equal(loadCpSettings(store).autoCheck, true);
+  saveCpSettings({ autoCheck: false }, store);
+  assert.equal(loadCpSettings(store).autoCheck, false);
+  store.setItem(CP_SETTINGS_KEY, JSON.stringify({ autoCheck: 'false' }));
+  assert.equal(loadCpSettings(store).autoCheck, true);
+});
+
 test('cp-settings: 题目页 IDE 开合/宽度默认与归一化', () => {
   const store = memStore();
   const base = loadCpSettings(store);
