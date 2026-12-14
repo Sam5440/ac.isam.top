@@ -9,7 +9,7 @@ export default function HistoryPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">浏览历史</h1>
         <p className="text-muted-foreground mt-2 text-sm">
-          看过的题目与停留时长（不足 1 分钟不记录），判题状态来自题目页最近一次样例运行。
+          累计停留满 1 分钟的题目会显示在这里。清空历史会同时删除未满 1 分钟的记录。
         </p>
       </div>
       <HistoryList />

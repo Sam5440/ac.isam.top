@@ -24,6 +24,7 @@ import HomeLayoutSection from '@/components/settings/HomeLayoutSection';
 
 import { CustomCssBlock, IdeThemeBindingRow, ThemeGallery } from '@/components/settings/AppearanceSection';
 import { ModuleAssignments, ProviderList, SettingsIO } from '@/components/settings/AiProviderSection';
+import AiOverviewBar from '@/components/settings/AiOverviewBar';
 import TranslationSection from '@/components/settings/TranslationSection';
 import ChatSection from '@/components/settings/ChatSection';
 import AboutSection, { ClearZhCacheRow } from '@/components/settings/AboutSection';
@@ -111,6 +112,7 @@ function SectionBody({ id }) {
     case 'ai':
       return (
         <div className="space-y-6">
+          <AiOverviewBar />
           <ProviderList />
           <ModuleAssignments />
           <ChatSection />

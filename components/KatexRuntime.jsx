@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import katex from 'katex';
+import { collectRuntimeTargets } from '@/lib/runtime-dom.mjs';
 
 /**
  * 把 lib/render.js 输出的 `<code class="zs-math">` 惰性 token 换成真正的
@@ -11,9 +12,8 @@ import katex from 'katex';
 
 let installed = false;
 
-function convertIn(root) {
-  const tokens = root.querySelectorAll?.('code.zs-math');
-  if (!tokens || !tokens.length) return;
+function convertIn(roots) {
+  const tokens = collectRuntimeTargets(roots, 'code.zs-math');
   for (const token of tokens) {
     if (token.dataset.kx) continue;
     token.dataset.kx = '1';
@@ -44,12 +44,18 @@ function install() {
   if (installed || typeof document === 'undefined') return;
   installed = true;
   let queued = false;
-  const sweep = () => {
+  let pendingRoots = [];
+  const sweep = (mutations) => {
+    for (const mutation of mutations) {
+      pendingRoots.push(...mutation.addedNodes);
+    }
     if (queued) return;
     queued = true;
     queueMicrotask(() => {
       queued = false;
-      convertIn(document.body);
+      const roots = pendingRoots;
+      pendingRoots = [];
+      convertIn(roots);
     });
   };
   new MutationObserver(sweep).observe(document.body, {
@@ -63,7 +69,7 @@ function install() {
 export default function KatexRuntime() {
   useEffect(() => {
     install();
-    queueMicrotask(() => convertIn(document.body));
+    queueMicrotask(() => convertIn([document.body]));
   }, []);
   return null;
 }

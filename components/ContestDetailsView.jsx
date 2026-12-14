@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { ArrowLeft, Clock, ExternalLink, Timer } from 'lucide-react';
+import { Clock, ExternalLink, Timer } from 'lucide-react';
 
 import { DifficultyBadge, PlatformBadge, TranslatedBadge } from '@/components/Badges';
 import ContestExportButton from '@/components/ContestExportButton';
+import ContestBackLink from '@/components/ContestBackLink';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,16 +13,10 @@ const PLATFORM_NAMES = { atcoder: 'AtCoder', codeforces: 'Codeforces', 'cf-gyms'
 
 export default function ContestDetailsView({ contest, problems, platform, isSimulator = false }) {
   const translatedCount = problems.filter((problem) => problem.statementZhMd || problem.translated).length;
-  const backHref = isSimulator ? '/simulator' : '/contests';
 
   return (
     <div className="space-y-6 py-10">
-      <Button asChild variant="ghost" size="sm">
-        <Link href={backHref} className="text-muted-foreground">
-          <ArrowLeft className="size-4" />
-          {isSimulator ? '模拟赛工作台' : '全部比赛'}
-        </Link>
-      </Button>
+      <ContestBackLink isSimulator={isSimulator} />
 
       <Card>
         <CardHeader>

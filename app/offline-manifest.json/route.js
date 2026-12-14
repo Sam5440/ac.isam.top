@@ -1,4 +1,6 @@
-import { getAllContests, getProblemsOfContest } from '@/lib/data';
+import { getAllContests } from '@/lib/contest-data.mjs';
+import { getProblemSummaries, getIndexMetadata } from '@/lib/problem-index';
+import { contestProblemLinks, indexContestProblems } from '@/lib/offline-manifest.mjs';
 
 export const dynamic = 'force-static';
 
@@ -9,19 +11,27 @@ export const dynamic = 'force-static';
  * 旧实现硬编码 100,「最近 200 场」选项被静默截断为虚假承诺）。
  */
 export async function GET() {
+  const summaries = getProblemSummaries();
+  const byProblem = indexContestProblems(summaries);
+  const legacyIndex = (getIndexMetadata()?.schemaVersion ?? 1) < 2;
+  const getLegacyProblems = legacyIndex
+    ? (await import('@/lib/legacy-contest-problems.mjs')).legacyContestProblemSummaries
+    : null;
   const contests = getAllContests()
     .slice(0, 200)
-    .map((c) => ({
-      platform: c.platform,
-      id: String(c.id),
-      title: c.title ?? '',
-      startTime: c.startTime ?? null,
-      page: `/contests/${c.platform}/${encodeURIComponent(String(c.id))}`,
-      problems: getProblemsOfContest(c).map((p) => ({
-        platform: c.platform,
-        id: p.id,
-        page: `/problems/${c.platform}/${encodeURIComponent(String(p.id))}`,
-      })),
+    .map((contest) => ({
+      platform: contest.platform,
+      id: String(contest.id),
+      title: contest.title ?? '',
+      startTime: contest.startTime ?? null,
+      page: `/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`,
+      problems: legacyIndex
+        ? getLegacyProblems(contest, byProblem).map((problem) => ({
+          platform: contest.platform,
+          id: problem.id,
+          page: `/problems/${contest.platform}/${encodeURIComponent(String(problem.id))}`,
+        }))
+        : contestProblemLinks(contest, byProblem),
     }));
   const problemCount = contests.reduce((n, c) => n + c.problems.length, 0);
   return Response.json(

@@ -1,8 +1,8 @@
-# Microsoft Edge Add-ons 商店上架资料清单（v2.0.0）
+# Microsoft Edge Add-ons 商店上架资料清单（v2.0.1）
 
 运行 `npm run ext:pack:store` 后，所有待上传文件将生成在 `dist/edge-store/` 目录：
 
-- **扩展安装包（上传至 Partner Center → Packages）**：`dist/edge-store/ac-bridge-edge-store-v2.0.0.zip`
+- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.0.1.zip`
 - **商店图标（300×300 PNG，必填）**：`dist/edge-store/logo-300x300.png`
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
 - **功能截图（1280×800 PNG，至少 1 张）**：可使用 `docs/images/guide/26-problem-origin-embed.png` 与 `docs/images/guide/19-settings-coding.png`（或由 `dist/edge-store/screenshot-*.png` 导出标准 1280×800 版本）
@@ -38,7 +38,7 @@
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.0.0).
+Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.0.1).
 
 1. Architecture & MV3 Compliance (No Remotely Hosted Code):
 - All executable JavaScript is bundled inside this extension package. There is NO eval(), NO new Function(), and NO remotely hosted code execution.
@@ -54,7 +54,7 @@ Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.0.0).
 
 3. How to Test:
 - Install the extension and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
-- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel: the header badge shows "扩展已连接 v2.0.0 · 最新".
+- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. The header badge shows "扩展已连接 v2.0.1 · 最新".
 - Click "打开原题网页" to verify the official OJ page embeds cleanly inside the panel.
 - Visit https://ac.yslsy.top/privacy/extension for the public privacy policy.
 ```

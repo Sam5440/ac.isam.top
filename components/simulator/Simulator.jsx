@@ -72,7 +72,20 @@ function ContestEditor({ initial, onCancel, onSaved }) {
       <textarea aria-label="题目列表" disabled={!!contest.runningSince} value={text} onChange={(e) => setText(e.target.value)} spellCheck="false" placeholder={'Codeforces | 1519B | 1 | 道路是曲折的\nAtCoder | abc034_b | 1 |'} className="bg-muted/35 min-h-56 w-full resize-y rounded-lg border px-3 py-3 font-mono text-xs leading-6 outline-none focus:border-primary/60 disabled:opacity-60" />
       {parsed.errors.length > 0 && <ul className="space-y-1 text-xs text-destructive">{parsed.errors.slice(0, 12).map((error) => <li key={error.line}>第 {error.line} 行：{error.message}</li>)}</ul>}
       {message && <p role="status" className="text-muted-foreground text-sm">{message}</p>}
-      {contest.problems.length > 0 && checkedText === text && <div className="divide-y rounded-lg border" aria-label="已核验题目">{contest.problems.map((p, index) => <div key={p.key} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"><span className="text-muted-foreground min-w-9 shrink-0 font-mono">{simProblemLabel(index)}</span><span className="min-w-0 flex-1">{p.alias || p.titleZh || p.title || p.id}<span className="text-muted-foreground ml-2 text-xs">{PLATFORM_NAME[p.platform]} {p.id}</span></span>{p.found === false && <a href={p.originalUrl} target="_blank" rel="noreferrer" className="text-amber-600 text-xs">本站未收录 · 原题链接</a>}</div>)}</div>}
+      {contest.problems.length > 0 && checkedText === text && (
+        <div className="divide-y rounded-lg border" aria-label="已核验题目">
+          {contest.problems.map((problem, index) => (
+            <div key={problem.key} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
+              <span className="text-muted-foreground min-w-9 shrink-0 font-mono">{simProblemLabel(index)}</span>
+              <span className="min-w-0 flex-[1_1_8rem] [overflow-wrap:anywhere]">
+                {problem.alias || problem.titleZh || problem.title || problem.id}
+                <span className="text-muted-foreground ml-2 text-xs">{PLATFORM_NAME[problem.platform]} {problem.id}</span>
+              </span>
+              {problem.found === false && <a href={problem.originalUrl} target="_blank" rel="noreferrer" className="text-amber-600 text-xs">本站未收录 · 原题链接</a>}
+            </div>
+          ))}
+        </div>
+      )}
     </CardContent></Card>
     <div className="flex flex-wrap gap-2"><Button onClick={save} disabled={checking || checkedText !== text || !contest.problems.length}>保存并进入比赛</Button><Button variant="outline" onClick={onCancel}>取消</Button></div>
   </div>;
@@ -137,7 +150,26 @@ export default function Simulator() {
     {manage && <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3"><Button size="sm" variant="outline" onClick={() => setSelected(filtered.map((c) => c.id))}>全选筛选结果</Button><Button size="sm" variant="outline" onClick={() => setSelected([])}>取消选择</Button><span className="text-muted-foreground text-xs">已选 {selection.length} 场</span><Button size="sm" variant="outline" disabled={!selection.length} onClick={() => download(exportSimContests(selection), '模拟赛.json', 'application/json;charset=utf-8')}><Download className="size-4" />导出比赛</Button><Button size="sm" variant="outline" onClick={() => inputRef.current?.click()}><Upload className="size-4" />导入比赛</Button><input ref={inputRef} type="file" accept="application/json,.json" className="hidden" aria-label="导入比赛文件" onChange={importFile} /><Button size="sm" variant="outline" disabled={!selection.length} onClick={() => download(makeLog(selection), '模拟赛记录.md', 'text/markdown;charset=utf-8')}>导出比赛日志</Button><Button size="sm" variant="destructive" disabled={!selection.length} onClick={remove}>删除所选</Button></div>}
     {message && <p role="status" className="text-muted-foreground text-sm">{message}</p>}
     <div className="flex flex-wrap items-center gap-3"><div className="relative w-full sm:w-72"><Search className="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2" /><Input aria-label="搜索比赛名称或编号" placeholder="搜索比赛名称或编号…" className="pl-8" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} /></div><Badge variant="secondary" className="shrink-0 tabular-nums sm:ml-auto">{filtered.length} 场</Badge></div>
-    <Card><CardContent className="divide-y p-0">{!visible.length && <div className="text-muted-foreground p-8 text-center text-sm">{contests.length ? '没有匹配的比赛' : '还没有模拟赛，点击新建比赛开始。'}</div>}{visible.map((contest) => <div key={contest.id} className="flex items-center">{manage && <input type="checkbox" aria-label={`选择 ${contest.name}`} className="ml-4 size-4" checked={selected.includes(contest.id)} onChange={(e) => setSelected((old) => e.target.checked ? [...old, contest.id] : old.filter((id) => id !== contest.id))} />}<Link href={simContestHref(contest)} className="contest-row hover:bg-accent/40 grid min-w-0 flex-1 items-center gap-x-3 px-4 py-3 transition-colors"><Badge variant="outline" className="w-full justify-center">模拟赛</Badge><Badge variant="outline" className="text-muted-foreground hidden w-full justify-center sm:inline-flex">自定义</Badge><span className="text-muted-foreground hidden truncate font-mono text-xs sm:block">{contest.id}</span><span className="min-w-0 truncate text-sm font-medium">{contest.name}</span><span className="text-muted-foreground hidden justify-center text-xs md:flex">{contest.minutes ? `${contest.minutes} 分钟` : '不限时'}</span><span className="text-muted-foreground hidden text-right text-xs tabular-nums md:block">{contest.createdAt ? formatDateTime(new Date(contest.createdAt).toISOString()) : '—'}</span><Badge variant="secondary" className="w-full justify-center tabular-nums">{contest.problems.length} 题</Badge></Link>{manage && <Button size="sm" variant="ghost" onClick={() => setEditor(contest)}>设置</Button>}</div>)}</CardContent></Card>
+    <Card>
+      <CardContent className="divide-y p-0">
+        {!visible.length && <div className="text-muted-foreground p-8 text-center text-sm">{contests.length ? '没有匹配的比赛' : '还没有模拟赛，点击新建比赛开始。'}</div>}
+        {visible.map((contest) => (
+          <div key={contest.id} className="flex items-center">
+            {manage && <input type="checkbox" aria-label={`选择 ${contest.name}`} className="ml-4 size-4 shrink-0" checked={selected.includes(contest.id)} onChange={(event) => setSelected((old) => event.target.checked ? [...old, contest.id] : old.filter((id) => id !== contest.id))} />}
+            <Link href={simContestHref(contest)} className="contest-row hover:bg-accent/40 flex min-w-0 flex-1 items-center gap-x-3 px-4 py-3 transition-colors lg:grid">
+              <Badge variant="outline" className={`shrink-0 justify-center lg:w-full ${manage ? 'max-sm:hidden' : ''}`}>模拟赛</Badge>
+              <Badge variant="outline" className="text-muted-foreground hidden shrink-0 justify-center sm:inline-flex lg:w-full">自定义</Badge>
+              <span className="text-muted-foreground hidden truncate font-mono text-xs sm:block sm:max-lg:w-18">{contest.id}</span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{contest.name}</span>
+              <span className="text-muted-foreground hidden justify-center text-xs md:flex">{contest.minutes ? `${contest.minutes} 分钟` : '不限时'}</span>
+              <span className="text-muted-foreground hidden text-right text-xs tabular-nums md:block">{contest.createdAt ? formatDateTime(new Date(contest.createdAt).toISOString()) : '—'}</span>
+              <Badge variant="secondary" className="shrink-0 justify-center tabular-nums lg:w-full">{contest.problems.length} 题</Badge>
+            </Link>
+            {manage && <Button size="sm" variant="ghost" onClick={() => setEditor(contest)}>设置</Button>}
+          </div>
+        ))}
+      </CardContent>
+    </Card>
     {pages > 1 && <div className="flex items-center justify-center gap-3"><Button variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>上一页</Button><span className="text-muted-foreground text-sm">{currentPage} / {pages}</span><Button variant="outline" disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>下一页</Button></div>}
   </div>;
 }

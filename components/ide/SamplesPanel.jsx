@@ -20,6 +20,7 @@ import {
   LoaderCircle,
   Play,
   Plus,
+  Square,
   Search,
   Trash2,
   Unlink,
@@ -141,20 +142,19 @@ export default function SamplesPanel({
   onUnbindProblem,
   importing,
   results, // [{index, verdict, ...}]
-  running,
+  runningIdx,
   stage,
+  error,
   onRunAll,
   onRunOne,
+  onStop,
   onClearResults,
 }) {
   const [expanded, setExpanded] = useState({});
-  const [runningIdx, setRunningIdx] = useState(null);
+  const running = runningIdx != null;
   const cases = set.cases;
 
   useEffect(() => setExpanded({}), [filePath]);
-  useEffect(() => {
-    if (!running) setRunningIdx(null);
-  }, [running]);
   useEffect(() => {
     const failed = results.filter((c) => c.verdict && c.verdict !== "AC").map((c) => c.index);
     if (failed.length) setExpanded((p) => ({ ...p, ...Object.fromEntries(failed.map((i) => [i, true])) }));
@@ -170,14 +170,7 @@ export default function SamplesPanel({
   };
   const removeCase = (i) => onChangeCases(cases.filter((_, j) => j !== i));
 
-  const runAll = () => {
-    setRunningIdx(-1);
-    onRunAll(cases);
-  };
-  const runOne = (i) => {
-    setRunningIdx(i);
-    onRunOne(i, cases);
-  };
+  const runAll = () => onRunAll(cases);
 
   if (!filePath) {
     return (
@@ -194,7 +187,8 @@ export default function SamplesPanel({
         title="样例"
         actions={
           <>
-            <ActionButton icon={Play} title="运行全部样例 (⌘Enter)" onClick={runAll} disabled={running || !cases.length} />
+            <ActionButton icon={Play} title="运行全部样例 (⌘Enter)" onClick={runAll} disabled={!cases.length} />
+            {running && <ActionButton icon={Square} title="停止样例" onClick={onStop} />}
             <ActionButton icon={Plus} title="新建样例" onClick={addCase} />
             <ActionButton icon={ListX} title="清除运行结果" onClick={onClearResults} disabled={!results.length || running} />
           </>
@@ -224,6 +218,15 @@ export default function SamplesPanel({
 
       {/* 样例列表 */}
       <div className="min-h-0 flex-1 overflow-auto px-2 pb-2">
+        {error && (
+          <div role="alert" aria-label="样例运行错误" className="mb-2 rounded-md border px-2.5 py-2 text-[12px]" style={{ borderColor: "color-mix(in srgb, var(--vsc-error) 45%, var(--vsc-border))", color: "var(--vsc-error)" }}>
+            <p>{error.message}</p>
+            {error.diagnostics?.length > 0 && (
+              <pre className="mt-1 overflow-auto whitespace-pre-wrap font-mono text-[11px]">{error.diagnostics.map((diagnostic) => [diagnostic.file, diagnostic.line, diagnostic.col].filter(Boolean).join(":" ) + (diagnostic.message ? `: ${diagnostic.message}` : "")).join("\n")}</pre>
+            )}
+            {error.rawLog && <pre className="mt-1 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px]">{error.rawLog}</pre>}
+          </div>
+        )}
         {!cases.length && (
           <div className="px-2 py-3 text-[12px] leading-5 opacity-75">
             <p>这个文件还没有样例。</p>
@@ -252,7 +255,7 @@ export default function SamplesPanel({
                   </span>
                   {r?.elapsedMs != null && <span className="text-[11px] tabular-nums opacity-60">{r.elapsedMs}ms</span>}
                   <span className="flex" onClick={(e) => e.stopPropagation()}>
-                    <ActionButton icon={Play} title="运行此样例" onClick={() => runOne(i)} disabled={running} />
+                    <ActionButton icon={Play} title="运行此样例" onClick={() => onRunOne(i, cases)} />
                     <ActionButton icon={Trash2} title="删除此样例" onClick={() => removeCase(i)} className="opacity-0 group-hover:opacity-100" />
                   </span>
                 </div>
@@ -305,11 +308,9 @@ export default function SamplesPanel({
           ) : (
             <span className="opacity-70">{cases.length} 个样例 · 尚未运行</span>
           )}
-          {!running && (
-            <button type="button" className="vsc-btn ml-auto !h-6 !px-2.5 !text-[12px]" onClick={runAll} disabled={!cases.length}>
-              <Play className="size-3" /> 全部运行
-            </button>
-          )}
+          <button type="button" className="vsc-btn ml-auto !h-6 shrink-0 !px-2.5 !text-[12px]" onClick={runAll}>
+            <Play className="size-3" /> 全部运行
+          </button>
         </div>
       )}
     </section>

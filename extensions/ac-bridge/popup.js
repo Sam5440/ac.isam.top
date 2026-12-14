@@ -28,7 +28,7 @@
     chrome.runtime.sendMessage(
       { channel: 'ac-bridge-ui', type: 'SAVE_SETTINGS', patch: { cookieCompat: enabled } },
       (res) => {
-        setStatus(res?.ok ? (enabled ? '已开启 Cookie 兼容并同步' : '已关闭 Cookie 兼容') : '保存失败');
+        setStatus(res?.ok ? (enabled ? '已开启 Cookie 兼容并同步' : '已关闭 Cookie 兼容') : res?.error || '保存失败');
       },
     );
   });

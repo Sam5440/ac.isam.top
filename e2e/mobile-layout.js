@@ -11,7 +11,13 @@ try {
       if (response) assert.equal(response.status(), 200, route);
       await page.evaluate(() => document.fonts.ready);
     };
-    const fits = () => page.waitForFunction(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1, undefined, { timeout: 1500 });
+    const fits = async () => {
+      try {
+        await page.waitForFunction(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1, undefined, { timeout: 1500 });
+      } catch (error) {
+        throw new Error(`${page.url()} 在 ${width}px 下实际页面宽度 ${await page.evaluate(() => document.documentElement.scrollWidth)}px`, { cause: error });
+      }
+    };
     await open('/');
     await page.evaluate(() => localStorage.setItem('stmt-settings-v1', JSON.stringify({
       homeLayoutMode: 'visual', homeWidgets: [
@@ -46,6 +52,17 @@ try {
       await open(`/settings#${hash}`);
       await page.getByRole('heading', { name: title, exact: true, level: 2 }).waitFor();
       await fits();
+      if (hash === 'coding') {
+        const height = page.getByRole('radiogroup', { name: '内嵌窗口高度' });
+        const compact = height.getByRole('radio', { name: '紧凑 560' });
+        const full = height.getByRole('radio', { name: '全高 1200' });
+        await compact.tap();
+        await compact.press('ArrowLeft');
+        assert.equal(await full.getAttribute('aria-checked'), 'true');
+        assert.ok(await full.evaluate((button) => button.matches(':focus')));
+        assert.equal(await height.locator('[tabindex="0"]').count(), 1);
+        await fits();
+      }
       if (hash === 'home') {
         await page.getByRole('button', { name: '模块库', exact: true }).tap();
         await page.getByRole('dialog').getByRole('button', { name: '添加时钟' }).tap();

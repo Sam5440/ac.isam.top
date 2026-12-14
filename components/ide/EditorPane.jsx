@@ -78,8 +78,10 @@ export default function EditorPane({
   tabsPanelOpen = false,
   onToggleTabsPanel,
   code,
+  problemKey,
   lang,
   onChange,
+  readOnly = false,
   onSave,
   theme,
   diagnostics,
@@ -131,12 +133,10 @@ export default function EditorPane({
               active={tabsPanelOpen}
             />
           )}
-          {showRun &&
-            (running ? (
-              <ActionButton icon={Square} title="停止运行" onClick={onStop} className="text-[color:var(--vsc-error)]" />
-            ) : (
-              <ActionButton icon={Play} title="运行当前文件 (F5)" onClick={onRun} disabled={!activePath} className="text-[color:var(--vsc-success)]" />
-            ))}
+          {showRun && (
+            <ActionButton icon={Play} title={running ? "重新运行当前文件 (F5)" : "运行当前文件 (F5)"} onClick={onRun} disabled={!activePath} className="text-[color:var(--vsc-success)]" />
+          )}
+          {running && <ActionButton icon={Square} title="停止运行" onClick={onStop} className="text-[color:var(--vsc-error)]" />}
           <ActionButton icon={Save} title={`保存 (${MOD}S)`} onClick={onSave} disabled={!activePath} />
           {onToggleWordWrap && (
             <ActionButton
@@ -197,6 +197,7 @@ export default function EditorPane({
               <MarkdownEditor
                 value={code}
                 onChange={onChange}
+                readOnly={readOnly}
                 filePath={activePath}
                 theme={theme}
                 diagnostics={diagnostics}
@@ -206,9 +207,11 @@ export default function EditorPane({
               />
             ) : (
               <CodeEditor
+                problemKey={problemKey}
                 language={lang}
                 value={code}
                 onChange={onChange}
+                readOnly={readOnly}
                 wordWrap={wordWrap}
                 fontSize={fontSize}
                 diagnostics={diagnostics}

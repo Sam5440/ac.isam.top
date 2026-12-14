@@ -1,4 +1,7 @@
 import { BUILD_ID } from './lib/build-id.mjs';
+import { getIndexMetadata } from './lib/problem-index.js';
+
+const indexedStatus = (getIndexMetadata()?.schemaVersion ?? 1) >= 2;
 
 /**
  * 构建号：随每次部署变化（Vercel 每次部署注入 VERCEL_GIT_COMMIT_SHA，
@@ -14,12 +17,16 @@ const nextConfig = {
   reactStrictMode: true,
   // Historical detail pages render on demand on Vercel. Keep their file data in the function.
   outputFileTracingIncludes: {
+    '/*': ['./data/metadata.json'],
     '/problems/[platform]/[problemId]': ['./data/index.json', './data/*/contests.json', './data/*/problems/*.json'],
     '/contests/[platform]/[contestId]': ['./data/index.json', './data/*/contests.json', './data/*/problems/*.json'],
-    '/api/home': ['./data/index.json', './data/*/contests.json', './data/*/problems/*.json'],
+    '/api/home': ['./data/index.json', './data/*/contests.json'],
     '/api/contests/clist': ['./data/clist.json'],
+    '/api/contests': ['./data/*/contests.json', './data/private/vault.json'],
+    '/contests': ['./data/*/contests.json', './data/private/vault.json'],
+    '/offline-manifest.json': ['./data/index.json', './data/*/contests.json'],
     '/api/problems': ['./data/index.json'],
-    '/api/simulator/problems': ['./data/index.json', './data/*/contests.json', './data/*/problems/*.json'],
+    '/api/simulator/problems': ['./data/index.json', './data/*/contests.json', ...(indexedStatus ? [] : ['./data/*/problems/*.json'])],
     '/api/problems/[platform]/[problemId]': ['./data/index.json', './data/*/problems/*.json'],
     '/ci': ['./data/ci-log.json'],
     // 私有化平台：服务端只读明文索引与密文，永远不解密（见 lib/private-data.mjs）
@@ -30,6 +37,7 @@ const nextConfig = {
   },
   outputFileTracingExcludes: {
     '*': ['./data/.*', './data/*/.*'],
+    ...(indexedStatus ? { '/api/simulator/problems': ['./data/*/problems/*.json'] } : {}),
   },
   async headers() {
     return [

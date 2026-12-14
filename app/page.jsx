@@ -1,8 +1,8 @@
 import HomeDashboard from '@/components/home/HomeDashboard';
 import { getHomeData } from '@/lib/home-data';
 
-export default function Home() {
-  const data = getHomeData();
+export default async function Home() {
+  const data = await getHomeData();
   if (!data) {
     return (
       <div className="py-24 text-center">

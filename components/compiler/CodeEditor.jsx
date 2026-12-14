@@ -143,6 +143,18 @@ function installLineClipboard(editor, monaco) {
 }
 
 function loadMonaco() {
+  if (typeof window !== "undefined" && !window.__AC_MONACO_CANCEL_GUARD__) {
+    window.__AC_MONACO_CANCEL_GUARD__ = true;
+    // Monaco 0.58 InlineCompletionsController 的无障碍定时提示在 50ms 内被清除时会
+    // 抛出未捕获的 CancellationError('Canceled')，在此精确拦截（兜底未经过 layout.jsx 的场景）
+    window.addEventListener("unhandledrejection", (event) => {
+      const err = event?.reason;
+      if (err instanceof Error && err.name === "Canceled" && err.message === "Canceled") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    });
+  }
   if (!monacoPromise) {
     self.MonacoEnvironment = {
       getWorker() {
@@ -219,6 +231,7 @@ function toSignatureInfo(hit, lang) {
 
 /** clang 补全项（{name, pattern}）以最高优先级并入建议列表。 */
 function mergeClangItems(suggestions, items, kind, range) {
+  if (!Array.isArray(items) || !items.length) return;
   for (const item of items) {
     suggestions.unshift({
       label: item.name,
@@ -238,6 +251,7 @@ let providersRegistered = false;
 // AI 补全 provider 全局只注册一次（editor 实例可随面板开合重建，Monaco provider
 // 注册在 languages 上是全局的，重复注册会导致每次触发跑多份请求）
 let aiRegistered = false;
+const aiBridges = new Set();
 // clang 补全竞态序号：慢请求返回时序号已变则丢弃（Monaco 不会替我们取消）
 let clangCompleteSeq = 0;
 // 最近一次 clang 成员补全缓存：key 是触发时的「光标前全文」。后台跑完后
@@ -393,14 +407,16 @@ function registerProviders(monaco) {
           const seq = ++clangCompleteSeq;
           try {
             ctx.onStatus?.("clang 补全中…");
-            const items = await ctx.complete({
+            const items = await ctx.complete?.({
               source: model.getValue(),
               line: position.lineNumber,
               col: position.column,
             });
             if (seq !== clangCompleteSeq) return { suggestions };
-            clangCache = { key: before, items };
-            mergeClangItems(suggestions, items, K.Method, range);
+            if (Array.isArray(items)) {
+              clangCache = { key: before, items };
+              mergeClangItems(suggestions, items, K.Method, range);
+            }
           } catch {
             // clang 补全失败静默回退静态表
           } finally {
@@ -413,15 +429,17 @@ function registerProviders(monaco) {
           const seq = ++clangCompleteSeq;
           const source = model.getValue();
           const { lineNumber, column } = position;
-          ctx
-            .complete({ source, line: lineNumber, col: column })
-            .then((items) => {
-              if (seq !== clangCompleteSeq) return;
-              clangCache = { key: before, items };
-            })
-            .catch(() => {})
-            .finally(() => ctx.onStatus?.(null));
-          ctx.onStatus?.("clang 成员补全中…");
+          const pending = ctx.complete?.({ source, line: lineNumber, col: column });
+          if (pending && typeof pending.then === "function") {
+            ctx.onStatus?.("clang 成员补全中…");
+            pending
+              .then((items) => {
+                if (seq !== clangCompleteSeq || !Array.isArray(items)) return;
+                clangCache = { key: before, items };
+              })
+              .catch(() => {})
+              .finally(() => ctx.onStatus?.(null));
+          }
         }
       }
       return { suggestions };
@@ -603,11 +621,18 @@ function registerProviders(monaco) {
 /** AI FIM 内联补全（ghost text）：Tab 接受、Esc 关闭、Alt+\ 手动触发。
     getAi 返回 lib/ai/ai-settings 的实时设置；onStatus 上报补全状态供面板展示。 */
 function registerAiProvider(monaco, getAi, onAiStatus) {
-  if (aiRegistered || !monaco) return;
-  aiRegistered = true;
-  import("../../lib/ai/inlineCompletion.js").then(({ registerAiInlineCompletions }) => {
-    registerAiInlineCompletions(monaco, () => getAi?.(), (s) => onAiStatus?.(s));
-  });
+  if (!monaco) return () => {};
+  const bridge = { getAi, onAiStatus };
+  aiBridges.add(bridge);
+  if (!aiRegistered) {
+    aiRegistered = true;
+    import("../../lib/ai/inlineCompletion.js").then(({ registerAiInlineCompletions }) =>
+      registerAiInlineCompletions(monaco, () => [...aiBridges].at(-1)?.getAi?.(), (s) => [...aiBridges].at(-1)?.onAiStatus?.(s)),
+    );
+  }
+  return () => {
+    aiBridges.delete(bridge);
+  };
 }
 
 /**
@@ -629,6 +654,8 @@ function registerAiProvider(monaco, getAi, onAiStatus) {
  * @param {number} [props.fontSize] 编辑器字号（默认 13；IDE 的 ⌥⌘= / ⌥⌘- 会改它）
  */
 export default function CodeEditor({
+  provideEditorSource = true,
+  problemKey = null,
   language,
   value,
   onChange,
@@ -640,6 +667,7 @@ export default function CodeEditor({
   onStatus,
   onReady,
   onFocused,
+  readOnly = false,
   suppressSoftKeyboard,
   wordWrap = false,
   fontSize = 13,
@@ -664,10 +692,13 @@ export default function CodeEditor({
     onStatus,
     onReady,
     onFocused,
+    readOnly,
     suppressSoftKeyboard,
     wordWrap,
   });
   stateRef.current = {
+    value,
+    problemKey,
     language,
     onChange,
     getCppContext,
@@ -677,6 +708,7 @@ export default function CodeEditor({
     onStatus,
     onReady,
     onFocused,
+    readOnly,
     suppressSoftKeyboard,
     wordWrap,
     fontSize,
@@ -701,31 +733,34 @@ export default function CodeEditor({
     let editor = null;
     let initialModel = null;
     let unregisterEditorSource = null;
+    let unregisterAiProvider = null;
     let myContextFn = null;
     loadMonaco().then((monaco) => {
       if (disposed || !hostRef.current) return;
       // 本实例成为「当前 clang 上下文」；卸载时若仍是自己则让位(编译-12)
       myContextFn = () => {
         const s = stateRef.current;
-        return s.language === "cpp"
-          ? {
-              complete: (p) => s.getCppContext?.().complete(p),
-              onStatus: (t) => s.onStatus?.(t),
-              consumeManualInvoke: () => {
-                const v = manualInvokeRef.current;
-                manualInvokeRef.current = false;
-                return v;
-              },
-            }
-          : null;
+        if (s.language !== "cpp") return null;
+        const cppCtx = s.getCppContext?.();
+        if (!cppCtx || typeof cppCtx.complete !== "function") return null;
+        return {
+          complete: (p) => cppCtx.complete(p),
+          onStatus: (t) => s.onStatus?.(t),
+          consumeManualInvoke: () => {
+            const v = manualInvokeRef.current;
+            manualInvokeRef.current = false;
+            return v;
+          },
+        };
       };
       activeCppContextFn = myContextFn;
       registerProviders(monaco);
       editor = monaco.editor.create(hostRef.current, {
-        value,
-        language: monacoLanguage(language),
+        value: stateRef.current.value,
+        language: monacoLanguage(stateRef.current.language),
         theme: editorThemeDef(stateRef.current.theme).id,
         automaticLayout: true,
+        readOnly: stateRef.current.readOnly,
         fontSize: stateRef.current.fontSize ?? 13,
         lineHeight: Math.round((stateRef.current.fontSize ?? 13) * 1.54),
         minimap: { enabled: false },
@@ -764,10 +799,13 @@ export default function CodeEditor({
       );
       initialModelDispRef.current = initialDisp;
       // AI 对话与原站提交面板读取当前代码与语言的桥（lib/editor-bridge），销毁时注销
-      unregisterEditorSource = registerEditorSource(
-        () => editor.getValue(),
-        () => stateRef.current.lang || null,
-      );
+      if (provideEditorSource) {
+        unregisterEditorSource = registerEditorSource(
+          () => editor.getValue(),
+          () => stateRef.current.language,
+          () => stateRef.current.problemKey,
+        );
+      }
       // 自动化/测试钩子：E2E 用它做免焦点的代码注入（Monaco 点击聚焦在
       // headless 下不稳定，曾导致 Ctrl+A 选中整页、运行了旧代码）
       if (typeof window !== "undefined") window.__ysMonaco = { editor, monaco };
@@ -809,7 +847,7 @@ export default function CodeEditor({
           editor.trigger("tab", "tab", null); // 无 ghost → 常规 Tab 缩进
         }
       });
-      registerAiProvider(
+      unregisterAiProvider = registerAiProvider(
         monaco,
         () => stateRef.current.getAi?.(),
         (s) => stateRef.current.onAiStatus?.(s),
@@ -830,6 +868,7 @@ export default function CodeEditor({
     });
     return () => {
       disposed = true;
+      unregisterAiProvider?.();
       unregisterEditorSource?.();
       if (myContextFn && activeCppContextFn === myContextFn) {
         // 仅当仍是本实例注册的读取器时让位(后挂载实例已覆盖则保留新实例)
@@ -880,6 +919,10 @@ export default function CodeEditor({
     const editor = editorRef.current;
     if (editor) editor.updateOptions({ wordWrap: wordWrap ? "on" : "off" });
   }, [wordWrap]);
+
+  useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly });
+  }, [readOnly]);
 
   // 字号（IDE 快捷键 ⌥⌘= / ⌥⌘- / ⌥⌘0 调整）：行高跟着缩放，否则大字号会挤在一起
   useEffect(() => {

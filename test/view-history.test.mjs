@@ -144,6 +144,51 @@ test('clearHistory: 全部清空', async () => {
   assert.deepEqual(await api.listHistory({ minDwellMs: 0 }), []);
 });
 
+test('并发建档、心跳和判题依次合并，读取能看到已提交的全部更新', async () => {
+  const history = createViewHistory(makeBackend(), makeClock());
+  const problem = { platform: 'codeforces', problemId: '1900A', title: 'Cover in Water' };
+  const updates = [
+    history.touchView(problem),
+    history.heartbeat(problem.platform, problem.problemId, 30_000),
+    history.recordJudge(problem.platform, problem.problemId, 'AC'),
+    history.heartbeat(problem.platform, problem.problemId, 31_000),
+    history.touchView({ ...problem, titleZh: '水中覆盖' }),
+  ];
+  const rows = await history.listHistory();
+  const [first] = await Promise.all(updates);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].firstSeen, first.firstSeen);
+  assert.equal(rows[0].titleZh, '水中覆盖');
+  assert.equal(rows[0].totalDwellMs, 61_000);
+  assert.equal(rows[0].lastJudge.verdict, 'ac');
+});
+
+test('清空等待此前的写入，迟到的更新不会恢复已删除记录', async () => {
+  const history = createViewHistory(makeBackend(), makeClock());
+  await history.touchView({ platform: 'atcoder', problemId: 'abc350a' });
+  await Promise.all([
+    history.heartbeat('atcoder', 'abc350a', 5_000),
+    history.recordJudge('atcoder', 'abc350a', 'WA'),
+    history.clearHistory(),
+    history.touchView({ platform: 'atcoder', problemId: 'abc350b' }),
+  ]);
+  const rows = await history.listHistory({ minDwellMs: 0 });
+  assert.deepEqual(rows.map((record) => record.problemId), ['abc350b']);
+});
+
+test('清空失败不会吞掉异常、丢失原记录或阻塞后续操作', async () => {
+  const backend = makeBackend();
+  const history = createViewHistory(backend, makeClock());
+  await history.touchView({ platform: 'luogu', problemId: 'P1001' });
+  const clear = backend.clear;
+  backend.clear = async () => { throw new Error('事务中止'); };
+  await assert.rejects(history.clearHistory(), /事务中止/);
+  assert.equal((await history.listHistory({ minDwellMs: 0 })).length, 1);
+  backend.clear = clear;
+  await history.clearHistory();
+  assert.deepEqual(await history.listHistory({ minDwellMs: 0 }), []);
+});
+
 test('upsertView/filterHistory: 纯函数边界', () => {
   assert.equal(MIN_DWELL_MS, 60_000);
   // upsertView 无 prev：firstSeen = now

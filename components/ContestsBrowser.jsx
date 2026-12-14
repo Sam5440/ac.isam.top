@@ -2,14 +2,15 @@
 
 import { Lock, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
 
 import { PlatformBadge } from '@/components/Badges';
+import usePagedQuery from '@/components/usePagedQuery';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { CONTEST_TYPES, contestType, contestTypeLabel } from '@/lib/contest-type';
+import { contestQueryString, normalizeContestQuery } from '@/lib/contest-query.mjs';
 import { formatDateTime } from '@/lib/utils';
 
 /** 平台 × 类型两级筛选：站点为大类，类型标签按站点分组；类型枚举与设置弹窗共用 CONTEST_TYPES。 */
@@ -23,36 +24,23 @@ const SITES = [
 ];
 /** 组内已有站点名，"其他"类去掉站点前缀 */
 const SHORT_LABEL = { 'atcoder-other': '其他', other: '其他', 'nc-other': '其他' };
-const PAGE_SIZE = 50;
 
-export default function ContestsBrowser({ contests }) {
-  const [platform, setPlatform] = useState('all');
-  const [type, setType] = useState('all');
-  const [q, setQ] = useState('');
-  const [page, setPage] = useState(1);
-
-  const filtered = useMemo(() => {
-    let list = contests;
-    if (platform !== 'all') list = list.filter((c) => c.platform === platform);
-    if (type !== 'all') list = list.filter((c) => contestType(c) === type);
-    const kw = q.trim().toLowerCase();
-    if (kw) {
-      list = list.filter(
-        (c) =>
-          c.title.toLowerCase().includes(kw) ||
-          (c.titleZh || '').toLowerCase().includes(kw) ||
-          String(c.id).toLowerCase().includes(kw),
-      );
-    }
-    return list;
-  }, [contests, platform, type, q]);
-
-  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const cur = Math.min(page, pages);
-  const pageItems = filtered.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE);
-  const goto = (n) => {
-    setPage(n);
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+export default function ContestsBrowser({ initialData, initialQuery }) {
+  const { query, queryKey, searchText, search, result, loading, error, retry, updateQuery } = usePagedQuery({
+    endpoint: '/api/contests',
+    initialData,
+    initialQuery,
+    normalize: normalizeContestQuery,
+    serialize: contestQueryString,
+  });
+  const { platform, type } = query;
+  const pages = result?.pages;
+  const cur = result?.page;
+  const returnPath = `/contests${queryKey ? `?${queryKey}` : ''}`;
+  const goto = (nextPage) => {
+    updateQuery({ page: nextPage });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
   };
 
   const groups = SITES.filter((s) => platform === 'all' || s.id === platform).map((s) => ({
@@ -69,6 +57,7 @@ export default function ContestsBrowser({ contests }) {
     <div className="space-y-4">
       <Link
         href="/contests/private"
+        prefetch={false}
         className="border-border bg-muted/40 hover:bg-accent/40 flex flex-wrap items-center gap-3 rounded-lg border border-dashed px-4 py-3 transition-colors"
       >
         <span className="bg-background text-muted-foreground grid size-9 shrink-0 place-items-center rounded-md">
@@ -91,13 +80,7 @@ export default function ContestsBrowser({ contests }) {
               key={t.id}
               type="button"
               aria-pressed={platform === t.id}
-              onClick={() => {
-                setPlatform(t.id);
-                setPage(1);
-                if (t.id !== 'all' && type !== 'all' && CONTEST_TYPES.find((x) => x.id === type)?.platform !== t.id) {
-                  setType('all');
-                }
-              }}
+              onClick={() => updateQuery({ platform: t.id })}
               className={`rounded-md px-3 py-1.5 transition-colors ${
                 platform === t.id ? 'bg-background text-foreground shadow-sm' : ''
               }`}
@@ -109,18 +92,16 @@ export default function ContestsBrowser({ contests }) {
         <div className="relative w-full sm:w-72">
           <Search className="text-muted-foreground pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2" />
           <Input
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setPage(1);
-            }}
+            value={searchText}
+            maxLength={200}
+            onChange={(event) => search(event.target.value)}
             placeholder="搜索比赛名称或编号…"
             aria-label="搜索比赛名称或编号"
             className="pl-8"
           />
         </div>
-        <Badge variant="secondary" className="shrink-0 tabular-nums sm:ml-auto">
-          {filtered.length} 场
+        <Badge variant="secondary" className="shrink-0 tabular-nums sm:ml-auto" aria-live="polite">
+          {loading ? '搜索中…' : error ? '— 场' : `${result.total} 场`}
         </Badge>
       </div>
 
@@ -130,10 +111,7 @@ export default function ContestsBrowser({ contests }) {
             type="button"
             title="全部类型"
             aria-pressed={type === 'all'}
-            onClick={() => {
-              setType('all');
-              setPage(1);
-            }}
+            onClick={() => updateQuery({ type: 'all' })}
             className={chip(type === 'all')}
           >
             全部类型
@@ -148,10 +126,7 @@ export default function ContestsBrowser({ contests }) {
                 type="button"
                 title={t.desc}
                 aria-pressed={type === t.id}
-                onClick={() => {
-                  setType(t.id);
-                  setPage(1);
-                }}
+                onClick={() => updateQuery({ type: t.id })}
                 className={chip(type === t.id)}
               >
                 {SHORT_LABEL[t.id] ?? t.label}
@@ -161,17 +136,29 @@ export default function ContestsBrowser({ contests }) {
         ))}
       </div>
 
-      <Card>
+      <Card aria-busy={loading}>
         <CardContent className="divide-y p-0">
-          {filtered.length === 0 && (
+          {!error && loading && (
+            <div role="status" className="text-muted-foreground p-8 text-center text-sm">
+              正在加载比赛…
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="text-destructive p-8 text-center text-sm">
+              {error === '返回数据格式异常' ? error : '比赛加载失败，请检查网络后重试'}{' '}
+              <Button variant="outline" size="sm" onClick={retry}>重试</Button>
+            </div>
+          )}
+          {result?.total === 0 && (
             <div className="text-muted-foreground p-8 text-center text-sm">没有匹配的比赛</div>
           )}
-          {pageItems.map((c) => (
+          {result?.items.map((c) => (
             // 固定列网格：平台 | 类型 | 编号 | 标题(弹性) | rated | 开始时间 | 题数
             // 每列定宽，三个平台、各种类型标签长度不同时各行仍纵向对齐
             <Link
               key={`${c.platform}/${c.id}`}
-              href={`/contests/${c.platform}/${encodeURIComponent(String(c.id))}`}
+              prefetch={false}
+              href={`/contests/${c.platform}/${encodeURIComponent(String(c.id))}?from=${encodeURIComponent(returnPath)}`}
               className="contest-row hover:bg-accent/40 grid items-center gap-x-3 px-4 py-3 transition-colors"
             >
               <PlatformBadge platform={c.platform} fixed />
@@ -205,7 +192,7 @@ export default function ContestsBrowser({ contests }) {
         </CardContent>
       </Card>
 
-      {pages > 1 && (
+      {!loading && !error && pages > 1 && (
         <div className="flex items-center justify-center gap-3">
           <Button variant="outline" disabled={cur <= 1} onClick={() => goto(cur - 1)}>
             上一页
@@ -219,7 +206,7 @@ export default function ContestsBrowser({ contests }) {
         </div>
       )}
 
-      {filtered.length > 0 && (
+      {result?.total > 0 && (
         <p className="text-muted-foreground text-center text-xs">
           历史比赛由 CI 每次运行回填 10 题，逐步补全全部赛次。
         </p>

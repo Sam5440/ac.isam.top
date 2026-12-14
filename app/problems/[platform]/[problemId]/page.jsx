@@ -19,7 +19,7 @@ import ProblemIde from '@/components/ide/ProblemIde';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { findProblemSummary, getAllContests, getAllProblems, getContest, getProblemWithReuse, getProblemsOfContest, platformOf } from '@/lib/data';
+import { findProblemSummary, getAllContests, getAllProblems, getContest, getContestNavigation, getProblemWithReuse, platformOf } from '@/lib/data';
 import { selectStaticProblems, staticLimit } from '@/lib/static-params.mjs';
 import { pairSegments } from '@/lib/statement-segments';
 import { tagZh } from '@/lib/tags';
@@ -69,31 +69,20 @@ export default async function ProblemPage({ params }) {
 
   const p = platformOf(platform);
   const contest = getContest(platform, prob.contestId);
-  const contestProblems = contest ? getProblemsOfContest(contest) : [];
-  // 客户端需要的轻量列表（切换条 / 侧栏 / 编译器）
-  const problemsList = contestProblems.map((x) => ({
-    id: x.id,
-    platform,
-    index: x.index,
-    title: x.title,
-    titleZh: x.titleZh ?? null,
-    difficulty: x.difficulty ?? null,
-    statementZhMd: Boolean(x.statementZhMd),
-    samples: x.samples ?? [],
-    timeLimitMs: x.timeLimitMs ?? null,
-    memoryLimitMb: x.memoryLimitMb ?? null,
-    url: x.url,
-  }));
-  const contestForClient = contest
-    ? { id: contest.id, platform, title: contest.title, titleZh: contest.titleZh ?? null, problemsList }
-    : null;
+  const problemsList = getContestNavigation(contest);
+  const contestForClient = problemsList.length > 1 ? { problemsList } : null;
 
   const segments = pairSegments(prob.statementMd, prob.statementZhMd);
 
   return (
-      <ProblemViewShell rail={<ProblemLetterRail contest={contestForClient} current={prob} />}>
+    <ProblemViewShell
+      motionGroup={contest ? `${platform}:${contest.id}` : null}
+      motionPosition={problemsList.findIndex((item) => item.id === prob.id)}
+      rail={contestForClient && <ProblemLetterRail contest={contestForClient} current={prob} />}
+    >
       {/* 题目页内嵌 IDE：完整复用 /ide（右半屏），自动建题目工作区与 Markdown 存档 */}
       <ProblemIde
+        problemData={prob}
         contest={contest ? { id: contest.id, title: contest.title, titleZh: contest.titleZh ?? null } : null}
         problem={{
           id: prob.id,
@@ -144,7 +133,7 @@ export default async function ProblemPage({ params }) {
 
       <div className="min-w-0 space-y-6">
         <ProblemTopBar contest={contestForClient} current={prob} />
-        <Card>
+        <Card data-problem-card="">
           <CardHeader>
               <div className="flex flex-wrap items-start gap-4">
                 <div className="bg-primary text-primary-foreground grid size-12 shrink-0 place-items-center rounded-lg text-xl font-bold">

@@ -10,7 +10,7 @@
  */
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -26,7 +26,7 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PRIVATE_PROMPT, PRIVATE_SHARE_NOTES, PRIVATE_USAGE } from '@/lib/private-guide.mjs';
 import { formatBytes } from '@/lib/private-vault.mjs';
 import { usePrivateVaultList } from '@/lib/private-store';
@@ -55,27 +55,35 @@ function CopyButton({ text, label = '复制' }) {
 
 function Collapsible({ title, description, icon: Icon, text, children }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
   return (
     <Card>
-      <CardHeader className="cursor-pointer select-none" onClick={() => setOpen((v) => !v)}>
+      <CardHeader>
         <div className="flex items-start gap-3">
-          <div className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-lg">
-            <Icon className="size-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <CardTitle className="flex items-center gap-2 text-base">
-              {title}
-              <ChevronDown className={`text-muted-foreground size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-            </CardTitle>
-            <CardDescription className="mt-1">{description}</CardDescription>
-          </div>
-          <div onClick={(e) => e.stopPropagation()}>
-            <CopyButton text={text} />
-          </div>
+          <button
+            type="button"
+            aria-label={title}
+            aria-expanded={open}
+            aria-controls={open ? panelId : undefined}
+            className="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-start gap-3 rounded-lg text-left select-none focus-visible:ring-2"
+            onClick={() => setOpen((current) => !current)}
+          >
+            <span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-lg max-sm:hidden">
+              <Icon className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+              <span className="flex items-center gap-2 text-base leading-tight font-semibold tracking-tight">
+                {title}
+                <ChevronDown className={`text-muted-foreground size-4 shrink-0 transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`} />
+              </span>
+              <span className="text-muted-foreground mt-1 block text-sm">{description}</span>
+            </span>
+          </button>
+          <CopyButton text={text} />
         </div>
       </CardHeader>
       {open ? (
-        <CardContent className="space-y-3">
+        <CardContent id={panelId} className="space-y-3 [overflow-wrap:anywhere]">
           <pre className="bg-muted/50 max-h-[28rem] overflow-auto rounded-lg border p-3 text-[11.5px] leading-5 whitespace-pre-wrap">
             {text}
           </pre>
@@ -170,24 +178,24 @@ export default function PrivateHub({ contests = [] }) {
                   >
                     {unlockedSet.has(c.id) ? <Unlock className="size-4" /> : <Lock className="size-4" />}
                   </span>
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-[1_1_11rem]">
                     <span className="block truncate text-sm font-medium">{c.label}</span>
                     <span className="text-muted-foreground block truncate font-mono text-[11px]">{c.id}</span>
                   </span>
-                  <Badge variant="outline" className="text-muted-foreground shrink-0 font-mono tabular-nums">
-                    {formatBytes(c.bytes)}
-                  </Badge>
-                  <span className="text-muted-foreground hidden shrink-0 text-xs tabular-nums sm:block">
-                    {formatDateTime(c.createdAt)}
-                  </span>
-                  <span className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs">
-                    {unlockedSet.has(c.id)
-                      ? '已解锁'
-                      : saved[c.id]
-                        ? `免密 ${unlockDaysLeft(saved[c.id])} 天`
-                        : '输入密码'}
-                    <ArrowRight className="size-3.5" />
-                  </span>
+                  <div className="text-muted-foreground ml-auto flex flex-wrap items-center justify-end gap-3 text-xs">
+                    <Badge variant="outline" className="text-muted-foreground font-mono tabular-nums">
+                      {formatBytes(c.bytes)}
+                    </Badge>
+                    <span className="hidden tabular-nums sm:block">{formatDateTime(c.createdAt)}</span>
+                    <span className="inline-flex items-center gap-1">
+                      {unlockedSet.has(c.id)
+                        ? '已解锁'
+                        : saved[c.id]
+                          ? `免密 ${unlockDaysLeft(saved[c.id])} 天`
+                          : '输入密码'}
+                      <ArrowRight className="size-3.5" />
+                    </span>
+                  </div>
                 </Link>
               ))}
             </CardContent>

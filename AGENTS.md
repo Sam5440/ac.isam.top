@@ -1,43 +1,34 @@
 # AGENTS.md —— Agent 开发指南
 
-> 本文件面向在此仓库工作的 AI Agent（与人）。目标是让任何 Agent 在 5 分钟内建立正确的
-> 心智模型、避开已知陷阱、用与仓库一致的风格完成修改。改完代码后如果学到新东西，
-> **请回写更新本文件**。
->
-> **【强制规范】功能变更同步更新使用教程**：每次新增功能、调整页面交互、修改设置项或改变 UI 布局后，**必须同步更新 [`docs/GUIDE.md`](docs/GUIDE.md) 与站内教程数据 [`lib/guide-docs.js`](lib/guide-docs.js)**（对应 `/guide` 与 `/guide/[slug]`）；如涉及界面或交互变化，需启动本地服务并运行 `node scripts/capture-guide.mjs` 重新截取最新细节图至 `docs/images/guide/` 与 `public/images/guide/`。
+先读 §1–2 和 §4–5，按改动模块查 §3、§6–7。发现新的项目约束时同步更新本文。
+
+**教程同步要求**：功能、交互、设置或布局变更必须同步更新 [`docs/GUIDE.md`](docs/GUIDE.md) 与 [`lib/guide-docs.js`](lib/guide-docs.js)（`/guide` 和 `/guide/[slug]`）。界面或交互改变时，在本地启动服务，运行 `node scripts/capture-guide.mjs`，核对 `docs/images/guide/` 和 `public/images/guide/` 两份相关截图。非默认端口用 `BASE_URL` 指定。
 
 ## 1. 项目速览
 
-**AC 题库**：AtCoder / Codeforces / Codeforces Gyms / 牛客竞赛题目的自动抓取中文题库。
+**AC 题库**自动抓取 AtCoder、Codeforces、Codeforces Gyms、牛客竞赛、洛谷五个平台的题目。
 生产站点 <https://ac.yslsy.top>，仓库 <https://github.com/Sam5440/ac.isam.top>，
 Next.js 15 App Router + React 19 + Tailwind 4 + Node 22，部署 Vercel。
 
-**核心架构一句话**：没有后端数据库——抓取脚本把数据写成 JSON 提交进仓库（`data/`），
-Next.js 构建期直接读文件渲染（SSG/ISR），客户端功能（翻译/编译器/IDE/AI 对话）全部
-跑在浏览器里，AI 接口经站内 `/api/*` 转发。
+`scripts/` 抓取并生成 `data/` 下的 JSON。Next.js 页面与 API 读取随部署发布的文件，无后端数据库。IDE、编译器和个人记录在浏览器中运行，翻译与 AI 可经站内 API 转发。
 
-三个心智模型必须先建立：
-
-1. **数据是构建期事实**：页面引用的 `data/*.json` 由脚本生成并随 CI 提交。本地构建会
-   重写 `data/index.json`——**提交前必须 `git checkout -- data/index.json` 还原**，
-   否则会把本地无关快照推上去。
-2. **SW 源码是字符串**：`lib/pwa/sw-source.js` 把整个 Service Worker 作为**外层模板
-   字面量**导出，构建期注入版本号后预渲染为 `/sw.js`。因此 **SW 代码里禁止出现
-   反引号/模板字符串**（会提前终止外层字面量），改完必须验证：
-   `node --check lib/pwa/sw-source.js && node -e "new Function(require('lib/pwa/sw-source.js').SW_SOURCE)"`。
-3. **每次 push = 一次生产部署**：main 分支即生产。`X-AC-Build`（= commit SHA）随部署
-   变化，SW 版本门卫（见 §6）自动处理用户侧旧缓存——**不需要**任何「让用户清缓存」的
-   手工步骤。
+1. 开工前运行 `git status -sb`，检查工作树和暂存区。两种构建和 `npm run index` 都会写 `data/index.json`。若已有改动，用隔离副本构建，避免覆盖原文件。
+2. `lib/pwa/sw-source.js` 用外层模板字符串导出 Service Worker。内部禁用反引号，修改后运行 §2 的两条 SW 检查和 §3.4 的回归。
+3. `main` 是生产分支。部署后 SW 对照 `X-AC-Build` 处理旧页面缓存，详见 §3.4。
 
 ## 2. 命令速查
 
 ```bash
-npm run dev            # 开发服务器 http://localhost:3000
-npm run build          # 完整构建（含索引重建 + 编译器运行时下载 ~150MB）
-npm run build:fast     # AC_SKIP_SSG=1 的快速构建（日常验证用这个）
-npm test               # node --test test/*.test.mjs
-npm run fetch:init     # 初始化数据（各平台最新 10 场）
-npm run fetch:ci       # 与 CI 相同参数的增量抓取
+npm ci                 # 全新检出时按锁文件安装，Node 22.x（.nvmrc）
+npm run dev            # predev 校验或下载 C++ 运行时，再启动 http://localhost:3000
+npm run build          # 重建索引，检查或下载编译器运行时，执行 next build
+npm run build:fast     # 同样重建索引并检查运行时，跳过公开题目和比赛详情的批量预渲染
+npm run start          # 启动已构建的站点
+npm test               # node --test "test/*.test.mjs"，浏览器检查另跑（§4）
+
+# 以下命令会写数据或下载资源。使用已有快照开发时无需抓取。
+npm run fetch:init     # ABC 10 / ARC 5 / AGC 5 / CF 10 / 牛客 10 场
+npm run fetch:ci       # 本地增量预设，实际定时参数见 .github/workflows/fetch.yml
 npm run translate      # 只补 AI 翻译
 npm run index          # 只重建 data/index.json
 npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，幂等；加 --dry-run 只报告）
@@ -47,13 +38,10 @@ npm run ext:pack:store # 生成符合 Edge Add-ons 商店规范的生产包与�
 
 # 私有化平台（加密题面，见 §3.6b）
 node scripts/private-vault.mjs list                      # 已入库场次与密文体积
-node scripts/private-vault.mjs verify --password '<密码>' # 校验能否解密、题目数
-node scripts/private-vault.mjs pack --from-html book.html --id my-contest \
-  --label "我的比赛 · 正式赛" --title "我的比赛"          # 加密入库
-node scripts/private-vault.mjs remove --id my-contest      # 删场（连索引一起）
+node scripts/private-vault.mjs verify                    # 校验结构，提供 VAULT_PASSWORD 时也校验解密
 ```
 
-cf-gyms 独立管线（与主 `fetch.mjs` 完全分离）：
+cf-gyms 有独立工作流，`fetch.mjs` 尾阶段也会调用题面回填：
 
 ```bash
 node scripts/fetch-cf-gyms.mjs                # 增量（列表前3页新赛+ID补扫+题面，38min 预算）
@@ -64,7 +52,7 @@ node scripts/fetch-cf-gyms.mjs --mode problems --title-match 'icpc|ccpc' --since
 node scripts/fetch-cf-gyms.mjs --mode attachments --shard 1/3 --minutes 110  # 整场题册 PDF 拆分
 ```
 
-验证 SW 改动（两条都必须过）：
+验证 SW 改动（两条都必须通过）：
 
 ```bash
 node --check lib/pwa/sw-source.js
@@ -77,10 +65,10 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 | 路由 | 类型 | 内容 | 关键组件 |
 | --- | --- | --- | --- |
-| `/` | 静态 | 统计 + 最新比赛（类型由设置过滤） | `RecentContests` |
-| `/problems` | 静态 | 题库浏览，服务端分页 | `ProblemsBrowser` |
-| `/problems/[platform]/[problemId]` | 按需 SSG | 题目详情（含底部原站完整网页内嵌与提交） | `ProblemViewShell`、`ProblemStatementViewer`、`OriginPanel`、`AiFab`、`ProblemCompiler` |
-| `/contests` | 静态 | 比赛列表（类型/站点筛选，50条/页） | `ContestsBrowser` |
+| `/` | 静态 | 可配置仪表盘，个人记录来自本机 | `getHomeData`、`HomeDashboard` |
+| `/problems`、`/api/problems` | 静态首屏 + 动态查询 | 平台、难度、关键词筛选，每页 50 题 | `ProblemsBrowser`、`lib/problem-query.mjs` |
+| `/problems/[platform]/[problemId]` | 按需 SSG | 题目详情（含底部原站完整网页内嵌与提交） | `ProblemViewShell`、`ProblemStatementViewer`、`OriginPanel`、`AiFab`、`ProblemIde` |
+| `/contests` | 静态首屏 + 动态查询 | 比赛列表（类型/站点筛选、关键词搜索，50条/页；筛选项在 URL 中） | `ContestsBrowser`、`lib/contest-query.mjs` |
 | `/contests/[platform]/[contestId]` | 按需 SSG | 比赛详情 + 题目清单 | `ContestDetailsView` |
 | `/contests/private` | 静态 | 私有化平台入口（加密场次 + 添加提示词 + 加密用法） | `PrivateHub` |
 | `/contests/private/[contestId]` | SSG | 私有化比赛：输密码解锁后的题目清单 | `PrivateContestView`、`VaultUnlock` |
@@ -145,11 +133,11 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 ### 3.2 服务端数据层
 
-- `lib/data.js`：唯一数据入口。`getIndex()`（index.json 全量）/ `getAllContests()` /
-  `getProblem(platform, id)` / `getProblemsOfContest()` / `findProblemSummary()`。
-  顶层模块级缓存，进程内只读一次。
-- `data/index.json`：`{ generatedAt, stats, recentContests, recentProblems, problems }`。
-  `stats.byPlatform` 是四平台规模的权威数字。
+- 公开题的切题条使用 `getContestNavigation`，从同一份摘要索引按平台与题号取数据，避免逐题读取整场题面。当前题的 `getProblemWithReuse` 结果也传给 `ProblemIde`，仅当平台和题号匹配时复用。
+- `lib/data.js` 按需读完整题面，`lib/problem-index.js` 读取 `data/index.json`。题库首屏与 API 共用 `queryProblems`。比赛首屏与 API 直接使用 `lib/contest-data.mjs` 的 `getContestPage`，避免函数包追踪全部题面。索引和各平台 `contests.json` 按 `mtimeMs:size` 缓存，比赛排序也按快照复用，不要原地修改缓存数组。
+- 两个列表通过 `components/usePagedQuery.js` 统一处理 URL、取消请求与重试。只有键入关键词时防抖，原始输入与规范化查询键分离，相同键不得中断在途请求。页码钳制只替换当前历史条目。
+- 同页点击顶栏「题库」或「比赛」时，Next.js 不会重新挂载列表，也不会触发 `popstate`。`SiteHeader` 的 `onNavigate` 通过 `resetCurrentList` 让已挂载的列表清空筛选并保留后退记录。回归见 `e2e/site-shell.js`。
+- `scripts/build-index.mjs` 按 `lib/platforms.js` 的 `PLATFORMS` 汇总五个平台。`stats.byPlatform` 记录规模，`problems` 是全量摘要。`recentProblems` 按比赛时间排序，`recentFetchedProblems` 按抓取时间排序，最多 200 条。后者缺失时回退扫描题面，空数组表示没有记录。两条路径共用 `lib/recent-problems.mjs`，重建用 `npm run index`。
 - 题目记录字段：`id/platform/index/title/titleZh/statementMd/statementZhMd/samples/
   timeLimitMs/memoryLimitMb/tags/difficulty/translateModel/reuseOf?`，以及样例说明
   译文的题级元数据 `noteTranslatedAt/noteTranslateModel`。
@@ -163,10 +151,16 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
   `lib/data.js` 的 `getProblemWithReuse()`，题目页、单题 API 和模拟赛核验共用此入口。
 - `outputFileTracingIncludes`（next.config.mjs）按路由声明 data 文件依赖——**新增读
   data 的路由必须同步加**，否则 Vercel 函数里缺文件。
+- `data/metadata.json` 在构建期由 `scripts/build-index.mjs` 从索引摘要生成。题目与比赛
+  详情路由明确保留按需题面文件；schema v1 的动态模拟赛核验回退需要逐题文件。Next.js
+  将部分静态预渲染路由的 trace 合并，因此不能把静态 HTML/JSON 路由 `.nft.json` 的题面数
+  当成部署函数依赖；以实际预渲染 `.html`/`.body` 为产物边界。动态的 schema v2 模拟赛 API
+  必须只追踪摘要。两种构建末尾都执行 `scripts/check-build-traces.mjs`，纯函数回归在
+  `test/build-trace-check.test.mjs`；修改 `outputFileTracingIncludes` 时同时检查实际部署路由。
 
 ### 3.3 客户端状态与设置（最大的一致性约束）
 
-全部设置单键存储于 `localStorage['stmt-settings-v1']`，由
+主设置存储于 `localStorage['stmt-settings-v1']`，由
 `components/settings.jsx` 统一管理：
 
 - `DEFAULT_SETTINGS`（~L69）是唯一事实来源；读取时经**逐字段迁移/归一化**（旧键
@@ -183,9 +177,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
   译文经 `renderRich(..., { translation: true })` 标记纯文本，代码、公式、图像与来源
   标签不会被样式覆盖；样式测试在 `test/translation-style.test.mjs`，浏览器回归在
   `e2e/translation-style.js`。
-- 设置导出/导入：`lib/settings-io.js` 列举全部「设置类」键——**新增 localStorage 键
-  时同步登记**，并决定它属于「设置」（进导出）还是「数据」（不进，如 IndexedDB 翻译
-  缓存、对话记录、代码草稿）。
+- 设置导出/导入由 `lib/settings-io.js` 管理。新增 localStorage 键时区分设置和设备数据，只有 `SETTING_KEYS` 中的设置参与导出。导出内容可能含 AI 配置，测试使用模拟存储，不把真实备份放进仓库或日志。
 - 键位规划（勿新增前缀冲突）：
   - `stmt-settings-v1` 全部站点设置 / `stmt-custom-themes-v1` 自定义主题
   - `ysc-cp-settings-v1` 编译器偏好 / `ysc-cp-draft-<problem>-<lang>` 代码草稿
@@ -196,7 +188,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
   - IndexedDB：MT 翻译缓存（`lib/zh-store.js`）、编译运行时（Cache API）
 - 主题：`lib/themes.js` 模板主题 + `<html>` 上 `data-theme`/`dark`/`eink` 类。首帧防
   闪白靠 `app/layout.jsx` 的 `THEME_BOOTSTRAP` 内联脚本（服务端生成）——改主题机制时
-  两侧必须同步。
+  两侧必须同步。`SettingsProvider` 读取本机配置后才能同步主题和自定义 CSS，手动模式不写 IDE 配色。全局设置只从 `lib/home-config.mjs` 引入首页校验，避免通过 `lib/home-layout.mjs` 把 HTML 解析器带入所有页面。
 
 模拟赛定义、总计时、每题用时与完成状态保存在 `ac-simulator-contests-v1`，
 `useSimContest` 在详情和专属题面之间同步。分享链接的 `#data=` 只携带比赛定义，
@@ -213,10 +205,10 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 `sourceIndex` 始终是题单原始下标，题目链接/计时键/编译器草稿都不随排序改变；缺少
 原比赛时间或难度评级的题恒排最后。`/api/simulator/problems` 返回 `startTime`
 （该路由的 `outputFileTracingIncludes` 必须包含 `./data/*/contests.json`）。
-模拟赛编译器按题单序号选题，草稿与自定义样例按 `platform:id` 存储。端到端回归为
+模拟赛编译器按题单序号选题，草稿与自定义样例按 `platform:id` 存储。`problems/layout.jsx` 中的 `SimulatorProblemSession` 按比赛常驻，共享核验结果和当前题面。整批链接用 `simContestLinks` 编码一次。切题或退出时先按原键保存待写入内容。端到端回归为
 `node e2e/simulator-flow.js`（可设 `BASE_URL`），纯逻辑测试在 `test/sim-contest.test.mjs`。
 
-首页布局（`/settings#home`）同样只用主设置键。`homeLayoutMode` 为 `visual` / `html`；`homeWidgets` 是按优先级排列的 `{ id, type, params, w, h }` 实例数组，可重复类型，不存坐标；`homeLayout` 独立保留高级 HTML 与 12 套预设，可视化模式另有 10 套 `VISUAL_HOME_PRESETS`。编辑只改草稿，保存才写入两份内容和启用模式。读取与导入都走 `lib/home-grid.mjs` 的 `normalizeHomeConfig`：无显式模式时，非经典的合法旧 HTML（含空字符串）继续用 HTML；无旧自定义内容则用经典四组件。空组件数组是有效布局。
+首页布局（`/settings#home`）只用主设置键，点击「保存布局」才写入模式 `homeLayoutMode`、可视组件 `homeWidgets` 和高级 HTML `homeLayout`。组件按优先级排列为 `{ id, type, params, w, h }`，可重复类型，不存坐标。读取与导入都走 `lib/home-grid.mjs` 的 `normalizeHomeConfig`。无显式模式时，非经典的合法旧 HTML（含空字符串）继续用 HTML。无旧自定义内容则用 `DEFAULT_WIDGETS` 的五个组件。空数组是有效布局。
 
 编辑画布用 `packWidgets`（行优先找首个能容纳整个矩形的空位），首页则用 `packMasonry` 按实际内容高度放入当前较短列；窄屏只收拢显示列数，不改存储尺寸。新增可视组件时同步登记 `CATALOG` 的参数白名单、编辑器图标及首页 `WidgetNode` 映射。设置页下方的 `HomeLivePreview` 通过 `/api/home` 取构建期首页数据，并把当前草稿传给同一个 `HomeDashboard` 渲染，不能再用无数据的示意图代替；HTML 仍经过 `parseHomeLayout`。浏览器回归：`node e2e/home-layout-visual.js`、`node e2e/home-widget-grid.js` 与 `node e2e/home-presets-visual.js`（可设 `BASE_URL`）。
 
@@ -261,9 +253,10 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 其它 SW 要点：RSC 离线未命中 307 回整页导航（绝不能把 503 HTML 当 flight 载荷）；
 `pruneAssets` 用 `asset_refs__` 保护仍在被引用的 chunk；`activate` 不删
-`compiler-runtime-v1`（用户手动下载的运行时）。**遗留缺口**：`compiler-runtime-v1`
-里的 wasm bridge/worker 会被旧版 SW 缓存，且版本握手尚未实现——升级 bridge/worker
-后要让用户清掉该桶重新下载运行时（改 SW 前先确认是否涉及）。
+`compiler-runtime-v1`（用户手动下载的运行时）。编译器 worker 与 `/compiler-js/*` 依赖
+使用 `<meta name="ac-build">` 的 BUILD_ID 版本查询串；SW 预取键、主线程 Worker URL、
+C++ 的 bridge/shared 必须同版本，离线依赖固定 `ac-runtime` 桶里的精确 URL。不改变桶名，
+保留已缓存的旧 worker 以服务旧页面；更新 WASM 时按 §3.6 的显式运行时下载策略另行处理。
 
 ### 3.5 题面渲染链
 
@@ -308,6 +301,13 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 
 ### 3.6 编译器与 IDE
 
+- 同一入口内新运行先终止旧 Worker，旧回调不得更新新任务。独立 IDE 的右侧样例对拍与底部终端是两个独立运行通道：各自持有 C++/Python Worker、状态、输入回调和错误展示，可以并行；样例重跑/停止不得终止终端，终端重跑/停止不得终止样例。`lib/task-scheduler.mjs` 按 channel/lane 统一取消、超时、重试与清理，后台补全和自动检查不得抢占前台任务。运行 `node --test test/task-scheduler.test.mjs test/compiler-worker-client.test.mjs`、`node e2e/compiler-restart.js` 和 `node e2e/compiler-parallel.js` 验证取消、并行隔离、重启与真实 C++ 输出。
+
+- `ProblemNavigation` 在根布局跟踪已经显示的题目，`ProblemViewShell` 传入 `motionGroup` 与显示顺序 `motionPosition`。切题只对 `[data-problem-card]` 播放动效，禁止移动整个页面、固定竖条、计时器或 IDE。返回上级只淡入 `main`，不要覆盖浏览器滚动恢复。减少动态效果和墨水屏跳过动效。
+- `ProblemIdeHost` 跨题保留 Monaco，注册、分栏尺寸和退出清理要在绘制前完成。`#compiler-dock-root` 为空时不占宽度，只有手动开合才需要过渡。切换文件和卸载要写回正在防抖的草稿。
+- 模拟赛的 `CompilerDock` 首次展开才挂载 Monaco 和检查运行时，收起后保留实例。手机初始收起不写回 `panelOpen`。`CompilerDock` 自己注册代码读取器，普通 IDE 由 `CodeEditor` 注册。题目相关的代码读取传入 `platform:id` 校验绑定，避免手动跨题切换时读错代码。
+- IDE 工作区破坏性文件操作统一经过 `lib/ide-save-queue.mjs` 按路径串行写入。重命名/移动/删除必须先写入在途草稿并在持久化失败时取消结构操作；Monaco / Markdown 编辑器须对受影响路径设只读，避免异步刷新与编辑交错。`lib/ide-file-operations.mjs` 保留目录树共享读取与原子冲突检查；回归使用 `node e2e/ide-file-operations.js`。
+- `createIdeProblemLoader` 只缓存最近 32 条公开题，私有题永不缓存；在途同键合并、页面显式题面优先。改容量、迟到请求处理或 IDE 题面加载时运行 `node --test test/ide-problem.test.mjs`。
 - `components/compiler/CompilerDock.jsx`：题目页悬浮台。运行时 C++ 走
   `/compiler/*`（构建期下载，`scripts/fetch-runtime.mjs`），Python 走 Pyodide CDN。
 - `lib/compiler/*` 全是**纯模块**（window 缺失时降级），`node --test` 直接可测——
@@ -330,7 +330,7 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   Python worker 必须是 **module worker**，别改成经典 worker。
 - **编辑器只有一个实现**：题目页 IDE（`ProblemIde` → `IdePage`）、模拟赛题目页
   `CompilerDock` 与 `/ide` 都用
-  `components/compiler/CodeEditor.jsx`（Monaco 0.57），补全/签名/hover/格式化/AI
+  `components/compiler/CodeEditor.jsx`（Monaco 0.58），补全/签名/hover/格式化/AI
   ghost 全在这一个文件里注册；两处要一致的行为改这里，别在 IDE 侧另写一份。
 - **补全的数据层在 `lib/compiler/completions.js`**（纯表 + 纯函数，可单测）。
   成员访问（`.` / `->`）的静态表**按接收者类型过滤**：`CPP_CONTAINER_MEMBERS`
@@ -417,7 +417,7 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 1. **worker 没有 `localStorage`**：会话落盘由 `persist` 消息回到主线程写
    `lib/chat-store.js` 并派发 `ysc-chat-saved`（IDE 镜像 `workspace.json` 依赖它）；
 2. **worker 没有 Monaco**：`system` 提示词（`lib/chat-context.mjs`）必须在主线程
-   用 `getCurrentCode()` 构建后随 `send` 消息传入；
+   用 `getCurrentCode(problemKey)` 构建后随 `send` 消息传入；
 3. **worker 里不嵌套 wasm worker**：Agent 沙盒经 `sandbox-run` RPC 回到主线程执行
    （`runAgentSandbox` 依赖 `cp-settings` 的 localStorage 与 `/compiler-js/*`）。
 `Worker` 不可用或脚本加载失败时，`chat-worker-client` 自动改用同一份编排逻辑
@@ -499,15 +499,15 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   两侧的同一道闸：坏 format、重复题 id、空 `statementMd`、`statementPdf` 一律拒绝。
 - **入库**：`node scripts/private-vault.mjs pack --from-html <题册> --id <id>`（解析
   `<article class="problem">` 题册，图片压到 ≤1100px webp）或 `--from-json <载荷>`；
-  密码来源 `--password` > `VAULT_PASSWORD` > 交互输入。`list` / `verify [--password]`
-  分别查看与校验。**密码绝不写进仓库**（忘记 = 该场无法恢复）。
+  打包可交互输入密码，自动校验可通过 `VAULT_PASSWORD` 注入。避免把密码写入命令历史、日志或仓库。
 - **前端**：`/contests/private` 是入口（场次列表 + 「添加提示词」+「加密脚本用法」，
   文案在 `lib/private-guide.mjs`，别在组件里另写一份）；`/contests/private/<id>` 解锁
   后看题单，`/contests/private/<id>/problems/<题号>` 渲染题面。密文由
   `/private/vault/<id>.json` 提供（`force-static` + CDN 缓存；不放 `/api` 下是为了让
   SW 页面缓存覆盖，离线也能解锁已下载过的场次）。
-- **明文只活在内存在**（`lib/private-store.js`）：解密结果（题名/题面/样例/图片）永远
+- **明文只在内存中**（`lib/private-store.js`）：解密结果（题名/题面/样例/图片）永远
   不进 localStorage / sessionStorage / IndexedDB。**任何新入口都要守住这条**。
+- 私有题的 `ideWorkspacePlan` 只创建 `private-<比赛编号>/<题号>.cpp|.py`，首次创建可读取旧目录同题代码。禁止自动生成 `.md`、持久化样例和绑定清单，禁止向单题 API 请求或自动附带到 AI 对话。旧文件由用户管理。
 - **免密 30 天与带密码链接**（2026-11-28，用户显式要求的便利功能，覆盖旧版「密码一律
   不落盘」）：密码在用户勾选「记住 30 天」或打开带密码链接时写进
   `localStorage['ac-private-unlock-v1']`（`lib/private-unlock-store.js`，数据类键，
@@ -528,7 +528,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   的 `problemData` → `IdePage` 的 `problemOverride` 直接把已解密对象塞进
   `problemCache`，自动建工作区/样例绑定都复用同一份。
 - **不要**把 `private` 加进 `lib/platforms.js` 的 `PLATFORMS`（那是抓取管线 + 全量
-  索引的权威四平台口径，会去遍历不存在的明文目录）；展示层用 `ALL_PLATFORMS` /
+  索引的五平台口径，会去遍历不存在的明文目录）；展示层用 `ALL_PLATFORMS` /
   `platformOf()`。新增读 `data/private/**` 的路由时同步补
   `next.config.mjs` 的 `outputFileTracingIncludes`。
 - 题面分段（`lib/statement-segments.js`）：中英块数不等时先剔除「纯图片块」再配对
@@ -562,6 +562,11 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 
 ### 3.8 抓取管线（scripts/）
 
+- 批处理共享 `scripts/lib/util.mjs` 导出的 `pLimit`（实现位于 `lib/task-queue.mjs`）：
+  并发数必须是正安全整数，FIFO 入/出队 O(1)，同步返回、同步异常与异步拒绝都会
+  释放名额。围栏散文补译在每题任务名额内串行，不能在同一限流池中嵌套排队造成死锁。
+  HTTP 非成功响应应取消未读 body；4xx（除 429）不重试，失败重试耗尽立即返回。纯逻辑
+  回归位于 `test/task-queue.test.mjs`、`test/http-get.test.mjs` 与 `test/fence-translate.test.mjs`。
 - `fetch.mjs` 主管道：`updateClistSnapshot()`（Clist 前 30 天～后 60 天，分页写
   `data/clist.json`，失败保留旧快照）→ `runAtCoder()` / `runCodeforces()`（Playwright 过 CF）/
   `runNowcoder()` → `collectProblems()` → `runTranslate()` → **`runGymPhase()`** →
@@ -654,14 +659,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   Cloudflare Turnstile 拦住且不会自过。
 - `scripts/lib/ci-log.mjs` 写 `data/ci-log.json`，`/ci` 页与 `CiDashboard` 消费——
   改字段两边同步。`aiCalls` 是请求粒度（含探活和重试），未知用量保留 null。`archive-logs.yml` 归档已结束作业的文本输出到 `ci-logs:jobs/<jobId>.log`，新增业务工作流时同步加入监听名单。日志路由优先匿名读文件；`CI_LOG_READ_TOKEN` 仅用于旧日志回退，签名跳转不能携带 Authorization。
-- **三工作流调度**：`ci.yml`（push/PR）= `npm test` + 完整 build；`fetch.yml` 每小时
-  （cron `23 * * * *`，timeout 65min，装 poppler-utils）跑主管道，**push 失败自动
-  `git pull --rebase --autostash` 重试 ×3**（checkout 与 push 窗口内撞上人工 push 的
-  解药）；`fetch-cf-gyms.yml` 每日 20:47 UTC（北京 04:47），装 poppler-utils（PDF
-  取字），提交后跑 `--mode verify`，有缺漏退出码 1 让 job 变红（数据已落地，缺口下轮
-  自动补）。GitHub Secrets：`TRANSLATE_BASE_URL/API_KEY/MODEL`、`CLIST_API_KEY`
-  （仅 CI 抓快照，Vercel 不需要），可选 `CF_HANDLE/CF_PASSWORD`（受限 gym 登录兜底，
-  fetch.yml 也读）；Vercel 侧 `AI_PROXY_ALLOWED_HOSTS`。
+- `.github/workflows/` 有六个工作流。`fetch.yml` 每小时运行主管道，`fetch-cf-gyms.yml`、`fetch-luogu.yml` 和 `nowcoder-history.yml` 每日补库。Gym 的两项 `verify` 设有 `continue-on-error: true`，需要查看报告确认缺漏。另有 `ci.yml` 验证代码（§5）和 `archive-logs.yml` 归档日志。参数以各工作流为准。
 - **data/ 纪律**：入库 = `index.json` / `ci-log.json` / `clist.json`（CI 比赛日程快照）/ `cf-gyms/sweep-state.json`
   （ID 补扫游标，CI 续扫依赖）/ 各平台 `contests.json` + `problems/`；**不入库、绝不
   `git add -f`** = `data.zip`、机器本地状态（`.attempts.json` / `.backfill-state.json`
@@ -721,53 +719,21 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 
 ## 4. 测试约定
 
-- 框架：`node:test` + `node:assert/strict`，文件 `test/*.test.mjs`。
-- **只测纯函数**：被测模块必须无 window/网络副作用——现有模式是「注入」：
-  `lib/chat-store.js`、`lib/compiler/cp-settings.js` 等接受注入的 storage 对象。
-  新逻辑照此拆分（逻辑进 lib 纯模块，组件只做 UI）。
-- 命名风格：中文用例描述（如 `test('normalizeAssign: 补默认值（off/false/null/auto）')`），
-  一个文件覆盖一个模块。
-- SW 源码有两条守卫测试（可解析为 JS / 不含反引号），改 SW 时若新增结构约束，
-  优先加成测试而不是口头约定。
-- **测试发现三守卫**（`test/guard-test-discovery.test.mjs`，历史事故防复发）：①
-  package.json 的 test 脚本必须是带通配的显式 glob（禁裸 `node --test` 与目录参数——
-  裸命令会把 E2E 脚本当单测跑）；② 全仓类测试命名文件只许在 `test/`；③ `test/` 内
-  必须 `.test.mjs`。新建 E2E/脚本时文件名不得含 test/spec 字样。
-- 注意：全新 clone 未 `npm install` 时 `render-format`/`img-dedup`/
-  `security-and-query` 三个测试会因缺 `parse5` 失败——这是存量现象，不是你的改动
-  引起的。
+- 用 `node:test` 和 `node:assert/strict`。中文描述用例，按模块放在 `test/*.test.mjs`。先跑相关文件（如 `node --test test/recent-problems.test.mjs`），再跑 `npm test`。
+- 优先测纯逻辑。涉及存储、文件或网络时用注入或内存模拟，参见 `test/settings-io.test.mjs`、`test/recent-problems.test.mjs` 和 `test/ai-proxy.test.mjs`。
+- 保留 `package.json` 中的显式 glob。裸 `node --test` 会误收脚本，`e2e/` 下不要使用 `.test.*`、`.spec.*` 等测试后缀，详见 `test/guard-test-discovery.test.mjs`。
+- Playwright 单独运行。先启动本地服务，按改动选跑 `node e2e/problems-browser.js`（题库）或 `node e2e/mobile-layout.js`（移动端）。两者默认访问 `http://127.0.0.1:3000`，可用 `BASE_URL` 指定本地端口。
+- 比赛分页/查询改动运行 `node e2e/contests-browser.js`；浏览历史交互改动运行 `node e2e/history-browser.js`；二者也支持 `BASE_URL`。
+- `node e2e/compiler-motion.js` 覆盖题面 IDE 与模拟赛编译器的宽度恢复、横竖屏、键盘和减少动态效果。`node e2e/ide-ci.js` 用当前快照复核 IDE 底部 CI 面板。两者支持 `BASE_URL`。
+- `node e2e/problem-motion.js` 检查方向、慢请求、长题单和返回动效。`node e2e/problem-ide-switch.js` 与 `node e2e/sim-switch-motion.js` 检查编辑器实例、首帧宽度、请求和草稿。`node e2e/private-switch.js` 使用纯虚构密文验证切题与存储隔离。均用 `BASE_URL` 指向本地生产构建。
+- `node e2e/site-shell.js` 检查主题引导、IDE 配色联动、预取和导航进度。`node e2e/contest-mobile.js` 检查模拟赛管理、长别名和私有化说明键盘操作。用 `BASE_URL` 指向本地生产构建。
 
 ## 5. 提交与部署约定
 
-- 提交信息：中文，conventional 前缀 + scope，如
-  `fix(pwa): ...` / `feat(cf-gyms): ...` / `perf: ...` / `fix: 审查修复批量（PWA 离线/编译器/抓取管线/安全加固）`。
-  数据 CI 自动提交形如 `data: fetch & translate <UTC时间> [skip ci]`，不要模仿或干预。
-- main 即生产：直接 push main = 直接部署 Vercel。没有 PR 流程，因此**push 前本地必须
-  `npm run build:fast` + `npm test`**。
-- **Vercel 是否构建由 `vercel.json` 的 `ignoreCommand` 决定（唯一事实来源）**：数据 CI
-  提交带 `[skip ci]` 只是为了让 GitHub Actions 别重复跑 `npm test` + build，**绝不能让它
-  顺带跳过 Vercel 构建**——数据是构建期事实，跳过构建 = 站点永远停在旧快照。当前
-  `ignoreCommand` 仅在提交标题含 `[vercel skip]` 时跳过；线上面板的同名字段已被它覆盖，
-  别再在面板里加基于 `[skip ci]` 的规则（2026-11-16 事故，见 §6 第 16 条）。
-  `vercel.json` 只存在于 main，因此日志归档用的孤儿分支 `ci-logs`（只有 `jobs/*.log`，
-  没有 `package.json`）拿不到这条规则——它靠①main 的
-  `git.deploymentEnabled.ci-logs = false`、②分支自带的
-  `vercel.json`（`ignoreCommand: "exit 0"`，由 `archive-logs.yml` 每次写入）两层跳过构建
-  （2026-11-23 修复，见 §6 第 24 条）。**今后再新增「纯数据/日志分支」必须照此处理。**
-- push 前 `git status` 检查三类意外改动：
-  1. `data/index.json`（本地构建重写）→ 还原；
-  2. `package-lock.json`（`npm install` 顺带重排）→ 还原；
-  3. ~~**Windows 专属**：`data/cf-gyms/problems/*?*.json` 两个文件名含 `?` 的文件~~
-     **已于 2026-11-17 根治**：那两个文件是 gym 题面链接把 `?statementsLocale=ru|en`
-     当题号落盘的产物（见 §6 第 17 条）。现在 id/文件名统一走 `lib/problem-id.mjs`
-     （剥查询串 + 剔 Windows 非法字符 + 排除保留设备名），仓库内已无非法文件名，
-     这条「在 Windows 上假装 deleted、绝不提交删除」的特例随之失效。
-     仍在生效的纪律：**绝不 `git add -A`**，务必逐条 `git add <path>` 审查。
-- 本地 push 前先 `git fetch && git rebase origin/main`；撞上 CI data 提交且
-  `data/index.json` 冲突时，正解是**基于合并后的平台数据重跑
-  `node scripts/build-index.mjs` 再 add**，不要只保留一边（两边都是各自快照，
-  重建才是合流）。脚本侧写 JSON 一律走 `scripts/lib/util.mjs` 的 `writeJson`
-  （tmp + rename 原子写）。
+- 提交用中文说明和 conventional 前缀，如 `fix(pwa): 修复离线回退`。推送前运行 `npm test` 与 `npm run build:fast`。`ci.yml` 在 main 推送及 PR 时用 Node 22 执行 `npm ci`、`npm test` 和完整 `npm run build`。
+- 对照初始状态检查 `git status -sb`、`git diff` 和 `git diff --cached`，特别留意 `data/index.json` 与 `package-lock.json`。只逐项 `git add <path>`，不用 `git add -A`。保留用户已有修改和暂存内容，不无条件回滚文件或变基。
+- 推送前核对目标分支。经确认合并 CI 数据时若索引冲突，先合并各平台数据，再运行 `node scripts/build-index.mjs` 并检查差异。脚本写 JSON 用 `scripts/lib/util.mjs` 的 `writeJson` 原子写入。
+- 数据提交的 `[skip ci]` 只跳过 GitHub Actions。Vercel 仍需构建新快照，`vercel.json` 的 `ignoreCommand` 仅匹配 `[vercel skip]`。纯日志分支参照 `ci-logs` 禁用部署（§6 第 16、24 条）。
 - 其它约定：文档型报告（`FIX-REPORT` / `OPTIMIZATION-REPORT-*` / `review-*/` /
   `TEST-REPORT*`）是历史存档，更新时**只增不改**已有结论；Tailwind 暗色变体是
   `@custom-variant dark (&:is(.dark *))`，靠根元素类切换而非 media query；改配色走
@@ -902,7 +868,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 
 1. `components/settings.jsx`：`DEFAULT_SETTINGS` 加字段（带类型合理的默认值）；
 2. `loadSettings()` 归一化分支（缺失→默认，类型错→默认）；
-3. UI：设置页五分区之一（`components/settings/AppearanceSection.jsx` 等）或编译器
+3. UI：设置页六分区之一（`components/settings/AppearanceSection.jsx` 等）或编译器
    分区（`components/compiler/CompilerSettingsSection.jsx`）；布局用
    `SectionCard`/`controls.jsx` 的「组 → 行」结构；
 4. 若影响已有行为，在 `lib/settings-io.js` 确认该键已随 `stmt-settings-v1` 整体导出
@@ -940,7 +906,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 
 ## 8. 相关文档
 
-- [`docs/GUIDE.md`](docs/GUIDE.md)：**面向用户的完整图文使用教程**（含 22 张核心功能与设置细节截图，由 `scripts/capture-guide.mjs` 生成至 `docs/images/guide/`）。**硬性要求：以后每次功能变更、新增页面/设置项或修改交互流程时，都必须同步更新 `docs/GUIDE.md` 及对应截图。**
+- [`docs/GUIDE.md`](docs/GUIDE.md) 和 [`lib/guide-docs.js`](lib/guide-docs.js) 为用户教程，同步规则见本文开头。
 - `README.md`：面向使用者的功能/部署/数据来源说明。
 - `FIX-REPORT.md` / `OPTIMIZATION-REPORT-2026-11-10.md` / `PLAN-2026-11-11.md` /
   `TEST-REPORT*.md`：历史审查与优化记录——陷阱清单（§6）多半出自这里，改相关模块前

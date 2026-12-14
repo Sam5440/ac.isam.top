@@ -1,25 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** 简易并发限制器（同 p-limit 语义）。 */
-export function pLimit(n) {
-  let active = 0;
-  const queue = [];
-  const next = () => {
-    if (active >= n || queue.length === 0) return;
-    active++;
-    const { fn, resolve, reject } = queue.shift();
-    fn().then(resolve, reject).finally(() => {
-      active--;
-      next();
-    });
-  };
-  return (fn) =>
-    new Promise((resolve, reject) => {
-      queue.push({ fn, resolve, reject });
-      next();
-    });
-}
+export { createTaskQueue as pLimit } from '../../lib/task-queue.mjs';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

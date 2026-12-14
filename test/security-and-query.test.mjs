@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isPublicIp } from '../lib/secure-proxy.mjs';
+import { isPublicIp, readBodyLimited } from '../lib/secure-proxy.mjs';
 import { sanitizeRichHtml } from '../lib/render.js';
 import { queryProblems } from '../lib/problem-query.mjs';
 import { translationChannels } from '../lib/translation-plan.mjs';
@@ -17,6 +17,21 @@ test('rejects private, mapped, special and non-global IPs', () => {
   }
   assert.equal(isPublicIp('8.8.8.8'), true);
   assert.equal(isPublicIp('2001:4860:4860::8888'), true);
+});
+
+test('limited request-body reader bounds streamed bytes and respects cancellation', async () => {
+  const request = (chunks) => new Request('https://app.invalid', {
+    method: 'POST',
+    body: new ReadableStream({ start(controller) { for (const chunk of chunks) controller.enqueue(new TextEncoder().encode(chunk)); controller.close(); } }),
+    duplex: 'half',
+  });
+  assert.equal((await readBodyLimited(request(['abc', 'de']), 5)).toString(), 'abcde');
+  assert.equal(await readBodyLimited(request(['abc', 'def']), 5), null);
+  const controller = new AbortController();
+  const pending = new Request('https://app.invalid', { method: 'POST', body: new ReadableStream({ pull() {} }), duplex: 'half' });
+  const read = readBodyLimited(pending, 50, controller.signal);
+  controller.abort(new Error('cancelled'));
+  await assert.rejects(read, /cancelled/);
 });
 
 test('sanitizes decoded dangerous URLs and event attributes', () => {

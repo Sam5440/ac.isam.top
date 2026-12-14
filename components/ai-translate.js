@@ -15,7 +15,8 @@
 import { useEffect, useState } from 'react';
 import { protectMath, restoreMath } from '@/lib/mt-protect';
 
-export { normalizeBaseUrl } from '@/lib/ai-providers';
+import { isLocalHost, normalizeBaseUrl } from '@/lib/ai-providers';
+export { normalizeBaseUrl };
 
 export const AI_MODELS = ['gpt-6.1-sol', 'gpt-6-sol', 'gpt-5.6-sol', 'deepseek-v4-flash', 'glm-5.3-flash', 'kimi-k3'];
 
@@ -30,8 +31,8 @@ export async function aiTranslate(text, cfg, { signal } = {}) {
   const url = `${normalizeBaseUrl(cfg.baseUrl)}/chat/completions`;
   const headers = {
     'Content-Type': 'application/json',
-    Authorization: `Bearer ${cfg.apiKey}`,
   };
+  if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
   const body = {
     model: cfg.model,
     temperature: 0.1,
@@ -132,7 +133,10 @@ function ensureJob(key, text, cfg) {
 export function useAiSegment(text, cfg, enabled) {
   // key 纳入 apiKey（AI-20）：换 Key 后立即走新请求,不再命中旧 Key
   // 产生的结果/错误缓存（key 只在内存 Map 里,不落盘）
-  const key = enabled && cfg?.baseUrl && cfg?.apiKey ? `${cfg.baseUrl}|${cfg.model}|${cfg.apiKey}|${text}` : null;
+  const key =
+    enabled && cfg?.baseUrl && (cfg?.apiKey || isLocalHost(cfg.baseUrl))
+      ? `${cfg.baseUrl}|${cfg.model}|${cfg.apiKey || ''}|${text}`
+      : null;
   const [state, setState] = useState(() => {
     if (!key) return { status: 'idle' };
     const hit = cacheGet(key);

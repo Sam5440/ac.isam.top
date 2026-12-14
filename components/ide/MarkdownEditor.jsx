@@ -113,6 +113,7 @@ export default function MarkdownEditor({
   onAiStatus,
   onCursor,
   onReady,
+  readOnly = false,
 }) {
   const [mode, setMode] = useState(() => loadIdeUi().markdownMode);
   const [busy, setBusy] = useState("");
@@ -133,6 +134,7 @@ export default function MarkdownEditor({
   const deferred = useDeferredValue(value);
   const previewHtml = useMemo(() => renderRich(deferred || ""), [deferred]);
   const base = baseName(filePath);
+  const editingDisabled = readOnly || mode === "preview";
 
   /* ---------- 外部内容变化：只在「没有正在编辑」时回填 WYSIWYG ---------- */
   useEffect(() => {
@@ -493,18 +495,18 @@ export default function MarkdownEditor({
 
         <span className="mx-1 h-4 w-px" style={{ background: "var(--vsc-border)" }} />
 
-        <ToolbarButton icon={Bold} title="粗体" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => exec("bold"), monaco: () => wrapSelection("**", "**") })} />
-        <ToolbarButton icon={Italic} title="斜体" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => exec("italic"), monaco: () => wrapSelection("*", "*") })} />
-        <ToolbarButton icon={Heading2} title="二级标题" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => exec("formatBlock", "h2"), monaco: () => prefixLines("## ") })} />
-        <ToolbarButton icon={Quote} title="引用" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => exec("formatBlock", "blockquote"), monaco: () => prefixLines("> ") })} />
-        <ToolbarButton icon={List} title="无序列表" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => exec("insertUnorderedList"), monaco: () => prefixLines("- ") })} />
-        <ToolbarButton icon={ListOrdered} title="有序列表" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => exec("insertOrderedList"), monaco: () => prefixLines("1. ") })} />
-        <ToolbarButton icon={Code2} title="行内代码" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => surroundWysiwyg("code", "code"), monaco: () => wrapSelection("`", "`", "code") })} />
-        <ToolbarButton icon={Link2} title="链接" disabled={mode === "preview"} onClick={askLink} />
-        <ToolbarButton icon={ImageIcon} title="图片" disabled={mode === "preview"} onClick={askImage} />
-        <ToolbarButton icon={Table2} title="表格" disabled={mode === "preview"} onClick={insertTable} />
-        <ToolbarButton icon={Sigma} title="公式" disabled={mode === "preview"} onClick={askFormula} />
-        <ToolbarButton icon={Minus} title="分隔线" disabled={mode === "preview"} onClick={edit({ wysiwyg: () => exec("insertHorizontalRule"), monaco: () => insertBlock("\n---\n") })} />
+        <ToolbarButton icon={Bold} title="粗体" disabled={editingDisabled} onClick={edit({ wysiwyg: () => exec("bold"), monaco: () => wrapSelection("**", "**") })} />
+        <ToolbarButton icon={Italic} title="斜体" disabled={editingDisabled} onClick={edit({ wysiwyg: () => exec("italic"), monaco: () => wrapSelection("*", "*") })} />
+        <ToolbarButton icon={Heading2} title="二级标题" disabled={editingDisabled} onClick={edit({ wysiwyg: () => exec("formatBlock", "h2"), monaco: () => prefixLines("## ") })} />
+        <ToolbarButton icon={Quote} title="引用" disabled={editingDisabled} onClick={edit({ wysiwyg: () => exec("formatBlock", "blockquote"), monaco: () => prefixLines("> ") })} />
+        <ToolbarButton icon={List} title="无序列表" disabled={editingDisabled} onClick={edit({ wysiwyg: () => exec("insertUnorderedList"), monaco: () => prefixLines("- ") })} />
+        <ToolbarButton icon={ListOrdered} title="有序列表" disabled={editingDisabled} onClick={edit({ wysiwyg: () => exec("insertOrderedList"), monaco: () => prefixLines("1. ") })} />
+        <ToolbarButton icon={Code2} title="行内代码" disabled={editingDisabled} onClick={edit({ wysiwyg: () => surroundWysiwyg("code", "code"), monaco: () => wrapSelection("`", "`", "code") })} />
+        <ToolbarButton icon={Link2} title="链接" disabled={editingDisabled} onClick={askLink} />
+        <ToolbarButton icon={ImageIcon} title="图片" disabled={editingDisabled} onClick={askImage} />
+        <ToolbarButton icon={Table2} title="表格" disabled={editingDisabled} onClick={insertTable} />
+        <ToolbarButton icon={Sigma} title="公式" disabled={editingDisabled} onClick={askFormula} />
+        <ToolbarButton icon={Minus} title="分隔线" disabled={editingDisabled} onClick={edit({ wysiwyg: () => exec("insertHorizontalRule"), monaco: () => insertBlock("\n---\n") })} />
 
         <span className="mx-1 h-4 w-px" style={{ background: "var(--vsc-border)" }} />
 
@@ -594,12 +596,12 @@ export default function MarkdownEditor({
             role="textbox"
             aria-multiline="true"
             aria-label="Markdown 所见即所得编辑"
-            contentEditable
+            contentEditable={!readOnly}
             suppressContentEditableWarning
             spellCheck={false}
-            onInput={handleWysiwygInput}
-            onBlur={handleWysiwygInput}
-            onPaste={handleWysiwygPaste}
+            onInput={readOnly ? undefined : handleWysiwygInput}
+            onBlur={readOnly ? undefined : handleWysiwygInput}
+            onPaste={readOnly ? undefined : handleWysiwygPaste}
             className="md-body md-wysiwyg min-h-0 flex-1 overflow-auto px-6 py-4"
             style={{ outline: "none", background: "var(--vsc-editor)", color: "var(--vsc-fg)" }}
           />
@@ -616,6 +618,7 @@ export default function MarkdownEditor({
                     language="markdown"
                     value={value}
                     onChange={onChange}
+                    readOnly={readOnly}
                     diagnostics={diagnostics}
                     theme={theme}
                     getAi={getAi}

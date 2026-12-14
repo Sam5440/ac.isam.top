@@ -27,17 +27,25 @@ export function useSimContest(id) {
           const list = readSimContests(localStorage);
           const existing = list.find((item) => item.id === id);
           if (existing) contest = existing;
-          else writeSimContests(localStorage, [contest, ...list]);
+          else {
+            writeSimContests(localStorage, [contest, ...list]);
+            return;
+          }
         }
         if (!alive) return;
         setState({ status: 'ready', contest });
         // 重新核验兼容旧数据和导入的题单，更新时保留最新计时状态。
         try {
           const problems = await resolveSimProblems(contest.problems);
-          if (alive) updateSimContest(localStorage, id, (current) => {
-            if (JSON.stringify(current.problems.map(({ platform, id: problemId }) => [platform, problemId])) !== JSON.stringify(contest.problems.map(({ platform, id: problemId }) => [platform, problemId]))) return current;
-            return { ...current, problems: problems.map((problem, index) => ({ ...problem, alias: current.problems[index].alias, points: current.problems[index].points })) };
-          });
+          if (!alive) return;
+          const list = readSimContests(localStorage);
+          const current = list.find((item) => item.id === id);
+          if (!current || current.problems.length !== contest.problems.length || current.problems.some((item, index) =>
+            item.platform !== contest.problems[index].platform || item.id !== contest.problems[index].id)) return;
+          const refreshed = problems.map((problem, index) => ({ ...problem, alias: current.problems[index].alias, points: current.problems[index].points }));
+          if (JSON.stringify(current.problems) === JSON.stringify(refreshed)) return;
+          current.problems = refreshed;
+          writeSimContests(localStorage, list);
         } catch {
           // 已保存的题单仍可显示，稍后重新进入时再次核验。
         }
@@ -45,10 +53,10 @@ export function useSimContest(id) {
         if (alive) setState({ status: 'error', message: error.message });
       }
     };
-    load();
     window.addEventListener(SIM_STORE_EVENT, sync);
     const onStorage = (event) => { if (event.key === SIM_STORE_KEY) sync(); };
     window.addEventListener('storage', onStorage);
+    queueMicrotask(() => { if (alive) load(); });
     return () => { alive = false; window.removeEventListener(SIM_STORE_EVENT, sync); window.removeEventListener('storage', onStorage); };
   }, [id]);
 

@@ -50,7 +50,7 @@ function Empty({ children, href, action }) {
   return (
     <div className="text-muted-foreground rounded-xl border border-dashed px-4 py-7 text-center text-sm">
       <p>{children}</p>
-      {href && <Link href={href} className="text-primary mt-2 inline-block text-xs underline-offset-4 hover:underline">{action || '前往查看'}</Link>}
+      {href && <Link href={href} prefetch={false} className="text-primary mt-2 inline-block text-xs underline-offset-4 hover:underline">{action || '前往查看'}</Link>}
     </div>
   );
 }
@@ -120,7 +120,7 @@ function ContestCompactList({ list, fetched }) {
   return (
     <Card><CardContent className="divide-y p-0">
       {list.map((contest) => (
-        <Link key={`${contest.platform}/${contest.id}`} href={`/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
+        <Link key={`${contest.platform}/${contest.id}`} href={`/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`} prefetch={false} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
           <PlatformBadge platform={contest.platform} fixed hideBelow="sm" />
           <span className="min-w-0 flex-1 truncate text-sm">{contest.titleZh || contest.title}</span>
           <span className="text-muted-foreground shrink-0 text-xs">{formatDateTime(fetched ? contest.fetchedAt : contest.startTime)}</span>
@@ -149,7 +149,7 @@ function UpcomingContestRow({ contest }) {
     <ExternalLink className="text-muted-foreground size-3.5 shrink-0" />
   </>;
   return contest.internal
-    ? <Link href={contest.href} className={className}>{content}</Link>
+    ? <Link href={contest.href} prefetch={false} className={className}>{content}</Link>
     : <a href={contest.href} target="_blank" rel="noreferrer" className={className}>{content}</a>;
 }
 
@@ -171,7 +171,7 @@ export function HomeUpcomingContests({ attrs, data, now }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted-foreground text-xs">未来 {after} 天 · 网站筛选请在<Link href="/calendar" className="mx-0.5 underline underline-offset-2 hover:text-foreground">比赛日历</Link>中设置</p>
+        <p className="text-muted-foreground text-xs">未来 {after} 天 · 网站筛选请在<Link href="/calendar" prefetch={false} className="mx-0.5 underline underline-offset-2 hover:text-foreground">比赛日历</Link>中设置</p>
         <span className="text-muted-foreground text-xs">CI 快照：{formatDateTime(scheduleFetchedAt)}（北京时间）</span>
       </div>
       {list.length ? (
@@ -201,7 +201,7 @@ export function HomeContests({ attrs, data, now }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {list.map((contest) => (
-        <Link key={`${contest.platform}/${contest.id}`} href={`/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`} className="group">
+        <Link key={`${contest.platform}/${contest.id}`} href={`/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`} prefetch={false} className="group">
           <Card className="h-full transition-colors group-hover:border-foreground/25"><CardContent className="space-y-2 p-5">
             <div className="flex flex-wrap items-center gap-2"><PlatformBadge platform={contest.platform} /><span className="text-muted-foreground font-mono text-xs">{formatDateTime(contest.startTime)}</span></div>
             <div className="line-clamp-2 font-medium leading-snug">{contest.titleZh || contest.title}</div>
@@ -222,7 +222,7 @@ export function HomeProblems({ attrs, data }) {
   return (
     <Card><CardContent className="divide-y p-0">
       {list.map((problem) => (
-        <Link key={`${problem.platform}/${problem.id}`} href={`/problems/${problem.platform}/${encodeURIComponent(problem.id)}`} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
+        <Link key={`${problem.platform}/${problem.id}`} href={`/problems/${problem.platform}/${encodeURIComponent(problem.id)}`} prefetch={false} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
           <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-md font-mono text-sm font-bold">{problem.index}</span>
           <span className="min-w-0 flex-1 truncate text-sm">{problem.titleZh || problem.title}<span className="text-muted-foreground ml-2 hidden font-mono text-xs sm:inline">{problem.id}</span></span>
           <PlatformBadge platform={problem.platform} fixed hideBelow="sm" />
@@ -255,7 +255,7 @@ export function HomeHistory({ attrs }) {
   return (
     <Card><CardContent className="divide-y p-0">
       {list.map((record) => (
-        <Link key={`${record.platform}/${record.problemId}`} href={`/problems/${record.platform}/${encodeURIComponent(String(record.problemId))}`} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
+        <Link key={`${record.platform}/${record.problemId}`} href={`/problems/${record.platform}/${encodeURIComponent(String(record.problemId))}`} prefetch={false} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
           <History className="text-muted-foreground size-4 shrink-0" />
           <span className="min-w-0 flex-1"><span className="block truncate text-sm">{record.titleZh || record.title || record.problemId}</span><span className="text-muted-foreground block text-xs">{record.platform} · {record.problemId} · {formatDateTime(kind === 'practiced' ? record.lastJudge?.at : record.lastSeen)}</span></span>
           <Judge value={record.lastJudge?.verdict} />
@@ -281,7 +281,7 @@ export function HomeHistoryContests({ attrs }) {
   return (
     <Card><CardContent className="divide-y p-0">
       {list.map((contest) => (
-        <Link key={`${contest.platform}/${contest.id}`} href={`/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
+        <Link key={`${contest.platform}/${contest.id}`} href={`/contests/${contest.platform}/${encodeURIComponent(String(contest.id))}`} prefetch={false} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
           <PlatformBadge platform={contest.platform} fixed hideBelow="sm" />
           <span className="min-w-0 flex-1"><span className="block truncate text-sm">{contest.titleZh || contest.title}</span><span className="text-muted-foreground text-xs">{contest.problemCount} 题 · {formatDateTime(contest.lastAt)}</span></span>
           {contest.accepted > 0 && <span className="shrink-0 text-xs text-emerald-500">AC {contest.accepted}</span>}
@@ -304,7 +304,7 @@ export function HomeFiles({ attrs }) {
   return (
     <Card><CardContent className="divide-y p-0">
       {list.map((file) => (
-        <Link key={file.path} href="/ide" className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors" title={`在 IDE 中打开：${file.path}`}>
+        <Link key={file.path} href="/ide" prefetch={false} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors" title={`在 IDE 中打开：${file.path}`}>
           <FileCode2 className="text-primary size-4 shrink-0" />
           <span className="min-w-0 flex-1"><span className="block truncate font-mono text-sm">{file.path}</span><span className="text-muted-foreground text-xs">{file.lang === 'python' ? 'Python' : 'C++'} · 编辑于 {formatDateTime(file.updatedAt)}</span></span>
           <ArrowRight className="text-muted-foreground size-3.5 shrink-0" />
@@ -336,7 +336,7 @@ export function HomeCfRating({ attrs }) {
   return (
     <Card><CardContent className="flex min-h-36 flex-col justify-center p-5">
       <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground text-xs font-medium">CODEFORCES RATING</span>{handle && <button type="button" aria-label="刷新 Codeforces Rating" title="刷新" onClick={() => setAttempt((n) => n + 1)} className="text-muted-foreground hover:text-foreground"><RefreshCw className={`size-3.5 ${state.status === 'loading' ? 'animate-spin' : ''}`} /></button>}</div>
-      {state.status === 'missing' && <div className="mt-3"><p className="font-medium">尚未设置 CF Handle</p><Link href="/settings#home" className="text-primary mt-2 inline-block text-xs underline">在首页布局设置中填写</Link></div>}
+      {state.status === 'missing' && <div className="mt-3"><p className="font-medium">尚未设置 CF Handle</p><Link href="/settings#home" prefetch={false} className="text-primary mt-2 inline-block text-xs underline">在首页布局设置中填写</Link></div>}
       {state.status === 'loading' && <div className="mt-4 space-y-2"><div className="bg-muted h-8 w-28 animate-pulse rounded" /><div className="bg-muted h-3 w-40 animate-pulse rounded" /></div>}
       {state.status === 'error' && <p className="mt-3 text-sm text-red-400">Rating 拉取失败：{state.message}</p>}
       {state.status === 'ready' && <div className="mt-2"><a href={`https://codeforces.com/profile/${encodeURIComponent(handle)}`} target="_blank" rel="noreferrer" className="group inline-flex items-end gap-2"><span className="text-4xl font-bold tracking-tight tabular-nums">{state.user.rating ?? '未定级'}</span><ExternalLink className="text-muted-foreground mb-1 size-4" /></a><p className="mt-1 truncate text-sm font-medium">{state.user.handle} · {state.user.rank || 'unrated'}</p><p className="text-muted-foreground text-xs">最高 {state.user.maxRating ?? '—'} · {state.user.maxRank || '—'}</p></div>}

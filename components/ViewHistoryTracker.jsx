@@ -13,7 +13,7 @@
  * 所有写入均 fire-and-forget（lib 层内部静默降级），卸载时清理全部监听。
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import { on } from '@/lib/ide-bus';
 import { heartbeat, recordJudge, touchView } from '@/lib/view-history';
@@ -28,42 +28,38 @@ function verdictOf(payload) {
 }
 
 export default function ViewHistoryTracker({ platform, problemId, title, titleZh, url, contestId, contestTitle, contestTitleZh }) {
-  // lastTick：上次结算到的时刻，hidden/pagehide 时补记 now - lastTick
-  const lastTickRef = useRef(Date.now());
-
   useEffect(() => {
     if (!platform || !problemId) return undefined;
-    lastTickRef.current = Date.now();
+    let lastTick = null;
+    let interval = null;
 
     touchView({ platform, problemId, title, titleZh, url, contestId, contestTitle, contestTitleZh });
 
     const settle = () => {
+      if (lastTick === null) return;
       const now = Date.now();
-      const elapsed = now - lastTickRef.current;
-      lastTickRef.current = now;
+      const elapsed = now - lastTick;
+      lastTick = now;
       if (elapsed > 0) heartbeat(platform, problemId, elapsed);
     };
 
-    const interval = setInterval(() => {
-      // hidden 期间跳过 tick：不累计停留，也不推进 lastTick（恢复可见时
-      // 由 visibilitychange 把 lastTick 拨到当下，避免把离屏时间计入）
-      if (document.visibilityState === 'visible') {
-        settle();
-      } else {
-        lastTickRef.current = Date.now();
-      }
-    }, HEARTBEAT_MS);
+    const pause = () => {
+      settle();
+      lastTick = null;
+      clearInterval(interval);
+      interval = null;
+    };
 
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        lastTickRef.current = Date.now();
-      } else {
-        settle();
-      }
+      if (document.visibilityState !== 'visible') return pause();
+      if (interval !== null) return;
+      lastTick = Date.now();
+      interval = setInterval(settle, HEARTBEAT_MS);
     };
-    const onPageHide = () => settle();
+    onVisibility();
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', onVisibility);
 
     const offRunFinished = on('run-finished', (payload) => {
       if (payload?.problemKey !== `${platform}:${problemId}`) return;
@@ -71,9 +67,10 @@ export default function ViewHistoryTracker({ platform, problemId, title, titleZh
     });
 
     return () => {
-      clearInterval(interval);
+      pause();
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pagehide', pause);
+      window.removeEventListener('pageshow', onVisibility);
       offRunFinished();
     };
   }, [platform, problemId, title, titleZh, url, contestId, contestTitle, contestTitleZh]);

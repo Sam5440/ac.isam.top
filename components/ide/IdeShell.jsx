@@ -8,13 +8,12 @@
 import IdePage from "@/components/ide/IdePage";
 import CiLogPanel from "@/components/ide/CiLogPanel";
 
-export default function IdeShell({ ciRuns, ciActionsUrl }) {
-  const runs = Array.isArray(ciRuns) ? ciRuns : [];
+export default function IdeShell({ ciSummary, ciActionsUrl }) {
   return (
     <IdePage
-      ciRuns={runs}
+      ciCount={ciSummary.count}
       ciActionsUrl={ciActionsUrl}
-      ciSlot={<CiLogPanel runs={runs} actionsUrl={ciActionsUrl} />}
+      ciSlot={<CiLogPanel latest={ciSummary.latest} history={ciSummary.history} actionsUrl={ciActionsUrl} />}
     />
   );
 }

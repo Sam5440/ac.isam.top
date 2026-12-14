@@ -6,6 +6,7 @@ import KatexRuntime from '@/components/KatexRuntime';
 import HighlightRuntime from '@/components/HighlightRuntime';
 import LanguageSidebar from '@/components/language-sidebar';
 import NavigationProgress from '@/components/NavigationProgress';
+import ProblemNavigation from '@/components/ProblemNavigation';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import PwaRegister from '@/components/PwaRegister';
 import VersionUpdateModal from '@/components/VersionUpdateModal';
@@ -15,7 +16,7 @@ import { SettingsProvider } from '@/components/settings';
 import GithubMark from '@/components/GithubMark';
 import { BUILD_ID } from '@/lib/build-id.mjs';
 import { BAIDU_HM_SRC } from '@/lib/baidu-analytics.mjs';
-import { getIndex } from '@/lib/data';
+import { getIndexMetadata } from '@/lib/problem-index';
 import { DEFAULT_THEME_ID, TEMPLATE_THEMES } from '@/lib/themes';
 import { formatDateTime } from '@/lib/utils';
 import { Analytics } from '@vercel/analytics/next';
@@ -90,8 +91,10 @@ if(css){root.setAttribute('data-theme',t);style('ac-theme-css',css);}else{root.r
 if(s.customCss)style('ac-user-css',String(s.customCss));
 }catch(e){}})();`;
 
+const MONACO_CANCEL_GUARD = `(function(){if(window.__AC_MONACO_CANCEL_GUARD__)return;window.__AC_MONACO_CANCEL_GUARD__=true;window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r instanceof Error&&r.name==='Canceled'&&r.message==='Canceled'){e.preventDefault();e.stopImmediatePropagation();}});})();`;
+
 export default function RootLayout({ children }) {
-  const idx = getIndex();
+  const idx = getIndexMetadata();
   return (
     <html lang="zh-CN" className="dark" suppressHydrationWarning>
       <head>
@@ -99,6 +102,7 @@ export default function RootLayout({ children }) {
             （app/error.jsx），取值与 X-AC-Build 响应头同源（lib/build-id.mjs）。 */}
         <meta name="ac-build" content={BUILD_ID} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <script dangerouslySetInnerHTML={{ __html: MONACO_CANCEL_GUARD }} />
         {/* 百度统计：脚本标签直接出现在 HTML 里（百度「代码安装检查」抓的是源码），
             异步加载不阻塞渲染；_hmt 队列先建好，hm.js 没加载完时的
             _trackPageview 也不会丢。客户端路由切换由 <BaiduAnalytics /> 补报。 */}
@@ -113,7 +117,7 @@ export default function RootLayout({ children }) {
           <div className="compiler-workspace">
             <div className="site-shell">
               <SiteHeader />
-              <main className="mx-auto w-full max-w-6xl flex-1 px-4">{children}</main>
+              <ProblemNavigation>{children}</ProblemNavigation>
               <footer className="border-t">
                 <div className="text-muted-foreground mx-auto w-full max-w-6xl space-y-2.5 px-4 py-6 text-xs">
                   <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px]">

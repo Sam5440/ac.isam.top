@@ -1,5 +1,5 @@
 /**
- * AC 题库原站联动扩展 · MV3 薄原语 Background Service Worker (v2.0.0)
+ * AC 题库原站联动扩展 · MV3 薄原语 Background Service Worker
  *
  * 设计原则（完全符合 Microsoft Edge Add-ons / Chrome Web Store MV3 规范）：
  * - 扩展内不包含任何各 OJ 平台的业务解析与提交编排逻辑，也不执行任何远程代码；
@@ -25,8 +25,8 @@ import {
   STORE_BUILD,
 } from './config.js';
 import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
+import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-response.js';
 
-const MAX_FETCH_TEXT_BYTES = 4 * 1024 * 1024;
 const CUSTOM_CS_ID = 'ac-bridge-custom-origin';
 
 const tabFrames = new Map(); // tabId -> Map<frameId, { platform, url, lastSnapSig, updatedAt }>
@@ -39,6 +39,7 @@ function registerOriginFrame(tabId, frameId, info) {
 }
 
 chrome.tabs?.onRemoved?.addListener((tabId) => {
+  cancelTabFetches(tabId);
   tabFrames.delete(tabId);
   tabCompactPref.delete(tabId);
 });
@@ -294,7 +295,7 @@ async function fillOriginFrame(tabId, payload, triggerSubmit = false) {
  * 薄原语 FETCH：仅允许向白名单 OJ 域名（含用户显式授权的自定义域名）发 GET/POST 请求，
  * 过滤请求头与响应头，仅返回纯 HTTP 文本数据，绝不执行任何远程脚本。
  */
-async function executeAllowlistedFetch(payload) {
+async function executeAllowlistedFetch(payload, signal) {
   const settings = await loadExtSettings();
   const url = String(payload?.url || '');
   if (!isAllowedOriginRequestUrl(url, settings.customDomains)) {
@@ -330,11 +331,9 @@ async function executeAllowlistedFetch(payload) {
     init.body = payload.body;
   }
 
-  const res = await fetch(url, init);
-  let text = await res.text();
-  if (text.length > MAX_FETCH_TEXT_BYTES) {
-    text = text.slice(0, MAX_FETCH_TEXT_BYTES);
-  }
+  signal.throwIfAborted();
+  const res = await fetch(url, { ...init, signal });
+  const text = await readResponseText(res, signal);
 
   const exposedHeaders = {};
   for (const name of EXPOSED_RESPONSE_HEADERS) {
@@ -359,6 +358,7 @@ async function executeAllowlistedFetch(payload) {
  * 2) 为用户在选项页授权的自定义新 OJ 域名自动注册 sub_frame 放行规则与 content-origin.js。
  */
 async function syncDynamicRulesAndScripts() {
+  const failures = [];
   const settings = await loadExtSettings();
   const siteInitiators = STORE_BUILD ? ['ac.yslsy.top'] : ['ac.yslsy.top', 'localhost', '127.0.0.1'];
 
@@ -435,13 +435,16 @@ async function syncDynamicRulesAndScripts() {
     try {
       await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds, addRules });
     } catch (err) {
+      failures.push('动态规则');
       console.warn('[ac-bridge] updateDynamicRules warning:', err);
     }
   }
 
   if (chrome.scripting?.registerContentScripts && chrome.scripting?.unregisterContentScripts) {
     try {
-      await chrome.scripting.unregisterContentScripts({ ids: [CUSTOM_CS_ID] }).catch(() => {});
+      const filter = { ids: [CUSTOM_CS_ID] };
+      const registered = await chrome.scripting.getRegisteredContentScripts(filter);
+      if (registered.length) await chrome.scripting.unregisterContentScripts(filter);
       if (settings.customDomains.length > 0) {
         const matches = settings.customDomains.map((d) => `https://${d}/*`);
         await chrome.scripting.registerContentScripts([
@@ -455,9 +458,11 @@ async function syncDynamicRulesAndScripts() {
         ]);
       }
     } catch (err) {
+      failures.push('内容脚本');
       console.warn('[ac-bridge] registerContentScripts warning:', err);
     }
   }
+  return failures;
 }
 
 async function handleSiteBridgeRequest(msg, sender) {
@@ -481,7 +486,13 @@ async function handleSiteBridgeRequest(msg, sender) {
   }
 
   if (type === 'FETCH') {
-    return executeAllowlistedFetch(payload);
+    try {
+      return await runFetchTask(tabId, (signal) => executeAllowlistedFetch(payload, signal));
+    } catch (error) {
+      const message = error?.message || '原站请求失败';
+      const uncertain = String(payload?.method).toUpperCase() === 'POST';
+      return { ok: false, error: uncertain ? `${message}。提交结果未知，请先查看原站提交记录，避免重复提交。` : message };
+    }
   }
 
   if (type === 'SYNC_COOKIES') {
@@ -620,8 +631,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'SAVE_SETTINGS') {
       saveExtSettings(msg.patch || {})
         .then(async (settings) => {
-          await syncDynamicRulesAndScripts();
+          const failures = await syncDynamicRulesAndScripts().catch(() => ['扩展规则']);
           if (settings.cookieCompat) await syncAllPlatformCookies();
+          if (failures.length) {
+            sendResponse({ ok: false, settings, error: `设置已保存，但${failures.join('、')}同步失败。请重新保存或重新加载扩展。` });
+            return;
+          }
           sendResponse({ ok: true, settings });
         })
         .catch((err) => sendResponse({ ok: false, error: err?.message || '保存失败' }));
@@ -638,15 +653,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return false;
 });
 
+function refreshSettings() {
+  syncDynamicRulesAndScripts().catch((error) => console.warn('[ac-bridge] 设置同步失败', error));
+}
+
 chrome.runtime.onInstalled.addListener(() => {
-  syncDynamicRulesAndScripts();
+  refreshSettings();
   syncAllPlatformCookies();
 });
 
 chrome.runtime.onStartup?.addListener(() => {
-  syncDynamicRulesAndScripts();
+  refreshSettings();
   syncAllPlatformCookies();
 });
 
 installCookieListener();
-syncDynamicRulesAndScripts();
+refreshSettings();

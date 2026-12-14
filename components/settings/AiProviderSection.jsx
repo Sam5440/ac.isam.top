@@ -1,27 +1,51 @@
 'use client';
 
 /**
- * 设置页「AI 助手」分区的服务商部分（v1.8 拆分）：
- *  - <ProviderList />       全站唯一配置 AI 接口地址 / API Key 的地方（新增/编辑/复制/删除，
- *                           点击名称进入编辑器管理模型列表，可从兼容端点拉取 /models）
+ * 设置页「AI 助手」分区的服务商部分：
+ *  - <ProviderList />       全站唯一配置 AI 接口地址 / API Key 的地方
  *  - <ModuleAssignments />  翻译 / AI 对话 / AI 代码补全各自挑选服务商与模型
- *  - <SettingsIO />         全部设置导出 / 导入（放在「通用」分区）
+ *  - <SettingsIO />         全部设置导出 / 导入
  */
 
-import { useRef, useState } from 'react';
-import { Check, Copy, FileJson, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  CheckCircle2,
+  Circle,
+  Copy,
+  FileJson,
+  Laptop,
+  Pencil,
+  Plus,
+  Server,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
 import { Spinner } from '@/components/ui/LoadingOverlay';
 import { toast } from '@/lib/toast';
-import { makeProviderId, normalizeProviders, providerReady } from '@/lib/ai-providers';
-import { exportAllSettings, importAllSettings, SETTING_KEYS, validateImportPayload } from '@/lib/settings-io';
+import {
+  isLocalHost,
+  makeProviderId,
+  normalizeProviders,
+  providerReady,
+} from '@/lib/ai-providers';
+import {
+  AI_SETTINGS_CHANGED_EVENT,
+  loadAiSettings,
+} from '@/lib/ai/ai-settings';
+import {
+  SETTING_KEYS,
+  exportAllSettings,
+  importAllSettings,
+  validateImportPayload,
+} from '@/lib/settings-io';
 import ModuleAssignPicker from './ModuleAssignPicker';
 import ProviderEditor from './ProviderEditor';
 import { Group, Pad, Row, SmallButton } from './controls';
 
 const MODULES = [
-  { id: 'translation', label: '翻译' },
+  { id: 'translation', label: '实时翻译' },
   { id: 'chat', label: 'AI 对话' },
   { id: 'completion', label: 'AI 代码补全' },
 ];
@@ -30,14 +54,25 @@ export function ProviderList() {
   const { settings, setSettings } = useSettings();
   const providers = normalizeProviders(settings.aiProviders);
   const assign = settings.aiAssign || {};
-  const [editing, setEditing] = useState(null); // Provider 对象（含完整表单字段）| null
-  const [test, setTest] = useState(null); // { state, msg }
+  const [editing, setEditing] = useState(null);
+
+  // 在 aiProviders 真实提交到 state 与 localStorage 之后再广播变更，
+  // 避免读取方拿到旧的 localStorage 快照
+  const didMountRef = useRef(false);
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    window.dispatchEvent(new Event('ac-providers-changed'));
+  }, [settings.aiProviders]);
 
   const patchProviders = (p) =>
     setSettings((prev) => ({
       ...prev,
       aiProviders: { ...(prev.aiProviders || { list: [], activeId: null }), ...p },
     }));
+
   const patchAssign = (moduleId, p) =>
     setSettings((prev) => ({
       ...prev,
@@ -49,8 +84,6 @@ export function ProviderList() {
         },
       },
     }));
-  // 广播服务商变化：同页其他分区（如 AI 补全）即时刷新挑选下拉
-  const notifyProvidersChanged = () => window.dispatchEvent(new Event('ac-providers-changed'));
 
   const saveProvider = (form) => {
     const clean = {
@@ -66,16 +99,15 @@ export function ProviderList() {
       patchProviders({
         list: providers.list.map((p) => (p.id === form.id ? clean : p)),
       });
+      toast.success(`已更新服务商「${clean.name || clean.baseUrl}」`);
     } else {
       patchProviders({
         list: [...providers.list, clean],
         ...(providers.activeId ? {} : { activeId: clean.id }),
       });
+      toast.success(`已添加服务商「${clean.name || clean.baseUrl}」`);
     }
-    // 模块当前挑选的模型不在该服务商列表里时清掉覆盖（回退到服务商列表挑选）
     setEditing(null);
-    setTest(null);
-    notifyProvidersChanged();
   };
 
   const copyProvider = (p) => {
@@ -90,7 +122,7 @@ export function ProviderList() {
         },
       ],
     });
-    notifyProvidersChanged();
+    toast.success(`已复制服务商「${p.name}」`);
   };
 
   const removeProvider = (p) => {
@@ -100,29 +132,50 @@ export function ProviderList() {
     const rest = providers.list.filter((q) => q.id !== p.id);
     const msg = usedBy.length
       ? `服务商「${p.name}」正被以下模块使用：${usedBy.join('、')}。删除后这些模块将回落到默认服务商，确定删除？`
-      : `删除服务商「${p.name}」？`;
+      : `确定删除服务商「${p.name}」？`;
     if (!window.confirm(msg)) return;
-    patchProviders({
-      list: rest,
-      ...(providers.activeId === p.id ? { activeId: rest[0]?.id || null } : {}),
+    if (editing?.id === p.id) setEditing(null);
+    setSettings((prev) => {
+      const prevAssign = prev.aiAssign || {};
+      const nextAssign = { ...prevAssign };
+      for (const m of MODULES) {
+        if (prevAssign[m.id]?.providerId === p.id) {
+          nextAssign[m.id] = { ...(prevAssign[m.id] || {}), providerId: 'auto', model: '' };
+        }
+      }
+      return {
+        ...prev,
+        aiProviders: {
+          ...(prev.aiProviders || { list: [], activeId: null }),
+          list: rest,
+          ...(providers.activeId === p.id ? { activeId: rest[0]?.id || null } : {}),
+        },
+        aiAssign: nextAssign,
+      };
     });
-    for (const m of MODULES) {
-      if (assign[m.id]?.providerId === p.id) patchAssign(m.id, { providerId: 'auto', model: '' });
-    }
-    notifyProvidersChanged();
+    toast.info(`已删除服务商「${p.name}」`);
   };
-
-  /* ---------------- 渲染 ---------------- */
-
 
   return (
     <Group
-      title="服务商"
-      desc="全站唯一填写 AI 接口地址与 API Key 的地方；翻译、AI 对话、代码补全都从这里挑选。"
+      id="ai-providers"
+      title="AI 服务商"
+      desc="全站唯一填写接口地址与 API Key 的地方；翻译、AI 对话与在线代码补全都从这里挑选。本机服务（如 Ollama）支持免 Key 使用。"
       right={
         <SmallButton
-          onClick={() => setEditing({ id: null, name: '', note: '', apiFormat: 'openai', baseUrl: '', apiKey: '', models: [] })}
-          disabled={!!editing}
+          tone={providers.list.length === 0 && !editing ? 'primary' : 'default'}
+          onClick={() =>
+            setEditing({
+              id: null,
+              name: '',
+              note: '',
+              apiFormat: 'openai',
+              baseUrl: '',
+              apiKey: '',
+              models: [],
+            })
+          }
+          disabled={!!editing && !editing.id}
         >
           <Plus className="size-3.5" />
           添加服务商
@@ -131,87 +184,135 @@ export function ProviderList() {
     >
       <Pad>
         {providers.list.length === 0 && !editing && (
-          <p className="text-muted-foreground text-[12px] leading-relaxed">
-            还没有服务商 —— 点右上角「添加服务商」，填名称 + OpenAI / Anthropic 兼容 Base URL + API Key，
-            拉取模型列表后即可使用。
+          <div className="bg-muted/30 rounded-lg border border-dashed px-3.5 py-3 text-xs leading-relaxed">
+            <p className="font-medium text-foreground">尚未添加 AI 服务商</p>
+            <p className="text-muted-foreground mt-0.5 text-[11px]">
+              点右上角「添加服务商」，可一键套用 DeepSeek / OpenAI / SiliconFlow / 本地 Ollama 模板并拉取模型列表。若只使用浏览器内 WebGPU 本地代码补全，可跳过此步直接在下方开启。
+            </p>
+          </div>
+        )}
+
+        {providers.list.length > 0 && (
+          <p className="text-muted-foreground text-[11px]">
+            点击左侧圆圈可切换全站默认服务商；点击服务商行可编辑接口与模型列表。
           </p>
         )}
-        {providers.list.length > 0 && (
-          <p className="text-muted-foreground/70 text-[11px]">点击名称编辑并管理模型；左侧圆圈设为默认服务商。</p>
-        )}
-        <ul className="space-y-1">
-          {providers.list.map((p) => {
-            const active = p.id === providers.activeId;
-            return (
-              <li
-                key={p.id}
-                className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition-colors ${
-                  active ? 'border-primary/60 bg-primary/10 text-foreground' : 'text-muted-foreground'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => patchProviders({ activeId: p.id })}
-                  className="shrink-0"
-                  title={active ? '当前默认服务商' : '点击设为默认'}
-                  aria-label={`设 ${p.name} 为默认`}
-                >
-                  {active ? <Check className="text-primary size-4" /> : <span className="border-muted-foreground/50 inline-block size-3.5 rounded-full border" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing({ ...p })}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                  title="点击编辑该服务商（名称/备注/接口/模型列表）"
-                >
-                  <span className="shrink-0 font-medium text-foreground">{p.name}</span>
-                  {p.note && <span className="text-muted-foreground shrink-0 text-[11px]">{p.note}</span>}
-                  <span className="truncate font-mono text-[11px]">{p.baseUrl}</span>
-                  <span
-                    className={`shrink-0 rounded px-1 text-[10px] ${
-                      providerReady(p) ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
-                    }`}
-                  >
-                    {providerReady(p) ? '就绪' : '缺 Key'}
-                  </span>
-                  <span className="text-muted-foreground hidden shrink-0 text-[10px] sm:inline">{p.models.length} 模型</span>
-                  <span className="hidden shrink-0 rounded bg-muted px-1 text-[9px] uppercase sm:inline">{p.apiFormat}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing({ ...p })}
-                  aria-label={`编辑 ${p.name}`}
-                  title="编辑"
-                  className="text-muted-foreground hover:text-foreground shrink-0 rounded p-1 transition-colors"
-                >
-                  <Pencil className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => copyProvider(p)}
-                  aria-label={`复制 ${p.name}`}
-                  title="复制为新服务商"
-                  className="text-muted-foreground hover:text-foreground shrink-0 rounded p-1 transition-colors"
-                >
-                  <Copy className="size-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => removeProvider(p)}
-                  aria-label={`删除 ${p.name}`}
-                  title="删除"
-                  className="text-muted-foreground hover:text-foreground shrink-0 rounded p-1 transition-colors"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
 
-        {editing && <ProviderEditor initial={editing} onCancel={() => setEditing(null)} onSave={saveProvider} />}
-        {test && test.state !== 'loading' && (
-          <p className={`text-[11px] ${test.state === 'ok' ? 'text-emerald-500' : 'text-red-400'}`}>{test.msg}</p>
+        {providers.list.length > 0 && (
+          <ul className="space-y-1.5">
+            {providers.list.map((p) => {
+              const active = p.id === providers.activeId;
+              const local = isLocalHost(p.baseUrl);
+              const ready = providerReady(p);
+              const isEditingThis = editing?.id === p.id;
+              return (
+                <li
+                  key={p.id}
+                  className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
+                    isEditingThis
+                      ? 'border-primary bg-primary/10 text-foreground'
+                      : active
+                        ? 'border-primary/50 bg-primary/5 text-foreground'
+                        : 'bg-background/60 text-muted-foreground'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => patchProviders({ activeId: p.id })}
+                    className="shrink-0 cursor-pointer rounded-full p-0.5 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    title={active ? '当前默认服务商' : '点击设为默认服务商'}
+                    aria-label={`设 ${p.name} 为默认`}
+                  >
+                    {active ? (
+                      <CheckCircle2 className="text-primary size-4" />
+                    ) : (
+                      <Circle className="text-muted-foreground/60 size-4" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ ...p })}
+                    className="flex min-w-0 flex-1 basis-44 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 text-left"
+                    title="点击编辑该服务商（名称/备注/接口/模型列表）"
+                  >
+                    <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                      {local ? <Laptop className="size-3.5 text-sky-600 dark:text-sky-400" /> : <Server className="text-muted-foreground size-3.5" />}
+                      {p.name}
+                    </span>
+                    {active && (
+                      <span className="bg-primary/15 text-primary rounded px-1.5 py-0.5 text-[10px] font-medium">
+                        默认
+                      </span>
+                    )}
+                    {p.note && (
+                      <span className="text-muted-foreground text-[11px]">{p.note}</span>
+                    )}
+                    <span className="text-muted-foreground max-w-full truncate font-mono text-[11px]">
+                      {p.baseUrl}
+                    </span>
+                  </button>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                        ready
+                          ? local
+                            ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                            : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {ready ? (local ? '本地就绪' : '已就绪') : '缺 Key'}
+                    </span>
+                    <span className="bg-muted text-muted-foreground hidden rounded px-1.5 py-0.5 text-[10px] sm:inline">
+                      {p.models.length} 模型
+                    </span>
+                    <span className="bg-muted text-muted-foreground hidden rounded px-1.5 py-0.5 text-[10px] uppercase sm:inline">
+                      {p.apiFormat}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ ...p })}
+                      aria-label={`编辑 ${p.name}`}
+                      title="编辑"
+                      className="text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer rounded p-1 transition-colors"
+                    >
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => copyProvider(p)}
+                      aria-label={`复制 ${p.name}`}
+                      title="复制为新服务商"
+                      className="text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer rounded p-1 transition-colors"
+                    >
+                      <Copy className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeProvider(p)}
+                      aria-label={`删除 ${p.name}`}
+                      title="删除"
+                      className="text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 cursor-pointer rounded p-1 transition-colors"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {editing && (
+          <ProviderEditor
+            key={editing.id || 'new'}
+            initial={editing}
+            onCancel={() => setEditing(null)}
+            onSave={saveProvider}
+          />
         )}
       </Pad>
     </Group>
@@ -220,14 +321,40 @@ export function ProviderList() {
 
 /** 各功能模块挑选服务商 / 模型 / 思考深度 / 本站转发。 */
 export function ModuleAssignments() {
+  const { settings } = useSettings();
+  const [compApiType, setCompApiType] = useState('openai-chat');
+
+  useEffect(() => {
+    const sync = () => {
+      setCompApiType(loadAiSettings(undefined, settings).apiType);
+    };
+    sync();
+    window.addEventListener(AI_SETTINGS_CHANGED_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(AI_SETTINGS_CHANGED_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [settings]);
+
   return (
     <Group
       title="各功能使用的模型"
-      desc="每个功能从上方服务商里挑一个；「跟随默认」= 使用打勾的默认服务商。思考深度与本站转发按功能独立设置。"
+      desc="每个功能可独立指定服务商、模型、思考深度与本站转发；选「跟随默认」即使用上方打勾的默认服务商。"
     >
       <Pad>
         {MODULES.map((m) => (
-          <ModuleAssignPicker key={m.id} moduleId={m.id} label={m.label} />
+          <ModuleAssignPicker
+            key={m.id}
+            id={`ai-assign-${m.id}`}
+            moduleId={m.id}
+            label={m.label}
+            note={
+              m.id === 'completion' && compApiType === 'webllm'
+                ? '当前代码补全处于「WebGPU 本地」模式，此处的在线服务商分配仅在切换回在线模型时生效。'
+                : undefined
+            }
+          />
         ))}
       </Pad>
     </Group>
@@ -236,12 +363,10 @@ export function ModuleAssignments() {
 
 /** 全部设置导出 / 导入。 */
 export function SettingsIO() {
-  const [ioMsg, setIoMsg] = useState(null); // { ok, msg }
+  const [ioMsg, setIoMsg] = useState(null);
   const [importing, setImporting] = useState(false);
   const [importMode, setImportMode] = useState('merge');
   const fileRef = useRef(null);
-
-  /* ---------------- 设置导入导出 ---------------- */
 
   const doExport = () => {
     const name = exportAllSettings();
@@ -308,7 +433,7 @@ export function SettingsIO() {
           {importing ? <Spinner className="size-3.5" /> : <Upload className="size-3.5" />}
           导入设置文件
         </SmallButton>
-        <label className="text-muted-foreground flex items-center gap-2 text-[11px]">
+        <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-[11px]">
           <input
             type="checkbox"
             checked={importMode === 'replace'}
@@ -328,8 +453,7 @@ export function SettingsIO() {
         />
       </div>
       {ioMsg && (
-        <p className={`text-[11px] leading-relaxed ${ioMsg.ok ? 'text-emerald-500' : 'text-red-400'}`}>
-          {ioMsg.ok ? '✓ ' : '✗ '}
+        <p className={`text-[11px] leading-relaxed ${ioMsg.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
           {ioMsg.msg}
         </p>
       )}

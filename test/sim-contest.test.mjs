@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clockSnapshot, decodeSimShare, encodeSimShare, exportSimContests, formatElapsed, importSimContests, normalizeSimSort, orderSimProblems, originalProblemUrl, parseSimProblemList, reconcileSimProblems, simProblemLabel, simProblemLetter, withSimProblemKeys } from '../lib/sim-contest.mjs';
+import { clockSnapshot, decodeSimShare, encodeSimShare, exportSimContests, formatElapsed, importSimContests, normalizeSimSort, orderSimProblems, originalProblemUrl, parseSimProblemList, reconcileSimProblems, simContestLinks, simProblemLabel, simProblemLetter, summarizeSimulatorProblem, withSimProblemKeys } from '../lib/sim-contest.mjs';
+
+test('模拟赛题目摘要兼容旧索引复用题与缺失文件', () => {
+  const oldIndex = { id: '100A', title: 'Gym', translated: false };
+  const restored = summarizeSimulatorProblem('cf-gyms', '100A', oldIndex, {
+    legacyIndex: true,
+    reused: { translated: true, fetched: true },
+    legacyProblem: { statementMd: '原题面', statementZhMd: '译文' },
+  });
+  assert.equal(restored.found, true);
+  assert.equal(restored.fetched, true);
+  assert.equal(restored.translated, true);
+
+  const missing = summarizeSimulatorProblem('codeforces', '100A', oldIndex, { legacyIndex: true });
+  assert.equal(missing.found, false);
+  assert.equal(missing.fetched, false);
+
+  const current = summarizeSimulatorProblem('cf-gyms', '100A', oldIndex, { reused: { translated: true, fetched: true } });
+  assert.equal(current.found, true);
+  assert.equal(current.fetched, true);
+  assert.equal(current.translated, true);
+});
 
 test('暂停不计时，恢复后从已用预算继续；休眠越过截止时间只结算剩余预算', () => {
   const paused = { minutes: 1, elapsedMs: 40000, activeProblem: 'A', problemTimes: { A: 15000 }, runningSince: null, activeProblemSince: null };
@@ -43,6 +64,22 @@ test('分享链接数据可编码/解码，可选择移除别名并保留分值'
   assert.equal(full.problems[1].points, 3);
   assert.equal(decodeSimShare(encodeSimShare(contest, false)).problems[0].alias, '');
   assert.throws(() => decodeSimShare('%'), /无法解码/);
+});
+
+test('整场与各题链接只编码一次，排序后仍按原始下标跳转', () => {
+  const contest = { id: 'a/b', name: '测试', problems: [
+    { platform: 'codeforces', id: '1519B', alias: '甲' },
+    { platform: 'codeforces', id: '1519B', alias: '乙' },
+  ] };
+  for (const mode of ['url', 'base64']) {
+    const hash = `#data=${encodeSimShare(contest, false, mode)}`;
+    let reads = 0;
+    const links = simContestLinks({ ...contest, get problems() { reads += 1; return contest.problems; } }, false, mode);
+    assert.equal(links.contestHref, `/contests/sim/a%2Fb${hash}`);
+    assert.equal(links.problemHref(1), `/contests/sim/a%2Fb/problems/2${hash}`);
+    assert.equal(links.problemHref(0), `/contests/sim/a%2Fb/problems/1${hash}`);
+    assert.equal(reads, 1);
+  }
 });
 
 test('兼容模式：Base64URL 只含字母数字与 -_，跳过短链接后仍可解码', () => {

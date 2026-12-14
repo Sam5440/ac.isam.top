@@ -10,13 +10,14 @@ export const inputCls =
 
 export const textareaCls = `${inputCls} min-h-24 font-mono text-[12px] leading-relaxed`;
 
-export function Field({ label, hint, children }) {
+export function Field({ label, hint, children, group = false }) {
+  const Tag = group ? 'div' : 'label';
   return (
-    <label className="block space-y-1">
-      <span className="text-muted-foreground text-xs font-medium">{label}</span>
+    <Tag className="block space-y-1">
+      <span className="text-muted-foreground block text-xs font-medium">{label}</span>
       {children}
       {hint && <span className="text-muted-foreground/70 block text-[11px] leading-relaxed">{hint}</span>}
-    </label>
+    </Tag>
   );
 }
 
@@ -30,7 +31,7 @@ export function ToggleSwitch({ checked, onChange, disabled, label }) {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange?.(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors ${
+      className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         checked ? 'border-primary bg-primary' : 'bg-input border-transparent'
       } disabled:cursor-not-allowed disabled:opacity-40`}
     >
@@ -62,22 +63,43 @@ export function ToggleRow({ label, hint, checked, onChange, disabled, children }
 
 /** 分段选择（2-4 个互斥选项）。 */
 export function SegButtons({ options, value, onChange, ariaLabel, size = 'md' }) {
+  const layout = options.length === 4 ? 'grid grid-cols-2 sm:flex' : 'flex flex-wrap';
+  const moveSelection = (event) => {
+    const radios = [...event.currentTarget.querySelectorAll('[role="radio"]')];
+    const current = radios.indexOf(event.target);
+    if (current < 0) return;
+    const destinations = {
+      ArrowRight: (current + 1) % radios.length,
+      ArrowDown: (current + 1) % radios.length,
+      ArrowLeft: (current + radios.length - 1) % radios.length,
+      ArrowUp: (current + radios.length - 1) % radios.length,
+      Home: 0,
+      End: radios.length - 1,
+    };
+    const next = destinations[event.key];
+    if (!Number.isInteger(next)) return;
+    event.preventDefault();
+    radios[next].focus();
+    onChange?.(options[next].id);
+  };
+  const selected = Math.max(0, options.findIndex((option) => option.id === value));
   return (
-    <div className={`flex rounded-md border p-0.5 ${size === 'sm' ? 'text-[11px]' : ''}`} role="radiogroup" aria-label={ariaLabel}>
-      {options.map((o) => {
-        const active = value === o.id;
+    <div className={`${layout} max-w-full min-w-0 rounded-md border p-0.5 ${size === 'sm' ? 'text-[11px]' : ''}`} role="radiogroup" aria-label={ariaLabel} onKeyDown={moveSelection}>
+      {options.map((option, index) => {
+        const active = value === option.id;
         return (
           <button
-            key={o.id}
+            key={option.id}
             type="button"
             role="radio"
+            tabIndex={index === selected ? 0 : -1}
             aria-checked={active}
-            onClick={() => onChange?.(o.id)}
-            className={`flex-1 whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors ${
+            onClick={() => onChange?.(option.id)}
+            className={`flex-1 cursor-pointer whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               active ? 'bg-primary font-medium text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            {o.label}
+            {option.label}
           </button>
         );
       })}
@@ -93,7 +115,7 @@ export function ChipToggle({ on, onClick, children, title }) {
       onClick={onClick}
       title={title}
       aria-pressed={on}
-      className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors ${
+      className={`flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         on ? 'border-primary/60 bg-primary/10 text-foreground' : 'text-muted-foreground hover:text-foreground'
       }`}
     >
@@ -234,7 +256,7 @@ export function SmallButton({ children, onClick, disabled, tone = 'default', tit
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors disabled:opacity-40 ${cls}`}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 ${cls}`}
     >
       {children}
     </button>
