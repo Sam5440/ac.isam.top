@@ -84,14 +84,11 @@ import { legacyFolderTarget, planFolderMerge } from "@/lib/ide-folder-merge.mjs"
 import { closeTab as closeTabState, loadIdeTabs, openTab, pinTab, restoreIdeTabs, saveIdeTabs, tabsToClose } from "@/lib/ide-tabs";
 import {
   BINDINGS_FILE,
-  bindingsPathOf,
-  buildBindings,
+  changedBindings,
   chatsFromBindings,
-  folderOfPath,
   isBindingsPath,
-  normalizeBindings,
   pathHue,
-  samplesFromBindings,
+  recoverWorkspaceSamples,
   sortEntries,
 } from "@/lib/ide-bindings.mjs";
 import { loadIdeUi, patchIdeUi } from "@/lib/ide-ui";
@@ -259,8 +256,8 @@ export default function IdePage({
   const [lockedPaths, setLockedPaths] = useState(() => new Set());
   // 样例（按文件绑定）与运行结果（按文件）
   const [samplesMap, setSamplesMap] = useState({});
-  const bindingsLoadedRef = useRef(false);
-  const bindingsWriteRef = useRef("");
+  const bindingsWriteRef = useRef(new Map());
+  const [bindingsQueue] = useState(() => createSaveQueue(putFile));
   const [bindingsTick, setBindingsTick] = useState(0);
   const [resultsMap, setResultsMap] = useState({}); // path → cases[]
   const [boundResult, setBoundResult] = useState(null);
@@ -326,7 +323,6 @@ export default function IdePage({
   useEffect(() => {
     setCp(loadCpSettings());
     setAi(loadAiSettings());
-    setSamplesMap(loadAllSamples());
     setRecent(loadIdeUi().recent);
     (async () => {
       try {
@@ -341,6 +337,10 @@ export default function IdePage({
         const savedTabs = loadIdeTabs();
         seededRef.current = new Set(savedTabs?.seeded ?? []);
         const { files: list, folders: dirs, folderRecords: folderRecs } = workspace;
+        const saved = loadAllSamples();
+        const recovered = recoverWorkspaceSamples(list, saved);
+        if (recovered !== saved) saveAllSamples(recovered);
+        setSamplesMap(recovered);
         setFolders(dirs);
         setFolderRecords(folderRecs);
         if (list.length) {
@@ -405,7 +405,7 @@ export default function IdePage({
       setResultsMap({});
       setRecent([]);
       seededRef.current = new Set();
-      bindingsWriteRef.current = "";
+      bindingsWriteRef.current.clear();
     };
     window.addEventListener("ysc-cp-settings-changed", reload);
     window.addEventListener("ysc-ai-settings-changed", reload);
@@ -435,7 +435,7 @@ export default function IdePage({
   const updateSamples = useCallback((fn) => {
     setSamplesMap((prev) => {
       const next = fn(prev);
-      saveAllSamples(next);
+      if (next !== prev) saveAllSamples(next);
       return next;
     });
   }, []);
@@ -449,53 +449,8 @@ export default function IdePage({
     }
   }, [activePath, vaultProblem, updateSamples]);
 
-  /* ---------- 绑定清单：workspace.json ←→ samplesMap ----------
-     打开工作区时把每个目录的 workspace.json 读回来（补齐 localStorage 里
-     没有的绑定，例如换了浏览器 / 清了缓存）；绑定变化时写回文件。
-     写入用序列化结果去重，避免光标移动这类无关重渲染反复写盘。 */
   useEffect(() => {
-    if (!mounted || bindingsLoadedRef.current) return;
-    bindingsLoadedRef.current = true;
-    let alive = true;
-    (async () => {
-      try {
-        const dirs = [...new Set(files.map((f) => folderOfPath(f.path)).filter(Boolean))];
-        if (!dirs.length) return;
-        const recovered = {};
-        for (const dir of dirs) {
-          const rec = await getFile(bindingsPathOf(dir));
-          if (!rec?.content) continue;
-          const parsed = normalizeBindings(rec.content);
-          if (parsed) Object.assign(recovered, samplesFromBindings(parsed, dir));
-        }
-        if (!alive || !Object.keys(recovered).length) return;
-        updateSamples((m) => {
-          const next = { ...m };
-          let changed = false;
-          for (const [path, set] of Object.entries(recovered)) {
-            const cur = next[path];
-            // 只在本地没有绑定、或本地没有样例时用文件补齐，绝不覆盖用户刚做的修改
-            if (!cur?.problem && set.problem) {
-              next[path] = { problem: set.problem, cases: cur?.cases?.length ? cur.cases : set.cases };
-              changed = true;
-            } else if (cur && !cur.cases?.length && set.cases?.length) {
-              next[path] = { ...cur, cases: set.cases };
-              changed = true;
-            }
-          }
-          return changed ? next : m;
-        });
-      } catch {}
-    })();
-    return () => {
-      alive = false;
-    };
-    // 只在工作区首次加载后跑一次；files 后续变化由写入方向处理
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted]);
-
-  useEffect(() => {
-    if (!mounted || !files.length || problemSeed?.platform === "private") return;
+    if (!mounted || problemSeed?.platform === "private") return;
     const chatOf = (scope) => {
       try {
         return loadSessions(scope);
@@ -503,43 +458,30 @@ export default function IdePage({
         return null;
       }
     };
-    // 清单里的 contest 是「比赛」元数据，不能拿题目记录冒充——题目标题会被
-    // 错写成比赛名（seedProblem 是题目对象）。优先用题目页传来的比赛信息。
-    const contest = problemSeed?.contest?.id
-      ? {
-          id: problemSeed.contest.id,
-          platform: problemSeed.platform ?? null,
-          title: problemSeed.contest.title ?? null,
-          titleZh: problemSeed.contest.titleZh ?? null,
-        }
-      : seedProblem?.contestId
-        ? { id: seedProblem.contestId, platform: seedProblem.platform ?? null, title: null, titleZh: null }
-        : null;
-    const map = buildBindings({ contest, files: files.filter((file) => !privateIdeContestId(file.path)), samplesMap, chatOf });
-    const signature = JSON.stringify(map);
-    if (signature === bindingsWriteRef.current) return;
-    bindingsWriteRef.current = signature;
-    (async () => {
-      try {
-        for (const [dir, bindings] of Object.entries(map)) {
-          const path = bindingsPathOf(dir);
-          const cur = await getFile(path);
-          const text = JSON.stringify(bindings, null, 2);
-          if (cur?.content === text) continue;
-          await putFile(path, text);
-        }
-      } catch {}
-    })();
+    const snapshots = bindingsWriteRef.current;
+    for (const { folder, entry, path, text } of changedBindings(snapshots, files, samplesMap, chatOf, bindingsTick)) {
+      if (lockedPathsRef.current.has(path) || contentRef.current[path] !== savedSnapshot[path]) {
+        snapshots.delete(folder);
+        continue;
+      }
+      bindingsQueue.save(path, text).then((record) => {
+        if (snapshots.get(folder)?.text !== text || contentRef.current[path] !== entry.manifest?.content) return;
+        setFiles((previous) => entry.manifest ? previous.map((file) => file === entry.manifest ? record : file) : [...previous, record]);
+        setSavedSnapshot((previous) => ({ ...previous, [path]: text }));
+      }).catch(() => {
+        if (snapshots.get(folder) === entry) snapshots.delete(folder);
+      });
+    }
     // 依赖路径列表而不是 files：编辑内容会高频更新 files，但绑定清单与正文无关。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, files.map((f) => f.path).join("\n"), samplesMap, seedProblem, bindingsTick]);
+  }, [mounted, files.map((file) => file.path).join("\n"), samplesMap, problemSeed?.platform, bindingsTick, bindingsQueue]);
 
   // AI 对话变化（lib/chat-store 写 localStorage）→ 把最新对话镜像进 workspace.json。
   useEffect(() => {
     if (!mounted) return;
     let timer = null;
     const onStorage = (e) => {
-      if (e.key && !String(e.key).startsWith("stmt-chat-v1-")) return;
+      if (e.key && !/^stmt-chat-(?:sessions-)?v1-/.test(e.key)) return;
       clearTimeout(timer);
       timer = setTimeout(() => setBindingsTick((n) => n + 1), 1500);
     };
@@ -660,13 +602,15 @@ export default function IdePage({
         const records = [codeFile, markdownFile, bindingsFile].filter(Boolean);
         setFiles((prev) => {
           const map = new Map(prev.map((file) => [file.path, file]));
+          let changed = false;
           for (const record of records) {
             const current = map.get(record.path);
             if (!current || (record === codeFile && fillTemplate && !current.content?.trim())) {
               map.set(record.path, record);
+              changed = true;
             }
           }
-          return [...map.values()].sort((left, right) => left.path.localeCompare(right.path));
+          return changed ? [...map.values()].sort((left, right) => left.path.localeCompare(right.path)) : prev;
         });
         setSavedSnapshot((prev) => {
           const next = { ...prev };
@@ -722,6 +666,7 @@ export default function IdePage({
   /* ---------- 编辑：300ms 防抖落盘 ---------- */
   const [saveQueue] = useState(() => createSaveQueue(async (path, content) => {
     try {
+      if (isBindingsPath(path)) await bindingsQueue.pendingFor(path);
       await putFile(path, content);
       setSavedSnapshot((previous) => ({ ...previous, [path]: content }));
     } catch (error) {
@@ -748,6 +693,7 @@ export default function IdePage({
     setLockedPaths(locked);
     try {
       for (const path of paths) {
+        if (isBindingsPath(path)) await bindingsQueue.pendingFor(path);
         if (!Object.hasOwn(contentRef.current, path)) continue;
         const writing = flushPendingSave(path) ?? saveQueue.flush(path, contentRef.current[path], savedSnapshot[path]);
         if (writing) await writing;
@@ -759,7 +705,7 @@ export default function IdePage({
       lockedPathsRef.current = unlocked;
       setLockedPaths(unlocked);
     }
-  }, [flushPendingSave, saveQueue, savedSnapshot]);
+  }, [bindingsQueue, flushPendingSave, saveQueue, savedSnapshot]);
 
   useEffect(() => () => {
     flushPendingSave(activePath)?.catch(() => {});

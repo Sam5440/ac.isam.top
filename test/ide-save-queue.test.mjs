@@ -13,10 +13,12 @@ test('同路径写入依次完成，重复保存共用任务，其他路径独�
   const first = queue.save('main.cpp', 'first');
   assert.equal(queue.save('main.cpp', 'first'), first);
   const latest = queue.flush('main.cpp', 'last', 'last');
+  assert.equal(queue.pendingFor('main.cpp'), latest);
   await queue.save('note.md', 'free');
   assert.deepEqual(writes, [['note.md', 'free']]);
   gate.resolve();
   await latest;
+  assert.equal(queue.pendingFor('main.cpp'), undefined);
   assert.deepEqual(writes.slice(1), [['main.cpp', 'first'], ['main.cpp', 'last']]);
   assert.equal(queue.flush('main.cpp', 'last', 'last'), undefined);
 });

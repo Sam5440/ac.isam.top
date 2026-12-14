@@ -23,6 +23,12 @@ const panelWidth = () => page.evaluate(() => Math.round(document.getElementById(
 const editorTab = (text) =>
   page.locator('[aria-label="代码编辑器"] [role="tablist"] [role="tab"]', { hasText: text }).first();
 const mdSection = () => page.locator('section[aria-label="Markdown 工作台"]');
+const reopenMarkdown = async () => {
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('[aria-label="代码编辑器"] [role="tab"][aria-selected="true"][title$="/B.cpp"]').first().waitFor();
+  await editorTab('B.md').click();
+  await mdSection().waitFor();
+};
 
 try {
   await page.goto(`${base}/problems/codeforces/2289B`, { waitUntil: 'networkidle' });
@@ -82,8 +88,7 @@ try {
   await page.waitForTimeout(400);
   assert.equal(await mdSection().locator('.monaco-editor').count(), 0, '预览模式不应有 Monaco');
 
-  await page.reload({ waitUntil: 'networkidle' });
-  await mdSection().waitFor({ timeout: 90_000 });
+  await reopenMarkdown();
   await page.waitForTimeout(1000);
   assert.equal(await mdSection().locator('.monaco-editor').count(), 0, '预览模式刷新后应保持');
 
@@ -95,8 +100,7 @@ try {
   await page.waitForTimeout(300);
   assert.equal(Number(await splitter.getAttribute('aria-valuenow')), 60);
 
-  await page.reload({ waitUntil: 'networkidle' });
-  await mdSection().waitFor({ timeout: 90_000 });
+  await reopenMarkdown();
   await page.waitForTimeout(1000);
   assert.equal(
     Number(await mdSection().locator('[aria-label="调整原文与预览宽度"]').getAttribute('aria-valuenow')),

@@ -257,7 +257,7 @@ function LocalCalendar({ now, links }) {
           <h2 aria-live="polite" className="text-base font-semibold tracking-tight sm:text-xl">{rangeTitle}</h2>
           <span className="text-muted-foreground text-xs">
             共 {before + after + 1} 天 ·{' '}
-            <Link href="/settings#reading" className="underline underline-offset-2 hover:text-foreground">
+            <Link href="/settings#reading" prefetch={false} className="underline underline-offset-2 hover:text-foreground">
               调整范围
             </Link>
           </span>

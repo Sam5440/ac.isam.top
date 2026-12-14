@@ -5,6 +5,8 @@ import {
   BINDINGS_FILE,
   bindingsPathOf,
   buildBindings,
+  changedBindings,
+  recoverWorkspaceSamples,
   chatsFromBindings,
   fileStats,
   folderOfPath,
@@ -84,6 +86,54 @@ test('bindings: 清单往返（归一化 → 样例 / 对话）', () => {
     '1582-x/F1.cpp': { problem, cases: [{ input: '1', output: '2' }] },
   });
   assert.equal(chatsFromBindings(b)['1582F1'].sessions[0].messages[0].content, 'hi');
+});
+
+test('切题只更新绑定变化的目录，恢复时优先使用本机样例，忽略时间戳', () => {
+  const paths = ['first', 'second'].map((folder) => `${folder}/A.cpp`);
+  const files = paths.flatMap((path, index) => [
+    { path },
+    { path: bindingsPathOf(folderOfPath(path)), content: JSON.stringify({
+      contest: { id: String(index) }, updatedAt: '2026-01-01', files: { 'A.cpp': { problem, samples: [{ input: '1', output: '2' }] } },
+    }) },
+  ]);
+  const snapshots = new Map();
+  const samples = recoverWorkspaceSamples(files, {});
+  const calls = [];
+  const run = (records, revision = 0) => changedBindings(snapshots, files, records, (scope) => { calls.push(scope); }, revision);
+  assert.deepEqual(run(samples), []);
+  const local = { [paths[0]]: { cases: [{ input: '3', output: '4' }] } };
+  const restored = recoverWorkspaceSamples(files, local);
+  assert.equal(restored[paths[0]].cases[0].input, '3');
+  calls.length = 0;
+  const updates = run({ ...samples, [paths[0]]: restored[paths[0]] });
+  assert.deepEqual(calls, [problem.id]);
+  assert.deepEqual(updates.map((update) => update.path), ['first/workspace.json']);
+  assert.equal(JSON.parse(updates[0].text).contest.id, '0');
+  assert.deepEqual(run(restored, 1), []);
+  changedBindings(snapshots, [], {}, null, 2);
+  assert.equal(snapshots.size, 0);
+});
+
+test('归一化后保留旧清单里的题号、仅存于清单中的会话、样例和手改内容', () => {
+  const chat = { activeId: 's', sessions: [{ id: 's', messages: [{ role: 'user', content: 'hi' }] }] };
+  const content = JSON.stringify({ files: {
+    'B.cpp': { samples: [{ input: 'abc', output: 'def' }] },
+    'A.cpp': { problem: { ...problem, titleZh: null }, chat },
+  } });
+  const files = ['A.cpp', 'B.cpp', 'workspace.json'].map((name) => ({ path: `public/${name}`, content }));
+  const local = { 'public/A.cpp': { problem: { ...problem, index: undefined, titleZh: '' }, cases: [] } };
+  const samples = recoverWorkspaceSamples(files, local);
+  assert.equal(samples['public/B.cpp'].cases[0].input, 'abc');
+  const snapshots = new Map();
+  assert.deepEqual(changedBindings(snapshots, files, samples, () => null, 0), []);
+  const changed = changedBindings(snapshots, files, { ...samples, 'public/B.cpp': { cases: [{ input: 'changed' }] } }, () => null, 0);
+  const entry = JSON.parse(changed[0].text).files['A.cpp'];
+  assert.equal(entry.problem.index, 'F1');
+  assert.equal(entry.chat.sessions[0].messages[0].content, 'hi');
+  assert.deepEqual(changedBindings(new Map(), [{ path: 'test/workspace.json', content: '{' }], {}, null, 0), []);
+  const privateFiles = files.map((file) => ({ ...file, path: file.path.replace('public/', 'private-demo/') }));
+  assert.equal(recoverWorkspaceSamples(privateFiles, local), local);
+  assert.deepEqual(changedBindings(new Map(), privateFiles, {}, null, 0), []);
 });
 
 test('bindings: 损坏/脏数据一律丢弃', () => {

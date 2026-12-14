@@ -70,6 +70,7 @@ export default function GuideHub() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/guide/quick-start"
+              prefetch={false}
               className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium transition-opacity hover:opacity-90"
             >
               <Sparkles className="size-3.5" />
@@ -155,6 +156,7 @@ export default function GuideHub() {
                       <Link
                         key={article.slug}
                         href={`/guide/${article.slug}`}
+                        prefetch={false}
                         className="bg-card text-card-foreground group hover:border-primary/50 flex flex-col overflow-hidden rounded-xl border transition-all hover:shadow-md"
                       >
                         {previewImg && (

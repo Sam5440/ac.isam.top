@@ -80,6 +80,65 @@ function loadWorker({ cacheStore = createCacheStore(), fetchImpl = globalThis.fe
   return { listeners, cacheStore, self };
 }
 
+for (const mode of ['navigate', 'rsc']) {
+  test(`${mode} 未命中时无需等待慢缓存写完，后台仍保存完整响应`, async () => {
+    const cacheStore = createCacheStore();
+    const release = Promise.withResolvers();
+    const open = cacheStore.open;
+    cacheStore.open = async (name) => {
+      const cache = await open(name);
+      const put = cache.put;
+      cache.put = async (...args) => { await release.promise; await put(...args); };
+      return cache;
+    };
+    const { listeners } = loadWorker({ cacheStore, fetchImpl: async () => new Response('page', { headers: { Vary: 'RSC', 'X-AC-Build': 'v1' } }) });
+    const url = `https://site.invalid/problems${mode === 'rsc' ? '?_rsc=123' : ''}`;
+    const pending = [];
+    let response;
+    listeners.get('fetch')({
+      request: { url, mode, headers: new Headers(), method: 'GET' },
+      respondWith(value) { response = value; },
+      waitUntil(value) { pending.push(value); },
+    });
+    try {
+      const delivered = await Promise.race([response, new Promise((resolve) => setImmediate(() => resolve(null)))]);
+      assert.equal(await delivered?.text(), 'page');
+      assert.equal(pending.length, 1);
+      assert.equal(await cacheStore.match(url), null);
+    } finally {
+      release.resolve();
+      await Promise.all(pending);
+    }
+    const cached = await cacheStore.match(url);
+    assert.equal(await cached.text(), 'page');
+    assert.equal(cached.headers.get('vary'), null);
+    assert.equal(cached.headers.get('x-ac-build'), 'v1');
+  });
+}
+
+test('并发切页共用版本探测，换版后只交付新内容，离线仍可回退', async () => {
+  const urls = ['https://site.invalid/ide?_rsc=a', 'https://site.invalid/guide?_rsc=b'];
+  const cacheStore = createCacheStore({ 'ac-pages': urls.map((url) => [url, new Response('old')]) });
+  let probes = 0;
+  const { listeners } = loadWorker({ cacheStore, fetchImpl: async (input) => {
+    if (input === '/ac-build.json') {
+      probes++;
+      return new Response('', { headers: { 'X-AC-Build': 'v2' } });
+    }
+    if (input.url === urls[1]) throw new Error('offline');
+    return new Response('fresh', { headers: { 'X-AC-Build': 'v2' } });
+  } });
+  const pending = [];
+  const output = await Promise.all(urls.map(async (url) => {
+    let response;
+    listeners.get('fetch')({ request: new Request(url), respondWith(value) { response = value; }, waitUntil(value) { pending.push(value); } });
+    return (await response).text();
+  }));
+  await Promise.all(pending);
+  assert.equal(probes, 1);
+  assert.deepEqual(output, ['fresh', 'old']);
+});
+
 test('PAGES 淘汰先删 RSC，精确保留 URL，始终保护 meta 条目', async () => {
   const urls = [
     '/__offline_meta__', '/__offline_meta__asset_refs__', '/keep/a', '/keep/ab',

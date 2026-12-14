@@ -14,10 +14,18 @@ let installed = false;
 
 function convertIn(roots) {
   const tokens = collectRuntimeTargets(roots, 'code.zs-math');
+  const fragments = new Map();
   for (const token of tokens) {
-    if (token.dataset.kx) continue;
+    if (token.dataset.kx || !token.isConnected) continue;
     token.dataset.kx = '1';
     const raw = token.textContent || '';
+    const displayMode = token.dataset.display === '1';
+    const key = (displayMode ? 'block:' : 'inline:') + raw;
+    const fragment = fragments.get(key);
+    if (fragment) {
+      token.replaceWith(fragment.cloneNode(true));
+      continue;
+    }
     let tex = raw;
     if (token.dataset.display === '1' && raw.startsWith('$$') && raw.endsWith('$$')) {
       tex = raw.slice(2, raw.length - 2);
@@ -27,7 +35,7 @@ function convertIn(roots) {
     let html;
     try {
       html = katex.renderToString(tex, {
-        displayMode: token.dataset.display === '1',
+        displayMode,
         throwOnError: false,
         strict: false,
       });
@@ -36,7 +44,12 @@ function convertIn(roots) {
     }
     const holder = document.createElement('template');
     holder.innerHTML = html;
-    token.replaceWith(holder.content);
+    if (fragments.size < 128 && html.length <= 8192) {
+      fragments.set(key, holder.content);
+      token.replaceWith(holder.content.cloneNode(true));
+    } else {
+      token.replaceWith(holder.content);
+    }
   }
 }
 

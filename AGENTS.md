@@ -223,6 +223,8 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 ### 3.4 Service Worker / PWA
 
+- HTML 与 RSC 并发切页共用在途构建号探测。成功的网络响应直接交给页面，副本通过 `event.waitUntil` 后台写缓存。慢缓存、换版与离线回退回归见 `test/sw-runtime.test.mjs`。
+
 源码 `lib/pwa/sw-source.js`（字符串）→ `app/sw.js/route.js` 注入
 `__AC_SW_VERSION__`（构建时间 + commit SHA）→ 预渲染 `/sw.js`。缓存桶：
 `ac-shell`（首页壳）/ `ac-pages`（页面+RSC）/ `ac-assets`（`/_next/static`）/
@@ -366,10 +368,11 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   （设置里可改；存量空白文件也补写），并把样例绑定到代码文件。每次进入题目页都会
   把该题文件移到标签栏最左、设为置顶（`pinnedPath`）并打开。
 - **目录级绑定清单 `workspace.json`**（`lib/ide-bindings.mjs`，format
-  `ac-ide-bindings` v1）：每个目录（包括根）一份，`files: { 文件名: { problem,
+  `ac-ide-bindings` v1）：每个公开比赛目录一份，`files: { 文件名: { problem,
   samples, chat } }`，记录文件↔题目、样例、这道题的 AI 对话。它是纯文本，随
   「下载全部 ZIP」一起导出；挂载时只补本地缺失的绑定，不覆盖用户已有数据。AI 对话
   通过 `storage` 事件 + `ysc-chat-saved` 自定义事件（1.5s 防抖）镜像进来。
+  从 `readWorkspace` 快照恢复样例。切题时只写绑定发生变化的目录，比较时忽略清单时间戳，保留各目录自己的比赛信息。用 `node e2e/navigation-workspace.js` 检查无关目录的单条读写。
 - **旧「一题一目录」自动合并**（`lib/ide-folder-merge.mjs`，纯函数 + 单测）：
   旧目录名是 `<比赛id>-<比赛名>-<题目id>`，启动时按每个目录 `workspace.json` 的
   `contest` 元数据算出目标名并合并（幂等）。合并时**文件重名加 `-2` 不覆盖**，

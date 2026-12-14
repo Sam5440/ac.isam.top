@@ -48,7 +48,6 @@ export default function SiteHeader() {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
 
-  // 顶栏自适应压缩：按优先级逐级收缩，直到整行放得下（每级一次同步重排，绘制前完成）。
   // 顺序：⌘J 提示 → 域名 ac.isam.top → 「AC 题库」→「编译器」文字（留图标）
   // →「GitHub」文字 → GitHub 图标（收进「更多」）→ AC 图标
   // → 最后导航入口从右往左依次收进「更多」。
@@ -69,36 +68,72 @@ export default function SiteHeader() {
     setTick((t) => t + 1);
   };
   // 页面切换导致编译器按钮出现/消失 → 重新测量（跳过首次挂载）
-  const prevDock = useRef(dockAvailable);
+  const prevDock = useRef(dockAvailable && dockLabel);
   useLayoutEffect(() => {
-    if (prevDock.current === dockAvailable) return;
-    prevDock.current = dockAvailable;
+    const dock = dockAvailable && dockLabel;
+    if (prevDock.current === dock) return;
+    prevDock.current = dock;
     remeasure();
-  }, [dockAvailable]);
+  }, [dockAvailable, dockLabel]);
   // 顶栏宽度变化 → 重新测量
   useLayoutEffect(() => {
     const row = rowRef.current;
     if (!row) return;
-    let last = Math.round(row.getBoundingClientRect().width);
-    const ro = new ResizeObserver(([e]) => {
-      const w = Math.round(e.contentRect.width);
-      if (w !== last) {
-        last = w;
+    let last = row.clientWidth;
+    const ro = new ResizeObserver(() => {
+      const width = row.clientWidth;
+      if (width !== last) {
+        last = width;
         remeasure();
       }
     });
     ro.observe(row);
     return () => ro.disconnect();
   }, []);
-  // 逐级爬升：每次提交后检测是否溢出，溢出则再压一级（layout effect 内同步重排，绘制前收敛）
   useLayoutEffect(() => {
     const box = navBoxRef.current;
     const inner = navInnerRef.current;
     const row = rowRef.current;
     if (!box || !inner || !row) return;
-    const overflow = inner.offsetWidth > box.clientWidth + 0.5 || row.scrollWidth > row.clientWidth + 0.5;
-    if (overflow && level < STEPS.length) setLevel(level + 1);
-  }, [level, tick, dockAvailable]);
+    const deficit = inner.offsetWidth - box.clientWidth;
+    if (deficit <= 0 && row.scrollWidth <= row.clientWidth) return;
+    const foldStart = STEPS.indexOf('fold');
+    if (level === 0) {
+      const brand = row.firstElementChild;
+      const actions = row.lastElementChild;
+      const launch = actions.querySelector('.compiler-launch');
+      const github = actions.lastElementChild;
+      const gap = (element) => parseFloat(getComputedStyle(element).columnGap) || 0;
+      const width = (element) => element?.getBoundingClientRect().width ?? 0;
+      const shortcut = width(launch?.querySelector('kbd'));
+      const name = width(brand.lastElementChild);
+      const label = width(launch?.querySelector('span'));
+      const githubLabel = width(github.querySelector('span'));
+      const savings = [
+        shortcut ? shortcut + gap(launch) : 0,
+        width(brand.querySelector('span span')),
+        name + gap(brand),
+        label ? label + gap(launch) : 0,
+        githubLabel + gap(github),
+      ];
+      savings[2] -= savings[1];
+      let remaining = deficit;
+      for (const [index, saved] of savings.entries()) {
+        remaining -= saved;
+        if (remaining <= 0 && saved > 0) return setLevel(index + 1);
+      }
+      return setLevel(foldStart - 1);
+    }
+    if (level >= foldStart && visibleCount > 0) {
+      const links = inner.firstElementChild.children;
+      const edge = inner.getBoundingClientRect().left + box.clientWidth - moreRef.current.getBoundingClientRect().width
+        - parseFloat(getComputedStyle(moreRef.current).marginLeft);
+      const fit = Array.from(links).filter((link) => link.getBoundingClientRect().right <= edge).length;
+      setLevel(level + Math.max(1, visibleCount - fit));
+    } else if (level < STEPS.length) {
+      setLevel(level + 1);
+    }
+  }, [level, tick, dockAvailable, visibleCount]);
   const shownNav = ALL_NAV.slice(0, visibleCount);
   const overflowNav = ALL_NAV.slice(visibleCount);
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));

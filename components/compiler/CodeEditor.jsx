@@ -173,7 +173,9 @@ function loadMonaco() {
         );
       },
     };
-    monacoPromise = import("monaco-editor").then((monaco) => {
+    monacoPromise = import("monaco-editor").then(async (monaco) => {
+      if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+      else await new Promise((resolve) => setTimeout(resolve, 0));
       for (const language of monaco.languages.getLanguages()) {
         if (language.id === "cpp" || language.id === "python") language.loader?.().catch(() => {});
       }
