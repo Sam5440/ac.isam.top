@@ -31,11 +31,11 @@ test('Clist 响应字段提取兼容数组与嵌套 contest', () => {
   assert.equal(pickClistContests({ objects: { contest: [raw] } }).length, 1);
 });
 
-test('CI 抓取覆盖前 30 天至后 61 天并分页去重', async () => {
+test('CI 抓取覆盖最大日历窗口前后各平移一个月，并保留两端的整天与分页去重', async () => {
   const current = new Date(now);
   const firstUrl = new URL(clistSnapshotUrl(current));
-  assert.equal(firstUrl.searchParams.get('start__gte'), '2026-10-20T00:00:00');
-  assert.equal(firstUrl.searchParams.get('start__lte'), '2027-01-19T00:00:00');
+  assert.equal(firstUrl.searchParams.get('start__gte'), '2026-09-18T00:00:00');
+  assert.equal(firstUrl.searchParams.get('start__lte'), '2027-02-19T00:00:00');
   const calls = [];
   const get = async (url, options) => {
     calls.push({ url, options });
@@ -44,6 +44,8 @@ test('CI 抓取覆盖前 30 天至后 61 天并分页去重', async () => {
     return { objects: Array.from({ length }, (_, index) => ({ id: offset === 500 && index === 0 ? 0 : offset + index, event: `比赛 ${offset + index}` })) };
   };
   const result = await fetchClistSnapshot({ apiKey: 'test-key', now: current, get });
+  assert.equal(result.range.start.slice(0, 19), firstUrl.searchParams.get('start__gte'));
+  assert.equal(result.range.end.slice(0, 19), firstUrl.searchParams.get('start__lte'));
   assert.equal(calls.length, 2);
   assert.equal(result.contests.length, 501);
   assert.equal(calls[0].options.headers.Authorization, 'test-key');

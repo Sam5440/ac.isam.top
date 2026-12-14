@@ -560,6 +560,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   `data/clist.json`，不访问上游；区间/排序/分页过滤在 `lib/clist-snapshot.mjs`，
   由 `test/clist-snapshot.test.mjs` 守卫（含禁用网络仍可读）。此接口只用于兼容；
   日历与首页通过 `lib/contest-schedule.js` 导入随构建发布的快照，在本地筛选，不发赛程请求。
+  `/calendar` 构建时用 `calendarContestLinks` 从官网链接识别平台和比赛号，再经 `contestLookup` 核对，只把命中链接传给客户端。Clist 的 `id` 不是原站比赛号。滑条按本地日历日平移窗口，边界与 CI 共用 `lib/calendar-dates.mjs`；回归运行 `node e2e/calendar.js`。
 
 ### 3.8 抓取管线（scripts/）
 
@@ -568,7 +569,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   释放名额。围栏散文补译在每题任务名额内串行，不能在同一限流池中嵌套排队造成死锁。
   HTTP 非成功响应应取消未读 body；4xx（除 429）不重试，失败重试耗尽立即返回。纯逻辑
   回归位于 `test/task-queue.test.mjs`、`test/http-get.test.mjs` 与 `test/fence-translate.test.mjs`。
-- `fetch.mjs` 主管道：`updateClistSnapshot()`（Clist 前 30 天～后 60 天，分页写
+- `fetch.mjs` 主管道：`updateClistSnapshot()`（Clist 前 62 天～后 92 天，含时区余量，分页写
   `data/clist.json`，失败保留旧快照）→ `runAtCoder()` / `runCodeforces()`（Playwright 过 CF）/
   `runNowcoder()` → `collectProblems()` → `runTranslate()` → **`runGymPhase()`** →
   `writeCiLog()`。CI 参数 `--abc 3 --arc 1 --agc 1 --cf 3 --nc 2 --backfill 10

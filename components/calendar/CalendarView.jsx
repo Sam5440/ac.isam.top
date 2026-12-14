@@ -7,16 +7,19 @@
  * 直接在 CI 快照中筛选日期；窄屏退化为按日分组列表。
  */
 
-import { CalendarDays } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Skeleton } from '@/components/ui/LoadingOverlay';
+import { Button } from '@/components/ui/button';
 import { DEFAULT_CALENDAR_SITES, useSettings } from '@/components/settings';
-import { contestsInRange, scheduleFetchedAt } from '@/lib/contest-schedule';
+import { addDays, calendarWindow, dayKey } from '@/lib/calendar-dates.mjs';
+import { contestsInRange, scheduleEnd, scheduleFetchedAt, scheduleSites, scheduleStart } from '@/lib/contest-schedule';
 import { formatDateTime } from '@/lib/utils';
 
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+const SITES = [...new Set([...DEFAULT_CALENDAR_SITES, ...scheduleSites])];
 
 // 常用站点：短标签 + 配色（徽章实色 / 条目浅底）
 const KNOWN_SITES = {
@@ -24,6 +27,7 @@ const KNOWN_SITES = {
   'luogu.com.cn': { label: '洛谷', short: '洛', badge: 'bg-violet-600', tint: 'bg-violet-500/12 hover:bg-violet-500/20' },
   'atcoder.jp': { label: 'AtCoder', short: 'AT', badge: 'bg-amber-700', tint: 'bg-amber-500/14 hover:bg-amber-500/22' },
   'codeforces.com': { label: 'Codeforces', short: 'CF', badge: 'bg-rose-600', tint: 'bg-rose-500/12 hover:bg-rose-500/20' },
+  'codeforces.com/gyms': { label: 'CF Gym', short: 'GY', badge: 'bg-indigo-600', tint: 'bg-indigo-500/12 hover:bg-indigo-500/20' },
   'leetcode.com': { label: 'LeetCode', short: 'LC', badge: 'bg-orange-500', tint: 'bg-orange-500/12 hover:bg-orange-500/20' },
   'codechef.com': { label: 'CodeChef', short: 'CC', badge: 'bg-stone-600', tint: 'bg-stone-500/12 hover:bg-stone-500/20' },
 };
@@ -52,15 +56,6 @@ function siteMeta(resource) {
     short: base.slice(0, 2).toUpperCase(),
     ...OTHER_PALETTE[hashCode(r) % OTHER_PALETTE.length],
   };
-}
-
-/** Date → 本地日期 key（YYYY-MM-DD）。 */
-function dayKey(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function addDays(d, n) {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 }
 
 const TIME_FMT = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -99,43 +94,97 @@ function SiteBadge({ resource, className = '' }) {
   );
 }
 
-function EventItem({ c, now }) {
+function EventItem({ c, now, localHref }) {
   const meta = siteMeta(c.resource);
   const start = new Date(c.start);
   const end = new Date(c.end);
   const past = end < now;
   const running = start <= now && now < end;
-  return (
-    <a
-      href={c.href}
-      target="_blank"
-      rel="noreferrer"
-      title={`${c.event}\n${meta.label} · ${FULL_FMT.format(start)} 开始 · 时长 ${formatDuration(c.duration)}`}
-      className={`flex items-start gap-1 rounded px-1 py-0.5 text-[11.5px] leading-snug transition-colors ${meta.tint} ${
-        past ? 'opacity-50' : ''
-      } ${running ? 'ring-1 ring-emerald-500/70' : ''}`}
-    >
+  const title = `${c.event}\n${meta.label} · ${FULL_FMT.format(start)} 开始 · 时长 ${formatDuration(c.duration)}\n${localHref ? '查看本站比赛' : '在新标签页打开官网'}`;
+  const className = `flex items-start gap-1 rounded px-1 py-0.5 text-[11.5px] leading-snug transition-colors ${meta.tint} ${
+    past ? 'opacity-75 hover:opacity-100' : ''
+  } ${running ? 'ring-1 ring-emerald-500/70' : ''}`;
+  const content = (
+    <>
       <SiteBadge resource={c.resource} className="mt-px" />
       <span className="min-w-0 break-words">
-        <span className="mr-1 font-semibold tabular-nums">{TIME_FMT.format(start)}</span>
+        <span className="mr-1 inline-flex items-center gap-0.5 font-semibold tabular-nums">
+          {TIME_FMT.format(start)}
+          {!localHref && <ArrowUpRight aria-hidden="true" className="size-3" />}
+        </span>
         {c.event}
+        <span className="sr-only">{localHref ? '，查看本站比赛' : '，在新标签页打开官网'}</span>
       </span>
-    </a>
+    </>
+  );
+  return localHref
+    ? <Link href={localHref} prefetch={false} className={className} title={title}>{content}</Link>
+    : <a href={c.href} target="_blank" rel="noreferrer" className={className} title={title}>{content}</a>;
+}
+
+function DateNavigation({ range, onChange }) {
+  const { start, min, max, value, prevMonth, nextMonth } = range;
+  const controls = [
+    ['上个月', ChevronsLeft, prevMonth, value === min],
+    ['上一周', ChevronLeft, value - 7, value === min],
+    ['今天', CalendarDays, 0, false],
+    ['下一周', ChevronRight, value + 7, value === max],
+    ['下个月', ChevronsRight, nextMonth, value === max],
+  ];
+  return (
+    <div role="group" aria-label="切换日历日期" className="bg-muted/30 flex flex-col gap-2 rounded-lg border p-2 md:flex-row md:items-center md:gap-4">
+      <div className="flex items-center gap-3 px-1 md:flex-1">
+        <label htmlFor="calendar-start" className="shrink-0 text-xs tabular-nums">
+          <span className="text-muted-foreground mr-1.5">起始日</span>
+          {dayKey(start)}
+        </label>
+        <input
+          id="calendar-start"
+          type="range"
+          min={min}
+          max={max}
+          step={1}
+          value={value}
+          aria-label="日历起始日期"
+          aria-valuetext={dayKey(start)}
+          onChange={(event) => onChange(event.target.valueAsNumber)}
+          className="accent-primary focus-visible:ring-ring h-7 min-w-0 flex-1 cursor-pointer rounded-md focus-visible:ring-2"
+        />
+      </div>
+      <div className="flex gap-1">
+        {controls.map(([label, Icon, next, disabled]) => (
+          <Button
+            key={label}
+            variant={label === '今天' ? 'secondary' : 'outline'}
+            size="sm"
+            type="button"
+            className="flex-1 gap-1 px-1 sm:px-2"
+            title={label === '今天' ? '回到包含今天的默认范围' : undefined}
+            disabled={disabled}
+            onClick={() => onChange(Math.max(min, Math.min(max, next)))}
+          >
+            <Icon aria-hidden="true" className={`hidden sm:block ${next > value && label !== '今天' ? 'order-last' : ''}`} />{label}
+          </Button>
+        ))}
+      </div>
+    </div>
   );
 }
 
-export default function CalendarView() {
+export default function CalendarView({ links }) {
   const [now, setNow] = useState(null);
   useEffect(() => {
     setNow(new Date());
     const timer = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
-  return now ? <LocalCalendar now={now} /> : <Skeleton className="h-28 w-full" />;
+  return now ? <LocalCalendar now={now} links={links} /> : <Skeleton className="h-28 w-full" />;
 }
 
-function LocalCalendar({ now }) {
+function LocalCalendar({ now, links }) {
   const { settings, setSettings } = useSettings();
+  const [offset, setOffset] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const before = clampDays(settings.calendarDaysBefore, 3, 30);
   const after = clampDays(settings.calendarDaysAfter, 15, 60);
   const selected = useMemo(
@@ -144,20 +193,17 @@ function LocalCalendar({ now }) {
   );
 
   const todayKey = dayKey(now);
-  const rangeStart = useMemo(() => addDays(new Date(now), -before), [todayKey, before]);
-  const rangeEnd = useMemo(() => addDays(new Date(now), after + 1), [todayKey, after]);
+  const range = useMemo(() => calendarWindow(now, before, after, offset), [todayKey, before, after, offset]);
+  const { start: rangeStart, end: rangeEnd } = range;
 
   const contests = useMemo(() => contestsInRange(rangeStart, rangeEnd), [rangeStart, rangeEnd]);
 
-  // 站点列表：默认四站在前，其余按出现次数降序
-  const sites = useMemo(() => {
+  const siteCounts = useMemo(() => {
     const count = new Map();
     for (const c of contests) count.set(c.resource, (count.get(c.resource) || 0) + 1);
-    const others = [...count.keys()]
-      .filter((r) => !DEFAULT_CALENDAR_SITES.includes(r))
-      .sort((a, b) => count.get(b) - count.get(a) || a.localeCompare(b));
-    return [...DEFAULT_CALENDAR_SITES, ...others].map((r) => ({ id: r, count: count.get(r) || 0 }));
+    return count;
   }, [contests]);
+  const sites = SITES.filter((site) => expanded || DEFAULT_CALENDAR_SITES.includes(site) || selected.has(site));
 
   const toggleSite = (id) => {
     const next = new Set(selected);
@@ -198,19 +244,19 @@ function LocalCalendar({ now }) {
   }, [rangeStart, rangeEnd]);
 
   const lastDay = addDays(rangeEnd, -1);
-  const rangeTitle = `${rangeStart.getMonth() + 1}月${rangeStart.getDate()}日 – ${
-    lastDay.getMonth() + 1
-  }月${lastDay.getDate()}日`;
+  const showYear = rangeStart.getFullYear() !== now.getFullYear() || lastDay.getFullYear() !== now.getFullYear();
+  const formatDay = (date) => `${showYear ? `${date.getFullYear()}年` : ''}${date.getMonth() + 1}月${date.getDate()}日`;
+  const rangeTitle = `${formatDay(rangeStart)} – ${formatDay(lastDay)}`;
   const agendaDays = cells.filter((c) => c.inRange && byDay.has(c.key));
 
   return (
     <div className="space-y-4">
       {/* 标题栏 + 站点筛选 */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-baseline gap-3">
-          <h2 className="text-xl font-semibold tracking-tight">{rangeTitle}</h2>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 aria-live="polite" className="text-base font-semibold tracking-tight sm:text-xl">{rangeTitle}</h2>
           <span className="text-muted-foreground text-xs">
-            前 {before} 天 · 后 {after} 天 ·{' '}
+            共 {before + after + 1} 天 ·{' '}
             <Link href="/settings#reading" className="underline underline-offset-2 hover:text-foreground">
               调整范围
             </Link>
@@ -220,7 +266,7 @@ function LocalCalendar({ now }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="比赛网站筛选">
-        {sites.map(({ id, count }) => {
+        {sites.map((id) => {
           const on = selected.has(id);
           return (
             <button
@@ -235,11 +281,23 @@ function LocalCalendar({ now }) {
             >
               <SiteBadge resource={id} />
               {siteMeta(id).label}
-              <span className="text-muted-foreground tabular-nums">{count}</span>
+              <span className="text-muted-foreground min-w-4 text-right tabular-nums">{siteCounts.get(id) || 0}</span>
             </button>
           );
         })}
+        {(expanded || sites.length < SITES.length) && (
+          <Button type="button" variant="ghost" size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? '收起站点' : '更多站点'}<ChevronDown aria-hidden="true" className={expanded ? 'rotate-180' : ''} />
+          </Button>
+        )}
       </div>
+
+      <DateNavigation range={range} onChange={setOffset} />
+      {(rangeStart < scheduleStart || rangeEnd > scheduleEnd) && (
+        <p className="text-muted-foreground text-xs" role="status">
+          当前快照覆盖 {formatDay(new Date(scheduleStart))} 至 {formatDay(new Date(scheduleEnd))}，首尾两天及范围外的赛程可能不完整。
+        </p>
+      )}
 
           {/* 宽屏：周网格 */}
           <div className="hidden overflow-hidden rounded-lg border md:block">
@@ -278,7 +336,7 @@ function LocalCalendar({ now }) {
                     {cell.inRange && (
                         <div className="space-y-0.5">
                           {events.map((c) => (
-                            <EventItem key={c.id} c={c} now={now} />
+                            <EventItem key={c.id} c={c} now={now} localHref={links[c.href]} />
                           ))}
                         </div>
                     )}
@@ -302,7 +360,7 @@ function LocalCalendar({ now }) {
                   </div>
                   <div className="space-y-1 p-1.5">
                     {byDay.get(cell.key).map((c) => (
-                      <EventItem key={c.id} c={c} now={now} />
+                      <EventItem key={c.id} c={c} now={now} localHref={links[c.href]} />
                     ))}
                   </div>
                 </div>
