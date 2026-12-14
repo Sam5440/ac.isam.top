@@ -91,6 +91,8 @@ if(css){root.setAttribute('data-theme',t);style('ac-theme-css',css);}else{root.r
 if(s.customCss)style('ac-user-css',String(s.customCss));
 }catch(e){}})();`;
 
+const MONACO_CANCEL_GUARD = `(function(){if(window.__AC_MONACO_CANCEL_GUARD__)return;window.__AC_MONACO_CANCEL_GUARD__=true;window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r instanceof Error&&r.name==='Canceled'&&r.message==='Canceled'){e.preventDefault();e.stopImmediatePropagation();}});})();`;
+
 export default function RootLayout({ children }) {
   const idx = getIndexMetadata();
   return (
@@ -100,6 +102,7 @@ export default function RootLayout({ children }) {
             （app/error.jsx），取值与 X-AC-Build 响应头同源（lib/build-id.mjs）。 */}
         <meta name="ac-build" content={BUILD_ID} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <script dangerouslySetInnerHTML={{ __html: MONACO_CANCEL_GUARD }} />
         {/* 百度统计：脚本标签直接出现在 HTML 里（百度「代码安装检查」抓的是源码），
             异步加载不阻塞渲染；_hmt 队列先建好，hm.js 没加载完时的
             _trackPageview 也不会丢。客户端路由切换由 <BaiduAnalytics /> 补报。 */}

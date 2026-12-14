@@ -101,6 +101,21 @@ try {
         return;
       }
 
+      if (mode === 'sse-fast-tab') {
+        const prompt = String(payload.prompt || '');
+        const text = prompt.includes('fast_tab_probe') ? 'cout << "fast_tab_ok";' : '';
+        const sse = [
+          `data: ${JSON.stringify({ choices: [{ text, finish_reason: 'stop' }] })}\n\n`,
+          'data: [DONE]\n\n',
+        ].join('');
+        await route.fulfill({
+          status: 200,
+          contentType: 'text/event-stream; charset=utf-8',
+          body: sse,
+        });
+        return;
+      }
+
       if (mode === 'rapid-type') {
         const prompt = String(payload.prompt || '');
         if (!/a=1;\r?\n[ \t]*$/.test(prompt)) {
@@ -219,12 +234,58 @@ try {
   await page.waitForTimeout(150);
   await page.waitForFunction(() => !document.body.innerText.includes('AI 超时'), undefined, { timeout: 5000 });
 
+  // 4. C++ 成员触发字符（. / :: / ->）与 Ctrl+Space 在无 clang 上下文时不抛 TypeError
+  await page.evaluate((src) => {
+    const ed = window.__ysMonaco.editor;
+    ed.setValue(src.replace('int a, b;', 'int a, b, member_probe;'));
+    ed.focus();
+    ed.setPosition({ lineNumber: 6, column: 5 });
+  }, baseCode);
+  for (const seq of ['cin.', 'ios::', 'p->']) {
+    await page.keyboard.type(seq);
+    await page.waitForTimeout(150);
+    await page.keyboard.press('Escape');
+  }
+  await page.keyboard.press('Control+Space');
+  await page.waitForTimeout(200);
+  await page.keyboard.press('Escape');
+
+  // 5. 幽灵文本出现 50ms 窗口内立即按 Tab，验证首帧守卫拦截 Monaco 内部 CancellationError
+  mode = 'sse-fast-tab';
+  await page.evaluate((src) => {
+    const ed = window.__ysMonaco.editor;
+    ed.setValue(src.replace('int a, b;', 'int a, b, clear_probe;'));
+  }, baseCode);
+  await page.waitForFunction(() => document.querySelectorAll('.ghost-text, .ghost-text-decoration').length === 0, undefined, { timeout: 5000 });
+  await page.evaluate((src) => {
+    const ed = window.__ysMonaco.editor;
+    ed.setValue(src.replace('int a, b;', 'int a, b, fast_tab_probe;'));
+    ed.focus();
+    ed.setPosition({ lineNumber: 6, column: 5 });
+    ed.trigger('ai-manual', 'editor.action.inlineSuggest.trigger', null);
+  }, baseCode);
+  await waitGhostIncludes('cout << "fast_tab_ok";', 10000);
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => window.__ysMonaco.editor.getValue().includes('cout << "fast_tab_ok";'), undefined, { timeout: 5000 });
+  await page.waitForTimeout(120);
+
+  const overlayIssues = await page.evaluate(() => {
+    const portals = [...document.querySelectorAll('nextjs-portal')];
+    const found = [];
+    for (const p of portals) {
+      const badge = p.shadowRoot?.querySelector('[data-issues-open]');
+      if (badge) found.push(badge.textContent?.trim() || 'Issues');
+    }
+    return found;
+  });
+  assert.deepEqual(overlayIssues, [], `Next.js Dev Overlay 出现错误徽标: ${overlayIssues.join(', ')}`);
+
   for (const route of pendingHangRoutes) {
     await route.abort().catch(() => {});
   }
 
   assert.deepEqual(pageErrors, [], `发现未捕获页面错误: ${pageErrors.join('; ')}`);
-  console.log('AI FIM 内联补全 E2E 回归通过（完整行聚合 / 取消防风暴 / 超时状态提示与恢复）');
+  console.log('AI FIM 内联补全 E2E 回归通过（完整行聚合 / 取消防风暴 / 超时状态提示与恢复 / C++ 成员补全守卫 / 极速 Tab 无异常）');
 } finally {
   await browser.close();
 }

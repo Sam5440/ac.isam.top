@@ -48,7 +48,6 @@ import { formatCode } from "../../lib/compiler/format.js";
 import { registerEditorSource } from "../../lib/editor-bridge.js";
 
 let monacoPromise = null;
-let monacoCancelGuardInstalled = false;
 
 /** IDE 语言 id → Monaco language id（markdown / 纯文本也走同一个编辑器）。 */
 const MONACO_LANGUAGES = {
@@ -144,14 +143,15 @@ function installLineClipboard(editor, monaco) {
 }
 
 function loadMonaco() {
-  if (typeof window !== "undefined" && !monacoCancelGuardInstalled) {
-    monacoCancelGuardInstalled = true;
+  if (typeof window !== "undefined" && !window.__AC_MONACO_CANCEL_GUARD__) {
+    window.__AC_MONACO_CANCEL_GUARD__ = true;
     // Monaco 0.58 InlineCompletionsController 的无障碍定时提示在 50ms 内被清除时会
-    // 抛出未捕获的 CancellationError('Canceled')，在此精确拦截以免污染运行日志
+    // 抛出未捕获的 CancellationError('Canceled')，在此精确拦截（兜底未经过 layout.jsx 的场景）
     window.addEventListener("unhandledrejection", (event) => {
       const err = event?.reason;
       if (err instanceof Error && err.name === "Canceled" && err.message === "Canceled") {
         event.preventDefault();
+        event.stopImmediatePropagation();
       }
     });
   }
@@ -231,6 +231,7 @@ function toSignatureInfo(hit, lang) {
 
 /** clang 补全项（{name, pattern}）以最高优先级并入建议列表。 */
 function mergeClangItems(suggestions, items, kind, range) {
+  if (!Array.isArray(items) || !items.length) return;
   for (const item of items) {
     suggestions.unshift({
       label: item.name,
@@ -406,14 +407,16 @@ function registerProviders(monaco) {
           const seq = ++clangCompleteSeq;
           try {
             ctx.onStatus?.("clang 补全中…");
-            const items = await ctx.complete({
+            const items = await ctx.complete?.({
               source: model.getValue(),
               line: position.lineNumber,
               col: position.column,
             });
             if (seq !== clangCompleteSeq) return { suggestions };
-            clangCache = { key: before, items };
-            mergeClangItems(suggestions, items, K.Method, range);
+            if (Array.isArray(items)) {
+              clangCache = { key: before, items };
+              mergeClangItems(suggestions, items, K.Method, range);
+            }
           } catch {
             // clang 补全失败静默回退静态表
           } finally {
@@ -426,15 +429,17 @@ function registerProviders(monaco) {
           const seq = ++clangCompleteSeq;
           const source = model.getValue();
           const { lineNumber, column } = position;
-          ctx
-            .complete({ source, line: lineNumber, col: column })
-            .then((items) => {
-              if (seq !== clangCompleteSeq) return;
-              clangCache = { key: before, items };
-            })
-            .catch(() => {})
-            .finally(() => ctx.onStatus?.(null));
-          ctx.onStatus?.("clang 成员补全中…");
+          const pending = ctx.complete?.({ source, line: lineNumber, col: column });
+          if (pending && typeof pending.then === "function") {
+            ctx.onStatus?.("clang 成员补全中…");
+            pending
+              .then((items) => {
+                if (seq !== clangCompleteSeq || !Array.isArray(items)) return;
+                clangCache = { key: before, items };
+              })
+              .catch(() => {})
+              .finally(() => ctx.onStatus?.(null));
+          }
         }
       }
       return { suggestions };
@@ -735,17 +740,18 @@ export default function CodeEditor({
       // 本实例成为「当前 clang 上下文」；卸载时若仍是自己则让位(编译-12)
       myContextFn = () => {
         const s = stateRef.current;
-        return s.language === "cpp"
-          ? {
-              complete: (p) => s.getCppContext?.().complete(p),
-              onStatus: (t) => s.onStatus?.(t),
-              consumeManualInvoke: () => {
-                const v = manualInvokeRef.current;
-                manualInvokeRef.current = false;
-                return v;
-              },
-            }
-          : null;
+        if (s.language !== "cpp") return null;
+        const cppCtx = s.getCppContext?.();
+        if (!cppCtx || typeof cppCtx.complete !== "function") return null;
+        return {
+          complete: (p) => cppCtx.complete(p),
+          onStatus: (t) => s.onStatus?.(t),
+          consumeManualInvoke: () => {
+            const v = manualInvokeRef.current;
+            manualInvokeRef.current = false;
+            return v;
+          },
+        };
       };
       activeCppContextFn = myContextFn;
       registerProviders(monaco);
