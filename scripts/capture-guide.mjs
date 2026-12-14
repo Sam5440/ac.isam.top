@@ -278,7 +278,7 @@ async function main() {
   for (const [hash, filename] of sections) {
     await goto(`/settings#${hash}`, 900);
     if (hash === 'coding') {
-      await page.getByRole('combobox', { name: '语言服务模式' }).evaluate((select) => select.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.getByRole('combobox', { name: 'C++ 标准' }).evaluate((select) => select.scrollIntoView({ block: 'center', behavior: 'instant' }));
     }
     await shot(page, filename);
   }

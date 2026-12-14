@@ -334,6 +334,8 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   `components/compiler/CodeEditor.jsx`（Monaco 0.58），补全/签名/hover/格式化/AI
   ghost 全在这一个文件里注册；两处要一致的行为改这里，别在 IDE 侧另写一份。
 - 三处编辑器共用 `components/compiler/useCodeAnalysis.js`。`cp.languageMode` 默认 `enhanced`，通过 `lib/compiler/language-service.mjs` 在独立 Worker 中运行 clangd WASM 或 BasedPyright，按当前文件版本同步 LSP。`light` 和引擎不可用时的临时回退复用空闲的终端或模拟赛 Worker。两条自动检查路径互斥，`cp.autoCheck=false` 停止两者。只在增强服务就绪、编辑器可见且空闲时测量输入到下一帧的延迟，20 秒内独立卡顿三次才提示，禁止自动改偏好。
+- C++ 的 `cppOptimization` 默认 `O0`，可选 `O1`、`O2`。clangd、Clang 检查、补全、预编译头、终端、样例和 AI 运行沿用同一等级。`cppPrewarm` 默认开，只准备工具链和标准库头。`predictiveCompile` 默认关，开启时仅在当前文件自动检查无错误、空闲后完整编译，不执行。卡顿时暂停准备任务，前台可抢占。未改动的初始模板跳过准备任务。
+- `public/compiler-js/cpp-worker.js` 的工具链版本与 `scripts/fetch-runtime.mjs` 的运行时提交同步更新。仅标准库 `bits/stdc++.h` 的 PCH 按工具链、头文件及参数写入 `ac-compiler-pch-v1`（最多三份，单份上限 40 MiB），读取校验 SHA-256。`lib/compiler/cpp-client.js` 仅在当前页面缓存至多四份匹配完整源码、工具链和参数的 `WebAssembly.Module`。每次运行创建新实例，不共享程序状态。回归用 `node e2e/compiler-settings.js`、`node e2e/compiler-cache.js`、`node --test test/compiler-pch.test.mjs test/compiler-worker-client.test.mjs`。测速见 `docs/COMPILER-BENCHMARK.md`。
 - 诊断绑定文件、源码、服务和语言版本。`diagnostics` 为一基行号、零基 UTF-16 列，`endCol` 右开，界面显示列号要加一。`all` 保留编译器原始坐标。语义候选与签名、悬浮提示映射在 `lib/compiler/monaco-language.mjs`。生产站回归用 `node e2e/language-services.js`、`node e2e/language-python.js`、`node e2e/language-offline.js` 和 `node e2e/compiler-analysis.js`。
 - `/language-services/` 由 `scripts/prepare-{clangd,pyright}.mjs` 生成，按版本路径在 `ac-runtime` 缓存，按需加载。改 Worker、依赖或胶水时同步升级引擎的资源目录版本，核对许可证、clangd 脚本校验值及 WASI 头文件路径。离线切语言还依赖 Monaco 初始化时预加载的 C++ 和 Python 高亮模块。
 - **补全的数据层在 `lib/compiler/completions.js` 和 `lib/compiler/local-symbols.js`**（纯表 + 纯函数，可单测）。

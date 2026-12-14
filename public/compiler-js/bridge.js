@@ -118,14 +118,86 @@
   const OUT_CAP = 2 * 1024 * 1024; // 转发给主线程的上限
   const SAB_MAGIC = 0x43505331; // 'CPS1'
 
-  // ---- 预编译头（PCH）----
-  // 竞赛代码几乎都以 #include <bits/stdc++.h> 开头，解析万能头占编译耗时的
-  // 大头（实测 clang -O2 编译 3.9s → 1.1s）。源码含万能头时注入
-  // -include-pch 复用按 -std 缓存的 PCH。硬约束：clang 会校验 PCH 与消费
-  // 方的编译选项完全一致（含优化级别！），因此构建与消费都固定带 -O2，
-  // 消费方（-fsyntax-only / -code-completion-at）原本不带 -O 也要补上。
   const PCH_HEADER = '/include/wasm32-wasip1/noeh/c++/v1/bits/stdc++.h';
   const BITS_INCLUDE_RE = /^\uFEFF?(?:[ \t\r\n]|\/\/[^\\\r\n]*\r?\n|\/\*(?:[^*\\]|\*(?!\/))*\*\/)*#[ \t]*include[ \t]*(?:<bits\/stdc\+\+\.h>|"bits\/stdc\+\+\.h")/;
+  const PCH_DISK_LIMIT = 3;
+  const PCH_MAX_BYTES = 40 * 1024 * 1024;
+
+  function pchStore(mode, operate) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('ac-compiler-pch-v1', 1);
+      let expired = false;
+      let transaction;
+      const timeout = setTimeout(() => {
+        expired = true;
+        try { transaction?.abort(); } catch {}
+        resolve(null);
+      }, 2000);
+      const finish = (value) => {
+        clearTimeout(timeout);
+        resolve(value);
+      };
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('headers').createIndex('created', 'created');
+      };
+      request.onerror = () => finish(null);
+      request.onsuccess = () => {
+        const database = request.result;
+        try {
+          if (expired) return;
+          transaction = database.transaction('headers', mode);
+          transaction.onabort = () => finish(null);
+          const result = operate(transaction.objectStore('headers'));
+          transaction.oncomplete = () => finish(result?.result);
+        } catch (error) {
+          clearTimeout(timeout);
+          reject(error);
+        } finally {
+          database.close();
+        }
+      };
+    });
+  }
+
+  function pchBytesValid(bytes) {
+    return bytes instanceof Uint8Array && bytes.byteLength <= PCH_MAX_BYTES &&
+      bytes[0] === 67 && bytes[1] === 80 && bytes[2] === 67 && bytes[3] === 72;
+  }
+
+  async function pchChecksum(bytes) {
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)).join('.');
+  }
+
+  async function restorePch(key, memfs, path) {
+    try {
+      const record = await pchStore('readonly', (store) => store.get(key));
+      if (!record || !pchBytesValid(record.bytes) || record.digest !== await pchChecksum(record.bytes)) return false;
+      memfs.addFile(path, record.bytes);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function savePch(key, memfs, path) {
+    try {
+      const source = memfs.getFileContents(path);
+      if (!pchBytesValid(source)) return;
+      const bytes = source.slice();
+      const digest = await pchChecksum(bytes);
+      await pchStore('readwrite', (store) => {
+        store.put({ bytes, digest, created: Date.now() }, key);
+        const keys = store.index('created').getAllKeys();
+        keys.onsuccess = () => {
+          for (const stale of keys.result.slice(0, -PCH_DISK_LIMIT)) store.delete(stale);
+        };
+      });
+    } catch {}
+  }
+
+  function pchOptimization(value) {
+    return value === 'O1' || value === 'O2' ? value : 'O0';
+  }
 
   /**
    * 创建 clang API 实例 + 独立日志缓冲，并给 MemFS 打上「预喂 stdin + SAB
@@ -267,6 +339,7 @@
       interactive.i32 = sab ? new Int32Array(sab) : null;
       interactive.u8 = sab ? new Uint8Array(sab) : null;
       interactive.active = !!sab;
+      api.memfs.interactive = !!sab;
       interactive.eof = false;
       api.memfs._stdinRemainder = null;
       activeRequestCap = { out: 0, cap: stdoutCap ?? OUT_CAP, hit: false };
@@ -275,50 +348,46 @@
     }
     function runTeardown() {
       interactive.active = false;
+      api.memfs.interactive = false;
       interactive.i32 = null;
       interactive.u8 = null;
       divertStderr = false;
     }
 
-    // ---- PCH 缓存（按 -std 一份；构建串行化防并发 clang 实例）----
-    const pch = { byStd: new Map(), queue: Promise.resolve() };
+    let activeKey;
+    let queue = Promise.resolve(null);
 
-    function ensurePch(std) {
-      if (!std) return Promise.resolve(null);
-      // 缓存命中必须返回 entry.promise（失败时为 null）；返回 entry 对象
-      // 本身恒为 truthy，会让失败标记被当成可用的 PCH 注进编译参数
-      if (pch.byStd.has(std)) return pch.byStd.get(std).promise;
-      const entry = {
-        std,
-        path: `pch-${String(std).replace(/[^a-z0-9]+/gi, '_')}.pch`,
-        state: 'building', // building | ok | failed
-        ms: 0,             // 构建耗时（成功后填充）
-        served: false,     // 首个消费方 = 本次请求触发的构建
-      };
-      const promise = pch.queue
-        .catch(() => {})
-        .then(async () => {
-          const t0 = Date.now();
-          notify({ type: 'stage', stage: `构建预编译头（${std}，一次性）` });
-          try {
-            await api.run(await api.getModule(api.clangFilename), 'clang', '-cc1', '-emit-pch',
-              ...api.clangCommonArgs, '-O2', `-std=${std}`, '-o', entry.path,
-              '-x', 'c++-header', PCH_HEADER);
-            entry.state = 'ok';
-            entry.ms = Date.now() - t0;
-          } catch (exn) {
-            entry.state = 'failed';
-            hostWrite(`⚠ 预编译头构建失败（${std}），本次会话退回普通编译：${exn.message}\n`);
-          }
-          return entry.state === 'ok' ? entry : null;
-        });
-      entry.promise = promise;
-      pch.queue = promise; // 链式推进：不同 -std 的构建也串行，防并发 clang 实例
-      pch.byStd.set(std, entry);
-      return promise;
+    function ensurePch(std, optimization, rebuild = false) {
+      if (!/^c\+\+(11|14|17|20|23|26)$/.test(std)) return Promise.resolve(null);
+      const level = pchOptimization(optimization);
+      const args = [...api.clangCommonArgs, `-${level}`, `-std=${std}`];
+      const key = JSON.stringify([bundle.cacheVersion, api.clangFilename, api.sysrootFilename, PCH_HEADER, args]);
+      if (!rebuild && activeKey === key) return queue;
+      activeKey = key;
+      queue = queue.then(async () => {
+        const path = 'bits-stdcpp.pch';
+        const start = Date.now();
+        let persist = false;
+        try { persist = !!(bundle.cacheVersion && globalThis.indexedDB && globalThis.crypto?.subtle); } catch {}
+        if (persist && !rebuild && await restorePch(key, api.memfs, path)) {
+          return { std, path, restored: true, ms: Date.now() - start };
+        }
+        notify({ type: 'stage', stage: `构建预编译头（${std}，-${level}）` });
+        try {
+          await api.run(await api.getModule(api.clangFilename), 'clang', '-cc1', '-emit-pch',
+            ...args, '-o', path, '-x', 'c++-header', PCH_HEADER);
+          const ms = Date.now() - start;
+          if (persist) await savePch(key, api.memfs, path);
+          return { std, path, restored: false, ms };
+        } catch (exn) {
+          hostWrite(`⚠ 预编译头构建失败（${std}），本次会话退回普通编译：${exn.message}\n`);
+          return null;
+        }
+      });
+      return queue;
     }
 
-    return { api, log, runSetup, runTeardown, interactive, notify, ensurePch,
+    const bundle = { api, log, runSetup, runTeardown, interactive, notify, ensurePch,
       outCapState: () => activeRequestCap,
       // 模块级编排函数(compileLinkRunResult/runCases)也需要读写这两者,
       // 经 bundle 暴露(此前闭包私有 → 模块级函数引用抛 ReferenceError,
@@ -329,6 +398,7 @@
         divert(v) { divertStderr = v; },
       },
     };
+    return bundle;
   }
 
   // ---- 编排入口（worker 调用） ----
@@ -339,31 +409,43 @@
     return log.text.slice(start).replace(ANSI, '');
   }
 
-  /** 编译 + PCH 注入 + 计时。返回 { ms, pch }；pch 为 null 或
-   *  { std, builtNow, buildMs }。编译错误抛 CompileError（诊断解析同旧逻辑）。 */
-  async function compileWithPch(bundle, { input, contents, obj, std }) {
-    const { api, log } = bundle;
-    let pchInfo = null;
-    const extra = [];
-    if (std && BITS_INCLUDE_RE.test(String(contents ?? ''))) {
-      const entry = await bundle.ensurePch(std);
-      if (entry) {
-        if (!entry.served) { entry.served = true; pchInfo = { std, builtNow: true, buildMs: entry.ms }; }
-        else pchInfo = { std, builtNow: false, buildMs: entry.ms };
-        extra.push('-include-pch', entry.path);
-      }
-    }
-    const start = log.text.length;
-    const t0 = Date.now();
+  async function withPch(bundle, std, optimization, contents, consume) {
+    const entry = std && BITS_INCLUDE_RE.test(contents) ? await bundle.ensurePch(std, optimization) : null;
+    const start = bundle.log.text.length;
+    const incompatible = () => entry?.restored && /^(?:clang: )?(?:fatal )?error: .*\b(?:PCH|precompiled header|AST file)\b/im.test(sliceFrom(bundle.log, start));
     try {
-      await api.compile({ input, contents, obj, extraArgs: [...extra, ...(std ? [`-std=${std}`] : [])] });
-    } catch (exn) {
-      const slice = sliceFrom(log, start);
-      const diagnostics = editorDiagnostics(parseClangDiagnostics(slice), input, contents);
-      if (hasErrors(diagnostics)) throw new CompileError(diagnostics, slice);
-      throw exn;
+      const result = await consume(entry);
+      if (!result.failure || !incompatible()) return result;
+    } catch (error) {
+      if (!incompatible()) throw error;
     }
-    return { ms: Date.now() - t0, pch: pchInfo };
+    return consume(await bundle.ensurePch(std, optimization, true));
+  }
+
+  async function compileWithPch(bundle, { input, contents, obj, std, optimization }) {
+    const { api, log } = bundle;
+    const level = pchOptimization(optimization);
+    return withPch(bundle, std, level, contents, async (entry) => {
+      const start = log.text.length;
+      const t0 = Date.now();
+      const extraArgs = entry ? ['-include-pch', entry.path] : [];
+      if (std) extraArgs.push(`-std=${std}`);
+      try {
+        await api.compile({ input, contents, obj, opt: level.slice(1), extraArgs });
+      } catch (exn) {
+        const slice = sliceFrom(log, start);
+        const diagnostics = editorDiagnostics(parseClangDiagnostics(slice), input, contents);
+        if (hasErrors(diagnostics)) throw new CompileError(diagnostics, slice);
+        throw exn;
+      }
+      const pch = entry ? {
+        std, optimization: level, builtNow: !entry.served && !entry.restored,
+        restored: !entry.served && entry.restored, buildMs: entry.restored ? 0 : entry.ms,
+        restoreMs: entry.restored ? entry.ms : 0,
+      } : null;
+      if (entry) entry.served = true;
+      return { ms: Date.now() - t0, pch };
+    });
   }
 
   /** 从日志切片提取程序 stdout：剥掉命令回显、计时行与运行时错误尾块。
@@ -382,39 +464,61 @@
     return stdout;
   }
 
+  async function buildProgram(bundle, request) {
+    const { api, log } = bundle;
+    const { obj, wasm, artifact } = request;
+    const timings = { pch: null, compileMs: 0, linkMs: 0, moduleMs: 0, runMs: 0, cacheHit: !!artifact };
+    if (artifact) return { mod: artifact, timings };
+    const pre = await compileWithPch(bundle, request);
+    timings.compileMs = pre.ms;
+    timings.pch = pre.pch;
+    const start = log.text.length;
+    bundle.notify?.({ type: 'stage', stage: '链接中' });
+    const linkStart = Date.now();
+    try {
+      await api.link(obj, wasm);
+    } catch (error) {
+      throw Object.assign(new Error('链接失败', { cause: error }), { name: 'LinkError', rawLog: sliceFrom(log, start) });
+    }
+    timings.linkMs = Date.now() - linkStart;
+    const moduleStart = Date.now();
+    const bytes = api.memfs.getFileContents(wasm);
+    const mod = await WebAssembly.compile(bytes);
+    timings.moduleMs = Date.now() - moduleStart;
+    if (request.cacheable && bytes.byteLength <= 8 * 1024 * 1024) {
+      try { bundle.notify?.({ type: 'artifact', artifact: mod }); } catch {}
+    }
+    return { mod, timings };
+  }
+
+  async function prepare(bundle, request) {
+    bundle.runSetup({ silent: true });
+    try {
+      if (request.predict) return (await buildProgram(bundle, request)).timings;
+      if (!BITS_INCLUDE_RE.test(request.contents)) return { warmed: true, pch: false };
+      const entry = await bundle.ensurePch(request.std, request.optimization);
+      if (entry) entry.served = true;
+      return { warmed: true, pch: !!entry, restored: !!entry?.restored };
+    } finally {
+      bundle.runTeardown();
+    }
+  }
+
   /** 编译 + 链接 + 运行。stdin 为预喂文本；interactive 时忽略 stdin 走 SAB。
    *  std 必须与语法检查同源传递——否则运行按 clang 默认标准编译，用户选
    *  c++20/23 时会出现「检查通过、运行报错」的分裂行为。
    *  返回值附 timings（分阶段毫秒）与 pch 信息供前端打印编译明细。 */
-  async function compileLinkRunResult(bundle, { input, contents, obj, wasm, std = null, stdin = '', interactive = false, sab = null }) {
+  async function compileLinkRunResult(bundle, request) {
+    const { wasm, stdin = '', interactive = false, sab = null } = request;
     const { api, log, runSetup, runTeardown } = bundle;
     runSetup({ sab: interactive ? sab : null });
 
     // teardown 兜底:编译/链接抛错(CompileError/LinkError)时也复位交互态,
     // 避免 interactive 残留影响下一请求(审查 2026-11-09 编译-19①)
     try {
-      const timings = { pch: null, compileMs: 0, linkMs: 0, moduleMs: 0, runMs: 0 };
-      let start = log.text.length;
-      const pre = await compileWithPch(bundle, { input, contents, obj, std });
-      timings.compileMs = pre.ms;
-      timings.pch = pre.pch;
-
-      start = log.text.length;
-      bundle.notify?.({ type: 'stage', stage: '链接中' });
-      const tLink = Date.now();
-      try {
-        await api.link(obj, wasm);
-      } catch (exn) {
-        throw Object.assign(new Error('链接失败'), { name: 'LinkError', rawLog: sliceFrom(log, start) });
-      }
-      timings.linkMs = Date.now() - tLink;
-
+      const { mod, timings } = await buildProgram(bundle, request);
       api.memfs.setStdinStr(stdin);
-      const tMod = Date.now();
-      const mod = await WebAssembly.compile(api.memfs.getFileContents(wasm));
-      timings.moduleMs = Date.now() - tMod;
-
-      start = log.text.length;
+      const start = log.text.length;
       bundle.notify?.({ type: 'stage', stage: '运行中' });
       const t0 = Date.now();
       let exitCode = 0;
@@ -444,37 +548,20 @@
    *  在该例结果上（overtime:true,前端判 TE）;无界死循环仍由主线程看门狗
    *  terminate 兜底（总预算 = 编译硬上限 + Σ单例）。
    */
-  async function runCases(bundle, { input, contents, obj, wasm, std = null, stdins = [], perCaseTimeoutMs = 0 }) {
+  async function runCases(bundle, request) {
+    const { wasm, stdins = [], perCaseTimeoutMs = 0 } = request;
     const { api, log, runSetup, runTeardown } = bundle;
     runSetup({ sab: null });
 
     try {
-      const timings = { pch: null, compileMs: 0, linkMs: 0, moduleMs: 0, runMs: 0 };
-      let start = log.text.length;
-      const pre = await compileWithPch(bundle, { input, contents, obj, std });
-      timings.compileMs = pre.ms;
-      timings.pch = pre.pch;
-
-      start = log.text.length;
-      bundle.notify?.({ type: 'stage', stage: '链接中' });
-      const tLink = Date.now();
-      try {
-        await api.link(obj, wasm);
-      } catch (exn) {
-        throw Object.assign(new Error('链接失败'), { name: 'LinkError', rawLog: sliceFrom(log, start) });
-      }
-      timings.linkMs = Date.now() - tLink;
-
-      const tMod = Date.now();
-      const mod = await WebAssembly.compile(api.memfs.getFileContents(wasm));
-      timings.moduleMs = Date.now() - tMod;
+      const { mod, timings } = await buildProgram(bundle, request);
 
       const results = [];
       for (let i = 0; i < stdins.length; i++) {
+        bundle.errState.text = '';
         api.memfs.setStdinStr(stdins[i]);
         bundle.notify?.({ type: 'stage', stage: `运行样例 ${i + 1}/${stdins.length}` });
         const mark = log.text.length;
-        bundle.errState.text = ''; // 每例独立 stderr
         const t0 = Date.now();
         let exitCode = 0;
         let trap = null;
@@ -506,22 +593,24 @@
     }
   }
 
-  async function analyze(bundle, { input, contents, std = 'c++20' }, ...extraArgs) {
+  async function analyze(bundle, { input, contents, std = 'c++20', optimization }, ...extraArgs) {
     const { api, log, runSetup, runTeardown } = bundle;
+    const level = pchOptimization(optimization);
     runSetup({ silent: true });
     try {
-      const pch = std && BITS_INCLUDE_RE.test(contents) ? await bundle.ensurePch(std) : null;
-      const start = log.text.length;
-      let failure = null;
-      try {
-        await api.run(await api.getModule(api.clangFilename), 'clang', '-cc1', '-fsyntax-only',
-          ...api.clangCommonArgs, '-O2', ...(pch ? ['-include-pch', pch.path] : []),
-          `-std=${std}`, '-fno-caret-diagnostics', ...extraArgs, '-x', 'c++', input);
-      } catch (exn) {
-        if (typeof exn.code !== 'number') throw exn;
-        failure = exn;
-      }
-      return { text: sliceFrom(log, start), failure };
+      return await withPch(bundle, std, level, contents, async (entry) => {
+        const start = log.text.length;
+        let failure = null;
+        try {
+          await api.run(await api.getModule(api.clangFilename), 'clang', '-cc1', '-fsyntax-only',
+            ...api.clangCommonArgs, `-${level}`, ...(entry ? ['-include-pch', entry.path] : []),
+            `-std=${std}`, '-fno-caret-diagnostics', ...extraArgs, '-x', 'c++', input);
+        } catch (exn) {
+          if (typeof exn.code !== 'number') throw exn;
+          failure = exn;
+        }
+        return { text: sliceFrom(log, start), failure };
+      });
     } finally {
       runTeardown();
     }
@@ -558,6 +647,7 @@
     hasErrors,
     CompileError,
     createClangApi,
+    prepare,
     compileLinkRunResult,
     runCases,
     syntaxCheck,

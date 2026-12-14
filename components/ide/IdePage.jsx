@@ -1256,6 +1256,7 @@ export default function IdePage({
           const res = await client.runCases({
             source,
             std: cp?.cppStd ?? "c++20",
+            optimization: cp?.cppOptimization,
             stdins: samples.map((e) => e.input),
             timeoutMs: 30000 + samples.length * timeoutMs,
             perCaseTimeoutMs: timeoutMs,
@@ -1343,7 +1344,7 @@ export default function IdePage({
       return;
     }
     const { client, isCurrent, onLog, onStage, finish } = beginRun("terminal", lang);
-    appendConsole(`—— 运行 ${activePath}（${lang === "cpp" ? `C++ · ${cp?.cppStd ?? "c++20"}` : "Python"}）——\n`);
+    appendConsole(`—— 运行 ${activePath}（${lang === "cpp" ? `C++ · ${cp?.cppStd ?? "c++20"} · -${cp?.cppOptimization ?? "O0"}` : "Python"}）——\n`);
     const source = contentRef.current[activePath] ?? "";
     const onNeedInput = (feed) => {
       if (!isCurrent() || !feed) return;
@@ -1355,6 +1356,7 @@ export default function IdePage({
         const res = await client.run({
           source,
           std: cp?.cppStd ?? "c++20",
+          optimization: cp?.cppOptimization,
           stdin: stdinText,
           interactive: true,
           timeoutMs,
@@ -1609,7 +1611,7 @@ export default function IdePage({
       : "纯文本"
     : lang === "python"
       ? pythonVersion(cp.pythonVersion).label.split(" · ")[0]
-      : (cp.cppStd ?? "c++20").toUpperCase();
+      : `${(cp.cppStd ?? "c++20").toUpperCase()} -${cp.cppOptimization}`;
   // 嵌入题目页时，当前文件没绑定题目（例如正在编辑 Markdown 存档）也要能看到本题题面
   const pageProblem = ideProblemKey(problemOverride) === ideProblemKey(problemSeed) ? problemOverride : seedProblem;
   const panelProblem = boundKey ? problem : privateContest ? privateRecord : embedded ? pageProblem : null;

@@ -894,7 +894,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
       return;
     }
     appendConsole(
-      `── 对拍 ${samples.length} 个样例（${lang === "cpp" ? `C++ · ${cp.cppStd}` : `Python · ${pythonVersion(cp.pythonVersion).label}`}）──\n`,
+      `── 对拍 ${samples.length} 个样例（${lang === "cpp" ? `C++ · ${cp.cppStd} · -${cp.cppOptimization}` : `Python · ${pythonVersion(cp.pythonVersion).label}`}）──\n`,
     );
     const ranCases = []; // 本轮全部样例结果（ide-bus 广播用，避开 setState 闭包滞后）
     try {
@@ -903,6 +903,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         const res = await client.runCases({
           source,
           std: cp.cppStd,
+          optimization: cp.cppOptimization,
           stdins: samples.map((e) => e.input),
           // 总预算仍交看门狗兜底(死循环只能 terminate);逐例语义由
           // bridge 的 perCaseTimeoutMs 标记 overtime → TE
@@ -933,15 +934,15 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           const lines = ["\n── 编译耗时明细 ──"];
           if (t.pch) {
             lines.push(
-              `预编译头（bits/stdc++.h · ${t.pch.std}）: ${t.pch.builtNow ? `本次构建 ${fmtSec(t.pch.buildMs)}（一次性，之后秒级）` : "命中缓存"}`,
+              `预编译头（bits/stdc++.h · ${t.pch.std}） ${t.pch.builtNow ? `构建 ${fmtSec(t.pch.buildMs)}` : t.pch.restored ? `从本机恢复 ${fmtSec(t.pch.restoreMs)}` : "命中内存缓存"}`,
             );
           }
           lines.push(
-            `clang 编译 ${fmtSec(t.compileMs)} · 链接 ${fmtSec(t.linkMs)} · wasm 实例化 ${fmtSec(t.moduleMs)} · 运行 ${res.results.length} 例 ${fmtSec(t.runMs)}`,
+            `clang 编译 ${fmtSec(t.compileMs)} · 链接 ${fmtSec(t.linkMs)} · WASM 模块生成 ${fmtSec(t.moduleMs)} · 运行 ${res.results.length} 例 ${fmtSec(t.runMs)}`,
           );
           appendConsole(`${lines.join("\n")}\n`);
         }
-        appendConsole(`\n编译一次，运行 ${res.results.length} 个样例完成。\n`);
+        appendConsole(`\n${t?.cacheHit ? "复用编译产物" : "编译一次"}，运行 ${res.results.length} 个样例完成。\n`);
         emitRunFinished(ranCases.filter(Boolean));
       } else {
         for (let i = 0; i < samples.length; i++) {
@@ -1032,6 +1033,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         const res = await client.run({
           source: codeRef.current,
           std: cp.cppStd,
+          optimization: cp.cppOptimization,
           stdin: "",
           interactive: true,
           timeoutMs,
@@ -1084,6 +1086,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         const { diagnostics, all } = await task.client.check({
           source: codeRef.current,
           std: cp.cppStd,
+          optimization: cp.cppOptimization,
           onLog: task.onLog,
         });
         if (!task.current()) return;

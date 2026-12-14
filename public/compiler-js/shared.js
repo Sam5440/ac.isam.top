@@ -353,6 +353,7 @@ class App {
       'canvas_translate',
     ]);
 
+    env.__ac_interactive = () => Number(!!this.memfs.interactive);
     const wasi_unstable = getImportObject(this, [
       'proc_exit', 'environ_sizes_get', 'environ_get', 'args_sizes_get',
       'args_get', 'random_get', 'clock_time_get', 'poll_oneoff'
@@ -916,8 +917,19 @@ class API {
       hostErr : options.hostErr || null,
       memfsFilename : options.memfs || 'memfs',
     });
-    this.ready = this.memfs.ready.then(
-        () => { return this.untar(this.memfs, this.sysrootFilename); });
+    this.ready = this.memfs.ready;
+    if (!options.deferSysroot) this.prepareSysroot();
+  }
+
+  prepareSysroot() {
+    if (!this.sysrootReady) {
+      this.sysrootReady = this.untar(this.memfs, this.sysrootFilename).catch(error => {
+        this.sysrootReady = null;
+        throw error;
+      });
+      this.ready = this.sysrootReady;
+    }
+    return this.sysrootReady;
   }
 
   hostLog(message) {
@@ -942,10 +954,12 @@ class API {
 
   async getModule(name) {
     if (this.moduleCache[name]) return this.moduleCache[name];
-    const module = await this.hostLogAsync(`Fetching and compiling ${name}`,
-                                           this.compileStreaming(name));
-    this.moduleCache[name] = module;
-    return module;
+    this.moduleCache[name] = this.hostLogAsync(`Fetching and compiling ${name}`,
+      this.compileStreaming(name)).catch(error => {
+        delete this.moduleCache[name];
+        throw error;
+      });
+    return this.moduleCache[name];
   }
 
   async untar(memfs, filename) {
@@ -961,13 +975,13 @@ class API {
     const input = options.input;
     const contents = options.contents;
     const obj = options.obj;
-    const opt = options.opt || '2';
+    const opt = options.opt === '1' || options.opt === '2' ? options.opt : '0';
 
     await this.ready;
     this.memfs.addFile(input, contents);
     const clang = await this.getModule(this.clangFilename);
     return await this.run(clang, 'clang', '-cc1', '-emit-obj',
-                          ...this.clangCommonArgs, '-O2', ...(options.extraArgs || []),
+                          ...this.clangCommonArgs, `-O${opt}`, ...(options.extraArgs || []),
                           '-o', obj, '-x', 'c++', input);
   }
 

@@ -35,13 +35,15 @@ function mockBrowser(context) {
 test('clangd 采用本地 WASI、所选标准和 UTF-16，每个实例独立收取诊断', async (context) => {
   const workers = mockBrowser(context);
   const reports = [];
-  const first = await createClangd({ version: 'c++26', onDiagnostics: (...args) => reports.push(args) });
+  const first = await createClangd({ version: 'c++26', optimization: 'O2', onDiagnostics: (...args) => reports.push(args) });
   const second = await createClangd({ version: 'bad', onDiagnostics: () => assert.fail('跨实例串题') });
   const [init, ready, settings] = workers[0].messages;
   assert.deepEqual(init.params.capabilities.general.positionEncodings, ['utf-16']);
   assert.equal(ready.method, 'initialized');
   const command = (message) => message.params.settings.compilationDatabaseChanges['/workspace/main.cpp'].compilationCommand;
   assert.ok(command(settings).includes('-std=c++26'));
+  assert.ok(command(settings).includes('-O2'));
+  assert.ok(command(workers[1].messages[2]).includes('-O0'));
   assert.ok(command(settings).includes('--target=wasm32-wasip1'));
   assert.ok(command(settings).includes('/include/wasm32-wasip1/noeh/c++/v1'));
   assert.ok(command(workers[1].messages[2]).includes('-std=c++20'));

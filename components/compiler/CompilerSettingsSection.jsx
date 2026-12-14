@@ -14,7 +14,8 @@ import {
 } from "@/lib/compiler/runtimes";
 import { EDITOR_THEMES } from "@/lib/compiler/themes";
 import { useSettings } from "@/components/settings";
-import { Advanced, Group, Pad, Row, SwitchRow } from "@/components/settings/controls";
+import { Advanced, Group, Pad, Row, SwitchRow, ToggleSwitch } from "@/components/settings/controls";
+import CppCompileSettings from "./CppCompileSettings";
 import {
   downloadAll,
   hasRuntime,
@@ -329,6 +330,7 @@ export default function CompilerSettingsSection() {
             ))}
           </select>
         </Row>
+        <CppCompileSettings cp={cp} onChange={patch} Row={Row} Switch={ToggleSwitch} selectClassName={selCls} />
         <Row
           label="编辑器主题"
           hint={

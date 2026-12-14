@@ -5,6 +5,7 @@ import { CP_DEFAULTS } from "@/lib/compiler/cp-settings";
 import { createLanguageService } from "@/lib/compiler/language-service.mjs";
 import { createClangd } from "@/lib/compiler/clangd-engine.mjs";
 import { createPyright } from "@/lib/compiler/pyright-engine.mjs";
+import { scheduleCompilerPreparation } from "@/lib/compiler/prepare.mjs";
 
 const EMPTY = [];
 
@@ -16,9 +17,10 @@ function describe(diagnostics) {
 
 export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient, runtimeReady }) {
   const version = lang === "cpp" ? cp?.cppStd : cp?.pythonVersion;
+  const optimization = lang === "cpp" ? cp?.cppOptimization : undefined;
   const enabled = !!cp?.autoCheck && !!path && (lang === "cpp" || lang === "python");
   const enhanced = enabled && cp.languageMode === "enhanced";
-  const snapshot = useMemo(() => ({ path, lang, code, version }), [path, lang, code, version, enhanced]);
+  const snapshot = useMemo(() => ({ path, lang, code, version, optimization }), [path, lang, code, version, optimization, enhanced]);
   const current = useRef(snapshot);
   const pending = useRef(null);
   const [result, setResult] = useState(null);
@@ -27,7 +29,7 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
   const [runtimeRevision, setRuntimeRevision] = useState(0);
   const [status, setStatus] = useState(null);
   const service = useMemo(() => enhanced ? createLanguageService({
-    create: lang === "cpp" ? createClangd : createPyright,
+    create: lang === "cpp" ? (options) => createClangd({ ...options, optimization }) : createPyright,
     version,
     source: lang === "cpp" ? "clangd" : "BasedPyright",
     onState: (state) => setStatus({ service, state }),
@@ -37,7 +39,7 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
         snapshot: document, diagnostics, status: describe(diagnostics), automatic: true, service,
       });
     },
-  }) : null, [enhanced, lang, version, runtimeRevision]);
+  }) : null, [enhanced, lang, version, optimization, runtimeRevision]);
   const state = service && service === status?.service ? status.state : null;
   const languageService = state === "unavailable" ? null : service;
   const inactive = hidden || !visible || busy;
@@ -68,14 +70,14 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
   const complete = useCallback(async (params, stillValid) => {
     if (pending.current) await pending.current.catch(() => {});
     if (busy || !visible || hidden || lang !== "cpp" || !stillValid()) return [];
-    const request = getClient(lang).complete({ ...params, std: version });
+    const request = getClient(lang).complete({ ...params, std: version, optimization });
     pending.current = request;
     try {
       return await request;
     } finally {
       if (pending.current === request) pending.current = null;
     }
-  }, [busy, visible, hidden, lang, getClient, version]);
+  }, [busy, visible, hidden, lang, getClient, version, optimization]);
 
   useEffect(() => {
     const refresh = () => setRuntimeRevision((previous) => previous + 1);
@@ -105,7 +107,7 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
         setProgress({ snapshot, status: "检查中…" });
         const options = { lane: "background", schedulerTimeoutMs: 30000 };
         const request = lang === "cpp"
-          ? client.check({ ...options, source: code, std: version })
+          ? client.check({ ...options, source: code, std: version, optimization })
           : client.lint({ ...options, code, versionId: version });
         pending.current = request;
         try {
@@ -123,7 +125,20 @@ export function useCodeAnalysis({ path, lang, code, cp, visible, busy, getClient
       stale = true;
       clearTimeout(timer);
     };
-  }, [paused, snapshot, code, lang, version, getClient, runtimeReady, runtimeRevision]);
+  }, [paused, snapshot, code, lang, version, optimization, getClient, runtimeReady, runtimeRevision]);
+
+  const canPredict = !!(enabled && cp.predictiveCompile && shown?.automatic &&
+    !shown.diagnostics.some((item) => item.severity === "error"));
+  const preparing = !inactive && lang === "cpp" && !!path && !!code.trim() &&
+    code !== CP_DEFAULTS.templates.cpp && code !== cp?.templates?.cpp &&
+    (!languageService || !!shown) && (!!cp?.cppPrewarm || canPredict);
+  useEffect(() => {
+    if (!preparing) return;
+    return scheduleCompilerPreparation({
+      snapshot, predict: canPredict, getClient, runtimeReady,
+      valid: () => current.current === snapshot && !document.hidden,
+    });
+  }, [snapshot, preparing, canPredict, getClient, runtimeReady, runtimeRevision]);
 
   return {
     diags: shown?.diagnostics ?? EMPTY,

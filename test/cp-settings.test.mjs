@@ -17,6 +17,47 @@ test('cp-settings: 自动检查默认开启，允许关闭，损坏值回退', (
   assert.equal(loadCpSettings(store).autoCheck, true);
 });
 
+test('cp-settings: 首次使用与旧设置升级均默认快速编译、开启空闲预热、关闭预测性编译', () => {
+  const store = memStore();
+  for (const saved of [undefined, { cppStd: 'c++17', autoCheck: false }]) {
+    if (saved) store.setItem(CP_SETTINGS_KEY, JSON.stringify(saved));
+    const settings = loadCpSettings(store);
+    assert.equal(settings.cppOptimization, 'O0');
+    assert.equal(settings.cppPrewarm, true);
+    assert.equal(settings.predictiveCompile, false);
+    if (saved) {
+      assert.equal(settings.cppStd, 'c++17');
+      assert.equal(settings.autoCheck, false);
+    }
+  }
+});
+
+test('cp-settings: 三档优化等级与两个后台开关独立保存，关闭自动检查保留预测偏好', () => {
+  const store = memStore();
+  saveCpSettings({ cppPrewarm: false, predictiveCompile: true }, store);
+  for (const cppOptimization of ['O2', 'O1', 'O0']) {
+    saveCpSettings({ cppOptimization }, store);
+    saveCpSettings({ autoCheck: false }, store);
+    const settings = loadCpSettings(store);
+    assert.equal(settings.cppOptimization, cppOptimization);
+    assert.equal(settings.cppPrewarm, false);
+    assert.equal(settings.predictiveCompile, true);
+  }
+});
+
+test('cp-settings: 读写均拒绝未知编译参数和非布尔开关', () => {
+  const store = memStore();
+  for (const cppOptimization of ['O3', '-O1', 'O2 -g', 2, null, ['O1']]) {
+    const invalid = { cppOptimization, cppPrewarm: 'false', predictiveCompile: 'true' };
+    store.setItem(CP_SETTINGS_KEY, JSON.stringify(invalid));
+    for (const settings of [loadCpSettings(store), saveCpSettings(invalid, store)]) {
+      assert.equal(settings.cppOptimization, 'O0');
+      assert.equal(settings.cppPrewarm, true);
+      assert.equal(settings.predictiveCompile, false);
+    }
+  }
+});
+
 test('cp-settings: 题目页 IDE 开合/宽度默认与归一化', () => {
   const store = memStore();
   const base = loadCpSettings(store);

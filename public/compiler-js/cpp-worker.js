@@ -46,40 +46,49 @@ let queue = Promise.resolve();
  *  必须补上 id 才能被 cpp-client 的 pending 表路由（请求串行，安全）。 */
 let currentId = null;
 
-async function readBuffer(name, onProgress) {
-  // 1) Cache API 命中（设置页下载管理器写入的运行时）
+async function readResource(name, compile = false) {
+  let cached;
   try {
     if (typeof caches !== 'undefined') {
       const cache = await caches.open(CACHE_NAME);
-      const hit = await cache.match(`/compiler/${name}`);
-      if (hit) return await hit.arrayBuffer();
+      cached = await cache.match(`/compiler/${name}`);
     }
   } catch {}
-
-  // 2) 同源 /compiler/<name>（deploy 注入产物 / 本地 dev public 目录）。
-  //    弱网重试 2 次（共 3 次，退避 300ms/900ms）。
   let lastErr = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  let streaming = compile && typeof WebAssembly.compileStreaming === 'function';
+  for (let attempt = cached ? -1 : 0; attempt < 3; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, 300 * 3 ** (attempt - 1)));
     try {
-      const response = await fetch(`/compiler/${name}`);
+      const response = attempt < 0 ? cached : await fetch(`/compiler/${name}`);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      if (!response.body?.getReader) return await response.arrayBuffer();
       const total = Number(response.headers.get('content-length')) || 0;
-      const reader = response.body.getReader();
-      const chunks = [];
       let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        got += value.byteLength;
-        onProgress?.(name, got, total);
+      let last = 0;
+      let body = response.body;
+      if (attempt >= 0 && body?.pipeThrough && typeof TransformStream === 'function') {
+        body = body.pipeThrough(new TransformStream({
+          transform(chunk, controller) {
+            controller.enqueue(chunk);
+            got += chunk.byteLength;
+            if (got - last >= 524288 || got === total) {
+              postMessage({ id: currentId, type: 'progress', dl: { name, got, total } });
+              last = got;
+            }
+          },
+        }));
       }
-      const buf = new Uint8Array(got);
-      let off = 0;
-      for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
-      return buf.buffer;
+      if (streaming && body) {
+        try {
+          return await WebAssembly.compileStreaming(new Response(body, { headers: { 'Content-Type': 'application/wasm' } }));
+        } catch (error) {
+          streaming = false;
+          if (attempt < 0) cached = await (await caches.open(CACHE_NAME)).match(`/compiler/${name}`);
+          if (attempt >= 0 || cached) attempt--;
+          throw error;
+        }
+      }
+      const bytes = await (body === response.body ? response : new Response(body)).arrayBuffer();
+      return compile ? await WebAssembly.compile(bytes) : bytes;
     } catch (exn) {
       lastErr = exn;
     }
@@ -90,10 +99,6 @@ async function readBuffer(name, onProgress) {
     { name: 'WasmLoadError' },
   );
 }
-
-const compileStreaming = async (name) => WebAssembly.compile(await readBuffer(name, (n, got, total) => {
-  postMessage({ type: 'progress', dl: { name: n, got, total } });
-}));
 
 /** exnref 探测（34 字节 try_table 模块）：不支持则换 noeh 二进制。 */
 const EXNREF_PROBE = new Uint8Array([
@@ -135,14 +140,15 @@ async function init() {
   bridge = self.CPBridge.createClangApi({
     APIClass: API,
     MemFS,
-    readBuffer: (name) => readBuffer(name, (n, got, total) => postMessage({ type: 'progress', dl: { name: n, got, total } })),
-    compileStreaming,
+    readBuffer: (name) => readResource(name),
+    compileStreaming: (name) => readResource(name, true),
     hostWrite: (s) => postMessage({ id: currentId, type: 'log', text: String(s).replace(/\x1b\[[0-9;]*m/g, '') }),
     notify: (msg) => postMessage({ id: currentId, ...msg }),
-    config,
+    config: { ...config, deferSysroot: true },
   });
-  await bridge.api.ready; // memfs 启动 + sysroot 解包
-  postMessage({ type: 'ready', exnref });
+  bridge.cacheVersion = `wasi-sdk33-8ef570b6173f40071c4f5852a6424ac70bbe773c:${config.clang}:${config.lld}`;
+  await bridge.api.ready;
+  postMessage({ type: 'ready', exnref, cacheVersion: bridge.cacheVersion });
 }
 
 function getBundle() {
@@ -156,6 +162,38 @@ function getBundle() {
 }
 
 const nextInput = (prefix) => `${prefix}${++reqCounter}.cc`;
+
+const FLUSH_AT_RUNTIME = `
+
+#if defined(_LIBCPP_IOSTREAM) || defined(_STDIO_H)
+#undef int
+#undef bool
+#undef std
+#undef cout
+#undef setvbuf
+#undef setf
+#undef ios
+#undef unitbuf
+#undef flush
+#undef fflush
+extern "C" __attribute__((__import_module__("env"), __import_name__("__ac_interactive"))) int __ac_interactive();
+namespace {
+const bool __ac_flush = []() {
+  if (__ac_interactive()) {
+#ifdef _STDIO_H
+    ::fflush(stdout);
+    ::setvbuf(stdout, nullptr, _IONBF, 0);
+#endif
+#ifdef _LIBCPP_IOSTREAM
+    ::std::cout.flush();
+    ::std::cout.setf(::std::ios::unitbuf);
+#endif
+  }
+  return true;
+}();
+}
+#endif
+`;
 
 function wrapError(exn) {
   if (exn && exn.name === 'CompileError') {
@@ -175,38 +213,29 @@ self.onmessage = (ev) => {
     try {
       await getBundle();
       const { api } = bridge;
-      if (data.type === 'run') {
-        postMessage({ id, type: 'stage', stage: '编译中' });
-        const input = nextInput('m');
-        const run = await self.CPBridge.compileLinkRunResult(bridge, {
-          input,
-          contents: data.source,
-          obj: `${input}.o`,
-          wasm: `${input}.wasm`,
-          std: data.std ?? null,
-          stdin: data.stdin ?? '',
-          interactive: !!data.interactive,
-          sab: data.sab ?? null,
-        });
-        postMessage({ id, ok: true, run });
-      } else if (data.type === 'run-cases') {
-        // 样例对拍：编译一次，逐例重跑（每例独立 stdin）
-        postMessage({ id, type: 'stage', stage: '编译中' });
-        const input = nextInput('s');
-        const runCases = await self.CPBridge.runCases(bridge, {
-          input,
-          contents: data.source,
-          obj: `${input}.o`,
-          wasm: `${input}.wasm`,
-          std: data.std ?? null,
-          stdins: data.stdins ?? [],
-          perCaseTimeoutMs: data.perCaseTimeoutMs ?? 0,
-        });
-        postMessage({ id, ok: true, runCases });
-      } else if (data.type === 'check' || data.type === 'complete') {
+      const analyzing = data.type === 'check' || data.type === 'complete';
+      if (!data.artifact) {
+        await Promise.all([api.prepareSysroot(), api.getModule(api.clangFilename),
+          ...(analyzing ? [] : [api.getModule(api.lldFilename)])]);
+      }
+      if (data.type === 'run' || data.type === 'run-cases' || data.type === 'prepare') {
+        postMessage({ id, type: 'stage', stage: data.artifact ? '复用编译产物' : '编译中' });
+        const input = nextInput(data.type === 'run-cases' ? 's' : 'm');
+        const request = { ...data, input, contents: data.source + FLUSH_AT_RUNTIME, obj: `${input}.o`, wasm: `${input}.wasm` };
+        if (data.type === 'prepare') {
+          const prepared = await self.CPBridge.prepare(bridge, request);
+          postMessage({ id, ok: true, prepared });
+        } else if (data.type === 'run-cases') {
+          const runCases = await self.CPBridge.runCases(bridge, request);
+          postMessage({ id, ok: true, runCases });
+        } else {
+          const run = await self.CPBridge.compileLinkRunResult(bridge, request);
+          postMessage({ id, ok: true, run });
+        }
+      } else if (analyzing) {
         const input = 'editor.cc';
         api.memfs.addFile(input, data.source);
-        const request = { input, contents: data.source, std: data.std };
+        const request = { input, contents: data.source, std: data.std, optimization: data.optimization };
         if (data.type === 'check') {
           postMessage({ id, type: 'stage', stage: '语法检查中' });
           const check = await self.CPBridge.syntaxCheck(bridge, request);

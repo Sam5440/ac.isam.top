@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Gauge, X } from "lucide-react";
 import { createLagDetector } from "@/lib/compiler/language-service.mjs";
+import { pauseCompilerPreparation } from "@/lib/compiler/prepare.mjs";
 import { saveCpSettings } from "@/lib/compiler/cp-settings";
 import { Button } from "@/components/ui/button";
 
@@ -26,6 +27,7 @@ export default function EditorLagNotice({ active }) {
         const now = performance.now();
         if (!prompted && !document.hidden && host.contains(document.activeElement) && stalled(now, now - start)) {
           prompted = true;
+          pauseCompilerPreparation();
           setShow(true);
         }
       });

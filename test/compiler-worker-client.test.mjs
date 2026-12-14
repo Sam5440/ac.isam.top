@@ -1,12 +1,96 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CppClient } from '../lib/compiler/cpp-client.js';
+import { artifactKey, CppClient } from '../lib/compiler/cpp-client.js';
+import { pauseCompilerPreparation, scheduleCompilerPreparation } from '../lib/compiler/prepare.mjs';
 import { PyClient } from '../lib/compiler/py-client.js';
 import { versionedWorkerUrl } from '../lib/compiler/worker-client.js';
 
 test('编译 Worker URL 使用页面构建号并保留已有查询参数', () => {
   assert.equal(versionedWorkerUrl('/compiler-js/cpp-worker.js', 'build-123'), '/compiler-js/cpp-worker.js?v=build-123');
   assert.equal(versionedWorkerUrl('/compiler-js/py-worker.js?mode=module', 'build-123'), '/compiler-js/py-worker.js?mode=module&v=build-123');
+});
+
+test('缓存键包含源码、工具链、标准和优化等级，动态宏与用户头文件跳过复用', () => {
+  const settings = { std: 'c++17', source: '#include <bits/stdc++.h>\nint main(){}' };
+  const key = artifactKey('clang22', settings);
+  assert.ok(key);
+  assert.equal(key, artifactKey('clang22', { ...settings, optimization: 'O0', stdin: 'other' }));
+  assert.notEqual(key, artifactKey('clang23', settings));
+  for (const changed of [{ std: 'c++26' }, { optimization: 'O2' }, { source: settings.source + ' ' }]) {
+    assert.notEqual(key, artifactKey('clang22', { ...settings, ...changed }));
+  }
+  for (const source of ['__TIME__', '__DATE__', '__FILE__', '__builtin_FILE()', 'std::source_location::current()', '#include "mine.h"', '#include HEADER', '#include <../tmp.h>', '__TI##ME__']) {
+    assert.equal(artifactKey('clang22', { ...settings, source }), null);
+  }
+});
+
+test('预测产物可跨 Worker 运行，过期消息不入缓存，前台抢占后能继续编译', async (context) => {
+  const workers = mockWorkers(context);
+  const first = new CppClient();
+  const second = new CppClient();
+  const options = { source: 'int main(){}', optimization: 'O1', std: 'c++17' };
+  const ready = { type: 'ready', cacheVersion: 'shared-test' };
+  const artifact = new WebAssembly.Module(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0));
+  const cancelled = first.prepare({ ...options, predict: true });
+  workers[0].emit(ready);
+  const run = first.run(options);
+  await assert.rejects(cancelled, /抢占/);
+  assert.ok(workers[0].stopped);
+  workers[0].reply({ type: 'artifact', artifact });
+  workers[1].emit(ready);
+  assert.equal(workers[1].sent[0].artifact, undefined);
+  assert.equal(await first.prepare(options), null);
+  workers[1].reply({ ok: true, run: {} });
+  await run;
+  const preparation = first.prepare({ ...options, predict: true });
+  assert.equal(workers[1].sent.at(-1).predict, true);
+  workers[1].reply({ type: 'artifact', artifact });
+  workers[1].reply({ ok: true, prepared: { cacheHit: false } });
+  await preparation;
+  const cases = second.runCases({ ...options, stdins: ['1', '2'] });
+  workers[2].emit(ready);
+  assert.equal(workers[2].sent[0].artifact, artifact);
+  workers[2].reply({ ok: true, runCases: {} });
+  await cases;
+  const interactive = first.run({ ...options, interactive: true });
+  assert.equal(workers[1].sent.at(-1).artifact, artifact);
+  workers[1].reply({ ok: true, run: {} });
+  await interactive;
+  first.dispose();
+  second.dispose();
+});
+
+test('准备任务等到空闲，编辑取消、卡顿暂停、节流网络不预取', async (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const calls = [];
+  const host = Object.assign(new EventTarget(), {
+    setTimeout, clearTimeout, requestIdleCallback(callback) { this.callback = callback; return 1; },
+    cancelIdleCallback() { this.callback = null; },
+  });
+  const options = {
+    valid: () => true, runtimeReady: async () => true, predict: false,
+    snapshot: { code: 'int main(){}', version: 'c++17', optimization: 'O1' },
+    getClient: () => ({ prepare: (payload) => calls.push(payload) }),
+  };
+  const cancel = scheduleCompilerPreparation(options, host);
+  context.mock.timers.tick(4000);
+  assert.equal(calls.length, 0);
+  cancel();
+  assert.equal(host.callback, null);
+  scheduleCompilerPreparation({ ...options, predict: true }, host);
+  context.mock.timers.tick(2200);
+  await host.callback();
+  assert.equal(calls[0].predict, true);
+  assert.equal(calls[0].optimization, 'O1');
+  pauseCompilerPreparation(host);
+  assert.ok(calls[0].signal.aborted);
+  assert.equal(scheduleCompilerPreparation(options, host), undefined);
+  context.mock.timers.tick(61000);
+  pauseCompilerPreparation(host);
+  assert.equal(scheduleCompilerPreparation(options, host), undefined);
+  context.mock.timers.tick(61000);
+  host.navigator = { connection: { saveData: true } };
+  assert.equal(scheduleCompilerPreparation(options, host), undefined);
 });
 
 function mockWorkers(context) {

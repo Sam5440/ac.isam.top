@@ -17,6 +17,7 @@ import { ThemeToggleButton, useSettings } from "@/components/settings";
 import { pairSegments } from "@/lib/statement-segments";
 import { allThemes } from "@/lib/themes";
 import { CPP_VERSION } from "@/lib/compiler/runtimes";
+import CppCompileSettings from "@/components/compiler/CppCompileSettings";
 import { MODULES } from "@/components/ide/useWorkbenchLayout";
 import { ActionButton, ViewHeader } from "@/components/ide/vsc";
 import TabList from "@/components/ide/TabList";
@@ -551,6 +552,7 @@ export function IdeSettingsPanel({
         <Group title="编译运行">
           <Row label="C++ 标准">
             <select
+              aria-label="C++ 标准"
               value={cp.cppStd}
               onChange={(e) => onCp({ cppStd: e.target.value })}
               className="vsc-input !h-6 !w-auto !text-[12px]"
@@ -562,6 +564,13 @@ export function IdeSettingsPanel({
               ))}
             </select>
           </Row>
+          <CppCompileSettings
+            cp={cp}
+            onChange={onCp}
+            Row={Row}
+            Switch={Switch}
+            selectClassName="vsc-input !h-6 !w-auto !text-[12px]"
+          />
           <Row label="单次运行超时（秒）">
             <input
               type="number"
