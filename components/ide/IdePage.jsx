@@ -40,6 +40,7 @@ import {
   X,
 } from "lucide-react";
 import { judgeCase, truncate } from "@/lib/compiler/diff";
+import { checkResults } from "@/lib/compiler/sample-checker.mjs";
 import { emit } from "@/lib/ide-bus";
 import { loadCpSettings, saveCpSettings } from "@/lib/compiler/cp-settings";
 import { CPP_FILES, pythonVersion } from "@/lib/compiler/runtimes";
@@ -440,14 +441,32 @@ export default function IdePage({
     });
   }, []);
 
+  const interruptRun = useCallback((channel) => {
+    const runRef = channel === "samples" ? sampleRunRef : terminalRunRef;
+    if (channel === "samples") sampleRunGenerationRef.current += 1;
+    const previous = runRef.current;
+    runRef.current = null;
+    if (channel === "terminal") feedRef.current = null;
+    previous?.checks.abort();
+    previous?.client.stop();
+    return previous;
+  }, []);
+
   const setFileSamples = useCallback((set) => {
+    if (sampleRunRef.current?.path === activePath) {
+      interruptRun("samples");
+      setSampleRun(null);
+      setSampleStage("");
+    }
+    setSampleError(previous => previous?.path === activePath ? null : previous);
+    setResultsMap(previous => ({ ...previous, [activePath]: [] }));
     if (vaultProblem) {
       privateEdits.current.set(vaultProblem, set);
       refreshPrivateSamples((previous) => previous + 1);
     } else {
       updateSamples((previous) => withSampleSet(previous, activePath, set));
     }
-  }, [activePath, vaultProblem, updateSamples]);
+  }, [activePath, vaultProblem, updateSamples, interruptRun]);
 
   useEffect(() => {
     if (!mounted || problemSeed?.platform === "private") return;
@@ -652,7 +671,6 @@ export default function IdePage({
         const full = await fetchProblem(item.platform, item.id);
         const set = setFromProblem(full);
         setFileSamples(set);
-        setResultsMap((prev) => ({ ...prev, [path]: [] }));
         toast.success(`已导入 ${set.cases.length} 个样例 → ${path}`);
       } catch (exn) {
         toast.error(`导入失败：${exn.message}`);
@@ -1056,18 +1074,9 @@ export default function IdePage({
   }, [withPathLock, workspaceFiles]);
 
   /* ---------- 运行链：终端和样例分别持有独立 Worker ---------- */
-  const interruptRun = useCallback((channel) => {
-    const runRef = channel === "samples" ? sampleRunRef : terminalRunRef;
-    if (channel === "samples") sampleRunGenerationRef.current += 1;
-    const previous = runRef.current;
-    runRef.current = null;
-    if (channel === "terminal") feedRef.current = null;
-    previous?.client.stop();
-    return previous;
-  }, []);
-
   useEffect(() => () => {
     terminalRunRef.current = null;
+    sampleRunRef.current?.checks.abort();
     sampleRunRef.current = null;
     feedRef.current = null;
     for (const clients of [cppRefs.current, pyRefs.current]) {
@@ -1107,6 +1116,7 @@ export default function IdePage({
       const re = r.trap || r.exitCode !== 0;
       return {
         ...j,
+        stdout: r.stdout,
         verdict: r.overtime ? "TE" : re ? "RE" : j.verdict,
         elapsedMs: r.elapsedMs,
         note: r.overtime
@@ -1128,6 +1138,7 @@ export default function IdePage({
       const client = getClient(langId, channel);
       const task = {
         client,
+        checks: new AbortController(),
         langId,
         path: activePath,
         generation: channel === "samples" ? ++sampleRunGenerationRef.current : null,
@@ -1169,7 +1180,7 @@ export default function IdePage({
         setSampleStage("");
         setSampleError(null);
       }
-      return { client, isCurrent, onLog, onStage, finish, generation: task.generation };
+      return { client, isCurrent, onLog, onStage, finish, generation: task.generation, signal: task.checks.signal };
     },
     [cp?.pythonVersion, interruptRun, appendConsole, activePath, getClient],
   );
@@ -1182,7 +1193,7 @@ export default function IdePage({
         toast.info("当前文件不是可运行代码（Markdown / 纯文本）");
         return;
       }
-      const { client, isCurrent, onLog, onStage, finish, generation } = beginRun("samples", lang, sampleIndex);
+      const { client, isCurrent, onLog, onStage, finish, generation, signal } = beginRun("samples", lang, sampleIndex);
       const setCases = (update) => {
         setResultsMap((previous) => {
           if (generation !== sampleRunGenerationRef.current) return previous;
@@ -1219,6 +1230,8 @@ export default function IdePage({
           const all = res.results.map((r, i) => ({ index: i, ...mapCppResult(samples[i], r) }));
           all.forEach((c, i) => (ranCases[i] = c));
           setCases((previous) => generation === sampleRunGenerationRef.current ? all : previous);
+          await checkResults(problem?.judge, samples, all, signal, setCases, res.truncated);
+          if (!isCurrent()) return;
           emitRunFinished(ranCases.filter(Boolean));
         } else {
           for (let i = 0; i < samples.length; i++) {
@@ -1249,11 +1262,13 @@ export default function IdePage({
             if (!isCurrent()) return;
             const j = judgeCase(samples[i].output, out);
             const c = res.success
-              ? { index: i, ...j, elapsedMs: res.elapsedMs }
+              ? { index: i, ...j, stdout: out, elapsedMs: res.elapsedMs }
               : { index: i, ...j, verdict: "RE", note: truncate(res.error, 600) };
             ranCases[i] = c;
             setCases((previous) => generation === sampleRunGenerationRef.current ? [...previous, c] : previous);
           }
+          await checkResults(problem?.judge, samples, ranCases, signal, setCases);
+          if (!isCurrent()) return;
           emitRunFinished(ranCases.filter(Boolean));
         }
       } catch (exn) {
@@ -1269,7 +1284,7 @@ export default function IdePage({
         finish();
       }
     },
-    [activePath, lang, cp, beginRun, mapCppResult, emitRunFinished, timeoutMs],
+    [activePath, lang, cp, beginRun, mapCppResult, emitRunFinished, timeoutMs, problem?.judge],
   );
 
   /** 运行单个样例（Python 逐例；C++ 也走 runCases 单例，复用编译缓存）。 */
@@ -1567,14 +1582,11 @@ export default function IdePage({
       case "samples":
         return (
           <SamplesPanel
+            judge={problem?.judge}
             filePath={activePath}
             fileLang={lang}
             set={sampleSet}
-            onChangeCases={(cs) => {
-              setFileSamples({ ...sampleSet, cases: cs });
-              setResultsMap((prev) => ({ ...prev, [activePath]: [] }));
-              if (sampleError?.path === activePath) setSampleError(null);
-            }}
+            onChangeCases={cases => setFileSamples({ ...sampleSet, cases })}
             onImportProblem={importProblem}
             onUnbindProblem={() => setFileSamples({ ...sampleSet, problem: null })}
             importing={importing}

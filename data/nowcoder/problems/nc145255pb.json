@@ -20,5 +20,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-13T18:02:26.493Z"
+  "fetchedAt": "2026-12-13T18:02:26.493Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "a5db0943435467920b659a90",
+    "source": "function check(input, expected, actual) {\n  const target = Number(input);\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== 3 || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  const parts = tokens.map(Number);\n  if (parts.reduce((sum, value) => sum + value, 0) !== target) return false;\n  return parts.every(value => {\n    if (value < 4 || value > 1000000000) return false;\n    for (let factor = 2; factor * factor <= value; factor++) {\n      if (value % factor === 0) return true;\n    }\n    return false;\n  });\n}"
+  }
 }

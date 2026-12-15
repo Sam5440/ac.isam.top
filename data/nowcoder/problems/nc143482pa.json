@@ -20,5 +20,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-06T17:59:44.236Z"
+  "fetchedAt": "2026-12-06T17:59:44.236Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "8d7f0301d18614ab9ea372ea",
+    "source": "function check(input, expected, actual) {\n  const data = input.trim().split(/\\s+/);\n  const tokens = actual.trim().split(/\\s+/);\n  const cases = Number(data[0]);\n  if (data.length !== 1 + 2 * cases) return false;\n  let cursor = 0;\n  for (let group = 0; group < cases; group++) {\n    const size = Number(data[2 * group + 1]);\n    const pattern = data[2 * group + 2];\n    if (pattern.length !== size) return false;\n    if (pattern.replace(/0/g, '').length !== Math.floor(size / 2)) {\n      if (tokens[cursor++] !== '-1') return false;\n      continue;\n    }\n    const used = new Uint8Array(size + 1);\n    for (const flag of pattern) {\n      const token = tokens[cursor++];\n      if (!/^\\+?\\d+$/.test(token)) return false;\n      const rank = Number(token);\n      if (rank < 1 || rank > size || used[rank] || rank % 2 === Number(flag)) return false;\n      used[rank] = 1;\n    }\n  }\n  return cursor === tokens.length;\n}"
+  }
 }

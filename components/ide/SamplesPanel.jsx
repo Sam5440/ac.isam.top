@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { Spinner } from "@/components/ui/LoadingOverlay";
 import DiffView from "@/components/ide/DiffView";
+import { CheckerInfo, CheckerResult } from "@/components/compiler/SampleChecker";
+import JudgeBadge from "@/components/JudgeBadge";
 import { ActionButton, FileIcon, ViewHeader } from "@/components/ide/vsc";
 
 const VERDICT_LABEL = { AC: "通过", WA: "答案错误", RE: "运行时错误", TE: "超时" };
@@ -121,6 +123,7 @@ function ProblemSearch({ onPick }) {
               >
                 <span className="font-mono text-[11px] text-[color:var(--vsc-info)]">{r.id}</span>
                 <span className="min-w-0 flex-1 truncate">{r.titleZh || r.title}</span>
+                <JudgeBadge type={r.judgeType} />
                 <span className="text-[10px] uppercase opacity-60">{r.platform}</span>
               </button>
             ))
@@ -134,6 +137,7 @@ function ProblemSearch({ onPick }) {
 }
 
 export default function SamplesPanel({
+  judge,
   filePath,
   fileLang,
   set, // {problem, cases}
@@ -218,6 +222,7 @@ export default function SamplesPanel({
 
       {/* 样例列表 */}
       <div className="min-h-0 flex-1 overflow-auto px-2 pb-2">
+        <CheckerInfo judge={judge} />
         {error && (
           <div role="alert" aria-label="样例运行错误" className="mb-2 rounded-md border px-2.5 py-2 text-[12px]" style={{ borderColor: "color-mix(in srgb, var(--vsc-error) 45%, var(--vsc-border))", color: "var(--vsc-error)" }}>
             <p>{error.message}</p>
@@ -268,6 +273,7 @@ export default function SamplesPanel({
                     {r?.verdict === "AC" && <IoEdit label="实际输出" value={r.actual ?? ""} readOnly />}
                   </div>
                 )}
+                {judge && <CheckerResult result={r} />}
               </li>
             );
           })}

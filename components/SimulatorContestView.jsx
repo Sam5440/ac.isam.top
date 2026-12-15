@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Link2, Settings2 } from 'lucide-react';
 import { DifficultyBadge, TranslatedBadge } from '@/components/Badges';
+import JudgeBadge from '@/components/JudgeBadge';
 import ContestExportButton from '@/components/ContestExportButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -72,7 +73,24 @@ export default function SimulatorContestView({ contestId }) {
       const active = sort.by === by;
       return <button key={by} type="button" title={hint} aria-pressed={active} onClick={() => setSort(by)} className={`${SEGMENT_CLS} ${active ? SEGMENT_ON : SEGMENT_OFF}`}>{label}{active && by !== 'original' && (sort.dir === 'asc' ? <ArrowUp className="size-3" aria-label="正序" /> : <ArrowDown className="size-3" aria-label="反序" />)}</button>;
     })}</div><span className="text-muted-foreground text-xs">{sort.by === 'original' ? '题号随显示位置重排，原题号始终保留' : sort.by === 'time' ? (sort.dir === 'asc' ? '由早到晚 · 再次点击切换' : '由晚到早 · 再次点击切换') : (sort.dir === 'asc' ? '由易到难 · 再次点击切换' : '由难到易 · 再次点击切换')}</span></div><div className="divide-y" aria-label="比赛题目">{ordered.map(({ problem, sourceIndex }, position) => {
-      const row = <><span className="bg-muted text-muted-foreground grid h-9 min-w-9 shrink-0 place-items-center rounded-md px-1 font-mono text-sm font-bold">{simProblemLabel(position)}</span><span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><span className="truncate text-sm font-medium">{problem.alias || problem.titleZh || problem.title || problem.id}</span><Badge variant="outline">{PLATFORM_NAMES[problem.platform] || problem.platform}</Badge><Badge variant="secondary">{problem.points} 分</Badge></span><span className="text-muted-foreground mt-1 block truncate text-xs">{problem.id} · {problem.titleZh || problem.title || '原题名称未知'}{sort.by === 'time' && problem.startTime ? ` · ${formatDate(problem.startTime)}` : ''}</span></span>{problem.found === false ? <span className="text-amber-600 inline-flex shrink-0 items-center gap-1 text-xs">本站未收录 · 原题链接<ExternalLink className="size-3.5" /></span> : <span className="flex shrink-0 items-center gap-2"><DifficultyBadge difficulty={problem.difficulty} platform={problem.platform} /><TranslatedBadge translated={Boolean(problem.translated)} /></span>}</>;
+      const row = <>
+        <span className="bg-muted text-muted-foreground grid h-9 min-w-9 shrink-0 place-items-center rounded-md px-1 font-mono text-sm font-bold">{simProblemLabel(position)}</span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-sm font-medium">{problem.alias || problem.titleZh || problem.title || problem.id}</span>
+            <Badge variant="outline">{PLATFORM_NAMES[problem.platform] || problem.platform}</Badge>
+            <Badge variant="secondary">{problem.points} 分</Badge>
+            {problem.found !== false && <JudgeBadge type={problem.judgeType} />}
+          </span>
+          <span className="text-muted-foreground mt-1 block truncate text-xs">{problem.id} · {problem.titleZh || problem.title || '原题名称未知'}{sort.by === 'time' && problem.startTime ? ` · ${formatDate(problem.startTime)}` : ''}</span>
+        </span>
+        {problem.found === false ? <span className="text-amber-600 inline-flex shrink-0 items-center gap-1 text-xs">本站未收录 · 原题链接<ExternalLink className="size-3.5" /></span> : (
+          <span className="flex shrink-0 flex-col items-center gap-1 sm:flex-row sm:gap-2">
+            <DifficultyBadge difficulty={problem.difficulty} platform={problem.platform} />
+            <TranslatedBadge translated={Boolean(problem.translated)} />
+          </span>
+        )}
+      </>;
       const className = 'hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors sm:px-6';
       return problem.found === false ? <a key={problem.key || sourceIndex} href={problem.originalUrl} target="_blank" rel="noreferrer" className={className}>{row}</a> : <Link key={problem.key || sourceIndex} href={problemHref(sourceIndex)} prefetch={false} className={className}>{row}</Link>;
     })}</div></CardContent></Card></div>

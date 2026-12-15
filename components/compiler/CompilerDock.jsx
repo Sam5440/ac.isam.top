@@ -43,6 +43,8 @@ import {
   X,
 } from "lucide-react";
 import { judgeCase, truncate } from "@/lib/compiler/diff";
+import { checkResults } from "@/lib/compiler/sample-checker.mjs";
+import { CheckerInfo, CheckerResult } from "@/components/compiler/SampleChecker";
 import { emit } from "@/lib/ide-bus";
 import { registerEditorSource } from "@/lib/editor-bridge";
 import {
@@ -202,6 +204,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     const previous = activeTask.current;
     activeTask.current = null;
     feedRef.current = null;
+    previous?.checks.abort();
     previous?.client.stop();
   }, []);
 
@@ -506,18 +509,21 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     const key = `${problem.platform}:${problem.code}`;
     fetch(`/api/problems/${problem.platform}/${encodeURIComponent(problem.code)}`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() : null)
-      .then((data) => { if (data && !controller.signal.aborted) setLoadedExamples({ key, examples: data.samples || [] }); })
+      .then((data) => { if (data && !controller.signal.aborted) setLoadedExamples({ key, examples: data.samples || [], judge: data.judge }); })
       .catch(() => {});
     return () => controller.abort();
   }, [open, problem?.platform, problem?.code, problem?.examplesUnavailable]);
-  const examples = problem?.examplesUnavailable && loadedExamples?.key === `${problem.platform}:${problem.code}`
-    ? loadedExamples.examples : problem?.examples;
-  const defaultSamples = defaultCasesFrom(examples);
+  const loaded = problem?.examplesUnavailable && loadedExamples?.key === `${problem.platform}:${problem.code}`;
+  const examples = loaded ? loadedExamples.examples : problem?.examples;
+  const judge = loaded ? loadedExamples.judge : problem?.judge;
+  const defaultSamples = defaultCasesFrom(judge?.outputOnly && !examples?.length ? [{}] : examples);
   // 实际参与对拍的样例：自定义表优先，否则题目默认
   const effectiveSamples = sampleCases ?? defaultSamples;
   const samplesCustomized = sampleCases != null;
 
   const editSamples = (fn) => {
+    if (activeTask.current?.samples) stopRun();
+    setCases([]);
     const next = fn(effectiveSamples.map((item) => ({ ...item })));
     setSampleCases(next);
     scheduleSamples(() => saveSampleCases(storageKey, next));
@@ -531,6 +537,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     editSamples((list) => [...list, { input: "", output: "" }]);
   const removeSample = (i) => editSamples((list) => list.filter((_, j) => j !== i));
   const resetSamples = () => {
+    if (activeTask.current?.samples) stopRun();
+    setCases([]);
     scheduleSamples(null);
     clearSampleCases(storageKey);
     setSampleCases(null);
@@ -787,12 +795,14 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     }
   }, []);
 
-  const startTask = () => {
+  const startTask = (samples = false) => {
     interruptTask();
     const client = getClient(lang);
     const current = () => activeTask.current === task;
     const task = {
       client,
+      samples,
+      checks: new AbortController(),
       current,
       onLog: (text) => { if (current()) appendConsole(text); },
       onProgress: (progress) => { if (current()) onDlProgress(progress); },
@@ -838,6 +848,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     const re = r.trap || r.exitCode !== 0;
     return {
       ...j,
+      stdout: r.stdout,
       // 单例超预算(bridge 标记 overtime)判 TE,与 Python 路径语义对齐(编译-06)
       verdict: r.overtime ? "TE" : re ? "RE" : j.verdict,
       elapsedMs: r.elapsedMs,
@@ -882,7 +893,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
 
   const runSamples = async () => {
     if (!problem) return;
-    const task = startTask();
+    const task = startTask(true);
     const { client, onLog, onProgress, onStage } = task;
     const source = codeRef.current;
     const samples = effectiveSamples;
@@ -924,6 +935,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         const all = res.results.map((r, i) => caseOf(i, r));
         all.forEach((c, i) => (ranCases[i] = c));
         setCases(all);
+        await checkResults(judge, samples, all, task.checks.signal, setCases, res.truncated);
+        if (!task.current()) return;
         // 截断显式上浮(编译-02):旧实现 truncated 被忽略,输出超限后
         // 判定失真且无任何提示
         if (res.truncated) {
@@ -987,7 +1000,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           const j = judgeCase(samples[i].output, output);
           // 展开顺序同 C++ 路径：...j 在前，verdict 覆盖才生效
           const c = res.success
-            ? { index: i, ...j, elapsedMs: res.elapsedMs }
+            ? { index: i, ...j, stdout: output, elapsedMs: res.elapsedMs }
             : {
                 index: i,
                 ...j,
@@ -1000,6 +1013,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             `样例 ${i + 1}/${samples.length}: ${c.verdict}${c.elapsedMs != null ? `（${c.elapsedMs}ms）` : ""}\n`,
           );
         }
+        await checkResults(judge, samples, ranCases, task.checks.signal, setCases);
+        if (!task.current()) return;
         emitRunFinished(ranCases.filter(Boolean));
       }
     } catch (exn) {
@@ -1589,6 +1604,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
 
                 {/* 对拍结果 */}
                 <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
+                  <CheckerInfo judge={judge} />
                   {cases.length > 0 && (
                     <p className="text-xs text-muted-foreground">
                       通过 {passCount}/{cases.length}
@@ -1610,9 +1626,9 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                     </p>
                   )}
                   {cases.map((c) => (
+                    <div key={c.index} className="rounded-md border">
                     <details
-                      key={c.index}
-                      className="rounded-md border text-xs"
+                      className="text-xs"
                       open={c.verdict !== "AC"}
                     >
                       <summary className="flex cursor-pointer items-center gap-2 px-2.5 py-1.5">
@@ -1662,6 +1678,8 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                         />
                       </div>
                     </details>
+                    <CheckerResult result={c} />
+                    </div>
                   ))}
                   {effectiveSamples.length === 0 && (
                     <p className="text-xs text-muted-foreground">

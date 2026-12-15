@@ -25,5 +25,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-06T16:59:18.998Z"
+  "fetchedAt": "2026-12-06T16:59:18.998Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "2d03f8893678c9a2657b19e3",
+    "source": "function check(input, expected, actual) {\n  const size = Number(input);\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== 2 * size || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  for (let index = 0; index < size; index++) {\n    const top = Number(tokens[index]);\n    const bottom = Number(tokens[index + size]);\n    if (Math.min(top, bottom) !== 2 * index || Math.max(top, bottom) !== 2 * index + 1) return false;\n  }\n  return true;\n}"
+  }
 }

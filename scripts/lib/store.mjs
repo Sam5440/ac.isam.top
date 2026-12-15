@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -41,7 +42,32 @@ export function loadProblem(platform, id) {
   return readJson(problemFile(platform, id));
 }
 
+export const pendingJudges = new Map();
+
+export function judgeFingerprint(problem) {
+  const samples = (problem.samples ?? []).map(({ input, output }) => [input, output]);
+  const text = JSON.stringify([problem.statementMd || problem.statementZhMd, samples]);
+  return createHash('sha256').update(text).digest('hex').slice(0, 24);
+}
+
 export function saveProblem(platform, problem) {
+  const key = `${platform}:${problem.id}`;
+  if (problem.reuseOf || !(problem.statementMd || problem.statementZhMd)) {
+    pendingJudges.delete(key);
+  } else {
+    const previous = loadProblem(platform, problem.id);
+    const fingerprint = judgeFingerprint(problem);
+    const judge = problem.judge ?? previous?.judge;
+    if (judge?.fingerprint === fingerprint) {
+      problem = { ...problem, judge };
+      pendingJudges.delete(key);
+    } else {
+      if (problem.judge) problem = { ...problem, judge: undefined };
+      if (!previous || judge || judgeFingerprint(previous) !== fingerprint) {
+        pendingJudges.set(key, { platform, id: problem.id });
+      }
+    }
+  }
   writeJson(problemFile(platform, problem.id), problem);
 }
 

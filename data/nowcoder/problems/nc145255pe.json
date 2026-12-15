@@ -26,5 +26,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-13T18:02:31.660Z"
+  "fetchedAt": "2026-12-13T18:02:31.660Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "a10c80dca4704c5ffed9b4e1",
+    "source": "function check(input, expected, actual) {\n  if (actual.trim() === '-1') return expected.trim() === '-1';\n  const data = input.trim().split(/\\s+/).map(Number);\n  const [size, start, end] = data;\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== 2 * size || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  const outgoing = Array.from({ length: size + 1 }, () => []);\n  const indegree = new Int32Array(size + 1);\n  for (let offset = 0; offset < tokens.length; offset += 2) {\n    const from = Number(tokens[offset]);\n    const to = Number(tokens[offset + 1]);\n    const left = data[offset + 3];\n    const right = data[offset + 4];\n    if (!(from === left && to === right || from === right && to === left)) return false;\n    outgoing[from].push(to);\n    indegree[to]++;\n  }\n  const queue = [];\n  const paths = new Int32Array(size + 1);\n  paths[start] = 1;\n  for (let node = 1; node <= size; node++) {\n    if (!indegree[node]) queue.push(node);\n  }\n  for (let index = 0; index < queue.length; index++) {\n    const node = queue[index];\n    for (const next of outgoing[node]) {\n      paths[next] += paths[node];\n      if (--indegree[next] === 0) queue.push(next);\n    }\n  }\n  return queue.length === size && paths[end] === 2;\n}"
+  }
 }

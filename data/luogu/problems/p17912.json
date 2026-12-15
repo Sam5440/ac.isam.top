@@ -26,5 +26,10 @@
   "language": "zh",
   "fetchedAt": "2026-12-06T17:48:56.166Z",
   "translateModel": "官方原文",
-  "source": "hanmm81"
+  "source": "hanmm81",
+  "judge": {
+    "type": "program",
+    "fingerprint": "96c4d77330b25b84f040cd53",
+    "source": "function check(input, expected, actual) {\n    const output = actual.trim().split(/\\s+/);\n    if (expected.trim() === 'No') return output.length === 1 && output[0] === 'No';\n    const data = input.trim().split(/\\s+/).map(Number);\n    const [size, minimum] = data;\n    if (output[0] !== 'Yes' || output.length !== size + 1 || data.length !== 2 * size) return false;\n    const balance = new Int32Array(size + 1);\n    let factories = 0;\n    let generators = 0;\n    for (let node = 1; node <= size; node++) {\n      if (output[node] === '1') {\n        factories++;\n        balance[node] = -1;\n      } else if (output[node] === '2') {\n        generators++;\n        balance[node] = 1;\n      } else if (output[node] !== '0') return false;\n    }\n    if (factories < minimum || generators !== minimum) return false;\n    const neighbors = Array.from({ length: size + 1 }, () => []);\n    for (let index = 2; index < data.length; index += 2) {\n      const left = data[index], right = data[index + 1];\n      neighbors[left].push(right);\n      neighbors[right].push(left);\n    }\n    const parent = new Int32Array(size + 1);\n    const order = [1];\n    parent[1] = -1;\n    for (const node of order) {\n      for (const child of neighbors[node]) {\n        if (parent[child]) continue;\n        parent[child] = node;\n        order.push(child);\n      }\n    }\n    if (order.length !== size) return false;\n    for (let index = size - 1; index >= 0; index--) {\n      const node = order[index];\n      if (balance[node] < 0) return false;\n      if (node !== 1) balance[parent[node]] += balance[node];\n    }\n    return true;\n  }"
+  }
 }

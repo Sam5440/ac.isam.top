@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo } from 'react';
 import { ArrowLeft, Clock, ExternalLink, MemoryStick, Tag } from 'lucide-react';
 import { DifficultyBadge, PlatformBadge } from '@/components/Badges';
+import JudgeBadge from '@/components/JudgeBadge';
 import AiFab from '@/components/chat/AiFab';
 import CopyProblemButton from '@/components/CopyProblemButton';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
@@ -33,7 +34,14 @@ export default function SimulatorProblemView({ contestId }) {
     <div className="min-w-0 space-y-6">
       <SimTimer contest={contest} update={update} problemKey={entry.key} />
       <ProblemTopBar contest={contestContext} current={current} />
-      <Card data-problem-card=""><CardHeader><div className="flex flex-wrap items-start gap-4"><div className="bg-primary text-primary-foreground grid h-12 min-w-12 shrink-0 place-items-center rounded-lg px-2 font-mono text-lg font-bold">{label}</div><div className="min-w-0 flex-1 basis-56"><CardTitle className="text-xl leading-snug break-words">{entry.alias || problem?.titleZh || problem?.title || entry.titleZh || entry.title || entry.id}</CardTitle><CardDescription className="mt-1">{entry.id} · {problem?.titleZh || problem?.title || entry.titleZh || entry.title || '原题名称未知'}</CardDescription><div className="mt-3 flex flex-wrap gap-2"><PlatformBadge platform={entry.platform} /><DifficultyBadge difficulty={problem?.difficulty ?? entry.difficulty} platform={entry.platform} /><Badge variant="secondary">{entry.points} 分</Badge></div></div><div className="flex shrink-0 gap-2">{problem?.statementMd && <CopyProblemButton platform={entry.platform} index={problem.index} title={problem.title} titleZh={problem.titleZh} url={problem.url} timeLimitMs={problem.timeLimitMs} memoryLimitMb={problem.memoryLimitMb} statementMd={problem.statementMd} statementZhMd={problem.statementZhMd ?? null} samples={problem.samples ?? []} />}<Button asChild size="sm"><a href={url} target="_blank" rel="noreferrer">原题<ExternalLink className="size-3.5" /></a></Button></div></div><div className="mt-3"><ProblemSwitcher contest={contestContext} current={current} /></div></CardHeader>
+      <Card data-problem-card=""><CardHeader><div className="flex flex-wrap items-start gap-4"><div className="bg-primary text-primary-foreground grid h-12 min-w-12 shrink-0 place-items-center rounded-lg px-2 font-mono text-lg font-bold">{label}</div><div className="min-w-0 flex-1 basis-56"><CardTitle className="text-xl leading-snug break-words">{entry.alias || problem?.titleZh || problem?.title || entry.titleZh || entry.title || entry.id}</CardTitle><CardDescription className="mt-1">{entry.id} · {problem?.titleZh || problem?.title || entry.titleZh || entry.title || '原题名称未知'}</CardDescription>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <PlatformBadge platform={entry.platform} />
+          <JudgeBadge type={problem?.judge?.type ?? entry.judgeType} />
+          <DifficultyBadge difficulty={problem?.difficulty ?? entry.difficulty} platform={entry.platform} />
+          <Badge variant="secondary">{entry.points} 分</Badge>
+        </div>
+      </div><div className="flex shrink-0 gap-2">{problem?.statementMd && <CopyProblemButton platform={entry.platform} index={problem.index} title={problem.title} titleZh={problem.titleZh} url={problem.url} timeLimitMs={problem.timeLimitMs} memoryLimitMb={problem.memoryLimitMb} statementMd={problem.statementMd} statementZhMd={problem.statementZhMd ?? null} samples={problem.samples ?? []} />}<Button asChild size="sm"><a href={url} target="_blank" rel="noreferrer">原题<ExternalLink className="size-3.5" /></a></Button></div></div><div className="mt-3"><ProblemSwitcher contest={contestContext} current={current} /></div></CardHeader>
         <CardContent>{problemError ? <p className="text-muted-foreground text-sm">{problemError} 可通过右上角原题链接查看。</p> : !problem ? <p className="text-muted-foreground text-sm">正在加载题面…</p> : problem.statementMd || problem.statementPdf ? <ProblemStatementViewer platform={entry.platform} code={problem.id} segments={segments} title={problem.title} titleZh={problem.titleZh} zhModel={problem.translateModel} hasPdf={Boolean(problem.statementPdf)} hasText={Boolean(problem.statementMd)} pdfUrl={problem.statementPdf} pdfFormatted={Boolean(problem.pdfFormattedAt)} pdfFormatModel={problem.pdfFormatModel ?? null} /> : <p className="text-muted-foreground text-sm">题面尚未拉取成功，可通过原题链接查看。</p>}</CardContent>
       </Card>
       {problem?.statementMd && <SamplesSection platform={entry.platform} samples={problem.samples} />}

@@ -60,6 +60,10 @@ jobs:
       # 三种模式一起跑：先枚举历史官方赛（补充 contests.json），再给缺开始时间的
       # 场次补时间，最后按时间倒序补题面（--budget 限题数）。
       - name: Scan history + fill times + backfill statements
+        env:
+          TRANSLATE_BASE_URL: ${{ secrets.TRANSLATE_BASE_URL }}
+          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+          TRANSLATE_MODEL: ${{ secrets.TRANSLATE_MODEL }}
         run: |
           node scripts/nowcoder-history.mjs \
             --scan --times --statements \

@@ -36,5 +36,10 @@
   "translatedAt": "2026-12-05T19:25:34.346Z",
   "translateModel": "gpt-6.1-sol",
   "noteTranslatedAt": "2026-12-05T19:27:45.450Z",
-  "noteTranslateModel": "gpt-6.1-sol"
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "7f356940b827854ecd56a203",
+    "source": "function check(input, expected, actual) {\n  if (actual.trim() === '-1') return expected.trim() === '-1';\n  const tokens = actual.trim().split(/\\s+/);\n  if (!tokens.every(token => /^[+-]?\\d+$/.test(token))) return false;\n  const [count, ...shifts] = tokens.map(Number);\n  if (!(count >= 1 && count <= 2) || shifts.length !== count * 2 || shifts.some(value => Math.abs(value) >= 1000000)) return false;\n  const [size, targetSize, ...points] = input.trim().split(/\\s+/).map(Number);\n  if (points.length !== (size + targetSize) * 2) return false;\n  const painted = new Set();\n  for (let step = 0; step < shifts.length; step += 2) {\n    for (let index = 0; index < size * 2; index += 2) {\n      painted.add([points[index] + shifts[step], points[index + 1] + shifts[step + 1]].join(','));\n    }\n  }\n  if (painted.size !== targetSize) return false;\n  for (let index = size * 2; index < points.length; index += 2) {\n    if (!painted.has([points[index], points[index + 1]].join(','))) return false;\n  }\n  return true;\n}"
+  }
 }

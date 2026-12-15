@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 
 import { DifficultyBadge, PlatformBadge, TranslatedBadge } from '@/components/Badges';
+import JudgeBadge from '@/components/JudgeBadge';
 import usePagedQuery from '@/components/usePagedQuery';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -108,25 +109,26 @@ export default function ProblemsBrowser({ initialPage }) {
           {result?.total === 0 && (
             <div className="text-muted-foreground p-8 text-center text-sm">没有匹配的题目</div>
           )}
-          {result?.items.map((p) => (
+          {result?.items.map((problem) => (
             <Link
-              key={`${p.platform}/${p.id}`}
-              href={`/problems/${p.platform}/${encodeURIComponent(p.id)}`}
+              key={`${problem.platform}/${problem.id}`}
+              href={`/problems/${problem.platform}/${encodeURIComponent(problem.id)}`}
               prefetch={false}
               className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors"
             >
               <span className="bg-muted text-muted-foreground grid min-h-9 max-w-20 min-w-9 shrink-0 place-items-center rounded-md px-1.5 text-center font-mono text-sm font-bold break-all">
-                {p.index}
+                {problem.index}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{p.titleZh || p.title}</span>
-                <span className="text-muted-foreground block truncate text-xs">
-                  {problemSubtitle(p)}
+              <span className="flex min-w-0 flex-1 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <span className="w-full min-w-0 sm:flex-1">
+                  <span className="block truncate text-sm font-medium">{problem.titleZh || problem.title}</span>
+                  <span className="text-muted-foreground block truncate text-xs">{problemSubtitle(problem)}</span>
                 </span>
+                <JudgeBadge type={problem.judgeType} className="sm:w-24 sm:justify-center" />
               </span>
-              <PlatformBadge platform={p.platform} fixed hideBelow="sm" />
-              <DifficultyBadge difficulty={p.difficulty} platform={p.platform} fixed />
-              <TranslatedBadge translated={Boolean(p.translated)} fixed hideBelow="sm" />
+              <PlatformBadge platform={problem.platform} fixed hideBelow="sm" />
+              <DifficultyBadge difficulty={problem.difficulty} platform={problem.platform} fixed />
+              <TranslatedBadge translated={Boolean(problem.translated)} fixed hideBelow="sm" />
             </Link>
           ))}
         </CardContent>

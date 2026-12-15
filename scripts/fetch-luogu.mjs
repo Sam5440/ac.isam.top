@@ -32,7 +32,7 @@ import {
   normalizeLuoguProblem,
 } from './lib/luogu.mjs';
 import { loadProblem, problemComplete, saveProblem, upsertContest } from './lib/store.mjs';
-import { log, parseArgs, readJson, rnd, sleep, writeJson } from './lib/util.mjs';
+import { loadEnv, log, parseArgs, readJson, rnd, sleep, writeJson } from './lib/util.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const DATA_ROOT = path.resolve(process.cwd(), 'data');
@@ -452,6 +452,9 @@ async function main() {
   try {
     if (mode === 'problems' || mode === 'both') await runProblems();
     if (mode === 'contests' || mode === 'both') await runContests();
+    loadEnv();
+    const { judgeFetchedProblems } = await import('./lib/judges.mjs');
+    await judgeFetchedProblems();
     const summary = { completeProblems: countCompleteProblems(), contests: countContests() };
     log('luogu', `完成：${JSON.stringify(summary)}`);
     // 抓取后重建索引（只读 data，不影响其它平台逻辑）

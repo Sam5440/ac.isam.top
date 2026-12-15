@@ -27,5 +27,10 @@
   "language": "zh",
   "fetchedAt": "2026-12-06T17:48:57.009Z",
   "translateModel": "官方原文",
-  "source": "qiuqiu_luogu"
+  "source": "qiuqiu_luogu",
+  "judge": {
+    "type": "program",
+    "fingerprint": "d2a203c7e11b7f0e2a4b3368",
+    "source": "function check(input, expected, actual) {\n    const [rows, columns] = input.trim().split(/\\s+/).map(Number);\n    const output = actual.trim().split(/\\s+/);\n    if (!output.every(token => /^\\d+$/.test(token))) return false;\n    const steps = Number(output[0]), count = Number(output[1]);\n    if (steps < 1 || steps > Math.ceil(rows * columns / 3) || count < 1 || count > 31) return false;\n    if (output.length !== 2 + 2 * steps * count) return false;\n    const full = (1n << BigInt(columns)) - 1n;\n    const possible = Array(rows).fill(full);\n    let index = 2;\n    for (let step = 0; step < steps; step++) {\n      for (let sweep = 0; sweep < count; sweep++) {\n        const row = Number(output[index++]), column = Number(output[index++]);\n        if (row < 1 || row > rows || column < 1 || column > columns) return false;\n        const keep = ~(7n << BigInt(column - 2));\n        for (let line = Math.max(0, row - 2); line < Math.min(rows, row + 1); line++) {\n          possible[line] &= keep;\n        }\n      }\n      if (step + 1 === steps) break;\n      let above = 0n;\n      for (let line = 0; line < rows; line++) {\n        const current = possible[line];\n        const below = possible[line + 1] ?? 0n;\n        possible[line] = (above | below | current | (current >> 1n) | (current << 1n)) & full;\n        above = current;\n      }\n    }\n    return possible.every(mask => mask === 0n);\n  }"
+  }
 }

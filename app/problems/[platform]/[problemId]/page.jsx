@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { DifficultyBadge, PlatformBadge } from '@/components/Badges';
+import JudgeBadge from '@/components/JudgeBadge';
 import AiFab from '@/components/chat/AiFab';
 import CopyProblemButton from '@/components/CopyProblemButton';
 import SamplesSection from '@/components/SamplesSection';
@@ -151,6 +152,7 @@ export default async function ProblemPage({ params }) {
                   ) : null}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <PlatformBadge platform={platform} />
+                    <JudgeBadge type={prob.judge?.type} />
                     <DifficultyBadge difficulty={prob.difficulty} platform={platform} />
                     {prob.reuseOf ? (
                       <Link

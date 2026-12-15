@@ -107,11 +107,11 @@ async function main() {
   await shot(page, '03-contests-list.png');
 
   // 4. 单场比赛详情
-  await goto('/contests/atcoder/arc233', 900);
+  await goto('/contests/atcoder/abc488', 900);
   await shot(page, '04-contest-detail.png');
 
   // 5. 题目详情页（纯题面逐段对照模式：收起右侧内嵌 IDE）
-  await goto('/problems/atcoder/arc233_a', 1200);
+  await goto('/problems/atcoder/abc488_b', 1200);
   const closeIdeBtn = page.locator('button[title*="收起"], button[aria-label*="收起"], button[title*="关闭"]').first();
   if (await closeIdeBtn.isVisible().catch(() => false)) {
     await closeIdeBtn.click().catch(() => {});
@@ -166,7 +166,7 @@ async function main() {
       name: '周末训练模拟赛 #1',
       minutes: 120,
       problems: [
-        { platform: 'atcoder', id: 'arc233_a', points: 300, alias: '签到题 A' },
+        { platform: 'atcoder', id: 'abc488_b', points: 300, alias: '签到题 A' },
         { platform: 'codeforces', id: '1000A', points: 500, alias: '' },
         { platform: 'atcoder', id: 'abc034_b', points: 400, alias: '构造题 C' },
       ],
@@ -174,9 +174,9 @@ async function main() {
       createdAt: Date.now() - 3600_000,
       elapsedMs: 1245_000,
       runningSince: Date.now() - 15_000,
-      activeProblem: 'atcoder:arc233_a',
+      activeProblem: 'atcoder:abc488_b',
       activeProblemSince: Date.now() - 15_000,
-      problemTimes: { 'atcoder:arc233_a#0': 620_000 },
+      problemTimes: { 'atcoder:abc488_b#0': 620_000 },
       completed: { 'codeforces:1000A#0': true },
     };
     localStorage.setItem('ac-simulator-contests-v1', JSON.stringify([contest]));

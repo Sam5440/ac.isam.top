@@ -59,7 +59,7 @@ import {
   writeHistoryState,
 } from './lib/nowcoder-state.mjs';
 import { loadContests, loadProblem, saveContests, problemComplete, saveProblem } from './lib/store.mjs';
-import { log, parseArgs, readJson, rnd, sleep, writeJson } from './lib/util.mjs';
+import { loadEnv, log, parseArgs, readJson, rnd, sleep, writeJson } from './lib/util.mjs';
 
 import path from 'node:path';
 import fs from 'node:fs';
@@ -1162,6 +1162,11 @@ async function main() {
   });
   if (halted) process.exitCode = 2;
   else if (runError && !stopRequested) process.exitCode = 1;
+  else if (!stopRequested && stats.statements.saved) {
+    loadEnv();
+    const { judgeFetchedProblems } = await import('./lib/judges.mjs');
+    await judgeFetchedProblems();
+  }
 }
 
 main().catch((e) => {

@@ -21,5 +21,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-11T20:04:45.537Z"
+  "fetchedAt": "2026-12-11T20:04:45.537Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "933c18538ab3567c047d6740",
+    "source": "function check(input, expected, actual) {\n  const data = input.trim().split(/\\s+/);\n  const tokens = actual.trim().split(/\\s+/);\n  const cases = Number(data[0]);\n  if (data.length !== 1 + 2 * cases) return false;\n  let cursor = 0;\n  for (let group = 0; group < cases; group++) {\n    const size = Number(data[2 * group + 1]);\n    const rawTarget = data[2 * group + 2];\n    if (!/^\\d+$/.test(rawTarget)) return false;\n    const target = BigInt(rawTarget);\n    if (target < size || target % 2n !== BigInt(size % 2)) {\n      if (tokens[cursor++] !== '-1') return false;\n      continue;\n    }\n    let total = 0n;\n    for (let index = 0; index < size; index++) {\n      const token = tokens[cursor++];\n      if (!/^\\+?\\d+$/.test(token)) return false;\n      const digits = token.replace(/^\\+?0*/, '');\n      if (!digits.length || digits.length > 19) return false;\n      const value = BigInt(digits);\n      if (value % 2n === 0n || value % 1013n === 0n) return false;\n      total += value;\n    }\n    if (total !== target) return false;\n  }\n  return cursor === tokens.length;\n}"
+  }
 }

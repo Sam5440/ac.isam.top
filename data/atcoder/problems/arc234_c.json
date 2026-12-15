@@ -17,5 +17,11 @@
   "language": "en",
   "fetchedAt": "2026-11-22T16:24:57.718Z",
   "translatedAt": "2026-11-22T16:26:08.182Z",
-  "translateModel": "gpt-6.1-sol"
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "1d7d2b156f09bac75a661a1e",
+    "source": "function check(input, expected, actual) {\n  const lines = actual.trim().split(/\\r?\\n/).map(line => line.trim());\n  const count = lines.shift();\n  if (!/^\\d+$/.test(count) || Number(count) !== lines.length || lines.length > 2026) return false;\n  const operations = [];\n  for (const line of lines) {\n    const [op, ...indices] = line.split(/\\s+/);\n    if (indices.length !== (op === '^' ? 2 : op === '-' ? 3 : -1) || !indices.every(value => /^[1-4]$/.test(value))) return false;\n    operations.push([op, ...indices.map(Number)]);\n  }\n  for (let number = 2; number <= 2000; number++) {\n    const values = [null, number, 1, 0, 0];\n    const limit = number ** 4;\n    for (let index = 0; index < operations.length; index++) {\n      const step = operations[index];\n      const left = values[step[2]];\n      const result = step[0] === '^' ? left * left : Math.max(0, left - values[step[3]]);\n      if (result > limit) return false;\n      values[step[1]] = result;\n    }\n    if (!values.includes(number ** 3)) return false;\n  }\n  return true;\n}",
+    "outputOnly": true
+  }
 }

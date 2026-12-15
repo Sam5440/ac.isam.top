@@ -1,0 +1,30 @@
+{
+  "id": "2296K",
+  "platform": "codeforces",
+  "contestId": 2296,
+  "index": "K",
+  "title": "Kirino’s Patrol",
+  "url": "https://codeforces.com/contest/2296/problem/K",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 4000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Kanna has assigned Kirino to patrol a fortress. The instructions are clear: visit the gatehouse, follow a closed route around the entire fortress, and repeat until the end of the shift.\n\nKirino wants to do everything by the book. Unfortunately, the book does not specify how long the route should be. She decides that a shorter route will let her complete more patrol laps.\n\nThe fortress is a strictly convex polygon containing the origin strictly inside it. There are several observation posts, all lying on a circle centred at the origin. Every vertex of the fortress lies strictly inside the circle.\n\nKirino must choose at least three observation posts and visit them in their order around the circle, walking in a straight line between consecutive chosen posts and returning to the first one. The resulting polygon must contain the entire fortress, including its boundary, strictly inside it. The gatehouse must be one of the chosen posts.\n\nKanna is pleased with Kirino’s enthusiasm. She has yet to see the proposed route.\n\nFind the minimum possible length of one patrol lap, or determine that no suitable route exists.\n\n## Input\n\nThe first line contains a single integer $t$ — the number of test cases ($1\\le t\\le 10^4$).\n\nThe first line of each test case contains three integers $n$, $m$, and $r$ — the number of vertices of the fortress, the number of observation posts, and the radius of the circle ($3\\le n,m\\le 2\\cdot 10^5$; $2\\le r\\le 10^8$).\n\nEach of the next $n$ lines contains two integers $x_i$ and $y_i$ — the coordinates of a vertex of the fortress ($x_i^2+y_i^2<r^2$). The vertices are given in counterclockwise order. They form a strictly convex polygon, and $(0,0)$ lies strictly inside this polygon.\n\nThe next $m$ integers $\\alpha_1,\\alpha_2,\\ldots,\\alpha_m$ give the angular positions of the observation posts ($\\alpha_1=0$; $\\alpha_{i-1}<\\alpha_i<360\\cdot 10^6$ for $2\\le i\\le m$). These integers may span several lines. The angles are measured counterclockwise from the positive $x$-axis, in millionths of a degree. Thus, post $i$ has coordinates\n\n$$\\left(r\\cos\\frac{\\pi\\alpha_i}{180\\cdot 10^6},r\\sin\\frac{\\pi\\alpha_i}{180\\cdot 10^6}\\right).$$\n\nThe posts are given in increasing angular order. Post $1$, at $(r,0)$, is the gatehouse and must be chosen.\n\nIt is guaranteed that every straight line through two observation posts either has distance at least $10^{-4}$ from the fortress, or intersects the fortress with at least one vertex at distance at least $10^{-4}$ on each side of the line. In particular, no such line is tangent to the fortress.\n\nThe sum of $n$ over all test cases does not exceed $2\\cdot 10^5$. The sum of $m$ over all test cases does not exceed $2\\cdot 10^5$.\n\n## Output\n\nFor each test case, print $-1$ if no suitable patrol route exists. Otherwise, print a single real number — the minimum possible length of one patrol lap. Print each answer on a separate line.\n\nThe answer $-1$ is checked exactly. For a patrol length, the absolute or relative error must not exceed $10^{-6}$. Formally, if your patrol length is $b$ and the jury’s patrol length is $c$, your answer is accepted if $\\frac{|b-c|}{\\max(1,|c|)}\\le 10^{-6}$.\n\n## Note\n\nIn the [official illustrations](https://nerc.icpc.global/archive/2026/nef-2026-statement.pdf#page=17), the grey region is the fortress, the circled point is the gatehouse and the bold numbers mark observation posts. In test case $3$ the only possible route intersects the fortress, so there is no solution.",
+  "statementPdf": "https://nerc.icpc.global/archive/2026/nef-2026-statement.pdf#page=16",
+  "statementPdfName": "nef-2026-statement.pdf",
+  "statementPdfPages": "16-17",
+  "pdfFormattedAt": "2026-12-15T09:06:16.376Z",
+  "samples": [
+    {
+      "input": "4\n4 4 6\n-2 -3\n2 -3\n2 3\n-2 3\n0 90000000 180000000 270000000\n3 6 10\n-1 -1\n1 -1\n0 1\n0 60000000 120000000\n180000000 240000000 300000000\n3 3 5\n-3 1\n1 -3\n3 3\n0 45000000 90000000\n3 4 10\n-1 -1\n1 -1\n0 1\n0 60000000 180000000 300000000\n",
+      "output": "33.941125496954\n51.961524227066\n-1\n54.641016151378\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-15T09:06:16.376Z",
+  "judge": {
+    "type": "special",
+    "fingerprint": "d3711122bb506ea93a2c4516",
+    "source": "function check(input, expected, actual) {\n  const reference = expected.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  const cases = Number(input.match(/^\\s*(\\d+)(?=\\s|$)/)?.[1]);\n  if (!(cases > 0) || output.length !== cases || reference.length !== cases) return false;\n  const tolerance = 1e-6;\n  return output.every((token, index) => {\n    if (!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$/.test(token)) return false;\n    const value = Number(token);\n    const target = Number(reference[index]);\n    if (!Number.isFinite(value) || !Number.isFinite(target)) return false;\n    if (target === -1) return token === '-1';\n    return Math.abs(value - target) <= tolerance * Math.max(1, Math.abs(target));\n  });\n}"
+  }
+}

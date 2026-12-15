@@ -69,6 +69,10 @@ jobs:
       # xvfb-run 给有头浏览器留一个显示（脚本默认 headless；设 LUOGU_HEADLESS=0
       # 调试时不必再改命令）。不装 poppler-utils：洛谷没有 PDF 题面。
       - name: Fetch luogu problems (cursor-based, resumable)
+        env:
+          TRANSLATE_BASE_URL: ${{ secrets.TRANSLATE_BASE_URL }}
+          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+          TRANSLATE_MODEL: ${{ secrets.TRANSLATE_MODEL }}
         run: |
           xvfb-run -a node scripts/fetch-luogu.mjs \
             --problems \
@@ -77,6 +81,10 @@ jobs:
 
       # 比赛阶段只翻列表页 + 补少量题面，预算固定 15 分钟；短跑用 headless 即可。
       - name: Fetch luogu contests
+        env:
+          TRANSLATE_BASE_URL: ${{ secrets.TRANSLATE_BASE_URL }}
+          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+          TRANSLATE_MODEL: ${{ secrets.TRANSLATE_MODEL }}
         run: |
           node scripts/fetch-luogu.mjs \
             --contests \

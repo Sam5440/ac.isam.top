@@ -1,6 +1,7 @@
 # 外部引用总表（External References）
 
 > 盘点时间：2026-12-10 · 基线 commit `613068700`
+> 2026-12-15 增补了样例检验依赖、抓取期 AI 用途和 Codeforces 2296 的题面来源。汇总数量仍按原盘点基线统计。
 > 范围：本仓库（`Sam5440/ac.isam.top`）代码、数据、CI、部署、扩展与文档中**一切来自仓库之外**的依赖。
 > 目的：换源、审计、断网降级、合规（许可证/隐私）与供应链风险排查时，一份表就能回答「这个站点/包从哪来、谁能改、断了会怎样」。
 
@@ -44,6 +45,8 @@
 | `marked` | `^15.0.12` | 15.0.12 | MIT | Markdown → HTML |
 | `highlight.js` | `^11.12.0` | 11.12.0 | BSD-3-Clause | 代码高亮 |
 | `monaco-editor` | `0.58.0` | 0.58.0 | MIT | IDE 编辑器（ESM 本地打包，**无 CDN loader**） |
+| `quickjs-emscripten-core` | `^0.32.0` | 0.32.0 | MIT | 在浏览器 Worker 内创建 QuickJS 运行时，执行样例检验程序 |
+| `@jitl/quickjs-wasmfile-release-sync` | `^0.32.0` | 0.32.0 | MIT | 随站点发布的 QuickJS WASM，按需同源加载 |
 | `lucide-react` | `^1.50.0` | 1.65.0 | ISC | 图标 |
 | `@radix-ui/react-accordion` | `^1.2.20` | 1.3.1 | MIT | 无障碍折叠 |
 | `@radix-ui/react-slot` | `^1.3.3` | 1.5.0 | MIT | Slot 原语 |
@@ -54,6 +57,8 @@
 | `@mlc-ai/web-llm` | `^0.2.87` | 0.2.87 | Apache-2.0 | 浏览器 WebGPU 本地补全引擎 |
 | `@vercel/analytics` | `^2.0.1` | 2.0.1 | MIT | 访问统计 |
 | `@vercel/speed-insights` | `^2.1.0` | 2.1.0 | Apache-2.0 | 性能指标 |
+
+两个 QuickJS 包共用传递依赖 `@jitl/quickjs-ffi-types`（0.32.0，MIT）。`lib/compiler/checker.worker.js` 调用 `lib/compiler/checker-vm.mjs`，在浏览器本地将样例输入、期望输出和实际输出传给检验程序。执行检验时不调用外部服务，也不外发用户代码或样例数据。
 
 ### 1.2 开发依赖
 
@@ -107,6 +112,7 @@
 | **kenkoooo.com** | `/atcoder/resources/{contests,problems,problem-models}.json` | `scripts/lib/atcoder.mjs:5` | 无 |
 | **atcoder.jp** | `/contests/{cid}/tasks/{pid}?lang=en`（题面 HTML） | `scripts/lib/atcoder.mjs:6` | 无 |
 | **Codeforces API** | `/api/contest.list`、`/api/problemset.problems` | `scripts/lib/cf.mjs:10,21` | 无 |
+| **nerc.icpc.global** | [NEF 2026 官方题册 PDF](https://nerc.icpc.global/archive/2026/nef-2026-statement.pdf) | 用于补录 Codeforces 2296 的题目（`data/codeforces/problems/`） | 无 |
 | **codeforces.com** | 比赛/题面页面（**必须真实 Chromium 过 Cloudflare**） | `scripts/lib/cf.mjs:6`、`scripts/lib/cf.mjs` 全文 | 可选 `CF_HANDLE`/`CF_PASSWORD` |
 | **codeforces.com/gym/** | 列表页、gym 详情、题面、附件 PDF | `scripts/fetch-cf-gyms.mjs`、`scripts/lib/gym-attachments.mjs`、`scripts/lib/pdf-statement.mjs:215` | 同上 |
 | **clist.by** | `/api/v4/json/contest/`（比赛日历快照） | `scripts/lib/clist.mjs:6` | `CLIST_API_KEY`（Authorization 头） |
@@ -114,7 +120,7 @@
 | **www.nowcoder.com** | `/equation?tex=`（公式 SVG 还原） | `scripts/lib/nowcoder.mjs:472` | 无 |
 | **www.luogu.com.cn** | `/problem/{pid}`、`/contest/{id}`、`?_contentOnly=1` | `scripts/lib/luogu.mjs:24` | 匿名 Playwright 过反爬挑战 |
 | **cdn.luogu.com.cn** | 题面图片（相对链接补全） | `scripts/lib/luogu.mjs:81` | 无 |
-| **AI 翻译端点** | OpenAI 兼容 `/chat/completions` | `scripts/lib/llm.mjs:25-39` | `TRANSLATE_BASE_URL/API_KEY/MODEL`，可选 `PDF_FORMAT_*` |
+| **AI 翻译与样例检验程序生成** | OpenAI 兼容 `/chat/completions` | 抓取期通过 `scripts/lib/llm.mjs` 翻译题面、标注题型并生成检验程序 | 复用 `TRANSLATE_*`，PDF 整理可另配 `PDF_FORMAT_*` |
 | **本地 `pdftotext`/`pdftoppm`** | PDF 取字与渲染（poppler-utils） | `scripts/lib/gym-attachments.mjs:71`、`gym-pdf-split.mjs` | CI 里 `apt-get install poppler-utils` |
 
 数据落地规模（`data/index.json`）：**32,986 题 / 6,510 场**，五平台分布：
@@ -227,7 +233,7 @@ api.minimax.chat
 
 | 变量 | 用途 | 出现位置 |
 | --- | --- | --- |
-| `TRANSLATE_BASE_URL` / `TRANSLATE_API_KEY` / `TRANSLATE_MODEL` | 抓取期 AI 翻译 | `scripts/lib/llm.mjs`、`.github/workflows/{fetch,fetch-cf-gyms}.yml` |
+| `TRANSLATE_BASE_URL` / `TRANSLATE_API_KEY` / `TRANSLATE_MODEL` | 抓取期 AI 翻译、题型标注与样例检验程序生成 | `scripts/lib/llm.mjs`、`.github/workflows/{fetch,fetch-cf-gyms}.yml` |
 | `PDF_FORMAT_BASE_URL` / `PDF_FORMAT_API_KEY` / `PDF_FORMAT_MODEL` | PDF 题面多模态整理（缺省回落 `TRANSLATE_*`） | 同上 |
 | `CLIST_API_KEY` | Clist 快照 | `scripts/lib/clist.mjs`、`fetch.yml:72` |
 | `CF_HANDLE` / `CF_PASSWORD` | 受限 gym 登录兜底 | `scripts/lib/cf.mjs`、`fetch.yml`、`fetch-cf-gyms.yml` |

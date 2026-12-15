@@ -1,0 +1,29 @@
+{
+  "id": "2296L",
+  "platform": "codeforces",
+  "contestId": 2296,
+  "index": "L",
+  "title": "Library of Infinity",
+  "url": "https://codeforces.com/contest/2296/problem/L",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "The Library of Infinity contains $m$ enchanted books, numbered from $1$ to $m$. Each book may have several copies standing on different shelves, and all copies of the same book are bound by magic: they always move together. There are $n$ shelves in the library. Each shelf holds distinct books and is represented by a sequence of pairwise distinct integers from $1$ to $m$.\n\nTo cast a spell, choose a book $x$ and one of the following actions and apply that same action to every copy of $x$. All other books on each shelf keep their relative order.\n\n- **To the end.** If every copy of $x$ is first on its shelf, move each copy to the end of its shelf.\n- **To the beginning.** If every copy of $x$ is last on its shelf, move each copy to the beginning of its shelf.\n\nYou are given the initial and the final configurations of the shelves. Determine the minimum number of spells needed to obtain the final configuration from the initial one, or report that it is impossible.\n\n## Input\n\nThe first line contains an integer $t$ — the number of test cases ($1\\le t\\le 2\\cdot 10^5$). The test cases follow. The number of books is fixed ($m=10^9$).\n\nThe first line of each test case contains an integer $n$ — the number of shelves ($1\\le n\\le 2\\cdot 10^5$). The next $n$ lines describe the initial configuration. The $r$-th line contains the shelf length $a_r$ followed by $a_r$ distinct book numbers in their left-to-right order. The next $n$ lines describe the final configuration in the same format, with shelf lengths $b_r$ ($1\\le a_r,b_r\\le 2\\cdot 10^5$). Each book number is an integer $x$ ($1\\le x\\le m$). Some book numbers may not appear on any shelf.\n\nThe following limits apply over all test cases, including every shelf ($\\sum n\\le 2\\cdot 10^5$; $\\sum a_r,\\sum b_r\\le 2\\cdot 10^5$).\n\n## Output\n\nFor each test case, print a line with a single integer — the minimum number of spells needed to turn the initial configuration into the final one, or $-1$ if it is impossible.\n\n## Illustration\n\nThe fourth test case proceeds as follows. The bold numbers mark the copies moved by each spell.\n\n| Spell | Shelf 1 | Shelf 2 |\n| --- | --- | --- |\n| Start | 4 5 1 2 7 3 8 9 | 1 6 2 3 |\n| Move 9 to front | **9** 4 5 1 2 7 3 8 | 1 6 2 3 |\n| Move 8 to front | **8** 9 4 5 1 2 7 3 | 1 6 2 3 |\n| Move 3 to front | **3** 8 9 4 5 1 2 7 | **3** 1 6 2 |\n| Move 7 to front | **7** 3 8 9 4 5 1 2 | 3 1 6 2 |\n\n## Note\n\nIn the first test case, move books $1$, $2$, $1$ to the end in that order, then move books $5$, $4$, $5$ to the beginning. The first three spells reverse the first two shelves, and the last three spells reverse the other two.\n\nIn the second test case, move books $1$, $2$, $3$, $1$, $2$, $1$ to the end in that order. Books $4$ and $5$ appear in opposite orders on the last two shelves, which prevents either book from being moved.\n\nIn the third test case, book $1$ initially precedes book $4$ on both the second and third shelves. The final configuration places them in opposite orders and is impossible to reach.\n\nIn the fourth test case, move books $9$, $8$, $3$, $7$ to the beginning in that order. The spell on book $3$ also rotates the second shelf into its final configuration. The first shelf needs a rotation by four positions, and each spell rotates it by at most one position.\n\nIn the fifth test case, the initial and final shelves contain different sets of books.",
+  "statementPdf": "https://nerc.icpc.global/archive/2026/nef-2026-statement.pdf#page=18",
+  "statementPdfName": "nef-2026-statement.pdf",
+  "statementPdfPages": "18-19",
+  "pdfFormattedAt": "2026-12-15T09:06:16.376Z",
+  "samples": [
+    {
+      "input": "5\n4\n2 1 2\n2 2 3\n2 3 4\n2 4 5\n2 2 1\n2 3 2\n2 4 3\n2 5 4\n5\n2 1 2\n2 2 3\n2 3 4\n2 4 5\n2 5 4\n2 2 1\n2 3 2\n2 4 3\n2 4 5\n2 5 4\n3\n3 1 2 3\n3 1 2 4\n3 1 4 3\n3 3 1 2\n3 4 1 2\n3 3 1 4\n2\n8 4 5 1 2 7 3 8 9\n4 1 6 2 3\n8 7 3 8 9 4 5 1 2\n4 3 1 6 2\n1\n3 1 2 3\n2 4 5\n",
+      "output": "6\n6\n-1\n4\n-1\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-15T09:06:16.376Z",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "d1d73fb5ee28d00539322572"
+  }
+}

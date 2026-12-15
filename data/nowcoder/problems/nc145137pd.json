@@ -29,5 +29,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-06T17:09:10.260Z"
+  "fetchedAt": "2026-12-06T17:09:10.260Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "7a97736ad60960748e8f21ef",
+    "source": "function check(input, expected, actual) {\n  if (actual.trim() === '-1') return expected.trim() === '-1';\n  const [size, ...data] = input.trim().split(/\\s+/).map(Number);\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== size || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  const ordered = new Int32Array(size + 1);\n  for (let index = 0; index < size; index++) {\n    const rank = Number(tokens[index]);\n    if (rank < 1 || rank > size || ordered[rank]) return false;\n    const fixed = data[size + index];\n    if (fixed !== -1 && fixed !== rank) return false;\n    ordered[rank] = data[index];\n  }\n  for (let rank = 2; rank <= size; rank++) {\n    if (ordered[rank - 1] > ordered[rank]) return false;\n  }\n  return true;\n}"
+  }
 }

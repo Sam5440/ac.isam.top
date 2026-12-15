@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, Plus, Search, Settings2, Upload } from 'lucide-react';
+import JudgeBadge from '@/components/JudgeBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -81,7 +82,9 @@ function ContestEditor({ initial, onCancel, onSaved }) {
                 {problem.alias || problem.titleZh || problem.title || problem.id}
                 <span className="text-muted-foreground ml-2 text-xs">{PLATFORM_NAME[problem.platform]} {problem.id}</span>
               </span>
-              {problem.found === false && <a href={problem.originalUrl} target="_blank" rel="noreferrer" className="text-amber-600 text-xs">本站未收录 · 原题链接</a>}
+              {problem.found === false
+                ? <a href={problem.originalUrl} target="_blank" rel="noreferrer" className="text-amber-600 text-xs">本站未收录 · 原题链接</a>
+                : <JudgeBadge type={problem.judgeType} />}
             </div>
           ))}
         </div>

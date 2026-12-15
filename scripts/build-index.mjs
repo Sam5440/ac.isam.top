@@ -73,6 +73,18 @@ export function buildIndex(dataRoot = DATA_ROOT) {
     console.warn(`[build-index] ⚠ ${broken.length} 个损坏/空的题面文件未入索引：${broken.slice(0, 10).join(', ')}${broken.length > 10 ? ' …' : ''}`);
   }
 
+  const codeforcesTypes = new Map();
+  for (const problem of problems) {
+    if (problem.platform === 'codeforces' && problem.judgeType) {
+      codeforcesTypes.set(String(problem.id).toLowerCase(), problem.judgeType);
+    }
+  }
+  for (const problem of problems) {
+    if (problem.platform !== 'cf-gyms' || !problem.reuseOf || problem.judgeType) continue;
+    const sourceType = codeforcesTypes.get(String(problem.reuseOf).toLowerCase());
+    if (sourceType) problem.judgeType = sourceType;
+  }
+
   const byPlatform = {};
   for (const { id: platform } of PLATFORMS) {
     const ps = problems.filter((p) => p.platform === platform);

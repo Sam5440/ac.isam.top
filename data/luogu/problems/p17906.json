@@ -26,5 +26,10 @@
   "language": "zh",
   "fetchedAt": "2026-12-06T17:48:58.872Z",
   "translateModel": "官方原文",
-  "source": "Eclatara"
+  "source": "Eclatara",
+  "judge": {
+    "type": "special",
+    "fingerprint": "139566a40e746ca04b7bb255",
+    "source": "function check(input, expected, actual) {\n    const reference = expected.trim().split(/\\s+/);\n    const output = actual.trim().split(/\\s+/);\n    if (output.length !== reference.length) return false;\n    const cases = Number(input.trim().split(/\\s+/, 2)[1]);\n    let index = 0;\n    for (let group = 0; group < cases; group++) {\n      const verdict = reference[index];\n      if (output[index++] !== verdict) return false;\n      if (verdict === 'NO') continue;\n      if (verdict !== 'YES') return false;\n      const cost = Number(reference[index]);\n      const count = Number(reference[index + 1]);\n      if (!/^\\d+$/.test(output[index]) || Number(output[index++]) !== cost) return false;\n      if (!/^\\d+$/.test(output[index]) || Number(output[index++]) !== count || count < 1) return false;\n      const villages = new Set(reference.slice(index, index + count).map(Number));\n      for (let remaining = count; remaining > 0; remaining--) {\n        const village = output[index++];\n        if (!/^\\d+$/.test(village) || !villages.delete(Number(village))) return false;\n      }\n    }\n    return index === output.length;\n  }"
+  }
 }

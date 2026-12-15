@@ -9,6 +9,7 @@ function compilerProblem(problem) {
     selectionKey: problem.navKey,
     storageKey: `${problem.platform}:${problem.id}`,
     platform: problem.platform,
+    judge: problem.judge,
     title: problem.titleZh || problem.title,
     letter: problem.index ?? null,
     examples: (problem.samples ?? []).map(({ input, output }) => ({ input: input ?? '', output: output ?? '' })),

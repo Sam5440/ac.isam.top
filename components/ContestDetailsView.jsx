@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Clock, ExternalLink, Timer } from 'lucide-react';
 
 import { DifficultyBadge, PlatformBadge, TranslatedBadge } from '@/components/Badges';
+import JudgeBadge from '@/components/JudgeBadge';
 import ContestExportButton from '@/components/ContestExportButton';
 import ContestBackLink from '@/components/ContestBackLink';
 import { Badge } from '@/components/ui/badge';
@@ -81,22 +82,25 @@ export default function ContestDetailsView({ contest, problems, platform, isSimu
                     <span className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-md font-mono text-sm font-bold">
                       {isSimulator ? String(i + 1).padStart(2, '0') : problem.index}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        {isSimulator ? <Badge variant="outline" className="shrink-0">{PLATFORM_NAMES[problem.platform] || problem.platform}</Badge> : null}
-                        <span className="truncate text-sm font-medium">{problem.alias || problem.titleZh || problem.title || problem.id}</span>
-                        {isSimulator ? <Badge variant="secondary" className="shrink-0 tabular-nums">{problem.points} 分</Badge> : null}
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+                      <span className="w-full min-w-0 sm:flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          {isSimulator ? <Badge variant="outline" className="shrink-0">{PLATFORM_NAMES[problem.platform] || problem.platform}</Badge> : null}
+                          <span className="truncate text-sm font-medium">{problem.alias || problem.titleZh || problem.title || problem.id}</span>
+                          {isSimulator ? <Badge variant="secondary" className="shrink-0 tabular-nums">{problem.points} 分</Badge> : null}
+                        </span>
+                        <span className="text-muted-foreground block truncate font-mono text-xs">
+                          {problem.alias && (problem.titleZh || problem.title) ? (problem.titleZh || problem.title) : problem.title || problem.id}
+                        </span>
                       </span>
-                      <span className="text-muted-foreground block truncate font-mono text-xs">
-                        {problem.alias && (problem.titleZh || problem.title) ? (problem.titleZh || problem.title) : problem.title || problem.id}
-                      </span>
+                      {problem.found !== false && <JudgeBadge type={problem.judgeType} className="sm:w-24 sm:justify-center" />}
                     </span>
                     {isSimulator && problem.found === false ? (
                       <span className="text-amber-600 dark:text-amber-400 inline-flex shrink-0 items-center gap-1 text-xs">本站未收录 · 原题链接<ExternalLink className="size-3.5" /></span>
-                    ) : !isSimulator ? <>
+                    ) : !isSimulator ? <span className="flex shrink-0 flex-col items-center gap-1 sm:flex-row sm:gap-3">
                       <DifficultyBadge difficulty={problem.difficulty} platform={problem.platform || platform} fixed />
                       <TranslatedBadge translated={Boolean(problem.statementZhMd || problem.translated)} fixed />
-                    </> : null}
+                    </span> : null}
                   </>
                 );
 

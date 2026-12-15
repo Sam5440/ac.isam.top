@@ -1101,6 +1101,10 @@ async function main() {
     }
   } finally {
     await closeCfBrowser();
+    if (!TRANSLATE_ONLY && !NO_TRANSLATE) {
+      const { judgeFetchedProblems } = await import('./lib/judges.mjs');
+      await judgeFetchedProblems({ recent: 30, onUsage: call => runRecord.aiCalls.push(call) });
+    }
     buildIndex();
     // 运行记录最后写（耗时才完整）；写失败不影响抓取数据（writeCiLog 内部兜底）
     writeCiLog();

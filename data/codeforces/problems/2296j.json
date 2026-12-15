@@ -1,0 +1,41 @@
+{
+  "id": "2296J",
+  "platform": "codeforces",
+  "contestId": 2296,
+  "index": "J",
+  "title": "Janus’s Lock",
+  "url": "https://codeforces.com/contest/2296/problem/J",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You have found a bronze gate believed to have been built by the great Janus himself, the deity who watches over every threshold, passage, and moment of time. The gate is locked; this will by no means stop you, though. Before long, you will surely conquer this lock and step inside the sacred sanctuary.\n\nTwo crescent-shaped plaques are embedded in the metallic surface of the lock, one above the other, each of the same size $n$ and featuring all integers from $1$ to $n$, inclusive. The numbers upon them form two permutations $a_{[1..n]}$ and $b_{[1..n]}$. You recall reading a dusty scroll long ago, recounting the deeds of ancient heroes and hinting at the secrets of Janus. Among its faded illustrations was this very gate, with both plaques bearing the same permutation $c_{[1..n]}$. You realize that the way into the sanctuary will open once both plaques resemble that ancient depiction.\n\nThe runes engraved around the lock reveal the workings of this divine contrivance. You may choose any subsegment $[i;j]$ ($1\\le i\\le j\\le n$) of the first plaque and reverse it:\n\n$$\\begin{gathered}a_1,a_2,\\ldots,a_{i-1},a_i,a_{i+1},\\ldots,a_{j-1},a_j,a_{j+1},\\ldots,a_{n-1},a_n\\\\ \\downarrow \\\\ a_1,a_2,\\ldots,a_{i-1},a_j,a_{j-1},\\ldots,a_{i+1},a_i,a_{j+1},\\ldots,a_{n-1},a_n.\\end{gathered}$$\n\nYet Janus has bound the two plaques together through a single hidden mechanism. Whenever you perform such an $[i;j]$-reversal, the corresponding subsegment of the second plaque is sorted:\n\n$$\\begin{gathered}b_1,b_2,\\ldots,b_{i-1},b_i,b_{i+1},\\ldots,b_{j-1},b_j,b_{j+1},\\ldots,b_{n-1},b_n\\\\ \\downarrow \\\\ b_1,b_2,\\ldots,b_{i-1},b_{[i..j]}^{(1)},b_{[i..j]}^{(2)},\\ldots,b_{[i..j]}^{(j-i)},b_{[i..j]}^{(j-i+1)},b_{j+1},\\ldots,b_{n-1},b_n,\\end{gathered}$$\n\nwhere $b_{[i..j]}^{(1)},b_{[i..j]}^{(2)},\\ldots,b_{[i..j]}^{(j-i)},b_{[i..j]}^{(j-i+1)}$ is the same list of numbers as $b_i,b_{i+1},\\ldots,b_j$, but in increasing order.\n\nYou may set this mechanism in motion any number of times, including zero, choosing any valid subsegment each time.\n\nYour trial is to determine whether it is possible to simultaneously achieve the equalities $a_i=b_i=c_i$ for each $i\\in\\{1,\\ldots,n\\}$. Can you restore the pattern preserved in the scroll, unlock Janus’s Lock, and cross the threshold once trodden by the heroes of old?\n\n## Input\n\nThe first line contains one integer $n$ — the size of each of the permutations ($1\\le n\\le 20$).\n\nThe second line contains $n$ distinct integers $a_1,\\ldots,a_n$ — the permutation on the first plaque ($1\\le a_i\\le n$).\n\nThe third line contains $n$ distinct integers $b_1,\\ldots,b_n$ — the permutation on the second plaque ($1\\le b_i\\le n$).\n\nThe fourth line contains $n$ distinct integers $c_1,\\ldots,c_n$ — the permutation on the scroll ($1\\le c_i\\le n$).\n\n## Output\n\nPrint `YES` if you can simultaneously make both permutations $a_{[1..n]}$ and $b_{[1..n]}$ equal to $c_{[1..n]}$, and `NO` otherwise.\n\n## Note\n\nIn the first sample, apply the operation to $[3; 4]$. The first plaque becomes $(2, 3, 1, 4)$, and the second becomes $(2, 1, 3, 4)$. Then apply the operation to $[2; 3]$. This puts the first plaque in the target order and leaves the second in that order.\n\nIn the second sample, the value $1$ starts and must finish at position $3$ on the second plaque. Sorting any segment that contains $1$ moves it to the left endpoint of that segment, so it can only move left. Any operation that changes position $3$ on the first plaque would therefore move $1$ left on the second plaque. Thus the last value on the first plaque must stay $3$, while the target requires $1$.\n\nIn the third and fourth samples, both plaques already match the target.",
+  "statementPdf": "https://nerc.icpc.global/archive/2026/nef-2026-statement.pdf#page=14",
+  "statementPdfName": "nef-2026-statement.pdf",
+  "statementPdfPages": "14-15",
+  "pdfFormattedAt": "2026-12-15T09:06:16.376Z",
+  "samples": [
+    {
+      "input": "4\n2 3 4 1\n2 1 4 3\n2 1 3 4\n",
+      "output": "YES\n"
+    },
+    {
+      "input": "3\n1 2 3\n3 2 1\n2 3 1\n",
+      "output": "NO\n"
+    },
+    {
+      "input": "3\n2 1 3\n2 1 3\n2 1 3\n",
+      "output": "YES\n"
+    },
+    {
+      "input": "1\n1\n1\n1\n",
+      "output": "YES\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-15T09:06:16.376Z",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "ff02255f68448d38ac3e7ecd"
+  }
+}

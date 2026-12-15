@@ -29,5 +29,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-11-29T10:39:47.947Z"
+  "fetchedAt": "2026-11-29T10:39:47.947Z",
+  "judge": {
+    "type": "special",
+    "fingerprint": "9824abbc857bee7e399a8c01",
+    "source": "function check(input, expected, actual) {\n  const decimal = /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[Ee][+-]?\\d+)?$/;\n  if (!decimal.test(actual.trim()) || !decimal.test(expected.trim())) return false;\n  const result = Number(actual);\n  const reference = Number(expected);\n  if (!Number.isFinite(result) || !Number.isFinite(reference)) return false;\n  return Math.abs(result - reference) <= (1e-4 + Number.EPSILON) * Math.max(1, Math.abs(reference));\n}"
+  }
 }

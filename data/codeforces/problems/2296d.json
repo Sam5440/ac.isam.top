@@ -1,0 +1,30 @@
+{
+  "id": "2296D",
+  "platform": "codeforces",
+  "contestId": 2296,
+  "index": "D",
+  "title": "DevOps Best Practices 2",
+  "url": "https://codeforces.com/contest/2296/problem/D",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Many things have changed at RainyDay, LLC since 2019. Daisy is now the company’s CTO, and Demid is the head of operations. Demid has dozens of great engineers on the team and still gets their hands dirty from time to time to make sure the most consequential and potentially dangerous features roll out smoothly.\n\nRainyDay, LLC runs a complex Linux infrastructure optimized to make the most of its hardware. Several employees can run their processes on the same server. They mainly share data between processes through NFS (Network File System). The operations team spent a whole day using the Linux tracing tool `strace` and discovered a critical bug. Files on NFS can be open at the same time in processes owned by different Linux users, which can lead to file corruption.\n\nThe team is preparing a kernel patch to prevent different users from having the same file open at the same time. Demid wants to list the NFS files that require their owners’ attention and email the list to the engineering department.\n\nDemid took a snapshot of all processes running on all servers. For each process, the snapshot records its owner (the Linux user running it) and the NFS files it has open. A file is potentially corrupted if at least two distinct users own processes that hold it open. RainyDay, LLC hires only the best engineers in the world, so we assume a file is safe if all processes holding it open belong to the same user. Treat two paths as the same file exactly when their strings are identical. Given the snapshot, help Demid find all potentially corrupted files.\n\n## Input\n\nThe first line contains a single integer $n$ — the number of processes ($1\\le n\\le 100$). The descriptions of the $n$ processes follow.\n\nThe first line of each process description contains the owner’s username $u$ and an integer $f$ — the number of files the process has open ($2\\le |u|\\le 31$; $0\\le f\\le 10$). The username consists of lowercase ASCII letters.\n\nEach of the next $f$ lines contains a string $p$ — the path of a file the process has open ($2\\le |p|\\le 127$). Each character of $p$ is an uppercase or lowercase ASCII letter, an ASCII digit, or one of `-`, `_`, `.`, and `/`. The $f$ paths in each process description are pairwise distinct.\n\n## Output\n\nOn the first line, print an integer $c$, the number of potentially corrupted files. Then print their $c$ distinct paths in any order, one per line. If $c=0$, print only $0$.\n\n## Note\n\nThe sample has three files that multiple processes hold open.\n\n- The file `/nfs/hr/private/salaries-2026.csv` is held open by processes owned by `daisy` and `dmitry`, so it is potentially corrupted.\n- The file `/nfs/ops/hotfixes-2026/patch.json` is held open by two processes with the same owner, `demid`, so it is safe.\n- The file `/nfs/ops/hotfixes-2026/errors.log` is held open by three processes. Two are owned by `demid`, and the third is owned by `devopserrorswatcher`, so the file is potentially corrupted.\n- Each remaining file is open in only one process, so it is safe.",
+  "statementPdf": "https://nerc.icpc.global/archive/2026/nef-2026-statement.pdf#page=5",
+  "statementPdfName": "nef-2026-statement.pdf",
+  "statementPdfPages": "5-6",
+  "pdfFormattedAt": "2026-12-15T09:06:16.376Z",
+  "samples": [
+    {
+      "input": "5\ndaisy 1\n/nfs/hr/private/salaries-2026.csv\ndemid 3\n/nfs/ops/hotfixes-2026/patch.json\n/nfs/ops/hotfixes-2026/errors.log\n/nfs/ops/hotfixes-2026/p-writer.conf\ndmitry 2\n/nfs/hr/private/salaries-2026.csv\n/nfs/users/dmitry/dump-2026.parquet\ndemid 4\n/nfs/ops/hotfixes-2026/p-reader.conf\n/nfs/ops/hotfixes-2026/patch.json\n/nfs/ops/hotfixes-2026/errors.log\n/nfs/ops/hotfixes-2026/outcome.eml\ndevopserrorswatcher 1\n/nfs/ops/hotfixes-2026/errors.log\n",
+      "output": "2\n/nfs/hr/private/salaries-2026.csv\n/nfs/ops/hotfixes-2026/errors.log\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-15T09:06:16.376Z",
+  "judge": {
+    "type": "special",
+    "fingerprint": "128af5761365277965f9b12d",
+    "source": "function check(input, expected, actual) {\n  const reference = expected.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  if (!/^\\d+$/.test(output[0]) || Number(output[0]) !== reference.length - 1 || output.length !== reference.length) return false;\n  const remaining = new Set(reference.slice(1));\n  return output.slice(1).every(path => remaining.delete(path)) && remaining.size === 0;\n}"
+  }
+}

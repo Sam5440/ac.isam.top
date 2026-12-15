@@ -2272,7 +2272,11 @@ process.on('SIGTERM', () => {
   stopping = true;
 });
 
-main().catch((e) => {
+main().then(async () => {
+  if (args.noTranslate || stopping) return;
+  const { judgeFetchedProblems } = await import('./lib/judges.mjs');
+  await judgeFetchedProblems();
+}).catch((e) => {
   log('cf-gyms', `FATAL: ${e.stack ?? e}`);
   saveState();
   saveAttempts();

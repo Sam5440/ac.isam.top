@@ -26,5 +26,10 @@
   "noteTranslatedAt": "2026-12-13T18:04:34.651Z",
   "noteTranslateModel": "gpt-6.1-sol",
   "translatedAt": "2026-12-14T08:05:51.900Z",
-  "translateModel": "gpt-6.1-sol"
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "442b70c8edaa24fcbb28f425",
+    "source": "function check(input, expected, actual) {\n  const data = input.trim().split(/\\s+/).map(Number);\n  const reference = expected.trim().split(/\\s+/);\n  const answer = actual.trim().split(/\\s+/);\n  let start = 1, ref = 0, cursor = 0;\n  const read = () => /^\\+?\\d+$/.test(answer[cursor]) ? Number(answer[cursor++]) : NaN;\n  for (let group = 0; group < data[0]; group++) {\n    const size = data[start++];\n    const values = data.slice(start, start + size);\n    start += size;\n    const choice = answer[cursor++];\n    if (!choice || choice !== reference[ref++]) return false;\n    if (choice === 'No') continue;\n    if (choice !== 'Yes') return false;\n    ref += 1 + 2 * Number(reference[ref]);\n    const count = read();\n    if (!(count >= 0 && count <= size * size)) return false;\n    const good = position => {\n      if (!(position >= 0 && position < size)) return false;\n      let minimum = true, maximum = true;\n      for (let index = 0; index < position; index++) {\n        if (values[index] < values[position]) minimum = false;\n        if (values[index] > values[position]) maximum = false;\n        if (!minimum && !maximum) return false;\n      }\n      return true;\n    };\n    for (let step = 0; step < count; step++) {\n      const left = read() - 1, right = read() - 1;\n      if (left === right || !good(left) || !good(right)) return false;\n      [values[left], values[right]] = [values[right], values[left]];\n    }\n    if (values.some((value, index) => value !== index + 1)) return false;\n  }\n  return start === data.length && cursor === answer.length && ref === reference.length;\n}"
+  }
 }

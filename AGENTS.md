@@ -30,6 +30,7 @@ npm test               # node --test "test/*.test.mjs"，浏览器检查另跑�
 npm run fetch:init     # ABC 10 / ARC 5 / AGC 5 / CF 10 / 牛客 10 场
 npm run fetch:ci       # 本地增量预设，实际定时参数见 .github/workflows/fetch.yml
 npm run translate      # 只补 AI 翻译
+node scripts/backfill-judges.mjs --contests 30 # 按公开比赛时间补题型和非传统题检查器，复用 TRANSLATE_* 配置
 npm run index          # 只重建 data/index.json
 npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，幂等；加 --dry-run 只报告）
 npm run runtime        # 只下载浏览器编译器运行时
@@ -133,6 +134,8 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
    保留离线题库 `ac-assets` 与编译器运行时）与折叠的「排障信息」。
 
 ### 3.2 服务端数据层
+
+- 公开题的 `judge` 保存题型、原文与样例指纹和非传统题检查器源码。索引只带 `judgeType`。抓取后优先处理新题和变更题，主抓取还会重试最近 30 场，每轮默认最多 60 题，`JUDGE_LIMIT=0` 可关闭自动生成。检查器只在 QuickJS 中运行，浏览器端由独立 Worker 加载外置 WASM（单文件版的二进制转义可能被生产压缩破坏）。变更后在生产构建上跑 `node e2e/sample-checker.js`。
 
 - 公开题的切题条使用 `getContestNavigation`，从同一份摘要索引按平台与题号取数据，避免逐题读取整场题面。当前题的 `getProblemWithReuse` 结果也传给 `ProblemIde`，仅当平台和题号匹配时复用。
 - `lib/data.js` 按需读完整题面，`lib/problem-index.js` 读取 `data/index.json`。题库首屏与 API 共用 `queryProblems`。比赛首屏与 API 直接使用 `lib/contest-data.mjs` 的 `getContestPage`，避免函数包追踪全部题面。索引和各平台 `contests.json` 按 `mtimeMs:size` 缓存，比赛排序也按快照复用，不要原地修改缓存数组。

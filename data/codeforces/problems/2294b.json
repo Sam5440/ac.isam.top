@@ -26,5 +26,10 @@
   "titleZh": "库沙里 II",
   "statementZhMd": "<statement>\nYousef 从一条无限长数轴上坐标为 $0$ 的位置出发。在坐标 $x$ 处有一盘库沙里。Yousef 想要**恰好**跳跃 $k$ 次到达这盘库沙里所在的位置。\n\n在第 $i$ 次跳跃（$1 \\le i \\le k$）中，Yousef 选择一个步长 $d_i \\in \\{1, 2, 3\\}$，并从当前坐标 $p$ 移动到 $p + d_i$。但是，Yousef 不能在连续两次跳跃中使用相同的步长；形式化地说，对于所有 $1 \\le i \\le k - 1$，都必须满足 $d_i \\neq d_{i+1}$。\n\n给定 $x$ 和 $k$，判断是否存在一个由 $k$ 次跳跃组成的合法序列 $d_1, d_2, \\ldots, d_k$，使 Yousef 能够到达坐标 $x$ 处的这盘库沙里。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例的数量 $t$（$1 \\le t \\le 10^4$）。接下来是各组测试用例的描述。\n\n每组测试用例仅包含一行，其中有两个整数 $x$ 和 $k$（$1 \\le x, k \\le 10^9$），分别表示目标坐标和要求的跳跃次数。\n\n## 输出格式\n\n对于每组测试用例，如果 Yousef 能在满足条件的情况下到达这盘库沙里所在的位置，输出 \"`YES`\"，否则输出 \"`NO`\"。\n\n输出答案时，字母大小写不限。例如，字符串 \"`yEs`\"、\"`yes`\"、\"`Yes`\" 和 \"`YES`\" 都会被视为肯定回答。\n\n## 说明\n\n在第一组测试用例中，Yousef 可以选择 $d_1 = 3$，用 $k = 1$ 次跳跃到达 $x = 3$（$0 \\xrightarrow{+3} 3$）。\n\n在第二组测试用例中，如果不连续两次使用相同的步长，Yousef 就不可能用 $k = 2$ 次跳跃到达 $x = 2$。\n\n在第三组测试用例中，用 $k = 3$ 次跳跃到达 $x = 6$ 的一个合法序列为 $d = [1, 2, 3]$（$0 \\xrightarrow{+1} 1 \\xrightarrow{+2} 3 \\xrightarrow{+3} 6$）。\n\n在第四组测试用例中，用 $k = 3$ 次跳跃到达 $x = 7$ 的一个合法序列为 $d = [2, 3, 2]$（$0 \\xrightarrow{+2} 2 \\xrightarrow{+3} 5 \\xrightarrow{+2} 7$）。注意，$d_1 = d_3 = 2$ 是允许的，因为这两次跳跃并不相邻。\n</statement>",
   "translatedAt": "2026-12-05T19:26:22.088Z",
-  "translateModel": "gpt-6.1-sol"
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "special",
+    "fingerprint": "6bdacfd2b22329c28cd506a5",
+    "source": "function check(input, expected, actual) {\n  const answers = expected.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  const cases = Number(input.match(/^\\s*(\\d+)(?=\\s|$)/)?.[1]);\n  return cases > 0 && answers.length === cases && output.length === cases &&\n    output.every((word, index) => /^(yes|no)$/i.test(word) && word.toLowerCase() === answers[index].toLowerCase());\n}"
+  }
 }

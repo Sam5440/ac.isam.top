@@ -32,5 +32,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-06T17:09:10.262Z"
+  "fetchedAt": "2026-12-06T17:09:10.262Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "a6d1be48d8869b0eea9bef5a",
+    "source": "function check(input, expected, actual) {\n  const target = input.trim();\n  const answer = actual.trim();\n  if (answer === '-1') return expected.trim() === '-1';\n  if (answer.length !== target.length || !/^[a-z]+$/.test(answer)) return false;\n  let mismatches = 0;\n  for (let left = 0, right = answer.length - 1; left < right; left++, right--) {\n    if (answer[left] !== answer[right]) mismatches++;\n  }\n  for (let index = 0; index < answer.length; index++) {\n    const differs = answer[index] !== answer[answer.length - index - 1];\n    const fixable = mismatches === 0 || mismatches === 1 && differs;\n    if (target[index] !== (fixable ? '1' : '0')) return false;\n  }\n  return true;\n}"
+  }
 }

@@ -26,5 +26,10 @@
   "translatedAt": "2026-12-13T18:03:03.187Z",
   "translateModel": "gpt-6.1-sol",
   "noteTranslatedAt": "2026-12-13T18:04:27.434Z",
-  "noteTranslateModel": "gpt-6.1-sol"
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "ee68bb0f5dbc6d93424801be",
+    "source": "function check(input, expected, actual) {\n  const leaves = 2 ** (Number(input) - 1);\n  function spread(output) {\n    const tokens = output.trim().split(/\\s+/);\n    if (tokens.length !== 2 * leaves - 1 || !tokens.every(token => /^\\+?\\d+$/.test(token))) return null;\n    const weights = tokens.map(Number);\n    if (new Set(weights).size !== weights.length || weights.some(weight => weight < 1 || weight > weights.length)) return null;\n    let low = Infinity, high = 0;\n    for (let index = 1; index < weights.length; index++) {\n      weights[index] += weights[(index - 1) >> 1];\n      if (index < leaves - 1) continue;\n      low = Math.min(low, weights[index]);\n      high = Math.max(high, weights[index]);\n    }\n    return high - low;\n  }\n  const difference = spread(actual);\n  return difference !== null && difference === spread(expected);\n}"
+  }
 }

@@ -1,0 +1,30 @@
+{
+  "id": "2296M",
+  "platform": "codeforces",
+  "contestId": 2296,
+  "index": "M",
+  "title": "Matching Skies",
+  "url": "https://codeforces.com/contest/2296/problem/M",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 1024,
+  "statementMd": "Mabel is volunteering at a local planetarium. Today, she has been tasked with setting up the star shows.\n\nThe planetarium has two domes, and a show is held under each of them, so two shows take place simultaneously. A star show consists of several stars being projected onto the dome. The planetarium has $n$ projectors, numbered from $1$ to $n$. By coincidence, the planetarium’s star database has $n-1$ stars. Each projector projects a *non-empty* subset of those $n-1$ stars.\n\nMabel needs to choose a subset of projectors to be placed under each dome. A star is visible during a show if at least one projector under that dome projects it. To avoid guest complaints about unfairness, Mabel has to ensure that the set of stars visible under one dome is the same as the set visible under the other. Of course, no one would turn up to a show with no stars, so at least one star has to be visible.\n\nHelp Mabel pick the projectors to place under each dome. A projector cannot be placed under both domes, since the shows are simultaneous, but some projectors may be left unused. It can be shown that a solution always exists.\n\n## Input\n\nThe first line contains a single integer $t$ — the number of test cases ($1\\le t\\le 50$).\n\nThe first line of each test case contains a single integer $n$ — the number of projectors ($2\\le n\\le 100$).\n\nThe $i$-th of the next $n$ lines starts with an integer $k$ — the number of stars projected by projector $i$ ($1\\le k\\le n-1$). The rest of the line contains $k$ distinct integers $a_1,\\ldots,a_k$ — the indices of those stars ($1\\le a_j\\le n-1$).\n\nThe sum of $n$ over all test cases does not exceed $100$.\n\n## Output\n\nFor each test case output two lines.\n\nOn the $i$-th of those two lines output the number of projectors to be placed under the $i$-th dome $l_i$ ($1\\le l_i\\le n-1$), followed by $l_i$ distinct integers — the indices of projectors. If there are multiple valid solutions, you may output any of them.",
+  "statementPdf": "https://nerc.icpc.global/archive/2026/nef-2026-statement.pdf#page=20",
+  "statementPdfName": "nef-2026-statement.pdf",
+  "statementPdfPages": "20-20",
+  "pdfFormattedAt": "2026-12-15T09:06:16.376Z",
+  "samples": [
+    {
+      "input": "3\n3\n1 1\n2 1 2\n1 2\n4\n1 1\n2 2 3\n1 3\n1 1\n5\n2 1 2\n2 3 4\n2 1 3\n2 2 4\n2 1 4\n",
+      "output": "2 1 3\n1 2\n1 4\n1 1\n3 3 4 5\n2 1 2\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-15T09:06:16.376Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "b51f279d999f045a762da366",
+    "source": "function check(input, expected, actual) {\n  const data = input.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  const read = token => /^\\d+$/.test(token) ? Number(token) : NaN;\n  const cases = read(data[0]);\n  if (!(cases >= 1 && cases <= 50)) return false;\n  let cursor = 1;\n  let offset = 0;\n  for (let test = 0; test < cases; test++) {\n    const size = read(data[cursor++]);\n    if (!(size >= 2 && size <= 100)) return false;\n    const projectors = [0n];\n    for (let index = 1; index <= size; index++) {\n      const count = read(data[cursor++]);\n      if (!(count >= 1 && count < size)) return false;\n      let stars = 0n;\n      for (let position = 0; position < count; position++) {\n        const star = read(data[cursor++]);\n        if (!(star >= 1 && star < size)) return false;\n        stars |= 1n << BigInt(star);\n      }\n      projectors.push(stars);\n    }\n    const used = new Set();\n    const skies = [0n, 0n];\n    for (let dome = 0; dome < 2; dome++) {\n      const count = read(output[offset++]);\n      if (!(count >= 1 && count < size)) return false;\n      for (let position = 0; position < count; position++) {\n        const projector = read(output[offset++]);\n        if (!(projector >= 1 && projector <= size) || used.has(projector)) return false;\n        used.add(projector);\n        skies[dome] |= projectors[projector];\n      }\n    }\n    if (skies[0] !== skies[1]) return false;\n  }\n  return cursor === data.length && offset === output.length;\n}"
+  }
+}

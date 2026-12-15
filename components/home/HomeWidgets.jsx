@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 
 import { DifficultyBadge, PlatformBadge } from '@/components/Badges';
+import JudgeBadge from '@/components/JudgeBadge';
 import { DEFAULT_CALENDAR_SITES, useSettings } from '@/components/settings';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -220,13 +221,16 @@ export function HomeProblems({ attrs, data }) {
     .slice(0, widgetLimit(attrs.limit, 10));
   if (!list.length) return <Empty>暂无题目数据。</Empty>;
   return (
-    <Card><CardContent className="divide-y p-0">
+    <Card className="@container"><CardContent className="divide-y p-0">
       {list.map((problem) => (
-        <Link key={`${problem.platform}/${problem.id}`} href={`/problems/${problem.platform}/${encodeURIComponent(problem.id)}`} prefetch={false} className="hover:bg-accent/40 flex items-center gap-3 px-4 py-3 transition-colors">
+        <Link key={`${problem.platform}/${problem.id}`} href={`/problems/${problem.platform}/${encodeURIComponent(problem.id)}`} prefetch={false} className="hover:bg-accent/40 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors">
           <span className="bg-muted text-muted-foreground grid size-8 shrink-0 place-items-center rounded-md font-mono text-sm font-bold">{problem.index}</span>
           <span className="min-w-0 flex-1 truncate text-sm">{problem.titleZh || problem.title}<span className="text-muted-foreground ml-2 hidden font-mono text-xs sm:inline">{problem.id}</span></span>
-          <PlatformBadge platform={problem.platform} fixed hideBelow="sm" />
-          <DifficultyBadge difficulty={problem.difficulty} platform={problem.platform} fixed />
+          <span className="flex min-w-0 basis-full flex-wrap items-center gap-2 @[500px]:basis-auto @[500px]:gap-3">
+            <JudgeBadge type={problem.judgeType} className="@[500px]:w-24 @[500px]:justify-center" />
+            <PlatformBadge platform={problem.platform} fixed hideBelow="sm" />
+            <DifficultyBadge difficulty={problem.difficulty} platform={problem.platform} fixed />
+          </span>
         </Link>
       ))}
     </CardContent></Card>

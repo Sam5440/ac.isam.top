@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import MathPre from '@/components/MathPre';
 import { hasMathTex } from '@/lib/math-detect';
 
-export default function CopyBox({ label, text, tone = 'blue' }) {
+export default function CopyBox({ label, text, tone = 'blue', plainCode = false }) {
   const [state, setState] = useState('idle'); // idle | ok | fail
   const timerRef = useRef(null);
   useEffect(() => () => clearTimeout(timerRef.current), []);
@@ -15,7 +15,7 @@ export default function CopyBox({ label, text, tone = 'blue' }) {
   // 展示形态：null=自动（含公式走渲染），true/false=强制原文/渲染；
   // 切换按钮仅在有公式可切换的盒子里出现，只影响显示、不影响复制内容。
   const [raw, setRaw] = useState(null);
-  const hasMath = hasMathTex(text);
+  const hasMath = !plainCode && hasMathTex(text);
 
   const flash = (s) => {
     setState(s);
@@ -79,7 +79,7 @@ export default function CopyBox({ label, text, tone = 'blue' }) {
           </Button>
         </div>
       </div>
-      <MathPre text={text} raw={raw} />
+      {plainCode ? <pre className="max-h-64 overflow-auto p-2 font-mono text-xs"><code>{text}</code></pre> : <MathPre text={text} raw={raw} />}
     </div>
   );
 }

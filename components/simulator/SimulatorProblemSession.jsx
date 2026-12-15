@@ -52,6 +52,7 @@ export default function SimulatorProblemSession({ contestId, children }) {
     href: links.problemHref(sourceIndex),
     ...(item.platform === entry?.platform && item.id === entry?.id ? {
       samples: problem?.samples ?? [],
+      judge: problem?.judge,
       timeLimitMs: problem?.timeLimitMs,
       memoryLimitMb: problem?.memoryLimitMb,
       url: problem?.url,

@@ -24,5 +24,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-12-13T18:02:28.400Z"
+  "fetchedAt": "2026-12-13T18:02:28.400Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "8de42284c3bf024e00626b93",
+    "source": "function check(input, expected, actual) {\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== 3 || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  const values = tokens.map(Number);\n  return values.every(value => value >= 1000 && value <= 9999) && new Set(values).size === 3 &&\n    values[0] * values[1] * values[2] % 1000 === Number(input);\n}"
+  }
 }

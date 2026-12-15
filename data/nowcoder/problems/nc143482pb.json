@@ -20,5 +20,10 @@
   ],
   "language": "zh",
   "translateModel": "官方原文",
-  "fetchedAt": "2026-11-27T22:07:31.696Z"
+  "fetchedAt": "2026-11-27T22:07:31.696Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "29c0546c968b4eeaa6abc95b",
+    "source": "function check(input, expected, actual) {\n  const data = input.trim().split(/\\s+/).map(Number);\n  const tokens = actual.trim().split(/\\s+/);\n  if (!tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  let offset = 1;\n  let cursor = 0;\n  for (let group = 0; group < data[0]; group++) {\n    const size = data[offset++];\n    const capacity = data[offset++];\n    const count = Number(tokens[cursor++]);\n    if (!(count >= 1 && count <= size) || cursor + size > tokens.length) return false;\n    const frequencies = new Int32Array(size + 1);\n    const loads = new Int32Array(count + 1);\n    const pairs = new Set();\n    let minimum = Math.ceil(size / capacity);\n    for (let index = 0; index < size; index++) {\n      const kind = data[offset++];\n      const container = Number(tokens[cursor++]);\n      if (container < 1 || container > count || ++loads[container] > capacity) return false;\n      const pair = kind * (size + 1) + container;\n      if (pairs.has(pair)) return false;\n      pairs.add(pair);\n      minimum = Math.max(minimum, ++frequencies[kind]);\n    }\n    if (count !== minimum) return false;\n  }\n  return cursor === tokens.length && offset === data.length;\n}"
+  }
 }
