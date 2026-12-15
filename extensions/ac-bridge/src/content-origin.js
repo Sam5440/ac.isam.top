@@ -107,7 +107,14 @@
       if (document.hidden) return;
       reportFrameState();
     }, 2500);
-    window.addEventListener('pagehide', () => window.clearInterval(timer), { once: true });
+    window.addEventListener('hashchange', reportFrameState);
+    window.addEventListener('popstate', reportFrameState);
+    window.addEventListener('pagehide', () => {
+      window.clearInterval(timer);
+      window.removeEventListener('hashchange', reportFrameState);
+      window.removeEventListener('popstate', reportFrameState);
+      chrome.runtime.sendMessage({ channel: 'ac-bridge-origin', type: 'ORIGIN_FRAME_GONE' }).catch(() => {});
+    }, { once: true });
   }
 
   // 如果用户在内嵌 iframe 里手动提交并跳转到了评测记录页，自动捕获最新判题结果同步给站点
@@ -173,6 +180,12 @@
         reportFrameState();
         watchCaptchaState();
         watchInlineVerdict();
+        window.addEventListener('pageshow', (event) => {
+          if (!event.persisted) return;
+          reportFrameState();
+          watchCaptchaState();
+          watchInlineVerdict();
+        });
       },
     );
   } catch {

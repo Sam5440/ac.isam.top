@@ -1,8 +1,8 @@
-# Microsoft Edge Add-ons 商店上架资料清单（v2.1.0）
+# Microsoft Edge Add-ons 商店上架资料清单（v2.1.1）
 
 运行 `npm run ext:pack:store` 生成扩展包、图标和宣传图，另用已连接商店包的浏览器拍摄截图。
 
-- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.1.0.zip`
+- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.1.1.zip`
 - **商店图标（300×300 PNG，必填）**：`dist/edge-store/logo-300x300.png`
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
 - **功能截图（1280×800 PNG）**：重拍题目页和 `/settings#origin` 的已连接状态，核对版本号，勿复用包含站外更新入口的历史截图。
@@ -41,7 +41,10 @@
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.1.0).
+Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.1.1).
+
+Changes in 2.1.1
+- Editor filling waits for the requested judge frame and checks the current page, problem and available language controls before writing code. It never falls back to an unrelated frame or retries a submit click. No permissions have been added. Submission history is maintained by the companion website in local browser storage.
 
 Changes in 2.1.0
 - A dedicated content script matches only https://chat.deepseek.com/* and remains inactive on unlinked visits. On a real Send action in an AC-linked popup or frame, it requests a TXT containing selected context (possibly including code) and requires explicit confirmation before handing the attachment to the site. Upload may precede message delivery. If upload cannot be confirmed, automatic sending stops. The conversation path may be saved as a local bookmark on AC Archive. No DeepSeek cookies, tokens or message history are copied, and no DeepSeek request proxy or header overrides are added. chrome.storage.session stores temporary window identifiers only.
@@ -70,7 +73,7 @@ The Edge edition is distributed and updated exclusively through Partner Center a
 
 3. How to Test:
 - Install the extension and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
-- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.1.0". You can also check https://ac.yslsy.top/settings#origin without signing in.
+- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.1.1". You can also check https://ac.yslsy.top/settings#origin without signing in.
 - From the AI panel, select DeepSeek and open a linked popup. With a test account, enter a question and press Send. Cancel the file confirmation to verify no attachment is uploaded.
 - Click "打开原题网页". On supported browsers the extension popup explains the optional feature. Click "暂不开启" to leave sync off. Reopen via "登录兼容设置". Click "同意并开启" to opt in. The panel updates to "同步登录态". You may turn it off in the extension popup. No judge account or code submission is required.
 - Visit https://ac.yslsy.top/privacy/extension for the public privacy policy.

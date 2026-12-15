@@ -71,8 +71,8 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
 /**
  * 固定内置的 MAIN world 编辑器填码原语（绝不执行远程代码，绝不绕过任何验证码）。
  */
-function mainWorldFillEditor(payload) {
-  const { code, langId, langLabel, problemIndex, siteLang, langHints, triggerSubmit } = payload || {};
+async function mainWorldFillEditor(payload) {
+  const { code, langId, langLabel, problemIndex, siteLang, langHints, triggerSubmit, platform, pageUrl } = payload;
   const result = {
     ok: false,
     editorKind: null,
@@ -82,6 +82,9 @@ function mainWorldFillEditor(payload) {
     needUser: null,
     error: null,
   };
+  const fail = (error) => ({ ...result, ok: false, error });
+  const stillOnTarget = () => location.href.split('#')[0] === pageUrl;
+  if (!stillOnTarget()) return fail('原站窗口已切换页面，请重新打开本题提交页');
 
   const hasToken = (selector) =>
     Array.from(document.querySelectorAll(selector)).some(
@@ -108,67 +111,71 @@ function mainWorldFillEditor(payload) {
     }
     return false;
   };
-  const unpassedCaptcha = hasUnpassedCaptcha();
-
-  // 0. 题目下拉框（如 AtCoder data.TaskScreenName）
-  if (problemIndex) {
-    const taskSelect = document.querySelector('select[name="data.TaskScreenName"]');
-    if (taskSelect) {
-      const opt = Array.from(taskSelect.options).find((o) => String(o.value) === String(problemIndex));
-      if (opt && taskSelect.value !== opt.value) {
-        taskSelect.value = opt.value;
-        taskSelect.dispatchEvent(new Event('change', { bubbles: true }));
-        if (window.jQuery) {
-          try {
-            window.jQuery(taskSelect).trigger('change');
-          } catch {}
+  const choose = (select, value) => {
+    if (!select || select.disabled || !Array.from(select.options).some((option) => !option.disabled && option.value === value)) return false;
+    if (select.value !== value) {
+      select.value = value;
+      select.dispatchEvent(new Event('input', { bubbles: true }));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return select.value === value;
+  };
+  const atcoder = platform === 'atcoder';
+  const standardForm = atcoder || platform === 'codeforces' || platform === 'cf-gyms';
+  const taskName = atcoder ? 'data.TaskScreenName' : 'submittedProblemIndex';
+  const taskSelector = `select[name="${taskName}"]`;
+  const taskSelect = standardForm && document.querySelector(taskSelector);
+  if (standardForm && !choose(taskSelect, problemIndex)) return fail('原站提交表单中未找到本题，已停止填码');
+  const form = taskSelect?.form || document;
+  const getLanguage = () => {
+    if (atcoder) {
+      const group = document.getElementById(`select-lang-${problemIndex}`);
+      if (group && form.contains(group)) return group.matches('select') ? group : group.querySelector('select');
+      return form.querySelector('select[name="data.LanguageId"]');
+    }
+    if (standardForm) return form.querySelector('select[name="programTypeId"]');
+    return form.querySelector('select[name="language"], select[name="languageId"], select[name="lang"], select#language');
+  };
+  const langSelect = getLanguage();
+  let language = String(langId ?? '');
+  if (langSelect) {
+    if (!language) {
+      const hints = langLabel ? [langLabel] : langHints?.[siteLang] || [];
+      for (const hint of hints) {
+        const match = Array.from(langSelect.options).find((option) => !option.disabled && option.textContent.toLowerCase().includes(hint.toLowerCase()));
+        if (match) {
+          language = match.value;
+          break;
         }
       }
     }
+    result.langChanged = langSelect.value !== language;
+    if (!language || !choose(langSelect, language)) return fail('原站提交表单未提供所选语言，已停止填码');
+  } else if (standardForm || triggerSubmit) {
+    return fail('无法确认原站提交语言，请在原站手动操作');
+  } else {
+    result.warning = '已填入代码，请在原站核对语言后手动提交';
   }
+  const matchesSelection = () => stillOnTarget() && (!taskSelect || (document.querySelector(taskSelector) === taskSelect && taskSelect.value === problemIndex)) &&
+    (!langSelect || (getLanguage() === langSelect && langSelect.value === language));
+  if (!matchesSelection()) return fail('原站题目或语言已改变，已停止填码');
 
-  // 1. 切换语言下拉框（标准 <select>）
-  const selects = Array.from(document.querySelectorAll('select'));
-  const langSelect =
-    selects.find((s) => /lang|programType/i.test(`${s.name || ''} ${s.id || ''} ${s.className || ''}`)) ||
-    selects.find((s) => Array.from(s.options).some((o) => /c\+\+|python|g\+\+|gcc/i.test(o.textContent || '')));
-
-  if (langSelect && langSelect.options.length > 0) {
-    const opts = Array.from(langSelect.options);
-    let targetOpt = null;
-    if (langId != null && String(langId) !== '') {
-      targetOpt = opts.find((o) => String(o.value) === String(langId));
-    }
-    if (!targetOpt && langLabel) {
-      const lower = String(langLabel).toLowerCase();
-      targetOpt = opts.find((o) => (o.textContent || '').toLowerCase().includes(lower));
-    }
-    if (!targetOpt) {
-      const hints = (langHints && langHints[siteLang === 'python' ? 'python' : 'cpp']) || [];
-      for (const h of hints) {
-        targetOpt = opts.find((o) => (o.textContent || '').toLowerCase().includes(String(h).toLowerCase()));
-        if (targetOpt) break;
-      }
-    }
-    if (targetOpt && langSelect.value !== targetOpt.value) {
-      langSelect.value = targetOpt.value;
-      langSelect.dispatchEvent(new Event('input', { bubbles: true }));
-      langSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      if (window.jQuery) {
-        try {
-          window.jQuery(langSelect).trigger('change');
-        } catch {}
-      }
-      result.langChanged = true;
-    }
+  const sourceSelector = 'textarea[name="source"], textarea[name="sourceCode"], textarea[name="code"], textarea#sourceCode, textarea#editor, textarea#code';
+  const editorSelector = '.monaco-editor, .ace_editor, .CodeMirror, .cm-editor';
+  for (let attempt = 0; attempt < 20 && !form.querySelector(`${sourceSelector}, ${editorSelector}`); attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    if (!matchesSelection()) return fail('原站已切换题目或语言，已取消填码');
   }
-
-  // 2. 写入代码：Monaco → Ace → CodeMirror 5 → CodeMirror 6 → Textarea
+  const editors = Array.from(form.querySelectorAll(editorSelector)).filter((editor) => editor.getClientRects().length);
+  if (editors.length > 1) return fail('原站有多个可见编辑器，无法确定填码位置');
+  const [editor] = editors;
   if (typeof code === 'string' && code.length > 0) {
-    if (!result.ok && window.monaco?.editor?.getModels) {
+    if (editor?.matches('.monaco-editor') && window.monaco?.editor) {
       try {
-        const models = window.monaco.editor.getModels();
-        if (models && models.length > 0) {
+        const api = window.monaco.editor;
+        const active = api.getEditors?.().find((item) => item.getDomNode() === editor);
+        const models = active ? [active.getModel()] : api.getModels();
+        if (models.length === 1 && models[0]) {
           models[0].setValue(code);
           result.ok = true;
           result.editorKind = 'monaco';
@@ -176,35 +183,25 @@ function mainWorldFillEditor(payload) {
       } catch {}
     }
 
-    if (!result.ok && window.ace) {
+    if (!result.ok && editor?.matches('.ace_editor') && window.ace) {
       try {
-        const aceEl = document.querySelector('.ace_editor');
-        if (aceEl) {
-          const ed = window.ace.edit(aceEl);
-          if (ed && typeof ed.setValue === 'function') {
-            ed.setValue(code, -1);
-            result.ok = true;
-            result.editorKind = 'ace';
-          }
-        }
+        window.ace.edit(editor).setValue(code, -1);
+        result.ok = true;
+        result.editorKind = 'ace';
       } catch {}
     }
 
-    if (!result.ok) {
+    if (!result.ok && editor?.CodeMirror) {
       try {
-        const cmEl = document.querySelector('.CodeMirror');
-        if (cmEl && cmEl.CodeMirror && typeof cmEl.CodeMirror.setValue === 'function') {
-          cmEl.CodeMirror.setValue(code);
-          result.ok = true;
-          result.editorKind = 'codemirror5';
-        }
+        editor.CodeMirror.setValue(code);
+        result.ok = true;
+        result.editorKind = 'codemirror5';
       } catch {}
     }
 
-    if (!result.ok) {
+    if (!result.ok && editor?.matches('.cm-editor')) {
       try {
-        const cm6 = document.querySelector('.cm-editor');
-        const view = cm6?.cmView?.view || cm6?.querySelector?.('.cm-content')?.cmView?.view;
+        const view = editor.cmView?.view || editor.querySelector('.cm-content')?.cmView?.view;
         if (view && typeof view.dispatch === 'function') {
           view.dispatch({
             changes: { from: 0, to: view.state.doc.length, insert: code },
@@ -215,12 +212,10 @@ function mainWorldFillEditor(payload) {
       } catch {}
     }
 
-    const textareas = Array.from(document.querySelectorAll('textarea'));
-    const codeTa =
-      textareas.find((t) => /source|code|editor/i.test(`${t.name || ''} ${t.id || ''} ${t.className || ''}`)) ||
-      textareas.find((t) => t.offsetParent !== null && !/comment|search|remark/i.test(`${t.name || ''} ${t.id || ''}`));
-
-    if (codeTa) {
+    if (editor && !result.ok) return fail('无法确认原站编辑器，请在原站手动填码');
+    const sources = Array.from(form.querySelectorAll(sourceSelector)).filter((field) => !field.disabled && !field.readOnly);
+    const codeTa = sources.length === 1 ? sources[0] : null;
+    if (codeTa && (!editor || standardForm)) {
       try {
         const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
         if (setter) setter.call(codeTa, code);
@@ -243,13 +238,19 @@ function mainWorldFillEditor(payload) {
 
   // 3. 如显式要求提交（仅限无未完成验证码场景）
   if (triggerSubmit) {
-    if (unpassedCaptcha) {
+    if (hasUnpassedCaptcha()) {
       result.ok = false;
       result.needUser = 'captcha';
       result.error = '已填入代码，但检测到尚未通过的人机验证，请在下方内嵌页面完成验证后点击提交';
       return result;
     }
-    const btns = Array.from(document.querySelectorAll('button, input[type="submit"], a.btn'));
+    if (!matchesSelection() || form === document || !form.isConnected || langSelect.form !== form) {
+      return fail('无法确认当前题目、语言或表单，已停止提交');
+    }
+    const action = new URL(form.action, location.href);
+    if (action.origin !== location.origin || action.pathname !== location.pathname) return fail('原站提交表单地址不匹配，已停止提交');
+    const btns = Array.from(form.querySelectorAll('button, input[type="submit"]')).filter((button) =>
+      !button.disabled && button.form === form && !button.hasAttribute('formaction') && button.getClientRects().length);
     const submitBtn =
       btns.find((b) => b.id === 'submit' || b.id === 'singlePageSubmitButton') ||
       btns.find((b) => {
@@ -267,37 +268,49 @@ function mainWorldFillEditor(payload) {
   return result;
 }
 
-async function pickOriginFrameId(tabId, platform, requirePath = null) {
-  const frames = tabFrames.get(tabId);
-  if (frames && frames.size > 0) {
-    let best = null;
-    for (const [fid, info] of frames.entries()) {
-      if (platform && info.platform && info.platform !== platform) continue;
-      if (requirePath && !(info.url || '').includes(requirePath)) continue;
-      if (!best || info.updatedAt > best.updatedAt) best = { fid, ...info };
-    }
-    if (best) return best.fid;
-    if (requirePath) return null;
-    const any = [...frames.entries()].sort((a, b) => b[1].updatedAt - a[1].updatedAt)[0];
-    if (any) return any[0];
+function fillTarget(payload) {
+  const { platform, submitUrl, requireSubmitPath, problemIndex } = payload;
+  const spec = PLATFORM_SPECS[platform];
+  if (!spec || !problemIndex || !URL.canParse(submitUrl)) return null;
+  const url = new URL(submitUrl);
+  if (url.origin !== spec.origin || url.username || url.password || platformByHostname(url.hostname, url.href) !== platform) return null;
+  if (requireSubmitPath && requireSubmitPath !== url.pathname) return null;
+  const parameter = platform === 'atcoder' ? 'taskScreenName' :
+    platform === 'codeforces' || platform === 'cf-gyms' ? 'submittedProblemIndex' : null;
+  if (parameter) {
+    if (!url.pathname.endsWith('/submit') || url.searchParams.get(parameter) !== problemIndex || url.searchParams.getAll(parameter).length !== 1) return null;
+  } else if (url.pathname.split('/').at(-1) !== problemIndex) return null;
+  return url;
+}
+
+function pickOriginFrame(tabId, platform, target) {
+  let best = null;
+  for (const [frameId, info] of tabFrames.get(tabId) || []) {
+    if (info.platform !== platform || !URL.canParse(info.url)) continue;
+    const actual = new URL(info.url);
+    if (actual.origin !== target.origin || actual.pathname !== target.pathname) continue;
+    if ([...target.searchParams].some(([name, value]) => actual.searchParams.get(name) !== value || actual.searchParams.getAll(name).length !== 1)) continue;
+    if (!best || info.updatedAt >= best.updatedAt) best = { frameId, ...info };
   }
-  return null;
+  return best;
 }
 
 async function fillOriginFrame(tabId, payload, triggerSubmit = false) {
-  const frameId = await pickOriginFrameId(tabId, payload?.platform, payload?.requireSubmitPath || null);
-  if (frameId == null) {
-    return {
-      ok: false,
-      error: '尚未检测到已加载的原站内嵌窗口，请先等待下方原站网页加载完成',
-    };
+  const target = fillTarget(payload);
+  if (!target) return { ok: false, error: '原站地址与题目不匹配，请刷新题目页后重试' };
+  let frame = pickOriginFrame(tabId, payload.platform, target);
+  for (let attempt = 0; !frame && attempt < 40; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    frame = pickOriginFrame(tabId, payload.platform, target);
   }
+  if (!frame) return { ok: false, error: '未找到本题的原站提交页，请先在下方加载本题提交页' };
   try {
+    const frameTarget = frame.documentId ? { documentIds: [frame.documentId] } : { frameIds: [frame.frameId] };
     const injected = await chrome.scripting.executeScript({
-      target: { tabId, frameIds: [frameId] },
+      target: { tabId, ...frameTarget },
       world: 'MAIN',
       func: mainWorldFillEditor,
-      args: [{ ...payload, triggerSubmit }],
+      args: [{ ...payload, triggerSubmit, pageUrl: frame.url.split('#')[0] }],
     });
     const out = injected?.[0]?.result;
     if (!out) return { ok: false, error: '无法访问内嵌窗口脚本环境' };
@@ -594,12 +607,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         host = new URL(sender.url || '').hostname;
       } catch {}
       const platform = platformByHostname(host, sender.url || '');
-      registerOriginFrame(tabId, frameId, { platform, url: sender.url || '' });
+      registerOriginFrame(tabId, frameId, { platform, url: sender.url || '', documentId: sender.documentId, lastSnapSig: null });
       sendResponse({
         allowed: true,
         platform,
         compactOrigin: Boolean(tabCompactPref.get(tabId)),
       });
+      return false;
+    }
+
+    if (msg.type === 'ORIGIN_FRAME_GONE') {
+      const frames = tabFrames.get(tabId);
+      if (frames?.get(frameId)?.documentId === sender.documentId) frames?.delete(frameId);
+      sendResponse({ ok: true });
       return false;
     }
 
@@ -616,19 +636,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
 
     if (msg.type === 'ORIGIN_FRAME_STATE') {
-      const frames = tabFrames.get(tabId);
-      const entry = frames?.get(frameId);
       const snapshot = msg.payload?.snapshot || {};
+      const url = sender.url;
+      if (!URL.canParse(url)) {
+        sendResponse({ ok: false });
+        return false;
+      }
+      const platform = platformByHostname(new URL(url).hostname, url);
+      const entry = tabFrames.get(tabId)?.get(frameId);
       const sig = JSON.stringify({
-        url: snapshot.url || '',
+        url,
         title: snapshot.title || '',
         widgets: snapshot.widgets || [],
         hasToken: Boolean(snapshot.hasToken),
         hasContent: Boolean(snapshot.hasContent),
         bodyHead: String(snapshot.bodyText || '').slice(0, 240),
       });
-      if (!entry || entry.lastSnapSig !== sig) {
-        if (entry) entry.lastSnapSig = sig;
+      if (entry?.lastSnapSig !== sig || entry.documentId !== sender.documentId) {
+        registerOriginFrame(tabId, frameId, { platform, url, documentId: sender.documentId, lastSnapSig: sig });
         chrome.tabs
           .sendMessage(
             tabId,
@@ -636,8 +661,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               channel: 'ac-bridge-push',
               type: 'FRAME_STATE',
               payload: {
-                platform: msg.payload?.platform || entry?.platform || null,
-                url: msg.payload?.url || entry?.url || '',
+                platform,
+                url,
                 snapshot,
                 ready: true,
               },

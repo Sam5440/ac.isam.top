@@ -262,6 +262,7 @@ test('AtCoder 适配器：解析语言/CSRF/提交/判题结果', async () => {
   const meHtml = `
     <table><tbody>
       <tr>
+        <td><a href="/contests/abc300/tasks/abc300_a">A</a></td>
         <td><span class="label label-success">AC</span></td>
         <td>14 ms</td><td>3500 KB</td>
         <td><a href="/contests/abc300/submissions/987654">Detail</a></td>
@@ -279,6 +280,7 @@ test('AtCoder 适配器：解析语言/CSRF/提交/判题结果', async () => {
 
   let postBody = '';
   const mockFetch = async (url, init = {}) => {
+    if (url.endsWith('/submissions/me')) return new Response('<table><tbody></tbody></table>');
     if (init.method === 'POST') {
       postBody = init.body;
       return { ok: true, status: 200, url: 'https://atcoder.jp/contests/abc300/submissions/me', headers: new Headers(), text: async () => meHtml };
@@ -315,6 +317,7 @@ test('AtCoder 适配器：页头含 Turnstile 脚本但提交表单无验证组�
     <html>
       <head><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script></head>
       <body><table><tbody><tr>
+        <td><a href="/contests/abc300/tasks/abc300_a">A</a></td>
         <td><span class="label label-success">AC</span></td>
         <td><a href="/contests/abc300/submissions/112233">Detail</a></td>
       </tr></tbody></table></body>
@@ -325,6 +328,7 @@ test('AtCoder 适配器：页头含 Turnstile 脚本但提交表单无验证组�
   assert.equal(detectSubmitFormCaptcha(htmlWithGlobalTurnstileScript, 'submit'), null);
 
   const mockFetch = async (url, init = {}) => {
+    if (url.endsWith('/submissions/me')) return new Response('<table><tbody></tbody></table>');
     if (init.method === 'POST') {
       return {
         ok: true,
@@ -360,12 +364,15 @@ test('AtCoder 适配器：提交表单真含 .cf-challenge 组件时支持已验
   `;
   assert.equal(detectSubmitFormCaptcha(htmlWithFormWidget, 'submit'), 'captcha');
 
+  let inFrameSubmitted = false;
   const getOnlyFetch = async (url) => ({
     ok: true,
     status: 200,
     url,
     headers: new Headers(),
-    text: async () => htmlWithFormWidget,
+    text: async () => url.endsWith('/submissions/me')
+      ? `<table><tbody>${inFrameSubmitted ? '<tr><td><a href="/contests/abc300/tasks/abc300_a">A</a><a href="/contests/abc300/submissions/554433">详情</a></td></tr>' : ''}</tbody></table>`
+      : htmlWithFormWidget,
   });
 
   // 场景 A：用户已在内嵌页完成验证，submitInFrame 直接提交成功
@@ -375,11 +382,13 @@ test('AtCoder 适配器：提交表单真含 .cf-challenge 组件时支持已验
     {
       submitInFrame: async (opts) => {
         assert.equal(opts.requireSubmitPath, '/contests/abc300/submit');
+        inFrameSubmitted = true;
         return { ok: true, submitted: true };
       },
     },
   );
   assert.equal(okRes.ok, true);
+  assert.equal(okRes.data.submissionId, '554433');
 
   // 场景 B：验证尚未完成，返回 needUser: 'captcha'（绝不绕过）
   const pendingRes = await atcoderAdapter.submit(
@@ -439,10 +448,10 @@ test('Codeforces 适配器：解析提交页、检测 Cloudflare 挑战与判题
   assert.equal(detectCaptchaOrChallenge('<div class="cf-turnstile"></div>'), 'captcha');
 });
 
-test('牛客适配器：解析页面信息、直接提交与 iframe 回退', async () => {
+test('牛客适配器：解析页面、核验比赛题目后直接提交', async () => {
   const ncHtml = `
     <script>
-      window.pageInfo = { questionId: 556677, tagId: 4, selfType: 2, contestId: 141882, isLogin: true, token: "nc_tok_123456" };
+      window.pageInfo = { questionId: 556677, problemId: 319567, tagId: 4, subTagId: 1, doneQuestionId: 141882, selfType: 8, contestId: 141882, isLogin: true };
     </script>
   `;
   const info = parseNowCoderPageInfo(ncHtml);
@@ -452,8 +461,9 @@ test('牛客适配器：解析页面信息、直接提交与 iframe 回退', asy
 
   const mockFetch = async (url, init = {}) => {
     if (init.method === 'POST') {
-      return { ok: true, status: 200, headers: new Headers(), json: async () => ({ code: 0, data: { submissionId: '88001' } }) };
+      return Response.json({ code: 0, data: { submissionId: '88001' } });
     }
+    if (url.includes('/problem-list?')) return Response.json({ code: 0, data: { data: [{ index: 'A', problemId: 319567 }] } });
     return { ok: true, status: 200, url, headers: new Headers(), text: async () => ncHtml };
   };
   const res = await nowcoderAdapter.submit(
