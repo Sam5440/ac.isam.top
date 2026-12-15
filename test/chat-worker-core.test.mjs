@@ -210,9 +210,9 @@ test('agent: 达到轮次上限后停止并要求总结', async () => {
   hydrate(core);
 
   send(core, 'a', '循环验证', { mode: 'agent' });
-  await flush();
+  await flush(60);
 
-  assert.equal(calls.sandbox, 3); // AGENT_MAX_ROUNDS=4，第 4 次检查即停止
+  assert.equal(calls.sandbox, 4);
   const last = core.getState('a').sessions[0].messages.at(-1);
   assert.equal(last.agent.stopped, true);
   assert.equal(core.getRuntime('a').running, false);
@@ -266,6 +266,18 @@ test('session: create / switch / rename / delete / clear / mode / retry', () => 
 
   assert.ok(of(out, 'snapshot').length >= 5);
   assert.ok(of(out, 'persist').length >= 5);
+});
+
+test('浮窗新建复用空白会话，重试替换最近完整一轮，保留前文', async () => {
+  const { core } = setup({ replies: [reply('第一次'), reply('错误结果'), reply('第二次')] });
+  hydrate(core);
+  core.handle({ t: 'session', scope: 'a', action: 'create', reuseEmpty: true });
+  assert.equal(core.getState('a').sessions.length, 1);
+  for (const payload of [{ text: '甲' }, { text: '乙' }, { text: '乙', retry: true }]) {
+    core.handle({ t: 'send', scope: 'a', payload });
+    await flush();
+  }
+  assert.deepEqual(core.getState('a').sessions[0].messages.map((message) => message.content), ['甲', '第一次', '乙', '第二次']);
 });
 
 test('hydrate: 从持久化状态恢复并归一化', () => {

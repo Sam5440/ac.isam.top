@@ -233,6 +233,7 @@ export default function IdePage({
 }) {
   const router = useRouter();
   const wb = useWorkbenchLayout({ compact: embedded });
+  const [chatOpen, setChatOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false); // 快捷键一览（⇧⌘/）
   const fileMgrRef = useRef(null); // 文件管理的命令式入口（新建/上传），给快捷键用
@@ -1668,12 +1669,6 @@ export default function IdePage({
             }}
           />
         );
-      case "chat":
-        return (
-          <div className="flex h-full min-h-0 flex-col" style={{ background: "var(--card)" }}>
-            <ChatPanel open embedded problem={panelProblem?.platform === "private" ? null : panelProblem} onClose={() => {}} />
-          </div>
-        );
       case "settings":
         return (
           <IdeSettingsPanel
@@ -1702,7 +1697,7 @@ export default function IdePage({
     const open = side === "left" ? L.leftOpen : L.rightOpen;
     if (!open) return null;
     const tabKey = side === "left" ? "leftTab" : "rightTab";
-    const cur = mods.some((m) => m.id === L[tabKey]) ? L[tabKey] : mods[0].id;
+    const cur = mods.find((item) => item.id !== 'chat' && item.id === L[tabKey])?.id || mods.find((item) => item.id !== 'chat')?.id;
     const width = wb.isMobile
       ? "min(320px, calc(100% - 24px))"
       : embedded
@@ -1731,7 +1726,9 @@ export default function IdePage({
                 type="button"
                 role="tab"
                 aria-selected={on}
-                onClick={() => wb.patch({ [tabKey]: m.id })}
+                aria-haspopup={m.id === 'chat' ? 'dialog' : undefined}
+                disabled={m.id === 'chat' && !!(privateContest || panelProblem?.platform === 'private' || (boundKey && !panelProblem))}
+                onClick={() => m.id === 'chat' ? setChatOpen(true) : wb.patch({ [tabKey]: m.id })}
                 className="relative h-[34px] shrink-0 px-2.5 text-[12px] whitespace-nowrap"
                 style={{ color: on ? "var(--vsc-fg-strong)" : "var(--vsc-fg-muted)" }}
               >
@@ -1756,7 +1753,7 @@ export default function IdePage({
             <X className="size-3.5" strokeWidth={1.5} />
           </button>
         </div>
-        <div className="min-h-0 flex-1">{renderModule(cur)}</div>
+        <div className="min-h-0 flex-1">{cur ? renderModule(cur) : <button type="button" className="w-full py-4 text-xs" onClick={() => setChatOpen(true)}>打开 AI 对话浮窗</button>}</div>
         {!wb.isMobile && (
           <div
             role="separator"
@@ -1799,6 +1796,7 @@ export default function IdePage({
   return (
     <div className={embedded ? "h-full min-h-0 w-full" : "ide-fullbleed"}>
       <div ref={ideRef} className={shellCls} style={shellStyle}>
+        {!privateContest && panelProblem?.platform !== 'private' && (!boundKey || panelProblem) && <ChatPanel open={chatOpen} problem={panelProblem} onClose={() => setChatOpen(false)} />}
         <div ref={wb.rootRef} className="relative flex min-h-0 flex-1">
           {Sidebar({ side: "left" })}
 
@@ -1806,7 +1804,7 @@ export default function IdePage({
           <div ref={wb.bodyRef} className="flex min-w-0 flex-1 flex-col" style={{ background: "var(--vsc-editor)" }}>
             <div className="flex min-h-0 flex-1 flex-col">
               <EditorPane
-                problemKey={boundKey}
+                problemKey={privateContest ? `private:${privateContest}` : boundKey}
                 openPaths={openPaths}
                 files={files}
                 activePath={activePath}

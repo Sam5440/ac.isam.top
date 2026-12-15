@@ -40,6 +40,8 @@ const THINKING_OPTIONS = [
   { id: 'high', label: '高' },
 ];
 
+const CHAT_THINKING_OPTIONS = [{ id: 'off', label: '自动' }, ...THINKING_OPTIONS.slice(1)];
+
 const MODULE_ICONS = {
   translation: Languages,
   chat: Bot,
@@ -276,6 +278,8 @@ export default function ModuleAssignPicker({ moduleId, label, id, note }) {
   const baseLocal = selected ? isLocalHost(selected.baseUrl) : false;
   const isLocal = local || baseLocal;
   const Icon = MODULE_ICONS[moduleId] || Bot;
+  const isChat = moduleId === 'chat';
+  const thinkingLabel = isChat ? '思考强度' : '思考深度';
 
   const onProxyToggle = (nextChecked) => {
     if (isLocal) return;
@@ -363,13 +367,15 @@ export default function ModuleAssignPicker({ moduleId, label, id, note }) {
 
         <Field
           group
-          label="思考深度"
-          hint="关闭不带思考字段；低/中/高映射为 reasoning_effort 或 thinking budget"
+          label={thinkingLabel}
+          hint={isChat
+            ? '自动由模型决定，不发送额外参数。部分模型不支持指定强度，或会合并档位。'
+            : '关闭不带思考字段；低/中/高映射为 reasoning_effort 或 thinking budget'}
         >
           <SegButtons
-            ariaLabel={`${label}思考深度`}
+            ariaLabel={`${label}${thinkingLabel}`}
             size="sm"
-            options={THINKING_OPTIONS}
+            options={isChat ? CHAT_THINKING_OPTIONS : THINKING_OPTIONS}
             value={assign.thinking || 'off'}
             onChange={(thinking) => patchAssign({ thinking })}
           />

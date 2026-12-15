@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 设置页「AI 助手 → AI 对话」组：连接状态条、悬浮窗开关、显示模式、
+ * 设置页「AI 助手 → AI 对话」组：连接状态条、悬浮窗开关、
  * 上下文注入开关、清空全部对话记录（带二次确认）。
  */
 
@@ -37,7 +37,7 @@ export default function ChatSection() {
     <Group
       id="ai-chat"
       title="AI 对话"
-      desc="题目页右下角悬浮对话与 Agent 代码沙盒的行为配置；服务商与模型在上方「各功能使用的模型」挑选。"
+      desc="手机和电脑均以浮窗打开。站内对话使用自己的 API，模型与思考强度可在浮窗中调整。"
     >
       <Pad>
         <div
@@ -67,20 +67,6 @@ export default function ChatSection() {
         onChange={(v) => patchChat({ floatingButton: v })}
       />
       <Row
-        label="面板显示方式"
-        hint="浮窗：可拖拽、可缩放的窗口；侧边栏：右侧滑入抽屉。手机上一律全屏。"
-      >
-        <SegButtons
-          ariaLabel="面板显示模式"
-          value={chat.displayMode === 'sidebar' ? 'sidebar' : 'float'}
-          onChange={(v) => patchChat({ displayMode: v })}
-          options={[
-            { id: 'float', label: '浮窗' },
-            { id: 'sidebar', label: '侧边栏' },
-          ]}
-        />
-      </Row>
-      <Row
         label="默认对话模式"
         hint="对话：普通问答。Agent：模型可在浏览器沙盒里真实运行代码、按样例自检后迭代（wasm，不联网、不落盘）。面板内可随时切换，选择随会话保存。"
       >
@@ -96,7 +82,7 @@ export default function ChatSection() {
       </Row>
       <Row
         label="当前对话模型"
-        hint="在上方「各功能使用的模型」中为 AI 对话挑选服务商与模型；对话面板顶部也能直接切换模型。"
+        hint="与上方「各功能使用的模型 → AI 对话」同步，不影响翻译与代码补全。"
       >
         <span className="text-muted-foreground font-mono text-xs">
           {ready ? cfg.model : '未配置'}

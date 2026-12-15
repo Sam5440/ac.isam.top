@@ -36,7 +36,7 @@ await context.route("**/api/ai/proxy", async (route) => {
   const lastUser = [...msgs].reverse().find((m) => m.role === "user");
   const report = lastUser?.content?.startsWith("【沙盒运行结果】") ? lastUser.content : null;
   if (report) sandboxRounds += 1;
-  seen.push({ report, system: msgs[0]?.content || "", sandboxRounds });
+  seen.push({ report, system: msgs[0]?.content || "", sandboxRounds, model: body.body?.model, effort: body.body?.reasoning_effort });
 
   let content;
   if (report && sandboxRounds === 1) {
@@ -93,14 +93,14 @@ try {
   const panel = page.getByRole("dialog", { name: "AI 对话" }).first();
   check("AI 面板打开", (await panel.count()) === 1);
 
-  const modeGroup = panel.getByRole("group", { name: "对话模式" });
-  check("存在对话/Agent 模式切换", (await modeGroup.count()) === 1);
+  const agent = panel.getByRole("button", { name: "Agent", exact: true });
+  check("存在对话/Agent 模式切换", (await agent.count()) === 1);
 
   // 模型下拉
-  await panel.getByTitle(/选择本轮使用的模型/).first().click();
+  await panel.getByRole('button', { name: '选择模型' }).click();
   await page.waitForTimeout(400);
   const listbox = page.getByRole("listbox", { name: "选择模型" });
-  const opts = await listbox.getByRole("option").evaluateAll((els) => els.map((e) => e.innerText.trim()));
+  const opts = await listbox.getByRole("option").evaluateAll((els) => els.map((element) => element.innerText.trim().split('\n')[0]));
   check("模型下拉列出设置中的模型", opts.includes(MODEL) && opts.includes("second-model"), JSON.stringify(opts));
   await listbox.getByRole("option", { name: MODEL }).click();
   await page.waitForTimeout(400);
@@ -108,9 +108,11 @@ try {
   check("选择模型写回设置", savedModel === MODEL, `model=${savedModel}`);
 
   // 切到 Agent 模式
-  await modeGroup.getByRole("button", { name: /Agent/ }).click();
+  await panel.getByRole('button', { name: '思考强度' }).click();
+  await panel.getByRole('button', { name: /复杂推导/ }).click();
+  await agent.click();
   await page.waitForTimeout(300);
-  const pressed = await modeGroup.getByRole("button", { name: /Agent/ }).getAttribute("aria-pressed");
+  const pressed = await agent.getAttribute("aria-pressed");
   check("可切换到 Agent 模式", pressed === "true", `aria-pressed=${pressed}`);
 
   // 发消息，触发 模型 → 沙盒 → 回灌
@@ -128,6 +130,7 @@ try {
     if (report && customReport) break;
   }
   check("Agent 调用了浏览器沙盒", Boolean(report), report ? report.split("\n")[0] : "未收到回灌");
+  check('每轮沿用模型和高思考强度', seen.length >= 3 && seen.every(({ model, effort }) => model === MODEL && effort === 'high'));
   check("沙盒结果含真实判题", /样例 1：(AC|WA|RE|TE)/.test(report || ""), (report || "").split("\n").slice(0, 3).join(" | "));
   check(
     "自定义 <stdin>/<stdout> 生效（不只看题目样例）",

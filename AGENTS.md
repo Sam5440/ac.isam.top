@@ -192,7 +192,8 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
   - `stmt-settings-v1` 全部站点设置 / `stmt-custom-themes-v1` 自定义主题
   - `ysc-cp-settings-v1` 编译器偏好 / `ysc-cp-draft-<problem>-<lang>` 代码草稿
   - `ysc-vec-mdppy-i6` IDE 侧栏布局（含嵌入题目页的 `compact`）/ `ysc-tbs-kqmwjz-r9` IDE 已打开标签 / `ysc-uia-qznhxe-b3` IDE 界面偏好（Markdown 模式与分屏、展开的文件夹、最近文件）——均为设备本地数据，不进设置导出
-  - `stmt-chat-v1-<scope>` AI 对话多会话（`lib/chat-store.js`，旧版单会话数组自动迁移）
+  - `stmt-chat-sessions-v1-<scope>` 站内 AI 多会话（`lib/chat-store.js` 从 `stmt-chat-v1-<scope>` 迁移旧单会话数组）；`stmt-chat-group-v1-<scope>` 题名、平台与 DeepSeek 本地书签。`scope` 为题目 ID，未绑定题目用 `global`。清空本机对话时覆盖这三种键。
+  - `stmt-chat-float-v1` AI 浮窗位置与尺寸（`ChatWindow`）；与会话、书签一样属于设备数据，不进设置导出。
   - `ac-simulator-contests-v1` 模拟赛定义与本机计时（设备本地数据，不进设置导出）
   - `ac-private-unlock-v1` 私有化平台「记住 30 天」的密码（设备本地数据，不进设置导出）
   - IndexedDB：MT 翻译缓存（`lib/zh-store.js`）、编译运行时（Cache API）
@@ -421,9 +422,17 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   `document.fullscreenElement || document.body`，因为 `.compiler-box` 的 transform /
   backdrop-filter 会让 `fixed` 相对面板定位（半屏浮层）。帮助/调试快捷键时按 ⇧⌘/。
 
-### 3.6c AI 对话 / Agent 模式
+### 3.6c AI 浮窗、Agent 与 DeepSeek 网页
 
-**引擎跑在 Web Worker 里（2026-12-01 起）**：`lib/chat-worker.js`（入口）+
+题目页 `AiFab` 与 IDE 的「AI 对话」入口在手机和电脑上都打开 `ChatPanel` 浮窗，不能把聊天正文塞回 IDE 侧栏。`ChatWindow` 用原生 dialog，挂到全屏元素或 body；小屏跟随可视视口，桌面拖动和缩放后记住位置与大小。主界面区分「站内 AI」和「DeepSeek」网页，只有站内 AI 使用对话模型配置与「对话 / Agent」模式。
+
+- `ChatMenus` 的模型菜单跨已配置服务商搜索，选中同步 `aiAssign.chat.providerId` 与 `model`；思考强度写 `aiAssign.chat.thinking`（`off` 显示「自动」，不传额外参数）。不要另存密钥或端点，也不要联动翻译、补全的指派。切换模式同时写 `session.agent.mode` 和新会话默认值 `chat.mode`。
+- `chatGroups` 汇总本机各题会话与书签，当前题优先，按题号、题名或会话名称搜索。站内会话通过 `chatClient.session` 新建、切换、重命名和删除，导出 Markdown 用 `lib/chat-export.js`。书签只用 `updateChatGroup` 操作，不改 DeepSeek 远端记录。
+- 跨题选择历史时按原平台、题号请求公开题目，校验返回值后使用所选题目的上下文续聊。旧记录缺少来源或加载失败时只读，不能回退到页面当前题的代码。「返回当前题」或再次切换须取消未完成的题目请求，防止迟到响应覆盖新选择。私有题禁用浮窗。
+- `DeepSeekPane` 只连接 `https://chat.deepseek.com` 的网页，不通过私有接口或站内代理。扩展能力看 `READY.caps` 的 `DEEPSEEK_TXT`，不按版本号推断。内嵌受限时可切独立弹窗；无扩展时仍可手动打开、下载 TXT。不得把 DeepSeek 加入 OJ 请求、Cookie 兼容或响应头改写范围。
+- 扩展仅在关联窗口中用户真实点击发送或按 Enter 时请求最新上下文，用户确认「附加并发送」后才上传 TXT。附件可能先于消息上传，无法确认时暂停，不自动重发。关浮窗或切换会话时解除关联。确认发送并取得合法 `/a/chat/s/<UUID>` 路径后才记本地书签，不抓取正文或同步账号历史。回归：`node --test test/origin-deepseek.test.mjs`、`node e2e/origin-deepseek.js`。
+
+**站内 AI 引擎跑在 Web Worker 里**：`lib/chat-worker.js`（入口）+
 `lib/chat-worker-core.mjs`（编排，纯逻辑、可单测）+ `lib/chat-worker-client.js`
 （主线程单例客户端）。题目页切换只会卸载 `AiFab`/`ChatPanel`，worker 不属于
 任何组件树，所以**切页 / 关面板都不会中断在途的流式回复**（改造前 `ChatPanel`
@@ -440,13 +449,7 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 `Worker` 不可用或脚本加载失败时，`chat-worker-client` 自动改用同一份编排逻辑
 在主线程内联运行（`e2e/chat-background.js` 两个分支都覆盖）。
 
-`components/chat/ChatPanel.jsx` 顶部有「对话 / Agent」切换与模型下拉：
-
-- **模式随会话保存**（`lib/chat-store.js` 的 `session.agent.mode`，缺省读主设置
-  `chat.mode`），切换会同时写回 `chat.mode` 作为新会话默认值。
-- **模型下拉**只列 `aiAssign.chat` 绑定服务商的 `models`，选择写回
-  `aiAssign.chat.model`；增删/编辑模型仍在 设置 → AI 服务商（`ProviderEditor`）。
-  不要在这里另存 API Key 或 Base URL。
+- **手动试跑和 Agent 分开取消**：`CodeRunner` 可临时修改 C++ / Python 源码，选本题样例或最多 12 组自定义输入，按文本比对，期望输出留空只报告运行结果。手动试跑使用独立 `Symbol` 作用域，不回写编辑器、不自动回传模型；停止或关闭只取消这次试跑。
 - **Agent 用文本协议而不是 tool calling**（`lib/ai-agent.mjs`，纯函数 + 单测）：
   模型输出 `<run language="cpp|python" name="..." timeout="秒">…</run>`，块后可跟
   `<stdin>…</stdin>`（任意输入）与 `<stdout>…</stdout>`（期望输出，按出现顺序与
@@ -455,15 +458,15 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
   `lib/ai-agent-runner.js` 在**浏览器沙盒**（`CppClient` / `PyClient`，wasm）真实运行：
   给了 `<stdin>` 就按它跑（给了 `<stdout>` 判 AC/WA，否则只回报实际输出，verdict 为
   `OUT`），没给 `<stdin>` 才回落到题目样例。`formatAgentReport` 把真实结果作为下一条
-  user 消息回灌，最多 `AGENT_MAX_ROUNDS` 轮、单轮最多 `AGENT_MAX_RUNS` 段代码、
-  单段最多 `AGENT_MAX_CASES` 组输入。全程不联网、不落盘，
-  不引入服务端执行——新增能力时别改成服务端跑代码。
+  user 消息回传模型，最多 `AGENT_MAX_ROUNDS`（4）轮、单轮最多 `AGENT_MAX_RUNS`（6）段代码、
+  单段最多 `AGENT_MAX_CASES`（12）组输入。仅沙盒内的程序不联网、不落盘；
+  不要将本地执行与对话请求、报告回传混为一谈，也不要改成服务端执行。
   **改这里最容易踩的坑**：旧实现是「有样例就只跑样例」，`req.stdin` 被静默丢弃，
   表现为「Agent 只能测样例数据」；`planAgentCases()` 的优先级（自定义输入 > 题目样例 >
   空输入）就是这条能力的开关，别调回去。纯函数（`planAgentCases` / `buildCaseResult`）
   都在 `lib/ai-agent.mjs` 里，有单测。
 - 回灌消息带 `hidden/agentReport` 标记，UI 渲染为可折叠的「沙盒运行结果」；
-  停止生成会同时 `stopAgentSandbox()` 终止 worker（wasm 无法抢占）。
+  停止生成时 `stopAgentSandbox(scope)` 只终止对应题目的沙盒。回归：`node --test test/ai-agent-runner.test.mjs test/chat-requests.test.mjs`。
 - **IDE 默认布局（2026-11-25 起）**：文件管理在左、样例测试在右（`useWorkbenchLayout`
   的 `LAYOUT_DEFAULTS`），读取旧偏好时对「旧默认配对（样例左 / 文件右）」做一次
   幂等换位迁移；嵌入题目页（`compact`）强制 `files: left` + `rightTab: samples`、
@@ -557,8 +560,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   `needsProxy`/`resolveModuleCfg`）。服务商列表 + 三模块（翻译/对话/补全）各自挑
   服务商与模型，UI 在 `components/settings/AiProviderSection.jsx` +
   `ModuleAssignPicker.jsx`。
-- 对话：`components/chat/`（AiFab 悬浮窗，懒加载）、`lib/chat.js`（构造上下文，
-  自动附样例与最近报错）、`lib/chat-store.js`（多会话）、`lib/chat-export.js`。
+- 对话：`components/chat/`（`AiFab` 与 IDE 共用浮窗，见 §3.6c）、`lib/chat.js`（站内模型请求）、`lib/chat-worker-client.js` 的 `readChatContext`（按设置读取最新题目、代码和运行结果）、`lib/chat-store.js`（多会话与书签）、`lib/chat-export.js`。
 - 浏览器 MT：`components/ai-translate.js`（编排）+ `lib/client-mt.js`（四渠道客户端）
   + `/api/mt/[channel]`（服务端转发）+ `lib/mt-protect.js`（防滥用）+
   `lib/mt-health.js`（渠道健康度/熔断轮转）。

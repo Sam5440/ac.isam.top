@@ -22,6 +22,8 @@ export default function AiFab({ problem }) {
   const { settings } = useSettings();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
 
   const scope = problem?.id ? String(problem.id) : 'global';
   const [bgCount, setBgCount] = useState(0);
@@ -41,6 +43,7 @@ export default function AiFab({ problem }) {
     <>
       <button
         type="button"
+        disabled={!interactive}
         onClick={() => {
           setLoaded(true);
           setOpen(true);

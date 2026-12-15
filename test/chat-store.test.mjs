@@ -4,6 +4,8 @@ import {
   MAX_MESSAGES,
   MAX_SESSIONS,
   clearAllChats,
+  chatGroups,
+  updateChatGroup,
   createSession,
   deleteSession,
   loadActiveMessages,
@@ -29,6 +31,23 @@ function fakeStore() {
 }
 
 const msg = (role, content) => ({ role, content });
+
+test('会话历史按题分组，同题优先，旧消息可见，书签去重且拒绝第三方 URL', () => {
+  const store = fakeStore();
+  store.setItem('stmt-chat-v1-abc001_1', JSON.stringify([msg('user', '旧提问')]));
+  const path = `/a/chat/s/${crypto.randomUUID()}`;
+  updateChatGroup('abc001_2', { problem: { id: 'abc001_2', title: '风力', platform: 'atcoder' }, path }, store);
+  updateChatGroup('abc001_2', { path, title: '推导' }, store);
+  updateChatGroup('abc001_2', { path: 'https://example.com/other' }, store);
+  const groups = chatGroups('abc001_1', store);
+  assert.deepEqual(groups.map((item) => item.scope), ['abc001_1', 'abc001_2']);
+  assert.equal(groups[1].title, '风力');
+  assert.deepEqual(groups[1].items.map((item) => item.title), ['推导']);
+  updateChatGroup('abc001_2', { path, remove: true }, store);
+  assert.equal(chatGroups('abc001_1', store).length, 1);
+  clearAllChats(store);
+  assert.equal(store.length, 0);
+});
 
 test('loadSessions: 无数据返回 null', () => {
   const st = fakeStore();

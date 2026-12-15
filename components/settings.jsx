@@ -64,17 +64,10 @@ export const DEFAULT_HOME_TYPES = CONTEST_TYPES.map((t) => t.id);
 // 比赛日历默认勾选的站点：牛客、洛谷、AtCoder、Codeforces
 export const DEFAULT_CALENDAR_SITES = ['ac.nowcoder.com', 'luogu.com.cn', 'atcoder.jp', 'codeforces.com'];
 
-// AI 对话默认配置：默认复用「AI (用户自定义翻译)」的接口，悬浮窗默认开启
 export const DEFAULT_CHAT = {
-  useTranslationAi: true,
-  baseUrl: '',
-  apiKey: '',
-  model: '',
   includeStatement: true,
   includeCode: true,
   floatingButton: true,
-  // 工作项 2：双显示模式（'float' 视口浮窗 | 'sidebar' 右侧抽屉）与上下文注入开关
-  displayMode: 'float',
   includeSamples: true,
   includeRunErrors: true,
   // 默认对话模式（'chat' 普通问答 | 'agent' 可调用浏览器沙盒运行验证）；会话内可随时切换
@@ -179,15 +172,18 @@ function loadSettings() {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (raw) {
       const v = JSON.parse(raw);
-      // 抛弃旧 AI 数据（v1.5）：剥掉 v.ai / chat.useTranslationAi 等遗留字段，
-      // chat 仅保留行为开关（悬浮窗/上下文注入），接口类字段一律丢弃
       const { ai: _legacyAi, ...rest } = v;
-      const legacyChat = rest.chat || {};
-      const { useTranslationAi: _u, baseUrl: _b, apiKey: _k, model: _m, ...chatBehavior } = legacyChat;
+      const chat = { ...DEFAULT_CHAT };
+      for (const key of Object.keys(DEFAULT_CHAT)) {
+        if (typeof DEFAULT_CHAT[key] === 'boolean' && typeof v.chat?.[key] === 'boolean') {
+          chat[key] = v.chat[key];
+        }
+      }
+      if (v.chat?.mode === 'agent') chat.mode = 'agent';
       const merged = {
         ...DEFAULT_SETTINGS,
         ...rest,
-        ...(Object.keys(chatBehavior).length ? { chat: { ...DEFAULT_CHAT, ...chatBehavior } } : {}),
+        chat,
         zhStyle: normalizeTranslationStyle(v.zhStyle),
         homeContestTypes: Array.isArray(v.homeContestTypes) ? v.homeContestTypes : DEFAULT_HOME_TYPES,
         ...normalizeHomeConfig(v),

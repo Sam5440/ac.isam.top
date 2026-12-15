@@ -14,10 +14,15 @@ test('题面只读取与当前题匹配的代码，未绑定的普通文件仍�
     language = 'python';
     key = null;
     assert.equal(getCurrentEditorLang(), 'python');
+    assert.equal(getCurrentCode('atcoder:abc100_a', { requireMatch: true }), '');
     assert.equal(getCurrentCode('atcoder:abc100_a'), 'draft');
     language = 'markdown';
     assert.equal(getCurrentCode('atcoder:abc100_a'), '');
     assert.equal(getCurrentEditorLang(), null);
+    language = 'cpp';
+    key = 'private:contest';
+    assert.equal(getCurrentCode(), '');
+    assert.equal(getCurrentCode(key), '');
   } finally {
     release();
   }

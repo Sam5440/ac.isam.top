@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
+const extension = path.resolve('extensions/ac-bridge');
+const context = await chromium.launchPersistentContext('', {
+  channel: 'chromium', headless: true, viewport: { width: 390, height: 780 }, hasTouch: true,
+  args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
+});
+const page = context.pages()[0];
+const errors = [];
+page.on('pageerror', (error) => errors.push(error.message));
+const panel = page.getByRole('dialog', { name: 'AI 对话', exact: true });
+const button = (name) => panel.getByRole('button', { name, exact: true });
+const input = panel.getByLabel('向 AI 提问');
+const requests = [];
+const answer = '可以这样写：\n```cpp\n#include <cstdio>\nint main(){int a;scanf("%d",&a);printf("%d",a+1);}\n```';
+const linked = `/a/chat/s/${crypto.randomUUID()}`;
+try {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    localStorage.setItem('ac-seen-version-v1', '99.99.99');
+    localStorage.setItem('stmt-settings-v1', JSON.stringify({
+      aiProviders: { activeId: 'test', list: [{ id: 'test', name: '测试', baseUrl: 'https://example.invalid/v1', apiKey: 'mock-local-only', models: ['demo'] }] },
+      aiAssign: { chat: { providerId: 'test', model: 'demo', proxy: true, proxyOverride: 'proxy' } },
+    }));
+    localStorage.setItem('stmt-chat-group-v1-abc001_2', JSON.stringify({ title: '风力', platform: 'atcoder' }));
+    localStorage.setItem('stmt-chat-v1-abc001_2', JSON.stringify([{ role: 'user', content: '上一道题' }]));
+  });
+  await context.route('**/api/ai/proxy', (route) => {
+    requests.push(route.request().postDataJSON().body.messages);
+    return route.fulfill({ json: { choices: [{ message: { content: answer } }] } });
+  });
+  await context.route('https://chat.deepseek.com/**', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `
+    <div><textarea id="chat-input"></textarea><input type="file" accept=".txt"><button aria-label="发送">发送</button></div>
+    <script>
+      const upload = document.querySelector('input');
+      const send = document.querySelector('button');
+      upload.onchange = async () => {
+        const chip = document.createElement('span');
+        chip.dataset.uploadStatus = 'success';
+        chip.textContent = upload.files[0].name;
+        window.uploaded = await upload.files[0].text();
+        upload.parentElement.append(chip);
+      };
+      send.onclick = () => {document.querySelector('textarea').value = ''; history.replaceState(null, '', '${linked}');};
+    </script>` }));
+  await page.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
+  await input.fill('试跑验证');
+  await button('发送').click();
+  await button('运行 C++').waitFor();
+  assert.equal(await input.inputValue(), '');
+  await button('重新生成').click();
+  await page.waitForFunction(() => document.querySelector('dialog')?.textContent.includes('重新生成'));
+  await button('运行 C++').click();
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1].filter((message) => message.role === 'user').length, 1);
+  await button('自定义输入').click();
+  await panel.getByLabel('输入 1', { exact: true }).fill('4');
+  await panel.getByLabel('期望输出 1').fill('5');
+  await button('运行代码').click();
+  await panel.locator('[data-verdict="AC"]').waitFor({ timeout: 90000 });
+  await button('关闭代码试跑').click();
+  await button('新建对话').click();
+  await button('给点提示').waitFor();
+  await input.fill('保留草稿');
+  await button('会话历史').click();
+  await panel.getByLabel('搜索会话').fill('风力');
+  await panel.getByText('默认会话', { exact: true }).click();
+  await input.waitFor();
+  assert.equal(await input.inputValue(), '');
+  await panel.getByText('上一道题', { exact: true }).waitFor();
+  await button('返回当前题').click();
+  assert.equal(await input.inputValue(), '保留草稿');
+  await button('DeepSeek').click();
+  await panel.getByText(/已连接 ·/).waitFor({ timeout: 10000 });
+  const frame = page.frameLocator('iframe[title="DeepSeek 网页"]');
+  await frame.locator('textarea').fill('检查附件');
+  await frame.getByRole('button', { name: '发送' }).click();
+  await frame.getByRole('button', { name: '附加并发送' }).click();
+  await panel.getByText('已记录本题的 DeepSeek 书签。').waitFor();
+  const text = await frame.locator('body').evaluate(() => window.uploaded);
+  assert.match(text, /当前题目/);
+  assert.match(text, /样例 1/);
+  const providerKey = await page.evaluate(() => JSON.parse(localStorage.getItem('stmt-settings-v1')).aiProviders.list[0].apiKey);
+  assert.ok(providerKey && !text.includes(providerKey));
+  assert.doesNotMatch(text, /保留草稿|上一道题/);
+  await button('会话历史').click();
+  await panel.getByText(/DeepSeek 书签 ·/).waitFor();
+  assert.deepEqual(errors, []);
+  console.log('移动浮窗、重试、C++ 实跑、跨题续聊、草稿隔离和扩展 TXT 附件通过');
+} catch (error) {
+  console.error(errors, (await panel.innerText({ timeout: 800 }).catch(() => '')).slice(-500));
+  throw error;
+} finally {
+  await context.close();
+}

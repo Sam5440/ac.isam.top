@@ -70,6 +70,7 @@ async function compressIfNeeded(filePath) {
 }
 
 async function shot(page, name, opts = {}) {
+  if (process.env.GUIDE_AI_ONLY && !['08-problem-ai-chat.png', '20-settings-ai.png'].includes(name)) return;
   const filePath = path.join(OUT_DIR, name);
   await page.waitForTimeout(opts.wait ?? 600);
   await page.screenshot({ path: filePath, fullPage: opts.fullPage ?? false });
@@ -146,18 +147,14 @@ async function main() {
   await shot(page, '07-problem-compiler.png');
 
   // 8. 题目页 AI 对话助手（点击右侧面板的「AI 对话」标签或悬浮按钮）
-  const aiTab = page.getByRole('button', { name: 'AI 对话' }).first();
-  if (await aiTab.isVisible().catch(() => false)) {
-    await aiTab.click();
-    await page.waitForTimeout(1000);
-  } else {
-    const aiFab = page.locator('button[title*="AI"], button[aria-label*="AI"]').last();
-    if (await aiFab.isVisible().catch(() => false)) {
-      await aiFab.click();
-      await page.waitForTimeout(1000);
-    }
-  }
+  await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
+  await page.getByRole('dialog', { name: 'AI 对话' }).getByRole('button', { name: 'Agent', exact: true }).click();
   await shot(page, '08-problem-ai-chat.png');
+  if (process.env.GUIDE_AI_ONLY) {
+    await goto('/settings#ai', 900);
+    await shot(page, '20-settings-ai.png');
+    return;
+  }
 
   // 9. 比赛日历
   await goto('/calendar', 1000);
