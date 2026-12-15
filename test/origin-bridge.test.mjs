@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auditStoreDirectory } from '../scripts/pack-extension.mjs';
 
 import { PLATFORMS } from '../lib/platforms.js';
 import {
@@ -15,11 +17,10 @@ import {
   BRIDGE_NS,
   BRIDGE_TYPES,
   BRIDGE_VERSION,
-  compareSemver,
   createBridgeMessage,
   DEFAULT_ORIGIN_EMBED,
-  describeExtensionVersionDiff,
-  EXTENSION_RELEASE_NOTES,
+  EDGE_STORE_URL,
+  installedVersionLabel,
   isBridgeMessage,
   LATEST_EXTENSION_VERSION,
   normalizeOriginEmbed,
@@ -81,7 +82,6 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   // 三端扩展版本号严格一致（防站点与扩展版本声明漂移）
   assert.equal(manifest.version, EXTENSION_VERSION, 'manifest.json 与 config.js 版本不一致');
   assert.equal(manifest.version, LATEST_EXTENSION_VERSION, 'manifest.json 与 lib/origin-bridge.mjs 最新版本不一致');
-  assert.equal(EXTENSION_RELEASE_NOTES[0]?.version, LATEST_EXTENSION_VERSION, 'EXTENSION_RELEASE_NOTES 首位应与最新版本一致');
   assert.equal(fs.existsSync(path.join(EXT_DIR, 'src', 'adapters')), false, '薄原语扩展不应再包含各平台适配器目录');
   assert.equal(fs.existsSync(path.join(EXT_DIR, 'src', 'captcha.js')), false, '薄原语扩展不应再包含 captcha 判定逻辑');
 });
@@ -111,34 +111,33 @@ test('薄原语安全边界：FETCH 严格白名单与 createBridgeFetch 封装'
   assert.deepEqual(await res.json(), { ok: 1 });
 });
 
-test('扩展版本比较与差异描述（outdated / current / ahead / unknown）', () => {
-  const patch = describeExtensionVersionDiff('2.0.0', '2.0.1');
-  assert.deepEqual(patch.changes.map((change) => change.version), ['2.0.1']);
-  assert.match(patch.changes[0].summary, /4 MiB/);
-  assert.equal(compareSemver('1.0.0', '1.2.0'), -1);
-  assert.equal(compareSemver('1.2.0', '1.2.0'), 0);
-  assert.equal(compareSemver('1.3.0', '1.2.0'), 1);
-  assert.equal(compareSemver('v1.1.0', '1.2.0'), -1);
-  assert.equal(compareSemver('', '1.2.0'), null);
+test('只显示已连接版本，安装入口只指向 Edge 商店', () => {
+  assert.equal(installedVersionLabel('2.0.0'), 'v2.0.0');
+  assert.equal(installedVersionLabel(`v${LATEST_EXTENSION_VERSION}`), `v${LATEST_EXTENSION_VERSION}`);
+  assert.equal(installedVersionLabel(null), '版本未知');
+  assert.equal(installedVersionLabel('2.0.0 下载更新'), '版本未知');
+  assert.match(EDGE_STORE_URL, /^https:\/\/microsoftedge\.microsoft\.com\/addons\//);
+  assert.equal(fs.existsSync(path.join(ROOT, 'public/downloads/ac-bridge-extension.zip')), false);
+});
 
-  const outdated = describeExtensionVersionDiff('1.0.0', '2.0.0');
-  assert.equal(outdated.status, 'outdated');
-  assert.equal(outdated.hasUpdate, true);
-  assert.match(outdated.label, /v1\.0\.0 → 最新 v2\.0\.0/);
-  assert.deepEqual(outdated.changes.map((c) => c.version), ['2.0.0', '1.2.0', '1.1.0']);
-
-  const current = describeExtensionVersionDiff('2.0.0', '2.0.0');
-  assert.equal(current.status, 'current');
-  assert.equal(current.hasUpdate, false);
-  assert.deepEqual(current.changes, []);
-
-  const ahead = describeExtensionVersionDiff('2.1.0', '2.0.0');
-  assert.equal(ahead.status, 'ahead');
-  assert.equal(ahead.hasUpdate, false);
-
-  const unknown = describeExtensionVersionDiff(null, '2.0.0');
-  assert.equal(unknown.status, 'unknown');
-  assert.equal(unknown.hasUpdate, false);
+test('Edge 商店审核拦截外部更新地址、开发文档和安装入口', (context) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-store-'));
+  context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'src'));
+  fs.mkdirSync(path.join(dir, 'rules'));
+  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true;');
+  fs.writeFileSync(path.join(dir, 'rules/frame-headers.json'), '[]');
+  const manifestPath = path.join(dir, 'manifest.json');
+  fs.writeFileSync(manifestPath, JSON.stringify({ manifest_version: 3, update_url: 'https://example.org/update' }));
+  assert.throws(() => auditStoreDirectory(dir), /update_url/);
+  fs.writeFileSync(manifestPath, JSON.stringify({ manifest_version: 3 }));
+  assert.doesNotThrow(() => auditStoreDirectory(dir));
+  for (const [name, content] of [['README.md', ''], ['old.zip', ''], ['popup.html', '/downloads/ac-bridge-extension.zip'], ['options.js', 'edge://extensions']]) {
+    const file = path.join(dir, name);
+    fs.writeFileSync(file, content);
+    assert.throws(() => auditStoreDirectory(dir), /商店包不得/);
+    fs.unlinkSync(file);
+  }
 });
 
 test('platformByHostname: 共用域名的 CF Gym 按 /gym/ 路径区分', () => {

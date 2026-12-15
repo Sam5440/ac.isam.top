@@ -2,12 +2,11 @@
 
 用于在 `https://ac.yslsy.top`（及本地开发服务）的题目页底部直接内嵌原站完整网页，并支持全部公开 OJ 平台的登录态同步、自动填码与一键提交。
 
-## 本地手动安装（Chrome / Edge / Arc / Brave）
+## 安装与更新
 
-1. 在地址栏打开 `chrome://extensions`（Edge 为 `edge://extensions`）。
-2. 开启右上角的 **开发者模式**。
-3. 点击 **加载已解压的扩展程序**，选择本目录（`extensions/ac-bridge`）。
-4. 刷新 `https://ac.yslsy.top` 的任意题目页，即可在题目下方看到完整原站网页与一键提交按钮。
+Edge 版仅通过 Microsoft Edge 加载项商店安装和更新。上架后搜索「AC 题库 · 原站内嵌与一键提交」，核对发布者为「AC 题库」。安装后刷新题目页即可看到扩展连接状态和已安装的版本号。
+
+`npm run ext:pack` 的开发产物仅供本地测试，不随网站发布。提交到 Partner Center 时使用 `npm run ext:pack:store` 的产物，详见 [上架资料](EDGE_STORE_LISTING.md)。
 
 ## 权限说明
 

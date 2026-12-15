@@ -8,7 +8,7 @@
  *   移除 localhost 权限，并将 Cookie SameSite 兼容默认关闭（需用户主动开启）。
  */
 
-export const EXTENSION_VERSION = '2.0.1';
+export const EXTENSION_VERSION = '2.0.2';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;

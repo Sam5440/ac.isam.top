@@ -1,11 +1,11 @@
-# Microsoft Edge Add-ons 商店上架资料清单（v2.0.1）
+# Microsoft Edge Add-ons 商店上架资料清单（v2.0.2）
 
-运行 `npm run ext:pack:store` 后，所有待上传文件将生成在 `dist/edge-store/` 目录：
+运行 `npm run ext:pack:store` 生成扩展包、图标和宣传图，另用已连接商店包的浏览器拍摄截图。
 
-- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.0.1.zip`
+- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.0.2.zip`
 - **商店图标（300×300 PNG，必填）**：`dist/edge-store/logo-300x300.png`
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
-- **功能截图（1280×800 PNG，至少 1 张）**：可使用 `docs/images/guide/26-problem-origin-embed.png` 与 `docs/images/guide/19-settings-coding.png`（或由 `dist/edge-store/screenshot-*.png` 导出标准 1280×800 版本）
+- **功能截图（1280×800 PNG）**：重拍题目页和 `/settings#origin` 的已连接状态，核对版本号，勿复用包含站外更新入口的历史截图。
 
 ---
 
@@ -22,7 +22,7 @@
   > - **站内完整浏览原题**：仅对由 ac.yslsy.top 发起的目标 OJ 子框架放行防嵌入响应头，不修改你直接访问各 OJ 原站的行为。
   > - **一键填码与站内提交**：读取题目页 IDE 代码并填入原站编辑器（兼容 Monaco / Ace / CodeMirror / textarea），支持一键提交与评测结果回写。
   > - **人机验证状态外显**：遇到 Cloudflare Turnstile 等验证时外显「待完成 / 已通过」状态，由用户在可见内嵌页面手动完成，绝不自动绕过验证码。
-  > - **隐私与安全**：不收集、不上传任何个人数据、Cookie 或源代码；所有可执行代码均内置于扩展包中，无远程代码执行。
+  > - **隐私与安全**：提交时浏览器将代码发送给所选评测平台，扩展不向开发者服务器上传代码或登录凭据。扩展代码内置于商店包，Edge 版仅通过 Microsoft Edge 加载项商店更新。
 
 ---
 
@@ -38,7 +38,10 @@
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.0.1).
+Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.0.2).
+
+Policy 1.2.4 — Extension updates
+The Edge edition is distributed and updated exclusively through Partner Center and Microsoft Edge Add-ons. We removed the companion site's public ZIP, version comparisons, download prompts and manual installation instructions. The site displays only the connected version. The package excludes development documentation and has no update_url, custom updater or remote executable code.
 
 1. Architecture & MV3 Compliance (No Remotely Hosted Code):
 - All executable JavaScript is bundled inside this extension package. There is NO eval(), NO new Function(), and NO remotely hosted code execution.
@@ -54,7 +57,7 @@ Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.0.1).
 
 3. How to Test:
 - Install the extension and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
-- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. The header badge shows "扩展已连接 v2.0.1 · 最新".
+- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. The header badge shows "扩展已连接 v2.0.2". You can also check https://ac.yslsy.top/settings#origin without signing in.
 - Click "打开原题网页" to verify the official OJ page embeds cleanly inside the panel.
 - Visit https://ac.yslsy.top/privacy/extension for the public privacy policy.
 ```

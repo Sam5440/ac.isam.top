@@ -2,7 +2,7 @@
 /**
  * 生成扩展图标、校验全平台与三端版本对齐，并打包：
  * - 默认模式（`npm run ext:pack`）：
- *   打包本地开发/手动安装版至 `public/downloads/ac-bridge-extension.zip`
+ *   打包本地开发版至 `dist/dev/ac-bridge-extension.zip`
  * - 商店上架模式（`npm run ext:pack:store` / `--store`）：
  *   生成符合 Microsoft Edge Add-ons 商店审核规范的生产包至
  *   `dist/edge-store/ac-bridge-edge-store-v<version>.zip`（同时生成 `logo-300x300.png`、`promo-440x280.png`）：
@@ -24,7 +24,7 @@ import { EXTENSION_VERSION } from '../extensions/ac-bridge/src/config.js';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const EXT_DIR = path.join(ROOT, 'extensions', 'ac-bridge');
 const ICON_DIR = path.join(EXT_DIR, 'icons');
-const OUT_ZIP = path.join(ROOT, 'public', 'downloads', 'ac-bridge-extension.zip');
+const OUT_ZIP = path.join(ROOT, 'dist', 'dev', 'ac-bridge-extension.zip');
 const STORE_OUT_DIR = path.join(ROOT, 'dist', 'edge-store');
 
 function crc32(buf) {
@@ -209,7 +209,7 @@ function validateParity() {
 function copyDirFiltered(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-    if (entry.name === '_metadata' || entry.name === '.DS_Store' || entry.name === 'EDGE_STORE_LISTING.md') continue;
+    if (entry.name === '_metadata' || entry.name === '.DS_Store' || /\.md$/i.test(entry.name)) continue;
     const s = path.join(src, entry.name);
     const d = path.join(dst, entry.name);
     if (entry.isDirectory()) copyDirFiltered(s, d);
@@ -221,6 +221,7 @@ function copyDirFiltered(src, dst) {
 export function auditStoreDirectory(dir) {
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
   if (manifest.manifest_version !== 3) throw new Error('商店包必须使用 manifest_version: 3');
+  if (Object.hasOwn(manifest, 'update_url')) throw new Error('Edge 商店包不得自行指定 update_url');
 
   const manifestRaw = JSON.stringify(manifest);
   if (/localhost|127\.0\.0\.1/i.test(manifestRaw)) {
@@ -240,8 +241,13 @@ export function auditStoreDirectory(dir) {
       const p = path.join(d, entry.name);
       if (entry.isDirectory()) {
         walk(p);
+      } else if (/\.(?:md|zip|crx)$/i.test(entry.name)) {
+        throw new Error(`商店包不得包含开发文档或安装包 (${path.relative(dir, p)})`);
       } else if (/\.(?:js|mjs|html)$/i.test(entry.name)) {
         const text = fs.readFileSync(p, 'utf8');
+        if (/ac-bridge[^\s"'`/]*\.(?:zip|crx)\b|(?:edge|chrome):\/\/extensions\b/i.test(text)) {
+          throw new Error(`商店包不得提供站外安装入口 (${path.relative(dir, p)})`);
+        }
         if (/\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(/i.test(text)) {
           throw new Error(`商店包检测到禁止的动态代码执行 (${path.relative(dir, p)})`);
         }

@@ -9,10 +9,18 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
+import { EDGE_STORE_URL, LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const EXT_DIR = path.resolve('extensions/ac-bridge');
+
+async function assertStoreOnly(container, connected) {
+  const store = container.getByRole('link', { name: '在 Edge 商店搜索' });
+  if (connected) assert.equal(await store.count(), 0);
+  else assert.equal(await store.getAttribute('href'), EDGE_STORE_URL);
+  assert.equal(await container.locator('a[download], a[href*=".zip"], [data-ext-update-banner]').count(), 0);
+  assert.doesNotMatch(await container.textContent(), /开发者模式|加载已解压|下载最新版|有更新|站点最新/);
+}
 
 async function testWithoutExtension() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
@@ -26,12 +34,10 @@ async function testWithoutExtension() {
     assert.equal(await panel.getAttribute('data-platform'), 'nowcoder');
     assert.equal(await panel.getAttribute('data-bridge-ready'), 'false');
 
-    // 未装扩展时应显示安装指引与下载按钮
-    await page.waitForTimeout(900);
-    const panelText = await panel.textContent();
-    assert.match(panelText, /下载扩展包/);
-    assert.match(panelText, /extensions\/ac-bridge/);
-    assert.match(panelText, /复制代码去原站提交/);
+    await assertStoreOnly(panel, false);
+    assert.match(await panel.textContent(), /复制代码去原站提交/);
+    const oldPackage = await page.request.get(`${BASE}/downloads/ac-bridge-extension.zip`);
+    assert.equal(oldPackage.status(), 404);
 
     // 需求：原题面板应位于「题目信息」下方，且「题目信息」宽屏双栏（题号+所属比赛一行，时间+内存一行），窄屏缩为一栏
     const layoutWide = await page.evaluate(() => {
@@ -82,30 +88,29 @@ async function testWithoutExtension() {
     );
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // 需求：网页应比较当前扩展版本与最新版本差异（模拟旧版 v1.0.0 READY 握手）
-    await page.evaluate(() => {
+    const connectPreviousVersion = () => page.evaluate(() => {
       window.postMessage(
         {
           ns: 'ac-bridge',
           v: 1,
           type: 'READY',
-          payload: { impl: 'extension', version: '1.0.0', caps: ['frame', 'submit'], platforms: ['nowcoder'], cookieCompat: true },
+          payload: { impl: 'extension', version: '2.0.0', caps: ['frame', 'submit'], platforms: ['nowcoder'], cookieCompat: false },
         },
         window.location.origin,
       );
     });
-    const updateBanner = panel.locator('[data-ext-update-banner="true"]');
-    await updateBanner.waitFor({ state: 'visible', timeout: 5000 });
-    assert.equal(await panel.getAttribute('data-bridge-version-status'), 'outdated');
-    const bannerText = await updateBanner.textContent();
-    assert.match(bannerText, /v1\.0\.0/);
-    assert.ok(bannerText.includes(`v${LATEST_EXTENSION_VERSION}`));
-    assert.match(bannerText, /v1\.2\.0/);
+    await connectPreviousVersion();
+    await panel.getByText('扩展已连接 v2.0.0').waitFor({ timeout: 5000 });
+    await assertStoreOnly(panel, true);
 
     // /settings#origin 映射到编程分区并显示全部五平台
     await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
     const sec = page.locator('#origin-embed');
     await sec.waitFor({ state: 'visible', timeout: 10000 });
+    await assertStoreOnly(sec, false);
+    await connectPreviousVersion();
+    await sec.getByText('已连接 AC 原站联动扩展 v2.0.0').waitFor({ timeout: 5000 });
+    await assertStoreOnly(sec, true);
     const secText = await sec.textContent();
     for (const label of ['AtCoder', 'Codeforces', 'CF Gym', '牛客竞赛', '洛谷']) {
       assert.ok(secText.includes(label), `设置页应列出平台 ${label}`);
@@ -165,7 +170,7 @@ async function testWithRealExtension() {
     );
     const panelText = await panel.textContent();
     assert.ok(panelText.includes(`扩展已连接 v${LATEST_EXTENSION_VERSION}`));
-    assert.equal(await panel.getAttribute('data-bridge-version-status'), 'current');
+    await assertStoreOnly(panel, true);
 
     // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe
     await page.waitForTimeout(1200);

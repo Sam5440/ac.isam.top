@@ -35,7 +35,7 @@ npm run index          # 只重建 data/index.json
 npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，幂等；加 --dry-run 只报告）
 npm run runtime        # 只下载浏览器编译器运行时
 npm run language-services # 按锁定依赖准备 clangd 与 BasedPyright，dev 和两种 build 均自动执行
-npm run ext:pack       # 校验全平台对齐并打包本地扩展至 public/downloads/ac-bridge-extension.zip
+npm run ext:pack       # 校验全平台对齐并打包本地开发版至 dist/dev/ac-bridge-extension.zip
 npm run ext:pack:store # 生成符合 Edge Add-ons 商店规范的生产包与图标/宣传图至 dist/edge-store/
 
 # 私有化平台（加密题面，见 §3.6b）
@@ -104,6 +104,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
    与 `lib/origin-bridge.mjs` 的 `LATEST_EXTENSION_VERSION` 必须保持一致（由 `scripts/pack-extension.mjs` 与
    `test/origin-bridge.test.mjs` 守卫）；`npm run ext:pack:store` 会剥离 `localhost` 权限、将 `STORE_BUILD` 置为 `true` 并审计零 `eval`/远程脚本；公开隐私政策位于 `/privacy/extension`。题目页与模拟赛题面页中
    `OriginPanel` 位于「题目信息」卡片下方，「题目信息」用 `@container` 自适应双栏。
+   按 Edge 政策 1.2.4，Edge 版仅由 Partner Center 和 Microsoft Edge 加载项商店分发更新。网站只显示已连接版本，禁止向 `public/` 放扩展包或在页面、教程、截图中引导站外更新。商店包不得含开发文档或 `update_url`。
 
 根布局 `app/layout.jsx` 的 `<head>` 有三样东西：`<meta name="ac-build">`、主题引导内联脚本
 `THEME_BOOTSTRAP`、**百度统计**。百度统计的脚本标签必须真的出现在 HTML 源码里（百度
@@ -909,7 +910,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
    - 在 `extensions/ac-bridge/src/config.js` 的 `PLATFORM_SPECS` 与 `DEFAULT_EXT_SETTINGS.cookiePlatforms` 注册新平台；
    - 在 `extensions/ac-bridge/src/adapters/` 新增适配器（`getLanguages` / `submit` / `pollVerdict`）并登记到 `adapters/index.js`；
    - 在 `extensions/ac-bridge/manifest.json`（`host_permissions` + `content_scripts[1].matches`）与 `extensions/ac-bridge/rules/frame-headers.json`（`requestDomains`）补齐域名；
-   - 运行 `npm run ext:pack` 重新打包 `public/downloads/ac-bridge-extension.zip`，并确认 `node --test test/origin-bridge.test.mjs` 的平台对齐守卫通过（遗漏任意一项都会导致 `npm test` 失败）。
+   - 运行 `npm run ext:pack` 检查开发包，`npm run ext:pack:store` 生成商店包，并确认 `node --test test/origin-bridge.test.mjs` 的平台对齐守卫通过。
 
 ### 改 Service Worker / 离线策略
 

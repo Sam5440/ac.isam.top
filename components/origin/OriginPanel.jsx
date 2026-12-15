@@ -9,7 +9,6 @@ import {
   ChevronUp,
   Clock,
   Copy,
-  Download,
   ExternalLink,
   FileCode2,
   Globe,
@@ -37,11 +36,9 @@ import {
   BRIDGE_TYPES,
   createBridgeMessage,
   describeCaptchaState,
-  describeExtensionVersionDiff,
-  EXTENSION_DOWNLOAD_PATH,
-  EXTENSION_LOCAL_DIR,
+  EDGE_STORE_URL,
+  installedVersionLabel,
   isBridgeMessage,
-  LATEST_EXTENSION_VERSION,
   normalizeCaptchaState,
   normalizeOriginEmbed,
   normalizeOriginVerdict,
@@ -250,7 +247,7 @@ export default function OriginPanel({
       const { type, id, payload } = event.data;
 
       if (type === BRIDGE_TYPES.READY) {
-        setBridge(payload || { impl: 'extension', version: '1.0.0' });
+        setBridge(payload || { impl: 'extension' });
         setProbeDone(true);
         return;
       }
@@ -661,11 +658,6 @@ export default function OriginPanel({
     window.open(urls.submitUrl || urls.statementUrl, '_blank', 'noopener,noreferrer');
   };
 
-  const versionDiff = useMemo(
-    () => (bridge ? describeExtensionVersionDiff(bridge.version, LATEST_EXTENSION_VERSION) : null),
-    [bridge],
-  );
-
   if (!cfg.enabled || !urls.statementUrl) return null;
 
   const iframeHeight = expanded ? Math.max(1080, customHeight || cfg.height) : customHeight || cfg.height;
@@ -677,7 +669,6 @@ export default function OriginPanel({
       data-platform={platform}
       data-problem-id={problemId}
       data-bridge-ready={bridge ? 'true' : 'false'}
-      data-bridge-version-status={versionDiff?.status || 'none'}
       data-frame-platform={framePlatform || ''}
       data-captcha-state={
         normalizeCaptchaState(captcha).present
@@ -699,29 +690,14 @@ export default function OriginPanel({
                 {urls.label}
               </Badge>
               {bridge ? (
-                versionDiff?.hasUpdate ? (
-                  <Badge
-                    data-ext-version-diff="outdated"
-                    title={versionDiff.detail}
-                    className="gap-1 border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                  >
-                    <AlertTriangle className="size-3" />
-                    扩展 {versionDiff.label}（有更新）
-                  </Badge>
-                ) : (
-                  <Badge
-                    data-ext-version-diff={versionDiff?.status || 'current'}
-                    title={versionDiff?.detail}
-                    className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                  >
-                    <CheckCircle2 className="size-3" />
-                    扩展已连接 {versionDiff?.label || `v${bridge.version || '1.0.0'}`}
-                  </Badge>
-                )
+                <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                  <CheckCircle2 className="size-3" />
+                  扩展已连接 {installedVersionLabel(bridge.version)}
+                </Badge>
               ) : probeDone ? (
                 <Badge variant="outline" className="text-muted-foreground gap-1">
                   <Puzzle className="size-3" />
-                  需安装本地扩展
+                  扩展未连接
                 </Badge>
               ) : (
                 <Badge variant="outline" className="text-muted-foreground gap-1">
@@ -915,38 +891,6 @@ export default function OriginPanel({
           </div>
         ) : null}
 
-        {versionDiff?.hasUpdate ? (
-          <div
-            role="status"
-            data-ext-update-banner="true"
-            className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-900 dark:text-amber-200"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2 font-medium">
-                <AlertTriangle className="size-3.5 shrink-0" />
-                <span>{versionDiff.detail}</span>
-              </div>
-              <a
-                href={EXTENSION_DOWNLOAD_PATH}
-                download="ac-bridge-extension.zip"
-                className="border-amber-600/30 bg-background text-foreground hover:bg-muted inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
-              >
-                <Download className="size-3.5" />
-                下载最新版 v{versionDiff.latest}
-              </a>
-            </div>
-            {versionDiff.changes.length > 0 ? (
-              <ul className="list-inside list-disc space-y-0.5 text-[11px] opacity-90">
-                {versionDiff.changes.map((item) => (
-                  <li key={item.version}>
-                    <span className="font-mono font-medium">v{item.version}</span>：{item.summary}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : null}
-
         {notice ? (
           <div
             role="status"
@@ -1037,10 +981,9 @@ export default function OriginPanel({
           <div className="space-y-4 p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="text-sm font-medium">安装「AC 题库 · 原站联动」浏览器扩展后，此处将直接内嵌 {urls.label} 完整原题网页</p>
+                <p className="text-sm font-medium">连接扩展后，可以在这里查看 {urls.label} 原题并提交代码</p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  由于原站响应头（X-Frame-Options / CSP）以及本站编译器跨域隔离（COEP / COOP），浏览器默认拦截跨站 iframe。
-                  安装本地扩展后，仅对本站发起的子框架放行响应头并自动同步登录态，不修改你直接访问原站的行为，且支持全平台一键提交。
+                  「AC 题库 · 原站内嵌与一键提交」上架后，请通过 Microsoft Edge 加载项商店安装。安装后刷新本页，后续更新由 Edge 自动管理。
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1053,19 +996,14 @@ export default function OriginPanel({
                   复制代码去原站提交
                 </Button>
                 <Button asChild size="sm">
-                  <a href={EXTENSION_DOWNLOAD_PATH} download="ac-bridge-extension.zip">
-                    <Download className="size-3.5" />
-                    下载扩展包 (.zip)
+                  <a href={EDGE_STORE_URL} target="_blank" rel="noreferrer">
+                    <ExternalLink className="size-3.5" />
+                    在 Edge 商店搜索
                   </a>
                 </Button>
               </div>
             </div>
 
-            <ol className="bg-muted/40 text-muted-foreground list-inside list-decimal space-y-1 rounded-lg border px-4 py-3 text-xs leading-relaxed">
-              <li>下载上方扩展包并解压（或直接使用仓库本地目录 <code className="text-foreground font-mono">{EXTENSION_LOCAL_DIR}</code>）。</li>
-              <li>在 Chrome / Edge 地址栏打开 <code className="text-foreground font-mono">chrome://extensions</code>，打开右上角「开发者模式」。</li>
-              <li>点击「加载已解压的扩展程序」，选择该文件夹后刷新本页即可看到完整原站网页与一键提交按钮。</li>
-            </ol>
           </div>
         )}
       </CardContent>

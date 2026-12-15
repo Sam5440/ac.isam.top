@@ -1632,11 +1632,11 @@
       id: 'extensions', label: 'extensions', path: 'extensions/', icon: 'puzzle', kind: '浏览器扩展',
       meta: '16 文件 · 1,364 行',
       tags: ['Manifest V3', 'Edge / Chrome', '白名单原语'],
-      desc: 'AC 题库原站联动扩展（ac-bridge，v2.0.0）。它只负责让内嵌原站网页可用、同步登录态、填入代码与提交，不包含任何 OJ 业务解析。',
+      desc: 'AC 题库原站联动扩展（ac-bridge）。它只负责让内嵌原站网页可用、同步登录态、填入代码与提交，不包含任何 OJ 业务解析。',
       notes: [
         '扩展包只有固定原语：FETCH、FILL_FRAME、FRAME_SNAPSHOT、SYNC_COOKIES、CONFIGURE_FRAME；平台规则变更只改网页端 lib/origin-adapters/。',
         'manifest.json、src/config.js 与 lib/origin-bridge.mjs 的 LATEST_EXTENSION_VERSION 三端版本必须一致。',
-        '打包：npm run ext:pack 输出 public/downloads/ac-bridge-extension.zip；ext:pack:store 生成商店合规包到 dist/edge-store/。',
+        'npm run ext:pack 输出本地开发包至 dist/dev/。ext:pack:store 生成送审包到 dist/edge-store/。Edge 版仅通过商店更新。',
         '绝不执行远程代码、绝不自动绕过验证码；CF Gym 与 CF 共用域名，按 /gym/ 路径区分。'
       ],
       files: [
@@ -1704,14 +1704,13 @@
     {
       id: 'docs', label: 'docs · public', path: 'docs/ + public/', icon: 'book', kind: '文档与资源',
       meta: '26 + 34 文件',
-      tags: ['GUIDE', '截图', 'WASM', '扩展包'],
-      desc: '用户教程与静态资源。docs/GUIDE.md 与 lib/guide-docs.js 是同一份教程的两个出口；public 放编译器 worker、图标与扩展下载包。',
+      tags: ['GUIDE', '截图', 'WASM'],
+      desc: '用户教程与静态资源。docs/GUIDE.md 与 lib/guide-docs.js 是同一份教程的两个出口，public 放编译器 worker、图标与教程截图。',
       notes: ['功能 / 布局变更必须同步两处教程，并重跑 scripts/capture-guide.mjs 核对截图。'],
       files: [
         ['docs/GUIDE.md', '用户教程源文档'],
         ['docs/images/guide/（25 张）', '教程截图，与 public/images/guide 对应'],
         ['public/compiler-js/', 'C++ / Python wasm worker 与 shared bridge'],
-        ['public/downloads/ac-bridge-extension.zip', '原站联动扩展安装包（npm run ext:pack 生成）'],
         ['public/icons/', 'PWA 图标（192 / 512 / maskable / apple-touch）'],
         ['public/images/guide/', '站内教程图片副本']
       ]
@@ -2001,9 +2000,8 @@
     ['docs/images/', '文档资源', '文档用图片。', [['guide/', '教程截图']]],
     ['docs/images/guide/', '文档资源', '25+ 张教程截图，与 public/images/guide 保持对应。', [['*.png', '分步骤界面截图']]],
 
-    ['public/', '静态资源', 'Next 静态资源根目录：编译器 worker、扩展安装包、PWA 图标与教程图。', [['compiler-js/', 'wasm worker'], ['downloads/', '扩展包'], ['icons/', 'PWA 图标'], ['images/', '图片']]],
+    ['public/', '静态资源', 'Next 静态资源根目录：编译器 worker、PWA 图标与教程图。', [['compiler-js/', 'wasm worker'], ['icons/', 'PWA 图标'], ['images/', '图片']]],
     ['public/compiler-js/', '静态资源', 'C++ / Python wasm worker 与 shared bridge，随站点同源加载。', [['bridge.js', '运行桥'], ['cpp-worker.js / py-worker.js', '编译器 worker'], ['shared.js', '共享逻辑']]],
-    ['public/downloads/', '静态资源', '浏览器扩展安装包下载目录。', [['ac-bridge-extension.zip', 'npm run ext:pack 生成']]],
     ['public/icons/', '静态资源', 'PWA 图标。', [['icon-192.png / icon-512.png', '标准图标'], ['maskable-512.png', '自适应图标'], ['apple-touch-icon.png', 'iOS 图标']]],
     ['public/images/', '静态资源', '站内图片资源。', [['guide/', '教程截图副本']]],
     ['public/images/guide/', '静态资源', '站内教程图片，与 docs/images/guide 对应。', [['*.png', '教程截图']]],

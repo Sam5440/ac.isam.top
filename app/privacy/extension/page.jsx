@@ -61,25 +61,26 @@ export default function ExtensionPrivacyPage() {
             <CardTitle className="text-xl">隐私政策 / Privacy Policy</CardTitle>
           </div>
           <CardDescription>
-            AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-10
+            AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-15
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 text-sm leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-base font-semibold">1. 零数据收集承诺 / Zero Data Collection</h2>
+            <h2 className="text-base font-semibold">1. 数据用途 / Data Use</h2>
             <p className="text-muted-foreground">
-              本浏览器扩展<strong>不收集、不存储、不出售、也不向任何第三方服务器上传</strong>你的个人身份信息、浏览历史、OJ
-              登录凭据（Cookie/Token）或你编写的任何源代码。所有网络请求仅在你的浏览器本地直接与目标 OJ 官网通信。
+              扩展不向开发者服务器上传你的浏览历史、登录凭据或源代码。你选择填码时，代码会写入目标平台的编辑器。提交时，浏览器会将代码发送给该平台评测。原站请求可使用你在该平台的登录状态。扩展在浏览器内将响应交给题库页面处理。
             </p>
             <p className="text-muted-foreground text-xs">
-              This extension does <strong>not</strong> collect, store remotely, sell, or transmit personal data, browsing history,
-              session cookies, or user source code to any developer or third-party server. All OJ requests are sent directly from
-              your browser to the official OJ websites using your existing local session.
+              The extension does not upload browsing history, login credentials or source code to the developer’s servers.
+              Filling code places it in the selected judge’s editor. Submitting sends it to that judge for evaluation.
+              Requests can use your existing session. The AC Archive page processes responses in your browser.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-base font-semibold">2. 架构与安全边界 / Architecture &amp; Security</h2>
+            <p>Edge 商店版仅通过 Microsoft Edge 加载项商店安装和更新。本站不提供扩展安装包。</p>
+            <p className="text-muted-foreground text-xs">The Edge edition is distributed and updated exclusively through Microsoft Edge Add-ons.</p>
             <p className="text-muted-foreground">
               扩展采用 Manifest V3「薄原语」架构，全部可执行代码均打包于扩展安装包内，<strong>不包含任何远程托管代码（Remotely Hosted Code）</strong>，
               不使用 <code className="font-mono">eval</code> 或动态脚本注入。扩展仅响应来自{' '}
