@@ -45,6 +45,10 @@
       .split(/[\n,\s]+/)
       .map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
       .filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
+    if (customDomains.some((domain) => /(^|\.)deepseek\.com$/.test(domain))) {
+      msgEl.textContent = 'DeepSeek 只支持确认后附加 TXT，不能添加为自定义 OJ。';
+      return;
+    }
 
     // 为用户新增的自定义 OJ 域名通过浏览器原生弹窗申请 optional_host_permissions
     if (customDomains.length > 0 && chrome.permissions?.request) {

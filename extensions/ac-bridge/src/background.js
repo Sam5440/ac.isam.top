@@ -26,6 +26,7 @@ import {
 } from './config.js';
 import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
 import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-response.js';
+import { handleDeepSeek, removeDeepSeekTab } from './deepseek.js';
 
 const CUSTOM_CS_ID = 'ac-bridge-custom-origin';
 
@@ -61,6 +62,7 @@ function registerOriginFrame(tabId, frameId, info) {
 }
 
 chrome.tabs?.onRemoved?.addListener((tabId) => {
+  removeDeepSeekTab(tabId).catch(() => {});
   cancelTabFetches(tabId);
   tabFrames.delete(tabId);
   tabCompactPref.delete(tabId);
@@ -499,7 +501,7 @@ async function handleSiteBridgeRequest(msg, sender) {
         impl: 'extension',
         architecture: 'thin-primitives',
         version: EXTENSION_VERSION,
-        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt'],
+        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt', 'DEEPSEEK_TXT'],
         platforms: Object.keys(PLATFORM_SPECS),
         customDomains: settings.customDomains,
         cookieCompat: settings.cookieCompat,
@@ -551,6 +553,11 @@ async function handleSiteBridgeRequest(msg, sender) {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return false;
+
+  if (msg.channel === 'ac-deepseek') {
+    handleDeepSeek(msg, sender).then(sendResponse).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
 
   if (msg.channel === 'ac-bridge-prompt') {
     openPreferencePopup(sender, msg.manual === true)

@@ -29,8 +29,13 @@ const PERMISSIONS = [
   },
   {
     name: 'storage',
-    zh: '扩展用 chrome.storage.local 在本机保存登录兼容、平台、提醒偏好和自定义域名。chrome.storage.session 仅记录本次浏览器会话是否已显示提醒。',
-    en: 'chrome.storage.local keeps login compatibility, platform, reminder and domain preferences on this device. chrome.storage.session remembers whether the prompt was shown in this browser session.',
+    zh: '扩展用 chrome.storage.local 在本机保存登录兼容、平台、提醒偏好和自定义域名。chrome.storage.session 临时记录本次浏览器会话是否已显示提醒，以及题库与 DeepSeek 的窗口关联标识，不保存附件或对话正文。',
+    en: 'chrome.storage.local keeps login compatibility, platform, reminder and domain preferences on this device. chrome.storage.session holds the prompt flag and temporary DeepSeek window associations, not attachments or messages.',
+  },
+  {
+    name: 'content_scripts · chat.deepseek.com',
+    zh: '仅在题库关联的窗口中协助发送 TXT。不会读取 DeepSeek 的登录凭据、同步 Cookie、代理网页 API 或修改其防嵌入策略。普通访问不会启用附件功能。',
+    en: 'Helps attach TXT files only in a window linked from AC Archive. No DeepSeek login credentials, cookie sync, private API forwarding or framing changes. Inactive on ordinary visits.',
   },
   {
     name: 'host_permissions / optional_host_permissions',
@@ -61,7 +66,7 @@ export default function ExtensionPrivacyPage() {
             <CardTitle className="text-xl">隐私政策 / Privacy Policy</CardTitle>
           </div>
           <CardDescription>
-            AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-15
+            AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-16
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 text-sm leading-relaxed">
@@ -74,6 +79,12 @@ export default function ExtensionPrivacyPage() {
               The extension does not upload browsing history, login credentials or source code to the developer’s servers.
               Filling code places it in the selected judge’s editor. Submitting sends it to that judge for evaluation.
               Requests can use your existing session. The AC Archive page processes responses in your browser.
+            </p>
+            <p className="text-muted-foreground">
+              从题库打开 DeepSeek 并点击发送或按回车后，扩展向题库请求本次选中的题目上下文。仅在你确认后，才将这些内容（可能包括题面、代码、样例和报错）作为 TXT 交给 DeepSeek 网页上传。即使消息未发出，附件也可能已上传。请先核对内容与目标对话。处理与保存遵循 DeepSeek 的隐私政策。题库可在本机按题目记录对话路径作为书签，不同步 DeepSeek 聊天正文。
+            </p>
+            <p className="text-muted-foreground text-xs">
+              When you press Send or Enter in a linked DeepSeek window, the extension requests selected problem context from AC Archive. Only after your confirmation is a TXT file (potentially including code, statements, samples and errors) handed to DeepSeek for upload. Upload may precede message delivery. Review the destination and content first. DeepSeek’s privacy policy applies. AC Archive can bookmark the conversation path locally without syncing chat messages.
             </p>
           </section>
 

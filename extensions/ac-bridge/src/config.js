@@ -8,7 +8,7 @@
  *   所有构建的 Cookie SameSite 兼容均默认关闭，需用户在扩展弹窗确认后开启。
  */
 
-export const EXTENSION_VERSION = '2.0.3';
+export const EXTENSION_VERSION = '2.1.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;
@@ -106,6 +106,7 @@ export function isAllowedOriginRequestUrl(url, customDomains = []) {
     const u = new URL(String(url));
     if (u.protocol !== 'https:') return false;
     const host = u.hostname.toLowerCase();
+    if (host === 'deepseek.com' || host.endsWith('.deepseek.com')) return false;
     for (const spec of Object.values(PLATFORM_SPECS)) {
       if (spec.domains.some((d) => host === d || host.endsWith(`.${d}`))) {
         return true;
@@ -144,6 +145,13 @@ export function platformByHostname(hostname, url = '') {
   return null;
 }
 
+function customJudgeDomains(domains) {
+  if (!Array.isArray(domains)) return [];
+  return [...new Set(domains.map((value) => String(value).trim().toLowerCase()))].filter(
+    (host) => /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(host) && !/(^|\.)deepseek\.com$/.test(host),
+  );
+}
+
 export async function loadExtSettings() {
   try {
     const stored = await chrome.storage.local.get('acBridgeSettings');
@@ -154,9 +162,7 @@ export async function loadExtSettings() {
         ...DEFAULT_EXT_SETTINGS.cookiePlatforms,
         ...(raw.cookiePlatforms || {}),
       },
-      customDomains: Array.isArray(raw.customDomains)
-        ? raw.customDomains.map((d) => String(d).trim().toLowerCase()).filter(Boolean)
-        : [],
+      customDomains: customJudgeDomains(raw.customDomains),
     };
   } catch {
     return {
@@ -177,7 +183,7 @@ export async function saveExtSettings(patch) {
       ...(patch.cookiePlatforms || {}),
     },
     customDomains: Array.isArray(patch.customDomains)
-      ? [...new Set(patch.customDomains.map((d) => String(d).trim().toLowerCase()).filter(Boolean))]
+      ? customJudgeDomains(patch.customDomains)
       : prev.customDomains,
   };
   await chrome.storage.local.set({ acBridgeSettings: next });
