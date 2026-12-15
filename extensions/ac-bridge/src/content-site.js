@@ -9,6 +9,25 @@
   const NS = 'ac-bridge';
   const VERSION = 1;
 
+  document.addEventListener('click', async (event) => {
+    if (!event.isTrusted || window !== window.top || !document.hasFocus()) return;
+    const button = event.target.closest?.('#origin-embed-panel button[data-login-prompt]');
+    if (!button || button.disabled) return;
+    const manual = button.dataset.loginPrompt === 'manual';
+    try {
+      const result = await chrome.runtime.sendMessage({ channel: 'ac-bridge-prompt', manual });
+      if (result?.ok) {
+        if (manual && result.skipped) announceReady();
+        return;
+      }
+    } catch {}
+    if (manual) postToPage('PROMPT_UNAVAILABLE', {});
+  }, true);
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.acBridgeSettings) announceReady();
+  });
+
   function postToPage(type, payload, id) {
     const msg = { ns: NS, v: VERSION, type, payload };
     if (id !== undefined && id !== null) msg.id = String(id);

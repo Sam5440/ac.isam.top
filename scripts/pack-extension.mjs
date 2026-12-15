@@ -7,7 +7,7 @@
  *   生成符合 Microsoft Edge Add-ons 商店审核规范的生产包至
  *   `dist/edge-store/ac-bridge-edge-store-v<version>.zip`（同时生成 `logo-300x300.png`、`promo-440x280.png`）：
  *   1) 移除 localhost / 127.0.0.1 权限与规则；
- *   2) 将 `src/config.js` 的 `STORE_BUILD` 置为 `true`（Cookie 兼容默认关闭，由用户按需手动开启）；
+ *   2) 将 `src/config.js` 的 `STORE_BUILD` 置为 `true`（Cookie 兼容默认关闭，须由用户在扩展弹窗确认开启）；
  *   3) 运行 MV3 商店合规扫描（禁 eval / new Function / 远程 script / localhost 残留）。
  */
 import { execFileSync } from 'node:child_process';
@@ -234,6 +234,9 @@ export function auditStoreDirectory(dir) {
   const cfgRaw = fs.readFileSync(path.join(dir, 'src', 'config.js'), 'utf8');
   if (!/export const STORE_BUILD = true;/.test(cfgRaw)) {
     throw new Error('商店包 src/config.js 的 STORE_BUILD 必须为 true');
+  }
+  if (!/cookieCompat:\s*false/.test(cfgRaw)) {
+    throw new Error('商店包 Cookie SameSite 兼容必须默认关闭');
   }
 
   const walk = (d) => {

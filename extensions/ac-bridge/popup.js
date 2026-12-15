@@ -1,6 +1,9 @@
 (() => {
   const verEl = document.getElementById('ver');
-  const toggleEl = document.getElementById('cookieToggle');
+  const allow = document.getElementById('allow');
+  const disable = document.getElementById('disable');
+  const later = document.getElementById('later');
+  const mute = document.getElementById('mute');
   const platformsEl = document.getElementById('platforms');
   const syncBtn = document.getElementById('syncBtn');
   const optBtn = document.getElementById('optBtn');
@@ -10,28 +13,60 @@
     statusEl.textContent = text;
   }
 
+  function showPreference(enabled) {
+    document.getElementById('heading').textContent = enabled ? '原站登录兼容已开启' : '启用原站登录兼容？';
+    document.getElementById('enabled').hidden = !enabled;
+    document.getElementById('consent').hidden = enabled;
+    syncBtn.hidden = !enabled;
+  }
+
+  chrome.storage.local.get('hideLoginPrompt').then(({ hideLoginPrompt }) => {
+    mute.checked = Boolean(hideLoginPrompt);
+  });
+  mute.addEventListener('change', async () => {
+    try {
+      await chrome.storage.local.set({ hideLoginPrompt: mute.checked });
+    } catch {
+      mute.checked = !mute.checked;
+      setStatus('无法保存提醒偏好，请重试。');
+    }
+  });
+  later.addEventListener('click', () => window.close());
+
   chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'GET_STATE' }, (res) => {
-    if (!res?.ok) return;
+    if (!res?.ok) return setStatus('无法读取设置，请重新打开扩展。');
     verEl.textContent = `v${res.version}`;
-    toggleEl.checked = Boolean(res.settings?.cookieCompat);
+    showPreference(res.settings?.cookieCompat);
     platformsEl.innerHTML = '';
     for (const p of res.platforms || []) {
+      if (res.settings?.cookiePlatforms?.[p.id] === false) continue;
       const span = document.createElement('span');
       span.className = 'chip';
       span.textContent = p.label;
       platformsEl.appendChild(span);
     }
+    if (!platformsEl.childElementCount) {
+      allow.disabled = true;
+      setStatus('请先在详细设置中选择平台。');
+    }
   });
 
-  toggleEl.addEventListener('change', () => {
-    const enabled = toggleEl.checked;
+  function savePreference(enabled) {
+    allow.disabled = disable.disabled = later.disabled = true;
+    setStatus('正在保存…');
     chrome.runtime.sendMessage(
       { channel: 'ac-bridge-ui', type: 'SAVE_SETTINGS', patch: { cookieCompat: enabled } },
       (res) => {
-        setStatus(res?.ok ? (enabled ? '已开启 Cookie 兼容并同步' : '已关闭 Cookie 兼容') : res?.error || '保存失败');
+        allow.disabled = disable.disabled = later.disabled = false;
+        if (res?.settings) showPreference(res.settings.cookieCompat);
+        if (!res?.ok) return setStatus(res?.error || '保存失败，请重新检查设置');
+        if (enabled) window.close();
+        else setStatus('已停止后续同步');
       },
     );
-  });
+  }
+  allow.addEventListener('click', () => savePreference(true));
+  disable.addEventListener('click', () => savePreference(false));
 
   syncBtn.addEventListener('click', () => {
     setStatus('正在同步全平台登录态…');

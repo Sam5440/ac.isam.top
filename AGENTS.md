@@ -105,6 +105,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
    `test/origin-bridge.test.mjs` 守卫）；`npm run ext:pack:store` 会剥离 `localhost` 权限、将 `STORE_BUILD` 置为 `true` 并审计零 `eval`/远程脚本；公开隐私政策位于 `/privacy/extension`。题目页与模拟赛题面页中
    `OriginPanel` 位于「题目信息」卡片下方，「题目信息」用 `@container` 自适应双栏。
    按 Edge 政策 1.2.4，Edge 版仅由 Partner Center 和 Microsoft Edge 加载项商店分发更新。网站只显示已连接版本，禁止向 `public/` 放扩展包或在页面、教程、截图中引导站外更新。商店包不得含开发文档或 `update_url`。
+   登录兼容默认关闭。题目页的 `data-login-prompt` 只用于真实点击后由扩展打开浏览器托管的弹窗。仅扩展弹窗和选项页可保存设置，网页消息不能代替用户确认。`chrome.storage.session` 记录本次提示，`chrome.storage.local` 保存不再提醒偏好。
 
 根布局 `app/layout.jsx` 的 `<head>` 有三样东西：`<meta name="ac-build">`、主题引导内联脚本
 `THEME_BOOTSTRAP`、**百度统计**。百度统计的脚本标签必须真的出现在 HTML 源码里（百度

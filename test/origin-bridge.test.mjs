@@ -29,6 +29,7 @@ import {
 } from '../lib/origin-bridge.mjs';
 import { WEB_ADAPTERS, createBridgeFetch } from '../lib/origin-adapters/index.mjs';
 import {
+  DEFAULT_EXT_SETTINGS,
   EXTENSION_VERSION,
   isAllowedOriginRequestUrl,
   PLATFORM_SPECS,
@@ -120,18 +121,25 @@ test('只显示已连接版本，安装入口只指向 Edge 商店', () => {
   assert.equal(fs.existsSync(path.join(ROOT, 'public/downloads/ac-bridge-extension.zip')), false);
 });
 
+test('Cookie SameSite 兼容在开发版和商店版都默认关闭', () => {
+  assert.equal(DEFAULT_EXT_SETTINGS.cookieCompat, false);
+});
+
 test('Edge 商店审核拦截外部更新地址、开发文档和安装入口', (context) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-store-'));
   context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.mkdirSync(path.join(dir, 'src'));
   fs.mkdirSync(path.join(dir, 'rules'));
-  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true;');
+  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: false };');
   fs.writeFileSync(path.join(dir, 'rules/frame-headers.json'), '[]');
   const manifestPath = path.join(dir, 'manifest.json');
   fs.writeFileSync(manifestPath, JSON.stringify({ manifest_version: 3, update_url: 'https://example.org/update' }));
   assert.throws(() => auditStoreDirectory(dir), /update_url/);
   fs.writeFileSync(manifestPath, JSON.stringify({ manifest_version: 3 }));
   assert.doesNotThrow(() => auditStoreDirectory(dir));
+  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: true };');
+  assert.throws(() => auditStoreDirectory(dir), /Cookie SameSite 兼容必须默认关闭/);
+  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: false };');
   for (const [name, content] of [['README.md', ''], ['old.zip', ''], ['popup.html', '/downloads/ac-bridge-extension.zip'], ['options.js', 'edge://extensions']]) {
     const file = path.join(dir, name);
     fs.writeFileSync(file, content);

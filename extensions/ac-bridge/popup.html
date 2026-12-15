@@ -29,7 +29,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      width: 320px;
+      width: 360px;
       padding: 14px;
       background: var(--bg);
       color: var(--fg);
@@ -57,6 +57,12 @@
       background: var(--bg);
     }
     .actions { display: flex; gap: 8px; }
+    .consent { margin-top: 12px; }
+    .consent p { margin: 8px 0; font-size: 12px; }
+    .consent a { color: var(--fg); }
+    .consent .actions { margin-top: 12px; }
+    .consent label { display: flex; align-items: center; gap: 4px; }
+    button:disabled { opacity: .55; cursor: default; }
     button {
       flex: 1;
       cursor: pointer;
@@ -80,19 +86,29 @@
   </div>
 
   <div class="card">
-    <label class="row">
-      <span><strong>Cookie SameSite 兼容</strong></span>
-      <input type="checkbox" id="cookieToggle" />
-    </label>
-    <div class="hint">允许已授权 OJ 会话 Cookie 在 ac.yslsy.top 内嵌页中保持登录态。</div>
+    <strong id="heading">原站登录兼容</strong>
+    <div class="hint">Cookie SameSite 兼容 · 适用平台</div>
     <div class="chips" id="platforms"></div>
+    <section class="consent" id="consent" hidden>
+      <p>为在题库内嵌页保持登录，扩展会放宽以上平台的会话 Cookie 跨站限制。这也可能影响其他网站发起的请求。</p>
+      <p>扩展在本机处理，不向题库上传 Cookie。可随时关闭后续同步，已更改的属性不会自动还原。<a href="https://ac.yslsy.top/privacy/extension" target="_blank" rel="noreferrer">隐私政策</a></p>
+      <label><input type="checkbox" id="mute" /> 不再自动提醒</label>
+      <div class="actions">
+        <button id="later">暂不开启</button>
+        <button class="primary" id="allow">同意并开启</button>
+      </div>
+    </section>
+    <div class="consent" id="enabled" hidden>
+      <p>关闭将停止后续同步，已更改的属性不会自动还原。</p>
+      <button id="disable">关闭登录兼容</button>
+    </div>
   </div>
 
   <div class="actions">
-    <button class="primary" id="syncBtn">同步登录态</button>
+    <button id="syncBtn" hidden>同步登录态</button>
     <button id="optBtn">详细设置</button>
   </div>
-  <div class="status" id="status"></div>
+  <div class="status" id="status" role="status"></div>
   <script src="popup.js"></script>
 </body>
 </html>

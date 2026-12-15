@@ -19,8 +19,8 @@ const PERMISSIONS = [
   },
   {
     name: 'cookies',
-    zh: '仅在你于扩展弹窗或选项页主动开启「Cookie SameSite 兼容同步」后，将已选 OJ 域名的会话 Cookie 标记为 SameSite=None; Secure，以维持内嵌页面登录态；绝不读取后外传或上报任何 Cookie。',
-    en: 'Only when explicitly enabled by the user in the extension popup/options, relaxes SameSite=None; Secure on selected OJ session cookies to preserve login state inside embedded frames. Cookies are never transmitted to any third-party server.',
+    zh: '登录兼容默认关闭。首次点击原站内嵌功能时，扩展可显示确认弹窗。仅当你在扩展弹窗选择「同意并开启」或在选项页主动开启后，扩展才会把所选平台的相关会话 Cookie 设为 SameSite=None; Secure，帮助内嵌页保持登录。跨站限制放宽也可能影响其他网站发起的请求。关闭会停止后续同步，已修改的属性不会自动还原。扩展不会将 Cookie 上传到题库。',
+    en: 'Off by default. First use of an embed control may open the extension popup. Only your explicit approval in the popup or options enables SameSite=None; Secure for relevant session cookies on selected judges. This may also affect requests from other sites. Turning it off stops future changes without reverting previous ones. The extension does not upload cookies to AC Archive.',
   },
   {
     name: 'scripting',
@@ -29,8 +29,8 @@ const PERMISSIONS = [
   },
   {
     name: 'storage',
-    zh: '仅在浏览器本地（chrome.storage.local）保存你的扩展偏好设置（Cookie 兼容开关与自定义 OJ 域名列表）。',
-    en: 'Stores user preferences (optional cookie compatibility toggles and custom OJ domains) strictly locally in chrome.storage.local.',
+    zh: '扩展用 chrome.storage.local 在本机保存登录兼容、平台、提醒偏好和自定义域名。chrome.storage.session 仅记录本次浏览器会话是否已显示提醒。',
+    en: 'chrome.storage.local keeps login compatibility, platform, reminder and domain preferences on this device. chrome.storage.session remembers whether the prompt was shown in this browser session.',
   },
   {
     name: 'host_permissions / optional_host_permissions',

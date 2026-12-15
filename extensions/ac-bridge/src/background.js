@@ -29,6 +29,28 @@ import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-respon
 
 const CUSTOM_CS_ID = 'ac-bridge-custom-origin';
 
+let openingPrompt = false;
+
+async function openPreferencePopup(sender, manual) {
+  if (sender.frameId !== 0 || !sender.tab?.active || !isAllowedSiteUrl(sender.url)) return { ok: false };
+  if (openingPrompt) return { ok: true, skipped: true };
+  openingPrompt = true;
+  try {
+    const settings = await loadExtSettings();
+    if (settings.cookieCompat) return { ok: true, skipped: true };
+    if (!manual) {
+      const { hideLoginPrompt } = await chrome.storage.local.get('hideLoginPrompt');
+      const { loginPromptShown } = await chrome.storage.session.get('loginPromptShown');
+      if (hideLoginPrompt || loginPromptShown) return { ok: true, skipped: true };
+    }
+    await chrome.action.openPopup({ windowId: sender.tab.windowId });
+    await chrome.storage.session.set({ loginPromptShown: true });
+    return { ok: true };
+  } finally {
+    openingPrompt = false;
+  }
+}
+
 const tabFrames = new Map(); // tabId -> Map<frameId, { platform, url, lastSnapSig, updatedAt }>
 const tabCompactPref = new Map(); // tabId -> boolean
 
@@ -477,7 +499,7 @@ async function handleSiteBridgeRequest(msg, sender) {
         impl: 'extension',
         architecture: 'thin-primitives',
         version: EXTENSION_VERSION,
-        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot'],
+        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt'],
         platforms: Object.keys(PLATFORM_SPECS),
         customDomains: settings.customDomains,
         cookieCompat: settings.cookieCompat,
@@ -529,6 +551,13 @@ async function handleSiteBridgeRequest(msg, sender) {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return false;
+
+  if (msg.channel === 'ac-bridge-prompt') {
+    openPreferencePopup(sender, msg.manual === true)
+      .then(sendResponse)
+      .catch(() => sendResponse({ ok: false }));
+    return true;
+  }
 
   // 1. 站点 content-site.js 转发来的桥请求
   if (msg.channel === 'ac-bridge-site') {
@@ -617,6 +646,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   // 3. Popup / Options 页面控制
   if (msg.channel === 'ac-bridge-ui') {
+    if (![chrome.runtime.getURL('popup.html'), chrome.runtime.getURL('options.html')].includes(sender.url)) {
+      sendResponse({ ok: false, error: '请在扩展界面中确认设置' });
+      return false;
+    }
     if (msg.type === 'GET_STATE') {
       loadExtSettings().then((settings) =>
         sendResponse({

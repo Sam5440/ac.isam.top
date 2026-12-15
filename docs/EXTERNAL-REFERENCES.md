@@ -211,7 +211,7 @@ api.minimax.chat
 | `extensions/ac-bridge/manifest.json` `optional_host_permissions` | `https://*/*`（用户授权自定义域名后启用，见 `src/background.js:446`） |
 | `extensions/ac-bridge/rules/frame-headers.json` `requestDomains` | 上述 5 个 OJ 域名；`initiatorDomains` = `ac.yslsy.top` / `localhost` / `127.0.0.1` |
 | 商店包（`npm run ext:pack:store`） | 剥离 localhost、`STORE_BUILD=true`、`dist/edge-store/` 产物上传 Partner Center |
-| 题目页、设置页的扩展搜索链接 | `microsoftedge.microsoft.com/addons/search/`，用户点击后打开 Edge 加载项商店，本站不分发扩展包 |
+| 题目页、设置页的扩展详情链接 | `https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk`，用户点击后打开 Edge 加载项商店，本站不分发扩展包 |
 
 扩展**不含任何远程代码/远程配置**，所有 OJ 解析逻辑在网页端 `lib/origin-adapters/`。
 

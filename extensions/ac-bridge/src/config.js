@@ -4,11 +4,11 @@
  *
  * 合规说明：
  * - 扩展自身不执行任何远程代码，仅提供固定、有限的能力原语（FETCH / FILL_FRAME / SNAPSHOT / COOKIES）；
- * - 生产商店包（`npm run ext:pack:store`）会自动将 STORE_BUILD 置为 true，
- *   移除 localhost 权限，并将 Cookie SameSite 兼容默认关闭（需用户主动开启）。
+ * - 生产商店包（`npm run ext:pack:store`）会自动将 STORE_BUILD 置为 true 并移除 localhost 权限；
+ *   所有构建的 Cookie SameSite 兼容均默认关闭，需用户在扩展弹窗确认后开启。
  */
 
-export const EXTENSION_VERSION = '2.0.2';
+export const EXTENSION_VERSION = '2.0.3';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;
@@ -67,7 +67,7 @@ export const PLATFORM_SPECS = {
 };
 
 export const DEFAULT_EXT_SETTINGS = {
-  cookieCompat: !STORE_BUILD,
+  cookieCompat: false,
   cookiePlatforms: {
     atcoder: true,
     codeforces: true,

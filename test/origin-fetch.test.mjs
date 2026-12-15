@@ -85,6 +85,7 @@ test('扩展报告设置部分同步失败，POST 响应过大只发一次且提
   context.mock.method(console, 'warn', () => {});
   globalThis.chrome = {
     runtime: {
+      getURL: (file) => `chrome-extension://mock/${file}`,
       onInstalled: { addListener() {} },
       onMessage: { addListener(callback) { handleMessage = callback; } },
     },
@@ -108,7 +109,8 @@ test('扩展报告设置部分同步失败，POST 响应过大只发一次且提
   };
   await import('../extensions/ac-bridge/src/background.js');
   const send = (message) => new Promise((resolve) => {
-    const sender = { url: 'https://ac.yslsy.top/', tab: { id: 4 } };
+    const url = message.channel === 'ac-bridge-ui' ? chrome.runtime.getURL('options.html') : 'https://ac.yslsy.top/';
+    const sender = { url, tab: { id: 4 } };
     assert.equal(handleMessage(message, sender, resolve), true);
   });
   const save = () => send({ channel: 'ac-bridge-ui', type: 'SAVE_SETTINGS', patch: { customDomains: ['mock.invalid'] } });

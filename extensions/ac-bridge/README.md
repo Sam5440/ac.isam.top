@@ -4,12 +4,13 @@
 
 ## 安装与更新
 
-Edge 版仅通过 Microsoft Edge 加载项商店安装和更新。上架后搜索「AC 题库 · 原站内嵌与一键提交」，核对发布者为「AC 题库」。安装后刷新题目页即可看到扩展连接状态和已安装的版本号。
+Edge 版仅通过 [Microsoft Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk) 安装和更新。安装后刷新题目页即可看到扩展连接状态和已安装的版本号。
 
 `npm run ext:pack` 的开发产物仅供本地测试，不随网站发布。提交到 Partner Center 时使用 `npm run ext:pack:store` 的产物，详见 [上架资料](EDGE_STORE_LISTING.md)。
 
 ## 权限说明
 
 - `declarativeNetRequest`：仅对由 `ac.yslsy.top`（与本地开发服务）发起的 `sub_frame` 请求移除阻止嵌入的响应头，**不修改你直接访问各 OJ 原站时的任何响应头**。
-- `cookies`：可选将已授权 OJ 域名的会话 Cookie 设为 `SameSite=None; Secure`，确保内嵌页保持登录态（可在扩展弹窗或选项页随时按平台开关）。
+- `cookies` 登录兼容默认关闭，开启后会放宽所选平台相关 Cookie 的跨站限制，也可能影响其他网站的请求。关闭停止后续同步，不自动还原既有改动。
+- `storage` 首次使用内嵌操作可唤起扩展弹窗，只有在扩展内确认才能开启。临时跳过记在 `storage.session`，长期偏好记在 `storage.local`。题目页「登录兼容设置」可再次唤起弹窗。
 - `scripting`：仅在点击「填码进原站」或页面级提交时向内嵌的 OJ 子帧写入编辑器代码。

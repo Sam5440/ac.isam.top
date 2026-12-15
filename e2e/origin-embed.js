@@ -15,7 +15,7 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const EXT_DIR = path.resolve('extensions/ac-bridge');
 
 async function assertStoreOnly(container, connected) {
-  const store = container.getByRole('link', { name: '在 Edge 商店搜索' });
+  const store = container.getByRole('link', { name: '在 Edge 商店查看' });
   if (connected) assert.equal(await store.count(), 0);
   else assert.equal(await store.getAttribute('href'), EDGE_STORE_URL);
   assert.equal(await container.locator('a[download], a[href*=".zip"], [data-ext-update-banner]').count(), 0);

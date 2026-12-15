@@ -246,6 +246,11 @@ export default function OriginPanel({
       if (event.source !== window || !isBridgeMessage(event.data)) return;
       const { type, id, payload } = event.data;
 
+      if (type === BRIDGE_TYPES.PROMPT_UNAVAILABLE) {
+        toast.info('浏览器无法自动打开提示。请点击工具栏中的「AC 题库 · 原站联动」查看登录兼容设置。');
+        return;
+      }
+
       if (type === BRIDGE_TYPES.READY) {
         setBridge(payload || { impl: 'extension' });
         setProbeDone(true);
@@ -618,10 +623,19 @@ export default function OriginPanel({
 
   const handleSyncCookies = async () => {
     if (!bridge) return;
+    if (bridge.cookieCompat === false) {
+      if (!bridge.caps?.includes('loginPrompt')) {
+        toast.info('请点击浏览器工具栏中的「AC 题库 · 原站联动」查看登录兼容设置。');
+      }
+      return;
+    }
     setSyncingCookies(true);
     try {
       const res = await sendRequest(BRIDGE_TYPES.SYNC_COOKIES, { platform });
-      if (res?.ok) {
+      if (res?.ok && res.data?.skipped) {
+        probeExtension();
+        toast.info('本次未同步，请检查扩展的登录兼容开关与所选平台。');
+      } else if (res?.ok) {
         toast.success(`已同步 ${urls.label} 登录 Cookie（处理 ${res.data?.updated ?? 0} 项），正在刷新内嵌页`);
         setFrameKey((k) => k + 1);
         fetchLanguages();
@@ -661,6 +675,9 @@ export default function OriginPanel({
   if (!cfg.enabled || !urls.statementUrl) return null;
 
   const iframeHeight = expanded ? Math.max(1080, customHeight || cfg.height) : customHeight || cfg.height;
+  const loginOff = bridge?.cookieCompat === false;
+  const loginPrompt = loginOff && bridge.caps?.includes('loginPrompt') ? 'first-use' : undefined;
+  const loginLabel = loginOff ? '登录兼容设置' : syncingCookies ? '同步中…' : '同步登录态';
 
   return (
     <Card
@@ -719,11 +736,13 @@ export default function OriginPanel({
                   size="sm"
                   variant="outline"
                   onClick={handleSyncCookies}
+                  data-login-prompt={loginPrompt && 'manual'}
                   disabled={syncingCookies}
-                  title="同步原站登录 Cookie（SameSite=None）并刷新内嵌网页"
+                  title={loginOff ? '查看可选的登录兼容设置' : '同步原站登录 Cookie 并刷新内嵌网页'}
+                  aria-label={loginLabel}
                 >
                   <KeyRound className="size-3.5" />
-                  <span className="hidden sm:inline">{syncingCookies ? '同步中…' : '同步登录态'}</span>
+                  <span className="hidden sm:inline">{loginLabel}</span>
                 </Button>
                 <Button
                   type="button"
@@ -734,6 +753,7 @@ export default function OriginPanel({
                     setFrameKey((k) => k + 1);
                   }}
                   title="刷新内嵌原站网页"
+                  data-login-prompt={loginPrompt}
                 >
                   <RefreshCw className="size-3.5" />
                 </Button>
@@ -776,6 +796,7 @@ export default function OriginPanel({
                 return (
                   <button
                     key={item.id}
+                    data-login-prompt={loginPrompt}
                     type="button"
                     onClick={() => {
                       setTab(item.id);
@@ -843,6 +864,7 @@ export default function OriginPanel({
                 size="sm"
                 variant="secondary"
                 onClick={handleFillFrame}
+                data-login-prompt={loginPrompt}
                 disabled={filling}
                 title="把代码自动填入下方原站内嵌网页的编辑器"
               >
@@ -857,6 +879,7 @@ export default function OriginPanel({
                   onClick={handleOneClickSubmit}
                   disabled={submitting}
                   data-origin-oneclick-submit="true"
+                  data-login-prompt={loginPrompt}
                 >
                   {submitting ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
                   {submitting ? '提交中…' : '一键提交'}
@@ -971,7 +994,7 @@ export default function OriginPanel({
                   遇到人机验证时面板会自动展开，并在标题处显示「待完成 / 已通过」。
                 </p>
               </div>
-              <Button type="button" size="sm" variant="outline" onClick={() => setLoaded(true)}>
+              <Button type="button" size="sm" variant="outline" onClick={() => setLoaded(true)} data-login-prompt={loginPrompt}>
                 <Globe className="size-3.5" />
                 打开原题网页
               </Button>
@@ -983,7 +1006,7 @@ export default function OriginPanel({
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="text-sm font-medium">连接扩展后，可以在这里查看 {urls.label} 原题并提交代码</p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  「AC 题库 · 原站内嵌与一键提交」上架后，请通过 Microsoft Edge 加载项商店安装。安装后刷新本页，后续更新由 Edge 自动管理。
+                  请通过 Microsoft Edge 加载项商店安装「AC 题库 · 原站内嵌与一键提交」。安装后刷新本页，后续更新由 Edge 自动管理。
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -998,7 +1021,7 @@ export default function OriginPanel({
                 <Button asChild size="sm">
                   <a href={EDGE_STORE_URL} target="_blank" rel="noreferrer">
                     <ExternalLink className="size-3.5" />
-                    在 Edge 商店搜索
+                    在 Edge 商店查看
                   </a>
                 </Button>
               </div>

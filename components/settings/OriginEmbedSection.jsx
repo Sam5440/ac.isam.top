@@ -82,7 +82,7 @@ export default function OriginEmbedSection() {
               <p className="text-muted-foreground text-[11px] leading-relaxed">
                 {bridge
                   ? `Cookie 兼容${bridge.cookieCompat ? '已开启' : '已关闭'}。Edge 商店版由浏览器自动更新。`
-                  : '扩展上架后，请通过 Microsoft Edge 加载项商店安装。安装后刷新本页。'}
+                  : '请通过 Microsoft Edge 加载项商店安装扩展。安装后刷新本页。'}
               </p>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function OriginEmbedSection() {
                 className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-90"
               >
                 <ExternalLink className="size-3.5" />
-                在 Edge 商店搜索
+                在 Edge 商店查看
               </a>
             )}
           </div>
