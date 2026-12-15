@@ -130,6 +130,11 @@ async function main() {
     else window.scrollTo(0, 900);
   });
   await shot(page, '06-problem-samples.png');
+  await page.getByRole('button', { name: '查看检验程序' }).click();
+  const checkerDialog = page.getByRole('dialog', { name: '检验程序源码' });
+  await checkerDialog.locator('.hljs-comment').first().waitFor();
+  await shot(page, '27-sample-checker.png');
+  await checkerDialog.getByRole('button', { name: '关闭检验程序' }).click();
 
   // 7. 题目页内嵌 IDE / 编译器分栏
   await page.evaluate(() => window.scrollTo(0, 0));

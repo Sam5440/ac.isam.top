@@ -43,8 +43,8 @@ import {
   X,
 } from "lucide-react";
 import { judgeCase, truncate } from "@/lib/compiler/diff";
-import { checkResults } from "@/lib/compiler/sample-checker.mjs";
-import { CheckerInfo, CheckerResult } from "@/components/compiler/SampleChecker";
+import { awaitingCheck, checkResults, isAlternative } from "@/lib/compiler/sample-checker.mjs";
+import { AlternativeVerdict, CheckerInfo, CheckerResult } from "@/components/compiler/SampleChecker";
 import { emit } from "@/lib/ide-bus";
 import { registerEditorSource } from "@/lib/editor-bridge";
 import {
@@ -418,7 +418,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
         e.key === "Escape" &&
         !e.defaultPrevented &&
         // 弹层（设置对话框 / 右键菜单 / 列表）自己处理 Esc，别顺带收起编译器
-        !(e.target instanceof Element && e.target.closest('[role="dialog"],[role="menu"],[role="listbox"]')) &&
+        !(e.target instanceof Element && e.target.closest('dialog,[role="dialog"],[role="menu"],[role="listbox"]')) &&
         !document
           .getElementById("compiler-panel")
           ?.contains(document.activeElement)
@@ -928,14 +928,14 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
             const c = caseOf(index, result);
             ranCases[index] = c;
             setCases((prev) => [...prev, c]);
-            appendConsole(`样例 ${index + 1}/${total}: ${c.verdict}（${c.elapsedMs}ms）\n`);
+            appendConsole(`样例 ${index + 1}/${total}: ${awaitingCheck(judge, c) ? '等待检验' : c.verdict}（${c.elapsedMs}ms）\n`);
           },
         });
         if (!task.current()) return;
         const all = res.results.map((r, i) => caseOf(i, r));
         all.forEach((c, i) => (ranCases[i] = c));
         setCases(all);
-        await checkResults(judge, samples, all, task.checks.signal, setCases, res.truncated);
+        const checked = await checkResults(judge, samples, all, task.checks.signal, setCases, res.truncated);
         if (!task.current()) return;
         // 截断显式上浮(编译-02):旧实现 truncated 被忽略,输出超限后
         // 判定失真且无任何提示
@@ -956,7 +956,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           appendConsole(`${lines.join("\n")}\n`);
         }
         appendConsole(`\n${t?.cacheHit ? "复用编译产物" : "编译一次"}，运行 ${res.results.length} 个样例完成。\n`);
-        emitRunFinished(ranCases.filter(Boolean));
+        emitRunFinished(checked);
       } else {
         for (let i = 0; i < samples.length; i++) {
           if (!task.current()) return;
@@ -1010,12 +1010,12 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
           ranCases[i] = c;
           setCases((prev) => [...prev, c]);
           appendConsole(
-            `样例 ${i + 1}/${samples.length}: ${c.verdict}${c.elapsedMs != null ? `（${c.elapsedMs}ms）` : ""}\n`,
+            `样例 ${i + 1}/${samples.length}: ${awaitingCheck(judge, c) ? '等待检验' : c.verdict}${c.elapsedMs != null ? `（${c.elapsedMs}ms）` : ""}\n`,
           );
         }
-        await checkResults(judge, samples, ranCases, task.checks.signal, setCases);
+        const checked = await checkResults(judge, samples, ranCases, task.checks.signal, setCases);
         if (!task.current()) return;
-        emitRunFinished(ranCases.filter(Boolean));
+        emitRunFinished(checked);
       }
     } catch (exn) {
       if (!task.current()) return;
@@ -1604,7 +1604,6 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
 
                 {/* 对拍结果 */}
                 <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
-                  <CheckerInfo judge={judge} />
                   {cases.length > 0 && (
                     <p className="text-xs text-muted-foreground">
                       通过 {passCount}/{cases.length}
@@ -1632,7 +1631,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                       open={c.verdict !== "AC"}
                     >
                       <summary className="flex cursor-pointer items-center gap-2 px-2.5 py-1.5">
-                        <Badge
+                        {isAlternative(c) ? <AlternativeVerdict /> : busy && awaitingCheck(judge, c) ? <span>检验中</span> : <Badge
                           variant="outline"
                           className={`border-transparent px-1.5 font-mono text-[10px] text-white ${
                             c.verdict === "AC"
@@ -1643,7 +1642,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                           }`}
                         >
                           {c.verdict}
-                        </Badge>
+                        </Badge>}
                         <span>样例 {c.index + 1}</span>
                         {c.index >= defaultSamples.length &&
                           samplesCustomized && (
@@ -1656,7 +1655,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                             {c.elapsedMs}ms
                           </span>
                         )}
-                        {c.diff && (
+                        {c.diff && !isAlternative(c) && !(busy && awaitingCheck(judge, c)) && (
                           <span className="truncate text-muted-foreground">
                             第 {c.diff.line} 行不符：期望「
                             {truncate(c.diff.expected, 40)}」实际「
@@ -1674,7 +1673,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                         <SampleIO
                           label="实际输出"
                           text={c.actual}
-                          bad={c.verdict !== "AC"}
+                          bad={c.verdict !== "AC" && !(busy && awaitingCheck(judge, c))}
                         />
                       </div>
                     </details>
@@ -1686,6 +1685,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
                       该题暂无样例数据，可在上方「样例管理」添加自定义样例。
                     </p>
                   )}
+                  <CheckerInfo judge={judge} />
                 </div>
 
                 {/* 编译 / 运行日志（含耗时明细与逐例进度） */}

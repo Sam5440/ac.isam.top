@@ -1230,9 +1230,9 @@ export default function IdePage({
           const all = res.results.map((r, i) => ({ index: i, ...mapCppResult(samples[i], r) }));
           all.forEach((c, i) => (ranCases[i] = c));
           setCases((previous) => generation === sampleRunGenerationRef.current ? all : previous);
-          await checkResults(problem?.judge, samples, all, signal, setCases, res.truncated);
+          const checked = await checkResults(problem?.judge, samples, all, signal, setCases, res.truncated);
           if (!isCurrent()) return;
-          emitRunFinished(ranCases.filter(Boolean));
+          emitRunFinished(checked);
         } else {
           for (let i = 0; i < samples.length; i++) {
             if (!isCurrent()) return;
@@ -1267,9 +1267,9 @@ export default function IdePage({
             ranCases[i] = c;
             setCases((previous) => generation === sampleRunGenerationRef.current ? [...previous, c] : previous);
           }
-          await checkResults(problem?.judge, samples, ranCases, signal, setCases);
+          const checked = await checkResults(problem?.judge, samples, ranCases, signal, setCases);
           if (!isCurrent()) return;
-          emitRunFinished(ranCases.filter(Boolean));
+          emitRunFinished(checked);
         }
       } catch (exn) {
         if (!isCurrent()) return;

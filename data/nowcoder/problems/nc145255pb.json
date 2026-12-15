@@ -24,6 +24,6 @@
   "judge": {
     "type": "program",
     "fingerprint": "a5db0943435467920b659a90",
-    "source": "function check(input, expected, actual) {\n  const target = Number(input);\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== 3 || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  const parts = tokens.map(Number);\n  if (parts.reduce((sum, value) => sum + value, 0) !== target) return false;\n  return parts.every(value => {\n    if (value < 4 || value > 1000000000) return false;\n    for (let factor = 2; factor * factor <= value; factor++) {\n      if (value % factor === 0) return true;\n    }\n    return false;\n  });\n}"
+    "source": "function check(input, expected, actual) {\n  // 输入只有目标和。按空白读取三个十进制整数，合数允许重复，顺序不限。\n  const target = Number(input);\n  const tokens = actual.match(/\\S+/g) || [];\n  if (tokens.length !== 3) return `需要输出 3 个合数，实际有 ${tokens.length} 项。`;\n  let sum = 0;\n  for (let index = 0; index < 3; index++) {\n    if (!/^\\+?\\d+$/.test(tokens[index])) return `第 ${index + 1} 项应为十进制正整数。`;\n    const value = Number(tokens[index]);\n    // 最小的合数是 4，三个正整数中的任意一个都不能超过目标和（至多 10^9）。\n    if (value < 4 || value > target) return `第 ${index + 1} 项超出范围，合数至少为 4 且不能超过目标和 ${target}。`;\n    // 合数必有不超过平方根的非平凡因子。包含等号才能识别质数的平方。\n    let factor = 2;\n    while (factor * factor <= value && value % factor !== 0) factor++;\n    if (factor * factor > value) return `第 ${index + 1} 项 ${value} 是质数，需要合数。`;\n    sum += value;\n  }\n  if (sum !== target) return `三个合数的和为 ${sum}，应为 ${target}。`;\n  return true;\n}"
   }
 }

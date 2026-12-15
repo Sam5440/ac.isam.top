@@ -136,6 +136,8 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 
 ### 3.2 服务端数据层
 
+- 非传统题的 `check(input, expected, actual)` 通过时返回 `true`，拒绝时返回 1–300 字的中文原因，源码包含中文注释。`JUDGE_SHOW_REASONS=0` 在构建时关闭原因显示。`checkedResult` 将检验通过的不同输出计为通过，同时保留 `textVerdict` 和原始差异用于展示。
+
 - 公开题的 `judge` 保存题型、原文与样例指纹和非传统题检查器源码。索引只带 `judgeType`。抓取后优先处理新题和变更题，主抓取还会重试最近 30 场，每轮默认最多 60 题，`JUDGE_LIMIT=0` 可关闭自动生成。检查器只在 QuickJS 中运行，浏览器端由独立 Worker 加载外置 WASM（单文件版的二进制转义可能被生产压缩破坏）。变更后在生产构建上跑 `node e2e/sample-checker.js`。
 
 - 公开题的切题条使用 `getContestNavigation`，从同一份摘要索引按平台与题号取数据，避免逐题读取整场题面。当前题的 `getProblemWithReuse` 结果也传给 `ProblemIde`，仅当平台和题号匹配时复用。

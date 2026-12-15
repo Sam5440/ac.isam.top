@@ -228,7 +228,7 @@ function ProblemIdeView({ contest = null, problem = null, problemData = null }) 
       }
       if (e.key !== "Escape" || e.defaultPrevented) return;
       // 快速打开 / 右键菜单 / 设置对话框等弹层自己处理 Esc，别顺带把 IDE 关掉
-      if (e.target instanceof Element && e.target.closest('[role="dialog"],[role="menu"],[role="listbox"]')) return;
+      if (e.target instanceof Element && e.target.closest('dialog,[role="dialog"],[role="menu"],[role="listbox"]')) return;
       const panel = panelRef.current;
       if (panel && !panel.contains(document.activeElement)) setOpenSaved(false);
     };

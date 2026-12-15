@@ -29,6 +29,6 @@
   "judge": {
     "type": "program",
     "fingerprint": "2d03f8893678c9a2657b19e3",
-    "source": "function check(input, expected, actual) {\n  const size = Number(input);\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== 2 * size || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  for (let index = 0; index < size; index++) {\n    const top = Number(tokens[index]);\n    const bottom = Number(tokens[index + size]);\n    if (Math.min(top, bottom) !== 2 * index || Math.max(top, bottom) !== 2 * index + 1) return false;\n  }\n  return true;\n}"
+    "source": "function check(input, expected, actual) {\n  // 输入为每条小路的竹简数 n。按空白读取两行编号，前 n 项和后 n 项分别对应两条路。\n  const size = Number(input);\n  const tokens = actual.match(/\\S+/g) || [];\n  if (tokens.length !== 2 * size) return `两条路各需 ${size} 个编号，合计 ${2 * size} 个，实际有 ${tokens.length} 项。`;\n  // 异或为 1 的一对编号仅最低位不同，恰为 2k 和 2k+1。每个编号恰好用一次，\n  // 且两条路都严格递增，所以这些对必须按 k 从 0 到 n-1 排列，列内可以交换。\n  for (let index = 0; index < size; index++) {\n    if (!/^\\+?\\d+$/.test(tokens[index])) return `第一条路第 ${index + 1} 个编号须为非负整数。`;\n    if (!/^\\+?\\d+$/.test(tokens[index + size])) return `第二条路第 ${index + 1} 个编号须为非负整数。`;\n    const top = Number(tokens[index]);\n    const bottom = Number(tokens[index + size]);\n    // 比较较小值和较大值，同时排除重复与越界。n = 1 时只需检查 0 和 1。\n    if (Math.min(top, bottom) !== 2 * index || Math.max(top, bottom) !== 2 * index + 1) {\n      return `第 ${index + 1} 列应分别放 ${2 * index} 和 ${2 * index + 1}（可交换），才能满足递增、编号不重复且异或为 1。`;\n    }\n  }\n  return true;\n}"
   }
 }

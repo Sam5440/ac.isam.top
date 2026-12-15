@@ -29,6 +29,6 @@
   "judge": {
     "type": "special",
     "fingerprint": "cdbf08e41feb4fb50af19d8e",
-    "source": "function check(input, expected, actual) {\n  const answers = expected.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  const cases = Number(input.match(/^\\s*(\\d+)(?=\\s|$)/)?.[1]);\n  return cases > 0 && answers.length === cases && output.length === cases &&\n    output.every((word, index) => /^(yes|no)$/i.test(word) && word.toLowerCase() === answers[index].toLowerCase());\n}"
+    "source": "function check(input, expected, actual) {\n  // 每组只需回答先手能否获胜。读取输入首项的组数，具体结论以官方样例为准。\n  // 按空白拆分，忽略行尾空格和空行，但每组必须恰好提供一个答案。\n  const answers = expected.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  const cases = Number(input.match(/^\\s*(\\d+)(?=\\s|$)/)?.[1]);\n  if (!(cases > 0) || answers.length !== cases) return '输入首项的组数无效，或与参考答案数量不符。';\n  if (output.length < cases) return `第 ${output.length + 1} 组缺少YES 或 NO，共需 ${cases} 组。`;\n  if (output.length > cases) return `第 ${cases} 组之后多输出了 ${output.length - cases} 项，每组只能输出一个YES 或 NO。`;\n  // 仅允许完整的 YES 和 NO，逐组忽略字母大小写，不能交换答案顺序。\n  for (const [index, word] of output.entries()) {\n    if (!/^(yes|no)$/i.test(word)) return `第 ${index + 1} 组应输出 YES 或 NO，不能包含其他字符。`;\n    if (word.toLowerCase() !== answers[index].toLowerCase()) {\n      return `第 ${index + 1} 组应为 ${answers[index].toUpperCase()}，实际为 ${word}。`;\n    }\n  }\n  return true;\n}"
   }
 }

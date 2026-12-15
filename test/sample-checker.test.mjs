@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { checkSample } from '../lib/compiler/checker-vm.mjs';
+import { checkSample, checkSampleDetailed } from '../lib/compiler/checker-vm.mjs';
+import { checkedResult, isAlternative } from '../lib/compiler/sample-checker.mjs';
 import { validateJudge } from '../scripts/lib/judges.mjs';
 import { judgeFingerprint, loadProblem } from '../scripts/lib/store.mjs';
 
@@ -22,13 +23,32 @@ test('抓取自检拒绝无效题型、恒定结果与多余输出，样例说�
   const fingerprint = judgeFingerprint(problem);
   await assert.rejects(validateJudge(problem, { type: 'other' }), /题型/);
   await assert.rejects(validateJudge(problem, { type: 'special', source: checker('return true;') }), /额外输出/);
-  await assert.rejects(validateJudge(problem, { type: 'program', source: checker('return false;') }), /标准样例/);
+  await assert.rejects(validateJudge(problem, { type: 'program', source: checker('return false;') }), /必须说明原因/);
+  await assert.rejects(validateJudge(problem, { type: 'program', source: checker('return actual === expected || "答案错误";') }), /具体/);
+  await assert.rejects(validateJudge(problem, { type: 'program', source: checker('return actual === expected || "必须输出一个整数";') }), /注释/);
   await assert.rejects(validateJudge({}, { type: 'program', source: checker('return true;') }), /空输出/);
   assert.deepEqual(await validateJudge(problem, { type: 'traditional' }), { type: 'traditional', fingerprint });
   problem.samples[0].noteZh = '说明';
   assert.equal(judgeFingerprint(problem), fingerprint);
   problem.samples[0].output = '3';
   assert.notEqual(judgeFingerprint(problem), fingerprint);
+});
+
+test('检验接受的不同输出计入通过并保留文本差异，失败展示具体原因', async () => {
+  const result = { verdict: 'WA', actual: 'agminopr', expected: 'pirnogma' };
+  const accepted = checkedResult(result, { status: '通过' });
+  assert.equal(accepted.verdict, 'AC');
+  assert.ok(isAlternative(accepted));
+  assert.equal(result.verdict, 'WA');
+  assert.equal(isAlternative(checkedResult({ verdict: 'AC' }, { status: '通过' })), false);
+  for (const status of ['检验失败', '跳过', '检验超时']) assert.equal(checkedResult(result, { status }).verdict, 'WA');
+  const problem = loadProblem('atcoder', 'abc488_b');
+  const rejection = await checkSampleDetailed(problem.judge.source, 'programming', result.expected, 'agminopra');
+  assert.equal(rejection.passed, false);
+  assert.match(rejection.reason, /重复|长度/);
+  const failed = checkedResult(result, { status: '未通过', reason: rejection.reason });
+  assert.equal(failed.verdict, 'WA');
+  assert.equal(failed.checkerReason, rejection.reason);
 });
 
 test('真实检查器接受不同的合法答案，拒绝错误答案和非法数字', async () => {

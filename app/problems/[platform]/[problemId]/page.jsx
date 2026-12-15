@@ -5,6 +5,7 @@ import { cache } from 'react';
 
 import { DifficultyBadge, PlatformBadge } from '@/components/Badges';
 import JudgeBadge from '@/components/JudgeBadge';
+import { JudgeMeta } from '@/components/compiler/SampleChecker';
 import AiFab from '@/components/chat/AiFab';
 import CopyProblemButton from '@/components/CopyProblemButton';
 import SamplesSection from '@/components/SamplesSection';
@@ -266,6 +267,7 @@ export default async function ProblemPage({ params }) {
                   </MetaItem>
                 </div>
               ) : null}
+              <JudgeMeta judge={prob.judge} />
             </CardContent>
           </Card>
 

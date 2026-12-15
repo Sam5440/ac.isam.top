@@ -79,7 +79,11 @@ export default function CopyBox({ label, text, tone = 'blue', plainCode = false 
           </Button>
         </div>
       </div>
-      {plainCode ? <pre className="max-h-64 overflow-auto p-2 font-mono text-xs"><code>{text}</code></pre> : <MathPre text={text} raw={raw} />}
+      {plainCode ? (
+        <pre key={text} data-lang="javascript" className="code-block checker-source max-h-[55dvh] overflow-auto p-3 font-mono text-xs leading-5 tabular-nums">
+          <code className="hljs">{text}</code>
+        </pre>
+      ) : <MathPre text={text} raw={raw} />}
     </div>
   );
 }

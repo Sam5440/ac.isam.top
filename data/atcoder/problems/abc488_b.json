@@ -38,6 +38,6 @@
   "judge": {
     "type": "special",
     "fingerprint": "f9d17ab6186510354ccb957a",
-    "source": "function check(input, expected, actual) {\n  const required = new Set(input.trim());\n  const answer = actual.trim();\n  return /^[a-z]+$/.test(answer) && answer.length === required.size &&\n    [...answer].every(letter => required.delete(letter));\n}"
+    "source": "function check(input, expected, actual) {\n  // 输入只有一个小写字符串。去重得到所需字母集合，输出顺序可以与样例不同。\n  const required = new Set(input.trim());\n  const answer = actual.trim();\n  if (!answer) return `输出为空，需要写出 ${required.size} 个不同的小写字母。`;\n  // 只忽略首尾空白。逐字符检查来源和唯一性，保留位置方便定位首个错误。\n  const seen = new Set();\n  for (let index = 0; index < answer.length; index++) {\n    const letter = answer[index];\n    if (!/[a-z]/.test(letter)) return `第 ${index + 1} 个字符不是小写英文字母，输出中间也不能有空白。`;\n    if (!required.has(letter)) return `第 ${index + 1} 个字母 ${letter} 没有在输入串中出现。`;\n    if (seen.has(letter)) return `第 ${index + 1} 个字母 ${letter} 重复出现，每种字母只能输出一次。`;\n    seen.add(letter);\n  }\n  // 所有输出字母都合法且互异后，再检查是否遗漏了输入中的字母。\n  const missing = [...required].filter(letter => !seen.has(letter));\n  if (missing.length) return `输出长度应为 ${required.size}，还缺少字母 ${missing.join('、')}。`;\n  return true;\n}"
   }
 }

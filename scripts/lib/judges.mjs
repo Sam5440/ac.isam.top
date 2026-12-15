@@ -1,5 +1,5 @@
 import { getAllContests } from '../../lib/contest-data.mjs';
-import { checkSample } from '../../lib/compiler/checker-vm.mjs';
+import { checkSampleDetailed } from '../../lib/compiler/checker-vm.mjs';
 import { normalizeJudgeType } from '../../lib/judge-types.mjs';
 import { generateJudge, llmConfig } from './llm.mjs';
 import { judgeFingerprint, loadProblem, pendingJudges, saveProblem } from './store.mjs';
@@ -10,6 +10,14 @@ export function recentJudgeEntries(count) {
     (problems ?? []).map(id => ({ platform, id })));
 }
 
+async function validateRejection(source, input, output, actual, message) {
+  const { passed, reason } = await checkSampleDetailed(source, input, output, actual);
+  if (passed) throw new Error(message);
+  if (!/[\u4e00-\u9fff]/.test(reason) || /^(?:答案错误|错误|失败|不正确|未通过|输出错误|不符合要求)[。！!]*$/.test(reason)) {
+    throw new Error('缺少具体的中文失败原因');
+  }
+}
+
 export async function validateJudge(problem, candidate) {
   const type = normalizeJudgeType(candidate?.type);
   if (!type) throw new Error('题型无效');
@@ -17,11 +25,13 @@ export async function validateJudge(problem, candidate) {
   if (type === 'traditional') return { type, fingerprint };
   const source = typeof candidate.source === 'string' ? candidate.source.trim() : '';
   const samples = problem.samples ?? [];
-  if (!samples.length && await checkSample(source, '', '', '')) throw new Error('未拒绝空输出');
+  if (!samples.length) await validateRejection(source, '', '', '', '未拒绝空输出');
   for (const { input, output } of samples) {
-    if (!await checkSample(source, input, output, output)) throw new Error('未通过标准样例');
-    if (await checkSample(source, input, output, `${output}\n__EXTRA_TOKEN__`)) throw new Error('未拒绝额外输出');
+    if (!(await checkSampleDetailed(source, input, output, output)).passed) throw new Error('未通过标准样例');
+    await validateRejection(source, input, output, `${output}\n__EXTRA_TOKEN__`, '未拒绝额外输出');
+    if (output.trim()) await validateRejection(source, input, output, '', '未拒绝空输出');
   }
+  if (!/^\s*(?:\/\/|\/\*|\*)[^\n]*[\u4e00-\u9fff]/m.test(source)) throw new Error('缺少中文注释');
   return { type, fingerprint, source, ...(!samples.length && candidate.outputOnly === true ? { outputOnly: true } : {}) };
 }
 

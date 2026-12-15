@@ -25,6 +25,6 @@
   "judge": {
     "type": "special",
     "fingerprint": "128af5761365277965f9b12d",
-    "source": "function check(input, expected, actual) {\n  const reference = expected.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  if (!/^\\d+$/.test(output[0]) || Number(output[0]) !== reference.length - 1 || output.length !== reference.length) return false;\n  const remaining = new Set(reference.slice(1));\n  return output.slice(1).every(path => remaining.delete(path)) && remaining.size === 0;\n}"
+    "source": "function check(input, expected, actual) {\n  // 输入给出进程和打开的文件，直接使用参考输出中已确定的跨用户共享路径。\n  // 首项为路径数，其后按空白拆分路径。路径不含空格，比较时区分大小写，不改写斜杠或点号。\n  const reference = expected.match(/\\S+/g) || [];\n  const output = actual.match(/\\S+/g) || [];\n  if (!/^\\d+$/.test(output[0])) return '首项应为存在损坏风险的文件数，必须是非负整数。';\n  const count = Number(output[0]);\n  if (count !== reference.length - 1) return `存在损坏风险的文件应有 ${reference.length - 1} 个，首项数量不符。`;\n  if (output.length !== reference.length) return `首项声明了 ${count} 个文件，后面实际列出 ${output.length - 1} 个路径。`;\n  // 路径顺序任意，匹配后删除以防重复。若数量为零，只接受一个零值。\n  const remaining = new Set(reference.slice(1));\n  for (let index = 1; index < output.length; index++) {\n    const path = output[index];\n    if (remaining.delete(path)) continue;\n    if (output.indexOf(path, 1) < index) return `第 ${index} 个路径重复，每个文件只能列出一次。`;\n    return `第 ${index} 个路径不在跨用户共享的文件列表中，请检查拼写和大小写。`;\n  }\n  if (remaining.size) return `仍缺少 ${remaining.size} 个存在风险的文件路径。`;\n  return true;\n}"
   }
 }

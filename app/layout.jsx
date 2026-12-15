@@ -101,6 +101,7 @@ export default function RootLayout({ children }) {
         {/* 本页 HTML 的构建号：错误边界据此判断「页面是否旧版缓存」并自愈
             （app/error.jsx），取值与 X-AC-Build 响应头同源（lib/build-id.mjs）。 */}
         <meta name="ac-build" content={BUILD_ID} />
+        <meta name="ac-judge-reasons" content={/^(0|false|off)$/i.test(process.env.JUDGE_SHOW_REASONS?.trim()) ? 'off' : 'on'} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
         <script dangerouslySetInnerHTML={{ __html: MONACO_CANCEL_GUARD }} />
         {/* 百度统计：脚本标签直接出现在 HTML 里（百度「代码安装检查」抓的是源码），

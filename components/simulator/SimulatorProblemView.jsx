@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { ArrowLeft, Clock, ExternalLink, MemoryStick, Tag } from 'lucide-react';
 import { DifficultyBadge, PlatformBadge } from '@/components/Badges';
 import JudgeBadge from '@/components/JudgeBadge';
+import { JudgeMeta } from '@/components/compiler/SampleChecker';
 import AiFab from '@/components/chat/AiFab';
 import CopyProblemButton from '@/components/CopyProblemButton';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
@@ -101,6 +102,7 @@ export default function SimulatorProblemView({ contestId }) {
                     </div>
                   </div>
                 ) : null}
+                <JudgeMeta key={entry.key} judge={problem.judge} />
               </CardContent>
             </Card>
             {problem.tags?.length > 0 && (

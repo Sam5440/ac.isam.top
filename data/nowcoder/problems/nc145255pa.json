@@ -24,6 +24,6 @@
   "judge": {
     "type": "program",
     "fingerprint": "68a78ca240ecfb12514d7da6",
-    "source": "function check(input, expected, actual) {\n  const [position, original] = input.trim().split(/\\s+/);\n  const answer = actual.trim();\n  if (!/^[ABCD]{3}$/.test(answer)) return false;\n  return [...answer].every((letter, index) => (letter !== original[index]) === (index + 1 === Number(position)));\n}"
+    "source": "function check(input, expected, actual) {\n  // 输入依次为唯一答错的题号和原答案。正确选项不唯一，无须匹配样例的选法。\n  const [position, original] = input.trim().split(/\\s+/);\n  const answer = actual.trim();\n  // 只忽略首尾空白，中间的空格也会破坏三字符格式。题号从 1 开始。\n  if (answer.length !== 3) return `应连续输出 3 个选项，实际长度为 ${answer.length}。`;\n  for (let index = 0; index < 3; index++) {\n    const number = index + 1;\n    if (!/[ABCD]/.test(answer[index])) return `第 ${number} 题只能填大写字母 A、B、C 或 D。`;\n    // 错题可换成另三个选项中的任意一个，其余两题必须保持原样。\n    if (number === Number(position)) {\n      if (answer[index] === original[index]) return `第 ${number} 题原答案 ${original[index]} 有误，必须改选。`;\n    } else if (answer[index] !== original[index]) {\n      return `第 ${number} 题原本正确，应保留 ${original[index]}。`;\n    }\n  }\n  return true;\n}"
   }
 }

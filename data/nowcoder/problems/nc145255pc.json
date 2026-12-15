@@ -28,6 +28,6 @@
   "judge": {
     "type": "program",
     "fingerprint": "8de42284c3bf024e00626b93",
-    "source": "function check(input, expected, actual) {\n  const tokens = actual.trim().split(/\\s+/);\n  if (tokens.length !== 3 || !tokens.every(token => /^\\+?\\d+$/.test(token))) return false;\n  const values = tokens.map(Number);\n  return values.every(value => value >= 1000 && value <= 9999) && new Set(values).size === 3 &&\n    values[0] * values[1] * values[2] % 1000 === Number(input);\n}"
+    "source": "function check(input, expected, actual) {\n  // 输入是指定的三位数。候选方案按空白拆分，须给出恰好三个数。\n  const target = Number(input);\n  const tokens = actual.match(/\\S+/g) || [];\n  if (tokens.length !== 3) return `需要输出 3 个四位正整数，实际有 ${tokens.length} 项。`;\n  const values = [];\n  for (let index = 0; index < 3; index++) {\n    if (!/^\\+?\\d+$/.test(tokens[index])) return `第 ${index + 1} 项应为十进制正整数。`;\n    const value = Number(tokens[index]);\n    // 按数值判断位数和重复，前导零或正号不会使相同的数变得不同。\n    if (value < 1000 || value > 9999) return `第 ${index + 1} 项必须在 1000 到 9999 之间。`;\n    const previous = values.indexOf(value);\n    if (previous >= 0) return `第 ${previous + 1} 项和第 ${index + 1} 项都是 ${value}，三项必须两两不同。`;\n    values.push(value);\n  }\n  // 乘积小于 10^12，可精确取模。只验证末三位，允许任意可行构造。\n  const suffix = values[0] * values[1] * values[2] % 1000;\n  if (suffix !== target) return `乘积末三位为 ${String(suffix).padStart(3, '0')}，应为 ${target}。`;\n  return true;\n}"
   }
 }

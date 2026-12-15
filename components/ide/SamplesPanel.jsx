@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import { Spinner } from "@/components/ui/LoadingOverlay";
 import DiffView from "@/components/ide/DiffView";
-import { CheckerInfo, CheckerResult } from "@/components/compiler/SampleChecker";
+import { AlternativeVerdict, CheckerInfo, CheckerResult } from "@/components/compiler/SampleChecker";
+import { awaitingCheck, isAlternative } from "@/lib/compiler/sample-checker.mjs";
 import JudgeBadge from "@/components/JudgeBadge";
 import { ActionButton, FileIcon, ViewHeader } from "@/components/ide/vsc";
 
@@ -222,7 +223,6 @@ export default function SamplesPanel({
 
       {/* 样例列表 */}
       <div className="min-h-0 flex-1 overflow-auto px-2 pb-2">
-        <CheckerInfo judge={judge} />
         {error && (
           <div role="alert" aria-label="样例运行错误" className="mb-2 rounded-md border px-2.5 py-2 text-[12px]" style={{ borderColor: "color-mix(in srgb, var(--vsc-error) 45%, var(--vsc-border))", color: "var(--vsc-error)" }}>
             <p>{error.message}</p>
@@ -246,6 +246,8 @@ export default function SamplesPanel({
             const r = results.find((x) => x.index === i);
             const open = !!expanded[i];
             const isRunning = running && (runningIdx === i || (runningIdx === -1 && !r));
+            const checking = isRunning && awaitingCheck(judge, r);
+            const alternative = isAlternative(r);
             return (
               <li key={i} className="rounded-md border" style={{ borderColor: "var(--vsc-border)", background: "var(--vsc-editor)" }}>
                 <div
@@ -253,11 +255,12 @@ export default function SamplesPanel({
                   onClick={() => setExpanded((p) => ({ ...p, [i]: !p[i] }))}
                 >
                   {open ? <ChevronDown className="size-4 shrink-0 opacity-70" strokeWidth={1.5} /> : <ChevronRight className="size-4 shrink-0 opacity-70" strokeWidth={1.5} />}
-                  <VerdictIcon verdict={r?.verdict} running={isRunning} />
+                  {!alternative && <VerdictIcon verdict={r?.verdict} running={isRunning} />}
                   <span className="min-w-0 flex-1 truncate">
                     样例 {i + 1}
-                    {r?.verdict && <span className="ml-1.5 text-[11px] opacity-70">{VERDICT_LABEL[r.verdict] ?? r.verdict}</span>}
+                    {r?.verdict && !alternative && <span className="ml-1.5 text-[11px] opacity-70">{checking ? '检验中' : VERDICT_LABEL[r.verdict] ?? r.verdict}</span>}
                   </span>
+                  {alternative && <AlternativeVerdict />}
                   {r?.elapsedMs != null && <span className="text-[11px] tabular-nums opacity-60">{r.elapsedMs}ms</span>}
                   <span className="flex" onClick={(e) => e.stopPropagation()}>
                     <ActionButton icon={Play} title="运行此样例" onClick={() => onRunOne(i, cases)} />
@@ -269,7 +272,7 @@ export default function SamplesPanel({
                     {r?.note && <p className="text-[12px] text-[color:var(--vsc-error)]">{r.note}</p>}
                     <IoEdit label="输入" value={s.input} onChange={(v) => editCase(i, { input: v })} />
                     <IoEdit label="期望输出" value={s.output} onChange={(v) => editCase(i, { output: v })} />
-                    {r && r.verdict !== "AC" && <DiffView result={r} compact />}
+                    {r && r.verdict !== "AC" && !checking && <DiffView result={r} compact />}
                     {r?.verdict === "AC" && <IoEdit label="实际输出" value={r.actual ?? ""} readOnly />}
                   </div>
                 )}
@@ -288,6 +291,7 @@ export default function SamplesPanel({
             <Plus className="size-3.5" /> 新建样例
           </button>
         )}
+        <CheckerInfo judge={judge} />
       </div>
 
       {/* 汇总 */}
