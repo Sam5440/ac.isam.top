@@ -1,7 +1,9 @@
-import { CalendarDays, Clock, ExternalLink, MemoryStick, Tag } from 'lucide-react';
+import { CalendarDays, CircleAlert, Clock, ExternalLink, MemoryStick, Tag } from 'lucide-react';
 import Link from 'next/link';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { problemIssueUrl } from '@/lib/problem-issue.mjs';
 import { cn, formatDateTime } from '@/lib/utils';
 
 function MetaItem({ field, icon: Icon, label, className, children }) {
@@ -16,8 +18,9 @@ function MetaItem({ field, icon: Icon, label, className, children }) {
   );
 }
 
-export default function ProblemMetaCard({ problem, contestHref, contestTitle, startTime, children }) {
+export default function ProblemMetaCard({ problem, contestHref, contestTitle, startTime, issueHref, children }) {
   const appearance = formatDateTime(startTime);
+  const feedback = issueHref ?? problemIssueUrl(problem, startTime);
   return (
     <Card data-problem-meta-card="true" className="@container">
       <CardHeader className="pb-3">
@@ -57,6 +60,16 @@ export default function ProblemMetaCard({ problem, contestHref, contestTitle, st
         </MetaItem>
         {children}
       </CardContent>
+      {feedback && (
+        <CardFooter className="flex-wrap justify-between gap-2 border-t py-3">
+          <span className="text-muted-foreground text-xs">题目有误？</span>
+          <Button asChild variant="outline" size="sm">
+            <a href={feedback} target="_blank" rel="noopener noreferrer" title="在 GitHub 新标签页中填写问题描述并确认提交">
+              <CircleAlert />提交 Issue<ExternalLink className="size-3.5" />
+            </a>
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   );
 }

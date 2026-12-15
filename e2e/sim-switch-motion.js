@@ -64,6 +64,10 @@ async function checkSwitch(width) {
     await monaco.waitFor({ timeout: 90_000 });
     const appearance = page.locator('[data-meta-field="appearance"] time');
     assert.equal(await appearance.innerText(), '2021/04/29 22:35', '模拟赛题面应显示原比赛开始时间');
+    const feedback = page.getByRole('link', { name: '提交 Issue', exact: true });
+    const issueBody = async () => new URL(await feedback.getAttribute('href')).searchParams.get('body');
+    assert.match(await issueBody(), /\/problems\/codeforces\/1519B/);
+    assert.doesNotMatch(await issueBody(), /模拟赛切题回归|switch-motion|#data=/);
     const original = await page.evaluateHandle(() => window.__ysMonaco.editor);
     await editCode('int retained;');
     await panel.getByRole('button', { name: '收起编译器' }).click();
@@ -118,6 +122,7 @@ async function checkSwitch(width) {
     second.resolve();
     await sample.waitFor();
     assert.equal(await appearance.innerText(), '2016/03/12 20:00', '切题后应更新为新题的原赛时间');
+    assert.match(await issueBody(), /\/problems\/atcoder\/abc034_b/);
     await page.clock.runFor(600);
     assert.notEqual(await sample.inputValue(), 'first sample', '新题不能沿用旧题的自定义样例');
     const { continuous, frames } = await monitor.evaluate((stop) => stop());

@@ -140,6 +140,8 @@
 
 ## 4. 浏览器直接加载的外部资源（运行时）
 
+「提交 Issue」由 `lib/problem-issue.mjs` 生成 `https://github.com/Sam5440/ac.isam.top/issues/new` 链接，仅在用户点击后打开预填草稿。无需站点持有 GitHub 凭据，不自动发布。模拟赛使用公开原题地址，私有题只附不带密码的页面链接。
+
 | 资源 | 域名 | 触发条件 | 代码位置 | 失败表现 |
 | --- | --- | --- | --- | --- |
 | **Pyodide**（4 个版本线） | `cdn.jsdelivr.net/pyodide/v{314.0.7,0.29.3,0.27.7,0.26.4}/full/` | 用户运行 Python 且未下载运行时 | `lib/compiler/runtimes.js:21,27,33,39` | Python 编译不可用；Cache API 命中时离线可用 |
@@ -240,7 +242,7 @@ api.minimax.chat
 | `CF_HANDLE` / `CF_PASSWORD` | 受限 gym 登录兜底 | `scripts/lib/cf.mjs`、`fetch.yml`、`fetch-cf-gyms.yml` |
 | `CI_LOG_READ_TOKEN` | `/ci` 读旧作业日志的 fine-grained token（仅 Actions: Read） | `app/api/ci/jobs/[id]/log/route.js:8` |
 | `AI_PROXY_ALLOWED_HOSTS` | 追加 AI 转发白名单 | `lib/ai-proxy.mjs:36` |
-| `NEXT_PUBLIC_SITE_URL` | `metadataBase` | `app/layout.jsx:27` |
+| `NEXT_PUBLIC_SITE_URL` | `metadataBase` 和题目反馈中的站内链接 | `app/layout.jsx`、`lib/problem-issue.mjs` |
 | `VAULT_PASSWORD` | 私有化平台加密密码（**绝不入库**） | `scripts/private-vault.mjs` |
 | `RUNTIME_REPO` / `RUNTIME_COMMIT` | 覆盖运行时来源（默认钉死） | `scripts/fetch-runtime.mjs:24-25` |
 | `VERCEL_GIT_COMMIT_SHA` / `VERCEL_DEPLOYMENT_ID` | 构建号 | `lib/build-id.mjs:17` |

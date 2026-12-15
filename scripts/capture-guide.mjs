@@ -351,6 +351,7 @@ async function main() {
       await extPage.evaluate(() => {
         const meta = document.querySelector('[data-problem-meta-card="true"]');
         (meta || document.querySelector('#origin-embed-panel'))?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        window.scrollBy({ top: -72, behavior: 'instant' });
       });
       await shot(extPage, '26-problem-origin-embed.png', { wait: 800 });
     } finally {

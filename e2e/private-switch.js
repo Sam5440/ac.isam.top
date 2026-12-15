@@ -65,6 +65,10 @@ try {
     await page.locator('[data-problem-card]').getByText(`FixtureVaultStatement${index}`, { exact: true }).waitFor();
     await page.locator('main').getByText(`FixtureVaultInput${index}`, { exact: true }).waitFor();
     assert.equal(await page.locator('[data-meta-field="appearance"] time').innerText(), '2024/07/01 00:30');
+    const feedback = page.getByRole('link', { name: '提交 Issue', exact: true });
+    const issue = new URL(await feedback.getAttribute('href'));
+    assert.ok(issue.searchParams.get('body').includes(problemPath(index)));
+    assert.doesNotMatch(issue.search, /FixtureVault|fixture-vault-|#p=|2024-06-30/);
     await page.locator(`#compiler-panel [role="tab"][aria-selected="true"][title$="/${index}.cpp"]`).waitFor();
     await page.locator('#compiler-panel section[aria-label="题面"]').getByText(`FixtureVaultStatement${index}`, { exact: true }).waitFor();
     await page.waitForFunction((text) => window.__ysMonaco?.editor.getValue().includes(text), content);

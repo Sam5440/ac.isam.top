@@ -27,6 +27,7 @@ import useAutoUnlock from '@/components/private/useAutoUnlock';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { privateProblemIssueUrl } from '@/lib/problem-issue.mjs';
 import { pairSegments } from '@/lib/statement-segments';
 
 function problemHref(contestId, index) {
@@ -214,7 +215,13 @@ export default function PrivateProblemView({ contestId, entry, index }) {
         {prob.statementMd && <SamplesSection platform="private" samples={prob.samples} />}
       </div>
 
-      <ProblemMetaCard problem={prob} contestHref={contestHref} contestTitle={contestTitle} startTime={payload.startTime} />
+      <ProblemMetaCard
+        problem={prob}
+        contestHref={contestHref}
+        contestTitle={contestTitle}
+        startTime={payload.startTime}
+        issueHref={privateProblemIssueUrl(contestId, index)}
+      />
 
       <p className="text-muted-foreground px-1 text-[11px] leading-5">
         题面在本地解密自仓库密文；请勿向未获授权的人转发。密码与明文都不会上传到服务器。
