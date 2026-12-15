@@ -95,6 +95,8 @@ async function main() {
     await page.waitForTimeout(waitMs);
   };
 
+  if (process.env.GUIDE_ORIGIN_ONLY) return await captureOrigin(page, goto);
+
   // 1. 首页
   await goto('/', 1100);
   await shot(page, '01-home.png');
@@ -304,6 +306,28 @@ async function main() {
   await goto('/contests/luogu/368856', 1200);
   await shot(page, '25-luogu-contest.png');
 
+  await captureOrigin(page, goto);
+
+  const mobileCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+    serviceWorkers: 'block',
+  });
+  const mPage = await mobileCtx.newPage();
+  await mPage.goto(new URL('/', BASE).href, { waitUntil: 'domcontentloaded' });
+  await mPage.evaluate(() => document.fonts.ready);
+  await mPage.waitForTimeout(1000);
+  await shot(mPage, '22-mobile-home.png');
+  await mobileCtx.close();
+  await context.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+async function captureOrigin(page, goto) {
   // 26. 题目页底部原站完整网页内嵌与一键提交面板（加载本地扩展拍摄实景）
   const extDir = path.resolve('extensions/ac-bridge');
   if (fs.existsSync(path.join(extDir, 'manifest.json'))) {
@@ -333,8 +357,7 @@ async function main() {
       // 默认隐藏原题网页：截图前像用户一样点开，展示内嵌实景与「验证状态」徽章
       await extPage
         .locator('[data-origin-panel="true"]')
-        .getByRole('button', { name: /打开原题网页|一键提交/ })
-        .first()
+        .getByRole('button', { name: '打开原题网页', exact: true })
         .click()
         .catch(() => {});
       await extPage
@@ -363,25 +386,6 @@ async function main() {
     await shot(page, '26-problem-origin-embed.png');
   }
 
-  // 22. 移动端首页 (390x844)
-  const mobileCtx = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    hasTouch: true,
-    isMobile: true,
-    serviceWorkers: 'block',
-  });
-  const mPage = await mobileCtx.newPage();
-  await mPage.goto(new URL('/', BASE).href, { waitUntil: 'domcontentloaded' });
-  await mPage.evaluate(() => document.fonts.ready);
-  await mPage.waitForTimeout(1000);
-  await shot(mPage, '22-mobile-home.png');
-  await mobileCtx.close();
-
-  await context.close();
-} finally {
-  await browser.close();
-}
 }
 
 function printHelp() {

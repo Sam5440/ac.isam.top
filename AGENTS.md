@@ -91,7 +91,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 | `/private/vault/[file]` | 预渲染 | 私有化密文信封（AES-GCM，服务端不解密） | `lib/private-data.mjs` |
 | `/sw.js`、`/ac-build.json`、`/offline-manifest.json` | 预渲染 | PWA 基础设施 | — |
 
-**原站内嵌面板**（`components/origin/OriginPanel.jsx` + `extensions/ac-bridge/`）的四条硬约束
+**原站内嵌面板**（`components/origin/OriginPanel.jsx` + `extensions/ac-bridge/`）的五条硬约束
 （2026-12-08）：
 
 1. **默认不加载原站网页**：`DEFAULT_ORIGIN_EMBED.autoLoad = false`，只有用户点「一键提交」/
@@ -106,6 +106,8 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
    `OriginPanel` 位于「题目信息」卡片下方，「题目信息」用 `@container` 自适应双栏。
    按 Edge 政策 1.2.4，Edge 版仅由 Partner Center 和 Microsoft Edge 加载项商店分发更新。网站只显示已连接版本，禁止向 `public/` 放扩展包或在页面、教程、截图中引导站外更新。商店包不得含开发文档或 `update_url`。
    登录兼容默认关闭。题目页的 `data-login-prompt` 只用于真实点击后由扩展打开浏览器托管的弹窗。仅扩展弹窗和选项页可保存设置，网页消息不能代替用户确认。`chrome.storage.session` 记录本次提示，`chrome.storage.local` 保存不再提醒偏好。
+
+5. **提交与评测分离**：提交前核对目标题目，牛客需交叉检查比赛题单与题面标识。`FILL_FRAME` 必须传本题 `submitUrl`。仅可靠的原站编号可关联判题，未知结果禁止自动重投。`lib/origin-submissions.mjs` 按平台、题号、独立流水持久化到 `ac-origin-submission-v1:`（仅设备本地，不进设置导出，不存代码和认证信息）；刷新只续查本题待判记录。回归运行 `node e2e/origin-submissions.js` 和 `node e2e/origin-nowcoder.js`，均使用模拟回执。
 
 根布局 `app/layout.jsx` 的 `<head>` 有三样东西：`<meta name="ac-build">`、主题引导内联脚本
 `THEME_BOOTSTRAP`、**百度统计**。百度统计的脚本标签必须真的出现在 HTML 源码里（百度

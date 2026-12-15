@@ -23,7 +23,6 @@ import {
   Settings2,
   ShieldAlert,
   ShieldCheck,
-  XCircle,
 } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
@@ -41,25 +40,25 @@ import {
   isBridgeMessage,
   normalizeCaptchaState,
   normalizeOriginEmbed,
-  normalizeOriginVerdict,
-  pickPreferredLangOption,
+  preferredSubmissionLanguage,
 } from '@/lib/origin-bridge.mjs';
 import { classifyCaptchaState } from '@/lib/origin-adapters/captcha.mjs';
 import { createBridgeFetch, getWebAdapter } from '@/lib/origin-adapters/index.mjs';
 import { getOriginPlatform, resolveOriginUrls } from '@/lib/origin-platforms.mjs';
 import { platformOf } from '@/lib/platforms';
 import { toast } from '@/lib/toast';
-import { recordJudge } from '@/lib/view-history';
+import SubmissionTable from './SubmissionTable';
+import { sendRequest, useSubmissions } from './submission-client';
 
 const PROBE_GRACE_MS = 700;
-const REQUEST_TIMEOUT_MS = 25000;
 
 function readEditorSnapshot(platform, problemId, storageKey) {
-  const liveCode = getCurrentCode(`${platform}:${problemId}`);
-  const liveLang = getCurrentEditorLang();
+  const problemKey = `${platform}:${problemId}`;
+  const liveCode = getCurrentCode(problemKey, { requireMatch: true });
+  const liveLang = getCurrentEditorLang(problemKey);
   const cp = loadCpSettings();
   const siteLang = liveLang === 'python' || liveLang === 'cpp' ? liveLang : cp.defaultLang || 'cpp';
-  if (liveCode && liveCode.trim()) {
+  if (liveLang) {
     return { code: liveCode, siteLang, source: 'ide' };
   }
   const candidates = [storageKey, `${platform}:${problemId}`, problemId].filter(Boolean);
@@ -77,36 +76,6 @@ function readEditorSnapshot(platform, problemId, storageKey) {
     }
   }
   return { code: '', siteLang, source: 'empty' };
-}
-
-function VerdictBadge({ verdict }) {
-  if (!verdict) return null;
-  const norm = verdict.normalized || normalizeOriginVerdict(verdict.status);
-  if (norm === 'ac') {
-    return (
-      <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-        <CheckCircle2 className="size-3" />
-        {verdict.status || 'AC'}
-        {verdict.timeMs != null ? ` · ${verdict.timeMs}ms` : ''}
-        {verdict.memoryKb != null ? ` · ${Math.round(verdict.memoryKb)}KB` : ''}
-      </Badge>
-    );
-  }
-  if (norm === 'pending') {
-    return (
-      <Badge variant="secondary" className="gap-1">
-        <Loader2 className="size-3 animate-spin" />
-        {verdict.status || '评测中…'}
-      </Badge>
-    );
-  }
-  return (
-    <Badge className="gap-1 border-rose-500/30 bg-rose-500/15 text-rose-600 dark:text-rose-400">
-      <XCircle className="size-3" />
-      {verdict.status || '未通过'}
-      {verdict.timeMs != null ? ` · ${verdict.timeMs}ms` : ''}
-    </Badge>
-  );
 }
 
 /**
@@ -144,7 +113,11 @@ function CaptchaBadge({ captcha, onLocate }) {
   );
 }
 
-export default function OriginPanel({
+export default function OriginPanel(props) {
+  return <ProblemOriginPanel key={`${props.platform}:${props.problemId}`} {...props} />;
+}
+
+function ProblemOriginPanel({
   platform,
   problemId,
   contestId = null,
@@ -171,21 +144,19 @@ export default function OriginPanel({
 
   const [langs, setLangs] = useState([]);
   const [langsLoading, setLangsLoading] = useState(false);
-  const [selectedLangId, setSelectedLangId] = useState('');
+  const [editorLang, setEditorLang] = useState('cpp');
+  const [choice, setChoice] = useState(null);
   const [useManualCode, setUseManualCode] = useState(false);
   const [manualCode, setManualCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [filling, setFilling] = useState(false);
   const [syncingCookies, setSyncingCookies] = useState(false);
   const [notice, setNotice] = useState(null);
-  const [verdict, setVerdict] = useState(null);
   const [captcha, setCaptcha] = useState(null);
   const [framePlatform, setFramePlatform] = useState(null);
 
-  const pendingRef = useRef(new Map());
-  const pollTimerRef = useRef(null);
+  const languageRequest = useRef(0);
   const iframeRef = useRef(null);
-  const reqSeqRef = useRef(0);
 
   // 切题或默认标签设置变更时重置状态
   useEffect(() => {
@@ -195,36 +166,6 @@ export default function OriginPanel({
   useEffect(() => {
     setLoaded(Boolean(cfg.autoLoad));
   }, [cfg.autoLoad, platform, problemId]);
-
-  useEffect(() => {
-    setLangs([]);
-    setSelectedLangId('');
-    setNotice(null);
-    setVerdict(null);
-    setCaptcha(null);
-    setFramePlatform(null);
-    setFrameKey((k) => k + 1);
-    if (pollTimerRef.current) {
-      clearTimeout(pollTimerRef.current);
-      pollTimerRef.current = null;
-    }
-  }, [platform, problemId]);
-
-  const sendRequest = useCallback((type, payload = {}) => {
-    return new Promise((resolve, reject) => {
-      if (typeof window === 'undefined') return reject(new Error('非浏览器环境'));
-      const id = `req_${Date.now()}_${++reqSeqRef.current}`;
-      const timer = window.setTimeout(() => {
-        pendingRef.current.delete(id);
-        const submitting = type === BRIDGE_TYPES.SUBMIT || (type === BRIDGE_TYPES.FETCH && payload.method === 'POST');
-        reject(new Error(submitting
-          ? '扩展响应超时，提交结果未知。请先查看原站提交记录，避免重复提交。'
-          : '扩展响应超时，请确认扩展已启用后重试'));
-      }, REQUEST_TIMEOUT_MS);
-      pendingRef.current.set(id, { resolve, reject, timer });
-      window.postMessage(createBridgeMessage(type, payload, id), window.location.origin);
-    });
-  }, []);
 
   const probeExtension = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -238,13 +179,12 @@ export default function OriginPanel({
     );
   }, [platform, problemId, urls.statementUrl]);
 
-  // 监听扩展回传消息（READY / RESPONSE / VERDICT / FRAME_STATE）
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
     const onMessage = (event) => {
-      if (event.source !== window || !isBridgeMessage(event.data)) return;
-      const { type, id, payload } = event.data;
+      if (event.source !== window || event.origin !== window.location.origin || !isBridgeMessage(event.data)) return;
+      const { type, payload } = event.data;
 
       if (type === BRIDGE_TYPES.PROMPT_UNAVAILABLE) {
         toast.info('浏览器无法自动打开提示。请点击工具栏中的「AC 题库 · 原站联动」查看登录兼容设置。');
@@ -257,26 +197,8 @@ export default function OriginPanel({
         return;
       }
 
-      if (type === BRIDGE_TYPES.RESPONSE && id && pendingRef.current.has(id)) {
-        const entry = pendingRef.current.get(id);
-        pendingRef.current.delete(id);
-        window.clearTimeout(entry.timer);
-        entry.resolve(payload || {});
-        return;
-      }
-
-      if (type === BRIDGE_TYPES.VERDICT && payload) {
-        if (payload.platform && payload.platform !== platform) return;
-        if (payload.problemId && String(payload.problemId).toLowerCase() !== String(problemId).toLowerCase()) return;
-        const normalized = payload.normalized || normalizeOriginVerdict(payload.status);
-        setVerdict({ ...payload, normalized });
-        if (payload.final && (normalized === 'ac' || normalized === 'fail')) {
-          recordJudge(platform, problemId, normalized);
-        }
-        return;
-      }
-
       if (type === BRIDGE_TYPES.FRAME_STATE && payload) {
+        if (payload.platform && payload.platform !== platform) return;
         if (payload.platform) setFramePlatform(String(payload.platform));
         // 薄原语扩展 v2.0.0 上报原始 DOM 快照，由网页端实时判定验证状态；
         // 同时兼容旧版 v1.x 扩展直接上报的 payload.captcha。
@@ -319,14 +241,6 @@ export default function OriginPanel({
     return () => {
       window.removeEventListener('message', onMessage);
       window.clearTimeout(grace);
-      for (const entry of pendingRef.current.values()) {
-        window.clearTimeout(entry.timer);
-      }
-      pendingRef.current.clear();
-      if (pollTimerRef.current) {
-        clearTimeout(pollTimerRef.current);
-        pollTimerRef.current = null;
-      }
     };
   }, [platform, problemId, probeExtension]);
 
@@ -334,10 +248,19 @@ export default function OriginPanel({
     () => Boolean(Array.isArray(bridge?.caps) && bridge.caps.includes('fetch')),
     [bridge],
   );
+  const submissions = useSubmissions(platform, problemId, urls, Boolean(bridge && cfg.enabled), isThinBridge);
+
+  const languageFor = (siteLang) => {
+    if (choice && (useManualCode || choice.siteLang === siteLang)) {
+      return langs.find((option) => String(option.id) === choice.id) || null;
+    }
+    return preferredSubmissionLanguage(langs, platform, siteLang, cfg.langMap, originSpec?.langHints);
+  };
 
   // 扩展就绪后同步精简开关到 iframe，并拉取当前题目的语言列表
   const fetchLanguages = useCallback(async () => {
-    if (!bridge || !urls.submitUrl) return;
+    if (!bridge || !cfg.enabled || !urls.submitUrl) return;
+    const request = ++languageRequest.current;
     setLangsLoading(true);
     try {
       const reqPayload = {
@@ -352,13 +275,12 @@ export default function OriginPanel({
       const res = adapter
         ? await adapter.getLanguages(reqPayload, createBridgeFetch(sendRequest, platform))
         : await sendRequest(BRIDGE_TYPES.GET_LANGS, reqPayload);
+      if (request !== languageRequest.current) return;
       if (res?.ok && Array.isArray(res.data?.languages) && res.data.languages.length > 0) {
         const list = res.data.languages;
         setLangs(list);
         const snap = readEditorSnapshot(platform, problemId, storageKey);
-        const savedId = cfg.langMap?.[platform]?.[snap.siteLang] || null;
-        const picked = pickPreferredLangOption(list, snap.siteLang, savedId, originSpec?.langHints);
-        if (picked) setSelectedLangId(String(picked.id));
+        setEditorLang(snap.siteLang);
         if (res.data?.loggedIn === false) {
           setNotice({
             tone: 'warn',
@@ -381,9 +303,9 @@ export default function OriginPanel({
     } catch {
       // 静默容错：用户仍可直接在 iframe 中操作
     } finally {
-      setLangsLoading(false);
+      if (request === languageRequest.current) setLangsLoading(false);
     }
-  }, [bridge, cfg.langMap, isThinBridge, originSpec?.langHints, platform, problemId, sendRequest, storageKey, urls]);
+  }, [bridge, cfg.enabled, isThinBridge, platform, problemId, storageKey, urls]);
 
   useEffect(() => {
     if (!bridge) return;
@@ -408,16 +330,19 @@ export default function OriginPanel({
   }, [tab, urls]);
 
   const rememberLangChoice = (langId) => {
-    setSelectedLangId(langId);
     const snap = readEditorSnapshot(platform, problemId, storageKey);
     const siteLang = snap.siteLang === 'python' ? 'python' : 'cpp';
+    setEditorLang(siteLang);
+    setChoice({ id: langId, siteLang });
+    const option = langs.find((item) => String(item.id) === langId);
+    if (!option || !preferredSubmissionLanguage([option], platform, siteLang)) return;
     setSettings((prev) => {
       const prevCfg = normalizeOriginEmbed(prev.originEmbed);
       const nextMap = {
         ...prevCfg.langMap,
         [platform]: {
           ...(prevCfg.langMap?.[platform] || {}),
-          [siteLang]: langId,
+          [siteLang]: platform === 'luogu' && siteLang === 'cpp' ? `v2:${langId}` : langId,
         },
       };
       return { ...prev, originEmbed: normalizeOriginEmbed({ ...prevCfg, langMap: nextMap }) };
@@ -425,74 +350,17 @@ export default function OriginPanel({
   };
 
   const resolveCodeToSend = () => {
-    if (useManualCode) {
-      return { code: manualCode, siteLang: getCurrentEditorLang() || loadCpSettings().defaultLang || 'cpp' };
-    }
     const snap = readEditorSnapshot(platform, problemId, storageKey);
-    return snap;
+    setEditorLang(snap.siteLang);
+    return { code: useManualCode ? manualCode : snap.code, siteLang: snap.siteLang, language: languageFor(snap.siteLang) };
   };
 
-  const startVerdictPolling = useCallback(
-    (submissionId, statusUrl) => {
-      if (!submissionId) return;
-      if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-      let attempt = 0;
-
-      const tick = async () => {
-        attempt += 1;
-        if (attempt > 60) return;
-        try {
-          const pollPayload = {
-            platform,
-            problemId,
-            contestId: urls.contestId,
-            problemIndex: urls.problemIndex,
-            submissionId,
-            statusUrl: statusUrl || urls.statusUrl,
-          };
-          const adapter = isThinBridge ? getWebAdapter(platform) : null;
-          const res = adapter
-            ? await adapter.pollVerdict(pollPayload, createBridgeFetch(sendRequest, platform))
-            : await sendRequest(BRIDGE_TYPES.POLL_VERDICT, pollPayload);
-          if (res?.ok && res.data) {
-            const normalized = normalizeOriginVerdict(res.data.status);
-            const nextVerdict = {
-              submissionId,
-              status: res.data.status,
-              normalized,
-              timeMs: res.data.timeMs ?? null,
-              memoryKb: res.data.memoryKb ?? null,
-              final: Boolean(res.data.final),
-              url: res.data.url || statusUrl || urls.statusUrl,
-            };
-            setVerdict(nextVerdict);
-            if (nextVerdict.final) {
-              if (normalized === 'ac' || normalized === 'fail') {
-                recordJudge(platform, problemId, normalized);
-              }
-              return;
-            }
-          }
-        } catch {
-          // 网络抖动时继续退避重试
-        }
-        const delay = attempt < 6 ? 2000 : attempt < 15 ? 3500 : 6000;
-        pollTimerRef.current = window.setTimeout(tick, delay);
-      };
-
-      pollTimerRef.current = window.setTimeout(tick, 1800);
-    },
-    [isThinBridge, platform, problemId, sendRequest, urls.contestId, urls.problemIndex, urls.statusUrl],
-  );
-
   const handleOneClickSubmit = async () => {
-    if (!bridge) return;
+    if (!bridge || submitting || filling) return;
     // 需求：默认隐藏原站完整网页，只有点击提交按钮时才真正开始加载原站页面。
-    if (!loaded) {
-      setLoaded(true);
-      if (urls.submitUrl && urls.submitUrl !== urls.statementUrl) setTab('submit');
-    }
-    const { code, siteLang } = resolveCodeToSend();
+    setLoaded(true);
+    setTab('submit');
+    const { code, siteLang, language } = resolveCodeToSend();
     if (!code || !code.trim()) {
       setNotice({
         tone: 'warn',
@@ -501,15 +369,19 @@ export default function OriginPanel({
       return;
     }
 
+    if (!language && (choice || langs.length)) {
+      setNotice({ tone: 'warn', text: '原站没有匹配的语言，请重新选择后提交。' });
+      return;
+    }
+    const langLabel = language?.label || (siteLang === 'python' ? 'Python（自动）' : 'C++（自动）');
     if (cfg.confirmSubmit && typeof window !== 'undefined') {
-      const langLabel = langs.find((l) => String(l.id) === String(selectedLangId))?.label || selectedLangId || siteLang;
       const ok = window.confirm(`确认向 ${urls.label}（${problemId}）提交代码？\n语言：${langLabel}\n长度：${code.length} 字符`);
       if (!ok) return;
     }
 
     setSubmitting(true);
     setNotice(null);
-    setVerdict({ status: '正在提交…', normalized: 'pending', final: false });
+    const initial = submissions.start({ language: langLabel, size: new TextEncoder().encode(code).length });
 
     try {
       const submitPayload = {
@@ -520,7 +392,7 @@ export default function OriginPanel({
         statementUrl: urls.statementUrl,
         submitUrl: urls.submitUrl,
         statusUrl: urls.statusUrl,
-        langId: selectedLangId || null,
+        langId: language?.id || null,
         siteLang,
         langHints: originSpec?.langHints || {},
         code,
@@ -533,32 +405,19 @@ export default function OriginPanel({
                 platform,
                 problemId,
                 problemIndex: urls.problemIndex,
+                submitUrl: urls.submitUrl,
                 ...framePayload,
                 triggerSubmit: true,
               }),
           })
         : await sendRequest(BRIDGE_TYPES.SUBMIT, submitPayload);
 
-      if (res?.ok) {
-        const subId = res.data?.submissionId || null;
-        const resultUrl = res.data?.url || urls.statusUrl;
-        setVerdict({
-          submissionId: subId,
-          status: res.data?.status || '已提交，等待评测…',
-          normalized: normalizeOriginVerdict(res.data?.status || 'pending'),
-          final: Boolean(res.data?.final),
-          url: resultUrl,
-        });
-        setNotice({
-          tone: 'ok',
-          text: subId
-            ? `已成功提交至 ${urls.label}（提交号 #${subId}），正在追踪判题结果…`
-            : `已成功提交至 ${urls.label}，可切换到「我的提交」查看最新评测进度。`,
-        });
-        toast.success(`已提交至 ${urls.label}`);
-        if (subId) startVerdictPolling(subId, resultUrl);
+      const row = submissions.finish(initial, res);
+      if (row.state === 'unknown') {
+        setNotice({ tone: 'warn', text: '未能确认本次提交编号，请先在「我的提交」核实，避免重复提交。' });
+      } else if (row.submissionId) {
+        toast.success(`已提交至 ${urls.label} · ${problemId} #${row.submissionId}`);
       } else if (res?.needUser === 'captcha' || res?.needUser === 'login') {
-        setVerdict(null);
         setLoaded(true);
         setTab('submit');
         setNotice({
@@ -570,44 +429,48 @@ export default function OriginPanel({
               : `尚未登录 ${urls.label}，请在下方内嵌网页中登录后再点击「一键提交」。`),
         });
       } else {
-        setVerdict(null);
         setNotice({
           tone: 'error',
           text: res?.error || '提交失败，请检查登录状态或直接在下方内嵌原站页面提交。',
         });
       }
     } catch (err) {
-      setVerdict(null);
-      setNotice({ tone: 'error', text: err?.message || '与扩展通信失败' });
+      submissions.finish(initial, { unconfirmed: true });
+      setNotice({ tone: 'warn', text: `${err?.message || '与扩展通信失败'} 请先核对原站记录，避免重复提交。` });
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleFillFrame = async () => {
-    if (!bridge) return;
-    const { code, siteLang } = resolveCodeToSend();
+    if (!bridge || submitting || filling) return;
+    const { code, siteLang, language } = resolveCodeToSend();
     if (!code || !code.trim()) {
       toast.info('右侧 IDE 暂无可填充的代码');
       return;
     }
-    setLoaded(true);
-    if (urls.submitUrl && urls.submitUrl !== urls.statementUrl && tab !== 'submit') {
-      setTab('submit');
+    if (!language && (choice || langs.length)) {
+      setNotice({ tone: 'warn', text: '原站没有匹配的语言，请重新选择后填码。' });
+      return;
     }
+    setLoaded(true);
+    setTab('submit');
+    setNotice(null);
     setFilling(true);
     try {
       const res = await sendRequest(BRIDGE_TYPES.FILL_FRAME, {
         platform,
         problemId,
         problemIndex: urls.problemIndex,
-        langId: selectedLangId || null,
+        submitUrl: urls.submitUrl,
+        langId: language?.id || null,
         siteLang,
         langHints: originSpec?.langHints || {},
         code,
       });
       if (res?.ok) {
-        toast.success('已把代码填入下方原站编辑器');
+        if (res.warning) setNotice({ tone: 'warn', text: res.warning });
+        else toast.success('已把代码填入下方原站编辑器');
       } else {
         setNotice({
           tone: 'warn',
@@ -678,6 +541,7 @@ export default function OriginPanel({
   const loginOff = bridge?.cookieCompat === false;
   const loginPrompt = loginOff && bridge.caps?.includes('loginPrompt') ? 'first-use' : undefined;
   const loginLabel = loginOff ? '登录兼容设置' : syncingCookies ? '同步中…' : '同步登录态';
+  const selectedLangId = languageFor(editorLang)?.id ?? '';
 
   return (
     <Card
@@ -696,9 +560,7 @@ export default function OriginPanel({
       }
       className="overflow-hidden"
     >
-      <CardHeader className="gap-3 border-b pb-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
+      <CardHeader className="gap-3 space-y-0 border-b p-3 sm:p-5">
             <div className="flex flex-wrap items-center gap-2">
               <Globe className="text-primary size-4 shrink-0" />
               <CardTitle className="text-base">原站完整网页与站内提交</CardTitle>
@@ -722,11 +584,11 @@ export default function OriginPanel({
                   检测扩展中…
                 </Badge>
               )}
-              <VerdictBadge verdict={verdict} />
               <CaptchaBadge captcha={captcha} onLocate={locateCaptcha} />
             </div>
-            <CardDescription className="truncate font-mono text-xs">{activeUrl}</CardDescription>
-          </div>
+        <SubmissionTable rows={submissions.rows} refresh={submissions.refresh} platform={platform} urls={urls} connected={Boolean(bridge)} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardDescription className="min-w-0 flex-1 basis-56 truncate font-mono text-xs">{activeUrl}</CardDescription>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {bridge ? (
@@ -785,7 +647,7 @@ export default function OriginPanel({
         {/* 视图切换 + 一键提交快捷条 */}
         {bridge ? (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="bg-muted/50 inline-flex rounded-lg border p-0.5">
+            <div className="bg-muted/50 inline-flex flex-wrap rounded-lg border p-0.5">
               {[
                 { id: 'statement', label: '原题完整页', icon: Globe },
                 { id: 'submit', label: '提交页', icon: Send },
@@ -802,7 +664,7 @@ export default function OriginPanel({
                       setTab(item.id);
                       setLoaded(true);
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs transition-colors ${
+                    className={`inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs transition-colors sm:px-2.5 ${
                       active
                         ? 'bg-background text-foreground font-medium shadow-xs'
                         : 'text-muted-foreground hover:text-foreground'
@@ -816,23 +678,17 @@ export default function OriginPanel({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1">
+              <div className="flex min-w-0 items-center gap-1">
                 <select
                   aria-label="原站提交语言"
                   value={selectedLangId}
+                  onFocus={() => setEditorLang(readEditorSnapshot(platform, problemId, storageKey).siteLang)}
                   onChange={(e) => rememberLangChoice(e.target.value)}
-                  disabled={langsLoading}
-                  className="bg-background h-8 max-w-[14rem] rounded-md border px-2 text-xs outline-none focus:border-primary/60"
+                  disabled={langsLoading || submitting || filling}
+                  className="bg-background h-8 min-w-0 max-w-[14rem] rounded-md border px-2 text-xs outline-none focus:border-primary/60"
                 >
-                  {langs.length === 0 ? (
-                    <option value="">{langsLoading ? '加载原站语言…' : '自动匹配语言'}</option>
-                  ) : (
-                    langs.map((l) => (
-                      <option key={String(l.id)} value={String(l.id)}>
-                        {l.label}
-                      </option>
-                    ))
-                  )}
+                  {!selectedLangId && <option value="" disabled>{langsLoading ? '加载原站语言…' : langs.length ? '请选择语言' : '自动匹配语言'}</option>}
+                  {langs.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
                 </select>
                 <Button
                   type="button"
@@ -865,7 +721,7 @@ export default function OriginPanel({
                 variant="secondary"
                 onClick={handleFillFrame}
                 data-login-prompt={loginPrompt}
-                disabled={filling}
+                disabled={filling || submitting}
                 title="把代码自动填入下方原站内嵌网页的编辑器"
               >
                 {filling ? <Loader2 className="size-3.5 animate-spin" /> : <FileCode2 className="size-3.5" />}
@@ -877,7 +733,7 @@ export default function OriginPanel({
                   type="button"
                   size="sm"
                   onClick={handleOneClickSubmit}
-                  disabled={submitting}
+                  disabled={submitting || filling}
                   data-origin-oneclick-submit="true"
                   data-login-prompt={loginPrompt}
                 >
@@ -933,16 +789,6 @@ export default function OriginPanel({
               )}
               <span className="leading-relaxed">{notice.text}</span>
             </div>
-            {verdict?.url ? (
-              <a
-                href={verdict.url}
-                target="_blank"
-                rel="noreferrer"
-                className="shrink-0 font-medium underline underline-offset-2"
-              >
-                查看提交记录
-              </a>
-            ) : null}
           </div>
         ) : null}
       </CardHeader>
