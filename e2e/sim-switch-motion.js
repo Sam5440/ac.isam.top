@@ -62,6 +62,8 @@ async function checkSwitch(width) {
       await page.locator('body.compiler-open.compiler-split-mode').waitFor();
     }
     await monaco.waitFor({ timeout: 90_000 });
+    const appearance = page.locator('[data-meta-field="appearance"] time');
+    assert.equal(await appearance.innerText(), '2021/04/29 22:35', '模拟赛题面应显示原比赛开始时间');
     const original = await page.evaluateHandle(() => window.__ysMonaco.editor);
     await editCode('int retained;');
     await panel.getByRole('button', { name: '收起编译器' }).click();
@@ -115,6 +117,7 @@ async function checkSwitch(width) {
     assert.deepEqual(await saved(problems[0]), ['int first;', 'first sample'], '切题时保存旧题尾窗编辑');
     second.resolve();
     await sample.waitFor();
+    assert.equal(await appearance.innerText(), '2016/03/12 20:00', '切题后应更新为新题的原赛时间');
     await page.clock.runFor(600);
     assert.notEqual(await sample.inputValue(), 'first sample', '新题不能沿用旧题的自定义样例');
     const { continuous, frames } = await monitor.evaluate((stop) => stop());

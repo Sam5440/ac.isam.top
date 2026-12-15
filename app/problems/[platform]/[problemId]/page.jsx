@@ -1,4 +1,4 @@
-import { ArrowLeft, Clock, ExternalLink, MemoryStick, Tag } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -10,6 +10,7 @@ import AiFab from '@/components/chat/AiFab';
 import CopyProblemButton from '@/components/CopyProblemButton';
 import SamplesSection from '@/components/SamplesSection';
 import OriginPanel from '@/components/origin/OriginPanel';
+import ProblemMetaCard from '@/components/ProblemMetaCard';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
 import ViewHistoryTracker from '@/components/ViewHistoryTracker';
 import ProblemViewShell, {
@@ -52,18 +53,6 @@ const findProblem = cache((platform, problemId) => {
   return summary ? getProblemWithReuse(platform, summary.id) : null;
 });
 
-function MetaItem({ icon: Icon, label, children }) {
-  return (
-    <div className="flex items-start gap-2.5 text-sm">
-      <Icon className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-      <div className="min-w-0">
-        <div className="text-muted-foreground text-xs">{label}</div>
-        <div className="mt-0.5">{children}</div>
-      </div>
-    </div>
-  );
-}
-
 export default async function ProblemPage({ params }) {
   const { platform, problemId } = await params;
   const prob = findProblem(platform, problemId);
@@ -71,6 +60,8 @@ export default async function ProblemPage({ params }) {
 
   const p = platformOf(platform);
   const contest = getContest(platform, prob.contestId);
+  const contestHref = contest ? `/contests/${platform}/${encodeURIComponent(String(contest.id))}` : null;
+  const contestTitle = contest?.titleZh || contest?.title;
   const problemsList = getContestNavigation(contest);
   const contestForClient = problemsList.length > 1 ? { problemsList } : null;
 
@@ -124,12 +115,9 @@ export default async function ProblemPage({ params }) {
       />
 
       <Button asChild variant="ghost" size="sm">
-        <Link
-          href={contest ? `/contests/${platform}/${encodeURIComponent(String(contest.id))}` : '/problems'}
-          className="text-muted-foreground"
-        >
+        <Link href={contestHref || '/problems'} className="text-muted-foreground">
           <ArrowLeft className="size-4" />
-          {contest ? contest.titleZh || contest.title : '题库'}
+          {contestTitle || '题库'}
         </Link>
       </Button>
 
@@ -228,48 +216,9 @@ export default async function ProblemPage({ params }) {
             prob.tags?.length > 0 ? '@[720px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''
           }`}
         >
-          <Card data-problem-meta-card="true" className="@container">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm">题目信息</CardTitle>
-            </CardHeader>
-            <CardContent
-              data-problem-meta-grid="true"
-              className="grid grid-cols-1 gap-x-6 gap-y-3.5 @[420px]:grid-cols-2"
-            >
-              <div data-meta-field="id" className="min-w-0">
-                <MetaItem icon={Tag} label="题号">
-                  <span className="font-mono text-sm break-all">{prob.id}</span>
-                </MetaItem>
-              </div>
-              {contest ? (
-                <div data-meta-field="contest" className="min-w-0">
-                  <MetaItem icon={ExternalLink} label="所属比赛">
-                    <Link
-                      href={`/contests/${platform}/${encodeURIComponent(String(contest.id))}`}
-                      className="text-primary line-clamp-2 underline-offset-4 hover:underline"
-                    >
-                      {contest.titleZh || contest.title}
-                    </Link>
-                  </MetaItem>
-                </div>
-              ) : null}
-              {prob.timeLimitMs ? (
-                <div data-meta-field="time" className="min-w-0 @[420px]:col-start-1">
-                  <MetaItem icon={Clock} label="时间限制">
-                    {(prob.timeLimitMs / 1000).toFixed(prob.timeLimitMs % 1000 ? 1 : 0)} s
-                  </MetaItem>
-                </div>
-              ) : null}
-              {prob.memoryLimitMb ? (
-                <div data-meta-field="memory" className="min-w-0">
-                  <MetaItem icon={MemoryStick} label="内存限制">
-                    {prob.memoryLimitMb} MB
-                  </MetaItem>
-                </div>
-              ) : null}
-              <JudgeMeta judge={prob.judge} />
-            </CardContent>
-          </Card>
+          <ProblemMetaCard problem={prob} contestHref={contestHref} contestTitle={contestTitle} startTime={contest?.startTime}>
+            <JudgeMeta judge={prob.judge} />
+          </ProblemMetaCard>
 
           {prob.tags?.length > 0 && (
             <Card>

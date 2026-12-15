@@ -141,6 +141,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
 - 公开题的 `judge` 保存题型、原文与样例指纹和非传统题检查器源码。索引只带 `judgeType`。抓取后优先处理新题和变更题，主抓取还会重试最近 30 场，每轮默认最多 60 题，`JUDGE_LIMIT=0` 可关闭自动生成。检查器只在 QuickJS 中运行，浏览器端由独立 Worker 加载外置 WASM（单文件版的二进制转义可能被生产压缩破坏）。变更后在生产构建上跑 `node e2e/sample-checker.js`。
 
 - 公开题的切题条使用 `getContestNavigation`，从同一份摘要索引按平台与题号取数据，避免逐题读取整场题面。当前题的 `getProblemWithReuse` 结果也传给 `ProblemIde`，仅当平台和题号匹配时复用。
+- `ProblemMetaCard` 的「出现时间」取原比赛 `startTime`（公开题 `contest`、模拟赛 `entry`、私有题解锁后的 `payload`），用 `formatDateTime` 显示北京时间。无可靠时间时显示「暂无记录」，不使用抓取、入库或模拟赛计时替代。
 - `lib/data.js` 按需读完整题面，`lib/problem-index.js` 读取 `data/index.json`。题库首屏与 API 共用 `queryProblems`。比赛首屏与 API 直接使用 `lib/contest-data.mjs` 的 `getContestPage`，避免函数包追踪全部题面。索引和各平台 `contests.json` 按 `mtimeMs:size` 缓存，比赛排序也按快照复用，不要原地修改缓存数组。
 - 两个列表通过 `components/usePagedQuery.js` 统一处理 URL、取消请求与重试。只有键入关键词时防抖，原始输入与规范化查询键分离，相同键不得中断在途请求。页码钳制只替换当前历史条目。
 - 同页点击顶栏「题库」或「比赛」时，Next.js 不会重新挂载列表，也不会触发 `popstate`。`SiteHeader` 的 `onNavigate` 通过 `resetCurrentList` 让已挂载的列表清空筛选并保留后退记录。回归见 `e2e/site-shell.js`。

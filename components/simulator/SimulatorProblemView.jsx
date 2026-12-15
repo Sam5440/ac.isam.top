@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { useMemo } from 'react';
-import { ArrowLeft, Clock, ExternalLink, MemoryStick, Tag } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { DifficultyBadge, PlatformBadge } from '@/components/Badges';
 import JudgeBadge from '@/components/JudgeBadge';
 import { JudgeMeta } from '@/components/compiler/SampleChecker';
 import AiFab from '@/components/chat/AiFab';
 import CopyProblemButton from '@/components/CopyProblemButton';
+import ProblemMetaCard from '@/components/ProblemMetaCard';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
 import ProblemViewShell, { ProblemLetterRail, ProblemSwitcher, ProblemTopBar } from '@/components/ProblemViewShell';
 import SamplesSection from '@/components/SamplesSection';
@@ -53,58 +54,9 @@ export default function SimulatorProblemView({ contestId }) {
               problem.tags?.length > 0 ? '@[720px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : ''
             }`}
           >
-            <Card data-problem-meta-card="true" className="@container">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm">题目信息</CardTitle>
-              </CardHeader>
-              <CardContent
-                data-problem-meta-grid="true"
-                className="grid grid-cols-1 gap-x-6 gap-y-3.5 text-sm @[420px]:grid-cols-2"
-              >
-                <div data-meta-field="id" className="flex min-w-0 items-start gap-2.5">
-                  <Tag className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-muted-foreground text-xs">题号</div>
-                    <div className="mt-0.5 font-mono text-sm break-all">{problem.id}</div>
-                  </div>
-                </div>
-                <div data-meta-field="contest" className="flex min-w-0 items-start gap-2.5">
-                  <ExternalLink className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-muted-foreground text-xs">所属比赛</div>
-                    <div className="mt-0.5">
-                      <Link
-                        href={contestHref}
-                        className="text-primary line-clamp-2 underline-offset-4 hover:underline"
-                      >
-                        {contest.name}
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-                {problem.timeLimitMs ? (
-                  <div data-meta-field="time" className="flex min-w-0 items-start gap-2.5 @[420px]:col-start-1">
-                    <Clock className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-muted-foreground text-xs">时间限制</div>
-                      <div className="mt-0.5">
-                        {(problem.timeLimitMs / 1000).toFixed(problem.timeLimitMs % 1000 ? 1 : 0)} s
-                      </div>
-                    </div>
-                  </div>
-                ) : null}
-                {problem.memoryLimitMb ? (
-                  <div data-meta-field="memory" className="flex min-w-0 items-start gap-2.5">
-                    <MemoryStick className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-muted-foreground text-xs">内存限制</div>
-                      <div className="mt-0.5">{problem.memoryLimitMb} MB</div>
-                    </div>
-                  </div>
-                ) : null}
-                <JudgeMeta key={entry.key} judge={problem.judge} />
-              </CardContent>
-            </Card>
+            <ProblemMetaCard problem={problem} contestHref={contestHref} contestTitle={contest.name} startTime={entry.startTime}>
+              <JudgeMeta key={entry.key} judge={problem.judge} />
+            </ProblemMetaCard>
             {problem.tags?.length > 0 && (
               <Card>
                 <CardHeader className="pb-3">

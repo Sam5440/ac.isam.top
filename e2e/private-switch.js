@@ -13,6 +13,7 @@ const fixture = normalizeVaultPayload({
   id: entry.id,
   label: entry.label,
   title: 'FixtureVaultContest',
+  startTime: '2024-06-30T16:30:00Z',
   problems: ['A', 'B'].map((index) => ({
     index,
     id: `fixture-vault-${index.toLowerCase()}`,
@@ -63,6 +64,7 @@ try {
     await page.waitForURL(problemPath(index));
     await page.locator('[data-problem-card]').getByText(`FixtureVaultStatement${index}`, { exact: true }).waitFor();
     await page.locator('main').getByText(`FixtureVaultInput${index}`, { exact: true }).waitFor();
+    assert.equal(await page.locator('[data-meta-field="appearance"] time').innerText(), '2024/07/01 00:30');
     await page.locator(`#compiler-panel [role="tab"][aria-selected="true"][title$="/${index}.cpp"]`).waitFor();
     await page.locator('#compiler-panel section[aria-label="题面"]').getByText(`FixtureVaultStatement${index}`, { exact: true }).waitFor();
     await page.waitForFunction((text) => window.__ysMonaco?.editor.getValue().includes(text), content);
@@ -74,6 +76,7 @@ try {
   const unlock = page.getByPlaceholder('输入密码…');
   await page.goto(problemPath('A'));
   await unlock.fill(password);
+  assert.equal(await page.locator('[data-problem-meta-card]').count(), 0, '解锁前不显示私有题目信息');
   await page.getByRole('checkbox', { name: /记住/ }).uncheck();
   await page.getByRole('button', { name: '解锁', exact: true }).click();
   await checkProblem('A', 'bits/stdc++');

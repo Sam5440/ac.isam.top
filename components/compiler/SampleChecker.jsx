@@ -23,7 +23,7 @@ export function JudgeMeta({ judge }) {
   const dialog = useRef(null);
   const [open, setOpen] = useState(false);
   return (
-    <div data-meta-field="judge" className="col-span-full flex min-w-0 items-start gap-2.5">
+    <div data-meta-field="judge" className="flex min-w-0 items-start gap-2.5">
       <Shapes className="text-muted-foreground mt-0.5 size-4 shrink-0" />
       <div className="min-w-0">
         <div className="text-muted-foreground text-xs">题型</div>

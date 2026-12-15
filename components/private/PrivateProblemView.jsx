@@ -15,6 +15,7 @@ import { useMemo } from 'react';
 import { ArrowLeft, Clock, ExternalLink, Lock, MemoryStick } from 'lucide-react';
 
 import CopyProblemButton from '@/components/CopyProblemButton';
+import ProblemMetaCard from '@/components/ProblemMetaCard';
 import ProblemStatementViewer from '@/components/ProblemStatementViewer';
 import ProblemViewShell, { ProblemLetterRail, ProblemSwitcher, ProblemTopBar } from '@/components/ProblemViewShell';
 import SamplesSection from '@/components/SamplesSection';
@@ -97,6 +98,8 @@ export default function PrivateProblemView({ contestId, entry, index }) {
   }
 
   const current = { ...problemsList[position], contestId };
+  const contestHref = `/contests/private/${encodeURIComponent(contestId)}`;
+  const contestTitle = payload.titleZh || payload.title;
 
   return (
     <ProblemViewShell
@@ -124,9 +127,9 @@ export default function PrivateProblemView({ contestId, entry, index }) {
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm">
-          <Link href={`/contests/private/${encodeURIComponent(contestId)}`} className="text-muted-foreground">
+          <Link href={contestHref} className="text-muted-foreground">
             <ArrowLeft className="size-4" />
-            {payload.titleZh || payload.title}
+            {contestTitle}
           </Link>
         </Button>
         <VaultShareActions contestId={contestId} />
@@ -210,6 +213,8 @@ export default function PrivateProblemView({ contestId, entry, index }) {
 
         {prob.statementMd && <SamplesSection platform="private" samples={prob.samples} />}
       </div>
+
+      <ProblemMetaCard problem={prob} contestHref={contestHref} contestTitle={contestTitle} startTime={payload.startTime} />
 
       <p className="text-muted-foreground px-1 text-[11px] leading-5">
         题面在本地解密自仓库密文；请勿向未获授权的人转发。密码与明文都不会上传到服务器。

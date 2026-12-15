@@ -36,6 +36,9 @@ async function testWithoutExtension() {
 
     await assertStoreOnly(panel, false);
     assert.match(await panel.textContent(), /复制代码去原站提交/);
+    const appearance = page.locator('[data-meta-field="appearance"]');
+    assert.match(await appearance.innerText(), /出现时间\s*2026\/10\/30 19:00\s*北京时间/);
+    assert.equal(await appearance.locator('time').getAttribute('datetime'), '2026-10-30T11:00:00.000Z');
     const oldPackage = await page.request.get(`${BASE}/downloads/ac-bridge-extension.zip`);
     assert.equal(oldPackage.status(), 404);
 
@@ -70,6 +73,8 @@ async function testWithoutExtension() {
         layoutWide.fTime.top > layoutWide.fId.top,
       '宽屏下时间限制与内存限制应在第二行双栏显示',
     );
+    const judge = page.locator('[data-meta-field="judge"]');
+    assert.ok(Math.abs((await appearance.boundingBox()).y - (await judge.boundingBox()).y) < 8, '宽屏下出现时间与题型同行');
 
     // 窄屏（360px）自动缩为一栏
     await page.setViewportSize({ width: 360, height: 800 });
@@ -86,6 +91,7 @@ async function testWithoutExtension() {
         layoutNarrow.fMem.top > layoutNarrow.fTime.top + 8,
       '宽度不足时题目信息应自动缩为一栏',
     );
+    assert.ok((await judge.boundingBox()).y > (await appearance.boundingBox()).y, '窄屏下题型位于出现时间下方');
     await page.setViewportSize({ width: 1440, height: 900 });
 
     const connectPreviousVersion = () => page.evaluate(() => {
@@ -116,6 +122,9 @@ async function testWithoutExtension() {
       assert.ok(secText.includes(label), `设置页应列出平台 ${label}`);
     }
     console.log('✔ 无扩展降级与设置页校验通过');
+    await page.goto(`${BASE}/problems/luogu/P1000`, { waitUntil: 'domcontentloaded' });
+    assert.match(await appearance.innerText(), /暂无记录/);
+    assert.equal(await appearance.locator('time').count(), 0, '无原赛时间时不能用抓取时间替代');
   } finally {
     await browser.close();
   }
