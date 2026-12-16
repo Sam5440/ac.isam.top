@@ -49,6 +49,7 @@ import { lineClipboardPayload } from "../../lib/compiler/line-clipboard.js";
 import { EDITOR_THEMES, editorThemeDef } from "../../lib/compiler/themes.js";
 import { formatCode } from "../../lib/compiler/format.js";
 import { registerEditorSource } from "../../lib/editor-bridge.js";
+import { emit } from "../../lib/ide-bus.js";
 
 let monacoPromise = null;
 
@@ -814,6 +815,9 @@ export default function CodeEditor({
           () => stateRef.current.language,
           () => stateRef.current.problemKey,
         );
+        const notifyContext = () => emit("editor-changed");
+        editor.onDidChangeModelContent(notifyContext);
+        editor.onDidChangeModel(notifyContext);
       }
       // 自动化/测试钩子：E2E 用它做免焦点的代码注入（Monaco 点击聚焦在
       // headless 下不稳定，曾导致 Ctrl+A 选中整页、运行了旧代码）

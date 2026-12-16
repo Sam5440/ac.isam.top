@@ -490,6 +490,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
   const editCode = (next) => {
     if (next === codeRef.current) return;
     codeRef.current = next;
+    emit("editor-changed");
     setCode(next);
     scheduleCode(() => saveDraft(storageKey, lang, next));
   };
@@ -499,6 +500,7 @@ export default function CompilerDock({ problems, day, currentCode, currentProble
     scheduleCode(null);
     clearDraft(storageKey, lang);
     codeRef.current = tpl;
+    emit("editor-changed");
     setCode(tpl);
   };
 

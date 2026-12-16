@@ -431,10 +431,9 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 - `ChatMenus` 的模型菜单跨已配置服务商搜索，选中同步 `aiAssign.chat.providerId` 与 `model`；思考强度写 `aiAssign.chat.thinking`（`off` 显示「自动」，不传额外参数）。不要另存密钥或端点，也不要联动翻译、补全的指派。切换模式同时写 `session.agent.mode` 和新会话默认值 `chat.mode`。
 - `chatGroups` 汇总本机各题会话与书签，当前题优先，按题号、题名或会话名称搜索。站内会话通过 `chatClient.session` 新建、切换、重命名和删除，导出 Markdown 用 `lib/chat-export.js`。书签只用 `updateChatGroup` 操作，不改 DeepSeek 远端记录。
 - 跨题选择历史时按原平台、题号请求公开题目，校验返回值后使用所选题目的上下文续聊。旧记录缺少来源或加载失败时只读，不能回退到页面当前题的代码。「返回当前题」或再次切换须取消未完成的题目请求，防止迟到响应覆盖新选择。私有题禁用浮窗。
-- `DeepSeekPane` 只连接 `https://chat.deepseek.com` 的网页，不通过私有接口或站内代理。官网设置了 `frame-ancestors 'none'`。仅当 `READY.caps` 同时包含 `DEEPSEEK_TXT` 和 `DEEPSEEK_SPLIT` 时，在用户点击后以 `splitWithTabId` 在同一窗口并排打开官网。不能按版本号推断能力，不能回退到 iframe、独立窗口或普通标签页。无扩展提示安装，旧扩展提示更新，`DEEPSEEK_SPLIT_UNAVAILABLE` 提示浏览器不兼容。不得把 DeepSeek 加入 OJ 请求、Cookie 兼容或响应头改写范围。
-- 扩展只在关联分屏的顶层文档中处理真实发送手势。点行内「附加并发送」即确认本次自动上传 TXT，原发送键和 Enter 需在行内确认。仅识别到输入框并挂载操作条才显示已关联。附件可能先于消息上传，无法确认时暂停，不自动重发。关浮窗或切换会话时解除关联，重新关联只复用同一分屏的 DeepSeek 标签。确认发送并取得合法 `/a/chat/s/<UUID>` 路径后才记本地书签，不抓取正文或同步账号历史。回归：`node --test test/origin-deepseek.test.mjs`、`node e2e/origin-deepseek.js`、`node e2e/chat-workspace.js`、`node e2e/chat-deepseek-fallback.js`。
-
-- 仅在本地开发服务显式添加 `?deepseekEmbed=1` 可用开发版扩展复现浏览器直接内嵌官网的结果。此测试与分屏互斥，不传递上下文，不修改官网限制。运行 `node e2e/chat-deepseek-embed.js` 验证小窗，设置 `DEEPSEEK_LIVE=1` 实测官网。生产构建忽略该参数。
+- `DeepSeekPane` 只连接 `https://chat.deepseek.com` 的网页，不通过私有接口或站内代理。官网设置了 `frame-ancestors 'none'`。生产站要求 `READY.caps` 同时包含 `DEEPSEEK_TXT`、`DEEPSEEK_DRAFT` 和 `DEEPSEEK_SPLIT`，只在用户点击后用 `splitWithTabId` 同窗分屏。不能按版本号推断能力，不得自动回退到 iframe、独立窗口或普通标签页。无扩展提示安装，旧扩展提示更新，`DEEPSEEK_SPLIT_UNAVAILABLE` 提示浏览器不兼容。不得把 DeepSeek 加入 OJ 请求、Cookie 兼容或响应头改写范围。
+- 仅在本机开发服务和开发版扩展（`DEEPSEEK_LOCAL_EMBED`）下，默认测试直接内嵌。官网拒绝时不能取得输入框，可重试或主动切到同窗分屏；`?deepseekEmbed=0` 直接测试分屏。商店包不注入 DeepSeek 子帧，生产构建忽略测试参数。开发环境回归 `node e2e/chat-deepseek-embed.js` 分开验证拒绝与允许的模拟响应，设 `DEEPSEEK_LIVE=1` 只实测官网加载结果，不登录、不上传。
+- 题库打开时生成 TXT 预览。扩展只在关联文档的输入框旁挂载操作条，收到 `DEEPSEEK_CHANGED` 后重新读取最新内容。勾选项、编辑器变化（`editor-changed`）和运行完成（`run-finished`）触发本地待发文件替换；文件不落盘，确认前不能交给网页上传。点行内「附加并发送」即确认本次上传，原发送键和 Enter 需在行内确认。附件可能先于消息上传，无法确认时暂停，不自动重发。关浮窗或切换会话时解除关联，重新关联只复用同一分屏的 DeepSeek 标签。确认发送并取得合法 `/a/chat/s/<UUID>` 路径后才记本地书签，不抓取正文或同步账号历史。回归：`node --test test/origin-deepseek.test.mjs`、`node e2e/origin-deepseek.js`、`node e2e/chat-workspace.js`、`node e2e/chat-deepseek-fallback.js`。
 
 **站内 AI 引擎跑在 Web Worker 里**：`lib/chat-worker.js`（入口）+
 `lib/chat-worker-core.mjs`（编排，纯逻辑、可单测）+ `lib/chat-worker-client.js`

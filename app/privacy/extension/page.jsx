@@ -34,8 +34,8 @@ const PERMISSIONS = [
   },
   {
     name: 'content_scripts · chat.deepseek.com',
-    zh: '仅在题库当前关联的 DeepSeek 分屏标签页中协助发送 TXT，普通访问不会启用附件功能。分屏不新增权限。扩展不读取 DeepSeek 登录凭据、不同步其 Cookie、不代理其请求，也不修改其响应头。',
-    en: 'Helps attach TXT files only while the split tab is linked to AC Archive. Inactive on ordinary visits. Split view adds no permissions. The extension does not read DeepSeek credentials, sync its cookies, proxy its requests or modify its response headers.',
+    zh: '仅在题库当前关联的 DeepSeek 分屏标签页中准备和发送 TXT，普通访问不会启用附件功能。此功能不新增权限。扩展不读取 DeepSeek 账号信息、登录凭据或聊天正文，不调用私有接口，不同步 Cookie，不代理请求或修改响应头。',
+    en: 'Prepares and sends TXT files only in the split tab linked to AC Archive. This feature requires no new permissions. The extension does not read DeepSeek account details, credentials or chat messages, call private APIs, sync cookies, proxy requests or change response headers.',
   },
   {
     name: 'host_permissions / optional_host_permissions',
@@ -81,16 +81,22 @@ export default function ExtensionPrivacyPage() {
               Requests can use your existing session. The AC Archive page processes responses in your browser.
             </p>
             <p className="text-muted-foreground">
-              开启原生分屏后，DeepSeek 标签页与题库在同一窗口并排显示。请先核对所选上下文（可能包括题面、代码、样例和报错）与目标对话。点击行内「附加并发送」即同意本次上传和发送；若点击 DeepSeek 自带的发送按钮或按 Enter，则需另行在输入框旁确认。仅在你确认后，扩展才会自动将所选上下文作为 TXT 交给 DeepSeek 网页上传并发送消息。
+              从题库开启原生分屏后，DeepSeek 与题库在同一窗口并排显示。输入框就绪后，扩展将你选中的题面、样例、代码和最近运行结果打包成一份 TXT，在输入区显示为待发附件。调整选择后，扩展会重新打包并替换原附件。待发 TXT 仅保存在扩展的隔离内存中，尚未上传。
             </p>
             <p className="text-muted-foreground text-xs">
-              Native split view opens a DeepSeek tab beside AC Archive in the same window. Review the selected context (possibly including statements, code, samples and errors) and the destination chat first. Clicking “附加并发送” (Attach and send) confirms this upload and send. DeepSeek’s own Send button or Enter prompts for inline confirmation. Only after you confirm does the extension automatically hand the context TXT to DeepSeek for upload and send the message.
+              Native split view opens DeepSeek beside AC Archive in the same window. When the chat input is ready, the extension packages your selection of the problem statement, samples, code and latest run results into one pending TXT attachment. Changing the selection replaces that file. The pending file stays in the extension’s isolated memory and has not been uploaded.
             </p>
             <p className="text-muted-foreground">
-              即使消息未发出，附件也可能已上传。无法确认上传完成时，扩展停止自动发送；发送结果不明时不会自动重发。处理与保存遵循 DeepSeek 的隐私政策。确认发送后，题库可在本机按题目记录对话路径作为书签，不同步 DeepSeek 聊天正文或账号历史。
+              请核对附件内容和目标对话。点击「附加并发送」即确认本次上传和发送。使用 DeepSeek 原发送按钮或按 Enter 时，需在输入框旁确认。仅在你确认后，扩展才将 TXT 交给 DeepSeek 网页上传并发送消息。
             </p>
             <p className="text-muted-foreground text-xs">
-              The file may be uploaded even if the message is not sent. The extension stops if it cannot verify the upload and never retries an uncertain send. DeepSeek’s privacy policy applies. After a confirmed send, AC Archive can bookmark the conversation path locally by problem without syncing chat messages or account history.
+              Check the selected content and destination chat. Clicking “附加并发送” (Attach and send) confirms this upload and send. DeepSeek’s own Send button or Enter prompts for inline confirmation. Only after you confirm does the extension hand the TXT to DeepSeek for upload and send your message.
+            </p>
+            <p className="text-muted-foreground">
+              附件上传和消息发送分别显示状态。即使消息未发出，附件也可能已上传。无法确认上传完成时，扩展停止自动发送。发送结果不明时不会自动重发。处理与保存遵循 DeepSeek 的隐私政策。确认发送后，题库可在本机按题目记录对话路径作为书签，不同步 DeepSeek 聊天正文或账号历史。
+            </p>
+            <p className="text-muted-foreground text-xs">
+              Upload and message delivery have separate status indicators. The file may be uploaded even if the message is not sent. The extension stops if it cannot verify the upload and never retries an uncertain send. DeepSeek’s privacy policy applies. After a confirmed send, AC Archive can bookmark the conversation path locally by problem without syncing chat messages or account history.
             </p>
           </section>
 

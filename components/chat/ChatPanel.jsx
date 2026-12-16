@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Bot, Brain, Bug, ChevronDown, CodeXml, Download, Ellipsis, Eraser, FlaskConical, History, Lightbulb, Paperclip, Plus, Sparkles, Square } from 'lucide-react';
 import { useSettings } from '@/components/settings';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const { settings, setSettings } = useSettings();
   const pageScope = String(pageProblem?.id || 'global');
   const [other, setOther] = useState(null);
-  const chat = { ...settings.chat, requireMatch: !!other };
+  const chat = useMemo(() => ({ ...settings.chat, requireMatch: !!other }), [settings.chat, other]);
   const scope = other?.scope || pageScope;
   const problem = other ? other.problem : pageProblem;
   const [view, setView] = useState(() => chatClient.viewOf(scope));
@@ -146,11 +146,12 @@ function Workspace({ pageProblem, drafts, onClose }) {
     }
   }
 
+  const checkingDeepSeek = !web && deepSeek.capability === 'checking';
   const launch = !web && !other?.pending ? deepSeek.attributes('/') : {};
   const createAttributes = web ? deepSeek.attributes('/') : {};
   const header = <>
     <div role="group" aria-label="对话来源" className="bg-muted inline-flex shrink-0 rounded-xl p-1">
-      {['站内 AI', 'DeepSeek'].map((label, index) => <button key={label} type="button" {...(index ? launch : {})} aria-pressed={!!web === !!index} disabled={!!index && !!other?.pending} onClick={(event) => {
+      {['站内 AI', 'DeepSeek'].map((label, index) => <button key={label} type="button" {...(index ? launch : {})} aria-pressed={!!web === !!index} disabled={!!index && (!!other?.pending || checkingDeepSeek)} onClick={(event) => {
         if (index && !web) deepSeek.open('/', event);
         if (!index && web) deepSeek.close();
       }} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
@@ -189,7 +190,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
             <p className="text-muted-foreground mt-1 text-xs leading-5">{mode === 'agent' ? `Agent 可在浏览器运行代码，最多自动验证 ${AGENT_MAX_ROUNDS} 轮。` : '选择一个方向，或直接输入问题。'}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text]) => <Button key={label} disabled={!activeId || !!other?.pending} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
-          {!ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} {...launch} onClick={(event) => deepSeek.open('/', event)}>DeepSeek 网页</button></div>}
+          {!ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending || checkingDeepSeek} {...launch} onClick={(event) => deepSeek.open('/', event)}>DeepSeek 网页</button></div>}
         </div>
       </ChatMessages>
       {running && <div role="status" className="text-muted-foreground shrink-0 px-4 pb-2 text-xs">{current.stage || '正在生成…'}{current.round > 0 ? ` · 第 ${current.round}/${AGENT_MAX_ROUNDS} 轮` : ''}</div>}

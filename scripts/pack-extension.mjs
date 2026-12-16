@@ -291,6 +291,7 @@ function packStoreBundle() {
   manifest.content_scripts = (manifest.content_scripts || []).map((cs) => ({
     ...cs,
     matches: dropLocal(cs.matches),
+    ...(cs.js?.includes('src/content-deepseek.js') ? { all_frames: false } : {}),
   }));
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 

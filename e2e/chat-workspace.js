@@ -35,20 +35,24 @@ try {
   await context.route('https://chat.deepseek.com/**', (route) => route.fulfill({
     headers: { 'Content-Security-Policy': "frame-ancestors 'none'" },
     contentType: 'text/html; charset=utf-8', body: `
-    <div><textarea id="chat-input"></textarea><input type="file" accept=".txt"><button aria-label="发送">发送</button></div>
+    <section id="composer"><div><textarea id="chat-input"></textarea><input type="file" accept=".txt"><button aria-label="发送">发送</button></div></section>
     <script>
-      const upload = document.querySelector('input');
-      const send = document.querySelector('button');
+      const upload = document.querySelector('#composer input[type="file"]');
+      const send = document.querySelector('#composer button[aria-label="发送"]');
+      const draft = document.querySelector('#chat-input');
+      window.uploads = 0;
       upload.onchange = async () => {
+        window.uploads++;
+        const file = upload.files[0];
         const chip = document.createElement('span');
         chip.dataset.uploadStatus = 'success';
-        chip.textContent = upload.files[0].name;
-        window.uploaded = await upload.files[0].text();
+        chip.textContent = file.name;
+        window.uploaded = await file.text();
         upload.parentElement.append(chip);
       };
-      send.onclick = () => {document.querySelector('textarea').value = ''; history.replaceState(null, '', '${linked}');};
+      send.onclick = () => { window.submitted = draft.value; draft.value = ''; history.replaceState(null, '', '${linked}'); };
     </script>` }));
-  await page.goto(`${base}/problems/atcoder/abc007_1`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${base}/problems/atcoder/abc007_1?deepseekEmbed=0`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
   await input.fill('试跑验证');
   await button('发送').click();
@@ -87,13 +91,41 @@ try {
   assert.match(split.url(), /^https:\/\/chat\.deepseek\.com\/#ac-bridge=[\da-f-]{36}$/i);
   await button('运行结果').click();
   await split.bringToFront();
-  await split.locator('textarea').fill('检查附件');
-  await split.getByRole('button', { name: '附加并发送' }).click();
+  const draft = split.locator('#chat-input');
+  await draft.fill('检查附件');
+  const file = split.locator('[data-ac-deepseek-file]');
+  const staged = async () => {
+    await split.locator('#composer [data-ac-deepseek-file]').filter({ hasText: 'AC-abc007_1.txt' }).waitFor();
+    assert.equal(await file.count(), 1);
+    const { bytes, revision } = await file.evaluate(({ dataset }) => ({ bytes: Number(dataset.bytes), revision: dataset.revision }));
+    assert.ok(Number.isInteger(bytes) && bytes > 0);
+    assert.ok(revision);
+    assert.equal(await draft.inputValue(), '检查附件');
+    assert.equal(await split.evaluate(() => window.uploads), 0);
+    assert.equal(await split.locator('#composer input[type="file"]').evaluate((control) => control.files.length), 0);
+    return { bytes, revision };
+  };
+  const original = await staged();
+  await page.bringToFront();
+  await button('样例').click();
+  await split.bringToFront();
+  await split.waitForFunction(({ bytes, revision }) => {
+    const current = document.querySelector('[data-ac-deepseek-file]')?.dataset;
+    return current && current.revision !== revision && Number(current.bytes) < bytes;
+  }, original);
+  const updated = await staged();
+  assert.notEqual(updated.revision, original.revision);
+  assert.ok(updated.bytes < original.bytes);
+  await split.getByRole('button', { name: '附加并发送', exact: true }).click();
   await panel.getByText('已记录本题的 DeepSeek 书签').waitFor();
-  const text = await split.evaluate(() => window.uploaded);
+  const { text, uploads, submitted } = await split.evaluate(() => ({ text: window.uploaded, uploads: window.uploads, submitted: window.submitted }));
+  assert.equal(uploads, 1);
+  assert.equal(submitted, '检查附件');
+  assert.equal(Buffer.byteLength(text), updated.bytes);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('stmt-chat-group-v1-abc007_1')).links.map((link) => link.path)), [linked]);
   assert.match(text, /当前题目/);
-  assert.match(text, /样例 1/);
+  assert.match(text, /abc007_1/);
+  assert.doesNotMatch(text, /样例 1/);
   const providerKey = await page.evaluate(() => JSON.parse(localStorage.getItem('stmt-settings-v1')).aiProviders.list[0].apiKey);
   assert.ok(providerKey && !text.includes(providerKey));
   assert.doesNotMatch(text, /保留草稿|上一道题/);
@@ -124,7 +156,7 @@ try {
   await split.locator('[data-ac-deepseek-bar]').waitFor({ state: 'detached' });
   assert.equal(await input.inputValue(), '保留草稿');
   assert.deepEqual(errors, []);
-  console.log('移动浮窗、重试、C++ 实跑、跨题续聊、草稿隔离、自动 TXT、分屏书签重开、新对话与解绑通过');
+  console.log('移动浮窗、重试、C++ 实跑、跨题续聊、草稿隔离、分屏 TXT 暂存更新与确认上传、书签重开、新对话与解绑通过');
 } catch (error) {
   console.error(errors, (await panel.innerText({ timeout: 800 }).catch(() => '')).slice(-500));
   throw error;

@@ -173,6 +173,7 @@ test('网站手动下载的扩展包与最新版本一致且符合商店规范',
   }
   const manifest = JSON.parse(manifestRaw);
   assert.equal(manifest.version, LATEST_EXTENSION_VERSION, '手动下载包版本必须与 LATEST_EXTENSION_VERSION 一致');
+  assert.equal(manifest.content_scripts.find((entry) => entry.js.includes('src/content-deepseek.js'))?.all_frames, false);
   assert.equal(manifest.update_url, undefined, '手动下载包不得包含 update_url');
   assert.match(configRaw, /export const STORE_BUILD = true;/, '手动下载包必须使用商店构建（Cookie 兼容默认关闭）');
   assert.doesNotMatch(manifestRaw, /localhost|127\.0\.0\.1/, '手动下载包不得包含本地开发地址');

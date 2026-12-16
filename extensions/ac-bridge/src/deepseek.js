@@ -1,11 +1,11 @@
-import { isAllowedSiteUrl } from './config.js';
+import { isAllowedSiteUrl, STORE_BUILD } from './config.js';
 
 const ORIGIN = 'https://chat.deepseek.com';
 const PREFIX = 'ac-deepseek:';
 const UUID = '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
 const sessionPattern = new RegExp(`^${UUID}$`, 'i');
 const chatPath = new RegExp(`^/a/chat/s/${UUID}$`, 'i');
-const states = new Set(['login', 'composer', 'attaching', 'manual', 'sent', 'linked', 'closed']);
+const states = new Set(['login', 'composer', 'staged', 'unavailable', 'attaching', 'manual', 'sent', 'linked', 'closed']);
 const deny = { ok: false };
 const incompatible = { ok: false, state: 'incompatible' };
 const conflict = { ok: false, state: 'conflict' };
@@ -24,9 +24,13 @@ async function stillPaired({ ownerTab, childTab, splitViewId }) {
   return inSplit(owner) && owner.windowId === child.windowId && owner.splitViewId === splitViewId && child.splitViewId === splitViewId;
 }
 
+function bindingKey(ownerTab, mode) {
+  return PREFIX + (mode === 'embed' ? 'embed:' : '') + ownerTab;
+}
+
 function notify(binding, fields) {
   return chrome.tabs.sendMessage(binding.ownerTab, {
-    channel: 'ac-deepseek-site', session: binding.session, mode: 'split', ...fields,
+    channel: 'ac-deepseek-site', session: binding.session, mode: binding.mode, ...fields,
   }, { documentId: binding.ownerDoc });
 }
 
@@ -55,7 +59,7 @@ export async function removeDeepSeekTab(tabId) {
   for (const item of await pairs()) {
     if (item.childTab !== tabId && item.ownerTab !== tabId) continue;
     await serialize(item.ownerTab, async () => {
-      const key = PREFIX + item.ownerTab;
+      const key = bindingKey(item.ownerTab, item.mode);
       const binding = (await chrome.storage.session.get(key))[key];
       if (!binding || binding.splitViewId !== item.splitViewId) return;
       await chrome.storage.session.remove(key);
@@ -69,17 +73,34 @@ function unlinked({ ownerTab, childTab, splitViewId }) {
   return { ownerTab, childTab, splitViewId };
 }
 
-async function fromSite({ type, session, path }, sender) {
+async function release(key, binding) {
+  if (binding.mode === 'embed') await chrome.storage.session.remove(key);
+  else await chrome.storage.session.set({ [key]: unlinked(binding) });
+}
+
+async function fromSite({ type, session, path, mode = 'split' }, sender) {
+  if (mode !== 'split' && mode !== 'embed') return deny;
+  if (mode === 'embed' && (STORE_BUILD || !['localhost', '127.0.0.1'].includes(new URL(sender.url).hostname))) return deny;
   const ownerTab = sender.tab.id;
-  const key = PREFIX + ownerTab;
+  const key = bindingKey(ownerTab, mode);
   const previous = (await chrome.storage.session.get(key))[key];
-  if (type === 'close') {
+  if (type === 'close' || type === 'refresh') {
     if (previous?.session !== session || previous.ownerDoc !== sender.documentId) return deny;
-    await chrome.storage.session.set({ [key]: unlinked(previous) });
+    if (type === 'refresh') {
+      if (!previous.childDoc || (mode === 'split' && !await stillPaired(previous))) return deny;
+      return chrome.tabs.sendMessage(previous.childTab, { channel: 'ac-deepseek-refresh', session },
+        { documentId: previous.childDoc });
+    }
+    await release(key, previous);
     await detach(previous);
     return { ok: true };
   }
   if (type !== 'open' || !sender.tab.active || typeof path !== 'string' || !(path === '/' || chatPath.test(path))) return deny;
+  if (mode === 'embed') {
+    if (previous) await detach(previous);
+    await chrome.storage.session.set({ [key]: { ownerTab, childTab: ownerTab, ownerDoc: sender.documentId, session, mode } });
+    return { ok: true };
+  }
   if (!supportsDeepSeekSplit()) return incompatible;
   const owner = await chrome.tabs.get(ownerTab);
   let pair;
@@ -97,7 +118,7 @@ async function fromSite({ type, session, path }, sender) {
     }
   }
   if (previous) await detach(previous);
-  await chrome.storage.session.set({ [key]: { ...pair, ownerDoc: sender.documentId, session } });
+  await chrome.storage.session.set({ [key]: { ...pair, ownerDoc: sender.documentId, session, mode } });
   const url = `${ORIGIN}${path}#ac-bridge=${session}`;
   if (reuse) {
     const result = await chrome.tabs.sendMessage(pair.childTab, { channel: 'ac-deepseek-reopen', url }, { frameId: 0 }).catch(() => null);
@@ -115,15 +136,18 @@ export async function handleDeepSeek(msg, sender) {
   const { session, type, state, path } = msg;
   const tabId = sender.tab?.id;
   const doc = sender.documentId;
-  if (!doc || tabId == null || sender.frameId !== 0 || typeof session !== 'string' || !sessionPattern.test(session)) return deny;
-  if (isAllowedSiteUrl(sender.url)) return serialize(tabId, () => fromSite(msg, sender));
+  if (!doc || tabId == null || typeof session !== 'string' || !sessionPattern.test(session)) return deny;
+  if (sender.frameId === 0 && isAllowedSiteUrl(sender.url)) return serialize(tabId, () => fromSite(msg, sender));
   if (sender.origin !== ORIGIN || new URL(sender.url).origin !== ORIGIN) return deny;
-  const pair = (await pairs()).find((item) => item.childTab === tabId && item.session === session);
+  const mode = sender.frameId === 0 ? 'split' : 'embed';
+  if (mode === 'embed' && (STORE_BUILD || !(sender.frameId > 0) || !isAllowedSiteUrl(sender.tab.url) ||
+      !['localhost', '127.0.0.1'].includes(new URL(sender.tab.url).hostname))) return deny;
+  const pair = (await pairs()).find((item) => item.mode === mode && item.childTab === tabId && item.session === session);
   if (!pair) return deny;
   return serialize(pair.ownerTab, async () => {
-    const key = PREFIX + pair.ownerTab;
+    const key = bindingKey(pair.ownerTab, mode);
     const binding = (await chrome.storage.session.get(key))[key];
-    if (binding?.session !== session || binding.childTab !== tabId || !await stillPaired(binding)) return deny;
+    if (binding?.session !== session || binding.childTab !== tabId || (mode === 'split' && !await stillPaired(binding))) return deny;
     if (type === 'status' && state === 'ready') {
       if (binding.childDoc) return deny;
       const result = await notify(binding, { type, state });
@@ -134,7 +158,7 @@ export async function handleDeepSeek(msg, sender) {
     if (binding.childDoc !== doc) return deny;
     if (type === 'status') {
       if (!states.has(state) || (state === 'linked' && !chatPath.test(path))) return deny;
-      if (state === 'closed' || state === 'manual') await chrome.storage.session.set({ [key]: unlinked(binding) });
+      if (state === 'closed' || state === 'manual') await release(key, binding);
     } else if (type !== 'request' && type !== 'verify') return deny;
     return notify(binding, { type, state, path: state === 'linked' ? path : undefined });
   });

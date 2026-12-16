@@ -9,18 +9,25 @@
   const NS = 'ac-bridge';
   const VERSION = 1;
   const pending = new Map();
-  const splits = new Set();
+  const sessions = new Map();
 
   function linked(session, mode) {
-    return mode === 'split' && splits.has(session);
+    if (!sessions.has(session) || sessions.get(session) !== mode) return false;
+    if (mode === 'split') return true;
+    return [...document.querySelectorAll('iframe[data-ac-deepseek-frame]')].some((frame) => {
+      const url = new URL(frame.src, location.href);
+      return url.origin === 'https://chat.deepseek.com' && url.hash === '#ac-bridge=' + session;
+    });
   }
 
   function closeSession(session) {
-    splits.delete(session);
+    const mode = sessions.get(session);
+    if (!mode) return;
+    sessions.delete(session);
     for (const request of pending.values()) {
       if (session === request.session) request.finish({ ok: false });
     }
-    chrome.runtime.sendMessage({ channel: 'ac-deepseek', type: 'close', session }).catch(() => {});
+    chrome.runtime.sendMessage({ channel: 'ac-deepseek', type: 'close', session, mode }).catch(() => {});
   }
 
   chrome.runtime.onMessage.addListener((msg, sender, respond) => {
@@ -32,7 +39,7 @@
     }
     if (type !== 'request') {
       if (type === 'status') postToPage('DEEPSEEK_STATUS', { session, mode, state, message, path });
-      if (state === 'closed' || state === 'manual') splits.delete(session);
+      if (state === 'closed' || state === 'manual') sessions.delete(session);
       respond({ ok: true });
       return false;
     }
@@ -50,20 +57,25 @@
 
   document.addEventListener('click', async (event) => {
     if (!event.isTrusted || window !== window.top || !document.hasFocus()) return;
-    const split = event.target.closest?.('button[data-ac-deepseek-split]');
-    if (split && !split.disabled) {
-      const { acDeepseekSplit: session, acDeepseekPath: path = '/' } = split.dataset;
-      if (splits.has(session)) return;
-      splits.add(session);
+    const launch = event.target.closest?.('button[data-ac-deepseek-split],button[data-ac-deepseek-embed]');
+    if (launch && !launch.disabled) {
+      const { acDeepseekSplit, acDeepseekEmbed, acDeepseekPath: path = '/' } = launch.dataset;
+      const mode = acDeepseekEmbed ? 'embed' : 'split';
+      const session = acDeepseekEmbed || acDeepseekSplit;
+      if (sessions.has(session)) return;
+      sessions.set(session, mode);
       let state = 'error';
       try {
-        const result = await chrome.runtime.sendMessage({ channel: 'ac-deepseek', type: 'open', session, path });
-        if (!splits.has(session)) return closeSession(session);
-        if (result?.ok) return;
+        const result = await chrome.runtime.sendMessage({ channel: 'ac-deepseek', type: 'open', session, path, mode });
+        if (!sessions.has(session)) return;
+        if (result?.ok) {
+          if (mode === 'embed') postToPage('DEEPSEEK_STATUS', { session, mode, state: 'opening' });
+          return;
+        }
         if (['incompatible', 'conflict'].includes(result?.state)) state = result.state;
       } catch {}
-      splits.delete(session);
-      postToPage('DEEPSEEK_STATUS', { session, mode: 'split', state });
+      sessions.delete(session);
+      postToPage('DEEPSEEK_STATUS', { session, mode, state });
       return;
     }
     const button = event.target.closest?.('#origin-embed-panel button[data-login-prompt]');
@@ -80,7 +92,7 @@
   }, true);
 
   window.addEventListener('pagehide', () => {
-    for (const session of splits) closeSession(session);
+    for (const session of sessions.keys()) closeSession(session);
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
@@ -117,8 +129,14 @@
       if (typeof text !== 'string' || !text.trim() || text.length > 500000) {
         request.finish({ ok: false });
       } else {
-        request.finish({ ok: true, text, label: typeof label === 'string' ? label.slice(0, 120) : '' });
+        const name = typeof payload.name === 'string' && /^AC-[a-z0-9._-]{1,90}\.txt$/i.test(payload.name) ? payload.name : 'AC-context.txt';
+        request.finish({ ok: true, text, name, label: typeof label === 'string' ? label.slice(0, 120) : '' });
       }
+      return;
+    }
+    if (type === 'DEEPSEEK_CHANGED') {
+      const { session, mode } = payload || {};
+      if (linked(session, mode)) chrome.runtime.sendMessage({ channel: 'ac-deepseek', type: 'refresh', session, mode }).catch(() => {});
       return;
     }
     if (type === 'DEEPSEEK_CLOSE') {

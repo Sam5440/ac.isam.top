@@ -16,7 +16,7 @@ test('DeepSeek 只有单独内容脚本，不能成为 OJ 请求、Cookie 或响
   assert.equal(matches.length, 1);
   assert.deepEqual(matches[0].matches, [`${origin}/*`]);
   assert.deepEqual(matches[0].js, ['src/content-deepseek.js']);
-  assert.equal(matches[0].all_frames, false);
+  assert.equal(matches[0].all_frames, true);
   assert.equal(manifest.host_permissions.some((pattern) => pattern.includes('deepseek.com')), false);
   assert.equal(platformByHostname('chat.deepseek.com'), null);
   assert.equal(isAllowedOriginRequestUrl(origin, ['deepseek.com', 'chat.deepseek.com']), false);
@@ -122,6 +122,30 @@ test('浏览器无分屏接口、已占用或分屏未创建时不会导航到 D
   assert.equal((await open()).state, 'incompatible');
   assert.equal(mock.tabs.size, 1);
   assert.deepEqual(mock.calls, []);
+});
+
+test('开发版内嵌只允许本地题库主动关联的文档获取和更新 TXT，关闭即清理', async (context) => {
+  const mock = installMock(context);
+  const local = { ...owner, url: 'http://127.0.0.1:3173/problems/atcoder/abc001_1' };
+  const session = crypto.randomUUID();
+  const frame = { ...deepseek, frameId: 4, tab: { id: 1, url: local.url } };
+  const send = (type, sender, fields = {}) => handleDeepSeek({ type, mode: 'embed', session, ...fields }, sender);
+  assert.equal((await send('open', owner, { path: '/' })).ok, false);
+  assert.equal((await send('status', frame, { state: 'ready' })).ok, false);
+  assert.equal((await send('open', local, { path: '/' })).ok, true);
+  assert.equal(mock.calls.length, 0);
+  assert.equal((await send('refresh', local)).ok, false);
+  assert.equal((await send('status', frame, { state: 'ready' })).ok, true);
+  assert.equal((await send('request', { ...frame, documentId: 'another' })).ok, false);
+  assert.equal((await send('request', frame)).text, '本次 TXT');
+  assert.equal((await send('refresh', { ...local, documentId: 'other' })).ok, false);
+  assert.equal((await send('refresh', local)).ok, true);
+  assert.equal(mock.calls.at(-1).msg.channel, 'ac-deepseek-refresh');
+  assert.deepEqual(mock.calls.at(-1).target, { documentId: frame.documentId });
+  assert.doesNotMatch(JSON.stringify(mock.session), /本次 TXT/);
+  assert.equal((await send('close', local)).ok, true);
+  assert.equal((await send('request', frame)).ok, false);
+  assert.deepEqual(mock.session, {});
 });
 
 test('DeepSeek 子框架在题库页外无效，关闭标签后失效', async (context) => {

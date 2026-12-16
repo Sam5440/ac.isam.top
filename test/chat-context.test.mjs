@@ -9,6 +9,7 @@ import {
   buildSystemPrompt,
   contextSamples,
   contextSwitches,
+  deepSeekDraft,
 } from '../lib/chat-context.mjs';
 
 const problem = {
@@ -27,6 +28,19 @@ const problem = {
     { input: '4', output: '4' },
   ],
 };
+
+test('DeepSeek 待发 TXT 只带选中内容，关闭题面后文件名也不含题号', () => {
+  const draft = deepSeekDraft(problem, {}, buildSystemPrompt(problem, {}, 'int main(){}'));
+  assert.equal(draft.name, 'AC-abc001_a.txt');
+  assert.match(draft.text, /atcoder · abc001_a · 放弹珠/);
+  assert.match(draft.text, /int main/);
+  const switches = { includeStatement: false, includeCode: false, runResult: { problemKey: 'atcoder:abc001_a', compileError: '错误示例' } };
+  const hidden = deepSeekDraft(problem, switches, buildSystemPrompt(problem, switches, 'int main(){}'));
+  assert.equal(hidden.name, 'AC-context.txt');
+  assert.match(hidden.text, /错误示例/);
+  assert.doesNotMatch(JSON.stringify(hidden), /abc001_a|放弹珠|atcoder|int main|Given a string/);
+  assert.equal(deepSeekDraft({ ...problem, platform: 'private' }, {}, 'test'), null);
+});
 
 test('buildSystemPrompt: 默认包含题目、样例与代码', () => {
   const out = buildSystemPrompt(problem, {}, 'int main(){}');

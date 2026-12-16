@@ -1,8 +1,8 @@
-# Microsoft Edge Add-ons 商店上架资料清单（v2.2.0）
+# Microsoft Edge Add-ons 商店上架资料清单（v2.3.0）
 
 运行 `npm run ext:pack:store` 生成扩展包、图标和宣传图，另用已连接商店包的浏览器拍摄截图。
 
-- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.2.0.zip`
+- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.3.0.zip`
 - **商店图标（300×300 PNG，必填）**：`dist/edge-store/logo-300x300.png`
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
 - **功能截图（1280×800 PNG）**：重拍题目页和 `/settings#origin` 的已连接状态，核对版本号，勿复用包含站外更新入口的历史截图。
@@ -21,7 +21,8 @@
   >
   > - **站内完整浏览原题**：仅对由 ac.yslsy.top 发起的目标 OJ 子框架放行防嵌入响应头，不修改你直接访问各 OJ 原站的行为。
   > - **DeepSeek 原生分屏**：在同一窗口内并排查看题库和 DeepSeek 标签页，需浏览器支持原生分屏及其扩展接口。不会弹出新窗口，也不会自动改开普通标签页。若缺少扩展或分屏功能，题库会提示安装或更新。
-  > - **确认后附加 TXT**：仅在当前关联的 DeepSeek 分屏标签页中，核对题目、代码和目标对话后，点击行内「附加并发送」即可自动上传题目上下文 TXT 并发送消息。使用原发送按钮或按 Enter 时，需先在行内确认。附件可能先于消息上传，结果不明时不自动重发。题库可在本机保存对话路径作为书签，不同步聊天正文。
+  > - **本地准备 TXT** 仅在关联的 DeepSeek 输入框就绪后，扩展才将你选中的题面、样例、代码和最近运行结果打包为一份待发 TXT，显示在输入区。调整选择后会自动重新打包并替换原附件。待发 TXT 只保存在扩展的隔离内存中，尚未上传。此功能不新增权限。
+  > - **确认后上传** 核对附件与目标对话后，点击「附加并发送」，扩展才将 TXT 交给 DeepSeek 官网上传并发送消息。使用原发送按钮或按 Enter 时需在行内确认。上传与发送分别显示状态，附件可能先于消息上传，结果不明时不会自动重发。题库可在本机保存对话路径作为书签，不同步聊天正文。
   > - **一键填码与站内提交**：读取题目页 IDE 代码并填入原站编辑器（兼容 Monaco / Ace / CodeMirror / textarea），支持一键提交与评测结果回写。
   > - **人机验证状态外显**：遇到 Cloudflare Turnstile 等验证时外显「待完成 / 已通过」状态，由用户在可见内嵌页面手动完成，绝不自动绕过验证码。
   > - **Cookie SameSite 兼容**：登录兼容默认关闭。题目页首次使用原站内嵌功能时，经用户真实点击打开扩展确认弹窗；只有在扩展弹窗点击「同意并开启」后，才会调整所选平台的会话 Cookie。拒绝、暂不开启及关闭自动提醒均不会启用此功能。关闭后停止后续同步，但不自动还原既有 Cookie 属性。此设置可能影响其他网站发起的跨站请求。
@@ -34,7 +35,8 @@
 - **Extension Name**: AC Archive · Origin Embed & Submit Bridge
 - **Short Description**: Embeds official OJ pages with allowlisted code submission and opt-in session cookies.
 - **Description addendum**: Cookie SameSite compatibility is off by default. A genuine click on an embed control opens the browser-managed extension popup. Only confirming there enables sync; webpage messages cannot change this preference. Declining dismisses it. Cookie changes already made are not reverted when disabled, and relaxed cross-site cookies may affect other websites' requests.
-- **DeepSeek split view**: On browsers that support native split view and its extension API, open DeepSeek beside AC Archive in the same window. Only in the linked tab, choose “附加并发送” (Attach and send) to confirm the upload of selected context, possibly including code, as a TXT file and send your message. Send or Enter prompts for inline confirmation. Upload may precede delivery. Uncertain results are not retried. AC Archive can bookmark the conversation path locally without syncing chat history.
+- **DeepSeek split view** Open DeepSeek beside AC Archive in the same window on browsers that support native split view and its extension API. When the linked chat input is ready, the extension shows one pending TXT attachment containing your selection of the problem statement, samples, code and latest run results. Changing the selection replaces the file in the extension’s isolated memory without uploading it.
+- **Confirm before uploading** Click “附加并发送” (Attach and send) to let DeepSeek upload the TXT and send your message. Send or Enter prompts for inline confirmation. Upload and message delivery have separate statuses. The file may upload before delivery. Uncertain sends are never retried automatically. AC Archive can bookmark the conversation path locally without syncing chat history.
 - **Privacy Policy URL**: `https://ac.yslsy.top/privacy/extension`
 - **Website URL**: `https://ac.yslsy.top/guide`
 
@@ -43,7 +45,11 @@
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.2.0).
+Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.3.0).
+
+Changes in 2.3.0
+- When the linked DeepSeek input is ready, the extension prepares one pending TXT in isolated extension memory and shows it beside the input. Changing the selected statement, samples, code or latest run results replaces the pending file. No permissions were added.
+- Only “附加并发送” (Attach and send) authorizes handing that file to DeepSeek for upload. Send and Enter still prompt for inline confirmation. Local preparation, upload and sending have separate statuses. The extension does not read account details or chat messages or call private APIs. The store build continues to use native split view only.
 
 Changes in 2.2.0
 - DeepSeek now opens in a native split tab beside AC Archive in the same browser window via chrome.tabs.create({ url, splitWithTabId }). This replaces the popup and iframe. It requires browser support for native split view and its extension API. There is no fallback to an ordinary tab or a separate window. No permissions were added.
@@ -80,8 +86,9 @@ The Edge edition is distributed and updated through Partner Center and Microsoft
 
 3. How to Test:
 - Install the extension and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
-- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.2.0". You can also check https://ac.yslsy.top/settings#origin without signing in.
-- On a browser supporting the split view extension API, select DeepSeek in the AI panel and open split view. Verify that DeepSeek appears beside AC Archive in the same window. With a test account and non-sensitive example data, type a question and press Enter. Decline the inline confirmation to verify no attachment is uploaded. To test sending, click “附加并发送” once and verify the TXT uploads and the message is sent without a second prompt.
+- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.3.0". You can also check https://ac.yslsy.top/settings#origin without signing in.
+- On a browser supporting the split view extension API, select DeepSeek in the AI panel and open split view. Verify that DeepSeek appears beside AC Archive in the same window. Use a test account and non-sensitive example data. When the input is ready, verify that one pending TXT appears. Change the selection in AC Archive and check that the file is replaced without an upload or a duplicate.
+- Type a question and press Enter. Decline the inline confirmation and verify no attachment is uploaded. Click “附加并发送” once to verify the TXT uploads and the message is sent without a second prompt.
 - Click "打开原题网页". On supported browsers the extension popup explains the optional feature. Click "暂不开启" to leave sync off. Reopen via "登录兼容设置". Click "同意并开启" to opt in. The panel updates to "同步登录态". You may turn it off in the extension popup. No judge account or code submission is required.
 - Visit https://ac.yslsy.top/privacy/extension for the public privacy policy.
 ```

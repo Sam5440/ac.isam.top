@@ -23,7 +23,7 @@ export function downloadContext(problem, chat) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export function ContextMenu({ problem, chat, patch, automatic = false }) {
+export function ContextMenu({ problem, chat, patch, automatic = false, preview }) {
   return <div className="min-h-0 overflow-auto p-3 text-xs">
     <div className="grid grid-cols-2 gap-2">
       {contextOptions.map(([key, label]) => {
@@ -34,9 +34,9 @@ export function ContextMenu({ problem, chat, patch, automatic = false }) {
         </Button>;
       })}
     </div>
-    <p className="text-muted-foreground mt-3 leading-relaxed">发送时读取最新内容。样例随题面附带，最多 3 组；没有代码或运行记录时自动略过。</p>
+    <p className="text-muted-foreground mt-3 leading-relaxed">{automatic ? '调整后自动替换待发 TXT。' : '发送时读取最新内容。'}样例随题面附带，最多 3 组；没有代码或运行记录时自动略过。</p>
     <div className="mt-3 flex items-center justify-between"><strong>本次上下文预览</strong>{!automatic && <Button variant="ghost" size="sm" onClick={() => downloadContext(problem, chat)}><Download />下载 TXT</Button>}</div>
-    <pre className="bg-muted/60 mt-1 max-h-52 overflow-auto rounded-lg p-2 font-mono leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{readChatContext(problem, chat)}</pre>
+    <pre className="bg-muted/60 mt-1 max-h-52 overflow-auto rounded-lg p-2 font-mono leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{preview ?? readChatContext(problem, chat)}</pre>
   </div>;
 }
 

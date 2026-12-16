@@ -82,6 +82,18 @@ try {
     const bar = target.locator('[data-ac-deepseek-bar]');
     const confirm = target.locator('[data-ac-deepseek-bar][data-state="confirm"]');
     await bar.waitFor();
+    await bar.locator('[data-ac-deepseek-file]').waitFor();
+    if (mode === 'switch') {
+      await target.evaluate(() => {
+        const file = document.querySelector('input[type="file"]');
+        file.remove();
+        document.querySelector('textarea').addEventListener('paste', (event) => {
+          event.preventDefault();
+          file.files = event.clipboardData.files;
+          file.dispatchEvent(new Event('change'));
+        });
+      });
+    }
     await input.fill('我的问题');
     await target.evaluate(() => document.querySelector('textarea').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
     await target.locator('[data-ac-deepseek-send]').evaluate((button) => button.click());
