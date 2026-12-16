@@ -32,6 +32,7 @@ const sse = [
 ].join('');
 const seen = [];
 let slowPending = null;
+let deepseekLoggedIn = true;
 
 try {
   await context.route(`${origin}/**`, async (route) => {
@@ -40,12 +41,18 @@ try {
     if (request.resourceType() === 'document') {
       return route.fulfill({
         contentType: 'text/html; charset=utf-8',
-        body: `<html><body>DeepSeek mock<script>
-          localStorage.setItem('deepseek-device-id:chat', 'device-e2e');
-          localStorage.setItem('userToken', ${JSON.stringify(JSON.stringify({ value: 'e2e-token' }))});
-          document.cookie = 'ds_session_id=e2e-session; path=/';
-          document.cookie = 'aws-waf-token=e2e-waf-ignore; path=/';
-        </script></body></html>`,
+        body: deepseekLoggedIn
+          ? `<html><body>DeepSeek mock<script>
+              localStorage.setItem('deepseek-device-id:chat', 'device-e2e');
+              localStorage.setItem('userToken', ${JSON.stringify(JSON.stringify({ value: 'e2e-token' }))});
+              document.cookie = 'ds_session_id=e2e-session; path=/';
+              document.cookie = 'aws-waf-token=e2e-waf-ignore; path=/';
+            </script></body></html>`
+          : `<html><body>DeepSeek mock logged out<script>
+              localStorage.removeItem('userToken');
+              document.cookie = 'ds_session_id=e2e-session; path=/';
+              document.cookie = 'aws-waf-token=e2e-waf-ignore; path=/';
+            </script></body></html>`,
       });
     }
     const entry = {
@@ -220,20 +227,49 @@ try {
   await optionsPage.locator('#dsStatusBadge').filter({ hasText: '已同步' }).waitFor();
   await optionsPage.close();
 
-  // 关闭官网标签页后触发 401：缓存登录态被清除，且不会误把 aws-waf-token 当登录态
+  // 关闭官网标签页后（无任何 DeepSeek 标签页打开，但浏览器仍保持官网登录态）：
   await deepseekPage.close();
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0);
+
+  // 1) 无官网标签页时，弹窗清除缓存后点「同步 DeepSeek 登录态」应在后台静默读取并关闭临时标签页
+  const silentPopup = await context.newPage();
+  await silentPopup.goto(new URL('/popup.html', worker.url()).href);
+  await silentPopup.locator('#dsState').filter({ hasText: '已同步登录态' }).waitFor();
+  await silentPopup.locator('#dsClearBtn').click();
+  await silentPopup.locator('#dsState').filter({ hasText: '未同步登录态' }).waitFor();
+  await silentPopup.locator('#dsSyncBtn').click();
+  await silentPopup.locator('#dsState').filter({ hasText: '已同步登录态' }).waitFor();
+  await silentPopup.close();
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, '手动后台读取后应立即关闭临时标签页');
+
+  // 2) 清缓存且无官网标签页时，直接发起 DEEPSEEK_API 请求应自动后台读取登录态并成功，且无残留标签页
+  await worker.evaluate(() => chrome.storage.local.remove('acDeepSeekAuth'));
+  const silentApi = await call({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
+  assert.equal(silentApi.response?.ok, true, '无缓存且无官网标签页时应自动后台静默读取登录态并请求成功');
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, '自动后台读取后不应残留官网标签页');
+
+  // 3) 模拟官网已退出登录：401 后后台探查确认未登录、清理缓存并关闭临时标签页，后续请求提示需要登录且不误认 aws-waf-token
+  deepseekLoggedIn = false;
+  const logoutTab = await context.newPage();
+  await logoutTab.goto(`${origin}/`, { waitUntil: 'load' });
+  await logoutTab.close();
+  await worker.evaluate(() => chrome.storage.local.set({
+    acDeepSeekAuth: { token: 'e2e-token', deviceId: 'device-e2e', savedAt: Date.now() },
+  }));
   const unauthorized = await call({ path: '/api/v0/users/current', method: 'GET' });
   assert.equal(unauthorized.response?.ok, true);
   assert.equal(unauthorized.response.data.status, 401);
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, '未登录探查后应关闭临时标签页');
   const afterLogout = await call({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
   assert.equal(afterLogout.response?.ok, false);
   assert.equal(afterLogout.response?.needLogin, true);
   assert.match(afterLogout.response.error, /chat\.deepseek\.com/);
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0);
 
   // 不应打开任何新窗口或 iframe；扩展代理完全不依赖 DeepSeek 原生分屏
   assert.equal(await page.locator('iframe').count(), 0);
 
-  console.log('DeepSeek 扩展代理：登录态同步、PoW/请求头、SSE 流式推送、停止生成、白名单与 401 清理通过');
+  console.log('DeepSeek 扩展代理：登录态同步、后台静默标签页读取、PoW/请求头、SSE 流式推送、停止生成、白名单与 401 清理通过');
 } finally {
   await context.close();
 }

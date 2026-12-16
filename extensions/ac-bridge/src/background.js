@@ -787,7 +787,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return true;
     }
     if (msg.type === 'SYNC_DEEPSEEK_AUTH') {
-      getDeepSeekAuth({ force: true })
+      getDeepSeekAuth({ force: true, allowBackgroundTab: true, ignoreCooldown: true })
         .then(async (auth) => {
           const deepseek = await getDeepSeekAuthSummary();
           sendResponse({ ok: true, synced: Boolean(auth?.token), deepseek });

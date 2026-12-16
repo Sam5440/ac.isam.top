@@ -95,7 +95,7 @@ async function main() {
     window.addEventListener('message', (event) => {
       if (event.source !== window || event.data?.ns !== 'ac-bridge' || event.data.type !== 'HELLO') return;
       window.postMessage(
-        { ns: 'ac-bridge', v: 1, type: 'READY', payload: { version: '2.4.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'], platforms: [] } },
+        { ns: 'ac-bridge', v: 1, type: 'READY', payload: { version: '2.5.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'], platforms: [] } },
         location.origin,
       );
     });

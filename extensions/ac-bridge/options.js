@@ -24,8 +24,8 @@
       dsStatusTitleEl.textContent = `已同步 DeepSeek 官网登录态${time}`;
       dsStatusHintEl.textContent = '仅代理由 ac.yslsy.top 发起的 https://chat.deepseek.com/api/v0/ 请求，不修改直接访问官网时的响应头，不保存对话正文。';
     } else {
-      dsStatusTitleEl.textContent = '尚未同步 DeepSeek 官网登录态';
-      dsStatusHintEl.textContent = '请先在浏览器打开并登录 https://chat.deepseek.com/，再点击下方按钮同步。仅代理 ac.yslsy.top 发起的 /api/v0/ 请求，不保存对话正文。';
+      dsStatusTitleEl.textContent = '尚未缓存 DeepSeek 官网登录态';
+      dsStatusHintEl.textContent = '发送消息或点击下方同步时，扩展会在后台静默打开并关闭一次 https://chat.deepseek.com/ 读取本机登录态（若尚未登录请先打开官网登录）。仅代理 ac.yslsy.top 发起的 /api/v0/ 请求，不保存对话正文。';
     }
   }
 
@@ -112,7 +112,7 @@
 
   dsSyncBtn.addEventListener('click', () => {
     dsSyncBtn.disabled = dsClearBtn.disabled = true;
-    dsMsgEl.textContent = '正在从官网标签页或 Cookie 同步 DeepSeek 登录态…';
+    dsMsgEl.textContent = '正在后台读取 DeepSeek 登录态…';
     chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'SYNC_DEEPSEEK_AUTH' }, (res) => {
       dsSyncBtn.disabled = dsClearBtn.disabled = false;
       if (!res?.ok) {

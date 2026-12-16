@@ -16,6 +16,7 @@ import {
   performDeepSeekRequest,
   readDeepSeekCookieHeader,
   readStoredDeepSeekAuth,
+  resetDeepSeekAuthProbeState,
   writeStoredDeepSeekAuth,
 } from '../extensions/ac-bridge/src/deepseek.js';
 
@@ -53,9 +54,14 @@ test('DeepSeek 登录态解析：支持 JSON 包装、裸 token 与 Cookie 值',
   assert.equal(parseDeepSeekToken(''), '');
 });
 
-function installChromeMock(context, { stored = null, tabAuth = null, cookies = [] } = {}) {
+function installChromeMock(
+  context,
+  { stored = null, tabAuth = null, cookies = [], bgTabAuth = null, bgTabDelayMs = 0, bgTabStatus } = {},
+) {
+  resetDeepSeekAuthProbeState();
   const before = globalThis.chrome;
   context.after(() => {
+    resetDeepSeekAuthProbeState();
     if (before) globalThis.chrome = before;
     else delete globalThis.chrome;
   });
@@ -63,6 +69,12 @@ function installChromeMock(context, { stored = null, tabAuth = null, cookies = [
   const sent = [];
   const sessionRules = [];
   const tabs = tabAuth ? [{ id: 7, url: `${origin}/` }] : [];
+  const bgTabs = new Map();
+  const createdTabs = [];
+  const removedTabs = [];
+  const updatedListeners = new Set();
+  const removedListeners = new Set();
+  let nextBgTabId = 100;
   globalThis.chrome = {
     storage: {
       local: {
@@ -97,14 +109,63 @@ function installChromeMock(context, { stored = null, tabAuth = null, cookies = [
       async query() {
         return tabs;
       },
+      async create(opts) {
+        const id = nextBgTabId++;
+        const state = {
+          id,
+          url: opts?.url || `${origin}/`,
+          active: Boolean(opts?.active),
+          status: bgTabStatus ?? (bgTabDelayMs > 0 ? 'loading' : 'complete'),
+          ready: bgTabDelayMs <= 0,
+        };
+        createdTabs.push({ ...state });
+        bgTabs.set(id, state);
+        if (bgTabDelayMs > 0) {
+          setTimeout(() => {
+            if (!bgTabs.has(id)) return;
+            state.ready = true;
+            state.status = 'complete';
+            for (const fn of updatedListeners) fn(id, { status: 'complete' }, { ...state });
+          }, bgTabDelayMs);
+        }
+        return { ...state };
+      },
+      async remove(tabId) {
+        removedTabs.push(tabId);
+        bgTabs.delete(tabId);
+        for (const fn of removedListeners) fn(tabId, { isWindowClosing: false });
+      },
+      onUpdated: {
+        addListener(fn) {
+          updatedListeners.add(fn);
+        },
+        removeListener(fn) {
+          updatedListeners.delete(fn);
+        },
+      },
+      onRemoved: {
+        addListener(fn) {
+          removedListeners.add(fn);
+        },
+        removeListener(fn) {
+          removedListeners.delete(fn);
+        },
+      },
       async sendMessage(tabId, msg) {
         sent.push({ tabId, msg });
-        if (msg?.channel === 'ac-deepseek-auth-get') return tabAuth || {};
+        if (msg?.channel === 'ac-deepseek-auth-get') {
+          const bg = bgTabs.get(tabId);
+          if (bg) {
+            if (!bg.ready) return {};
+            return (typeof bgTabAuth === 'function' ? bgTabAuth(tabId) : bgTabAuth) || {};
+          }
+          return tabAuth || {};
+        }
         return null;
       },
     },
   };
-  return { local, sent, sessionRules };
+  return { local, sent, sessionRules, createdTabs, removedTabs };
 }
 
 test('DeepSeek 登录态：缓存优先，其次打开的官网标签页与 Cookie；来自官网的上报才接受', async (context) => {
@@ -310,4 +371,67 @@ test('DeepSeek 登出消息清理缓存与规则，getDeepSeekAuthSummary 绝不
   assert.deepEqual(await getDeepSeekAuthSummary(), { loggedIn: false, hasDeviceId: false, savedAt: null });
 
   await clearDeepSeekAuthState();
+});
+
+test('后台静默标签页自动读取：无已开官网标签时静默创建非活动标签读取并立即关闭', async (context) => {
+  const mock = installChromeMock(context, {
+    bgTabAuth: { token: 'bg-tab-token', deviceId: 'bg-dev-1' },
+    bgTabDelayMs: 30,
+  });
+  const auth = await getDeepSeekAuth({ force: true, allowBackgroundTab: true });
+  assert.deepEqual(auth, { token: 'bg-tab-token', deviceId: 'bg-dev-1' });
+  assert.equal(mock.createdTabs.length, 1);
+  assert.equal(mock.createdTabs[0].active, false);
+  assert.equal(mock.createdTabs[0].url, `${origin}/`);
+  assert.deepEqual(mock.removedTabs, [mock.createdTabs[0].id]);
+  assert.equal(mock.local.acDeepSeekAuth.token, 'bg-tab-token');
+});
+
+test('后台静默标签页未登录时立即关闭并进入冷却；ignoreCooldown 可强制重探', async (context) => {
+  const mock = installChromeMock(context, {
+    bgTabAuth: null,
+    bgTabDelayMs: 10,
+  });
+  const first = await getDeepSeekAuth({ force: true, allowBackgroundTab: true });
+  assert.equal(first, null);
+  assert.equal(mock.createdTabs.length, 1);
+  assert.deepEqual(mock.removedTabs, [mock.createdTabs[0].id]);
+
+  // 冷却期内自动请求不再重复打开临时标签页
+  const duringCooldown = await getDeepSeekAuth({ force: true, allowBackgroundTab: true });
+  assert.equal(duringCooldown, null);
+  assert.equal(mock.createdTabs.length, 1);
+
+  // 手动同步传 ignoreCooldown: true 可立即重新探测
+  const forced = await getDeepSeekAuth({ force: true, allowBackgroundTab: true, ignoreCooldown: true });
+  assert.equal(forced, null);
+  assert.equal(mock.createdTabs.length, 2);
+  assert.equal(mock.removedTabs.length, 2);
+});
+
+test('后台静默标签页并发探测共用同一标签页，signal 中止时立即关闭临时标签页', async (context) => {
+  const mock = installChromeMock(context, {
+    bgTabAuth: { token: 'concurrent-token', deviceId: 'dev-c' },
+    bgTabDelayMs: 40,
+  });
+  const [a, b] = await Promise.all([
+    getDeepSeekAuth({ force: true, allowBackgroundTab: true }),
+    getDeepSeekAuth({ force: true, allowBackgroundTab: true }),
+  ]);
+  assert.deepEqual(a, { token: 'concurrent-token', deviceId: 'dev-c' });
+  assert.deepEqual(b, { token: 'concurrent-token', deviceId: 'dev-c' });
+  assert.equal(mock.createdTabs.length, 1);
+  assert.equal(mock.removedTabs.length, 1);
+
+  const abortMock = installChromeMock(context, {
+    bgTabAuth: { token: 'never-seen', deviceId: '' },
+    bgTabDelayMs: 5000,
+  });
+  const controller = new AbortController();
+  const promise = getDeepSeekAuth({ force: true, allowBackgroundTab: true, signal: controller.signal });
+  setTimeout(() => controller.abort(), 20);
+  const abortedResult = await promise;
+  assert.equal(abortedResult, null);
+  assert.equal(abortMock.createdTabs.length, 1);
+  assert.deepEqual(abortMock.removedTabs, [abortMock.createdTabs[0].id]);
 });

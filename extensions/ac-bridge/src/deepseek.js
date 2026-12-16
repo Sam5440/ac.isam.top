@@ -3,8 +3,9 @@
  *
  * 职责仅限两件事（协议、PoW、SSE 解析、会话逻辑全部在网页端完成）：
  *   1. 读取/缓存 chat.deepseek.com 的登录态（浏览器里 DeepSeek 的 userToken
- *      存于 localStorage，扩展通过 content script / 标签页脚本获取；
- *      同时可用 chrome.cookies 读取官网 Cookie 作为兜底）；
+ *      存于 localStorage，扩展优先从已打开官网标签页 / Cookie 获取；
+ *      若均未命中，可在需要时后台静默打开并立即关闭一次官网非活动标签页读取，
+ *      然后缓存于本地 chrome.storage.local）；
  *   2. 代理转发白名单内的 /api/v0/ 请求，附带 Authorization、浏览器风格请求头
  *      与官网 Cookie（credentials: 'include'），并把 SSE 流按节流快照推回网页。
  *
@@ -24,8 +25,14 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_COOKIE_BYTES = 8192;
 const STREAM_FLUSH_MS = 80;
 const COOKIE_RULE_ID = 9001;
+const BG_TAB_TIMEOUT_MS = 8000;
+const BG_TAB_POLL_MS = 250;
+const BG_TAB_COMPLETE_GRACE_MS = 600;
+const BG_EMPTY_COOLDOWN_MS = 15000;
 const DEEPSEEK_AUTH_COOKIE_RE = /^(?:user[_-]?token|ds[_-]?user[_-]?token|deepseek[_-]?token)$/i;
 let lastCookieRuleValue = null;
+let pendingBgAuthPromise = null;
+let lastBgEmptyAt = 0;
 
 /** 从 userToken 原始存储值（JSON 包装或裸字符串）提取 token。 */
 export function parseDeepSeekToken(raw) {
@@ -78,6 +85,7 @@ export async function readStoredDeepSeekAuth() {
 export async function writeStoredDeepSeekAuth(auth) {
   const clean = normalizeAuth(auth?.token, auth?.deviceId);
   if (!clean) return false;
+  lastBgEmptyAt = 0;
   try {
     const previous = await readStoredDeepSeekAuth();
     if (previous && previous.token === clean.token && previous.deviceId === clean.deviceId) return true;
@@ -86,6 +94,11 @@ export async function writeStoredDeepSeekAuth(auth) {
   } catch {
     return false;
   }
+}
+
+export function resetDeepSeekAuthProbeState() {
+  lastBgEmptyAt = 0;
+  pendingBgAuthPromise = null;
 }
 
 export async function clearStoredDeepSeekAuth() {
@@ -138,6 +151,23 @@ function readAuthInPage() {
   }
 }
 
+async function readAuthFromTabId(tabId) {
+  if (tabId == null) return null;
+  let found = null;
+  if (chrome.tabs?.sendMessage) {
+    try {
+      found = await chrome.tabs.sendMessage(tabId, { channel: 'ac-deepseek-auth-get' });
+    } catch {}
+  }
+  if (!found?.token && chrome.scripting?.executeScript) {
+    try {
+      const results = await chrome.scripting.executeScript({ target: { tabId }, func: readAuthInPage });
+      found = results?.[0]?.result || null;
+    } catch {}
+  }
+  return normalizeAuth(found?.token, found?.deviceId);
+}
+
 async function readAuthFromOpenTabs() {
   if (!chrome.tabs?.query) return null;
   let tabs = [];
@@ -148,20 +178,171 @@ async function readAuthFromOpenTabs() {
   }
   for (const tab of tabs.slice(0, 8)) {
     if (!tab?.id || tab.discarded) continue;
-    let found = null;
-    try {
-      found = await chrome.tabs.sendMessage(tab.id, { channel: 'ac-deepseek-auth-get' });
-    } catch {}
-    if (!found?.token && chrome.scripting?.executeScript) {
-      try {
-        const results = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readAuthInPage });
-        found = results?.[0]?.result || null;
-      } catch {}
-    }
-    const auth = normalizeAuth(found?.token, found?.deviceId);
+    const auth = await readAuthFromTabId(tab.id);
     if (auth) return auth;
   }
   return null;
+}
+
+/**
+ * 在后台静默创建非活动标签页加载 chat.deepseek.com，读取 localStorage 登录态后立即关闭。
+ * 并发调用共用同一探测任务；失败后在冷却时间内不再重复开闭标签页（手动同步可跳过冷却）。
+ */
+async function readAuthFromBackgroundTab({ signal, ignoreCooldown = false } = {}) {
+  if (!chrome.tabs?.create || !chrome.tabs?.remove || signal?.aborted) return null;
+  if (!ignoreCooldown && lastBgEmptyAt && Date.now() - lastBgEmptyAt < BG_EMPTY_COOLDOWN_MS) {
+    return null;
+  }
+
+  if (!pendingBgAuthPromise) {
+    const probeController = new AbortController();
+    let waiters = 0;
+    const runProbe = async () => {
+      let tab = null;
+      let tabRemoved = false;
+      try {
+        tab = await chrome.tabs.create({ url: `${DEEPSEEK_ORIGIN}/`, active: false });
+      } catch {
+        return null;
+      }
+      const tabId = tab?.id;
+      if (tabId == null) return null;
+
+      let result = null;
+      try {
+        if (probeController.signal.aborted) return null;
+        result = await new Promise((resolve) => {
+          let settled = false;
+          let completeSeen = tab.status === 'complete';
+          let currentRead = null;
+          let completeGraceTimer = null;
+          let pollTimer = null;
+          let timeoutTimer = null;
+
+          const cleanup = () => {
+            if (completeGraceTimer) clearTimeout(completeGraceTimer);
+            if (pollTimer) clearInterval(pollTimer);
+            if (timeoutTimer) clearTimeout(timeoutTimer);
+            completeGraceTimer = null;
+            pollTimer = null;
+            timeoutTimer = null;
+            chrome.tabs?.onUpdated?.removeListener?.(onUpdated);
+            chrome.tabs?.onRemoved?.removeListener?.(onRemoved);
+            probeController.signal.removeEventListener('abort', onAbort);
+          };
+
+          const finish = (auth) => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve(auth || null);
+          };
+
+          const tryRead = () => {
+            if (settled || tabRemoved || probeController.signal.aborted) return Promise.resolve(null);
+            if (currentRead) return currentRead;
+            currentRead = (async () => {
+              try {
+                const auth = await readAuthFromTabId(tabId);
+                if (auth) {
+                  lastBgEmptyAt = 0;
+                  finish(auth);
+                  return auth;
+                }
+                return null;
+              } finally {
+                currentRead = null;
+                if (!settled && completeSeen && !completeGraceTimer && !tabRemoved && !probeController.signal.aborted) {
+                  completeGraceTimer = setTimeout(() => {
+                    void (async () => {
+                      await tryRead();
+                      if (!settled) finish(null);
+                    })();
+                  }, BG_TAB_COMPLETE_GRACE_MS);
+                }
+              }
+            })();
+            return currentRead;
+          };
+
+          const onUpdated = (updatedTabId, changeInfo) => {
+            if (updatedTabId !== tabId || settled) return;
+            if (changeInfo?.status === 'complete') completeSeen = true;
+            void tryRead();
+          };
+
+          const onRemoved = (removedTabId) => {
+            if (removedTabId !== tabId || settled) return;
+            tabRemoved = true;
+            finish(null);
+          };
+
+          const onAbort = () => finish(null);
+
+          chrome.tabs?.onUpdated?.addListener?.(onUpdated);
+          chrome.tabs?.onRemoved?.addListener?.(onRemoved);
+          probeController.signal.addEventListener('abort', onAbort, { once: true });
+          pollTimer = setInterval(() => {
+            void tryRead();
+          }, BG_TAB_POLL_MS);
+          timeoutTimer = setTimeout(() => {
+            finish(null);
+          }, BG_TAB_TIMEOUT_MS);
+          void tryRead();
+        });
+        return result;
+      } finally {
+        if (!tabRemoved) {
+          await chrome.tabs.remove(tabId).catch(() => {});
+        }
+        if (!result && !probeController.signal.aborted) {
+          lastBgEmptyAt = Date.now();
+        }
+      }
+    };
+
+    const promise = runProbe().finally(() => {
+      if (pendingBgAuthPromise?.promise === promise) pendingBgAuthPromise = null;
+    });
+    pendingBgAuthPromise = {
+      promise,
+      addWaiter() {
+        waiters += 1;
+      },
+      releaseWaiter() {
+        waiters -= 1;
+        if (waiters <= 0) probeController.abort();
+      },
+    };
+  }
+
+  const shared = pendingBgAuthPromise;
+  shared.addWaiter();
+  let aborted = false;
+  let onCallerAbort = null;
+  const abortRace = signal
+    ? new Promise((resolve) => {
+        if (signal.aborted) {
+          aborted = true;
+          resolve(null);
+          return;
+        }
+        onCallerAbort = () => {
+          aborted = true;
+          resolve(null);
+        };
+        signal.addEventListener('abort', onCallerAbort, { once: true });
+      })
+    : null;
+
+  try {
+    if (!abortRace) return await shared.promise;
+    const outcome = await Promise.race([shared.promise, abortRace]);
+    return aborted ? null : outcome;
+  } finally {
+    if (onCallerAbort) signal?.removeEventListener?.('abort', onCallerAbort);
+    if (aborted) shared.releaseWaiter();
+  }
 }
 
 async function readAuthFromCookies() {
@@ -180,14 +361,20 @@ async function readAuthFromCookies() {
   return null;
 }
 
-/** 获取 DeepSeek 登录态：已缓存 → 打开的官网标签页 → 官网 Cookie。 */
-export async function getDeepSeekAuth({ force = false } = {}) {
+/** 获取 DeepSeek 登录态：已缓存 → 已打开官网标签页 → 官网 Cookie → 后台静默标签页（可选）。 */
+export async function getDeepSeekAuth({
+  force = false,
+  allowBackgroundTab = false,
+  ignoreCooldown = false,
+  signal,
+} = {}) {
   if (!force) {
     const cached = await readStoredDeepSeekAuth();
     if (cached) return cached;
   }
   const fromTab = await readAuthFromOpenTabs();
   if (fromTab) {
+    lastBgEmptyAt = 0;
     await writeStoredDeepSeekAuth(fromTab);
     return fromTab;
   }
@@ -196,8 +383,17 @@ export async function getDeepSeekAuth({ force = false } = {}) {
     const cached = await readStoredDeepSeekAuth();
     const merged = normalizeAuth(fromCookie.token, cached?.deviceId || '');
     if (merged) {
+      lastBgEmptyAt = 0;
       await writeStoredDeepSeekAuth(merged);
       return merged;
+    }
+  }
+  if (allowBackgroundTab) {
+    const fromBg = await readAuthFromBackgroundTab({ signal, ignoreCooldown });
+    if (fromBg) {
+      lastBgEmptyAt = 0;
+      await writeStoredDeepSeekAuth(fromBg);
+      return fromBg;
     }
   }
   return null;
@@ -338,7 +534,7 @@ export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}
   }
 
   const cached = await readStoredDeepSeekAuth();
-  let auth = cached || (await getDeepSeekAuth({ force: true }));
+  let auth = cached || (await getDeepSeekAuth({ force: true, allowBackgroundTab: true, signal }));
   const fromCache = Boolean(cached);
   if (!auth?.token) {
     return {
@@ -373,7 +569,7 @@ export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}
   let { res } = attempt;
 
   if (res.status === 401 && fromCache && !signal?.aborted) {
-    const refreshed = await getDeepSeekAuth({ force: true });
+    const refreshed = await getDeepSeekAuth({ force: true, allowBackgroundTab: true, signal });
     if (refreshed?.token && refreshed.token !== auth.token) {
       try {
         await res.body?.cancel?.();

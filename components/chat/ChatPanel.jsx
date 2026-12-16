@@ -223,7 +223,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
             <p className="text-muted-foreground mt-1 text-xs leading-5">{mode === 'agent' ? `Agent 可在浏览器运行代码，最多自动验证 ${AGENT_MAX_ROUNDS} 轮。` : '选择一个方向，或直接输入问题。'}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text]) => <Button key={label} disabled={!activeId || !!other?.pending || !canSend} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
-          {isDeepSeek ? <p className="text-muted-foreground text-xs leading-5">请求经浏览器扩展代理发送；首次使用请先在浏览器打开并登录 <a className="text-primary hover:underline" href={`${DEEPSEEK_ORIGIN}/`} target="_blank" rel="noreferrer">chat.deepseek.com</a>，登录状态会自动同步给扩展。</p>
+          {isDeepSeek ? <p className="text-muted-foreground text-xs leading-5">请求经浏览器扩展代理发送；只要浏览器已登录过 <a className="text-primary hover:underline" href={`${DEEPSEEK_ORIGIN}/`} target="_blank" rel="noreferrer">chat.deepseek.com</a>，扩展会在后台自动读取登录态（未登录时请先前往官网登录）。</p>
             : !ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => { dismiss(); patch({ source: 'deepseek' }); }}>DeepSeek 网页</button></div>}
         </div>
       </ChatMessages>

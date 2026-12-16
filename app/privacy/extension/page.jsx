@@ -34,8 +34,8 @@ const PERMISSIONS = [
   },
   {
     name: 'content_scripts · chat.deepseek.com',
-    zh: '仅读取该站 localStorage 中的 userToken 与 deepseek-device-id:chat 并同步给扩展后台，用于题库请求 DeepSeek 网页对话接口时附带你的官网登录态；不向页面注入界面元素，不读取或上传对话正文。扩展后台仅代理由 https://ac.yslsy.top 发起的 https://chat.deepseek.com/api/v0/ 请求（使用浏览器中的官网 Cookie 与登录态），不修改你直接访问 DeepSeek 官网时的响应头。',
-    en: 'Reads only userToken and deepseek-device-id:chat from the site’s localStorage and shares them with the extension background so AC Archive requests to DeepSeek’s web API use your existing official login. No UI is injected into the page and message content is not read or uploaded. The background proxies only requests to https://chat.deepseek.com/api/v0/ initiated by https://ac.yslsy.top, using the browser’s DeepSeek cookies and login state, and never modifies response headers on direct visits to the DeepSeek site.',
+    zh: '仅读取该站 localStorage 中的 userToken 与 deepseek-device-id:chat 并同步给扩展后台，用于题库请求 DeepSeek 网页对话接口时附带你的官网登录态；不向页面注入界面元素，不读取或上传对话正文。当你发起 DeepSeek 对话或点击同步且本机尚无缓存登录态（或登录态已过期）时，扩展会在后台静默打开一个非活动临时标签页访问 https://chat.deepseek.com/ 读取上述本机登录态并立即关闭。扩展后台仅代理由 https://ac.yslsy.top 发起的 https://chat.deepseek.com/api/v0/ 请求（使用浏览器中的官网 Cookie 与登录态），不修改你直接访问 DeepSeek 官网时的响应头。',
+    en: 'Reads only userToken and deepseek-device-id:chat from the site’s localStorage and shares them with the extension background so AC Archive requests to DeepSeek’s web API use your existing official login. No UI is injected into the page and message content is not read or uploaded. When no cached login state is present (or on 401 refresh) during a DeepSeek request or manual sync, the extension may silently open a temporary inactive https://chat.deepseek.com/ tab to read that local login state and immediately close it. The background proxies only requests to https://chat.deepseek.com/api/v0/ initiated by https://ac.yslsy.top, using the browser’s DeepSeek cookies and login state, and never modifies response headers on direct visits to the DeepSeek site.',
   },
   {
     name: 'host_permissions / optional_host_permissions',
@@ -81,10 +81,10 @@ export default function ExtensionPrivacyPage() {
               Requests can use your existing session. The AC Archive page processes responses in your browser.
             </p>
             <p className="text-muted-foreground">
-              在题库 AI 对话中选择 DeepSeek 时，扩展会在你发送消息后，以你的官网登录态与浏览器 Cookie 代理请求 chat.deepseek.com 的网页对话接口（PoW 挑战、创建会话、流式回复与停止生成）。发送内容（可能包括题目上下文、代码、样例和运行结果）会提交给 DeepSeek，处理与保存遵循 DeepSeek 的隐私政策。扩展不保存对话正文，会话记录仅保存在题库本机浏览器中。
+              在题库 AI 对话中选择 DeepSeek 时，扩展会在你发送消息后，以你的官网登录态与浏览器 Cookie 代理请求 chat.deepseek.com 的网页对话接口（PoW 挑战、创建会话、流式回复与停止生成）。若本地尚未缓存官网登录态（或需要刷新登录态），扩展会在后台静默打开并立即关闭一次非活动标签页读取该站本机的 userToken 与设备标识。发送内容（可能包括题目上下文、代码、样例和运行结果）会提交给 DeepSeek，处理与保存遵循 DeepSeek 的隐私政策。扩展不保存对话正文，会话记录仅保存在题库本机浏览器中。
             </p>
             <p className="text-muted-foreground text-xs">
-              When DeepSeek is selected in AC Archive’s AI chat, the extension proxy forwards your requests to chat.deepseek.com’s web API using your official login state and browser cookies (proof-of-work challenge, session creation, streamed responses and stop). Sent content (possibly including statements, code, samples and run results) is submitted to DeepSeek under its privacy policy. The extension does not store message content; conversations stay in AC Archive’s local browser storage.
+              When DeepSeek is selected in AC Archive’s AI chat, the extension proxy forwards your requests to chat.deepseek.com’s web API using your official login state and browser cookies (proof-of-work challenge, session creation, streamed responses and stop). If no cached login state is available locally (or when refreshing on 401), the extension briefly opens and closes a temporary background tab to chat.deepseek.com to read your local userToken and device id. Sent content (possibly including statements, code, samples and run results) is submitted to DeepSeek under its privacy policy. The extension does not store message content; conversations stay in AC Archive’s local browser storage.
             </p>
           </section>
 
