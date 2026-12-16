@@ -33,6 +33,9 @@ function post(type, payload, id) {
 }
 
 export function useDeepSeekSplit(scope, problem, chat) {
+  const [testEmbed] = useState(() => process.env.NODE_ENV === 'development' &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) &&
+    new URLSearchParams(window.location.search).get('deepseekEmbed') === '1');
   const [capability, setCapability] = useState('checking');
   const [nextId, setNextId] = useState(() => crypto.randomUUID?.());
   const [web, setWeb] = useState(null);
@@ -96,18 +99,23 @@ export function useDeepSeekSplit(scope, problem, chat) {
   }, [web?.session, web?.status]);
 
   function attributes(path) {
-    if (capability !== 'available') return {};
+    if (testEmbed || capability !== 'available') return {};
     return { 'data-ac-deepseek-split': nextId, 'data-ac-deepseek-path': isDeepSeekPath(path) ? path : '/' };
   }
 
   function open(path, event) {
     close();
+    const route = isDeepSeekPath(path) ? path : '/';
+    if (process.env.NODE_ENV === 'development' && testEmbed) {
+      setWeb({ path: route, previewId: crypto.randomUUID() });
+      return;
+    }
     const session = event?.currentTarget.dataset.acDeepseekSplit;
     if (session && session === nextId) {
       active.current = session;
       setNextId(crypto.randomUUID());
     }
-    setWeb({ session: active.current, status: active.current ? 'waiting' : null, path: isDeepSeekPath(path) ? path : '/' });
+    setWeb({ session: active.current, status: active.current ? 'waiting' : null, path: route });
   }
 
   return { web, capability, attributes, open, close };
@@ -119,6 +127,16 @@ export default function DeepSeekPane({ connection, problem, chat, patch }) {
   const connected = ['ready', 'attaching', 'sent', 'linked'].includes(status);
   const busy = ['checking', 'waiting', 'attaching'].includes(status);
   const install = status === 'missing' || status === 'unsupported';
+  if (process.env.NODE_ENV === 'development' && web.previewId && ['available', 'incompatible'].includes(capability)) {
+    return <section className="flex min-h-0 flex-1 flex-col">
+      <p role="status" className="text-muted-foreground shrink-0 border-b px-3 py-2 text-xs leading-relaxed @sm:px-5">
+        本地内嵌测试 · 不附加题面或代码。官网禁止内嵌时，浏览器会拒绝显示。
+      </p>
+      <iframe key={web.previewId} title="DeepSeek 官网内嵌测试" src={'https://chat.deepseek.com' + web.path}
+        className="min-h-0 w-full flex-1 border-0" referrerPolicy="no-referrer" credentialless=""
+        sandbox="allow-forms allow-scripts allow-same-origin" />
+    </section>;
+  }
   const Icon = busy ? Loader2 : connected ? CheckCircle2 : install ? Puzzle : Columns2;
   const hint = {
     missing: '未检测到「AC 题库 · 原站内嵌与一键提交」。安装并启用后刷新题目页，即可在同一窗口使用 DeepSeek。',

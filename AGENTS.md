@@ -434,6 +434,8 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 - `DeepSeekPane` 只连接 `https://chat.deepseek.com` 的网页，不通过私有接口或站内代理。官网设置了 `frame-ancestors 'none'`。仅当 `READY.caps` 同时包含 `DEEPSEEK_TXT` 和 `DEEPSEEK_SPLIT` 时，在用户点击后以 `splitWithTabId` 在同一窗口并排打开官网。不能按版本号推断能力，不能回退到 iframe、独立窗口或普通标签页。无扩展提示安装，旧扩展提示更新，`DEEPSEEK_SPLIT_UNAVAILABLE` 提示浏览器不兼容。不得把 DeepSeek 加入 OJ 请求、Cookie 兼容或响应头改写范围。
 - 扩展只在关联分屏的顶层文档中处理真实发送手势。点行内「附加并发送」即确认本次自动上传 TXT，原发送键和 Enter 需在行内确认。仅识别到输入框并挂载操作条才显示已关联。附件可能先于消息上传，无法确认时暂停，不自动重发。关浮窗或切换会话时解除关联，重新关联只复用同一分屏的 DeepSeek 标签。确认发送并取得合法 `/a/chat/s/<UUID>` 路径后才记本地书签，不抓取正文或同步账号历史。回归：`node --test test/origin-deepseek.test.mjs`、`node e2e/origin-deepseek.js`、`node e2e/chat-workspace.js`、`node e2e/chat-deepseek-fallback.js`。
 
+- 仅在本地开发服务显式添加 `?deepseekEmbed=1` 可用开发版扩展复现浏览器直接内嵌官网的结果。此测试与分屏互斥，不传递上下文，不修改官网限制。运行 `node e2e/chat-deepseek-embed.js` 验证小窗，设置 `DEEPSEEK_LIVE=1` 实测官网。生产构建忽略该参数。
+
 **站内 AI 引擎跑在 Web Worker 里**：`lib/chat-worker.js`（入口）+
 `lib/chat-worker-core.mjs`（编排，纯逻辑、可单测）+ `lib/chat-worker-client.js`
 （主线程单例客户端）。题目页切换只会卸载 `AiFab`/`ChatPanel`，worker 不属于
