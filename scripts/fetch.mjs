@@ -467,6 +467,7 @@ async function runCodeforces() {
       existingProblems.has(String(contest.id)),
       problemset.byContest[contest.id],
       (id) => problemComplete('codeforces', id),
+      existingProblems.get(String(contest.id)) ?? [],
     ),
     SCAN_CF,
   );
@@ -484,6 +485,7 @@ async function runCodeforces() {
       existingProblems.has(String(c.id)),
       problemset.byContest[c.id],
       (id) => problemComplete('codeforces', id),
+      existingProblems.get(String(c.id)) ?? [],
     )) continue;
     try {
       const r = await fetchCfContestAll(c, problemset);

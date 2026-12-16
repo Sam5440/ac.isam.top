@@ -18,18 +18,30 @@ export function orderFinishedCfContests(contests) {
 
 export function selectCfContestsForScan(contests, needsFetch, limit = 3, nowSeconds = Date.now() / 1000) {
   const ordered = orderFinishedCfContests(contests);
-  const selected = new Set(ordered.slice(0, Math.max(0, limit)).map((contest) => contest.id));
-  const recentCutoff = nowSeconds - 14 * 24 * 60 * 60;
+  const selected = new Set();
+  const recentScanLimit = Number.isFinite(limit) ? Math.max(0, limit) : 3;
   for (const contest of ordered) {
-    const finishedAt = (contest.startTimeSeconds || 0) + (contest.durationSeconds || 0);
-    if (finishedAt >= recentCutoff && needsFetch(contest)) selected.add(contest.id);
+    if (selected.size >= recentScanLimit) break;
+    selected.add(contest.id);
+  }
+  if (recentScanLimit > 0) {
+    const recentCutoff = nowSeconds - 14 * 24 * 60 * 60;
+    for (const contest of ordered) {
+      const finishedAt = (contest.startTimeSeconds || 0) + (contest.durationSeconds || 0);
+      if (finishedAt >= recentCutoff && needsFetch(contest)) selected.add(contest.id);
+    }
   }
   return ordered.filter((contest) => selected.has(contest.id));
 }
 
-export function cfContestNeedsFetch(contest, contestStored, problems, isProblemComplete) {
+export function cfContestNeedsFetch(contest, contestStored, problems, isProblemComplete, knownProblemIds = []) {
   if (!contestStored) return true;
-  return (problems ?? []).some((problem) => !isProblemComplete(String(contest.id) + problem.index));
+  const problemIds = new Set([
+    ...(problems ?? []).map((problem) => String(contest.id) + problem.index),
+    ...(knownProblemIds ?? []).map(String),
+  ]);
+  if (problemIds.size === 0) return true;
+  return [...problemIds].some((id) => !isProblemComplete(id));
 }
 
 export async function fetchCfContests() {

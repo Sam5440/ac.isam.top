@@ -30,12 +30,15 @@ test('CF 扫描固定最近三场，并兜底捕获 14 天内未完整抓取的�
 
   assert.deepEqual(selected.map(({ id }) => id), [2300, 2299, 2298, 2296]);
   assert.deepEqual(selectCfContestsForScan(contests, () => false, 3, nowSeconds).map(({ id }) => id), [2300, 2299, 2298]);
+  assert.deepEqual(selectCfContestsForScan(contests, () => true, 0, nowSeconds), []);
 });
 
 test('比赛记录缺失时优先补抓，即使题目元数据列表为空', () => {
   const contest = { id: 2293 };
   assert.equal(cfContestNeedsFetch(contest, false, [], () => true), true);
-  assert.equal(cfContestNeedsFetch(contest, true, [], () => false), false);
+  assert.equal(cfContestNeedsFetch(contest, true, [], () => false), true);
   assert.equal(cfContestNeedsFetch(contest, true, [{ index: 'A' }], () => false), true);
   assert.equal(cfContestNeedsFetch(contest, true, [{ index: 'A' }], () => true), false);
+  assert.equal(cfContestNeedsFetch(contest, true, [], (id) => id !== '2293B', ['2293A', '2293B']), true);
+  assert.equal(cfContestNeedsFetch(contest, true, [], () => true, ['2293A']), false);
 });
