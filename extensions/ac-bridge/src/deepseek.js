@@ -24,6 +24,7 @@ const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_COOKIE_BYTES = 8192;
 const STREAM_FLUSH_MS = 80;
 const COOKIE_RULE_ID = 9001;
+const DEEPSEEK_AUTH_COOKIE_RE = /^(?:user[_-]?token|ds[_-]?user[_-]?token|deepseek[_-]?token)$/i;
 let lastCookieRuleValue = null;
 
 /** 从 userToken 原始存储值（JSON 包装或裸字符串）提取 token。 */
@@ -93,6 +94,33 @@ export async function clearStoredDeepSeekAuth() {
   } catch {}
 }
 
+/** 仅返回脱敏后的 DeepSeek 登录态摘要，绝不向扩展界面暴露原始 token。 */
+export async function getDeepSeekAuthSummary() {
+  try {
+    const stored = await chrome.storage.local.get(AUTH_KEY);
+    const raw = stored?.[AUTH_KEY];
+    if (!raw || typeof raw !== 'object') {
+      return { loggedIn: false, hasDeviceId: false, savedAt: null };
+    }
+    const clean = normalizeAuth(raw.token, raw.deviceId);
+    if (!clean) {
+      return { loggedIn: false, hasDeviceId: false, savedAt: null };
+    }
+    return {
+      loggedIn: true,
+      hasDeviceId: Boolean(clean.deviceId),
+      savedAt: typeof raw.savedAt === 'number' && Number.isFinite(raw.savedAt) ? raw.savedAt : null,
+    };
+  } catch {
+    return { loggedIn: false, hasDeviceId: false, savedAt: null };
+  }
+}
+
+export async function clearDeepSeekAuthState() {
+  await clearStoredDeepSeekAuth();
+  await syncDeepSeekCookieRule('');
+}
+
 /** 在 chat.deepseek.com 页面里执行的读取函数（必须自包含）。 */
 function readAuthInPage() {
   try {
@@ -118,8 +146,8 @@ async function readAuthFromOpenTabs() {
   } catch {
     return null;
   }
-  for (const tab of tabs.slice(0, 3)) {
-    if (!tab?.id) continue;
+  for (const tab of tabs.slice(0, 8)) {
+    if (!tab?.id || tab.discarded) continue;
     let found = null;
     try {
       found = await chrome.tabs.sendMessage(tab.id, { channel: 'ac-deepseek-auth-get' });
@@ -140,12 +168,12 @@ async function readAuthFromCookies() {
   if (!chrome.cookies?.getAll) return null;
   let cookies = [];
   try {
-    cookies = await chrome.cookies.getAll({ domain: 'chat.deepseek.com' });
+    cookies = await chrome.cookies.getAll({ url: `${DEEPSEEK_ORIGIN}/` });
   } catch {
     return null;
   }
   for (const cookie of cookies || []) {
-    if (!/token/i.test(String(cookie?.name || ''))) continue;
+    if (!DEEPSEEK_AUTH_COOKIE_RE.test(String(cookie?.name || ''))) continue;
     const auth = normalizeAuth(cookie.value, '');
     if (auth) return auth;
   }
@@ -180,28 +208,34 @@ export async function getDeepSeekAuth({ force = false } = {}) {
  * 扩展后台的 fetch 无法直接设置禁止的 Cookie 头，因此先通过会话级 DNR 规则
  * 给发往 chat.deepseek.com 的扩展请求补上 Cookie（规则仅限扩展自身发起）。
  */
-export async function readDeepSeekCookieHeader() {
+export async function readDeepSeekCookieHeader(targetUrl = `${DEEPSEEK_ORIGIN}/`) {
   if (!chrome.cookies?.getAll) return '';
-  const lists = [];
+  const url = typeof targetUrl === 'string' && targetUrl ? targetUrl : `${DEEPSEEK_ORIGIN}/`;
+  let list = [];
   try {
-    lists.push(await chrome.cookies.getAll({ url: `${DEEPSEEK_ORIGIN}/` }));
-  } catch {}
-  try {
-    lists.push(await chrome.cookies.getAll({ domain: 'deepseek.com' }));
-  } catch {}
-  const seen = new Set();
-  const pairs = [];
-  for (const list of lists) {
-    for (const cookie of list || []) {
-      if (!cookie?.name) continue;
-      const key = `${cookie.name}|${cookie.domain || ''}|${cookie.path || ''}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      pairs.push(`${cookie.name}=${cookie.value ?? ''}`);
+    list = await chrome.cookies.getAll({ url });
+  } catch {
+    if (url !== `${DEEPSEEK_ORIGIN}/`) {
+      try {
+        list = await chrome.cookies.getAll({ url: `${DEEPSEEK_ORIGIN}/` });
+      } catch {}
     }
   }
-  const header = pairs.join('; ');
-  return header.length <= MAX_COOKIE_BYTES ? header : header.slice(0, MAX_COOKIE_BYTES);
+  const seen = new Set();
+  const pairs = [];
+  let totalLength = 0;
+  for (const cookie of list || []) {
+    if (!cookie?.name) continue;
+    const key = `${cookie.name}|${cookie.domain || ''}|${cookie.path || ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const pair = `${cookie.name}=${cookie.value ?? ''}`;
+    const sepLength = pairs.length ? 2 : 0;
+    if (totalLength + sepLength + pair.length > MAX_COOKIE_BYTES) continue;
+    pairs.push(pair);
+    totalLength += sepLength + pair.length;
+  }
+  return pairs.join('; ');
 }
 
 async function syncDeepSeekCookieRule(cookieHeader) {
@@ -241,6 +275,10 @@ export async function handleDeepSeekAuthMessage(msg, sender) {
     }
   })();
   if (origin !== DEEPSEEK_ORIGIN) return { ok: false };
+  if (msg?.cleared === true) {
+    await clearDeepSeekAuthState();
+    return { ok: true, cleared: true };
+  }
   const auth = normalizeAuth(msg?.token, msg?.deviceId);
   if (!auth) return { ok: false };
   await writeStoredDeepSeekAuth(auth);
@@ -299,7 +337,9 @@ export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}
     return { ok: false, error: 'DeepSeek 请求体过大' };
   }
 
-  const auth = await getDeepSeekAuth();
+  const cached = await readStoredDeepSeekAuth();
+  let auth = cached || (await getDeepSeekAuth({ force: true }));
+  const fromCache = Boolean(cached);
   if (!auth?.token) {
     return {
       ok: false,
@@ -309,26 +349,44 @@ export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}
   }
 
   const url = new URL(path, DEEPSEEK_ORIGIN).href;
-  const headers = buildHeaders(auth, payload?.headers);
-  await syncDeepSeekCookieRule(await readDeepSeekCookieHeader());
-  let res;
-  try {
-    res = await fetch(url, {
-      method,
-      headers,
-      body: method === 'POST' && body !== undefined ? body : undefined,
-      credentials: 'include',
-      redirect: 'follow',
-      signal,
-    });
-  } catch (err) {
-    if (signal?.aborted || err?.name === 'AbortError') return { ok: false, aborted: true, error: '已停止生成' };
-    return { ok: false, error: `DeepSeek 请求失败：${err?.message || err}` };
+  const executeFetch = async (activeAuth) => {
+    const headers = buildHeaders(activeAuth, payload?.headers);
+    await syncDeepSeekCookieRule(await readDeepSeekCookieHeader(url));
+    try {
+      const response = await fetch(url, {
+        method,
+        headers,
+        body: method === 'POST' && body !== undefined ? body : undefined,
+        credentials: 'include',
+        redirect: 'follow',
+        signal,
+      });
+      return { res: response };
+    } catch (err) {
+      if (signal?.aborted || err?.name === 'AbortError') return { errorResult: { ok: false, aborted: true, error: '已停止生成' } };
+      return { errorResult: { ok: false, error: `DeepSeek 请求失败：${err?.message || err}` } };
+    }
+  };
+
+  let attempt = await executeFetch(auth);
+  if (attempt.errorResult) return attempt.errorResult;
+  let { res } = attempt;
+
+  if (res.status === 401 && fromCache && !signal?.aborted) {
+    const refreshed = await getDeepSeekAuth({ force: true });
+    if (refreshed?.token && refreshed.token !== auth.token) {
+      try {
+        await res.body?.cancel?.();
+      } catch {}
+      auth = refreshed;
+      attempt = await executeFetch(auth);
+      if (attempt.errorResult) return attempt.errorResult;
+      res = attempt.res;
+    }
   }
 
   if (res.status === 401) {
-    await clearStoredDeepSeekAuth();
-    await syncDeepSeekCookieRule('');
+    await clearDeepSeekAuthState();
   }
 
   const contentType = res.headers?.get?.('content-type') || '';

@@ -8,10 +8,13 @@ import {
   platformByHostname,
 } from '../extensions/ac-bridge/src/config.js';
 import {
+  clearDeepSeekAuthState,
   getDeepSeekAuth,
+  getDeepSeekAuthSummary,
   handleDeepSeekAuthMessage,
   parseDeepSeekToken,
   performDeepSeekRequest,
+  readDeepSeekCookieHeader,
   readStoredDeepSeekAuth,
   writeStoredDeepSeekAuth,
 } from '../extensions/ac-bridge/src/deepseek.js';
@@ -226,4 +229,85 @@ test('DeepSeek 401 会清除缓存的登录态，以便重新从官网同步', a
   assert.equal(res.data.status, 401);
   assert.equal(mock.local.acDeepSeekAuth, undefined);
   assert.equal(mock.sessionRules.length, 0);
+});
+
+test('Cookie 兜底仅匹配白名单登录 Cookie，不误把 aws-waf-token 或 csrf_token 当作 userToken', async (context) => {
+  installChromeMock(context, {
+    cookies: [
+      { name: 'aws-waf-token', value: 'waf-token-should-ignore' },
+      { name: 'csrf_token', value: 'csrf-should-ignore' },
+      { name: 'ds_session_id', value: 'session-only' },
+    ],
+  });
+  assert.equal(await getDeepSeekAuth({ force: true }), null);
+
+  installChromeMock(context, {
+    cookies: [
+      { name: 'aws-waf-token', value: 'waf-token-should-ignore' },
+      { name: 'ds_user_token', value: 'real-cookie-token' },
+    ],
+  });
+  assert.deepEqual(await getDeepSeekAuth({ force: true }), { token: 'real-cookie-token', deviceId: '' });
+});
+
+test('readDeepSeekCookieHeader 按整条 Cookie 边界截断且不切断键值', async (context) => {
+  const value = 'x'.repeat(200);
+  const cookies = Array.from({ length: 50 }, (_, i) => ({
+    name: `c_${String(i).padStart(2, '0')}`,
+    value,
+    domain: 'chat.deepseek.com',
+    path: '/',
+  }));
+  installChromeMock(context, { cookies });
+  const header = await readDeepSeekCookieHeader(`${origin}/api/v0/chat/completion`);
+  assert.ok(header.length <= 8192);
+  assert.ok(header.length > 7000);
+  const items = header.split('; ');
+  assert.ok(items.every((item) => /^c_\d{2}=x{200}$/.test(item)));
+});
+
+test('缓存登录态遇 401 时，若官网标签页已更新 token 则自动刷新并重试一次成功', async (context) => {
+  const mock = installChromeMock(context, {
+    stored: { token: 'stale-token', deviceId: 'dev-1' },
+    tabAuth: { token: 'fresh-token', deviceId: 'dev-1' },
+  });
+  const authHeaders = [];
+  context.mock.method(globalThis, 'fetch', async (_url, init) => {
+    authHeaders.push(init.headers.authorization);
+    if (init.headers.authorization === 'Bearer stale-token') {
+      return new Response('{"code":401}', { status: 401, headers: { 'content-type': 'application/json' } });
+    }
+    return new Response('{"code":0,"data":{"biz_code":0,"biz_data":{"ok":true}}}', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  });
+
+  const res = await performDeepSeekRequest({ path: '/api/v0/users/current', method: 'GET' });
+  assert.equal(res.ok, true);
+  assert.equal(res.data.status, 200);
+  assert.deepEqual(authHeaders, ['Bearer stale-token', 'Bearer fresh-token']);
+  assert.equal(mock.local.acDeepSeekAuth.token, 'fresh-token');
+});
+
+test('DeepSeek 登出消息清理缓存与规则，getDeepSeekAuthSummary 绝不泄露原始 token', async (context) => {
+  const mock = installChromeMock(context, {
+    stored: { token: 'secret-token-value', deviceId: 'secret-device-id', savedAt: 1700000000000 },
+  });
+  const summary = await getDeepSeekAuthSummary();
+  assert.deepEqual(summary, { loggedIn: true, hasDeviceId: true, savedAt: 1700000000000 });
+  assert.doesNotMatch(JSON.stringify(summary), /secret-token-value|secret-device-id/);
+
+  await performDeepSeekRequest({ path: '/api/v0/users/current', method: 'GET' });
+  assert.equal((await handleDeepSeekAuthMessage({ cleared: true }, { url: 'https://evil.example/' })).ok, false);
+  assert.equal(mock.local.acDeepSeekAuth.token, 'secret-token-value');
+
+  const cleared = await handleDeepSeekAuthMessage({ cleared: true }, { url: `${origin}/` });
+  assert.equal(cleared.ok, true);
+  assert.equal(cleared.cleared, true);
+  assert.equal(mock.local.acDeepSeekAuth, undefined);
+  assert.equal(mock.sessionRules.length, 0);
+  assert.deepEqual(await getDeepSeekAuthSummary(), { loggedIn: false, hasDeviceId: false, savedAt: null });
+
+  await clearDeepSeekAuthState();
 });

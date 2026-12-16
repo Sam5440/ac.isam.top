@@ -7,10 +7,27 @@
   const platformsEl = document.getElementById('platforms');
   const syncBtn = document.getElementById('syncBtn');
   const optBtn = document.getElementById('optBtn');
+  const dsStateEl = document.getElementById('dsState');
+  const dsHintEl = document.getElementById('dsHint');
+  const dsSyncBtn = document.getElementById('dsSyncBtn');
+  const dsClearBtn = document.getElementById('dsClearBtn');
   const statusEl = document.getElementById('status');
 
   function setStatus(text) {
     statusEl.textContent = text;
+  }
+
+  function renderDeepSeek(deepseek) {
+    const loggedIn = Boolean(deepseek?.loggedIn);
+    dsStateEl.textContent = loggedIn ? '已同步登录态' : '未同步登录态';
+    dsStateEl.className = loggedIn ? 'pill ok' : 'pill';
+    dsClearBtn.hidden = !loggedIn;
+    if (loggedIn) {
+      const time = deepseek?.savedAt ? `（${new Date(deepseek.savedAt).toLocaleString('zh-CN')}）` : '';
+      dsHintEl.textContent = `已缓存官网登录态${time}，仅代理由 ac.yslsy.top 发起的 chat.deepseek.com/api/v0/ 请求，不保存对话正文。`;
+    } else {
+      dsHintEl.textContent = '尚未同步登录态。请先登录 chat.deepseek.com，再点击同步。仅代理 ac.yslsy.top 发起的 /api/v0/ 请求，不保存对话正文。';
+    }
   }
 
   function showPreference(enabled) {
@@ -37,6 +54,7 @@
     if (!res?.ok) return setStatus('无法读取设置，请重新打开扩展。');
     verEl.textContent = `v${res.version}`;
     showPreference(res.settings?.cookieCompat);
+    renderDeepSeek(res.deepseek);
     platformsEl.innerHTML = '';
     for (const p of res.platforms || []) {
       if (res.settings?.cookiePlatforms?.[p.id] === false) continue;
@@ -76,6 +94,34 @@
       } else {
         setStatus(res?.error || '同步失败');
       }
+    });
+  });
+
+  dsSyncBtn.addEventListener('click', () => {
+    dsSyncBtn.disabled = dsClearBtn.disabled = true;
+    setStatus('正在同步 DeepSeek 登录态…');
+    chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'SYNC_DEEPSEEK_AUTH' }, (res) => {
+      dsSyncBtn.disabled = dsClearBtn.disabled = false;
+      if (!res?.ok) {
+        setStatus(res?.error || '同步 DeepSeek 登录态失败');
+        return;
+      }
+      renderDeepSeek(res.deepseek);
+      setStatus(res.synced ? 'DeepSeek 登录态已同步' : '未检测到 DeepSeek 登录态，请先登录官网');
+    });
+  });
+
+  dsClearBtn.addEventListener('click', () => {
+    dsSyncBtn.disabled = dsClearBtn.disabled = true;
+    setStatus('正在清除 DeepSeek 登录缓存…');
+    chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'CLEAR_DEEPSEEK_AUTH' }, (res) => {
+      dsSyncBtn.disabled = dsClearBtn.disabled = false;
+      if (!res?.ok) {
+        setStatus(res?.error || '清除缓存失败');
+        return;
+      }
+      renderDeepSeek(res.deepseek);
+      setStatus('已清除 DeepSeek 登录态缓存');
     });
   });
 

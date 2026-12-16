@@ -14,6 +14,10 @@
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-fg: #ffffff;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-fg: #047857;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-fg: #b45309;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -23,6 +27,10 @@
         --muted: #94a3b8;
         --border: #252b3b;
         --primary: #3b82f6;
+        --ok-bg: rgba(16, 185, 129, 0.18);
+        --ok-fg: #34d399;
+        --warn-bg: rgba(245, 158, 11, 0.2);
+        --warn-fg: #fbbf24;
       }
     }
     * { box-sizing: border-box; }
@@ -66,8 +74,8 @@
       font-family: ui-monospace, monospace;
       font-size: 12px;
     }
-    .actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-    button {
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    button, .btn-link {
       cursor: pointer;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -76,8 +84,22 @@
       padding: 8px 14px;
       font-size: 13px;
       font-weight: 500;
+      text-decoration: none;
     }
+    .btn-link { background: var(--bg); }
+    button:disabled { opacity: 0.55; cursor: default; }
     button.primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+    .badge {
+      flex: none;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
     .msg { font-size: 12px; color: var(--muted); }
   </style>
 </head>
@@ -96,6 +118,23 @@
         <input type="checkbox" id="globalCookie" />
       </label>
       <div id="platformToggles"></div>
+    </div>
+
+    <div class="card" id="deepseekCard">
+      <h2>DeepSeek 网页对话代理</h2>
+      <div class="row">
+        <div>
+          <strong id="dsStatusTitle">正在读取状态…</strong>
+          <div class="hint" id="dsStatusHint">仅代理由 ac.yslsy.top 发起的 https://chat.deepseek.com/api/v0/ 请求并附带官网登录态与 Cookie，不修改直接访问官网时的响应头，不保存对话正文。</div>
+        </div>
+        <span class="badge" id="dsStatusBadge">检测中</span>
+      </div>
+      <div class="actions">
+        <button class="primary" id="dsSyncBtn" type="button">立即同步 DeepSeek 登录态</button>
+        <button id="dsClearBtn" type="button" hidden>清除登录缓存</button>
+        <a class="btn-link" href="https://chat.deepseek.com/" target="_blank" rel="noreferrer">打开 chat.deepseek.com</a>
+        <span class="msg" id="dsMsg"></span>
+      </div>
     </div>
 
     <div class="card">

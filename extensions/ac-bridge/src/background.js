@@ -3,12 +3,13 @@
  *
  * 设计原则（完全符合 Microsoft Edge Add-ons / Chrome Web Store MV3 规范）：
  * - 扩展内不包含任何各 OJ 平台的业务解析与提交编排逻辑，也不执行任何远程代码；
- * - 仅提供受严格域名白名单约束的 5 个固定原语：
+ * - 仅提供受严格域名白名单约束的 6 个固定原语：
  *   1. HELLO            握手与能力声明
  *   2. FETCH            仅向白名单 OJ 域名发起带会话 Cookie 的 GET/POST，返回纯文本
  *   3. FILL_FRAME       使用内置写死的编辑器填充函数写入代码/语言（遇未通过验证码绝不提交）
  *   4. CONFIGURE_FRAME  切换原站内嵌页精简顶栏
  *   5. SYNC_COOKIES     按用户配置同步白名单 OJ 会话 Cookie（SameSite=None）
+ *   6. DEEPSEEK_API / DEEPSEEK_ABORT  仅代理 ac.yslsy.top 发起的 chat.deepseek.com/api/v0/ 请求并附带官网登录态与 Cookie
  */
 
 import {
@@ -26,7 +27,13 @@ import {
 } from './config.js';
 import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
 import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-response.js';
-import { handleDeepSeekAuthMessage, performDeepSeekRequest } from './deepseek.js';
+import {
+  clearDeepSeekAuthState,
+  getDeepSeekAuth,
+  getDeepSeekAuthSummary,
+  handleDeepSeekAuthMessage,
+  performDeepSeekRequest,
+} from './deepseek.js';
 
 const CUSTOM_CS_ID = 'ac-bridge-custom-origin';
 
@@ -55,6 +62,7 @@ async function openPreferencePopup(sender, manual) {
 const tabFrames = new Map(); // tabId -> Map<frameId, { platform, url, lastSnapSig, updatedAt }>
 const tabCompactPref = new Map(); // tabId -> boolean
 const deepSeekControllers = new Map(); // `${tabId}:${requestId}` -> AbortController
+let rulesSyncQueue = Promise.resolve();
 
 function registerOriginFrame(tabId, frameId, info) {
   if (!tabFrames.has(tabId)) tabFrames.set(tabId, new Map());
@@ -551,12 +559,26 @@ async function handleSiteBridgeRequest(msg, sender) {
     const key = `${tabId}:${id}`;
     const controller = new AbortController();
     deepSeekControllers.set(key, controller);
+    const pushAck = () => {
+      try {
+        chrome.tabs
+          ?.sendMessage?.(
+            tabId,
+            { channel: 'ac-bridge-push', type: 'DEEPSEEK_ACK', payload: { id } },
+            { frameId: 0 },
+          )
+          ?.catch?.(() => {});
+      } catch {}
+    };
+    pushAck();
+    const keepalive = setInterval(pushAck, 20000);
     const timeout = setTimeout(() => {
       try {
         controller.abort();
       } catch {}
     }, 300000);
     try {
+      await rulesSyncQueue.catch(() => {});
       return await performDeepSeekRequest(payload, {
         signal: controller.signal,
         sendChunk: async (text) => {
@@ -570,6 +592,7 @@ async function handleSiteBridgeRequest(msg, sender) {
         },
       });
     } finally {
+      clearInterval(keepalive);
       clearTimeout(timeout);
       deepSeekControllers.delete(key);
     }
@@ -752,14 +775,33 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return false;
     }
     if (msg.type === 'GET_STATE') {
-      loadExtSettings().then((settings) =>
+      Promise.all([loadExtSettings(), getDeepSeekAuthSummary()]).then(([settings, deepseek]) =>
         sendResponse({
           ok: true,
           version: EXTENSION_VERSION,
           platforms: Object.values(PLATFORM_SPECS).map((p) => ({ id: p.id, label: p.label, domains: p.domains })),
           settings,
+          deepseek,
         }),
       );
+      return true;
+    }
+    if (msg.type === 'SYNC_DEEPSEEK_AUTH') {
+      getDeepSeekAuth({ force: true })
+        .then(async (auth) => {
+          const deepseek = await getDeepSeekAuthSummary();
+          sendResponse({ ok: true, synced: Boolean(auth?.token), deepseek });
+        })
+        .catch((err) => sendResponse({ ok: false, error: err?.message || '同步 DeepSeek 登录态失败' }));
+      return true;
+    }
+    if (msg.type === 'CLEAR_DEEPSEEK_AUTH') {
+      clearDeepSeekAuthState()
+        .then(async () => {
+          const deepseek = await getDeepSeekAuthSummary();
+          sendResponse({ ok: true, deepseek });
+        })
+        .catch((err) => sendResponse({ ok: false, error: err?.message || '清除 DeepSeek 登录缓存失败' }));
       return true;
     }
     if (msg.type === 'SAVE_SETTINGS') {
@@ -787,8 +829,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return false;
 });
 
-let rulesSyncQueue = Promise.resolve();
-
 /** 串行执行动态规则与内容脚本同步，避免安装时的并发调用产生重复规则 ID。 */
 function refreshSettings() {
   const run = rulesSyncQueue.then(() => syncDynamicRulesAndScripts());
@@ -802,11 +842,13 @@ function refreshSettings() {
 chrome.runtime.onInstalled.addListener(() => {
   refreshSettings();
   syncAllPlatformCookies();
+  getDeepSeekAuth().catch(() => {});
 });
 
 chrome.runtime.onStartup?.addListener(() => {
   refreshSettings();
   syncAllPlatformCookies();
+  getDeepSeekAuth().catch(() => {});
 });
 
 installCookieListener();

@@ -38,6 +38,7 @@
   }
 
   function announceReady() {
+    if (typeof chrome === 'undefined' || !chrome.runtime?.id) return;
     try {
       chrome.runtime.sendMessage(
         { channel: 'ac-bridge-site', type: 'HELLO', payload: { href: location.href } },
@@ -49,7 +50,11 @@
     } catch {}
   }
 
-  window.addEventListener('message', (event) => {
+  function onWindowMessage(event) {
+    if (typeof chrome === 'undefined' || !chrome.runtime?.id) {
+      window.removeEventListener('message', onWindowMessage);
+      return;
+    }
     if (event.source !== window || event.origin !== location.origin) return;
     const data = event.data;
     if (!data || typeof data !== 'object' || data.ns !== NS || data.v !== VERSION) return;
@@ -60,7 +65,14 @@
       } catch {}
       return;
     }
-    if (type === 'DEEPSEEK_CHUNK' || type === 'DEEPSEEK_REQUEST' || type === 'DEEPSEEK_STATUS') return;
+    if (
+      type === 'DEEPSEEK_ACK' ||
+      type === 'DEEPSEEK_CHUNK' ||
+      type === 'DEEPSEEK_REQUEST' ||
+      type === 'DEEPSEEK_STATUS'
+    ) {
+      return;
+    }
     if (type === 'READY' || type === 'RESPONSE' || type === 'VERDICT' || type === 'FRAME_STATE') return;
 
     if (type === 'HELLO') {
@@ -82,7 +94,9 @@
     } catch (err) {
       postToPage('RESPONSE', { ok: false, error: err?.message || '发送扩展消息失败' }, id);
     }
-  });
+  }
+
+  window.addEventListener('message', onWindowMessage);
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (!msg || msg.channel !== 'ac-bridge-push') return;

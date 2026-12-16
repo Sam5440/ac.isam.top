@@ -15,6 +15,10 @@
       --primary: #2563eb;
       --primary-fg: #ffffff;
       --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-fg: #047857;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-fg: #b45309;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -24,6 +28,10 @@
         --muted: #94a3b8;
         --border: #262b38;
         --primary: #3b82f6;
+        --ok-bg: rgba(16, 185, 129, 0.18);
+        --ok-fg: #34d399;
+        --warn-bg: rgba(245, 158, 11, 0.2);
+        --warn-fg: #fbbf24;
       }
     }
     * { box-sizing: border-box; }
@@ -56,14 +64,25 @@
       border: 1px solid var(--border);
       background: var(--bg);
     }
-    .actions { display: flex; gap: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .consent { margin-top: 12px; }
     .consent p { margin: 8px 0; font-size: 12px; }
     .consent a { color: var(--fg); }
     .consent .actions { margin-top: 12px; }
     .consent label { display: flex; align-items: center; gap: 4px; }
+    .pill {
+      flex: none;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      white-space: nowrap;
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
     button:disabled { opacity: .55; cursor: default; }
-    button {
+    button, .btn-link {
       flex: 1;
       cursor: pointer;
       border-radius: 8px;
@@ -73,9 +92,14 @@
       padding: 7px 10px;
       font-size: 12px;
       font-weight: 500;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
     }
+    .btn-link { flex: none; background: var(--bg); }
     button.primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
-    button:hover { opacity: 0.92; }
+    button:hover, .btn-link:hover { opacity: 0.92; }
+    .ds-actions { margin-top: 10px; }
     .status { font-size: 11px; color: var(--muted); margin-top: 8px; min-height: 16px; }
   </style>
 </head>
@@ -101,6 +125,19 @@
     <div class="consent" id="enabled" hidden>
       <p>关闭将停止后续同步，已更改的属性不会自动还原。</p>
       <button id="disable">关闭登录兼容</button>
+    </div>
+  </div>
+
+  <div class="card" id="deepseekCard">
+    <div class="row">
+      <strong>DeepSeek 网页对话代理</strong>
+      <span class="pill" id="dsState">检测中</span>
+    </div>
+    <div class="hint" id="dsHint">仅代理由 ac.yslsy.top 发起的 chat.deepseek.com/api/v0/ 请求，不保存对话正文。</div>
+    <div class="actions ds-actions">
+      <button id="dsSyncBtn" type="button">同步 DeepSeek 登录态</button>
+      <a class="btn-link" href="https://chat.deepseek.com/" target="_blank" rel="noreferrer">打开官网</a>
+      <button id="dsClearBtn" type="button" hidden>清除缓存</button>
     </div>
   </div>
 

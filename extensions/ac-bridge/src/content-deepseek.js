@@ -7,6 +7,7 @@
   if (location.origin !== 'https://chat.deepseek.com') return;
 
   let lastPush = 0;
+  let hadToken = false;
 
   function readAuth() {
     try {
@@ -25,11 +26,24 @@
     }
   }
 
-  function pushAuth() {
-    const now = Date.now();
-    if (now - lastPush < 800) return;
+  function pushCleared() {
+    if (!hadToken) return;
+    hadToken = false;
+    lastPush = 0;
+    try {
+      chrome.runtime.sendMessage({ channel: 'ac-deepseek-auth', cleared: true }).catch(() => {});
+    } catch {}
+  }
+
+  function pushAuth(force = false) {
     const auth = readAuth();
-    if (!auth?.token) return;
+    if (!auth?.token) {
+      if (hadToken && document.readyState === 'complete') pushCleared();
+      return;
+    }
+    const now = Date.now();
+    if (!force && hadToken && now - lastPush < 800) return;
+    hadToken = true;
     lastPush = now;
     try {
       chrome.runtime.sendMessage({ channel: 'ac-deepseek-auth', token: auth.token, deviceId: auth.deviceId }).catch(() => {});
@@ -40,23 +54,33 @@
     if (sender.id !== chrome.runtime.id || msg?.channel !== 'ac-deepseek-auth-get') return false;
     const auth = readAuth();
     if (auth?.token) {
+      hadToken = true;
       try {
         chrome.runtime.sendMessage({ channel: 'ac-deepseek-auth', token: auth.token, deviceId: auth.deviceId }).catch(() => {});
       } catch {}
+    } else if (hadToken && document.readyState === 'complete') {
+      pushCleared();
     }
     respond(auth || {});
     return false;
   });
 
   pushAuth();
-  window.addEventListener('load', pushAuth, { once: true });
-  window.addEventListener('focus', pushAuth);
+  window.addEventListener('load', () => pushAuth(true), { once: true });
+  window.addEventListener('focus', () => pushAuth());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') pushAuth();
   });
   window.addEventListener('storage', (event) => {
-    if (event.key === 'userToken' || event.key === 'deepseek-device-id:chat') pushAuth();
+    if (event.key === 'userToken') {
+      if (!event.newValue) pushCleared();
+      else pushAuth(true);
+    } else if (event.key === 'deepseek-device-id:chat') {
+      pushAuth(true);
+    } else if (event.key === null) {
+      pushCleared();
+    }
   });
-  const timer = setInterval(pushAuth, 10000);
+  const timer = setInterval(() => pushAuth(), 10000);
   window.addEventListener('pagehide', () => clearInterval(timer), { once: true });
 })();

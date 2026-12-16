@@ -9,14 +9,15 @@
 
 安装后刷新题目页即可看到扩展连接状态和已安装的版本号；已连接版本低于站点最新版时，页面会显示版本对比与待更新变更。`npm run ext:pack` 的开发产物仅供本地测试，不随网站发布。提交到 Partner Center 时使用 `npm run ext:pack:store` 的产物，该命令同时将商店包同步到网站手动下载入口，详见 [上架资料](EDGE_STORE_LISTING.md)。
 
-## DeepSeek 网页对话代理（v2.3.0）
+## DeepSeek 网页对话代理（v2.4.0）
 
-题库 AI 对话默认使用 DeepSeek 网页版，也可在设置或浮窗顶部切回站内 AI。选择 DeepSeek 时，题库页面通过本扩展的受控消息通道（`DEEPSEEK_API` / `DEEPSEEK_ABORT` / `DEEPSEEK_CHUNK`）向 `https://chat.deepseek.com` 的网页对话接口发送请求：服务端要求 PoW 挑战（求解器 WASM 在题库页面内运行）、创建会话、流式回复与停止生成均由扩展后台代为转发。
+题库 AI 对话默认使用 DeepSeek 网页版，也可在设置或浮窗顶部切回站内 AI。选择 DeepSeek 时，题库页面通过本扩展的受控消息通道（`DEEPSEEK_API` / `DEEPSEEK_ABORT` / `DEEPSEEK_ACK` / `DEEPSEEK_CHUNK`）向 `https://chat.deepseek.com` 的网页对话接口发送请求：服务端要求 PoW 挑战（求解器 WASM 在题库页面内运行）、创建会话、流式回复与停止生成均由扩展后台代为转发。
 
 - 扩展后台只代理由 `https://ac.yslsy.top`（本地开发服务）发起的 `https://chat.deepseek.com/api/v0/` 路径，方法限定 `GET` / `POST`，不转发页面自定义的 Cookie/Authorization 头。
-- `https://chat.deepseek.com/*` 上的内容脚本只读取该站 `localStorage` 的 `userToken` 与 `deepseek-device-id:chat`，同步给扩展后台缓存；后台请求时还会通过 `chrome.cookies` 获取官网 Cookie 并要求 `credentials: 'include'`，因此请先在浏览器中登录 [chat.deepseek.com](https://chat.deepseek.com/)。登录失效时后台会清除缓存，刷新官网后可重新同步。
+- `https://chat.deepseek.com/*` 上的内容脚本只读取该站 `localStorage` 的 `userToken` 与 `deepseek-device-id:chat`，同步给扩展后台缓存（在官网退出登录时同步清除缓存）；后台请求时还会通过 `chrome.cookies` 获取官网 Cookie 并要求 `credentials: 'include'`，遇到过期 401 时会自动尝试从已打开的官网标签页刷新一次后重试，仍失败则清除缓存。
+- 扩展弹窗与设置页支持查看 DeepSeek 登录态同步状态、手动从已打开官网标签页或 Cookie 同步登录态，以及一键清除登录缓存（弹窗与设置页只显示状态摘要，不暴露原始 Token）。
 - 扩展不注入界面元素，不读取或保存对话正文；页面侧会话存储仍在本机浏览器（`ac-deepseek-conv-v1`），不随设置导出。旧版的 DeepSeek 原生分屏与 TXT 附加发送已移除，历史书签仅作为在新标签打开原会话的链接。
-- 若题库提示扩展未安装或版本过旧，请按题目页提示更新到 v2.3.0 及以上并刷新页面。该功能在 `host_permissions` 中新增 `https://chat.deepseek.com/*`。
+- 若题库提示扩展未安装或版本过旧，请按题目页提示更新到 v2.4.0 及以上并刷新页面。该功能在 `host_permissions` 中新增 `https://chat.deepseek.com/*`。
 
 ## 权限说明
 

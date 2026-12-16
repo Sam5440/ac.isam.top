@@ -44,6 +44,7 @@ try {
           localStorage.setItem('deepseek-device-id:chat', 'device-e2e');
           localStorage.setItem('userToken', ${JSON.stringify(JSON.stringify({ value: 'e2e-token' }))});
           document.cookie = 'ds_session_id=e2e-session; path=/';
+          document.cookie = 'aws-waf-token=e2e-waf-ignore; path=/';
         </script></body></html>`,
       });
     }
@@ -105,26 +106,31 @@ try {
   assert.ok(deepseekRule.action.requestHeaders.some((item) => item.header === 'referer' && item.value === `${origin}/`));
   assert.deepEqual(deepseekRule.condition.initiatorDomains, [ready.extensionId || deepseekRule.condition.initiatorDomains[0]]);
 
-  // 直接在页面里走桥消息，验证扩展原语：PoW、会话、SSE 流式推送与请求头
+  // 直接在页面里走桥消息，验证扩展原语：PoW、会话、ACK/SSE 流式推送与请求头
   const call = (payload) => page.evaluate(({ payload, origin: apiOrigin }) => new Promise((resolve) => {
     const id = `e2e-${Math.random().toString(36).slice(2)}`;
     const chunks = [];
+    let acked = 0;
     const fn = (event) => {
       if (event.data?.ns !== 'ac-bridge') return;
+      if (event.data.type === 'DEEPSEEK_ACK' && event.data.payload?.id === id) {
+        acked += 1;
+        return;
+      }
       if (event.data.type === 'DEEPSEEK_CHUNK' && event.data.payload?.id === id) {
         chunks.push(event.data.payload.text);
         return;
       }
       if (event.data.type !== 'RESPONSE' || event.data.id !== id) return;
       window.removeEventListener('message', fn);
-      resolve({ response: event.data.payload, chunks });
+      resolve({ response: event.data.payload, chunks, acked });
     };
     window.addEventListener('message', fn);
     window.postMessage(
       { ns: 'ac-bridge', v: 1, type: 'DEEPSEEK_API', id, payload: { ...payload, id, headers: payload.headers || {} } },
       apiOrigin,
     );
-    setTimeout(() => resolve({ timeout: true, chunks }), 8000);
+    setTimeout(() => resolve({ timeout: true, chunks, acked }), 8000);
   }), { payload, origin: new URL(base).origin });
 
   const powRes = await call({
@@ -134,6 +140,7 @@ try {
     headers: { 'content-type': 'application/json', authorization: 'Bearer forged', cookie: 'evil=1' },
   });
   assert.equal(powRes.response?.ok, true);
+  assert.ok(powRes.acked >= 1, '代理请求应立即返回 DEEPSEEK_ACK');
   assert.equal(powRes.chunks.length, 0);
   const powCall = seen.find((item) => item.path === '/api/v0/chat/create_pow_challenge');
   assert.equal(powCall.headers.authorization, 'Bearer e2e-token');
@@ -152,6 +159,7 @@ try {
     headers: { 'content-type': 'application/json', 'x-ds-pow-response': 'cG93' },
   });
   assert.equal(streamRes.response?.ok, true);
+  assert.ok(streamRes.acked >= 1, '流式代理请求应推送 DEEPSEEK_ACK');
   assert.equal(streamRes.response.data.headers['content-type'].includes('event-stream'), true);
   assert.equal(streamRes.response.data.text, sse);
   assert.ok(streamRes.chunks.length >= 1, '流式回复应通过 DEEPSEEK_CHUNK 推送累计文本');
@@ -193,7 +201,26 @@ try {
   const badMethod = await call({ path: '/api/v0/chat/completion', method: 'DELETE' });
   assert.equal(badMethod.response?.ok, false);
 
-  // 关闭官网标签页后触发 401：缓存登录态被清除，后续请求需要重新登录
+  // 扩展弹窗与选项页：验证 DeepSeek 状态显示、清除缓存与手动从官网标签页同步
+  const popupPage = await context.newPage();
+  await popupPage.goto(new URL('/popup.html', worker.url()).href);
+  await popupPage.locator('#dsState').filter({ hasText: '已同步登录态' }).waitFor();
+  await popupPage.locator('#dsClearBtn').click();
+  await popupPage.locator('#dsState').filter({ hasText: '未同步登录态' }).waitFor();
+  await popupPage.locator('#dsSyncBtn').click();
+  await popupPage.locator('#dsState').filter({ hasText: '已同步登录态' }).waitFor();
+  await popupPage.close();
+
+  const optionsPage = await context.newPage();
+  await optionsPage.goto(new URL('/options.html', worker.url()).href);
+  await optionsPage.locator('#dsStatusBadge').filter({ hasText: '已同步' }).waitFor();
+  await optionsPage.locator('#dsClearBtn').click();
+  await optionsPage.locator('#dsStatusBadge').filter({ hasText: '未同步' }).waitFor();
+  await optionsPage.locator('#dsSyncBtn').click();
+  await optionsPage.locator('#dsStatusBadge').filter({ hasText: '已同步' }).waitFor();
+  await optionsPage.close();
+
+  // 关闭官网标签页后触发 401：缓存登录态被清除，且不会误把 aws-waf-token 当登录态
   await deepseekPage.close();
   const unauthorized = await call({ path: '/api/v0/users/current', method: 'GET' });
   assert.equal(unauthorized.response?.ok, true);

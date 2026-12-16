@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
 
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:3000');
 const browser = await chromium.launch({ channel: 'chromium', headless: true });
@@ -41,11 +42,11 @@ try {
   await status('请更新浏览器扩展');
   const gateText = await panel.getByRole('status').locator('..').innerText();
   assert.match(gateText, /已安装 v2\.2\.0/);
-  assert.match(gateText, /v2\.3\.0/);
+  assert.match(gateText, new RegExp(`v${LATEST_EXTENSION_VERSION.replace(/\./g, '\\.')}`));
   await panel.locator('[data-ext-download-link]').waitFor();
 
   // 新版扩展就绪后进入与站内 AI 一致的对话界面
-  await bridge('READY', { version: '2.3.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'] });
+  await bridge('READY', { version: LATEST_EXTENSION_VERSION, caps: ['frame', 'fetch', 'DEEPSEEK_API'] });
   await panel.getByPlaceholder('向 DeepSeek 提问…').waitFor();
   assert.equal(await panel.locator('[data-ext-store-link]').count(), 0);
   assert.equal(await button('发送').count(), 1);
