@@ -4,7 +4,7 @@
   "contestId": 2282,
   "index": "C",
   "title": "White Regions",
-  "titleZh": null,
+  "titleZh": "白色区域",
   "url": "https://codeforces.com/contest/2282/problem/C",
   "difficulty": null,
   "tags": [
@@ -15,7 +15,7 @@
   "timeLimitMs": 5000,
   "memoryLimitMb": 1024,
   "statementMd": "You are given a rectangular field with $n$ rows and $m$ columns. Each cell of the field is colored either white or black.\n\nThe coloring of each column is described by two numbers $a_i$ and $b_i$:\n\n- if $a_i=1$, then the bottom $b_i$ cells of the column are white, and the remaining ones are black;\n- if $a_i=2$, then the top $b_i$ cells of the column are white, and the remaining ones are black.\n\nYou have to answer $q$ queries. In a query, two numbers $l$ and $r$ are given. Consider only the columns of the field with indices from $l$ to $r$ inclusive, without changing their colors.\n\nWe call a white region a maximal by inclusion set of white cells such that from any cell in it one can reach any other cell by moving only through white cells that share a common side. Moving between cells that share only a common vertex is not allowed.\n\nFor each query, determine the number of white regions in the specified part of the field.\n\n## Input\n\nThe first line contains two integers $n$ and $m$ ($2 \\le n \\le 10^9$, $1 \\le m \\le 3\\cdot10^5$) — the number of rows and columns of the field.\n\nThe second line contains $m$ integers $a_1,a_2,\\ldots,a_m$ ($1 \\le a_i \\le 2$).\n\nThe third line contains $m$ integers $b_1,b_2,\\ldots,b_m$ ($1 \\le b_i \\lt n$).\n\nThe fourth line contains an integer $q$ ($1 \\le q \\le 3\\cdot10^5$) — the number of queries.\n\nThe next $q$ lines contain two integers $l$ and $r$ ($1 \\le l \\le r \\le m$) — the boundaries of the considered part of the field.\n\n## Output\n\nFor each query, print one integer — the number of white regions among the columns with indices from $l$ to $r$ inclusive.\n\n## Note\n\nIn the first example, the field has $6$ rows and $5$ columns. Let us denote a white cell by `.`, and a black cell by `#`. The rows are written from top to bottom, and the columns from left to right.\n\nThe whole field looks as follows:\n\n```\n#.#.#\n#.#..\n#.##.\n#..#.\n...#.\n.#.#.\n```\n\nFor each query, we keep only the columns with indices from $l$ to $r$ inclusive.\n\n- In the first query, $l=1$, $r=3$. The considered field is:\\\n#.#\\\n#.#\\\n#.#\\\n#..\\\n...\\\n.#.\\\nAll white cells are connected to each other, so the answer is $1$.\n- In the second query, $l=1$, $r=5$. The whole original field is considered:\\\n#.#.#\\\n#.#..\\\n#.##.\\\n#..#.\\\n...#.\\\n.#.#.\\\nThe white cells of the first three columns form one region, and the white cells of the fourth and fifth columns form another one. The answer is $2$.\n- In the third query, $l=2$, $r=4$. The considered field is:\\\n.#.\\\n.#.\\\n.##\\\n..#\\\n..#\\\n#.#\\\nThe white cells of the first two columns of this field are connected to each other. The white cells of the last column form a separate region. The answer is $2$.\n- In the fourth query, $l=4$, $r=5$. The considered field is:\\\n.#\\\n..\\\n#.\\\n#.\\\n#.\\\n#.\\\nAll white cells are connected through the second row. The answer is $1$.\n- In the fifth query, $l=r=3$. The considered field is:\\\n#\\\n#\\\n#\\\n.\\\n.\\\n.\\\nThe three white cells form one region, so the answer is $1$.\n- In the sixth query, $l=3$, $r=5$. The considered field is:\\\n#.#\\\n#..\\\n##.\\\n.#.\\\n.#.\\\n.#.\\\nThe white cells of the first column are not connected with the white cells of the last two columns. Thus there are two regions, so the answer is $2$.",
-  "statementZhMd": null,
+  "statementZhMd": "给定一个有 $n$ 行 $m$ 列的矩形网格。网格中的每个单元格都被染成白色或黑色。\n\n每一列的染色情况由两个数 $a_i$ 和 $b_i$ 描述：\n\n- 如果 $a_i=1$，则该列最下方的 $b_i$ 个单元格为白色，其余单元格为黑色；\n- 如果 $a_i=2$，则该列最上方的 $b_i$ 个单元格为白色，其余单元格为黑色。\n\n你需要回答 $q$ 次询问。每次询问给出两个数 $l$ 和 $r$。只考虑网格中下标从 $l$ 到 $r$（含两端）的列，且不改变这些单元格的颜色。\n\n我们将白色区域定义为一个按包含关系极大的白色单元格集合，其中任意一个单元格都能仅通过在共边的白色单元格之间移动，到达集合中的任意其他单元格。不允许在仅共用一个顶点的单元格之间移动。\n\n对于每次询问，求指定网格部分中的白色区域数量。\n\n## 输入格式\n\n第一行包含两个整数 $n$ 和 $m$（$2 \\le n \\le 10^9$, $1 \\le m \\le 3\\cdot10^5$）——网格的行数和列数。\n\n第二行包含 $m$ 个整数 $a_1,a_2,\\ldots,a_m$（$1 \\le a_i \\le 2$）。\n\n第三行包含 $m$ 个整数 $b_1,b_2,\\ldots,b_m$（$1 \\le b_i \\lt n$）。\n\n第四行包含一个整数 $q$（$1 \\le q \\le 3\\cdot10^5$）——询问次数。\n\n接下来 $q$ 行，每行包含两个整数 $l$ 和 $r$（$1 \\le l \\le r \\le m$）——所考虑的网格部分的边界。\n\n## 输出格式\n\n对于每次询问，输出一个整数——下标从 $l$ 到 $r$（含两端）的列中的白色区域数量。\n\n## 说明\n\n在第一个样例中，网格有 $6$ 行 $5$ 列。用 `.` 表示白色单元格，用 `#` 表示黑色单元格。各行从上到下排列，各列从左到右排列。\n\n整个网格如下：\n\n```\n#.#.#\n#.#..\n#.##.\n#..#.\n...#.\n.#.#.\n```\n\n对于每次询问，我们只保留下标从 $l$ 到 $r$（含两端）的列。\n\n- 第一次询问中，$l=1$，$r=3$。所考虑的网格为：\\\n#.#\\\n#.#\\\n#.#\\\n#..\\\n...\\\n.#.\\\n所有白色单元格彼此连通，因此答案为 $1$。\n- 第二次询问中，$l=1$，$r=5$。考虑整个原始网格：\\\n#.#.#\\\n#.#..\\\n#.##.\\\n#..#.\\\n...#.\\\n.#.#.\\\n前三列的白色单元格构成一个区域，第四列和第五列的白色单元格构成另一个区域。答案为 $2$。\n- 第三次询问中，$l=2$，$r=4$。所考虑的网格为：\\\n.#.\\\n.#.\\\n.##\\\n..#\\\n..#\\\n#.#\\\n该网格前两列的白色单元格彼此连通。最后一列的白色单元格构成一个独立的区域。答案为 $2$。\n- 第四次询问中，$l=4$，$r=5$。所考虑的网格为：\\\n.#\\\n..\\\n#.\\\n#.\\\n#.\\\n#.\\\n所有白色单元格通过第二行连通。答案为 $1$。\n- 第五次询问中，$l=r=3$。所考虑的网格为：\\\n#\\\n#\\\n#\\\n.\\\n.\\\n.\\\n这三个白色单元格构成一个区域，因此答案为 $1$。\n- 第六次询问中，$l=3$，$r=5$。所考虑的网格为：\\\n#.#\\\n#..\\\n##.\\\n.#.\\\n.#.\\\n.#.\\\n第一列的白色单元格与最后两列的白色单元格不连通。因此共有两个区域，答案为 $2$。",
   "samples": [
     {
       "input": "6 5\n1 2 1 2 1\n2 5 3 2 5\n6\n1 3\n1 5\n2 4\n4 5\n3 3\n3 5\n",
@@ -34,5 +34,11 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-16T18:47:31.021Z"
+  "fetchedAt": "2026-12-16T18:47:31.021Z",
+  "translatedAt": "2026-12-16T19:57:33.255Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "31fb94f58679ada199ea57fb"
+  }
 }

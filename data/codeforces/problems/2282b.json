@@ -4,7 +4,7 @@
   "contestId": 2282,
   "index": "B",
   "title": "Subscription Extensions",
-  "titleZh": null,
+  "titleZh": "订阅续期",
   "url": "https://codeforces.com/contest/2282/problem/B",
   "difficulty": null,
   "tags": [
@@ -14,7 +14,7 @@
   "timeLimitMs": 2000,
   "memoryLimitMb": 1024,
   "statementMd": "A subscription service keeps a log of events. Each event belongs to some user and occurs at an integer moment in time.\n\nThe log contains events of two types:\n\n- `BUY name d` — user `name` buys $d$ units of subscription time. If the user already has an active subscription at that moment, its expiration time is extended by $d$. Otherwise, the subscription starts at the current moment and lasts for $d$ units of time.\n- `CHECK name` — determine whether the subscription of user `name` is active at the current moment.\n\nA subscription that started at moment $t$ for $d$ units of time is active at moments $x$ such that $t \\le x \\lt t+d$. At the expiration moment, the subscription is no longer active.\n\nInitially, no user has a subscription. The events in the log are recorded in chronological order. Each event occurs at its own moment in time.\n\nFor each event of the second type, output whether the user's subscription is active.\n\n## Input\n\nThe first line contains an integer $q$ ($1 \\le q \\le 1000$) — the number of events.\n\nThe next $q$ lines describe events in one of the following formats:\n\n- `t BUY name d`;\n- `t CHECK name`.\n\nHere $t$ ($0 \\le t \\le 10^9$) is the event time, `name` is the user name, consisting of 1–10 lowercase Latin letters, and $d$ ($1 \\le d \\le 10^9$) is the purchase duration.\n\nThe event times are strictly increasing: each next event occurs later than the previous one.\n\n## Output\n\nFor each `CHECK` event, output `YES` on a separate line if the specified user's subscription is active at that moment, and `NO` otherwise.\n\n## Note\n\nThe chronology of events in the first example:\n\n- first, at moment $0$, the subscription of user `alice` is checked. No subscriptions have been purchased, so the answer is `NO`;\n- then, at moment $1$, the subscription of user `alice` is extended. It will expire at moment $3$;\n- then, at moment $2$, the subscription of user `alice` is extended. It will expire at moment $6$;\n- then, at moment $5$, the subscription of user `alice` is checked. It is still active, so the answer is `YES`;\n- then, at moment $6$, the subscription of user `alice` is checked. It has already expired, so the answer is `NO`;\n- then, at moment $7$, the subscription of user `alice` is extended. It will expire at moment $9$;\n- then, at moment $8$, the subscription of user `alice` is checked. It is still active, so the answer is `YES`;\n- then, at moment $9$, the subscription of user `bob` is checked. No subscriptions have been purchased for him, so the answer is `NO`.",
-  "statementZhMd": null,
+  "statementZhMd": "一个订阅服务会记录事件日志。每个事件都属于某个用户，并发生在某个整数时刻。\n\n日志中包含以下两种类型的事件：\n\n- `BUY name d` — 用户 `name` 购买 $d$ 个时间单位的订阅时长。如果该用户在此时已有生效中的订阅，则将其到期时间延后 $d$。否则，订阅从当前时刻开始，持续 $d$ 个时间单位。\n- `CHECK name` — 判断用户 `name` 的订阅在当前时刻是否生效。\n\n一份从时刻 $t$ 开始、持续 $d$ 个时间单位的订阅，在满足 $t \\le x \\lt t+d$ 的时刻 $x$ 生效。到期时刻起，订阅不再生效。\n\n最初，所有用户都没有订阅。日志中的事件按时间先后顺序记录。每个事件都发生在不同的时刻。\n\n对于每个第二种类型的事件，输出该用户的订阅是否生效。\n\n## 输入格式\n\n第一行包含一个整数 $q$（$1 \\le q \\le 1000$）——事件的数量。\n\n接下来的 $q$ 行以以下格式之一描述事件：\n\n- `t BUY name d`；\n- `t CHECK name`。\n\n其中，$t$（$0 \\le t \\le 10^9$）是事件发生的时刻，`name` 是用户名，由 1–10 个小写拉丁字母组成，$d$（$1 \\le d \\le 10^9$）是购买的订阅时长。\n\n事件发生的时刻严格递增：每个事件都发生在前一个事件之后。\n\n## 输出格式\n\n对于每个 `CHECK` 事件，单独输出一行。如果指定用户的订阅在该时刻生效，输出 `YES`，否则输出 `NO`。\n\n## 说明\n\n第一个样例中各事件的时间顺序如下：\n\n- 首先，在时刻 $0$，查询用户 `alice` 的订阅。由于尚未购买任何订阅，答案为 `NO`；\n- 然后，在时刻 $1$，为用户 `alice` 的订阅续期。它将在时刻 $3$ 到期；\n- 然后，在时刻 $2$，为用户 `alice` 的订阅续期。它将在时刻 $6$ 到期；\n- 然后，在时刻 $5$，查询用户 `alice` 的订阅。它仍在生效，因此答案为 `YES`；\n- 然后，在时刻 $6$，查询用户 `alice` 的订阅。它已经到期，因此答案为 `NO`；\n- 然后，在时刻 $7$，为用户 `alice` 的订阅续期。它将在时刻 $9$ 到期；\n- 然后，在时刻 $8$，查询用户 `alice` 的订阅。它仍在生效，因此答案为 `YES`；\n- 然后，在时刻 $9$，查询用户 `bob` 的订阅。由于他尚未购买任何订阅，答案为 `NO`。",
   "samples": [
     {
       "input": "8\n0 CHECK alice\n1 BUY alice 2\n2 BUY alice 3\n5 CHECK alice\n6 CHECK alice\n7 BUY alice 2\n8 CHECK alice\n9 CHECK bob\n",
@@ -38,5 +38,11 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-16T18:47:31.021Z"
+  "fetchedAt": "2026-12-16T18:47:31.021Z",
+  "translatedAt": "2026-12-16T19:57:20.707Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "dcb516ecb063cad2a9a5393d"
+  }
 }

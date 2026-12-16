@@ -4,14 +4,14 @@
   "contestId": 2286,
   "index": "H",
   "title": "N Problems During K Days",
-  "titleZh": null,
+  "titleZh": "在 K 天内解决 N 道题",
   "url": "https://codeforces.com/contest/2286/problem/H",
   "difficulty": null,
   "tags": [],
   "timeLimitMs": 1000,
   "memoryLimitMb": 256,
   "statementMd": "Polycarp has to solve exactly $n$ problems to improve his programming skill before an important programming competition. But this competition will be held very soon, most precisely, it will start in $k$ days. It means that Polycarp has exactly $k$ days for training!\n\nPolycarp doesn't want to procrastinate, so he wants to solve at least one problem during each of $k$ days. He also doesn't want to overwork, so if he solves $x$ problems during some day, he should solve no more than $2x$ problems during the next day. And, at last, he wants to improve his skill, so if he solves $x$ problems during some day, he should solve at least $x+1$ problem during the next day.\n\nMore formally: let $[a_1, a_2, \\dots, a_k]$ be the array of numbers of problems solved by Polycarp. The $i$-th element of this array is the number of problems Polycarp solves during the $i$-th day of his training. Then the following conditions must be satisfied:\n\n- sum of all $a_i$ for $i$ from $1$ to $k$ should be $n$;\n- $a_i$ should be **greater than zero** for each $i$ from $1$ to $k$;\n- the condition $a_i \\lt a_{i + 1} \\le 2 a_i$ should be satisfied for each $i$ from $1$ to $k-1$.\n\nYour problem is to find **any** array $a$ of length $k$ satisfying the conditions above or say that it is impossible to do it.\n\n## Input\n\nThe first line of the input contains two integers $n$ and $k$ ($1 \\le n \\le 10^9, 1 \\le k \\le 10^5$) — the number of problems Polycarp wants to solve and the number of days Polycarp wants to train.\n\n## Output\n\nIf it is impossible to find any array $a$ of length $k$ satisfying Polycarp's rules of training, print \"`NO`\" in the first line.\n\nOtherwise print \"`YES`\" in the first line, then print $k$ integers $a_1, a_2, \\dots, a_k$ in the second line, where $a_i$ should be the number of problems Polycarp should solve during the $i$-th day. If there are multiple answers, you can print any.",
-  "statementZhMd": null,
+  "statementZhMd": "为了在一场重要的编程竞赛前提高自己的编程能力，Polycarp 必须恰好解决 $n$ 道题。但这场比赛很快就要举行了，准确地说，比赛将在 $k$ 天后开始。这意味着 Polycarp 恰好有 $k$ 天的时间进行训练！\n\nPolycarp 不想拖延，因此他希望在这 $k$ 天中每天至少解决一道题。他也不想过度劳累，因此如果他某天解决了 $x$ 道题，那么第二天解决的题数不应超过 $2x$。最后，他还希望提高自己的能力，因此如果他某天解决了 $x$ 道题，那么第二天至少应解决 $x+1$ 道题。\n\n更形式化地，设 $[a_1, a_2, \\dots, a_k]$ 为记录 Polycarp 每天解决题数的数组。该数组的第 $i$ 个元素表示 Polycarp 在训练的第 $i$ 天解决的题数。必须满足以下条件：\n\n- 对于从 $1$ 到 $k$ 的所有 $i$，$a_i$ 的总和应为 $n$；\n- 对于从 $1$ 到 $k$ 的每个 $i$，$a_i$ 都应**大于零**；\n- 对于从 $1$ 到 $k-1$ 的每个 $i$，都应满足条件 $a_i \\lt a_{i + 1} \\le 2 a_i$。\n\n你的任务是找出**任意一个**满足上述条件、长度为 $k$ 的数组 $a$，或者报告无解。\n\n## 输入格式\n\n输入的第一行包含两个整数 $n$ 和 $k$（$1 \\le n \\le 10^9, 1 \\le k \\le 10^5$）——分别表示 Polycarp 想要解决的题数以及想要训练的天数。\n\n## 输出格式\n\n如果无法找到任何满足 Polycarp 训练规则、长度为 $k$ 的数组 $a$，则在第一行输出 \"`NO`\"。\n\n否则，在第一行输出 \"`YES`\"，然后在第二行输出 $k$ 个整数 $a_1, a_2, \\dots, a_k$，其中 $a_i$ 表示 Polycarp 在第 $i$ 天应解决的题数。如果有多个答案，可以输出任意一个。",
   "samples": [
     {
       "input": "26 6\n",
@@ -35,5 +35,12 @@
     }
   ],
   "language": "en",
-  "fetchedAt": "2026-12-16T18:47:31.039Z"
+  "fetchedAt": "2026-12-16T18:47:31.039Z",
+  "translatedAt": "2026-12-16T19:57:06.797Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "c633968eab53c123107a6327",
+    "source": "function check(input, expected, actual) {\n  // 一、解析单组输入。使用 BigInt，避免求和、倍增和最小总量计算产生整数精度问题。\n  const ins = input.trim().split(/\\s+/);\n  if (ins.length !== 2 || !ins.every(s => /^\\d+$/.test(s))) return '第1组输入格式不合法：应有两个正整数 n 和 k';\n  const n = BigInt(ins[0]);\n  const kb = BigInt(ins[1]);\n  if (n < 1n || n > 1000000000n || kb < 1n || kb > 100000n) return '第1组输入超出题目规定的 n、k 范围';\n  const k = Number(kb);\n\n  // 二、独立判断是否存在解，不依赖标准输出。\n  // 固定首项 x 时，最小总量为 k*x+k*(k-1)/2，最大总量为 x*(2^k-1)。\n  // 这两个端点之间的整数总量均可实现：按下一项 y 分解，归纳得到各自的连续区间；\n  // 对相邻 y，这些区间重叠或相接（下一项至少为2），故其并集仍连续。\n  // 因此只需选择满足最小总量不超过 n 的最大首项 x；更小首项的最大总量不会更大。\n  const base = kb * (kb - 1n) / 2n;\n  const x = (n - base) / kb;\n  let possible = false;\n  if (n >= base + kb && x >= 1n) {\n    let term = x;\n    let maximum = 0n;\n    // 达到 n 即停止，避免在 k 很大时生成不必要的巨大整数。\n    for (let i = 0; i < k; i++) {\n      maximum += term;\n      if (maximum >= n) break;\n      term *= 2n;\n    }\n    possible = maximum >= n;\n  }\n\n  // 三、解析用户输出。只接受题目指定的 YES 或 NO，并拒绝额外内容。\n  const text = actual.trim();\n  if (!text) return '第1组输出为空：应输出 YES 和序列，或 NO';\n  const out = text.split(/\\s+/);\n  if (out[0] === 'NO') {\n    if (out.length !== 1) return '第1组输出 NO 后存在额外内容：期望仅有一个 NO';\n    if (possible) return '第1组错误地输出 NO：存在满足总和及相邻项约束的长度为 k 的序列';\n    return true;\n  }\n  if (out[0] !== 'YES') return '第1组第1个标记不合法：期望 YES 或 NO';\n  if (out.length !== k + 1) return '第1组序列长度不符：期望 ' + k + ' 个整数，实际有 ' + (out.length - 1) + ' 个标记';\n\n  // 四、逐项验证构造。单项必须为正且不超过 n；限制数字长度后再转为 BigInt，\n  // 可同时拒绝非法数字、非有限数以及明显超范围的大整数，不回显冗长用户内容。\n  let sum = 0n;\n  let previous = 0n;\n  for (let i = 1; i <= k; i++) {\n    const token = out[i];\n    if (!/^[+-]?\\d+$/.test(token)) return '第1组第' + i + '项不是合法整数';\n    const magnitude = token.replace(/^[+-]/, '').replace(/^0+/, '') || '0';\n    if (magnitude.length > 10) return '第1组第' + i + '项超出范围：正整数项不得超过 n';\n    const value = BigInt(token);\n    if (value <= 0n || value > n) return '第1组第' + i + '项违反范围约束：期望 1 到 ' + n + '，实际为 ' + value;\n    if (i > 1 && value <= previous) return '第1组第' + i + '项违反严格递增约束：前项为 ' + previous + '，实际为 ' + value;\n    if (i > 1 && value > 2n * previous) return '第1组第' + i + '项超过前项的两倍：最大允许 ' + (2n * previous) + '，实际为 ' + value;\n    sum += value;\n    previous = value;\n  }\n\n  // 五、核验总和；k=1 时没有相邻约束，仍由正整数及总和条件完整覆盖。\n  if (sum !== n) return '第1组总和不符：期望 ' + n + '，实际为 ' + sum;\n  return true;\n}"
+  }
 }
