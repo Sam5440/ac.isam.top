@@ -1,16 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ExternalLink, FolderOpen, Puzzle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FolderOpen, Puzzle, RefreshCw } from 'lucide-react';
 
+import ExtensionActions from '@/components/origin/ExtensionActions';
 import { useSettings } from '@/components/settings';
 import { Group, Pad, Row, SegButtons, SmallButton, SwitchRow } from '@/components/settings/controls';
 import {
   BRIDGE_TYPES,
   createBridgeMessage,
-  EDGE_STORE_URL,
+  describeExtensionVersionDiff,
   installedVersionLabel,
   isBridgeMessage,
+  LATEST_EXTENSION_VERSION,
   normalizeOriginEmbed,
 } from '@/lib/origin-bridge.mjs';
 import { PLATFORMS } from '@/lib/platforms';
@@ -61,6 +63,8 @@ export default function OriginEmbedSection() {
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
+  const versionDiff = bridge ? describeExtensionVersionDiff(bridge.version, LATEST_EXTENSION_VERSION) : null;
+
   return (
     <Group
       id="origin-embed"
@@ -68,21 +72,34 @@ export default function OriginEmbedSection() {
       desc="在每道题页面题目信息下方内嵌原站完整网页，支持读取编辑器代码自动填充与一键提交，适配当前全部公开平台。"
     >
       <Pad>
-        <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2.5">
+        <div
+          data-ext-version-status={versionDiff?.status || 'none'}
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2.5 ${
+            versionDiff?.hasUpdate ? 'border-amber-500/40 bg-amber-500/10' : 'bg-muted/40'
+          }`}
+        >
           <div className="flex min-w-0 items-center gap-2.5">
-            {bridge ? (
+            {versionDiff?.hasUpdate ? (
+              <AlertTriangle className="size-4 shrink-0 text-amber-500" />
+            ) : bridge ? (
               <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
             ) : (
               <Puzzle className="text-muted-foreground size-4 shrink-0" />
             )}
             <div className="min-w-0">
               <p className="text-[13px] font-medium">
-                {bridge ? `已连接 AC 原站联动扩展 ${installedVersionLabel(bridge.version)}` : '尚未检测到浏览器扩展'}
+                {versionDiff?.hasUpdate
+                  ? `已连接 AC 原站联动扩展 ${installedVersionLabel(bridge.version)}（站点最新 v${versionDiff.latest}，需更新）`
+                  : bridge
+                    ? `已连接 AC 原站联动扩展 ${versionDiff?.label || installedVersionLabel(bridge.version)}`
+                    : `尚未检测到浏览器扩展（最新版 v${LATEST_EXTENSION_VERSION}）`}
               </p>
               <p className="text-muted-foreground text-[11px] leading-relaxed">
-                {bridge
-                  ? `Cookie 兼容${bridge.cookieCompat ? '已开启' : '已关闭'}。Edge 商店版由浏览器自动更新。`
-                  : '请通过 Microsoft Edge 加载项商店安装扩展。安装后刷新本页。'}
+                {versionDiff?.hasUpdate
+                  ? versionDiff.detail
+                  : bridge
+                    ? `Cookie 兼容${bridge.cookieCompat ? '已开启' : '已关闭'}。可通过 Edge 商店自动更新，或手动下载扩展包后在扩展页重新加载。`
+                    : '可从 Edge 商店安装，或手动下载扩展包并加载已解压的扩展程序。安装后点「重新检测」。'}
               </p>
             </div>
           </div>
@@ -91,18 +108,20 @@ export default function OriginEmbedSection() {
               <RefreshCw className={`size-3.5 ${probing ? 'animate-spin' : ''}`} />
               重新检测
             </SmallButton>
-            {!bridge && (
-              <a
-                href={EDGE_STORE_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-90"
-              >
-                <ExternalLink className="size-3.5" />
-                在 Edge 商店查看
-              </a>
-            )}
+            <ExtensionActions variant="outline" />
           </div>
+          {versionDiff?.hasUpdate && versionDiff.changes.length > 0 ? (
+            <ul
+              data-ext-update-changes="true"
+              className="w-full list-inside list-disc space-y-0.5 border-t border-amber-500/25 pt-2 text-[11px] text-amber-900 dark:text-amber-200"
+            >
+              {versionDiff.changes.map((item) => (
+                <li key={item.version}>
+                  <span className="font-mono font-medium">v{item.version}</span>：{item.summary}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">

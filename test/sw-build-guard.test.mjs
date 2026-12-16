@@ -137,3 +137,9 @@ test('错误边界：认出换版残留/服务端渲染错误，并提供自愈�
   const purged = [...purgeDecl[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(purged, ['ac-pages', 'ac-shell']);
 });
+
+test('/downloads/ 扩展安装包请求直接交给浏览器，不进页面缓存', () => {
+  const bypass = SW_SOURCE.indexOf("if (url.pathname.indexOf('/downloads/') === 0) return;");
+  assert.ok(bypass > 0, 'SW 应放行 /downloads/ 静态下载');
+  assert.ok(bypass < SW_SOURCE.indexOf("if (req.mode === 'navigate')"), '放行必须在导航处理之前');
+});

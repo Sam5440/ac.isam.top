@@ -4,9 +4,10 @@
 
 ## 安装与更新
 
-Edge 版仅通过 [Microsoft Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk) 安装和更新。安装后刷新题目页即可看到扩展连接状态和已安装的版本号。
+- **Edge 商店**：在 [Microsoft Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk) 安装和更新，后续更新由浏览器通过商店完成。
+- **手动下载包**：题库题目页「原站完整网页与站内提交」面板标题行与设置页「编程 → 原站内嵌与一键提交」始终提供「手动下载扩展包」入口（`public/downloads/ac-bridge-extension.zip`），与商店包为同一份构建。解压后在 `chrome://extensions`（Edge 为 `edge://extensions`）打开「开发者模式」，点「加载已解压的扩展程序」选择解压目录；更新时重新下载解压并在扩展页点「重新加载」。
 
-`npm run ext:pack` 的开发产物仅供本地测试，不随网站发布。提交到 Partner Center 时使用 `npm run ext:pack:store` 的产物，详见 [上架资料](EDGE_STORE_LISTING.md)。
+安装后刷新题目页即可看到扩展连接状态和已安装的版本号；已连接版本低于站点最新版时，页面会显示版本对比与待更新变更。`npm run ext:pack` 的开发产物仅供本地测试，不随网站发布。提交到 Partner Center 时使用 `npm run ext:pack:store` 的产物，该命令同时将商店包同步到网站手动下载入口，详见 [上架资料](EDGE_STORE_LISTING.md)。
 
 ## 权限说明
 

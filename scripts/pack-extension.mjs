@@ -8,7 +8,9 @@
  *   `dist/edge-store/ac-bridge-edge-store-v<version>.zip`（同时生成 `logo-300x300.png`、`promo-440x280.png`）：
  *   1) 移除 localhost / 127.0.0.1 权限与规则；
  *   2) 将 `src/config.js` 的 `STORE_BUILD` 置为 `true`（Cookie 兼容默认关闭，须由用户在扩展弹窗确认开启）；
- *   3) 运行 MV3 商店合规扫描（禁 eval / new Function / 远程 script / localhost 残留）。
+ *   3) 运行 MV3 商店合规扫描（禁 eval / new Function / 远程 script / localhost 残留）；
+ *   4) 把同一份商店包同步到网站手动下载入口 `public/downloads/ac-bridge-extension.zip`，
+ *      使网页上的「手动下载扩展包」始终与 `LATEST_EXTENSION_VERSION` 一致。
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -319,6 +321,13 @@ function packStoreBundle() {
   }
   execFileSync('zip', ['-rq', verZip, '.', '-x', '*.DS_Store'], { cwd: stageDir });
   fs.copyFileSync(verZip, latestZip);
+
+  // 6. 网站「手动下载扩展包」入口：与商店包同一份产物，避免版本与合规性不一致
+  const publicDownloads = path.join(ROOT, 'public', 'downloads');
+  fs.mkdirSync(publicDownloads, { recursive: true });
+  const manualZip = path.join(publicDownloads, 'ac-bridge-extension.zip');
+  fs.copyFileSync(verZip, manualZip);
+  console.log(`Published manual download: ${path.relative(ROOT, manualZip)}`);
 
   const logo300 = path.join(STORE_OUT_DIR, 'logo-300x300.png');
   const promo440 = path.join(STORE_OUT_DIR, 'promo-440x280.png');

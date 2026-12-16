@@ -36,7 +36,7 @@ npm run normalize-ids  # 题目 id/文件名归一（Windows 安全字符集，�
 npm run runtime        # 只下载浏览器编译器运行时
 npm run language-services # 按锁定依赖准备 clangd 与 BasedPyright，dev 和两种 build 均自动执行
 npm run ext:pack       # 校验全平台对齐并打包本地开发版至 dist/dev/ac-bridge-extension.zip
-npm run ext:pack:store # 生成符合 Edge Add-ons 商店规范的生产包与图标/宣传图至 dist/edge-store/
+npm run ext:pack:store # 生成符合 Edge Add-ons 商店规范的生产包与图标/宣传图至 dist/edge-store/，并同步手动下载包至 public/downloads/ac-bridge-extension.zip
 
 # 私有化平台（加密题面，见 §3.6b）
 node scripts/private-vault.mjs list                      # 已入库场次与密文体积
@@ -104,7 +104,7 @@ node --input-type=module -e "const {SW_SOURCE}=await import('./lib/pwa/sw-source
    与 `lib/origin-bridge.mjs` 的 `LATEST_EXTENSION_VERSION` 必须保持一致（由 `scripts/pack-extension.mjs` 与
    `test/origin-bridge.test.mjs` 守卫）；`npm run ext:pack:store` 会剥离 `localhost` 权限、将 `STORE_BUILD` 置为 `true` 并审计零 `eval`/远程脚本；公开隐私政策位于 `/privacy/extension`。题目页与模拟赛题面页中
    `OriginPanel` 位于「题目信息」卡片下方，「题目信息」用 `@container` 自适应双栏。
-   按 Edge 政策 1.2.4，Edge 版仅由 Partner Center 和 Microsoft Edge 加载项商店分发更新。网站只显示已连接版本，禁止向 `public/` 放扩展包或在页面、教程、截图中引导站外更新。商店包不得含开发文档或 `update_url`。
+   按 Edge 政策 1.2.4，Edge 版由 Partner Center 和 Microsoft Edge 加载项商店分发更新，网站不提供站外更新机制。题目页面板标题行与设置页扩展分区始终并排显示「Edge 商店安装 / 更新」与「手动下载扩展包」，已连接版本低于 `LATEST_EXTENSION_VERSION` 时显示版本对比、更新提示与变更列表。手动下载包位于 `public/downloads/ac-bridge-extension.zip`，由 `npm run ext:pack:store` 与商店包同步生成，必须与 `LATEST_EXTENSION_VERSION` 一致（`test/origin-bridge.test.mjs` 守卫）。商店包内仍不得含开发文档、`update_url` 或站外更新机制。
    登录兼容默认关闭。题目页的 `data-login-prompt` 只用于真实点击后由扩展打开浏览器托管的弹窗。仅扩展弹窗和选项页可保存设置，网页消息不能代替用户确认。`chrome.storage.session` 记录本次提示，`chrome.storage.local` 保存不再提醒偏好。
 
 5. **提交与评测分离**：提交前核对目标题目，牛客需交叉检查比赛题单与题面标识。`FILL_FRAME` 必须传本题 `submitUrl`。仅可靠的原站编号可关联判题，未知结果禁止自动重投。`lib/origin-submissions.mjs` 按平台、题号、独立流水持久化到 `ac-origin-submission-v1:`（仅设备本地，不进设置导出，不存代码和认证信息）；刷新只续查本题待判记录。回归运行 `node e2e/origin-submissions.js` 和 `node e2e/origin-nowcoder.js`，均使用模拟回执。

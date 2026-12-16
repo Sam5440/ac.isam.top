@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { auditStoreDirectory } from '../scripts/pack-extension.mjs';
 
@@ -20,6 +21,10 @@ import {
   createBridgeMessage,
   DEFAULT_ORIGIN_EMBED,
   EDGE_STORE_URL,
+  EXTENSION_DOWNLOAD_PATH,
+  EXTENSION_DOWNLOAD_URL,
+  compareExtensionVersion,
+  describeExtensionVersionDiff,
   installedVersionLabel,
   isBridgeMessage,
   LATEST_EXTENSION_VERSION,
@@ -112,13 +117,65 @@ test('薄原语安全边界：FETCH 严格白名单与 createBridgeFetch 封装'
   assert.deepEqual(await res.json(), { ok: 1 });
 });
 
-test('只显示已连接版本，安装入口只指向 Edge 商店', () => {
+test('安装入口：商店与手动下载包始终同时提供', () => {
   assert.equal(installedVersionLabel('2.0.0'), 'v2.0.0');
   assert.equal(installedVersionLabel(`v${LATEST_EXTENSION_VERSION}`), `v${LATEST_EXTENSION_VERSION}`);
   assert.equal(installedVersionLabel(null), '版本未知');
   assert.equal(installedVersionLabel('2.0.0 下载更新'), '版本未知');
   assert.match(EDGE_STORE_URL, /^https:\/\/microsoftedge\.microsoft\.com\/addons\//);
-  assert.equal(fs.existsSync(path.join(ROOT, 'public/downloads/ac-bridge-extension.zip')), false);
+  assert.equal(EXTENSION_DOWNLOAD_PATH, '/downloads/ac-bridge-extension.zip');
+  assert.equal(EXTENSION_DOWNLOAD_URL, `${EXTENSION_DOWNLOAD_PATH}?v=${LATEST_EXTENSION_VERSION}`);
+});
+
+test('扩展版本比对：旧版提示更新、同版为最新、更高版提示本地测试', () => {
+  assert.equal(compareExtensionVersion('2.1.1', '2.1.1'), 0);
+  assert.equal(compareExtensionVersion('v2.0.3', '2.1.1'), -1);
+  assert.equal(compareExtensionVersion('2.1.10', '2.1.9'), 1);
+  assert.equal(compareExtensionVersion('2.0.0 下载更新', '2.1.1'), null);
+
+  const outdated = describeExtensionVersionDiff('2.0.3', '2.1.1');
+  assert.equal(outdated.status, 'outdated');
+  assert.equal(outdated.hasUpdate, true);
+  assert.ok(outdated.changes.some((item) => item.version === '2.1.1'), '更新列表应包含 2.1.1 变更');
+  assert.ok(outdated.changes.some((item) => item.version === '2.1.0'), '更新列表应包含 2.1.0 变更');
+  assert.equal(outdated.changes.some((item) => item.version === '2.0.3'), false, '已安装版本的变更不再列出');
+  assert.match(outdated.detail, /2\.0\.3/);
+  assert.match(outdated.detail, /2\.1\.1/);
+
+  const current = describeExtensionVersionDiff(LATEST_EXTENSION_VERSION);
+  assert.equal(current.status, 'current');
+  assert.equal(current.hasUpdate, false);
+  assert.deepEqual(current.changes, []);
+
+  const ahead = describeExtensionVersionDiff('9.9.9');
+  assert.equal(ahead.status, 'ahead');
+  assert.equal(ahead.hasUpdate, false);
+
+  const unknown = describeExtensionVersionDiff('未知版本');
+  assert.equal(unknown.status, 'unknown');
+  assert.equal(unknown.hasUpdate, false);
+});
+
+test('网站手动下载的扩展包与最新版本一致且符合商店规范', (context) => {
+  const zipPath = path.join(ROOT, 'public', 'downloads', 'ac-bridge-extension.zip');
+  assert.equal(fs.existsSync(zipPath), true, '缺少网站手动下载包 public/downloads/ac-bridge-extension.zip');
+  let manifestRaw;
+  let configRaw;
+  try {
+    manifestRaw = execFileSync('unzip', ['-p', zipPath, 'manifest.json'], { encoding: 'utf8' });
+    configRaw = execFileSync('unzip', ['-p', zipPath, 'src/config.js'], { encoding: 'utf8' });
+  } catch (error) {
+    if (error?.code === 'ENOENT') {
+      context.skip('本机无 unzip，跳过压缩包内容校验');
+      return;
+    }
+    throw error;
+  }
+  const manifest = JSON.parse(manifestRaw);
+  assert.equal(manifest.version, LATEST_EXTENSION_VERSION, '手动下载包版本必须与 LATEST_EXTENSION_VERSION 一致');
+  assert.equal(manifest.update_url, undefined, '手动下载包不得包含 update_url');
+  assert.match(configRaw, /export const STORE_BUILD = true;/, '手动下载包必须使用商店构建（Cookie 兼容默认关闭）');
+  assert.doesNotMatch(manifestRaw, /localhost|127\.0\.0\.1/, '手动下载包不得包含本地开发地址');
 });
 
 test('Cookie SameSite 兼容在开发版和商店版都默认关闭', () => {

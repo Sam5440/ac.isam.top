@@ -9,17 +9,29 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { EDGE_STORE_URL, LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
+import { EDGE_STORE_URL, EXTENSION_DOWNLOAD_PATH, LATEST_EXTENSION_VERSION } from '../lib/origin-bridge.mjs';
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const EXT_DIR = path.resolve('extensions/ac-bridge');
 
-async function assertStoreOnly(container, connected) {
-  const store = container.getByRole('link', { name: '在 Edge 商店查看' });
-  if (connected) assert.equal(await store.count(), 0);
-  else assert.equal(await store.getAttribute('href'), EDGE_STORE_URL);
-  assert.equal(await container.locator('a[download], a[href*=".zip"], [data-ext-update-banner]').count(), 0);
-  assert.doesNotMatch(await container.textContent(), /开发者模式|加载已解压|下载最新版|有更新|站点最新/);
+async function assertInstallActions(container, { expectUpdate = false } = {}) {
+  const store = container.locator('a[data-ext-store-link="true"]').first();
+  const download = container.locator('a[data-ext-download-link="true"]').first();
+  await store.waitFor({ state: 'visible', timeout: 5000 });
+  await download.waitFor({ state: 'visible', timeout: 5000 });
+  assert.equal(await store.getAttribute('href'), EDGE_STORE_URL, '商店安装入口必须始终可见');
+  assert.equal(
+    await download.getAttribute('href'),
+    `${EXTENSION_DOWNLOAD_PATH}?v=${LATEST_EXTENSION_VERSION}`,
+    '手动下载入口必须始终可见并与最新版本一致',
+  );
+  assert.ok((await download.getAttribute('download') || '').endsWith('.zip'), '手动下载入口应直接下载 zip');
+  if (expectUpdate) {
+    assert.ok(
+      (await container.locator('[data-ext-update-banner="true"], [data-ext-update-changes="true"]').count()) > 0,
+      '旧版扩展应显示更新提示与变更列表',
+    );
+  }
 }
 
 async function testWithoutExtension() {
@@ -34,13 +46,15 @@ async function testWithoutExtension() {
     assert.equal(await panel.getAttribute('data-platform'), 'nowcoder');
     assert.equal(await panel.getAttribute('data-bridge-ready'), 'false');
 
-    await assertStoreOnly(panel, false);
+    await assertInstallActions(panel);
     assert.match(await panel.textContent(), /复制代码去原站提交/);
+    assert.match(await panel.textContent(), /开发者模式/, '未安装扩展时应给出手动安装步骤');
     const appearance = page.locator('[data-meta-field="appearance"]');
     assert.match(await appearance.innerText(), /出现时间\s*2026\/10\/30 19:00\s*北京时间/);
     assert.equal(await appearance.locator('time').getAttribute('datetime'), '2026-10-30T11:00:00.000Z');
-    const oldPackage = await page.request.get(`${BASE}/downloads/ac-bridge-extension.zip`);
-    assert.equal(oldPackage.status(), 404);
+    const pkg = await page.request.get(`${BASE}${EXTENSION_DOWNLOAD_PATH}?v=${LATEST_EXTENSION_VERSION}`);
+    assert.equal(pkg.status(), 200, '手动下载入口应可直接获取扩展包');
+    assert.ok((await pkg.body()).byteLength > 10000, '扩展包不应为空');
 
     // 需求：原题面板应位于「题目信息」下方，且「题目信息」宽屏双栏（题号+所属比赛一行，时间+内存一行），窄屏缩为一栏
     const layoutWide = await page.evaluate(() => {
@@ -106,21 +120,44 @@ async function testWithoutExtension() {
       );
     });
     await connectPreviousVersion();
-    await panel.getByText('扩展已连接 v2.0.0').waitFor({ timeout: 5000 });
-    await assertStoreOnly(panel, true);
+    await panel.getByText(/扩展 v2\.0\.0 → 最新 v/).waitFor({ timeout: 5000 });
+    await assertInstallActions(panel, { expectUpdate: true });
+    await panel.locator('[data-ext-update-banner="true"]').waitFor({ state: 'visible', timeout: 5000 });
+    assert.match(await panel.textContent(), /需更新/);
 
     // /settings#origin 映射到编程分区并显示全部五平台
     await page.goto(`${BASE}/settings#origin`, { waitUntil: 'domcontentloaded' });
     const sec = page.locator('#origin-embed');
     await sec.waitFor({ state: 'visible', timeout: 10000 });
-    await assertStoreOnly(sec, false);
+    await assertInstallActions(sec);
     await connectPreviousVersion();
-    await sec.getByText('已连接 AC 原站联动扩展 v2.0.0').waitFor({ timeout: 5000 });
-    await assertStoreOnly(sec, true);
+    await sec.getByText(/已连接 AC 原站联动扩展 v2\.0\.0/).waitFor({ timeout: 5000 });
+    await assertInstallActions(sec, { expectUpdate: true });
     const secText = await sec.textContent();
     for (const label of ['AtCoder', 'Codeforces', 'CF Gym', '牛客竞赛', '洛谷']) {
       assert.ok(secText.includes(label), `设置页应列出平台 ${label}`);
     }
+
+    // 已是最新版本时：仍保留两个入口，但不出现更新提示
+    const connectLatest = () => page.evaluate((version) => {
+      window.postMessage(
+        {
+          ns: 'ac-bridge',
+          v: 1,
+          type: 'READY',
+          payload: { impl: 'extension', version, caps: ['frame', 'submit'], platforms: ['nowcoder'], cookieCompat: false },
+        },
+        window.location.origin,
+      );
+    }, LATEST_EXTENSION_VERSION);
+    await connectLatest();
+    await sec.getByText(new RegExp(`已连接 AC 原站联动扩展 v${LATEST_EXTENSION_VERSION.replace(/\./g, '\\.')} · 最新`)).waitFor({ timeout: 5000 });
+    await assertInstallActions(sec);
+    assert.equal(await sec.locator('[data-ext-update-changes="true"]').count(), 0, '已是最新版本时不应显示更新提示');
+    await page.goto(`${BASE}/problems/nowcoder/nc141882pa`, { waitUntil: 'domcontentloaded' });
+    const panelLatest = page.locator('[data-origin-panel="true"]');
+    await panelLatest.waitFor({ state: 'visible', timeout: 15000 });
+    await assertInstallActions(panelLatest);
     console.log('✔ 无扩展降级与设置页校验通过');
     await page.goto(`${BASE}/problems/luogu/P1000`, { waitUntil: 'domcontentloaded' });
     assert.match(await appearance.innerText(), /暂无记录/);
@@ -179,7 +216,8 @@ async function testWithRealExtension() {
     );
     const panelText = await panel.textContent();
     assert.ok(panelText.includes(`扩展已连接 v${LATEST_EXTENSION_VERSION}`));
-    await assertStoreOnly(panel, true);
+    await assertInstallActions(panel);
+    assert.equal(await panel.locator('[data-ext-update-banner="true"]').count(), 0, '最新版扩展不应显示更新提示');
 
     // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe
     await page.waitForTimeout(1200);

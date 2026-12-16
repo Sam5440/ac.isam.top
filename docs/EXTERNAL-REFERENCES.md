@@ -210,8 +210,8 @@ api.minimax.chat
 | `extensions/ac-bridge/manifest.json` `host_permissions` | 上述 5 个 + `ac.yslsy.top` + `localhost` / `127.0.0.1` |
 | `extensions/ac-bridge/manifest.json` `optional_host_permissions` | `https://*/*`（用户授权自定义域名后启用，见 `src/background.js:446`） |
 | `extensions/ac-bridge/rules/frame-headers.json` `requestDomains` | 上述 5 个 OJ 域名；`initiatorDomains` = `ac.yslsy.top` / `localhost` / `127.0.0.1` |
-| 商店包（`npm run ext:pack:store`） | 剥离 localhost、`STORE_BUILD=true`、`dist/edge-store/` 产物上传 Partner Center |
-| 题目页、设置页的扩展详情链接 | `https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk`，用户点击后打开 Edge 加载项商店，本站不分发扩展包 |
+| 商店包（`npm run ext:pack:store`） | 剥离 localhost、`STORE_BUILD=true`、`dist/edge-store/` 产物上传 Partner Center，并同步同一份构建到 `public/downloads/ac-bridge-extension.zip` |
+| 题目页、设置页的扩展安装与更新入口 | 商店链接 `https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk` 打开 Edge 加载项商店；同时提供站内手动下载包 `public/downloads/ac-bridge-extension.zip`（由 `npm run ext:pack:store` 生成，与商店包同一份构建），不提供站外自动更新机制 |
 
 扩展**不含任何远程代码/远程配置**，所有 OJ 解析逻辑在网页端 `lib/origin-adapters/`。
 

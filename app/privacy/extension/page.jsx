@@ -90,8 +90,8 @@ export default function ExtensionPrivacyPage() {
 
           <section className="space-y-2">
             <h2 className="text-base font-semibold">2. 架构与安全边界 / Architecture &amp; Security</h2>
-            <p>Edge 商店版仅通过 Microsoft Edge 加载项商店安装和更新。本站不提供扩展安装包。</p>
-            <p className="text-muted-foreground text-xs">The Edge edition is distributed and updated exclusively through Microsoft Edge Add-ons.</p>
+            <p>Edge 版通过 Microsoft Edge 加载项商店安装和更新。题库页面同时提供与商店包相同的手动下载安装包，供商店更新尚未到达时手动安装。</p>
+            <p className="text-muted-foreground text-xs">The Edge edition is installed and updated through Microsoft Edge Add-ons. The companion website also offers a manual download of the identical store package.</p>
             <p className="text-muted-foreground">
               扩展采用 Manifest V3「薄原语」架构，全部可执行代码均打包于扩展安装包内，<strong>不包含任何远程托管代码（Remotely Hosted Code）</strong>，
               不使用 <code className="font-mono">eval</code> 或动态脚本注入。扩展仅响应来自{' '}

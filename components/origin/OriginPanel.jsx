@@ -35,9 +35,11 @@ import {
   BRIDGE_TYPES,
   createBridgeMessage,
   describeCaptchaState,
-  EDGE_STORE_URL,
+  describeExtensionVersionDiff,
+  EXTENSION_LOCAL_DIR,
   installedVersionLabel,
   isBridgeMessage,
+  LATEST_EXTENSION_VERSION,
   normalizeCaptchaState,
   normalizeOriginEmbed,
   preferredSubmissionLanguage,
@@ -47,6 +49,7 @@ import { createBridgeFetch, getWebAdapter } from '@/lib/origin-adapters/index.mj
 import { getOriginPlatform, resolveOriginUrls } from '@/lib/origin-platforms.mjs';
 import { platformOf } from '@/lib/platforms';
 import { toast } from '@/lib/toast';
+import ExtensionActions from './ExtensionActions';
 import SubmissionTable from './SubmissionTable';
 import { sendRequest, useSubmissions } from './submission-client';
 
@@ -535,6 +538,11 @@ function ProblemOriginPanel({
     window.open(urls.submitUrl || urls.statementUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const versionDiff = useMemo(
+    () => (bridge ? describeExtensionVersionDiff(bridge.version, LATEST_EXTENSION_VERSION) : null),
+    [bridge],
+  );
+
   if (!cfg.enabled || !urls.statementUrl) return null;
 
   const iframeHeight = expanded ? Math.max(1080, customHeight || cfg.height) : customHeight || cfg.height;
@@ -550,6 +558,7 @@ function ProblemOriginPanel({
       data-platform={platform}
       data-problem-id={problemId}
       data-bridge-ready={bridge ? 'true' : 'false'}
+      data-bridge-version-status={versionDiff?.status || 'none'}
       data-frame-platform={framePlatform || ''}
       data-captcha-state={
         normalizeCaptchaState(captcha).present
@@ -569,10 +578,25 @@ function ProblemOriginPanel({
                 {urls.label}
               </Badge>
               {bridge ? (
-                <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                  <CheckCircle2 className="size-3" />
-                  扩展已连接 {installedVersionLabel(bridge.version)}
-                </Badge>
+                versionDiff?.hasUpdate ? (
+                  <Badge
+                    data-ext-version-diff="outdated"
+                    title={versionDiff.detail}
+                    className="gap-1 border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                  >
+                    <AlertTriangle className="size-3" />
+                    扩展 {versionDiff.label}（需更新）
+                  </Badge>
+                ) : (
+                  <Badge
+                    data-ext-version-diff={versionDiff?.status || 'current'}
+                    title={versionDiff?.detail}
+                    className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                  >
+                    <CheckCircle2 className="size-3" />
+                    扩展已连接 {versionDiff?.label || installedVersionLabel(bridge.version)}
+                  </Badge>
+                )
               ) : probeDone ? (
                 <Badge variant="outline" className="text-muted-foreground gap-1">
                   <Puzzle className="size-3" />
@@ -585,8 +609,33 @@ function ProblemOriginPanel({
                 </Badge>
               )}
               <CaptchaBadge captcha={captcha} onLocate={locateCaptcha} />
+              <ExtensionActions className="ml-auto" />
             </div>
         <SubmissionTable rows={submissions.rows} refresh={submissions.refresh} platform={platform} urls={urls} connected={Boolean(bridge)} />
+        {versionDiff?.hasUpdate ? (
+          <div
+            role="status"
+            data-ext-update-banner="true"
+            className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-900 dark:text-amber-200"
+          >
+            <div className="flex min-w-0 items-center gap-2 font-medium">
+              <AlertTriangle className="size-3.5 shrink-0" />
+              <span>{versionDiff.detail}</span>
+            </div>
+            {versionDiff.changes.length > 0 ? (
+              <ul className="list-inside list-disc space-y-0.5 text-[11px] opacity-90">
+                {versionDiff.changes.map((item) => (
+                  <li key={item.version}>
+                    <span className="font-mono font-medium">v{item.version}</span>：{item.summary}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="text-[11px] leading-relaxed opacity-90">
+              点上方「Edge 商店安装 / 更新」等待浏览器自动更新，或下载扩展包后解压，在 chrome://extensions / edge://extensions 点该扩展的「重新加载」。
+            </p>
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardDescription className="min-w-0 flex-1 basis-56 truncate font-mono text-xs">{activeUrl}</CardDescription>
 
@@ -852,7 +901,7 @@ function ProblemOriginPanel({
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="text-sm font-medium">连接扩展后，可以在这里查看 {urls.label} 原题并提交代码</p>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  请通过 Microsoft Edge 加载项商店安装「AC 题库 · 原站内嵌与一键提交」。安装后刷新本页，后续更新由 Edge 自动管理。
+                  用上方「Edge 商店安装 / 更新」安装「AC 题库 · 原站内嵌与一键提交」，或点上方「手动下载扩展包」按下面步骤手动安装。安装后刷新本页。
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -864,15 +913,20 @@ function ProblemOriginPanel({
                   <Copy className="size-3.5" />
                   复制代码去原站提交
                 </Button>
-                <Button asChild size="sm">
-                  <a href={EDGE_STORE_URL} target="_blank" rel="noreferrer">
-                    <ExternalLink className="size-3.5" />
-                    在 Edge 商店查看
-                  </a>
-                </Button>
               </div>
             </div>
 
+            <ol className="bg-muted/40 text-muted-foreground list-inside list-decimal space-y-1 rounded-lg border px-4 py-3 text-xs leading-relaxed">
+              <li>
+                点上方「手动下载扩展包」得到 ZIP 并解压到固定文件夹（开发时也可用仓库目录{' '}
+                <code className="text-foreground font-mono">{EXTENSION_LOCAL_DIR}</code>）。
+              </li>
+              <li>
+                在 Chrome / Edge 地址栏打开 <code className="text-foreground font-mono">chrome://extensions</code>（Edge 为{' '}
+                <code className="text-foreground font-mono">edge://extensions</code>），打开「开发者模式」。
+              </li>
+              <li>点「加载已解压的扩展程序」并选择解压后的文件夹，回到本页点「重新检测」。</li>
+            </ol>
           </div>
         )}
       </CardContent>
