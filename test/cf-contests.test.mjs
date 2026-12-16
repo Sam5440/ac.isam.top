@@ -37,6 +37,7 @@ test('比赛记录缺失时优先补抓，即使题目元数据列表为空', ()
   const contest = { id: 2293 };
   assert.equal(cfContestNeedsFetch(contest, false, [], () => true), true);
   assert.equal(cfContestNeedsFetch(contest, true, [], () => false), true);
+  assert.equal(cfContestNeedsFetch(contest, true, [], () => false, ['2293A']), true);
   assert.equal(cfContestNeedsFetch(contest, true, [{ index: 'A' }], () => false), true);
   assert.equal(cfContestNeedsFetch(contest, true, [{ index: 'A' }], () => true), false);
   assert.equal(cfContestNeedsFetch(contest, true, [], (id) => id !== '2293B', ['2293A', '2293B']), true);
