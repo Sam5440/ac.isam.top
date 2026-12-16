@@ -594,6 +594,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   `runNowcoder()` → `collectProblems()` → `runTranslate()` → **`runGymPhase()`** →
   `writeCiLog()`。CI 参数 `--abc 3 --arc 1 --agc 1 --cf 3 --nc 2 --backfill 10
   --translate-limit 120 --gym-pages 60 --gym-minutes 10 --gym-translate-limit 40`。
+  CF 按结束时间排序，并额外扫描最近 14 天内仍缺题面的场次，补偿定时任务延迟或漏触发。
   平台阶段互相隔离（单平台失败不阻断）；翻译阶段先 `pingLLM` 探活，401/403 中止
   整轮（Key 失效时别打满无效请求），并发池收到 401/403 置 `authAborted` 跳过余量。
   **原文语言前置判定（2026-12-07 起，改翻译队列前必读）**：`runTranslate()` 一进来先跑

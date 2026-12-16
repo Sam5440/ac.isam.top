@@ -202,14 +202,14 @@ CLIST_API_KEY=…                                            # 仅本地/CI 抓�
 
 | Workflow | 频率 | 内容 |
 | --- | --- | --- |
-| `fetch.yml` | 每小时（cron `23 * * * *`） | 抓取 Clist 前 62 天～后 92 天日程快照 → 扫描最近 3 场 ABC / 1 场 ARC / 1 场 AGC / 3 场 CF / 2 场牛客，抓新比赛全部题面 → 回填 10 道历史题面 → AI 翻译（并发 4，失败下次重试，单次上限 120，含洛谷英文题）→ **cf-gyms 尾阶段**：小预算 gym 题面回填（10 分钟 / 60 页）+ gym 缺译题面 CI 翻译（上限 40，gym 题默认走 CI 翻译）→ 重建索引 → 有变更则 bot 提交推送 |
+| `fetch.yml` | 计划每小时（cron `23 * * * *`，GitHub Actions 可能延迟或漏触发） | 抓取 Clist 前 62 天～后 92 天日程快照 → 扫描最近 3 场 ABC / 1 场 ARC / 1 场 AGC / 按结束时间排序的最近 3 场 CF / 2 场牛客，并补扫 14 天内仍缺数据的 CF 赛事 → 回填 10 道历史题面 → AI 翻译（并发 4，失败下次重试，单次上限 120，含洛谷英文题）→ **cf-gyms 尾阶段**：小预算 gym 题面回填（10 分钟 / 60 页）+ gym 缺译题面 CI 翻译（上限 40，gym 题默认走 CI 翻译）→ 重建索引 → 有变更则 bot 提交推送 |
 | `fetch-cf-gyms.yml` | 每天 20:47 UTC | 新赛列表、ID 补扫和题面回填，另补 ICPC/CCPC 历史记录。提交后分别运行两项 `verify`，两者均启用 `continue-on-error`，需查看校验报告确认缺漏。 |
 | `fetch-luogu.yml` | 每天 02:13 UTC | 洛谷题库补库（P1000 起递增，`--target` 默认 3500，30 分钟）+ 比赛列表与题单（10 页 / 200 题 / 15 分钟）；题面为中文原文直接入库，不跑翻译，英文题交由每小时主管道 |
 | `nowcoder-history.yml` | 每天 03:37 UTC | 牛客历史补齐：`--scan` 枚举历史官方赛 → `--times` 补开始时间 → `--statements` 补题面（`--budget` 默认 1500、`--minutes` 默认 45），断点续跑 |
 | `ci.yml` | main 推送 / PR | Node 22 下执行 `npm ci`、`npm test` 和 `npm run build` |
 | `archive-logs.yml` | 上述工作流结束或手动触发 | 归档作业文本日志至 `ci-logs` 分支 |
 
-每轮定时抓取 CI 分页读取 Clist 后只更新一次 `data/clist.json`，失败保留上一份。快照随 Vercel 构建打包，比赛日历与首页未来比赛在本地筛选；进入页面、调整日期或切换站点都不会请求 `/api/contests/clist` 或 Clist 上游。新部署生效后使用新快照。
+每轮定时抓取 CI 分页读取 Clist 后只更新一次 `data/clist.json`，失败保留上一份。快照随 Vercel 构建打包，比赛日历与首页未来比赛在本地筛选；首页会在现有页面与本机缓存立即显示后，向当前站点检查最新构建发布的比赛与 Clist 快照，有更新时重绘列表，无需直接请求 Clist 上游。
 
 ### 需要配置的仓库 Secrets（Settings → Secrets and variables → Actions）
 

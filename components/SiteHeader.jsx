@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { SettingsGearButton, ThemeToggleButton } from '@/components/settings';
 import { resetCurrentList } from '@/components/usePagedQuery';
+import { HOME_REFRESH_EVENT } from '@/lib/home-refresh.mjs';
 import GithubMark from '@/components/GithubMark';
 
 const GITHUB_URL = 'https://github.com/Sam5440/ac.isam.top';
@@ -139,6 +140,13 @@ export default function SiteHeader() {
   const isActive = (href) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const onNavigate = (href) => (navigation) => {
     setMoreOpen(false);
+    if (href === '/' && window.location.pathname === '/') {
+      window.dispatchEvent(new Event(HOME_REFRESH_EVENT));
+      navigation.preventDefault();
+      if (window.location.search || window.location.hash) window.history.pushState(null, '', '/');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
     resetCurrentList(href, navigation);
   };
   const ghInMore = has('ghIcon');
@@ -179,7 +187,7 @@ export default function SiteHeader() {
       <div ref={rowRef} className="mx-auto flex h-14 w-full max-w-6xl items-center gap-3 px-4 sm:gap-6">
         {/* 品牌区不收缩：由上方 level 逐级隐藏域名 / 站名 / 图标，而不是 truncate 成「AC …」 */}
         {!(has('name') && has('acIcon')) && (
-          <Link href="/" prefetch={false} className="flex shrink-0 items-center gap-2.5" title="AC 题库 ac.isam.top" aria-label="AC 题库首页">
+          <Link href="/" prefetch={false} onNavigate={onNavigate('/')} className="flex shrink-0 items-center gap-2.5" title="AC 题库 ac.isam.top" aria-label="AC 题库首页">
             {!has('acIcon') && (
               <span className="bg-primary text-primary-foreground grid size-7 shrink-0 place-items-center rounded-md text-[13px] font-bold">
                 AC

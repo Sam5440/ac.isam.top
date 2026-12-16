@@ -7,13 +7,37 @@ const CF = 'https://codeforces.com';
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-/** contest.list → 已结束的正式赛（type=CF 常规赛 / type=ICPC 的 Div.3、Div.4、Educational 等），新→旧。 */
+/** contest.list → 已结束的正式赛，按最近结束时间新→旧排序。 */
+export function orderFinishedCfContests(contests) {
+  return [...contests].sort((first, second) => {
+    const firstFinish = (first.startTimeSeconds || 0) + (first.durationSeconds || 0);
+    const secondFinish = (second.startTimeSeconds || 0) + (second.durationSeconds || 0);
+    return secondFinish - firstFinish || second.id - first.id;
+  });
+}
+
+export function selectCfContestsForScan(contests, needsFetch, limit = 3, nowSeconds = Date.now() / 1000) {
+  const ordered = orderFinishedCfContests(contests);
+  const selected = new Set(ordered.slice(0, Math.max(0, limit)).map((contest) => contest.id));
+  const recentCutoff = nowSeconds - 14 * 24 * 60 * 60;
+  for (const contest of ordered) {
+    const finishedAt = (contest.startTimeSeconds || 0) + (contest.durationSeconds || 0);
+    if (finishedAt >= recentCutoff && needsFetch(contest)) selected.add(contest.id);
+  }
+  return ordered.filter((contest) => selected.has(contest.id));
+}
+
+export function cfContestNeedsFetch(contest, contestStored, problems, isProblemComplete) {
+  if (!contestStored) return true;
+  return (problems ?? []).some((problem) => !isProblemComplete(String(contest.id) + problem.index));
+}
+
 export async function fetchCfContests() {
   const data = await httpGet(`${CF}/api/contest.list`, { json: true, timeout: 20000 });
   if (data.status !== 'OK') throw new Error('contest.list failed');
-  return data.result
-    .filter((c) => c.phase === 'FINISHED' && (c.type === 'CF' || c.type === 'ICPC'))
-    .sort((a, b) => b.id - a.id);
+  return orderFinishedCfContests(
+    data.result.filter((c) => c.phase === 'FINISHED' && (c.type === 'CF' || c.type === 'ICPC'))
+  );
 }
 
 /** problemset.problems → { byProblem: {'2277A': {name,rating,tags,points}}, byContest: {id: [...]} } */

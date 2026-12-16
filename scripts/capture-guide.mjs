@@ -101,6 +101,10 @@ async function main() {
     });
   });
   const page = await context.newPage();
+  // 文档截图展示构建时首屏快照，避免本地缓存改变首页截图数据。
+  await page.addInitScript(() => {
+    window.__AC_GUIDE_CAPTURE__ = true;
+  });
 
   const goto = async (route, waitMs = 900) => {
     await page.goto(new URL(route, BASE).href, { waitUntil: 'domcontentloaded' });

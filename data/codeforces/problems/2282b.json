@@ -1,0 +1,42 @@
+{
+  "id": "2282B",
+  "platform": "codeforces",
+  "contestId": 2282,
+  "index": "B",
+  "title": "Subscription Extensions",
+  "titleZh": null,
+  "url": "https://codeforces.com/contest/2282/problem/B",
+  "difficulty": null,
+  "tags": [
+    "*special",
+    "implementation"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "A subscription service keeps a log of events. Each event belongs to some user and occurs at an integer moment in time.\n\nThe log contains events of two types:\n\n- `BUY name d` — user `name` buys $d$ units of subscription time. If the user already has an active subscription at that moment, its expiration time is extended by $d$. Otherwise, the subscription starts at the current moment and lasts for $d$ units of time.\n- `CHECK name` — determine whether the subscription of user `name` is active at the current moment.\n\nA subscription that started at moment $t$ for $d$ units of time is active at moments $x$ such that $t \\le x \\lt t+d$. At the expiration moment, the subscription is no longer active.\n\nInitially, no user has a subscription. The events in the log are recorded in chronological order. Each event occurs at its own moment in time.\n\nFor each event of the second type, output whether the user's subscription is active.\n\n## Input\n\nThe first line contains an integer $q$ ($1 \\le q \\le 1000$) — the number of events.\n\nThe next $q$ lines describe events in one of the following formats:\n\n- `t BUY name d`;\n- `t CHECK name`.\n\nHere $t$ ($0 \\le t \\le 10^9$) is the event time, `name` is the user name, consisting of 1–10 lowercase Latin letters, and $d$ ($1 \\le d \\le 10^9$) is the purchase duration.\n\nThe event times are strictly increasing: each next event occurs later than the previous one.\n\n## Output\n\nFor each `CHECK` event, output `YES` on a separate line if the specified user's subscription is active at that moment, and `NO` otherwise.\n\n## Note\n\nThe chronology of events in the first example:\n\n- first, at moment $0$, the subscription of user `alice` is checked. No subscriptions have been purchased, so the answer is `NO`;\n- then, at moment $1$, the subscription of user `alice` is extended. It will expire at moment $3$;\n- then, at moment $2$, the subscription of user `alice` is extended. It will expire at moment $6$;\n- then, at moment $5$, the subscription of user `alice` is checked. It is still active, so the answer is `YES`;\n- then, at moment $6$, the subscription of user `alice` is checked. It has already expired, so the answer is `NO`;\n- then, at moment $7$, the subscription of user `alice` is extended. It will expire at moment $9$;\n- then, at moment $8$, the subscription of user `alice` is checked. It is still active, so the answer is `YES`;\n- then, at moment $9$, the subscription of user `bob` is checked. No subscriptions have been purchased for him, so the answer is `NO`.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "8\n0 CHECK alice\n1 BUY alice 2\n2 BUY alice 3\n5 CHECK alice\n6 CHECK alice\n7 BUY alice 2\n8 CHECK alice\n9 CHECK bob\n",
+      "output": "NO\nYES\nNO\nYES\nNO\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    },
+    {
+      "input": "8\n0 BUY monocarp 3\n1 BUY monocarp 5\n3 CHECK monocarp\n7 CHECK monocarp\n8 CHECK monocarp\n10 BUY monocarp 4\n13 CHECK monocarp\n14 CHECK monocarp\n",
+      "output": "YES\nYES\nNO\nYES\nNO\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    },
+    {
+      "input": "8\n0 BUY a 1000000000\n1 BUY a 1000000000\n2 CHECK a\n3 CHECK b\n4 BUY b 1000000000\n5 CHECK b\n6 BUY a 1\n1000000000 CHECK a\n",
+      "output": "YES\nNO\nYES\nYES\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    },
+    {
+      "input": "6\n10 CHECK kate\n11 BUY kate 2\n12 CHECK kate\n13 CHECK kate\n14 BUY kate 2\n15 CHECK kate\n",
+      "output": "NO\nYES\nNO\nYES\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-16T18:47:31.021Z"
+}

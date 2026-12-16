@@ -11,14 +11,65 @@ const pageErrors = [];
 page.on('pageerror', (error) => pageErrors.push(error.message));
 
 try {
-  const contest = snapshot.contests.find((row) => row.resource === 'luogu.com.cn');
+  const contest = snapshot.contests.find((row) => row.resource === 'luogu.com.cn' && Date.parse(clistTimestamp(row.start)) > Date.now());
   await page.clock.setFixedTime(new Date(Date.parse(clistTimestamp(contest.start)) - 1000));
+  const fixedNow = Date.parse(clistTimestamp(contest.start)) - 1000;
+  const homeRefreshNames = [];
+  let refreshCount = 0;
+  let allowFirstRefresh;
+  let signalFirstRefresh;
+  const firstRefreshSeen = new Promise((resolve) => { signalFirstRefresh = resolve; });
+  const firstRefreshReleased = new Promise((resolve) => { allowFirstRefresh = resolve; });
+  await page.addInitScript(({ cachedAt }) => {
+    localStorage.setItem('ac-home-data-v1', JSON.stringify({
+      generatedAt: '2999-01-01T00:00:00.000Z',
+      scheduleFetchedAt: '2000-01-01T00:00:00.000Z',
+      scheduleContests: [],
+      stats: { problems: 0, contests: 0, translated: 0, byPlatform: {} },
+      contests: [{ id: 990001, platform: 'codeforces', title: 'E2E 本机缓存比赛', titleZh: 'E2E 本机缓存比赛', startTime: new Date(cachedAt).toISOString(), problemCount: 1 }],
+      fetchedContests: [], recentProblems: [], fetchedProblems: [],
+    }));
+  }, { cachedAt: fixedNow - 10 * 60_000 });
+  await page.route('**/api/home**', async (route) => {
+    refreshCount++;
+    const requestNumber = refreshCount;
+    if (requestNumber === 1) {
+      signalFirstRefresh();
+      await firstRefreshReleased;
+    }
+    const response = await route.fetch();
+    const data = await response.json();
+    const title = 'E2E 远端比赛 ' + requestNumber;
+    homeRefreshNames.push(title);
+    data.generatedAt = new Date(Date.UTC(3000, 0, 1) + requestNumber * 1000).toISOString();
+    data.contests.unshift({
+      id: 990001 + requestNumber,
+      platform: 'codeforces',
+      title,
+      titleZh: title,
+      startTime: new Date(fixedNow - (20 + requestNumber) * 60_000).toISOString(),
+      problemCount: 1,
+    });
+    await route.fulfill({ response, json: data });
+  });
   const scheduleRequests = [];
   page.on('request', (req) => {
     if (/\/api\/contests\/clist|\/clist\.json|\/\/clist\.by\//.test(req.url())) scheduleRequests.push(req.url());
   });
-  await page.goto(baseUrl, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: /AC 题库/ }).waitFor();
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-home-root="home"]').waitFor();
+  await firstRefreshSeen;
+  await page.getByText('E2E 本机缓存比赛', { exact: true }).waitFor({ timeout: 1500 });
+  assert.equal(homeRefreshNames.length, 0, '远端请求未返回时，首页仍保留已有缓存列表');
+  allowFirstRefresh();
+  await page.getByText('E2E 远端比赛 1', { exact: true }).waitFor();
+  await page.goto(new URL('/contests', baseUrl).href, { waitUntil: 'networkidle' });
+  await page.goBack();
+  await page.getByText('E2E 远端比赛 2', { exact: true }).waitFor();
+  assert.ok(refreshCount >= 2, '浏览器返回首页后重新读取远端比赛数据');
+  assert.ok(homeRefreshNames.length >= 2);
+  await page.getByRole('link', { name: '首页', exact: true }).click();
+  await page.getByText('E2E 远端比赛 3', { exact: true }).waitFor();
   assert.equal(await page.getByRole('link', { name: '自定义首页' }).count(), 1);
 
   await page.getByRole('link', { name: '自定义首页' }).click();

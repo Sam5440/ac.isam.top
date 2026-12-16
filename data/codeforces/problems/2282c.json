@@ -1,0 +1,38 @@
+{
+  "id": "2282C",
+  "platform": "codeforces",
+  "contestId": 2282,
+  "index": "C",
+  "title": "White Regions",
+  "titleZh": null,
+  "url": "https://codeforces.com/contest/2282/problem/C",
+  "difficulty": null,
+  "tags": [
+    "*special",
+    "greedy",
+    "implementation"
+  ],
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 1024,
+  "statementMd": "You are given a rectangular field with $n$ rows and $m$ columns. Each cell of the field is colored either white or black.\n\nThe coloring of each column is described by two numbers $a_i$ and $b_i$:\n\n- if $a_i=1$, then the bottom $b_i$ cells of the column are white, and the remaining ones are black;\n- if $a_i=2$, then the top $b_i$ cells of the column are white, and the remaining ones are black.\n\nYou have to answer $q$ queries. In a query, two numbers $l$ and $r$ are given. Consider only the columns of the field with indices from $l$ to $r$ inclusive, without changing their colors.\n\nWe call a white region a maximal by inclusion set of white cells such that from any cell in it one can reach any other cell by moving only through white cells that share a common side. Moving between cells that share only a common vertex is not allowed.\n\nFor each query, determine the number of white regions in the specified part of the field.\n\n## Input\n\nThe first line contains two integers $n$ and $m$ ($2 \\le n \\le 10^9$, $1 \\le m \\le 3\\cdot10^5$) — the number of rows and columns of the field.\n\nThe second line contains $m$ integers $a_1,a_2,\\ldots,a_m$ ($1 \\le a_i \\le 2$).\n\nThe third line contains $m$ integers $b_1,b_2,\\ldots,b_m$ ($1 \\le b_i \\lt n$).\n\nThe fourth line contains an integer $q$ ($1 \\le q \\le 3\\cdot10^5$) — the number of queries.\n\nThe next $q$ lines contain two integers $l$ and $r$ ($1 \\le l \\le r \\le m$) — the boundaries of the considered part of the field.\n\n## Output\n\nFor each query, print one integer — the number of white regions among the columns with indices from $l$ to $r$ inclusive.\n\n## Note\n\nIn the first example, the field has $6$ rows and $5$ columns. Let us denote a white cell by `.`, and a black cell by `#`. The rows are written from top to bottom, and the columns from left to right.\n\nThe whole field looks as follows:\n\n```\n#.#.#\n#.#..\n#.##.\n#..#.\n...#.\n.#.#.\n```\n\nFor each query, we keep only the columns with indices from $l$ to $r$ inclusive.\n\n- In the first query, $l=1$, $r=3$. The considered field is:\\\n#.#\\\n#.#\\\n#.#\\\n#..\\\n...\\\n.#.\\\nAll white cells are connected to each other, so the answer is $1$.\n- In the second query, $l=1$, $r=5$. The whole original field is considered:\\\n#.#.#\\\n#.#..\\\n#.##.\\\n#..#.\\\n...#.\\\n.#.#.\\\nThe white cells of the first three columns form one region, and the white cells of the fourth and fifth columns form another one. The answer is $2$.\n- In the third query, $l=2$, $r=4$. The considered field is:\\\n.#.\\\n.#.\\\n.##\\\n..#\\\n..#\\\n#.#\\\nThe white cells of the first two columns of this field are connected to each other. The white cells of the last column form a separate region. The answer is $2$.\n- In the fourth query, $l=4$, $r=5$. The considered field is:\\\n.#\\\n..\\\n#.\\\n#.\\\n#.\\\n#.\\\nAll white cells are connected through the second row. The answer is $1$.\n- In the fifth query, $l=r=3$. The considered field is:\\\n#\\\n#\\\n#\\\n.\\\n.\\\n.\\\nThe three white cells form one region, so the answer is $1$.\n- In the sixth query, $l=3$, $r=5$. The considered field is:\\\n#.#\\\n#..\\\n##.\\\n.#.\\\n.#.\\\n.#.\\\nThe white cells of the first column are not connected with the white cells of the last two columns. Thus there are two regions, so the answer is $2$.",
+  "statementZhMd": null,
+  "samples": [
+    {
+      "input": "6 5\n1 2 1 2 1\n2 5 3 2 5\n6\n1 3\n1 5\n2 4\n4 5\n3 3\n3 5\n",
+      "output": "1\n2\n2\n1\n1\n2\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    },
+    {
+      "input": "4 4\n1 2 1 2\n2 2 3 1\n4\n1 4\n2 3\n1 2\n3 4\n",
+      "output": "3\n1\n2\n2\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    },
+    {
+      "input": "2 1\n2\n1\n3\n1 1\n1 1\n1 1\n",
+      "output": "1\n1\n1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-16T18:47:31.021Z"
+}

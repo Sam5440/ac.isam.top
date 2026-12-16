@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { createElement, useEffect, useMemo, useRef, useState } from 'react';
+import { createElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LayoutDashboard, PencilLine } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
@@ -9,6 +9,10 @@ import { DEFAULT_HOME_LAYOUT } from '@/lib/home-presets.mjs';
 import { parseHomeLayout } from '@/lib/home-layout.mjs';
 import { packMasonry, widgetTitle } from '@/lib/home-grid.mjs';
 import { masonryCellStyle, useGridColumns } from './widget-grid';
+import {
+  HOME_DATA_CACHE_KEY, HOME_REFRESH_EVENT, isHomeData, isNewerHomeData,
+  mergeHomeData, refreshHomeData,
+} from '@/lib/home-refresh.mjs';
 import {
   HomeCfRating, HomeClock, HomeContests, HomeFiles, HomeHero, HomeHistory,
   HomeHistoryContests, HomeProblems, HomeSection, HomeSiteUpdate, HomeStats, HomeWeather,
@@ -74,6 +78,8 @@ function LayoutNodes({ nodes, data, now, config }) {
 export default function HomeDashboard({ data, config: override, preview = false }) {
   const { settings } = useSettings();
   const config = override ?? settings;
+  const [isPreview] = useState(preview);
+  const [homeData, setHomeData] = useState(data);
   const initialNow = new Date(data.renderedAt).getTime() || 0;
   const [now, setNow] = useState(initialNow);
   const layout = config.homeLayout ?? DEFAULT_HOME_LAYOUT;
@@ -83,6 +89,53 @@ export default function HomeDashboard({ data, config: override, preview = false 
   const widgets = config.homeWidgets;
   const grid = useRef(null);
   const [heights, setHeights] = useState({});
+  useLayoutEffect(() => {
+    if (isPreview || window.__AC_GUIDE_CAPTURE__) return undefined;
+
+    setHomeData((current) => {
+      let cached;
+      try { cached = JSON.parse(window.localStorage.getItem(HOME_DATA_CACHE_KEY) || 'null'); } catch {}
+      const initial = mergeHomeData(cached, current);
+      try { window.localStorage.setItem(HOME_DATA_CACHE_KEY, JSON.stringify(initial)); } catch {}
+      return initial;
+    });
+    return undefined;
+  }, [isPreview]);
+
+  useEffect(() => {
+    if (isPreview || window.__AC_GUIDE_CAPTURE__) return undefined;
+
+    let disposed = false;
+    const refresh = async () => {
+      try {
+        const next = await refreshHomeData();
+        if (disposed) return;
+        setHomeData((current) => mergeHomeData(next, current));
+        let cached;
+        try { cached = JSON.parse(window.localStorage.getItem(HOME_DATA_CACHE_KEY) || 'null'); } catch {}
+        if (!isHomeData(cached) || isNewerHomeData(next, cached)) {
+          try { window.localStorage.setItem(HOME_DATA_CACHE_KEY, JSON.stringify(mergeHomeData(next, cached))); } catch {}
+        }
+      } catch {}
+    };
+
+    refresh();
+    const onRefresh = () => refresh();
+    window.addEventListener(HOME_REFRESH_EVENT, onRefresh);
+    const onPageShow = (event) => { if (event.persisted) refresh(); };
+    window.addEventListener('pageshow', onPageShow);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      disposed = true;
+      window.removeEventListener(HOME_REFRESH_EVENT, onRefresh);
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [isPreview]);
+  const dashboardData = mergeHomeData(homeData, data);
   const masonry = useMemo(() => visual && columns > 1 ? packMasonry(widgets, columns, heights) : null, [visual, columns, widgets, heights]);
   useEffect(() => {
     if (!visual || columns === 1 || !grid.current) return undefined;
@@ -119,14 +172,14 @@ export default function HomeDashboard({ data, config: override, preview = false 
         <div ref={grid} aria-label="首页小组件" className="home-visual-grid mt-4 flex flex-col gap-3 sm:relative sm:block" style={masonry ? { height: masonry.height } : undefined}>
           {widgets.map((widget, index) => {
             const attrs = widget.type === 'contests' || widget.type === 'hero' ? { ...widget.params, compact: true } : widget.params;
-            const content = <WidgetNode node={{ tag: `ac-${widget.type}`, attrs, children: [] }} data={data} now={now} config={override} />;
+            const content = <WidgetNode node={{ tag: `ac-${widget.type}`, attrs, children: [] }} data={dashboardData} now={now} config={override} />;
             const href = { contests: '/contests', problems: '/problems', history: '/history', files: '/ide', 'history-contests': '/history' }[widget.type];
             return <div key={widget.id} data-widget={widget.type} data-widget-id={widget.id} className="home-grid-cell min-w-0" style={masonry ? masonryCellStyle(masonry.cells[index], columns) : undefined}>
               {href ? <HomeSection attrs={{ title: widgetTitle(widget), href }}>{content}</HomeSection> : content}
             </div>;
           })}
         </div>
-      ) : nodes.length ? <LayoutNodes nodes={nodes} data={data} now={now} config={override} /> : (
+      ) : nodes.length ? <LayoutNodes nodes={nodes} data={dashboardData} now={now} config={override} /> : (
         <div className="py-20 text-center">
           <LayoutDashboard className="text-muted-foreground mx-auto size-10" />
           <h1 className="mt-4 text-2xl font-semibold">这个首页还是空白</h1>

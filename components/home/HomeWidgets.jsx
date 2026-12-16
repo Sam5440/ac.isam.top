@@ -14,7 +14,7 @@ import { DEFAULT_CALENDAR_SITES, useSettings } from '@/components/settings';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { contestSiteMeta } from '@/lib/contest-sites';
-import { contestsInRange, scheduleFetchedAt } from '@/lib/contest-schedule';
+import { contestsInRange } from '@/lib/contest-schedule';
 import { contestType } from '@/lib/contest-type';
 import {
   formatContestDuration, fromClistContest, fromInternalContest, homeClistRange,
@@ -158,7 +158,8 @@ export function HomeUpcomingContests({ attrs, data, now }) {
   const { settings } = useSettings();
   const after = Math.min(60, Math.max(1, Number(settings.calendarDaysAfter) || 15));
   const { start, end } = homeClistRange(now, after);
-  const external = useMemo(() => contestsInRange(start, end).map(fromClistContest), [start, end]);
+  const schedule = data.scheduleContests ?? [];
+  const external = useMemo(() => contestsInRange(start, end, schedule).map(fromClistContest), [start, end, schedule]);
 
   const selected = useMemo(
     () => new Set(Array.isArray(settings.calendarSites) ? settings.calendarSites : DEFAULT_CALENDAR_SITES),
@@ -173,7 +174,7 @@ export function HomeUpcomingContests({ attrs, data, now }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted-foreground text-xs">未来 {after} 天 · 网站筛选请在<Link href="/calendar" prefetch={false} className="mx-0.5 underline underline-offset-2 hover:text-foreground">比赛日历</Link>中设置</p>
-        <span className="text-muted-foreground text-xs">CI 快照：{formatDateTime(scheduleFetchedAt)}（北京时间）</span>
+        <span className="text-muted-foreground text-xs">CI 快照：{formatDateTime(data.scheduleFetchedAt)}（北京时间）</span>
       </div>
       {list.length ? (
         <Card><CardContent className="divide-y p-0">{list.map((contest) => <UpcomingContestRow key={contest.key} contest={contest} />)}</CardContent></Card>

@@ -42,6 +42,7 @@ import {
 } from './lib/atcoder.mjs';
 import {
   cfContestUrl,
+  cfContestNeedsFetch,
   cfProblemUrl,
   closeCfBrowser,
   fetchCfContestHtml,
@@ -49,6 +50,7 @@ import {
   fetchCfProblemset,
   getCfPage,
   parseCfProblemsPage,
+  selectCfContestsForScan,
 } from './lib/cf.mjs';
 import {
   formatPdfStatement,
@@ -356,7 +358,7 @@ async function runAtCoder() {
 /* ============================== Codeforces ============================== */
 
 async function fetchCfContestAll(c, problemset) {
-  // 一次导航抓整场比赛题面；返回 {saved, total}
+  // 一次导航抓整场比赛题面，仅将新增或补齐的题面记作本轮新抓取。
   const { page, ctx } = await getCfPage();
   try {
     const html = await fetchCfContestHtml(c.id, page);
@@ -364,14 +366,23 @@ async function fetchCfContestAll(c, problemset) {
     const meta = problemset.byContest[c.id] ?? [];
     const metaByIndex = new Map(meta.map((m) => [m.index, m]));
     const savedIds = [];
+    let saved = 0;
     for (const p of parsed) {
       const m = metaByIndex.get(p.index);
       const id = `${c.id}${p.index}`;
+      const existing = loadProblem('codeforces', id);
+      // 无法取得完整题面的旧题会反复触发整场抓取。空回包不覆盖已有题面，也不刷新
+      // 已完整旧题的 fetchedAt，以免挤占历史回填额度和首页「最近抓取」列表。
+      const statementMd = p.statementMd || existing?.statementMd || '';
+      if (!statementMd) continue;
+      const samples = p.samples.length ? p.samples : existing?.samples ?? [];
+      const newlyComplete = !problemComplete('codeforces', id);
+      const contentChanged = existing?.statementMd !== statementMd
+        || JSON.stringify(existing?.samples ?? []) !== JSON.stringify(samples);
       // 保留已有译文（审查 2026-11-09 P1-8）：整场重抓的旧实现无条件把
       // titleZh/statementZhMd 置空 —— 一场比赛只要有一题解析失败,该场
       // 全部已完成题目的译文就被抹掉,下一轮再付费重译,循环往复（存量
       // 1331/2095 等场已实际触发）。合并保留 zh 字段与翻译元数据。
-      const existing = loadProblem('codeforces', id);
       const zhKeep = existing?.statementZhMd
         ? {
             titleZh: existing.titleZh ?? null,
@@ -392,16 +403,19 @@ async function fetchCfContestAll(c, problemset) {
         ...(m?.points != null ? { points: m.points } : {}),
         ...(p.timeLimitMs != null ? { timeLimitMs: p.timeLimitMs } : {}),
         ...(p.memoryLimitMb != null ? { memoryLimitMb: p.memoryLimitMb } : {}),
-        statementMd: p.statementMd,
-        samples: p.samples,
+        statementMd,
+        samples,
         language: 'en',
-        fetchedAt: nowIso(),
+        fetchedAt: newlyComplete || contentChanged ? nowIso() : (existing?.fetchedAt ?? nowIso()),
         ...zhKeep,
       });
       savedIds.push(id);
-      recordFetch('codeforces', id, p.title, 'fetched');
+      if (newlyComplete || contentChanged) recordFetch('codeforces', id, p.title, 'fetched');
+      if (newlyComplete) {
+        saved++;
+      }
     }
-    return { saved: savedIds.length, total: parsed.length, ids: savedIds };
+    return { saved, total: parsed.length, ids: savedIds };
   } finally {
     await ctx.close().catch(() => {});
   }
@@ -444,15 +458,33 @@ async function runCodeforces() {
   const missingCount = (c) =>
     (problemset.byContest[c.id] ?? []).filter((m) => !problemComplete('codeforces', `${c.id}${m.index}`)).length;
 
-  // 1) 最新 N 场
+  // 固定扫描最近 N 场，并兜底扫描最近 14 天尚未补齐题面的比赛。
+  // 定时任务是 best-effort，连续漏掉多个触发时也不能让比赛无限掉出扫描窗口。
+  const scanContests = selectCfContestsForScan(
+    contests,
+    (contest) => cfContestNeedsFetch(
+      contest,
+      existingProblems.has(String(contest.id)),
+      problemset.byContest[contest.id],
+      (id) => problemComplete('codeforces', id),
+    ),
+    SCAN_CF,
+  );
+  const scanIds = new Set(scanContests.map((contest) => contest.id));
+  // 最近结束时间排序，不能用 CF 场次编号推测时间。
   let saved = 0;
-  for (const c of contests.slice(0, SCAN_CF)) {
+  for (const c of scanContests) {
     const isNew = upsertContest('codeforces', contestMeta(c));
     if (isNew) {
       summary.codeforces.contests++;
       log('cf', `+ 比赛 #${c.id} — ${c.name}`);
     }
-    if (missingCount(c) === 0) continue;
+    if (!cfContestNeedsFetch(
+      c,
+      existingProblems.has(String(c.id)),
+      problemset.byContest[c.id],
+      (id) => problemComplete('codeforces', id),
+    )) continue;
     try {
       const r = await fetchCfContestAll(c, problemset);
       saved += r.saved;
@@ -469,7 +501,9 @@ async function runCodeforces() {
   // 2) 回填：从最旧一场缺题面的比赛开始，整场抓取直至用完预算
   if (BACKFILL > 0) {
     let budget = BACKFILL;
-    for (const c of [...contests].reverse()) {
+    let stalledAttempts = 0;
+    const maxStalledAttempts = 5;
+    for (const c of contests.filter((contest) => !scanIds.has(contest.id)).reverse()) {
       if (budget <= 0) break;
       const miss = missingCount(c);
       if (miss === 0) continue;
@@ -478,11 +512,21 @@ async function runCodeforces() {
         if (r.ids.length) upsertContest('codeforces', contestMeta(c, r.ids));
         summary.codeforces.backfilled += r.saved;
         budget -= r.saved;
-        log('cf', `回填 #${c.id}: 抓到 ${r.saved} 题（剩余预算 ${Math.max(0, budget)}）`);
+        stalledAttempts = r.saved > 0 ? 0 : stalledAttempts + 1;
+        log('cf', `回填 #${c.id}: 补齐 ${r.saved} 题（剩余预算 ${Math.max(0, budget)}）`);
+        if (stalledAttempts >= maxStalledAttempts) {
+          log('cf', `连续 ${stalledAttempts} 场没有新完整题面，本轮暂停历史回填，避免旧缺题场次无限重试`);
+          break;
+        }
       } catch (e) {
         summary.codeforces.errors.push(`#${c.id}(backfill): ${e.message}`);
         log('cf', `✗ #${c.id}(backfill) — ${e.message}`);
         // 连续失败的比赛跳过（下轮再试），避免卡死预算
+        stalledAttempts++;
+        if (stalledAttempts >= maxStalledAttempts) {
+          log('cf', `连续 ${stalledAttempts} 场抓取无进展，本轮暂停历史回填`);
+          break;
+        }
       }
       await sleep(rnd(4500, 7000));
     }
