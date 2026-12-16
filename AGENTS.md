@@ -579,7 +579,7 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
   `/api/contests/clist` 只读
   `data/clist.json`，不访问上游；区间/排序/分页过滤在 `lib/clist-snapshot.mjs`，
   由 `test/clist-snapshot.test.mjs` 守卫（含禁用网络仍可读）。此接口只用于兼容；
-  日历与首页通过 `lib/contest-schedule.js` 导入随构建发布的快照，在本地筛选，不发赛程请求。
+  比赛日历通过 `lib/contest-schedule.js` 读取随构建发布的快照并在本地筛选。首页先显示随构建发布的数据或本机缓存，再通过动态 `/api/home` 检查最新题库与赛程快照；接口只读取部署文件，不访问 Clist 上游。
   `/calendar` 构建时用 `calendarContestLinks` 从官网链接识别平台和比赛号，再经 `contestLookup` 核对，只把命中链接传给客户端。Clist 的 `id` 不是原站比赛号。滑条按本地日历日平移窗口，边界与 CI 共用 `lib/calendar-dates.mjs`；回归运行 `node e2e/calendar.js`。
 
 ### 3.8 抓取管线（scripts/）
