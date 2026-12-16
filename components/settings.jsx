@@ -65,6 +65,10 @@ export const DEFAULT_HOME_TYPES = CONTEST_TYPES.map((t) => t.id);
 export const DEFAULT_CALENDAR_SITES = ['ac.nowcoder.com', 'luogu.com.cn', 'atcoder.jp', 'codeforces.com'];
 
 export const DEFAULT_CHAT = {
+  // 默认对话来源：'deepseek' = DeepSeek 网页版（经扩展代理，无需 API Key）；'inline' = 站内 AI（自己的服务商）
+  source: 'deepseek',
+  // DeepSeek 网页模型：deepseek-chat / deepseek-reasoner / deepseek-search / deepseek-reasoner-search
+  deepseekModel: 'deepseek-chat',
   includeStatement: true,
   includeCode: true,
   floatingButton: true,
@@ -180,6 +184,10 @@ function loadSettings() {
         }
       }
       if (v.chat?.mode === 'agent') chat.mode = 'agent';
+      if (v.chat?.source === 'inline' || v.chat?.source === 'deepseek') chat.source = v.chat.source;
+      if (['deepseek-chat', 'deepseek-reasoner', 'deepseek-search', 'deepseek-reasoner-search'].includes(v.chat?.deepseekModel)) {
+        chat.deepseekModel = v.chat.deepseekModel;
+      }
       const merged = {
         ...DEFAULT_SETTINGS,
         ...rest,

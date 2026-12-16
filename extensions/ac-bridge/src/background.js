@@ -26,7 +26,7 @@ import {
 } from './config.js';
 import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
 import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-response.js';
-import { handleDeepSeek, removeDeepSeekTab, supportsDeepSeekSplit } from './deepseek.js';
+import { handleDeepSeekAuthMessage, performDeepSeekRequest } from './deepseek.js';
 
 const CUSTOM_CS_ID = 'ac-bridge-custom-origin';
 
@@ -54,6 +54,7 @@ async function openPreferencePopup(sender, manual) {
 
 const tabFrames = new Map(); // tabId -> Map<frameId, { platform, url, lastSnapSig, updatedAt }>
 const tabCompactPref = new Map(); // tabId -> boolean
+const deepSeekControllers = new Map(); // `${tabId}:${requestId}` -> AbortController
 
 function registerOriginFrame(tabId, frameId, info) {
   if (!tabFrames.has(tabId)) tabFrames.set(tabId, new Map());
@@ -62,16 +63,16 @@ function registerOriginFrame(tabId, frameId, info) {
 }
 
 chrome.tabs?.onRemoved?.addListener((tabId) => {
-  removeDeepSeekTab(tabId).catch(() => {});
   cancelTabFetches(tabId);
+  for (const [key, controller] of deepSeekControllers) {
+    if (!key.startsWith(`${tabId}:`)) continue;
+    try {
+      controller.abort();
+    } catch {}
+    deepSeekControllers.delete(key);
+  }
   tabFrames.delete(tabId);
   tabCompactPref.delete(tabId);
-});
-
-chrome.tabs?.onUpdated?.addListener((tabId, change) => {
-  if (change.splitViewId === chrome.tabs.SPLIT_VIEW_ID_NONE && change.splitViewId != null) {
-    removeDeepSeekTab(tabId).catch(() => {});
-  }
 });
 
 /**
@@ -433,6 +434,23 @@ async function syncDynamicRulesAndScripts() {
       });
     }
 
+    addRules.push({
+      id: nextId++,
+      priority: 1,
+      action: {
+        type: 'modifyHeaders',
+        requestHeaders: [
+          { header: 'origin', operation: 'set', value: 'https://chat.deepseek.com' },
+          { header: 'referer', operation: 'set', value: 'https://chat.deepseek.com/' },
+        ],
+      },
+      condition: {
+        requestDomains: ['chat.deepseek.com'],
+        initiatorDomains: [chrome.runtime.id],
+        resourceTypes: ['xmlhttprequest', 'other'],
+      },
+    });
+
     if (settings.customDomains.length > 0) {
       addRules.push({
         id: 200,
@@ -512,6 +530,51 @@ async function handleSiteBridgeRequest(msg, sender) {
   const { type, payload = {} } = msg;
   const tabId = sender.tab?.id;
 
+  if (type === 'DEEPSEEK_ABORT') {
+    const id = String(payload?.id || '');
+    if (tabId != null && id) {
+      const key = `${tabId}:${id}`;
+      const controller = deepSeekControllers.get(key);
+      if (controller) {
+        try {
+          controller.abort();
+        } catch {}
+        deepSeekControllers.delete(key);
+      }
+    }
+    return { ok: true };
+  }
+
+  if (type === 'DEEPSEEK_API') {
+    const id = String(payload?.id || '');
+    if (tabId == null || !id || id.length > 128) return { ok: false, error: 'DeepSeek 代理请求参数无效' };
+    const key = `${tabId}:${id}`;
+    const controller = new AbortController();
+    deepSeekControllers.set(key, controller);
+    const timeout = setTimeout(() => {
+      try {
+        controller.abort();
+      } catch {}
+    }, 300000);
+    try {
+      return await performDeepSeekRequest(payload, {
+        signal: controller.signal,
+        sendChunk: async (text) => {
+          try {
+            await chrome.tabs.sendMessage(
+              tabId,
+              { channel: 'ac-bridge-push', type: 'DEEPSEEK_CHUNK', payload: { id, text } },
+              { frameId: 0 },
+            );
+          } catch {}
+        },
+      });
+    } finally {
+      clearTimeout(timeout);
+      deepSeekControllers.delete(key);
+    }
+  }
+
   if (type === 'HELLO') {
     const settings = await loadExtSettings();
     return {
@@ -520,8 +583,7 @@ async function handleSiteBridgeRequest(msg, sender) {
         impl: 'extension',
         architecture: 'thin-primitives',
         version: EXTENSION_VERSION,
-        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt', 'DEEPSEEK_TXT',
-          supportsDeepSeekSplit() ? 'DEEPSEEK_SPLIT' : 'DEEPSEEK_SPLIT_UNAVAILABLE'],
+        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt', 'DEEPSEEK_API'],
         platforms: Object.keys(PLATFORM_SPECS),
         customDomains: settings.customDomains,
         cookieCompat: settings.cookieCompat,
@@ -574,8 +636,8 @@ async function handleSiteBridgeRequest(msg, sender) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg || typeof msg !== 'object') return false;
 
-  if (msg.channel === 'ac-deepseek') {
-    handleDeepSeek(msg, sender).then(sendResponse).catch(() => sendResponse({ ok: false }));
+  if (msg.channel === 'ac-deepseek-auth') {
+    handleDeepSeekAuthMessage(msg, sender).then(sendResponse).catch(() => sendResponse({ ok: false }));
     return true;
   }
 
@@ -703,7 +765,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'SAVE_SETTINGS') {
       saveExtSettings(msg.patch || {})
         .then(async (settings) => {
-          const failures = await syncDynamicRulesAndScripts().catch(() => ['扩展规则']);
+          const failures = await refreshSettings();
           if (settings.cookieCompat) await syncAllPlatformCookies();
           if (failures.length) {
             sendResponse({ ok: false, settings, error: `设置已保存，但${failures.join('、')}同步失败。请重新保存或重新加载扩展。` });
@@ -725,8 +787,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return false;
 });
 
+let rulesSyncQueue = Promise.resolve();
+
+/** 串行执行动态规则与内容脚本同步，避免安装时的并发调用产生重复规则 ID。 */
 function refreshSettings() {
-  syncDynamicRulesAndScripts().catch((error) => console.warn('[ac-bridge] 设置同步失败', error));
+  const run = rulesSyncQueue.then(() => syncDynamicRulesAndScripts());
+  rulesSyncQueue = run.catch(() => {});
+  return run.catch((error) => {
+    console.warn('[ac-bridge] 设置同步失败', error);
+    return ['扩展规则'];
+  });
 }
 
 chrome.runtime.onInstalled.addListener(() => {

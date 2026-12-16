@@ -46,7 +46,7 @@
       .map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
       .filter((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
     if (customDomains.some((domain) => /(^|\.)deepseek\.com$/.test(domain))) {
-      msgEl.textContent = 'DeepSeek 只支持确认后附加 TXT，不能添加为自定义 OJ。';
+      msgEl.textContent = 'DeepSeek 由扩展独立代理，不能添加为自定义 OJ 域名。';
       return;
     }
 

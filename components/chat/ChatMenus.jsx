@@ -5,6 +5,7 @@ import { Check, ChevronRight, Download, Globe, MessageSquare, Pencil, Plus, Tras
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { chatGroups, updateChatGroup } from '@/lib/chat-store';
+import { DEEPSEEK_MODELS } from '@/lib/deepseek-web.mjs';
 import { chatClient, readChatContext } from '@/lib/chat-worker-client';
 import { IconButton } from './ChatWindow';
 
@@ -53,9 +54,23 @@ export function ModelMenu({ providers, providerId, current, pick }) {
           <span className="min-w-0 flex-1"><span className="block truncate">{model}</span><span className="text-muted-foreground block truncate text-xs">{provider.name}</span></span>{active && <Check className="text-primary size-4" />}
         </button>;
       })}
-      {!options.length && <p className="text-muted-foreground p-4 text-center text-xs">{query ? '没有匹配的模型' : '请先添加服务商和模型，或使用 DeepSeek 网页。'}</p>}
+      {!options.length && <p className="text-muted-foreground p-4 text-center text-xs">{query ? '没有匹配的模型' : '请先添加服务商和模型，或在顶部切换到 DeepSeek 网页版。'}</p>}
     </div>
     <a href="/settings#ai" className="hover:bg-accent flex items-center gap-2 border-t px-4 py-3 text-xs font-medium">管理 AI 服务商与模型<ChevronRight className="size-4" /></a>
+  </>;
+}
+
+export function DeepSeekModelMenu({ current, pick }) {
+  return <>
+    <div className="min-h-0 overflow-auto p-2" role="listbox" aria-label="选择 DeepSeek 模型">
+      {DEEPSEEK_MODELS.map((item) => {
+        const active = item.id === current;
+        return <button type="button" role="option" aria-selected={active} className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm" key={item.id} onClick={() => pick(item.id)}>
+          <span className="min-w-0 flex-1"><span className="block truncate">{item.label}</span><span className="text-muted-foreground block truncate text-xs">{item.description}</span></span>{active && <Check className="text-primary size-4" />}
+        </button>;
+      })}
+    </div>
+    <a href="/settings#ai" className="hover:bg-accent flex items-center gap-2 border-t px-4 py-3 text-xs font-medium">配置默认对话来源<ChevronRight className="size-4" /></a>
   </>;
 }
 
@@ -115,7 +130,7 @@ export function HistoryMenu({ scope, activeId, select, create, createAttributes,
             </form> : <>
               <button type="button" className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left" {...(item.path && scope === group.scope ? bookmarkAttributes?.(item.path) : {})} onClick={(event) => select(group, item, event)}>
                 <Icon className="text-muted-foreground size-4 shrink-0" /><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{item.title}</span>
-                <span className="text-muted-foreground block truncate text-[11px]">{item.path ? 'DeepSeek 书签' : `${item.messages.filter((message) => !message.hidden).length} 条消息`} · {new Date(item.updatedAt).toLocaleDateString('zh-CN')}</span></span>
+                <span className="text-muted-foreground block truncate text-[11px]">{item.path ? 'DeepSeek 旧书签' : `${item.messages.filter((message) => !message.hidden).length} 条消息`} · {new Date(item.updatedAt).toLocaleDateString('zh-CN')}</span></span>
               </button>
               <IconButton icon={Pencil} label="重命名会话" onClick={() => { setTitle(item.title); setEdit({ key, action: 'rename' }); }} />
               <IconButton icon={Trash2} label="删除会话" disabled={!!item.messages?.at(-1)?.streaming && chatClient.viewOf(group.scope).running} onClick={() => setEdit({ key, action: 'delete' })} />

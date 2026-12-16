@@ -29,18 +29,18 @@ const PERMISSIONS = [
   },
   {
     name: 'storage',
-    zh: '扩展用 chrome.storage.local 在本机保存登录兼容、平台、提醒偏好和自定义域名。chrome.storage.session 临时记录本次浏览器会话是否已显示提醒，以及题库与 DeepSeek 的标签页关联标识，不保存附件或对话正文。',
-    en: 'chrome.storage.local keeps login compatibility, platform, reminder and domain preferences on this device. chrome.storage.session holds the prompt flag and temporary DeepSeek tab associations, not attachments or messages.',
+    zh: '扩展用 chrome.storage.local 在本机保存登录兼容、平台、提醒偏好、自定义域名，以及从 chat.deepseek.com 官网同步的 DeepSeek 登录态（userToken 与设备标识，仅用于代理该站请求）。chrome.storage.session 临时记录本次浏览器会话是否已显示提醒。扩展不保存 DeepSeek 对话正文。',
+    en: 'chrome.storage.local keeps login compatibility, platform, reminder and domain preferences on this device, plus DeepSeek login state synced from chat.deepseek.com (userToken and device id, used only to proxy requests to that site). chrome.storage.session holds the prompt flag. DeepSeek message content is not stored by the extension.',
   },
   {
     name: 'content_scripts · chat.deepseek.com',
-    zh: '仅在题库当前关联的 DeepSeek 分屏标签页中协助发送 TXT，普通访问不会启用附件功能。分屏不新增权限。扩展不读取 DeepSeek 登录凭据、不同步其 Cookie、不代理其请求，也不修改其响应头。',
-    en: 'Helps attach TXT files only while the split tab is linked to AC Archive. Inactive on ordinary visits. Split view adds no permissions. The extension does not read DeepSeek credentials, sync its cookies, proxy its requests or modify its response headers.',
+    zh: '仅读取该站 localStorage 中的 userToken 与 deepseek-device-id:chat 并同步给扩展后台，用于题库请求 DeepSeek 网页对话接口时附带你的官网登录态；不向页面注入界面元素，不读取或上传对话正文。扩展后台仅代理由 https://ac.yslsy.top 发起的 https://chat.deepseek.com/api/v0/ 请求（使用浏览器中的官网 Cookie 与登录态），不修改你直接访问 DeepSeek 官网时的响应头。',
+    en: 'Reads only userToken and deepseek-device-id:chat from the site’s localStorage and shares them with the extension background so AC Archive requests to DeepSeek’s web API use your existing official login. No UI is injected into the page and message content is not read or uploaded. The background proxies only requests to https://chat.deepseek.com/api/v0/ initiated by https://ac.yslsy.top, using the browser’s DeepSeek cookies and login state, and never modifies response headers on direct visits to the DeepSeek site.',
   },
   {
     name: 'host_permissions / optional_host_permissions',
-    zh: '默认仅申请 ac.yslsy.top 与 5 个公开 OJ 域名（atcoder.jp、codeforces.com、ac.nowcoder.com、www.nowcoder.com、www.luogu.com.cn）；如需添加未来新 OJ 域名，由你在选项页手动输入并通过浏览器原生权限弹窗授权。',
-    en: 'Requests only ac.yslsy.top and the five supported OJ domains at install time. Any additional OJ domain is strictly opt-in via chrome.permissions.request.',
+    zh: '默认仅申请 ac.yslsy.top、5 个公开 OJ 域名（atcoder.jp、codeforces.com、ac.nowcoder.com、www.nowcoder.com、www.luogu.com.cn）与 chat.deepseek.com（仅用于代理 DeepSeek 网页对话请求）；如需添加未来新 OJ 域名，由你在选项页手动输入并通过浏览器原生权限弹窗授权。',
+    en: 'Requests only ac.yslsy.top, the five supported OJ domains and chat.deepseek.com (solely to proxy DeepSeek web chat requests) at install time. Any additional OJ domain is strictly opt-in via chrome.permissions.request.',
   },
 ];
 
@@ -81,16 +81,10 @@ export default function ExtensionPrivacyPage() {
               Requests can use your existing session. The AC Archive page processes responses in your browser.
             </p>
             <p className="text-muted-foreground">
-              开启原生分屏后，DeepSeek 标签页与题库在同一窗口并排显示。请先核对所选上下文（可能包括题面、代码、样例和报错）与目标对话。点击行内「附加并发送」即同意本次上传和发送；若点击 DeepSeek 自带的发送按钮或按 Enter，则需另行在输入框旁确认。仅在你确认后，扩展才会自动将所选上下文作为 TXT 交给 DeepSeek 网页上传并发送消息。
+              在题库 AI 对话中选择 DeepSeek 时，扩展会在你发送消息后，以你的官网登录态与浏览器 Cookie 代理请求 chat.deepseek.com 的网页对话接口（PoW 挑战、创建会话、流式回复与停止生成）。发送内容（可能包括题目上下文、代码、样例和运行结果）会提交给 DeepSeek，处理与保存遵循 DeepSeek 的隐私政策。扩展不保存对话正文，会话记录仅保存在题库本机浏览器中。
             </p>
             <p className="text-muted-foreground text-xs">
-              Native split view opens a DeepSeek tab beside AC Archive in the same window. Review the selected context (possibly including statements, code, samples and errors) and the destination chat first. Clicking “附加并发送” (Attach and send) confirms this upload and send. DeepSeek’s own Send button or Enter prompts for inline confirmation. Only after you confirm does the extension automatically hand the context TXT to DeepSeek for upload and send the message.
-            </p>
-            <p className="text-muted-foreground">
-              即使消息未发出，附件也可能已上传。无法确认上传完成时，扩展停止自动发送；发送结果不明时不会自动重发。处理与保存遵循 DeepSeek 的隐私政策。确认发送后，题库可在本机按题目记录对话路径作为书签，不同步 DeepSeek 聊天正文或账号历史。
-            </p>
-            <p className="text-muted-foreground text-xs">
-              The file may be uploaded even if the message is not sent. The extension stops if it cannot verify the upload and never retries an uncertain send. DeepSeek’s privacy policy applies. After a confirmed send, AC Archive can bookmark the conversation path locally by problem without syncing chat messages or account history.
+              When DeepSeek is selected in AC Archive’s AI chat, the extension proxy forwards your requests to chat.deepseek.com’s web API using your official login state and browser cookies (proof-of-work challenge, session creation, streamed responses and stop). Sent content (possibly including statements, code, samples and run results) is submitted to DeepSeek under its privacy policy. The extension does not store message content; conversations stay in AC Archive’s local browser storage.
             </p>
           </section>
 

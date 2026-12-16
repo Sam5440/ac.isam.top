@@ -80,6 +80,7 @@ try {
         activeId: "prov_test",
       };
       raw.aiAssign = { ...(raw.aiAssign || {}), chat: { providerId: "auto", model: "", proxy: true } };
+      raw.chat = { ...(raw.chat || {}), source: "inline" };
       localStorage.setItem(key, JSON.stringify(raw));
     },
     { key: SETTINGS_KEY, model: MODEL },

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
+import { useExtensionReady } from '@/components/useExtensionReady';
 import { isLocalHost, normalizeProviders, providerReady, resolveTranslationCfg } from '@/lib/ai-providers';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
 import {
@@ -67,6 +68,7 @@ function StatusBadge({ status }) {
 export default function AiOverviewBar() {
   const { settings } = useSettings();
   const [ai, setAi] = useState(null);
+  const ext = useExtensionReady();
 
   useEffect(() => {
     const sync = () => setAi(loadAiSettings(undefined, settings));
@@ -98,8 +100,9 @@ export default function AiOverviewBar() {
 
   // 2. AI 对话
   const chatProvider = findProvider(settings.aiAssign?.chat);
+  const chatIsDeepSeek = settings.chat?.source !== 'inline';
   const chatCfg = resolveChatCfg(settings);
-  const isChatReady = chatReady(chatCfg);
+  const isChatReady = chatIsDeepSeek ? ext.status === 'ready' : chatReady(chatCfg);
   const chatModeLabel = settings.chat?.mode === 'agent' ? 'Agent 沙盒' : '普通对话';
 
   // 3. AI 代码补全
@@ -126,12 +129,22 @@ export default function AiOverviewBar() {
       title: 'AI 对话',
       icon: MessageSquare,
       status: isChatReady ? 'ready' : 'pending',
-      primary: isChatReady
-        ? `${chatProvider?.name || '服务商'} · ${chatModeLabel}`
-        : '尚未配置可用服务商',
-      secondary: isChatReady
+      primary: chatIsDeepSeek
+        ? isChatReady
+          ? `DeepSeek 网页版 · ${chatModeLabel}`
+          : ext.status === 'outdated'
+            ? '需要更新浏览器扩展'
+            : ext.status === 'checking'
+              ? '正在检测浏览器扩展…'
+              : '未检测到扩展，DeepSeek 不可用'
+        : isChatReady
+          ? `${chatProvider?.name || '服务商'} · ${chatModeLabel}`
+          : '尚未配置可用服务商',
+      secondary: chatIsDeepSeek
         ? `模型 ${chatCfg.model}`
-        : '点击定位到对话设置与模型分配',
+        : isChatReady
+          ? `模型 ${chatCfg.model}`
+          : '点击定位到对话设置与模型分配',
     },
     {
       id: 'ai-completion',

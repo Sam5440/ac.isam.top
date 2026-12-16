@@ -18,7 +18,7 @@
 | 浏览器运行时 CDN | 4 类 | jsDelivr(Pyodide)、HuggingFace/魔搭/hf-mirror(WebLLM)、raw.githubusercontent(wasm 库)、百度统计 |
 | 服务端转发白名单 | 18 + 9 + N | AI 服务商 18 家、图片图床 9 精确 + 5 后缀、MT 4 渠道 |
 | 数据内容外链域名 | **226** 个 / 67,773 条 URL | 其中图片 21,321 张、PDF 855 个；**82 张图片域名不在代理白名单** |
-| 扩展 `ac-bridge` 触达域名 | 5 个 OJ + 本站 | 另可用户自定义域名（可选权限 `https://*/*`） |
+| 扩展 `ac-bridge` 触达域名 | 5 个 OJ + 本站 + chat.deepseek.com | 另可用户自定义域名（可选权限 `https://*/*`）；DeepSeek 仅代理 `/api/v0/` 网页对话接口 |
 
 **最先要记住的三件事**：
 
@@ -202,18 +202,18 @@ api.minimax.chat
 
 ---
 
-## 6. 原站内嵌与扩展（`ac-bridge` v2.0.2）触达的域名
+## 6. 原站内嵌与扩展（`ac-bridge` v2.3.0）触达的域名
 
 | 位置 | 域名 |
 | --- | --- |
 | `lib/origin-platforms.mjs`（网页端适配器） | `atcoder.jp`、`codeforces.com`（含 `/gym/`）、`ac.nowcoder.com`、`www.nowcoder.com`、`www.luogu.com.cn` |
-| `extensions/ac-bridge/manifest.json` `host_permissions` | 上述 5 个 + `ac.yslsy.top` + `localhost` / `127.0.0.1` |
+| `extensions/ac-bridge/manifest.json` `host_permissions` | 上述 5 个 + `ac.yslsy.top` + `localhost` / `127.0.0.1` + `chat.deepseek.com`（仅用于代理 DeepSeek 网页对话 `/api/v0/` 请求，独立于 OJ 白名单、Cookie 兼容与响应头规则） |
 | `extensions/ac-bridge/manifest.json` `optional_host_permissions` | `https://*/*`（用户授权自定义域名后启用，见 `src/background.js:446`） |
 | `extensions/ac-bridge/rules/frame-headers.json` `requestDomains` | 上述 5 个 OJ 域名；`initiatorDomains` = `ac.yslsy.top` / `localhost` / `127.0.0.1` |
 | 商店包（`npm run ext:pack:store`） | 剥离 localhost、`STORE_BUILD=true`、`dist/edge-store/` 产物上传 Partner Center，并同步同一份构建到 `public/downloads/ac-bridge-extension.zip` |
 | 题目页、设置页的扩展安装与更新入口 | 商店链接 `https://microsoftedge.microsoft.com/addons/detail/gibokamnbbipmoahpncpmigaamljlakk` 打开 Edge 加载项商店；同时提供站内手动下载包 `public/downloads/ac-bridge-extension.zip`（由 `npm run ext:pack:store` 生成，与商店包同一份构建），不提供站外自动更新机制 |
 
-扩展**不含任何远程代码/远程配置**，所有 OJ 解析逻辑在网页端 `lib/origin-adapters/`。
+扩展**不含任何远程代码/远程配置**，所有 OJ 解析逻辑在网页端 `lib/origin-adapters/`；DeepSeek 的 PoW 求解器（`public/deepseek/sha3_wasm_bg.wasm`，随站点自托管）、协议与 SSE 解析同样在网页端完成，扩展只转发白名单内的 `/api/v0/` 请求并附带官网登录态与 Cookie。
 
 ---
 
@@ -377,5 +377,5 @@ AI       → 环境变量指定的 OpenAI 兼容端点 + 18 家默认转发白�
 浏览器   → cdn.jsdelivr.net(Pyodide) / huggingface·modelscope·hf-mirror(WebLLM) / hm.baidu.com(统计) / 同源 /_vercel/*
 CI       → actions/checkout@v4 · setup-node@v4 · playwright chromium · poppler-utils
 数据正文 → 226 个域名 / 67,773 条 URL（图片 21,321，其中 82 张不在代理白名单）
-扩展     → 5 个 OJ 域名 + 本站
+扩展     → 5 个 OJ 域名 + 本站 + chat.deepseek.com（DeepSeek 网页对话代理）
 ```

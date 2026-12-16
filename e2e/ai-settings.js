@@ -230,9 +230,16 @@ try {
   await page.getByText(/显示 0 \/ 匹配 0 条/).waitFor();
   await logSearch.fill('');
 
-  // 6. AI 对话确认框
+  // 6. AI 对话：默认来源为 DeepSeek（无扩展时给出提示），可切换回站内 AI
   const chatSection = page.locator('#ai-chat');
-  await chatSection.getByText(/对话接口就绪/).waitFor();
+  const sourceGroup = chatSection.getByRole('radiogroup', { name: '默认对话来源' });
+  await sourceGroup.waitFor();
+  assert.equal(await sourceGroup.getByRole('radio', { name: 'DeepSeek', exact: true }).getAttribute('aria-checked'), 'true');
+  await chatSection.getByText(/未检测到浏览器扩展/).waitFor();
+  const dsModelGroup = chatSection.getByRole('radiogroup', { name: 'DeepSeek 模型' });
+  assert.equal(await dsModelGroup.getByRole('radio', { name: '快速', exact: true }).getAttribute('aria-checked'), 'true');
+  await sourceGroup.getByRole('radio', { name: '站内 AI', exact: true }).click();
+  await chatSection.getByText(/站内 AI 就绪/).waitFor();
   page.once('dialog', async (d) => {
     assert.ok(d.message().includes('确定清空'));
     await d.dismiss();

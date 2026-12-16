@@ -59,7 +59,7 @@ const SECTIONS = [
     id: 'ai',
     label: 'AI 助手',
     icon: Bot,
-    desc: '先添加服务商（填一次接口和 Key），再为翻译、AI 对话、代码补全挑选模型。',
+    desc: 'AI 对话默认使用 DeepSeek 网页版（经扩展代理，无需 API Key）；站内 AI、翻译与代码补全在下方添加服务商（填一次接口和 Key）后挑选模型。',
   },
   { id: 'data', label: '离线与数据', icon: HardDrive, desc: '离线题库、设置备份、本机缓存，以及版本信息。' },
 ];

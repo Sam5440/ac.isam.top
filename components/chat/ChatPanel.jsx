@@ -1,22 +1,25 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Bot, Brain, Bug, ChevronDown, CodeXml, Download, Ellipsis, Eraser, FlaskConical, History, Lightbulb, Paperclip, Plus, Sparkles, Square } from 'lucide-react';
+import { ArrowUp, Bot, Brain, Bug, ChevronDown, CodeXml, Download, Ellipsis, Eraser, FlaskConical, History, Lightbulb, Loader2, Paperclip, Plus, Puzzle, Sparkles, Square } from 'lucide-react';
 import { useSettings } from '@/components/settings';
 import { Button } from '@/components/ui/button';
+import ExtensionActions from '@/components/origin/ExtensionActions';
+import { useExtensionReady } from '@/components/useExtensionReady';
 import { chatClient } from '@/lib/chat-worker-client';
 import { downloadChatMarkdown } from '@/lib/chat-export';
 import { updateChatGroup } from '@/lib/chat-store';
 import { normalizeProviders } from '@/lib/ai-providers';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
+import { DEEPSEEK_MODELS, DEEPSEEK_ORIGIN } from '@/lib/deepseek-web.mjs';
+import { LATEST_EXTENSION_VERSION } from '@/lib/origin-bridge.mjs';
 import { getCurrentCode, getCurrentEditorLang } from '@/lib/editor-bridge';
 import { PLATFORMS } from '@/lib/platforms';
 import { AGENT_MAX_ROUNDS } from '@/lib/ai-agent.mjs';
 import ChatWindow, { IconButton } from './ChatWindow';
-import { ContextMenu, ModelMenu, HistoryMenu, EffortMenu, efforts } from './ChatMenus';
+import { ContextMenu, ModelMenu, DeepSeekModelMenu, HistoryMenu, EffortMenu, efforts } from './ChatMenus';
 import ChatMessages from './ChatMessages';
 import CodeRunner from './CodeRunner';
-import DeepSeekPane, { useDeepSeekSplit } from './DeepSeekPane';
 
 const prompts = [
   [Lightbulb, '给点提示', '请只给我一个关键提示，先不要透露完整题解。'],
@@ -24,10 +27,37 @@ const prompts = [
   [FlaskConical, '构造反例', '请针对我的算法构造边界数据或最小反例，并说明如何验证。'],
 ];
 
+const SOURCES = [
+  { id: 'deepseek', label: 'DeepSeek' },
+  { id: 'inline', label: '站内 AI' },
+];
+
 export default function ChatPanel({ problem, open, onClose }) {
   const drafts = useRef(new Map());
   if (!open || problem?.platform === 'private') return null;
   return <Workspace key={problem?.id || 'global'} pageProblem={problem} drafts={drafts.current} onClose={onClose} />;
+}
+
+function DeepSeekGate({ status, ext }) {
+  const checking = status === 'checking';
+  const outdated = status === 'outdated';
+  const Icon = checking ? Loader2 : Puzzle;
+  const title = checking ? '正在检测扩展…' : outdated ? '请更新浏览器扩展' : '请先安装浏览器扩展';
+  const hint = checking
+    ? '正在确认「AC 题库 · 原站内嵌与一键提交」扩展是否可用于 DeepSeek 代理。'
+    : outdated
+      ? `当前扩展不支持 DeepSeek 代理请求（已安装 ${ext.version ? `v${ext.version}` : '旧版本'}，需要 v${LATEST_EXTENSION_VERSION} 及以上）。请更新扩展后刷新题目页。`
+      : '未检测到「AC 题库 · 原站内嵌与一键提交」。安装并启用后刷新题目页，即可通过扩展代理使用 DeepSeek 网页版对话。';
+  return <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-auto px-4 py-6 text-center">
+    <span className="bg-primary/10 text-primary grid size-11 place-items-center rounded-2xl"><Icon className={`size-5 ${checking ? 'motion-safe:animate-spin' : ''}`} /></span>
+    <h3 role="status" className="text-base font-semibold">{title}</h3>
+    <p className="text-muted-foreground max-w-md text-sm leading-relaxed">{hint}</p>
+    {outdated && ext.diff?.changes?.length > 0 && <ul className="text-muted-foreground max-w-md list-disc space-y-1 pl-5 text-left text-xs">
+      {ext.diff.changes.slice(0, 4).map((item) => <li key={item.version}>{item.summary}</li>)}
+    </ul>}
+    {!checking && <ExtensionActions className="justify-center" />}
+    <p className="text-muted-foreground max-w-md text-xs leading-relaxed">也可以点顶部「站内 AI」使用自己的 API 服务商。</p>
+  </div>;
 }
 
 function Workspace({ pageProblem, drafts, onClose }) {
@@ -41,8 +71,9 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const [popup, setPopup] = useState('');
   const [runner, setRunner] = useState(null);
   const [notice, setNotice] = useState('');
-  const deepSeek = useDeepSeekSplit(scope, problem, chat);
-  const { web } = deepSeek;
+  const ext = useExtensionReady();
+  const source = chat.source === 'inline' ? 'inline' : 'deepseek';
+  const isDeepSeek = source === 'deepseek';
   const inputRef = useRef(null);
   const request = useRef(null);
 
@@ -55,6 +86,10 @@ function Workspace({ pageProblem, drafts, onClose }) {
     if (problem) updateChatGroup(scope, { problem });
   }, [scope, problem]);
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    if (other) return;
+    setNotice('');
+  }, [source, other]);
 
   const current = scope === view.scope ? view : chatClient.viewOf(scope);
   const activeId = current.state?.activeId;
@@ -74,11 +109,19 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const assign = settings.aiAssign?.chat || {};
   const providerId = !assign.providerId || assign.providerId === 'auto' ? providers.activeId : assign.providerId;
   const cfg = resolveChatCfg(settings);
-  const ready = chatReady(cfg);
+  const deepseekReady = ext.status === 'ready';
+  const ready = isDeepSeek ? deepseekReady : chatReady(cfg);
+  const canSend = isDeepSeek ? deepseekReady : ready;
+  const deepseekLabel = DEEPSEEK_MODELS.find((item) => item.id === cfg.model)?.label || cfg.model;
   const patch = (values) => setSettings((prev) => ({ ...prev, chat: { ...prev.chat, ...values } }));
   const dismiss = () => { setPopup(''); setRunner(null); };
   function pick(values) {
     setSettings((prev) => ({ ...prev, aiAssign: { ...prev.aiAssign, chat: { ...prev.aiAssign.chat, ...values } } }));
+    dismiss();
+    setNotice('');
+  }
+  function pickDeepSeek(model) {
+    patch({ deepseekModel: model });
     dismiss();
     setNotice('');
   }
@@ -88,7 +131,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
     patch({ mode: next });
   }
   function send(text, retry = false) {
-    if (!activeId || running || !text?.trim() || other?.pending) return;
+    if (!activeId || running || !text?.trim() || other?.pending || !canSend) return;
     const result = chatClient.send({ scope, problem, settings: { ...settings, chat }, text, mode, retry });
     if (!result.ok) { setPopup('选择模型'); return; }
     if (!retry) changeInput('');
@@ -97,31 +140,28 @@ function Workspace({ pageProblem, drafts, onClose }) {
   function newSession(event) {
     dismiss();
     setNotice('');
-    if (web) { deepSeek.open('/', event); return; }
     chatClient.session(scope, 'create', { reuseEmpty: !input.trim() });
     requestAnimationFrame(() => inputRef.current?.focus());
   }
-  function run(source) { setRunner(source); setPopup('运行代码'); }
+  function run(sourceCode) { setRunner(sourceCode); setPopup('运行代码'); }
   function returnToPage() {
     request.current?.abort();
     setOther(null);
-    deepSeek.close();
     setNotice('');
   }
-  async function select(group, item, event) {
+  async function select(group, item) {
     dismiss();
     request.current?.abort();
     setNotice('');
-    if (!item.path) chatClient.session(group.scope, 'switch', { id: item.id });
-    if (group.scope === scope && !other?.pending) {
-      if (item.path) deepSeek.open(item.path, event);
-      else deepSeek.close();
+    if (item.path) {
+      // 旧版 DeepSeek 书签：不再使用分屏，直接在新标签打开原会话
+      window.open(`${DEEPSEEK_ORIGIN}${item.path}`, '_blank', 'noopener,noreferrer');
       return;
     }
-    deepSeek.close();
+    chatClient.session(group.scope, 'switch', { id: item.id });
+    if (group.scope === scope && !other?.pending) return;
     if (group.scope === pageScope) {
       setOther(null);
-      if (item.path) deepSeek.open(item.path);
       return;
     }
     const pending = { scope: group.scope, pending: true };
@@ -137,33 +177,27 @@ function Workspace({ pageProblem, drafts, onClose }) {
       if (!response.ok) throw new Error();
       const record = await response.json();
       if (String(record.id) !== group.scope || record.platform !== group.platform) throw new Error();
-      if (!controller.signal.aborted) {
-        setOther({ scope: group.scope, problem: record });
-        if (item.path) deepSeek.open(item.path);
-      }
+      if (!controller.signal.aborted) setOther({ scope: group.scope, problem: record });
     } catch {
       if (!controller.signal.aborted) setNotice('无法载入这道题，仅供查看。请在原题继续。');
     }
   }
 
-  const launch = !web && !other?.pending ? deepSeek.attributes('/') : {};
-  const createAttributes = web ? deepSeek.attributes('/') : {};
   const header = <>
     <div role="group" aria-label="对话来源" className="bg-muted inline-flex shrink-0 rounded-xl p-1">
-      {['站内 AI', 'DeepSeek'].map((label, index) => <button key={label} type="button" {...(index ? launch : {})} aria-pressed={!!web === !!index} disabled={!!index && !!other?.pending} onClick={(event) => {
-        if (index && !web) deepSeek.open('/', event);
-        if (!index && web) deepSeek.close();
-      }} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
+      {SOURCES.map(({ id, label }) => <button key={id} type="button" aria-pressed={source === id} disabled={id === 'deepseek' && !!other?.pending} onClick={() => { if (source !== id) { dismiss(); setNotice(''); patch({ source: id }); } }} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
     </div>
     <span className="min-w-0 flex-1" />
     <IconButton label="会话历史" icon={History} onClick={() => setPopup('会话历史')} />
-    <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} {...createAttributes} onClick={newSession} />
-    {!web && <IconButton label="更多操作" icon={Ellipsis} onClick={() => setPopup('更多操作')} />}
+    <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} onClick={newSession} />
+    <IconButton label="更多操作" icon={Ellipsis} onClick={() => setPopup('更多操作')} />
   </>;
 
   const menus = {
-    '会话历史': <HistoryMenu scope={scope} activeId={web?.path || (!web && activeId)} select={select} create={newSession} createAttributes={createAttributes} bookmarkAttributes={other?.pending ? null : deepSeek.attributes} forgetDraft={(key, id) => drafts.delete(`${key}/${id}`)} />,
-    '选择模型': <ModelMenu providers={providers.list} providerId={providerId} current={cfg.model} pick={pick} />,
+    '会话历史': <HistoryMenu scope={scope} activeId={activeId} select={select} create={newSession} forgetDraft={(key, id) => drafts.delete(`${key}/${id}`)} />,
+    '选择模型': isDeepSeek
+      ? <DeepSeekModelMenu current={cfg.model} pick={pickDeepSeek} />
+      : <ModelMenu providers={providers.list} providerId={providerId} current={cfg.model} pick={pick} />,
     '思考强度': <EffortMenu current={cfg.thinking || 'off'} pick={pick} />,
     '附带上下文': <ContextMenu problem={problem} chat={chat} patch={patch} />,
     '运行代码': runner && <CodeRunner {...runner} problem={problem} onClose={dismiss} />,
@@ -179,17 +213,18 @@ function Workspace({ pageProblem, drafts, onClose }) {
     <div className="text-muted-foreground flex shrink-0 items-center gap-2 px-3 pt-2 text-xs @sm:px-5">
       <span className="truncate">{scope === 'global' ? '未绑定题目' : `${scope} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>
       {other && <button className="text-primary shrink-0 font-medium" onClick={returnToPage}>返回当前题</button>}
-      {!web && messages.length > 0 && <button className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => setPopup('会话历史')}>{session.title}</button>}
+      {messages.length > 0 && <button className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => setPopup('会话历史')}>{session.title}</button>}
     </div>
-    {web ? <DeepSeekPane connection={deepSeek} problem={problem} chat={chat} patch={patch} /> : <>
+    {isDeepSeek && !deepseekReady ? <DeepSeekGate status={ext.status} ext={ext} /> : <>
       <ChatMessages key={draftKey} messages={messages} running={running} run={run} retry={() => send(messages.findLast((item) => item.role === 'user' && !item.hidden && !item.agentReport)?.content, true)}>
         <div className="m-auto flex w-full max-w-md flex-col items-center gap-3 py-5 text-center">
           <div className="bg-primary/10 text-primary grid size-12 place-items-center rounded-2xl"><Bot className="size-6" /></div>
           <div><h3 className="text-lg font-semibold">{mode === 'agent' ? '一起验证你的思路' : '从哪里开始？'}</h3>
             <p className="text-muted-foreground mt-1 text-xs leading-5">{mode === 'agent' ? `Agent 可在浏览器运行代码，最多自动验证 ${AGENT_MAX_ROUNDS} 轮。` : '选择一个方向，或直接输入问题。'}</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text]) => <Button key={label} disabled={!activeId || !!other?.pending} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
-          {!ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} {...launch} onClick={(event) => deepSeek.open('/', event)}>DeepSeek 网页</button></div>}
+          <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text]) => <Button key={label} disabled={!activeId || !!other?.pending || !canSend} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
+          {isDeepSeek ? <p className="text-muted-foreground text-xs leading-5">请求经浏览器扩展代理发送；首次使用请先在浏览器打开并登录 <a className="text-primary hover:underline" href={`${DEEPSEEK_ORIGIN}/`} target="_blank" rel="noreferrer">chat.deepseek.com</a>，登录状态会自动同步给扩展。</p>
+            : !ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => { dismiss(); patch({ source: 'deepseek' }); }}>DeepSeek 网页</button></div>}
         </div>
       </ChatMessages>
       {running && <div role="status" className="text-muted-foreground shrink-0 px-4 pb-2 text-xs">{current.stage || '正在生成…'}{current.round > 0 ? ` · 第 ${current.round}/${AGENT_MAX_ROUNDS} 轮` : ''}</div>}
@@ -199,16 +234,17 @@ function Workspace({ pageProblem, drafts, onClose }) {
           <Button variant="ghost" size="sm" aria-pressed={mode === 'agent'} disabled={running} title="让模型在浏览器自动运行代码并根据结果迭代" className="text-muted-foreground aria-pressed:text-primary aria-pressed:bg-primary/10 h-7 gap-1 px-1.5" onClick={switchMode}><Sparkles />Agent</Button>
           <Button variant="ghost" size="sm" className="text-muted-foreground ml-auto h-7 gap-1 px-1.5" onClick={() => run({ code: getCurrentCode(problem ? `${problem.platform}:${problem.id}` : null, { requireMatch: !!other }), language: getCurrentEditorLang() })}><CodeXml />试跑</Button>
         </div>
-        <textarea ref={inputRef} disabled={!activeId} aria-label="向 AI 提问" rows={2} value={input} onChange={(event) => changeInput(event.target.value)}
+        <textarea ref={inputRef} disabled={!activeId || !canSend} aria-label="向 AI 提问" rows={2} value={input} onChange={(event) => changeInput(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229 && (event.metaKey || event.ctrlKey || !matchMedia('(pointer: coarse)').matches)) {
               event.preventDefault(); send(input);
             }
-          }} placeholder="向 AI 提问…" className="block max-h-[18dvh] min-h-8 w-full resize-none bg-transparent px-2 py-1.5 text-base leading-5 outline-none @sm:text-sm" />
+          }} placeholder={isDeepSeek ? '向 DeepSeek 提问…' : '向 AI 提问…'} className="block max-h-[18dvh] min-h-8 w-full resize-none bg-transparent px-2 py-1.5 text-base leading-5 outline-none @sm:text-sm" />
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" aria-label="选择模型" title={cfg.model || '选择模型'} className="min-w-0 gap-1 px-1.5" onClick={() => setPopup('选择模型')}><span className="truncate">{cfg.model || '选择模型'}</span><ChevronDown /></Button>
-          <Button variant="ghost" size="sm" aria-label="思考强度" className="text-muted-foreground shrink-0 gap-1 px-1.5" onClick={() => setPopup('思考强度')}><Brain /><span><span className="hidden @sm:inline">思考 · </span>{efforts[cfg.thinking] || '自动'}</span></Button>
-          <Button type="button" aria-label={running ? '停止生成' : '发送'} size="icon" className="ml-auto size-9 shrink-0 rounded-full" disabled={!running && (!input.trim() || !activeId)} onClick={() => running ? chatClient.stop(scope) : send(input)}>{running ? <Square className="fill-current" /> : <ArrowUp />}</Button>
+          <Button variant="ghost" size="sm" aria-label="选择模型" title={isDeepSeek ? deepseekLabel : cfg.model || '选择模型'} className="min-w-0 gap-1 px-1.5" onClick={() => setPopup('选择模型')}><span className="truncate">{isDeepSeek ? deepseekLabel : cfg.model || '选择模型'}</span><ChevronDown /></Button>
+          {!isDeepSeek && <Button variant="ghost" size="sm" aria-label="思考强度" className="text-muted-foreground shrink-0 gap-1 px-1.5" onClick={() => setPopup('思考强度')}><Brain /><span><span className="hidden @sm:inline">思考 · </span>{efforts[cfg.thinking] || '自动'}</span></Button>}
+          {isDeepSeek && <span className="text-muted-foreground hidden truncate text-[11px] @sm:inline">经扩展代理</span>}
+          <Button type="button" aria-label={running ? '停止生成' : '发送'} size="icon" className="ml-auto size-9 shrink-0 rounded-full" disabled={!running && (!input.trim() || !activeId || !canSend)} onClick={() => running ? chatClient.stop(scope) : send(input)}>{running ? <Square className="fill-current" /> : <ArrowUp />}</Button>
         </div>
       </div>}
     </>}

@@ -1,15 +1,24 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
-import { isAllowedOriginRequestUrl, platformByHostname } from '../extensions/ac-bridge/src/config.js';
-import { handleDeepSeek, removeDeepSeekTab, supportsDeepSeekSplit } from '../extensions/ac-bridge/src/deepseek.js';
+import {
+  DEEPSEEK_CLIENT_VERSION,
+  isAllowedDeepSeekPath,
+  isAllowedOriginRequestUrl,
+  platformByHostname,
+} from '../extensions/ac-bridge/src/config.js';
+import {
+  getDeepSeekAuth,
+  handleDeepSeekAuthMessage,
+  parseDeepSeekToken,
+  performDeepSeekRequest,
+  readStoredDeepSeekAuth,
+  writeStoredDeepSeekAuth,
+} from '../extensions/ac-bridge/src/deepseek.js';
 
 const origin = 'https://chat.deepseek.com';
-const site = 'https://ac.yslsy.top';
-const deepseek = { frameId: 0, tab: { id: 2 }, documentId: 'chat', origin, url: `${origin}/` };
-const owner = { frameId: 0, tab: { id: 1, active: true }, documentId: 'owner', url: `${site}/problems/atcoder/abc001_1` };
 
-test('DeepSeek 只有单独内容脚本，不能成为 OJ 请求、Cookie 或响应头修改目标', () => {
+test('DeepSeek 只走独立代理白名单：不加入 OJ 请求、Cookie 兼容或响应头修改范围', () => {
   const read = (file) => JSON.parse(fs.readFileSync(new URL(`../extensions/ac-bridge/${file}`, import.meta.url), 'utf8'));
   const manifest = read('manifest.json');
   const matches = manifest.content_scripts.filter((item) => item.matches.includes(`${origin}/*`));
@@ -17,125 +26,204 @@ test('DeepSeek 只有单独内容脚本，不能成为 OJ 请求、Cookie 或响
   assert.deepEqual(matches[0].matches, [`${origin}/*`]);
   assert.deepEqual(matches[0].js, ['src/content-deepseek.js']);
   assert.equal(matches[0].all_frames, false);
-  assert.equal(manifest.host_permissions.some((pattern) => pattern.includes('deepseek.com')), false);
+  assert.ok(manifest.host_permissions.includes(`${origin}/*`), '需要通过扩展宿主权限代理 chat.deepseek.com 请求');
   assert.equal(platformByHostname('chat.deepseek.com'), null);
   assert.equal(isAllowedOriginRequestUrl(origin, ['deepseek.com', 'chat.deepseek.com']), false);
   assert.doesNotMatch(JSON.stringify(read('rules/frame-headers.json')), /deepseek/i);
+
+  assert.equal(isAllowedDeepSeekPath('/api/v0/chat/completion'), true);
+  assert.equal(isAllowedDeepSeekPath('/api/v0/chat/create_pow_challenge'), true);
+  assert.equal(isAllowedDeepSeekPath('/api/v1/chat/completion'), false);
+  assert.equal(isAllowedDeepSeekPath('https://chat.deepseek.com/api/v0/chat/completion'), false);
+  assert.equal(isAllowedDeepSeekPath('//evil.example/api/v0/x'), false);
+  assert.equal(isAllowedDeepSeekPath('/api/v0/../admin'), false);
+  assert.equal(isAllowedDeepSeekPath('/api/v0x/evil'), false);
+  assert.equal(isAllowedDeepSeekPath('/api/v0/a?x=1'), true);
 });
 
-function installMock(context) {
+test('DeepSeek 登录态解析：支持 JSON 包装、裸 token 与 Cookie 值', () => {
+  assert.equal(parseDeepSeekToken('{"value":"abc123","__version":"0"}'), 'abc123');
+  assert.equal(parseDeepSeekToken(encodeURIComponent('{"value":"abc123"}')), 'abc123');
+  assert.equal(parseDeepSeekToken('"plain-token"'), 'plain-token');
+  assert.equal(parseDeepSeekToken('plain-token'), 'plain-token');
+  assert.equal(parseDeepSeekToken({ value: 'obj-token' }), 'obj-token');
+  assert.equal(parseDeepSeekToken(''), '');
+});
+
+function installChromeMock(context, { stored = null, tabAuth = null, cookies = [] } = {}) {
   const before = globalThis.chrome;
   context.after(() => {
     if (before) globalThis.chrome = before;
     else delete globalThis.chrome;
   });
-  const session = {};
-  const calls = [];
-  const tabs = new Map([
-    [1, { id: 1, windowId: 10, active: true, splitViewId: -1, url: owner.url }],
-  ]);
-  let nextTab = 1;
+  const local = stored ? { acDeepSeekAuth: stored } : {};
+  const sent = [];
+  const sessionRules = [];
+  const tabs = tabAuth ? [{ id: 7, url: `${origin}/` }] : [];
   globalThis.chrome = {
-    tabs: {
-      SPLIT_VIEW_ID_NONE: -1,
-      async get(tabId) { return { ...tabs.get(tabId) }; },
-      async create(data) {
-        const id = ++nextTab;
-        const splitViewId = 41;
-        tabs.set(1, { ...tabs.get(1), splitViewId });
-        tabs.set(id, { id, windowId: data.windowId, active: false, splitViewId, url: data.url });
-        calls.push(data);
-        return { ...tabs.get(id) };
-      },
-      async update(tabId, data) { tabs.set(tabId, { ...tabs.get(tabId), ...data }); calls.push({ tabId, ...data }); },
-      async remove(tabId) { tabs.delete(tabId); },
-      async sendMessage(tabId, msg, target) {
-        calls.push({ tabId, msg, target });
-        return { ok: true, text: '本次 TXT' };
+    storage: {
+      local: {
+        async get(key) {
+          if (key == null) return { ...local };
+          return { [key]: local[key] };
+        },
+        async set(value) {
+          Object.assign(local, value);
+        },
+        async remove(key) {
+          delete local[key];
+        },
       },
     },
-    storage: { session: {
-      async get(key) { return key == null ? { ...session } : { [key]: session[key] }; },
-      async set(value) { Object.assign(session, value); },
-      async remove(key) { delete session[key]; },
-    } },
+    runtime: { id: 'test-extension-id' },
+    cookies: {
+      async getAll() {
+        return cookies;
+      },
+    },
+    declarativeNetRequest: {
+      async updateSessionRules({ removeRuleIds, addRules }) {
+        for (const id of removeRuleIds) {
+          const index = sessionRules.findIndex((rule) => rule.id === id);
+          if (index >= 0) sessionRules.splice(index, 1);
+        }
+        sessionRules.push(...addRules);
+      },
+    },
+    tabs: {
+      async query() {
+        return tabs;
+      },
+      async sendMessage(tabId, msg) {
+        sent.push({ tabId, msg });
+        if (msg?.channel === 'ac-deepseek-auth-get') return tabAuth || {};
+        return null;
+      },
+    },
   };
-  return { session, calls, tabs };
+  return { local, sent, sessionRules };
 }
 
-test('DeepSeek 同窗分屏只绑定本次题库与目标文档，不能向其他文档转交 TXT，退出即解绑', async (context) => {
-  const mock = installMock(context);
-  const session = crypto.randomUUID();
-  const path = `/a/chat/s/${crypto.randomUUID()}`;
-  const send = (msg, sender = { ...deepseek, url: `${origin}${path}#ac-bridge=${session}` }) => handleDeepSeek({ session, ...msg }, sender);
-  const ready = { type: 'status', state: 'ready' };
-  const ask = { type: 'request' };
-  assert.equal((await send(ready)).ok, false);
-  for (const bad of ['//example.org', `${path}?private`, '/anything']) {
-    assert.equal((await send({ type: 'open', path: bad }, owner)).ok, false);
-  }
-  assert.equal((await send({ type: 'open', path }, owner)).ok, true);
-  assert.deepEqual(mock.calls[0], { url: 'about:blank', windowId: 10, active: false, splitWithTabId: 1 });
-  assert.equal(mock.calls[1].url, `${origin}${path}#ac-bridge=${session}`);
-  assert.equal(mock.tabs.get(1).splitViewId, mock.tabs.get(2).splitViewId);
-  assert.equal(mock.tabs.get(1).windowId, mock.tabs.get(2).windowId);
-  assert.equal((await send(ask)).ok, false);
-  assert.equal((await send(ready)).ok, true);
-  assert.equal((await send(ready)).ok, false);
-  for (const override of [{ origin: 'https://other.com' }, { url: 'https://other.com' }, { tab: { id: 3 } }, { documentId: 'other' }]) {
-    assert.equal((await send(ask, { ...deepseek, ...override })).ok, false);
-  }
-  assert.equal((await send(ask)).text, '本次 TXT');
-  assert.equal(mock.calls.at(-1).tabId, 1);
-  assert.deepEqual(mock.calls.at(-1).target, { documentId: 'owner' });
-  assert.doesNotMatch(JSON.stringify(mock.session), /本次 TXT/);
-  assert.equal((await send({ type: 'status', state: 'linked', path: path + '?bad' })).ok, false);
-  assert.equal((await send({ type: 'status', state: 'linked', path })).ok, true);
-  assert.equal((await send({ type: 'close' }, { ...owner, documentId: 'new' })).ok, false);
-  assert.equal((await send({ type: 'close' }, owner)).ok, true);
-  assert.equal((await send(ask)).ok, false);
-  assert.deepEqual(mock.session, { 'ac-deepseek:1': { ownerTab: 1, childTab: 2, splitViewId: 41 } });
-  const next = crypto.randomUUID();
-  assert.equal((await send({ type: 'open', session: next, path: '/' }, owner)).ok, true);
-  assert.equal(mock.calls.at(-1).msg.channel, 'ac-deepseek-reopen');
-  assert.equal(mock.tabs.size, 2);
-  assert.equal((await send(ready)).ok, false);
-  assert.equal((await send({ ...ready, session: next })).ok, true);
-  mock.tabs.get(2).splitViewId = -1;
-  assert.equal((await send({ type: 'verify', session: next })).ok, false);
-  assert.equal((await send({ ...ask, session: next })).ok, false);
+test('DeepSeek 登录态：缓存优先，其次打开的官网标签页与 Cookie；来自官网的上报才接受', async (context) => {
+  const mock = installChromeMock(context, { stored: { token: 'cached-token', deviceId: 'device-1' } });
+  assert.equal(await writeStoredDeepSeekAuth({ token: 'cached-token', deviceId: 'device-1' }), true);
+  assert.deepEqual(await readStoredDeepSeekAuth(), { token: 'cached-token', deviceId: 'device-1' });
+
+  assert.equal((await handleDeepSeekAuthMessage({ token: 'evil' }, { url: 'https://evil.example/' })).ok, false);
+  assert.equal((await handleDeepSeekAuthMessage({ token: 'new-token', deviceId: 'dev-2' }, { url: `${origin}/` })).ok, true);
+  assert.equal(mock.local.acDeepSeekAuth.token, 'new-token');
+
+  // 打开着的官网标签页可提供登录态并写回缓存
+  const mockTab = installChromeMock(context, { tabAuth: { token: 'tab-token', deviceId: 'device-tab' } });
+  const fromTab = await getDeepSeekAuth({ force: true });
+  assert.deepEqual(fromTab, { token: 'tab-token', deviceId: 'device-tab' });
+  assert.equal(mockTab.local.acDeepSeekAuth.token, 'tab-token');
+  assert.ok(mockTab.sent.some((item) => item.msg?.channel === 'ac-deepseek-auth-get'));
+
+  // 官网 Cookie 兜底
+  const mockCookie = installChromeMock(context, {
+    cookies: [{ name: 'userToken', value: encodeURIComponent(JSON.stringify({ value: 'cookie-token' })) }],
+  });
+  const fromCookie = await getDeepSeekAuth({ force: true });
+  assert.deepEqual(fromCookie, { token: 'cookie-token', deviceId: '' });
+  assert.equal(mockCookie.local.acDeepSeekAuth.token, 'cookie-token');
 });
 
-test('浏览器无分屏接口、已占用或分屏未创建时不会导航到 DeepSeek', async (context) => {
-  const mock = installMock(context);
-  const open = () => handleDeepSeek({ type: 'open', session: crypto.randomUUID(), path: '/' }, owner);
-  delete chrome.tabs.SPLIT_VIEW_ID_NONE;
-  assert.equal((await open()).state, 'incompatible');
-  chrome.tabs.SPLIT_VIEW_ID_NONE = -1;
-  mock.tabs.get(1).splitViewId = 101;
-  assert.equal((await open()).state, 'conflict');
-  mock.tabs.get(1).splitViewId = -1;
-  chrome.tabs.create = async () => {
-    mock.tabs.set(2, { id: 2, splitViewId: -1 });
-    return mock.tabs.get(2);
-  };
-  assert.equal((await open()).state, 'incompatible');
-  assert.equal(mock.tabs.size, 1);
-  assert.deepEqual(mock.calls, []);
+test('DeepSeek 代理请求：拒绝非白名单路径/方法/过大请求，无登录态返回需要登录', async (context) => {
+  installChromeMock(context, { stored: { token: 'tok', deviceId: '' } });
+  const bad = await performDeepSeekRequest({ path: 'https://evil.example/api/v0/x' });
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /白名单/);
+  const method = await performDeepSeekRequest({ path: '/api/v0/chat/completion', method: 'DELETE' });
+  assert.equal(method.ok, false);
+  const tooBig = await performDeepSeekRequest({ path: '/api/v0/chat/completion', method: 'POST', body: 'x'.repeat(2 * 1024 * 1024 + 1) });
+  assert.equal(tooBig.ok, false);
+  assert.match(tooBig.error, /过大/);
+
+  installChromeMock(context, {});
+  const noAuth = await performDeepSeekRequest({ path: '/api/v0/chat/completion', method: 'POST', body: '{}' });
+  assert.equal(noAuth.ok, false);
+  assert.equal(noAuth.needLogin, true);
+  assert.match(noAuth.error, /chat\.deepseek\.com/);
 });
 
-test('DeepSeek 子框架在题库页外无效，关闭标签后失效', async (context) => {
-  const mock = installMock(context);
-  assert.equal(supportsDeepSeekSplit(), true);
-  const session = crypto.randomUUID();
-  const frame = { ...deepseek, frameId: 1, tab: { id: 1, url: owner.url } };
-  const ready = { type: 'status', state: 'ready', session };
-  assert.equal((await handleDeepSeek(ready, { ...frame, tab: { id: 3, url: 'https://other.com' } })).ok, false);
-  assert.equal((await handleDeepSeek(ready, frame)).ok, false);
-  assert.equal((await handleDeepSeek({ type: 'open', session, path: '/' }, owner)).ok, true);
-  const top = { ...deepseek, url: `${origin}/#ac-bridge=${session}` };
-  assert.equal((await handleDeepSeek({ type: 'status', state: 'ready', session }, top)).ok, true);
-  await removeDeepSeekTab(1);
-  assert.deepEqual(mock.session, {});
-  assert.equal((await handleDeepSeek({ type: 'request', session }, top)).ok, false);
+test('DeepSeek 代理请求：附带官网登录态、Cookie 规则与浏览器请求头，过滤页面头，流式推送累计文本', async (context) => {
+  const mock = installChromeMock(context, {
+    stored: { token: 'unit-test-token', deviceId: 'device-xyz' },
+    cookies: [
+      { name: 'ds_session_id', value: 'session-1', domain: 'chat.deepseek.com', path: '/' },
+      { name: 'aws-waf-token', value: 'waf-1', domain: 'chat.deepseek.com', path: '/' },
+    ],
+  });
+  const seen = [];
+  context.mock.method(globalThis, 'fetch', async (url, init) => {
+    seen.push({ url, init });
+    if (url.endsWith('/api/v0/chat/create_pow_challenge')) {
+      return new Response(JSON.stringify({ code: 0, data: { biz_code: 0, biz_data: { challenge: {} } } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    if (url.endsWith('/api/v0/chat/completion')) {
+      const stream = new ReadableStream({
+        start(controller) {
+          const enc = new TextEncoder();
+          controller.enqueue(enc.encode('event: ready\ndata: {"request_message_id":1}\n\n'));
+          controller.enqueue(enc.encode('data: {"v":"正文"}\n\n'));
+          controller.close();
+        },
+      });
+      return new Response(stream, { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } });
+    }
+    return new Response('{"code":0,"data":{"biz_code":0,"biz_data":{}}}', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  });
+
+  const json = await performDeepSeekRequest({
+    path: '/api/v0/chat/create_pow_challenge',
+    method: 'POST',
+    headers: { 'X-DS-PoW-Response': 'pow-value', authorization: 'Bearer forged', cookie: 'evil=1' },
+    body: '{"target_path":"/api/v0/chat/completion"}',
+  });
+  assert.equal(json.ok, true);
+  const call = seen[0];
+  assert.equal(call.url, `${origin}/api/v0/chat/create_pow_challenge`);
+  assert.equal(call.init.method, 'POST');
+  assert.equal(call.init.credentials, 'include');
+  assert.equal(call.init.headers.authorization, 'Bearer unit-test-token');
+  assert.equal(call.init.headers['x-ds-pow-response'], 'pow-value');
+  assert.equal(call.init.headers['x-client-version'], DEEPSEEK_CLIENT_VERSION);
+  assert.equal(call.init.headers['x-device-id'], 'device-xyz');
+  assert.equal(call.init.headers.origin, origin);
+  assert.equal(call.init.headers.referer, `${origin}/`);
+  // Cookie 不能直接放进 fetch 头，改为会话级 DNR 规则仅对扩展自身发往 chat.deepseek.com 的请求补齐
+  assert.equal('cookie' in Object.fromEntries(Object.entries(call.init.headers).map(([k, v]) => [k.toLowerCase(), v])), false);
+  assert.equal(mock.sessionRules.length, 1);
+  assert.equal(mock.sessionRules[0].action.requestHeaders[0].header, 'cookie');
+  assert.match(mock.sessionRules[0].action.requestHeaders[0].value, /ds_session_id=session-1/);
+  assert.match(mock.sessionRules[0].action.requestHeaders[0].value, /aws-waf-token=waf-1/);
+  assert.deepEqual(mock.sessionRules[0].condition.initiatorDomains, ['test-extension-id']);
+
+  const chunks = [];
+  const streamed = await performDeepSeekRequest(
+    { path: '/api/v0/chat/completion', method: 'POST', body: '{"prompt":"hi"}' },
+    { sendChunk: async (text) => chunks.push(text) },
+  );
+  assert.equal(streamed.ok, true);
+  assert.equal(streamed.data.headers['content-type'].includes('event-stream'), true);
+  assert.match(streamed.data.text, /正文/);
+  assert.ok(chunks.length >= 1);
+  assert.equal(chunks.at(-1), streamed.data.text);
+});
+
+test('DeepSeek 401 会清除缓存的登录态，以便重新从官网同步', async (context) => {
+  const mock = installChromeMock(context, { stored: { token: 'expired-token', deviceId: '' } });
+  context.mock.method(globalThis, 'fetch', async () => new Response('{"code":401}', { status: 401, headers: { 'content-type': 'application/json' } }));
+  const res = await performDeepSeekRequest({ path: '/api/v0/chat/create_pow_challenge', method: 'POST', body: '{}' });
+  assert.equal(res.ok, true);
+  assert.equal(res.data.status, 401);
+  assert.equal(mock.local.acDeepSeekAuth, undefined);
+  assert.equal(mock.sessionRules.length, 0);
 });

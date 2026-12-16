@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "AC 题库 · 原站内嵌与一键提交",
   "short_name": "AC 题库原站联动",
-  "version": "2.2.0",
-  "description": "在 ac.yslsy.top 题目页内嵌各 OJ 原站，支持登录态同步、自动填码、站内提交，以及确认后向 DeepSeek 网页附加本题 TXT。",
+  "version": "2.3.0",
+  "description": "在 ac.yslsy.top 题目页内嵌各 OJ 原站，支持登录态同步、自动填码与站内提交；并通过扩展代理转发 DeepSeek 网页对话请求。",
   "homepage_url": "https://ac.yslsy.top/guide",
   "icons": {
     "16": "icons/icon16.png",
@@ -37,7 +37,8 @@
     "https://codeforces.com/*",
     "https://ac.nowcoder.com/*",
     "https://www.nowcoder.com/*",
-    "https://www.luogu.com.cn/*"
+    "https://www.luogu.com.cn/*",
+    "https://chat.deepseek.com/*"
   ],
   "optional_host_permissions": [
     "https://*/*"
@@ -78,8 +79,12 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://chat.deepseek.com/*"],
-      "js": ["src/content-deepseek.js"],
+      "matches": [
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
+        "src/content-deepseek.js"
+      ],
       "all_frames": false,
       "run_at": "document_start"
     }

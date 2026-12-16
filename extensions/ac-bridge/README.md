@@ -9,16 +9,14 @@
 
 安装后刷新题目页即可看到扩展连接状态和已安装的版本号；已连接版本低于站点最新版时，页面会显示版本对比与待更新变更。`npm run ext:pack` 的开发产物仅供本地测试，不随网站发布。提交到 Partner Center 时使用 `npm run ext:pack:store` 的产物，该命令同时将商店包同步到网站手动下载入口，详见 [上架资料](EDGE_STORE_LISTING.md)。
 
-## DeepSeek 原生分屏（v2.2.0）
+## DeepSeek 网页对话代理（v2.3.0）
 
-在题库 AI 对话中选择「DeepSeek」并开启分屏。扩展通过 `chrome.tabs.create({ url, splitWithTabId })` 在同一窗口内打开一个与题库并排的 DeepSeek 标签页，不使用 iframe 或弹窗，也不会在分屏失败时自动打开普通标签页。此功能不新增权限。若题库提示扩展未安装或缺少分屏功能，请安装或更新扩展后刷新页面。浏览器还须同时支持原生分屏和对应的扩展接口。
+题库 AI 对话默认使用 DeepSeek 网页版，也可在设置或浮窗顶部切回站内 AI。选择 DeepSeek 时，题库页面通过本扩展的受控消息通道（`DEEPSEEK_API` / `DEEPSEEK_ABORT` / `DEEPSEEK_CHUNK`）向 `https://chat.deepseek.com` 的网页对话接口发送请求：服务端要求 PoW 挑战（求解器 WASM 在题库页面内运行）、创建会话、流式回复与停止生成均由扩展后台代为转发。
 
-在 DeepSeek 输入问题，核对题库选中的上下文（可能包括题面、代码、样例和报错）与目标对话：
-
-- 点击输入框旁的「附加并发送」即确认本次上传与发送，无需再次确认。
-- 点击 DeepSeek 自带的发送按钮或按 Enter，则需在输入框旁确认「附加并发送」。
-
-仅在你确认后，扩展才会自动把所选上下文作为 TXT 交给 DeepSeek 网页上传并发送消息，无需手动上传。附件可能先于消息上传；无法确认上传完成时停止自动发送，结果不明时不自动重发。
+- 扩展后台只代理由 `https://ac.yslsy.top`（本地开发服务）发起的 `https://chat.deepseek.com/api/v0/` 路径，方法限定 `GET` / `POST`，不转发页面自定义的 Cookie/Authorization 头。
+- `https://chat.deepseek.com/*` 上的内容脚本只读取该站 `localStorage` 的 `userToken` 与 `deepseek-device-id:chat`，同步给扩展后台缓存；后台请求时还会通过 `chrome.cookies` 获取官网 Cookie 并要求 `credentials: 'include'`，因此请先在浏览器中登录 [chat.deepseek.com](https://chat.deepseek.com/)。登录失效时后台会清除缓存，刷新官网后可重新同步。
+- 扩展不注入界面元素，不读取或保存对话正文；页面侧会话存储仍在本机浏览器（`ac-deepseek-conv-v1`），不随设置导出。旧版的 DeepSeek 原生分屏与 TXT 附加发送已移除，历史书签仅作为在新标签打开原会话的链接。
+- 若题库提示扩展未安装或版本过旧，请按题目页提示更新到 v2.3.0 及以上并刷新页面。该功能在 `host_permissions` 中新增 `https://chat.deepseek.com/*`。
 
 ## 权限说明
 
@@ -26,4 +24,4 @@
 - `cookies` 登录兼容默认关闭，开启后会放宽所选平台相关 Cookie 的跨站限制，也可能影响其他网站的请求。关闭停止后续同步，不自动还原既有改动。
 - `storage` 首次使用内嵌操作可唤起扩展弹窗，只有在扩展内确认才能开启。临时跳过记在 `storage.session`，长期偏好记在 `storage.local`。题目页「登录兼容设置」可再次唤起弹窗。
 - `scripting`：仅在点击「填码进原站」或页面级提交时向内嵌的 OJ 子帧写入编辑器代码。
-- `content_scripts`：仅匹配 `https://chat.deepseek.com/*` 的独立脚本只在题库当前关联的分屏标签页中启用附件功能。扩展不代理 DeepSeek 请求、不修改其响应头，也不读取登录凭据或同步 Cookie。`storage.session` 仅临时保存关联标识，不保存附件或对话正文。确认发送后，题库可在本机按题目保存对话路径作为书签，不同步 DeepSeek 账号历史。
+- `content_scripts`：匹配题库与 `https://chat.deepseek.com/*`。官网脚本只同步登录态（userToken 与设备标识）给后台；题库脚本负责在页面与后台之间转发桥消息。扩展不修改直接访问 DeepSeek 官网时的响应头。

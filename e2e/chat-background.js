@@ -37,6 +37,7 @@ const SETTINGS = {
     chat: { providerId: 'p1', model: 'test-model', thinking: 'off', proxy: true, proxyOverride: 'proxy' },
   },
   chat: {
+    source: 'inline',
     floatingButton: true,
     displayMode: 'float',
     mode: 'chat',

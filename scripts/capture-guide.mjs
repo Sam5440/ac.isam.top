@@ -87,6 +87,19 @@ async function main() {
     deviceScaleFactor: 2,
     serviceWorkers: 'block',
   });
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem('ac-seen-version-v1', '99.99.99');
+    } catch {}
+    // 截图用：模拟扩展已连接，展示默认的 DeepSeek 对话界面（真实缺失/更新提示由 28 图单独拍）
+    window.addEventListener('message', (event) => {
+      if (event.source !== window || event.data?.ns !== 'ac-bridge' || event.data.type !== 'HELLO') return;
+      window.postMessage(
+        { ns: 'ac-bridge', v: 1, type: 'READY', payload: { version: '2.3.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'], platforms: [] } },
+        location.origin,
+      );
+    });
+  });
   const page = await context.newPage();
 
   const goto = async (route, waitMs = 900) => {
@@ -97,8 +110,6 @@ async function main() {
 
   if (process.env.GUIDE_ORIGIN_ONLY) return await captureOrigin(page, goto);
   if (process.env.GUIDE_DEEPSEEK_ONLY) {
-    await goto('/problems/atcoder/arc234_b');
-    await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
     return await captureDeepSeek(page);
   }
 
@@ -334,10 +345,26 @@ async function main() {
 }
 
 async function captureDeepSeek(page) {
-  const panel = page.getByRole('dialog', { name: 'AI 对话' });
-  await panel.getByRole('button', { name: 'DeepSeek', exact: true }).click();
-  await panel.getByRole('status').filter({ hasText: '请先安装浏览器扩展' }).waitFor();
-  await shot(page, '28-deepseek-install.png');
+  // 独立上下文：不注入模拟扩展，拍默认 DeepSeek 来源在未安装扩展时的安装 / 更新入口
+  const browser = page.context().browser();
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+  try {
+    const p = await context.newPage();
+    await p.addInitScript(() => {
+      try {
+        localStorage.setItem('ac-seen-version-v1', '99.99.99');
+      } catch {}
+    });
+    await p.goto(new URL('/problems/atcoder/arc234_b', BASE).href, { waitUntil: 'domcontentloaded' });
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(1000);
+    await p.getByRole('button', { name: 'AI 对话', exact: true }).click();
+    const panel = p.getByRole('dialog', { name: 'AI 对话' });
+    await panel.getByRole('status').filter({ hasText: '请先安装浏览器扩展' }).waitFor();
+    await shot(p, '28-deepseek-install.png');
+  } finally {
+    await context.close();
+  }
 }
 
 async function captureOrigin(page, goto) {

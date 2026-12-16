@@ -8,7 +8,7 @@
  *   所有构建的 Cookie SameSite 兼容均默认关闭，需用户在扩展弹窗确认后开启。
  */
 
-export const EXTENSION_VERSION = '2.2.0';
+export const EXTENSION_VERSION = '2.3.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;
@@ -22,6 +22,12 @@ export const ALLOWED_FETCH_REQUEST_HEADERS = new Set([
   'x-requested-with',
 ]);
 export const EXPOSED_RESPONSE_HEADERS = ['content-type', 'cf-mitigated', 'location'];
+
+/** DeepSeek 网页对话代理（独立于 OJ 白名单，不参与 OJ 请求 / Cookie 兼容 / 响应头修改）。 */
+export const DEEPSEEK_ORIGIN = 'https://chat.deepseek.com';
+export const DEEPSEEK_CLIENT_VERSION = '2.10.2';
+export const DEEPSEEK_ALLOWED_METHODS = new Set(['GET', 'POST']);
+export const DEEPSEEK_ALLOWED_HEADERS = new Set(['accept', 'content-type', 'x-ds-pow-response']);
 
 export const PLATFORM_SPECS = {
   atcoder: {
@@ -118,6 +124,21 @@ export function isAllowedOriginRequestUrl(url, customDomains = []) {
       if (d && (host === d || host.endsWith(`.${d}`))) return true;
     }
     return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 校验 DeepSeek 网页代理请求路径：只允许 chat.deepseek.com 的 /api/v0/ 接口，
+ * 禁止任意 URL、协议或主机，避免被当作通用代理滥用。
+ */
+export function isAllowedDeepSeekPath(path) {
+  if (typeof path !== 'string' || !path.startsWith('/api/v0/')) return false;
+  if (path.includes('\\') || /^\/\//.test(path) || path.includes('://')) return false;
+  try {
+    const url = new URL(path, DEEPSEEK_ORIGIN);
+    return url.origin === DEEPSEEK_ORIGIN && url.pathname.startsWith('/api/v0/');
   } catch {
     return false;
   }

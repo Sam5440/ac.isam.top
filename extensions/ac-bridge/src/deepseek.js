@@ -1,141 +1,380 @@
-import { isAllowedSiteUrl } from './config.js';
+/**
+ * DeepSeek 网页对话的扩展代理原语（独立于 OJ 平台白名单）。
+ *
+ * 职责仅限两件事（协议、PoW、SSE 解析、会话逻辑全部在网页端完成）：
+ *   1. 读取/缓存 chat.deepseek.com 的登录态（浏览器里 DeepSeek 的 userToken
+ *      存于 localStorage，扩展通过 content script / 标签页脚本获取；
+ *      同时可用 chrome.cookies 读取官网 Cookie 作为兜底）；
+ *   2. 代理转发白名单内的 /api/v0/ 请求，附带 Authorization、浏览器风格请求头
+ *      与官网 Cookie（credentials: 'include'），并把 SSE 流按节流快照推回网页。
+ *
+ * 绝不代理任意 URL，也不把 DeepSeek 加入 OJ 请求白名单 / Cookie 兼容 / 响应头规则。
+ */
 
-const ORIGIN = 'https://chat.deepseek.com';
-const PREFIX = 'ac-deepseek:';
-const UUID = '[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}';
-const sessionPattern = new RegExp(`^${UUID}$`, 'i');
-const chatPath = new RegExp(`^/a/chat/s/${UUID}$`, 'i');
-const states = new Set(['login', 'composer', 'attaching', 'manual', 'sent', 'linked', 'closed']);
-const deny = { ok: false };
-const incompatible = { ok: false, state: 'incompatible' };
-const conflict = { ok: false, state: 'conflict' };
-const pending = new Map();
+import {
+  DEEPSEEK_ALLOWED_HEADERS,
+  DEEPSEEK_ALLOWED_METHODS,
+  DEEPSEEK_CLIENT_VERSION,
+  DEEPSEEK_ORIGIN,
+  isAllowedDeepSeekPath,
+} from './config.js';
 
-export function supportsDeepSeekSplit() {
-  return typeof chrome.tabs.create === 'function' && Number.isInteger(chrome.tabs.SPLIT_VIEW_ID_NONE);
+const AUTH_KEY = 'acDeepSeekAuth';
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
+const MAX_COOKIE_BYTES = 8192;
+const STREAM_FLUSH_MS = 80;
+const COOKIE_RULE_ID = 9001;
+let lastCookieRuleValue = null;
+
+/** 从 userToken 原始存储值（JSON 包装或裸字符串）提取 token。 */
+export function parseDeepSeekToken(raw) {
+  if (raw == null) return '';
+  if (typeof raw === 'object') {
+    if (typeof raw.value === 'string') return raw.value.trim();
+    if (typeof raw.token === 'string') return raw.token.trim();
+    return '';
+  }
+  let text = String(raw).trim();
+  if (!text) return '';
+  try {
+    text = decodeURIComponent(text);
+  } catch {}
+  if (text.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(text);
+      const value = typeof parsed === 'string' ? parsed : parsed?.value ?? parsed?.token;
+      if (typeof value === 'string') return value.trim();
+    } catch {}
+  }
+  if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+    text = text.slice(1, -1).trim();
+  }
+  return text;
 }
 
-function inSplit(tab) {
-  return Number.isInteger(tab?.splitViewId) && tab.splitViewId >= 0;
+export function parseDeepSeekDeviceId(raw) {
+  const id = String(raw ?? '').trim();
+  return /^[a-zA-Z0-9-]{1,128}$/.test(id) ? id : '';
 }
 
-async function stillPaired({ ownerTab, childTab, splitViewId }) {
-  const [owner, child] = await Promise.all([chrome.tabs.get(ownerTab), chrome.tabs.get(childTab)]);
-  return inSplit(owner) && owner.windowId === child.windowId && owner.splitViewId === splitViewId && child.splitViewId === splitViewId;
+function normalizeAuth(token, deviceId) {
+  const cleanToken = parseDeepSeekToken(token);
+  if (!cleanToken || cleanToken.length > 4096) return null;
+  return { token: cleanToken, deviceId: parseDeepSeekDeviceId(deviceId) };
 }
 
-function notify(binding, fields) {
-  return chrome.tabs.sendMessage(binding.ownerTab, {
-    channel: 'ac-deepseek-site', session: binding.session, mode: 'split', ...fields,
-  }, { documentId: binding.ownerDoc });
-}
-
-async function detach(binding) {
-  if (binding.childDoc) {
-    await chrome.tabs.sendMessage(binding.childTab, { channel: 'ac-deepseek-close' },
-      { documentId: binding.childDoc }).catch(() => {});
+export async function readStoredDeepSeekAuth() {
+  try {
+    const stored = await chrome.storage.local.get(AUTH_KEY);
+    const raw = stored?.[AUTH_KEY];
+    if (!raw || typeof raw !== 'object') return null;
+    return normalizeAuth(raw.token, raw.deviceId);
+  } catch {
+    return null;
   }
 }
 
-function serialize(ownerTab, operation) {
-  const previous = pending.get(ownerTab) || Promise.resolve();
-  const task = previous.catch(() => {}).then(operation);
-  pending.set(ownerTab, task);
-  return task.finally(() => {
-    if (pending.get(ownerTab) === task) pending.delete(ownerTab);
-  });
+export async function writeStoredDeepSeekAuth(auth) {
+  const clean = normalizeAuth(auth?.token, auth?.deviceId);
+  if (!clean) return false;
+  try {
+    const previous = await readStoredDeepSeekAuth();
+    if (previous && previous.token === clean.token && previous.deviceId === clean.deviceId) return true;
+    await chrome.storage.local.set({ [AUTH_KEY]: { token: clean.token, deviceId: clean.deviceId, savedAt: Date.now() } });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-async function pairs() {
-  const entries = await chrome.storage.session.get(null);
-  return Object.entries(entries).filter(([key]) => key.startsWith(PREFIX)).map(([, item]) => item);
+export async function clearStoredDeepSeekAuth() {
+  try {
+    await chrome.storage.local.remove(AUTH_KEY);
+  } catch {}
 }
 
-export async function removeDeepSeekTab(tabId) {
-  for (const item of await pairs()) {
-    if (item.childTab !== tabId && item.ownerTab !== tabId) continue;
-    await serialize(item.ownerTab, async () => {
-      const key = PREFIX + item.ownerTab;
-      const binding = (await chrome.storage.session.get(key))[key];
-      if (!binding || binding.splitViewId !== item.splitViewId) return;
-      await chrome.storage.session.remove(key);
-      if (binding.session) await notify(binding, { type: 'status', state: 'closed' }).catch(() => {});
-      await detach(binding);
+/** 在 chat.deepseek.com 页面里执行的读取函数（必须自包含）。 */
+function readAuthInPage() {
+  try {
+    const raw = localStorage.getItem('userToken');
+    if (!raw) return null;
+    let token = raw;
+    try {
+      const parsed = JSON.parse(raw);
+      token = typeof parsed === 'string' ? parsed : parsed && parsed.value ? String(parsed.value) : '';
+    } catch {}
+    const deviceId = localStorage.getItem('deepseek-device-id:chat') || '';
+    return token ? { token: String(token), deviceId: String(deviceId) } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readAuthFromOpenTabs() {
+  if (!chrome.tabs?.query) return null;
+  let tabs = [];
+  try {
+    tabs = await chrome.tabs.query({ url: `${DEEPSEEK_ORIGIN}/*` });
+  } catch {
+    return null;
+  }
+  for (const tab of tabs.slice(0, 3)) {
+    if (!tab?.id) continue;
+    let found = null;
+    try {
+      found = await chrome.tabs.sendMessage(tab.id, { channel: 'ac-deepseek-auth-get' });
+    } catch {}
+    if (!found?.token && chrome.scripting?.executeScript) {
+      try {
+        const results = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readAuthInPage });
+        found = results?.[0]?.result || null;
+      } catch {}
+    }
+    const auth = normalizeAuth(found?.token, found?.deviceId);
+    if (auth) return auth;
+  }
+  return null;
+}
+
+async function readAuthFromCookies() {
+  if (!chrome.cookies?.getAll) return null;
+  let cookies = [];
+  try {
+    cookies = await chrome.cookies.getAll({ domain: 'chat.deepseek.com' });
+  } catch {
+    return null;
+  }
+  for (const cookie of cookies || []) {
+    if (!/token/i.test(String(cookie?.name || ''))) continue;
+    const auth = normalizeAuth(cookie.value, '');
+    if (auth) return auth;
+  }
+  return null;
+}
+
+/** 获取 DeepSeek 登录态：已缓存 → 打开的官网标签页 → 官网 Cookie。 */
+export async function getDeepSeekAuth({ force = false } = {}) {
+  if (!force) {
+    const cached = await readStoredDeepSeekAuth();
+    if (cached) return cached;
+  }
+  const fromTab = await readAuthFromOpenTabs();
+  if (fromTab) {
+    await writeStoredDeepSeekAuth(fromTab);
+    return fromTab;
+  }
+  const fromCookie = await readAuthFromCookies();
+  if (fromCookie) {
+    const cached = await readStoredDeepSeekAuth();
+    const merged = normalizeAuth(fromCookie.token, cached?.deviceId || '');
+    if (merged) {
+      await writeStoredDeepSeekAuth(merged);
+      return merged;
+    }
+  }
+  return null;
+}
+
+/**
+ * 读取官网 Cookie 并格式化为 Cookie 请求头。
+ * 扩展后台的 fetch 无法直接设置禁止的 Cookie 头，因此先通过会话级 DNR 规则
+ * 给发往 chat.deepseek.com 的扩展请求补上 Cookie（规则仅限扩展自身发起）。
+ */
+export async function readDeepSeekCookieHeader() {
+  if (!chrome.cookies?.getAll) return '';
+  const lists = [];
+  try {
+    lists.push(await chrome.cookies.getAll({ url: `${DEEPSEEK_ORIGIN}/` }));
+  } catch {}
+  try {
+    lists.push(await chrome.cookies.getAll({ domain: 'deepseek.com' }));
+  } catch {}
+  const seen = new Set();
+  const pairs = [];
+  for (const list of lists) {
+    for (const cookie of list || []) {
+      if (!cookie?.name) continue;
+      const key = `${cookie.name}|${cookie.domain || ''}|${cookie.path || ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      pairs.push(`${cookie.name}=${cookie.value ?? ''}`);
+    }
+  }
+  const header = pairs.join('; ');
+  return header.length <= MAX_COOKIE_BYTES ? header : header.slice(0, MAX_COOKIE_BYTES);
+}
+
+async function syncDeepSeekCookieRule(cookieHeader) {
+  if (!chrome.declarativeNetRequest?.updateSessionRules) return;
+  if (lastCookieRuleValue === cookieHeader) return;
+  try {
+    const addRules = cookieHeader
+      ? [{
+          id: COOKIE_RULE_ID,
+          priority: 2,
+          action: {
+            type: 'modifyHeaders',
+            requestHeaders: [{ header: 'cookie', operation: 'set', value: cookieHeader }],
+          },
+          condition: {
+            requestDomains: ['chat.deepseek.com'],
+            initiatorDomains: [chrome.runtime.id],
+            resourceTypes: ['xmlhttprequest', 'other'],
+          },
+        }]
+      : [];
+    await chrome.declarativeNetRequest.updateSessionRules({
+      removeRuleIds: [COOKIE_RULE_ID],
+      addRules,
     });
-  }
+    lastCookieRuleValue = cookieHeader;
+  } catch {}
 }
 
-function unlinked({ ownerTab, childTab, splitViewId }) {
-  return { ownerTab, childTab, splitViewId };
-}
-
-async function fromSite({ type, session, path }, sender) {
-  const ownerTab = sender.tab.id;
-  const key = PREFIX + ownerTab;
-  const previous = (await chrome.storage.session.get(key))[key];
-  if (type === 'close') {
-    if (previous?.session !== session || previous.ownerDoc !== sender.documentId) return deny;
-    await chrome.storage.session.set({ [key]: unlinked(previous) });
-    await detach(previous);
-    return { ok: true };
-  }
-  if (type !== 'open' || !sender.tab.active || typeof path !== 'string' || !(path === '/' || chatPath.test(path))) return deny;
-  if (!supportsDeepSeekSplit()) return incompatible;
-  const owner = await chrome.tabs.get(ownerTab);
-  let pair;
-  const reuse = inSplit(owner);
-  if (reuse) {
-    if (!previous || !await stillPaired(previous)) return conflict;
-    pair = unlinked(previous);
-  } else {
-    const child = await chrome.tabs.create({ windowId: owner.windowId, splitWithTabId: ownerTab, active: false, url: 'about:blank' });
-    const { splitViewId } = await chrome.tabs.get(ownerTab);
-    pair = { ownerTab, childTab: child.id, splitViewId };
-    if (!await stillPaired(pair)) {
-      await chrome.tabs.remove(child.id);
-      return incompatible;
+/** 处理 chat.deepseek.com 内容脚本上报的登录态。 */
+export async function handleDeepSeekAuthMessage(msg, sender) {
+  const origin = (() => {
+    try {
+      return new URL(sender?.url || sender?.tab?.url || '').origin;
+    } catch {
+      return '';
     }
-  }
-  if (previous) await detach(previous);
-  await chrome.storage.session.set({ [key]: { ...pair, ownerDoc: sender.documentId, session } });
-  const url = `${ORIGIN}${path}#ac-bridge=${session}`;
-  if (reuse) {
-    const result = await chrome.tabs.sendMessage(pair.childTab, { channel: 'ac-deepseek-reopen', url }, { frameId: 0 }).catch(() => null);
-    if (!result?.ok) {
-      await chrome.storage.session.set({ [key]: pair });
-      return conflict;
-    }
-  } else {
-    await chrome.tabs.update(pair.childTab, { url });
-  }
+  })();
+  if (origin !== DEEPSEEK_ORIGIN) return { ok: false };
+  const auth = normalizeAuth(msg?.token, msg?.deviceId);
+  if (!auth) return { ok: false };
+  await writeStoredDeepSeekAuth(auth);
   return { ok: true };
 }
 
-export async function handleDeepSeek(msg, sender) {
-  const { session, type, state, path } = msg;
-  const tabId = sender.tab?.id;
-  const doc = sender.documentId;
-  if (!doc || tabId == null || sender.frameId !== 0 || typeof session !== 'string' || !sessionPattern.test(session)) return deny;
-  if (isAllowedSiteUrl(sender.url)) return serialize(tabId, () => fromSite(msg, sender));
-  if (sender.origin !== ORIGIN || new URL(sender.url).origin !== ORIGIN) return deny;
-  const pair = (await pairs()).find((item) => item.childTab === tabId && item.session === session);
-  if (!pair) return deny;
-  return serialize(pair.ownerTab, async () => {
-    const key = PREFIX + pair.ownerTab;
-    const binding = (await chrome.storage.session.get(key))[key];
-    if (binding?.session !== session || binding.childTab !== tabId || !await stillPaired(binding)) return deny;
-    if (type === 'status' && state === 'ready') {
-      if (binding.childDoc) return deny;
-      const result = await notify(binding, { type, state });
-      if (!result?.ok) return deny;
-      await chrome.storage.session.set({ [key]: { ...binding, childDoc: doc } });
-      return { ok: true };
+function buildHeaders(auth, extra) {
+  const headers = {
+    authorization: `Bearer ${auth.token}`,
+    accept: '*/*',
+    origin: DEEPSEEK_ORIGIN,
+    referer: `${DEEPSEEK_ORIGIN}/`,
+    'x-client-bundle-id': 'com.deepseek.chat',
+    'x-client-platform': 'web',
+    'x-client-version': DEEPSEEK_CLIENT_VERSION,
+    'x-client-locale': 'zh_CN',
+    'x-client-timezone-offset': String(-new Date().getTimezoneOffset() * 60),
+    'x-device-id': auth.deviceId || '00000000-0000-4000-8000-000000000000',
+    'x-device-model': '',
+  };
+  if (extra && typeof extra === 'object') {
+    for (const [key, value] of Object.entries(extra)) {
+      const lower = String(key || '').toLowerCase();
+      if (!DEEPSEEK_ALLOWED_HEADERS.has(lower) || typeof value !== 'string') continue;
+      headers[lower] = value.slice(0, 16384);
     }
-    if (binding.childDoc !== doc) return deny;
-    if (type === 'status') {
-      if (!states.has(state) || (state === 'linked' && !chatPath.test(path))) return deny;
-      if (state === 'closed' || state === 'manual') await chrome.storage.session.set({ [key]: unlinked(binding) });
-    } else if (type !== 'request' && type !== 'verify') return deny;
-    return notify(binding, { type, state, path: state === 'linked' ? path : undefined });
-  });
+  }
+  return headers;
+}
+
+function exposeHeaders(res) {
+  const out = {};
+  for (const name of ['content-type']) {
+    const value = res.headers?.get?.(name);
+    if (value != null) out[name] = value;
+  }
+  return out;
+}
+
+/**
+ * 代理一次 DeepSeek 网页接口请求。
+ * @param {{path:string, method?:string, headers?:object, body?:string}} payload
+ * @param {{signal?:AbortSignal, sendChunk?:(text:string)=>Promise<void>|void}} opts
+ */
+export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}) {
+  const path = String(payload?.path || '');
+  if (!isAllowedDeepSeekPath(path)) {
+    return { ok: false, error: 'DeepSeek 请求路径不在白名单 /api/v0/ 内' };
+  }
+  const method = String(payload?.method || 'GET').toUpperCase();
+  if (!DEEPSEEK_ALLOWED_METHODS.has(method)) {
+    return { ok: false, error: `不支持的请求方法：${method}` };
+  }
+  const body = typeof payload?.body === 'string' ? payload.body : undefined;
+  if (body && body.length > MAX_BODY_BYTES) {
+    return { ok: false, error: 'DeepSeek 请求体过大' };
+  }
+
+  const auth = await getDeepSeekAuth();
+  if (!auth?.token) {
+    return {
+      ok: false,
+      needLogin: true,
+      error: '未获取到 DeepSeek 登录状态：请在浏览器打开并登录 https://chat.deepseek.com 后重试',
+    };
+  }
+
+  const url = new URL(path, DEEPSEEK_ORIGIN).href;
+  const headers = buildHeaders(auth, payload?.headers);
+  await syncDeepSeekCookieRule(await readDeepSeekCookieHeader());
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      body: method === 'POST' && body !== undefined ? body : undefined,
+      credentials: 'include',
+      redirect: 'follow',
+      signal,
+    });
+  } catch (err) {
+    if (signal?.aborted || err?.name === 'AbortError') return { ok: false, aborted: true, error: '已停止生成' };
+    return { ok: false, error: `DeepSeek 请求失败：${err?.message || err}` };
+  }
+
+  if (res.status === 401) {
+    await clearStoredDeepSeekAuth();
+    await syncDeepSeekCookieRule('');
+  }
+
+  const contentType = res.headers?.get?.('content-type') || '';
+  const exposed = exposeHeaders(res);
+
+  if (contentType.includes('event-stream') && res.body) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    let lastSentLength = 0;
+    let lastSentAt = 0;
+    const flush = async () => {
+      if (!sendChunk || text.length === lastSentLength) return;
+      lastSentLength = text.length;
+      lastSentAt = Date.now();
+      try {
+        await sendChunk(text);
+      } catch {}
+    };
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (signal?.aborted) {
+          try {
+            await reader.cancel();
+          } catch {}
+          return { ok: false, aborted: true, error: '已停止生成' };
+        }
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+        if (Date.now() - lastSentAt >= STREAM_FLUSH_MS) await flush();
+      }
+      text += decoder.decode();
+      await flush();
+    } catch (err) {
+      if (signal?.aborted || err?.name === 'AbortError') return { ok: false, aborted: true, error: '已停止生成' };
+      return { ok: false, error: `DeepSeek 流式读取中断：${err?.message || err}` };
+    }
+    return { ok: true, data: { status: res.status, headers: exposed, text } };
+  }
+
+  try {
+    const text = await res.text();
+    return { ok: true, data: { status: res.status, headers: exposed, text } };
+  } catch (err) {
+    if (signal?.aborted || err?.name === 'AbortError') return { ok: false, aborted: true, error: '已停止生成' };
+    return { ok: false, error: `DeepSeek 响应读取失败：${err?.message || err}` };
+  }
 }

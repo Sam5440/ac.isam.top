@@ -8,11 +8,28 @@
 import { AlertCircle, CheckCircle2, Trash2 } from 'lucide-react';
 
 import { useSettings } from '@/components/settings';
+import { useExtensionReady } from '@/components/useExtensionReady';
+import ExtensionActions from '@/components/origin/ExtensionActions';
 import { clearAllChats } from '@/lib/chat-store';
 import { chatClient } from '@/lib/chat-worker-client';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
+import { clearDeepSeekConversations } from '@/lib/deepseek-bridge';
+import { DEEPSEEK_MODELS } from '@/lib/deepseek-web.mjs';
+import { LATEST_EXTENSION_VERSION } from '@/lib/origin-bridge.mjs';
 import { toast } from '@/lib/toast';
 import { Group, Pad, Row, SegButtons, SmallButton, SwitchRow } from './controls';
+
+const DEEPSEEK_MODEL_OPTIONS = DEEPSEEK_MODELS.map((item) => ({
+  id: item.id,
+  label:
+    item.id === 'deepseek-chat'
+      ? '快速'
+      : item.id === 'deepseek-reasoner'
+        ? '深度思考'
+        : item.id === 'deepseek-search'
+          ? '联网搜索'
+          : '深度思考 + 搜索',
+}));
 
 export default function ChatSection() {
   const { settings, setSettings } = useSettings();
@@ -21,12 +38,18 @@ export default function ChatSection() {
   const patchChat = (p) =>
     setSettings((prev) => ({ ...prev, chat: { ...(prev.chat || {}), ...p } }));
 
+  const source = chat.source === 'inline' ? 'inline' : 'deepseek';
+  const isDeepSeek = source === 'deepseek';
+  const ext = useExtensionReady();
+  const deepseekReady = ext.status === 'ready';
   const cfg = resolveChatCfg(settings);
-  const ready = chatReady(cfg);
+  const ready = isDeepSeek ? deepseekReady : chatReady(cfg);
+  const deepseekLabel = DEEPSEEK_MODELS.find((item) => item.id === cfg.model)?.label || cfg.model;
 
   const clearAll = () => {
     if (!window.confirm('确定清空全部本机 AI 对话会话记录？此操作不可撤销。')) return;
     const n = clearAllChats();
+    clearDeepSeekConversations();
     // 同步清掉引擎内存态，否则已打开的对话面板会继续显示旧会话
     chatClient.reset();
     if (n) toast.success(`已清空 ${n} 个会话记录`);
@@ -37,7 +60,7 @@ export default function ChatSection() {
     <Group
       id="ai-chat"
       title="AI 对话"
-      desc="手机和电脑均以浮窗打开。站内对话使用自己的 API，模型与思考强度可在浮窗中调整。"
+      desc="手机和电脑均以浮窗打开。默认使用 DeepSeek 网页版（经浏览器扩展代理，无需 API Key），也可在下方改为站内 AI 使用自己的 API。"
     >
       <Pad>
         <div
@@ -53,13 +76,55 @@ export default function ChatSection() {
             <AlertCircle className="size-4 shrink-0" />
           )}
           <span className="min-w-0 flex-1 break-all">
-            {ready
-              ? `对话接口就绪：${cfg.baseUrl} · 模型 ${cfg.model}${cfg.proxy ? ' · 经本站转发' : ' · 浏览器直连'}`
-              : '尚未配置可用对话模型 —— 请在上方添加服务商并在「各功能使用的模型 → AI 对话」确认模型。'}
+            {isDeepSeek
+              ? deepseekReady
+                ? `DeepSeek 网页版就绪：经浏览器扩展代理请求 chat.deepseek.com${ext.version ? ` · 扩展 v${ext.version}` : ''} · 模型 ${deepseekLabel}`
+                : ext.status === 'checking'
+                  ? '正在检测浏览器扩展…'
+                  : ext.status === 'outdated'
+                    ? `需要更新浏览器扩展（已安装 ${ext.version ? `v${ext.version}` : '旧版本'}，需要 v${LATEST_EXTENSION_VERSION} 及以上）`
+                    : '未检测到浏览器扩展 —— DeepSeek 请求需要「AC 题库 · 原站内嵌与一键提交」扩展代理，安装并启用后刷新页面。'
+              : ready
+                ? `站内 AI 就绪：${cfg.baseUrl} · 模型 ${cfg.model}${cfg.proxy ? ' · 经本站转发' : ' · 浏览器直连'}`
+                : '尚未配置可用对话模型 —— 请在上方添加服务商并在「各功能使用的模型 → AI 对话」确认模型，或切回 DeepSeek 网页版。'}
           </span>
+          {isDeepSeek && ext.status !== 'ready' && ext.status !== 'checking' && (
+            <ExtensionActions size="sm" />
+          )}
         </div>
+        {isDeepSeek && deepseekReady && ext.diff?.hasUpdate && (
+          <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span className="min-w-0 flex-1">{ext.diff.detail}</span>
+            <ExtensionActions size="sm" />
+          </div>
+        )}
       </Pad>
 
+      <Row
+        label="默认对话来源"
+        hint="DeepSeek 使用网页版对话接口，由扩展代理请求并附带官网登录态与 Cookie，无需 API Key；站内 AI 使用上方配置的服务商与模型。浮窗顶部切换后会同步更新这里。"
+      >
+        <SegButtons
+          ariaLabel="默认对话来源"
+          value={source}
+          onChange={(v) => patchChat({ source: v })}
+          options={[
+            { id: 'deepseek', label: 'DeepSeek' },
+            { id: 'inline', label: '站内 AI' },
+          ]}
+        />
+      </Row>
+      <Row
+        label="DeepSeek 模型"
+        hint="深度思考会显示思考过程，联网搜索会触发网页搜索。浮窗内也可随时切换。"
+      >
+        <SegButtons
+          ariaLabel="DeepSeek 模型"
+          value={chat.deepseekModel || 'deepseek-chat'}
+          onChange={(v) => patchChat({ deepseekModel: v })}
+          options={DEEPSEEK_MODEL_OPTIONS}
+        />
+      </Row>
       <SwitchRow
         label="题目页 AI 悬浮按钮"
         hint="在题目页右下角显示 AI 对话入口。"
@@ -82,10 +147,12 @@ export default function ChatSection() {
       </Row>
       <Row
         label="当前对话模型"
-        hint="与上方「各功能使用的模型 → AI 对话」同步，不影响翻译与代码补全。"
+        hint={isDeepSeek
+          ? 'DeepSeek 网页版模型，与「DeepSeek 模型」同步，不影响翻译与代码补全。'
+          : '与上方「各功能使用的模型 → AI 对话」同步，不影响翻译与代码补全。'}
       >
         <span className="text-muted-foreground font-mono text-xs">
-          {ready ? cfg.model : '未配置'}
+          {isDeepSeek ? deepseekLabel : ready ? cfg.model : '未配置'}
         </span>
       </Row>
       <SwitchRow

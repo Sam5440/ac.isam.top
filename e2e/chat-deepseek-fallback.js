@@ -21,47 +21,56 @@ try {
   await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'AI 对话', exact: true });
   const button = (name) => panel.getByRole('button', { name, exact: true });
-  const status = (text) => panel.getByRole('status').filter({ hasText: text }).waitFor({ timeout: 5000 });
+  const status = (text) => panel.getByRole('status').filter({ hasText: text }).waitFor({ timeout: 6000 });
   const bridge = (type, payload) => page.evaluate(({ type, payload }) => {
     window.postMessage({ ns: 'ac-bridge', v: 1, type, payload }, location.origin);
   }, { type, payload });
-  await button('DeepSeek').click();
+
+  // 默认来源为 DeepSeek：未安装扩展时显示安装入口，不打开分屏或 iframe
+  await panel.getByRole('button', { name: 'DeepSeek', exact: true }).waitFor();
+  assert.equal(await panel.getByRole('button', { name: 'DeepSeek', exact: true }).getAttribute('aria-pressed'), 'true');
   await status('请先安装浏览器扩展');
   assert.deepEqual(navigations, []);
   assert.equal(await panel.locator('iframe').count(), 0);
   await panel.locator('[data-ext-store-link]').waitFor();
   await panel.locator('[data-ext-download-link]').waitFor();
-  assert.equal(await panel.locator('a[href*="chat.deepseek.com"]').count(), 0);
-  await bridge('READY', { version: '99.0.0', caps: ['DEEPSEEK_TXT'] });
+  assert.equal(await panel.getByText('也可以点顶部「站内 AI」使用自己的 API 服务商。').count(), 1);
+
+  // 旧扩展（没有 DEEPSEEK_API 能力）提示更新并给出变更与版本对比
+  await bridge('READY', { version: '2.2.0', caps: ['frame', 'fetch', 'DEEPSEEK_TXT', 'DEEPSEEK_SPLIT'] });
   await status('请更新浏览器扩展');
-  assert.equal(await panel.locator('[data-ac-deepseek-popup],[data-ac-deepseek-split]').count(), 0);
-  await bridge('READY', { caps: ['DEEPSEEK_TXT', 'DEEPSEEK_SPLIT_UNAVAILABLE'] });
-  await status('当前浏览器不支持扩展分屏');
-  await bridge('READY', { caps: ['DEEPSEEK_TXT', 'DEEPSEEK_SPLIT'] });
-  await status('扩展已连接');
-  const launch = button('打开 DeepSeek 分屏');
-  const session = await launch.getAttribute('data-ac-deepseek-split');
-  await launch.click();
-  await bridge('DEEPSEEK_STATUS', { session, mode: 'split', state: 'conflict' });
-  await status('当前分屏已被占用');
-  await page.clock.install();
-  const retry = button('重新关联');
-  const next = await retry.getAttribute('data-ac-deepseek-split');
-  assert.notEqual(session, next);
-  await retry.click();
-  await status('正在打开 DeepSeek 分屏');
-  await page.clock.fastForward(11000);
-  await status('DeepSeek 分屏尚未响应');
-  await bridge('DEEPSEEK_STATUS', { session: next, mode: 'split', state: 'login' });
-  await status('请在分屏中登录 DeepSeek');
-  await bridge('DEEPSEEK_STATUS', { session: next, mode: 'split', state: 'composer' });
-  await status('已关联 DeepSeek 分屏');
-  assert.equal(await panel.evaluate((element) => element.scrollWidth - element.clientWidth), 0);
+  const gateText = await panel.getByRole('status').locator('..').innerText();
+  assert.match(gateText, /已安装 v2\.2\.0/);
+  assert.match(gateText, /v2\.3\.0/);
+  await panel.locator('[data-ext-download-link]').waitFor();
+
+  // 新版扩展就绪后进入与站内 AI 一致的对话界面
+  await bridge('READY', { version: '2.3.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'] });
+  await panel.getByPlaceholder('向 DeepSeek 提问…').waitFor();
+  assert.equal(await panel.locator('[data-ext-store-link]').count(), 0);
+  assert.equal(await button('发送').count(), 1);
+  const modelButton = panel.getByRole('button', { name: '选择模型' });
+  assert.match(await modelButton.innerText(), /DeepSeek 快速模式/);
+  assert.equal(await panel.locator('a[href="https://chat.deepseek.com/"]').count(), 1);
+  assert.equal(await panel.getByRole('button', { name: '思考强度', exact: true }).count(), 0);
+  assert.equal(await panel.getByText('经扩展代理', { exact: true }).count(), 1);
   assert.equal(await panel.locator('iframe').count(), 0);
-  assert.equal(await button('下载 TXT').count(), 0);
+  assert.equal(await panel.evaluate((element) => element.scrollWidth - element.clientWidth), 0);
+
+  // 切到站内 AI（未配置服务商）与切回 DeepSeek
+  await button('站内 AI').click();
+  await panel.getByPlaceholder('向 AI 提问…').waitFor();
+  assert.equal(await panel.getByLabel('向 AI 提问').isDisabled(), true);
+  await panel.getByRole('button', { name: 'DeepSeek 网页', exact: true }).click();
+  await panel.getByPlaceholder('向 DeepSeek 提问…').waitFor();
+  assert.equal(await panel.getByLabel('向 AI 提问').isDisabled(), false);
+
+  // 切换来源会写回设置（默认来源可在设置页调整）
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('stmt-settings-v1')));
+  assert.equal(stored.chat.source, 'deepseek');
   assert.equal(context.pages().length, 1);
   assert.deepEqual(navigations, []);
-  console.log('DeepSeek 320px 无扩展提示、旧扩展、浏览器不兼容、分屏占用、超时恢复及无弹窗通过');
+  console.log('DeepSeek 320px 默认来源、无扩展提示、旧扩展更新、就绪界面与站内切换通过');
 } finally {
   await browser.close();
 }

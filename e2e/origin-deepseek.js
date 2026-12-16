@@ -2,127 +2,211 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
+const base = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const extension = path.resolve(process.env.EXT_DIR || 'extensions/ac-bridge');
 const context = await chromium.launchPersistentContext('', {
-  channel: 'chromium', headless: true,
+  channel: 'chromium',
+  headless: true,
   args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
 });
-const session = crypto.randomUUID();
-const chat = `/a/chat/s/${crypto.randomUUID()}`;
-const site = 'https://ac.yslsy.top';
-const deepseek = 'https://chat.deepseek.com';
-const sample = `<div><textarea id="chat-input"></textarea><input type="file" accept=".txt"><button aria-label="发送">发送</button></div>
-<script>
-  const file = document.querySelector('input');
-  const send = document.querySelector('button');
-  const text = document.querySelector('textarea');
-  window.sends = 0;
-  window.uploads = [];
-  file.onchange = async () => {
-    send.disabled = true;
-    const label = document.createElement('span');
-    label.textContent = file.files[0].name;
-    send.parentElement.append(label);
-    uploads.push(await file.files[0].text());
-    file.value = '';
-    setTimeout(() => send.disabled = false, 250);
-  };
-  send.onclick = () => {
-    window.sends++;
-    text.value = '';
-    history.replaceState(null, '', '${chat}');
-  };
-</script>`;
+context.setDefaultTimeout(8000);
+
+const origin = 'https://chat.deepseek.com';
+const challenge = {
+  algorithm: 'DeepSeekHashV1',
+  // H("abc123_1700000000_0")（修改版 Keccak-256），难度 1 时答案为 0
+  challenge: 'f93426a6aff4a3905caaba5eac6f475ff24d0dd28d39c57501ed6c39a7216ce7',
+  salt: 'abc123',
+  signature: 'sig-test',
+  difficulty: 1,
+  expire_at: 1700000000,
+  target_path: '/api/v0/chat/completion',
+};
+const sse = [
+  `event: ready\ndata: ${JSON.stringify({ request_message_id: 10, response_message_id: 11, model_type: 'default' })}\n\n`,
+  `data: ${JSON.stringify({ v: { response: { message_id: 11, parent_id: 10, role: 'ASSISTANT', status: 'WIP', fragments: [{ id: 1, type: 'THINK', content: '思考片段' }] } } })}\n\n`,
+  `data: ${JSON.stringify({ p: 'response/fragments', o: 'APPEND', v: [{ id: 2, type: 'RESPONSE', content: '扩展代理回答' }] })}\n\n`,
+  `event: title\ndata: ${JSON.stringify({ content: '代理测试' })}\n\n`,
+  `data: ${JSON.stringify({ p: 'response/status', o: 'SET', v: 'FINISHED' })}\n\n`,
+  `event: close\ndata: ${JSON.stringify({ click_behavior: 'none', auto_resume: false })}\n\n`,
+].join('');
+const seen = [];
+let slowPending = null;
+
 try {
-  context.setDefaultTimeout(6000);
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin === site) return route.fulfill({
-      contentType: 'text/html; charset=utf-8',
-      headers: { 'Cross-Origin-Opener-Policy': 'same-origin' },
-      body: `<button data-ac-deepseek-split="${session}">打开</button><script>
-      window.log = [];
-      window.listener = ({ data }) => {
-        if (data.ns !== 'ac-bridge') return;
-        log.push(data);
-        if (data.type === 'DEEPSEEK_REQUEST') {
-          window.postMessage({ ...data, type:'DEEPSEEK_CONTEXT', payload:{ session:data.payload.session, text:'样例上下文', label:'测试 A' } }, location.origin);
-        }
-      };
-      window.addEventListener('message', listener);
-      </script>`,
-    });
-    if (url.origin === deepseek) return route.fulfill({ headers: { 'Content-Security-Policy': "frame-ancestors 'none'" }, contentType: 'text/html; charset=utf-8', body: sample });
-    return route.abort();
+  await context.route(`${origin}/**`, async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.resourceType() === 'document') {
+      return route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: `<html><body>DeepSeek mock<script>
+          localStorage.setItem('deepseek-device-id:chat', 'device-e2e');
+          localStorage.setItem('userToken', ${JSON.stringify(JSON.stringify({ value: 'e2e-token' }))});
+          document.cookie = 'ds_session_id=e2e-session; path=/';
+        </script></body></html>`,
+      });
+    }
+    const entry = {
+      path: url.pathname,
+      method: request.method(),
+      headers: request.headers(),
+      body: request.postData() ? JSON.parse(request.postData()) : null,
+    };
+    seen.push(entry);
+    if (url.pathname === '/api/v0/chat/create_pow_challenge') {
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ code: 0, data: { biz_code: 0, biz_data: { challenge } } }) });
+    }
+    if (url.pathname === '/api/v0/chat/completion') {
+      if (entry.body?.prompt === '停止我') {
+        slowPending = entry;
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        return route.fulfill({ contentType: 'application/json', body: '{"code":0}' }).catch(() => {});
+      }
+      return route.fulfill({ contentType: 'text/event-stream; charset=utf-8', body: sse });
+    }
+    if (url.pathname === '/api/v0/users/current') {
+      return route.fulfill({ status: 401, contentType: 'application/json', body: '{"code":401}' });
+    }
+    return route.fulfill({ contentType: 'application/json', body: '{"code":0,"data":{"biz_code":0,"biz_data":{}}}' });
   });
-  const parent = context.pages()[0];
-  await parent.goto(site);
-  await parent.waitForFunction(() => log.some(({ payload }) => payload.caps?.includes('DEEPSEEK_TXT') && payload.caps.includes('DEEPSEEK_SPLIT')));
-  const worker = context.serviceWorkers()[0];
-  await parent.evaluate(() => document.querySelector('button').click());
-  assert.equal(context.pages().length, 1);
-  const opened = context.waitForEvent('page');
-  await parent.locator('button').click();
-  const target = await opened;
-  for (const mode of ['cancel', 'switch', 'close']) {
-    const key = mode === 'cancel' ? session : crypto.randomUUID();
-    if (key !== session) {
-      await parent.bringToFront();
-      await parent.locator('button').evaluate((button, key) => button.dataset.acDeepseekSplit = key, key);
-      await parent.locator('button').click();
-    }
-    await target.waitForURL(`${deepseek}/#ac-bridge=${key}`);
-    await parent.waitForFunction((key) => log.some(({payload}) => payload.session === key && payload.mode === 'split' && payload.state === 'ready'), key);
-    const tabs = await worker.evaluate(async () => (await chrome.tabs.query({})).map(({ windowId, splitViewId }) => ({ windowId, splitViewId })));
-    assert.equal(tabs.length, 2);
-    assert.ok(tabs[0].splitViewId >= 0);
-    assert.deepEqual(tabs[0], tabs[1]);
-    await target.bringToFront();
-    const input = target.locator('textarea');
-    const bar = target.locator('[data-ac-deepseek-bar]');
-    const confirm = target.locator('[data-ac-deepseek-bar][data-state="confirm"]');
-    await bar.waitFor();
-    await input.fill('我的问题');
-    await target.evaluate(() => document.querySelector('textarea').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
-    await target.locator('[data-ac-deepseek-send]').evaluate((button) => button.click());
-    assert.equal(await bar.getAttribute('data-state'), 'idle');
-    assert.equal(await target.locator('dialog').count(), 0);
-    if (mode === 'close') {
-      await target.close();
-      await parent.waitForFunction((key) => log.some(({payload}) => payload.session === key && payload.state === 'closed'), key);
-      break;
-    }
-    await target.getByText('发送', { exact: true }).click();
-    await confirm.waitFor();
-    await target.locator('[data-ac-deepseek-cancel]').click();
-    await target.locator('[data-ac-deepseek-bar][data-state="idle"]').waitFor();
-    assert.equal(await target.evaluate(() => sends), 0);
-    assert.deepEqual(await target.evaluate(() => uploads), []);
-    await input.press('Enter');
-    await confirm.getByText('附加并发送').click();
-    await parent.waitForFunction(([key, chat]) => log.some(({payload}) => payload.session === key && payload.state === 'linked' && payload.path === chat), [key, chat]);
-    assert.deepEqual(await target.evaluate(() => uploads), ['样例上下文']);
-    assert.equal(await target.evaluate(() => sends), 1);
-    await input.fill('切换对话测试');
-    await input.press('Enter');
-    await confirm.waitFor();
-    if (mode === 'cancel') {
-      await parent.evaluate((session) => window.postMessage({ ns: 'ac-bridge', v:1, type:'DEEPSEEK_CLOSE', payload:{session} }, location.origin), key);
-      await bar.waitFor({ state: 'detached' });
-    } else {
-      await target.evaluate(() => history.pushState(null, '', '/'));
-      await target.getByText('附加并发送').click();
-      await target.getByRole('alert').waitFor();
-      await target.getByRole('button', { name: '关闭提示' }).click();
-    }
-    assert.equal(await target.evaluate(() => sends), 1);
-    assert.deepEqual(await target.evaluate(() => uploads), ['样例上下文']);
-    await input.fill('普通发送');
-    await target.getByText('发送', { exact: true }).click();
-    assert.equal(await target.evaluate(() => sends), 2);
-    assert.deepEqual(await target.evaluate(() => uploads), ['样例上下文']);
+
+  // 打开已登录的官网标签页，让 content-deepseek.js 把 userToken / deviceId 同步给扩展
+  const deepseekPage = await context.newPage();
+  await deepseekPage.goto(`${origin}/`, { waitUntil: 'load' });
+  await deepseekPage.waitForTimeout(400);
+
+  const page = context.pages().find((item) => item !== deepseekPage) || (await context.newPage());
+  await page.goto(`${base}/guide`, { waitUntil: 'domcontentloaded' });
+  const ready = await page.evaluate(() => new Promise((resolve) => {
+    const fn = (event) => {
+      if (event.data?.ns !== 'ac-bridge' || event.data.type !== 'READY') return;
+      window.removeEventListener('message', fn);
+      resolve(event.data.payload);
+    };
+    window.addEventListener('message', fn);
+    window.postMessage({ ns: 'ac-bridge', v: 1, type: 'HELLO', payload: {} }, location.origin);
+    setTimeout(() => resolve(null), 3000);
+  }));
+  assert.ok(ready, '扩展应回报 READY');
+  assert.ok(ready.caps.includes('DEEPSEEK_API'), '新扩展应声明 DEEPSEEK_API 能力');
+  assert.equal(ready.caps.includes('DEEPSEEK_TXT'), false);
+  assert.equal(ready.caps.includes('DEEPSEEK_SPLIT'), false);
+
+  // 后台应注册 chat.deepseek.com 的 Origin/Referer 规则（浏览器 fetch 不允许手动设置 Referer）
+  const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
+  let deepseekRule = null;
+  for (let i = 0; i < 20 && !deepseekRule; i += 1) {
+    const rules = await worker.evaluate(async () => chrome.declarativeNetRequest.getDynamicRules());
+    deepseekRule = rules.find((rule) => rule.condition?.requestDomains?.includes('chat.deepseek.com')) || null;
+    if (!deepseekRule) await page.waitForTimeout(100);
   }
-  console.log('DeepSeek 同窗分屏、真实点击、行内确认、取消、自动 TXT、发送、书签、解绑、切换和关闭通过');
+  assert.ok(deepseekRule, '应存在 chat.deepseek.com 的动态请求头规则');
+  assert.ok(deepseekRule.action.requestHeaders.some((item) => item.header === 'referer' && item.value === `${origin}/`));
+  assert.deepEqual(deepseekRule.condition.initiatorDomains, [ready.extensionId || deepseekRule.condition.initiatorDomains[0]]);
+
+  // 直接在页面里走桥消息，验证扩展原语：PoW、会话、SSE 流式推送与请求头
+  const call = (payload) => page.evaluate(({ payload, origin: apiOrigin }) => new Promise((resolve) => {
+    const id = `e2e-${Math.random().toString(36).slice(2)}`;
+    const chunks = [];
+    const fn = (event) => {
+      if (event.data?.ns !== 'ac-bridge') return;
+      if (event.data.type === 'DEEPSEEK_CHUNK' && event.data.payload?.id === id) {
+        chunks.push(event.data.payload.text);
+        return;
+      }
+      if (event.data.type !== 'RESPONSE' || event.data.id !== id) return;
+      window.removeEventListener('message', fn);
+      resolve({ response: event.data.payload, chunks });
+    };
+    window.addEventListener('message', fn);
+    window.postMessage(
+      { ns: 'ac-bridge', v: 1, type: 'DEEPSEEK_API', id, payload: { ...payload, id, headers: payload.headers || {} } },
+      apiOrigin,
+    );
+    setTimeout(() => resolve({ timeout: true, chunks }), 8000);
+  }), { payload, origin: new URL(base).origin });
+
+  const powRes = await call({
+    path: '/api/v0/chat/create_pow_challenge',
+    method: 'POST',
+    body: JSON.stringify({ target_path: '/api/v0/chat/completion' }),
+    headers: { 'content-type': 'application/json', authorization: 'Bearer forged', cookie: 'evil=1' },
+  });
+  assert.equal(powRes.response?.ok, true);
+  assert.equal(powRes.chunks.length, 0);
+  const powCall = seen.find((item) => item.path === '/api/v0/chat/create_pow_challenge');
+  assert.equal(powCall.headers.authorization, 'Bearer e2e-token');
+  assert.equal(powCall.headers['x-client-version'], '2.10.2');
+  assert.equal(powCall.headers['x-device-id'], 'device-e2e');
+  assert.equal(powCall.headers.origin, origin);
+  assert.deepEqual(powCall.body, { target_path: '/api/v0/chat/completion' });
+
+  const sessionRes = await call({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
+  assert.equal(sessionRes.response?.ok, true);
+
+  const streamRes = await call({
+    path: '/api/v0/chat/completion',
+    method: 'POST',
+    body: JSON.stringify({ prompt: '你好', chat_session_id: 's1', parent_message_id: null, thinking_enabled: true, search_enabled: false }),
+    headers: { 'content-type': 'application/json', 'x-ds-pow-response': 'cG93' },
+  });
+  assert.equal(streamRes.response?.ok, true);
+  assert.equal(streamRes.response.data.headers['content-type'].includes('event-stream'), true);
+  assert.equal(streamRes.response.data.text, sse);
+  assert.ok(streamRes.chunks.length >= 1, '流式回复应通过 DEEPSEEK_CHUNK 推送累计文本');
+  assert.equal(streamRes.chunks.at(-1), sse);
+  const streamCall = seen.find((item) => item.path === '/api/v0/chat/completion');
+  assert.equal(streamCall.headers['x-ds-pow-response'], 'cG93');
+  assert.equal(streamCall.headers['x-client-bundle-id'], 'com.deepseek.chat');
+  assert.equal(streamCall.body.thinking_enabled, true);
+
+  // 停止生成：上游挂起时发送 DEEPSEEK_ABORT，代理应立即返回中止结果
+  const aborted = await page.evaluate(({ origin: apiOrigin }) => new Promise((resolve) => {
+    const id = 'abort-e2e';
+    const started = Date.now();
+    const fn = (event) => {
+      if (event.data?.ns !== 'ac-bridge' || event.data.type !== 'RESPONSE' || event.data.id !== id) return;
+      window.removeEventListener('message', fn);
+      resolve({ payload: event.data.payload, elapsed: Date.now() - started });
+    };
+    window.addEventListener('message', fn);
+    window.postMessage(
+      { ns: 'ac-bridge', v: 1, type: 'DEEPSEEK_API', id, payload: { id, path: '/api/v0/chat/completion', method: 'POST', body: JSON.stringify({ prompt: '停止我' }), headers: { 'content-type': 'application/json' } } },
+      apiOrigin,
+    );
+    setTimeout(() => {
+      window.postMessage({ ns: 'ac-bridge', v: 1, type: 'DEEPSEEK_ABORT', payload: { id } }, apiOrigin);
+    }, 120);
+    setTimeout(() => resolve({ timeout: true }), 4000);
+  }), { origin: new URL(base).origin });
+  assert.equal(aborted.timeout, undefined, '中止后应尽快返回');
+  assert.equal(aborted.payload?.ok, false);
+  assert.ok(aborted.payload?.aborted || /停止/.test(aborted.payload?.error || ''));
+  assert.ok(aborted.elapsed < 3000, '中止应立即生效而不是等待上游结束');
+  assert.ok(slowPending, '挂起请求应已到达扩展代理');
+
+  // 白名单与参数校验
+  const rejected = await call({ path: 'https://evil.example/api/v0/x', method: 'GET' });
+  assert.equal(rejected.response?.ok, false);
+  assert.match(rejected.response.error, /白名单/);
+  const badMethod = await call({ path: '/api/v0/chat/completion', method: 'DELETE' });
+  assert.equal(badMethod.response?.ok, false);
+
+  // 关闭官网标签页后触发 401：缓存登录态被清除，后续请求需要重新登录
+  await deepseekPage.close();
+  const unauthorized = await call({ path: '/api/v0/users/current', method: 'GET' });
+  assert.equal(unauthorized.response?.ok, true);
+  assert.equal(unauthorized.response.data.status, 401);
+  const afterLogout = await call({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
+  assert.equal(afterLogout.response?.ok, false);
+  assert.equal(afterLogout.response?.needLogin, true);
+  assert.match(afterLogout.response.error, /chat\.deepseek\.com/);
+
+  // 不应打开任何新窗口或 iframe；扩展代理完全不依赖 DeepSeek 原生分屏
+  assert.equal(await page.locator('iframe').count(), 0);
+
+  console.log('DeepSeek 扩展代理：登录态同步、PoW/请求头、SSE 流式推送、停止生成、白名单与 401 清理通过');
 } finally {
   await context.close();
 }
