@@ -7,7 +7,7 @@
  *   生成符合 Microsoft Edge Add-ons 商店审核规范的生产包至
  *   `dist/edge-store/ac-bridge-edge-store-v<version>.zip`（同时生成 `logo-300x300.png`、`promo-440x280.png`）：
  *   1) 移除 localhost / 127.0.0.1 权限与规则；
- *   2) 将 `src/config.js` 的 `STORE_BUILD` 置为 `true`（Cookie 兼容默认关闭，须由用户在扩展弹窗确认开启）；
+ *   2) 将 `src/config.js` 的 `STORE_BUILD` 置为 `true`（与开发版一致，默认开启 OJ Cookie 兼容、DeepSeek Cookie 读取及后台静默同步）；
  *   3) 运行 MV3 商店合规扫描（禁 eval / new Function / 远程 script / localhost 残留）；
  *   4) 把同一份商店包同步到网站手动下载入口 `public/downloads/ac-bridge-extension.zip`，
  *      使网页上的「手动下载扩展包」始终与 `LATEST_EXTENSION_VERSION` 一致。
@@ -237,8 +237,12 @@ export function auditStoreDirectory(dir) {
   if (!/export const STORE_BUILD = true;/.test(cfgRaw)) {
     throw new Error('商店包 src/config.js 的 STORE_BUILD 必须为 true');
   }
-  if (!/cookieCompat:\s*false/.test(cfgRaw)) {
-    throw new Error('商店包 Cookie SameSite 兼容必须默认关闭');
+  if (
+    !/cookieCompat:\s*true/.test(cfgRaw) ||
+    !/deepseekCookieSync:\s*true/.test(cfgRaw) ||
+    !/deepseekBgTab:\s*true/.test(cfgRaw)
+  ) {
+    throw new Error('商店包默认配置必须开启 Cookie 兼容、DeepSeek Cookie 读取与后台静默同步');
   }
 
   const walk = (d) => {
@@ -304,7 +308,7 @@ function packStoreBundle() {
   }
   fs.writeFileSync(rulesPath, `${JSON.stringify(rules, null, 2)}\n`);
 
-  // 3. 切换 src/config.js 为商店模式（STORE_BUILD = true，Cookie 兼容默认关闭需手动开启）
+  // 3. 切换 src/config.js 为商店模式（STORE_BUILD = true，默认开启全站 Cookie 兼容与 DeepSeek 后台同步）
   const configPath = path.join(stageDir, 'src', 'config.js');
   const cfgSrc = fs.readFileSync(configPath, 'utf8');
   const patchedCfg = cfgSrc.replace(/export const STORE_BUILD = false;/, 'export const STORE_BUILD = true;');

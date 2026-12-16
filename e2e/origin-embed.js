@@ -182,6 +182,7 @@ async function testWithRealExtension() {
       viewport: { width: 1440, height: 900 },
     });
 
+    await context.route('https://chat.deepseek.com/**', (route) => route.abort());
     const page = await context.newPage();
 
     // 拦截原站子帧用于离线可复现的填码/切页/桥通信验证
@@ -216,6 +217,7 @@ async function testWithRealExtension() {
     );
     const panelText = await panel.textContent();
     assert.ok(panelText.includes(`扩展已连接 v${LATEST_EXTENSION_VERSION}`));
+    await panel.getByRole('button', { name: '同步登录态' }).waitFor({ state: 'visible', timeout: 5000 });
     await assertInstallActions(panel);
     assert.equal(await panel.locator('[data-ext-update-banner="true"]').count(), 0, '最新版扩展不应显示更新提示');
 

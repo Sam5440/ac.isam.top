@@ -13,20 +13,30 @@
   const dsClearBtn = document.getElementById('dsClearBtn');
   const statusEl = document.getElementById('status');
 
+  let lastSettings = null;
+
   function setStatus(text) {
     statusEl.textContent = text;
   }
 
-  function renderDeepSeek(deepseek) {
+  function renderDeepSeek(deepseek, settings = lastSettings) {
     const loggedIn = Boolean(deepseek?.loggedIn);
+    const cookieSyncOn = settings?.deepseekCookieSync !== false;
+    const bgTabOn = settings?.deepseekBgTab !== false;
     dsStateEl.textContent = loggedIn ? '已同步登录态' : '未同步登录态';
     dsStateEl.className = loggedIn ? 'pill ok' : 'pill';
     dsClearBtn.hidden = !loggedIn;
+    const modeParts = [
+      cookieSyncOn ? 'Cookie 读取已默认开启' : 'Cookie 读取已关闭',
+      bgTabOn ? '后台静默打开已默认开启' : '后台静默打开已关闭',
+    ];
     if (loggedIn) {
       const time = deepseek?.savedAt ? `（${new Date(deepseek.savedAt).toLocaleString('zh-CN')}）` : '';
-      dsHintEl.textContent = `已缓存官网登录态${time}，仅代理由 ac.yslsy.top 发起的 chat.deepseek.com/api/v0/ 请求，不保存对话正文。`;
+      dsHintEl.textContent = `已缓存官网登录态${time}（${modeParts.join('、')}）。仅代理由 ac.yslsy.top 发起的 chat.deepseek.com/api/v0/ 请求，不保存对话正文。`;
+    } else if (bgTabOn) {
+      dsHintEl.textContent = `尚未缓存登录态（${modeParts.join('、')}）。发送消息或点下方同步时，扩展会在后台静默打开并关闭一次 chat.deepseek.com 读取本机登录态；若未登录请先打开官网。`;
     } else {
-      dsHintEl.textContent = '尚未缓存登录态。发送消息或点下方同步时，扩展会在后台静默打开并关闭一次 chat.deepseek.com 以读取本机登录态；若未登录请先打开官网。';
+      dsHintEl.textContent = `尚未缓存登录态（${modeParts.join('、')}）。后台静默打开已关闭，请先在浏览器打开或登录官网后再点同步。`;
     }
   }
 
@@ -53,8 +63,9 @@
   chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'GET_STATE' }, (res) => {
     if (!res?.ok) return setStatus('无法读取设置，请重新打开扩展。');
     verEl.textContent = `v${res.version}`;
+    lastSettings = res.settings || null;
     showPreference(res.settings?.cookieCompat);
-    renderDeepSeek(res.deepseek);
+    renderDeepSeek(res.deepseek, lastSettings);
     platformsEl.innerHTML = '';
     for (const p of res.platforms || []) {
       if (res.settings?.cookiePlatforms?.[p.id] === false) continue;
@@ -76,7 +87,10 @@
       { channel: 'ac-bridge-ui', type: 'SAVE_SETTINGS', patch: { cookieCompat: enabled } },
       (res) => {
         allow.disabled = disable.disabled = later.disabled = false;
-        if (res?.settings) showPreference(res.settings.cookieCompat);
+        if (res?.settings) {
+          lastSettings = res.settings;
+          showPreference(res.settings.cookieCompat);
+        }
         if (!res?.ok) return setStatus(res?.error || '保存失败，请重新检查设置');
         if (enabled) window.close();
         else setStatus('已停止后续同步');

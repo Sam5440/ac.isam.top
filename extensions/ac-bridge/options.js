@@ -10,6 +10,8 @@
   const dsStatusBadgeEl = document.getElementById('dsStatusBadge');
   const dsSyncBtn = document.getElementById('dsSyncBtn');
   const dsClearBtn = document.getElementById('dsClearBtn');
+  const dsCookieEl = document.getElementById('deepseekCookieSync');
+  const dsBgTabEl = document.getElementById('deepseekBgTab');
   const dsMsgEl = document.getElementById('dsMsg');
 
   let platformIds = [];
@@ -31,6 +33,8 @@
 
   function render(state) {
     globalCookieEl.checked = Boolean(state.settings?.cookieCompat);
+    if (dsCookieEl) dsCookieEl.checked = state.settings?.deepseekCookieSync !== false;
+    if (dsBgTabEl) dsBgTabEl.checked = state.settings?.deepseekBgTab !== false;
     customEl.value = (state.settings?.customDomains || []).join('\n');
     renderDeepSeek(state.deepseek);
     listEl.innerHTML = '';
@@ -94,6 +98,8 @@
         patch: {
           cookieCompat: globalCookieEl.checked,
           cookiePlatforms,
+          deepseekCookieSync: dsCookieEl ? dsCookieEl.checked : true,
+          deepseekBgTab: dsBgTabEl ? dsBgTabEl.checked : true,
           customDomains,
         },
       },
@@ -109,6 +115,29 @@
       msgEl.textContent = res?.ok ? `同步完成，更新 ${res.updated ?? 0} 条会话 Cookie` : res?.error || '同步失败';
     });
   });
+
+  const saveDeepSeekToggles = () => {
+    dsMsgEl.textContent = '正在保存 DeepSeek 同步设置…';
+    chrome.runtime.sendMessage(
+      {
+        channel: 'ac-bridge-ui',
+        type: 'SAVE_SETTINGS',
+        patch: {
+          deepseekCookieSync: dsCookieEl ? dsCookieEl.checked : true,
+          deepseekBgTab: dsBgTabEl ? dsBgTabEl.checked : true,
+        },
+      },
+      (res) => {
+        if (res?.settings) {
+          if (dsCookieEl) dsCookieEl.checked = res.settings.deepseekCookieSync !== false;
+          if (dsBgTabEl) dsBgTabEl.checked = res.settings.deepseekBgTab !== false;
+        }
+        dsMsgEl.textContent = res?.ok ? '已保存 DeepSeek 同步设置' : res?.error || '保存失败';
+      },
+    );
+  };
+  dsCookieEl?.addEventListener('change', saveDeepSeekToggles);
+  dsBgTabEl?.addEventListener('change', saveDeepSeekToggles);
 
   dsSyncBtn.addEventListener('click', () => {
     dsSyncBtn.disabled = dsClearBtn.disabled = true;

@@ -95,7 +95,7 @@ async function main() {
     window.addEventListener('message', (event) => {
       if (event.source !== window || event.data?.ns !== 'ac-bridge' || event.data.type !== 'HELLO') return;
       window.postMessage(
-        { ns: 'ac-bridge', v: 1, type: 'READY', payload: { version: '2.5.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'], platforms: [] } },
+        { ns: 'ac-bridge', v: 1, type: 'READY', payload: { version: '2.6.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'], platforms: [] } },
         location.origin,
       );
     });
@@ -386,6 +386,7 @@ async function captureOrigin(page, goto) {
         viewport: { width: 1440, height: 900 },
         deviceScaleFactor: 2,
       });
+      await extCtx.route('https://chat.deepseek.com/**', (route) => route.abort());
       const extPage = await extCtx.newPage();
       await extPage.goto(new URL('/problems/nowcoder/nc141882pa', BASE).href, { waitUntil: 'domcontentloaded' });
       await extPage.evaluate(() => document.fonts.ready);

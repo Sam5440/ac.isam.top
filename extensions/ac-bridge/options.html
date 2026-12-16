@@ -113,7 +113,7 @@
       <label class="row">
         <div>
           <strong>启用全局 Cookie SameSite=None 同步</strong>
-          <div class="hint">放宽所选站点会话 Cookie 的跨站限制，也可能影响其他网站发起的请求。关闭仅停止后续同步。Codeforces 与 CF Gym 共用域名。</div>
+          <div class="hint">默认开启：安装后即自动读取并放宽所选站点会话 Cookie 的跨站限制以保持内嵌登录态，也可能影响其他网站发起的跨站请求。关闭仅停止后续同步，已修改的属性不会自动还原。Codeforces 与 CF Gym 共用域名。</div>
         </div>
         <input type="checkbox" id="globalCookie" />
       </label>
@@ -129,6 +129,20 @@
         </div>
         <span class="badge" id="dsStatusBadge">检测中</span>
       </div>
+      <label class="row">
+        <div>
+          <strong>自动读取并附带 DeepSeek 官网 Cookie</strong>
+          <div class="hint">默认开启：读取 chat.deepseek.com Cookie 并在代理请求时附带，同时用于登录态兜底读取。</div>
+        </div>
+        <input type="checkbox" id="deepseekCookieSync" />
+      </label>
+      <label class="row">
+        <div>
+          <strong>自动后台静默打开 DeepSeek 读取登录态</strong>
+          <div class="hint">默认开启：安装、启动或未缓存登录态时，在后台静默打开并立即关闭一次非活动 chat.deepseek.com 标签页以读取本机登录态。</div>
+        </div>
+        <input type="checkbox" id="deepseekBgTab" />
+      </label>
       <div class="actions">
         <button class="primary" id="dsSyncBtn" type="button">立即同步 DeepSeek 登录态</button>
         <button id="dsClearBtn" type="button" hidden>清除登录缓存</button>
@@ -148,7 +162,7 @@
       </div>
     </div>
     <p class="sub" style="margin-top:8px">
-      隐私与合规声明：本扩展为 Manifest V3 薄原语架构，不执行任何远程代码，不收集或上传 Cookie 与源代码。查看完整
+      隐私与知情声明：安装本扩展即代表你知情并同意扩展默认读取上述 OJ 站点与 DeepSeek 官网的 Cookie、放宽 OJ 会话 Cookie 跨站属性并在需要时后台静默读取 DeepSeek 登录态；全部开关均可在上方随时关闭。本扩展为 Manifest V3 薄原语架构，不执行任何远程代码，不收集或上传 Cookie 与源代码。查看完整
       <a href="https://ac.yslsy.top/privacy/extension" target="_blank" rel="noreferrer">隐私政策</a>。
     </p>
   </div>

@@ -29,6 +29,7 @@ import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } fr
 import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-response.js';
 import {
   clearDeepSeekAuthState,
+  clearDeepSeekCookieRule,
   getDeepSeekAuth,
   getDeepSeekAuthSummary,
   handleDeepSeekAuthMessage,
@@ -610,6 +611,8 @@ async function handleSiteBridgeRequest(msg, sender) {
         platforms: Object.keys(PLATFORM_SPECS),
         customDomains: settings.customDomains,
         cookieCompat: settings.cookieCompat,
+        deepseekCookieSync: settings.deepseekCookieSync,
+        deepseekBgTab: settings.deepseekBgTab,
       },
     };
   }
@@ -787,7 +790,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return true;
     }
     if (msg.type === 'SYNC_DEEPSEEK_AUTH') {
-      getDeepSeekAuth({ force: true, allowBackgroundTab: true, ignoreCooldown: true })
+      getDeepSeekAuth({ force: true, ignoreCooldown: true })
         .then(async (auth) => {
           const deepseek = await getDeepSeekAuthSummary();
           sendResponse({ ok: true, synced: Boolean(auth?.token), deepseek });
@@ -809,6 +812,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         .then(async (settings) => {
           const failures = await refreshSettings();
           if (settings.cookieCompat) await syncAllPlatformCookies();
+          if (!settings.deepseekCookieSync) await clearDeepSeekCookieRule();
           if (failures.length) {
             sendResponse({ ok: false, settings, error: `设置已保存，但${failures.join('、')}同步失败。请重新保存或重新加载扩展。` });
             return;

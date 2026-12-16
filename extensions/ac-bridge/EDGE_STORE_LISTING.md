@@ -1,8 +1,8 @@
-# Microsoft Edge Add-ons 商店上架资料清单（v2.5.0）
+# Microsoft Edge Add-ons 商店上架资料清单（v2.6.0）
 
 运行 `npm run ext:pack:store` 生成扩展包、图标和宣传图，另用已连接商店包的浏览器拍摄截图。
 
-- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.5.0.zip`
+- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.6.0.zip`
 - **商店图标（300×300 PNG，必填）**：`dist/edge-store/logo-300x300.png`
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
 - **功能截图（1280×800 PNG）**：重拍题目页和 `/settings#origin` 的已连接状态，核对版本号，勿复用包含站外更新入口的历史截图。
@@ -12,39 +12,88 @@
 ## Store Listing（中文）
 
 - **扩展名称**：AC 题库 · 原站内嵌与一键提交
-- **简短说明（Short description）**：在 ac.yslsy.top 题目页内嵌各 OJ 原站完整网页，支持自动填码、一键提交与登录态同步。
+- **简短说明（Short description）**：在 ac.yslsy.top 题目页内嵌各 OJ 原站完整网页并同步登录态、支持自动填码、一键提交与 DeepSeek 网页代理；安装即知情自动读取相关站点 Cookie 进行跨站点访问。
 - **分类（Category）**：Developer Tools（开发者工具）
 - **隐私政策网址（Privacy policy URL）**：`https://ac.yslsy.top/privacy/extension`
 - **网站网址（Website URL）**：`https://ac.yslsy.top/guide`
 - **详细说明（Description）**：
+  > **【安装即知情与自动跨站访问声明】**
+  > 安装本扩展即表示您知情并同意以下默认开启的自动化行为：
+  > 1. **自动读取相关站点 Cookie**：扩展会自动读取您在 **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**牛客竞赛**（`ac.nowcoder.com`、`www.nowcoder.com`）、**洛谷**（`www.luogu.com.cn`）与 **DeepSeek**（`chat.deepseek.com`）的本机 Cookie 与登录态。
+  > 2. **默认开启跨站点访问兼容**：安装或启动后，扩展会默认将所选 OJ 站点的会话 Cookie 调整为 `SameSite=None; Secure`，以便在 `https://ac.yslsy.top` 的内嵌网页中保持登录并完成跨站点请求（这也可能影响其他网站发起的跨站请求；关闭后续同步不会自动还原既有 Cookie 属性）。
+  > 3. **默认开启 DeepSeek Cookie 读取与后台静默同步**：向 DeepSeek 发起网页对话请求时，扩展会自动读取并附带 `chat.deepseek.com` 的 Cookie 与本机登录态；当本机尚未缓存登录态、遇到 401 刷新或安装/启动浏览器时，扩展会在后台静默打开并立即关闭一次临时非活动 `chat.deepseek.com` 标签页以读取本机 `localStorage` 中的 `userToken` 与设备标识。
+  > 4. **全部在本机处理且可随时关闭**：扩展不会向开发者服务器上传您的 Cookie、密码、对话正文或源代码；上述各项自动行为均可在扩展弹窗与扩展设置页随时独立关闭。
+  >
   > 本扩展是 AC 题库（https://ac.yslsy.top）的官方配套工具，采用 Manifest V3 薄原语架构，支持 AtCoder、Codeforces、Codeforces Gyms、牛客竞赛与洛谷五大公开编程竞赛平台：
   >
-  > - **站内完整浏览原题**：仅对由 ac.yslsy.top 发起的目标 OJ 子框架放行防嵌入响应头，不修改你直接访问各 OJ 原站的行为。
-  > - **DeepSeek 网页对话代理**：题库 AI 对话默认使用 DeepSeek 网页版。发送消息后，扩展使用浏览器中已有的 chat.deepseek.com 登录态与 Cookie，代理由题库发起的网页对话请求（PoW 挑战、创建会话、流式回复与停止生成），无需 API Key。扩展不读取或保存对话正文，会话记录只保存在题库本机浏览器中。
-  > - **登录态同步**：官网内容脚本仅读取该站 localStorage 中的 userToken 与设备标识并同步给扩展后台，用于代理请求时附带官网登录态；当本地无缓存且未打开官网标签页时，发送对话或点击同步会在后台静默打开并立即关闭一次临时非活动标签页读取该站本机登录态；不向官网注入界面，不修改直接访问官网时的响应头。
+  > - **站内完整浏览原题**：仅对由 `https://ac.yslsy.top` 发起的目标 OJ 子框架（`sub_frame`）放行防嵌入响应头并补齐跨域隔离头，不修改您直接访问各 OJ 原站的行为。
+  > - **DeepSeek 网页对话代理**：题库 AI 对话默认使用 DeepSeek 网页版。发送消息后，扩展使用浏览器中已有的 `chat.deepseek.com` 登录态与 Cookie，代理由题库发起的网页对话请求（PoW 挑战、创建会话、流式回复与停止生成），无需 API Key。扩展不读取或保存对话正文，会话记录只保存在题库本机浏览器中；扩展不向官网注入界面，不修改直接访问官网时的响应头。
   > - **一键填码与站内提交**：读取题目页 IDE 代码并填入原站编辑器（兼容 Monaco / Ace / CodeMirror / textarea），支持一键提交与评测结果回写。
   > - **人机验证状态外显**：遇到 Cloudflare Turnstile 等验证时外显「待完成 / 已通过」状态，由用户在可见内嵌页面手动完成，绝不自动绕过验证码。
-  > - **Cookie SameSite 兼容**：登录兼容默认关闭。题目页首次使用原站内嵌功能时，经用户真实点击打开扩展确认弹窗；只有在扩展弹窗点击「同意并开启」后，才会调整所选平台的会话 Cookie。拒绝、暂不开启及关闭自动提醒均不会启用此功能。关闭后停止后续同步，但不自动还原既有 Cookie 属性。此设置可能影响其他网站发起的跨站请求。
-  > - **隐私与安全**：提交时浏览器将代码发送给所选评测平台，扩展不向开发者服务器上传代码或登录凭据。扩展代码内置于商店包。Edge 版通过 Microsoft Edge 加载项商店安装与更新；当商店更新尚未到达时，题库另提供与商店包完全相同的手动下载安装包。
+  > - **隐私与安全**：提交时浏览器将代码发送给所选评测平台，扩展不向开发者服务器上传代码或登录凭据。扩展代码全部内置于商店包。Edge 版通过 Microsoft Edge 加载项商店安装与更新；当商店更新尚未到达时，题库另提供与商店包完全相同的手动下载安装包。
 
 ---
 
 ## Store Listing（English）
 
 - **Extension Name**: AC Archive · Origin Embed & Submit Bridge
-- **Short Description**: Embeds official OJ pages with allowlisted code submission and opt-in session cookies.
-- **Description addendum**: Cookie SameSite compatibility is off by default. A genuine click on an embed control opens the browser-managed extension popup. Only confirming there enables sync; webpage messages cannot change this preference. Declining dismisses it. Cookie changes already made are not reverted when disabled, and relaxed cross-site cookies may affect other websites' requests.
-- **DeepSeek web chat proxy**: DeepSeek web is the default source in AC Archive’s AI chat. When you send a message, the extension uses your existing chat.deepseek.com login state and browser cookies to proxy the site-initiated web chat requests (proof-of-work challenge, session creation, streamed responses and stop), with no API key required. The extension does not read or store message content; conversations stay in AC Archive’s local browser storage.
-- **Login state sync**: A content script on the official site reads only userToken and the device id from that site’s localStorage and shares them with the extension background so proxied requests carry your official login. When no cached login state is available locally and no official tab is open, sending a message or clicking Sync briefly opens and closes a temporary inactive background tab to chat.deepseek.com to read that localStorage login state. It injects no UI into the site and never modifies response headers on direct visits to DeepSeek.
+- **Short Description**: Embeds official OJ pages on ac.yslsy.top with default-on session cookie sync, one-click submit, and DeepSeek web proxy. By installing, you consent to reading site cookies for cross-site access.
+- **Category**: Developer Tools
 - **Privacy Policy URL**: `https://ac.yslsy.top/privacy/extension`
 - **Website URL**: `https://ac.yslsy.top/guide`
+- **Description**:
+  > **Informed Consent Notice (Installation = Agreement to Automatic Cross-Site Access)**
+  > By installing this extension, you acknowledge and consent to the following **default-enabled** behaviors:
+  > 1. **Automatic Cookie Reading**: The extension automatically reads cookies and login state on this device for **AtCoder** (`atcoder.jp`), **Codeforces / CF Gym** (`codeforces.com`), **NowCoder** (`ac.nowcoder.com`, `www.nowcoder.com`), **Luogu** (`www.luogu.com.cn`), and **DeepSeek** (`chat.deepseek.com`).
+  > 2. **Default-On Cross-Site Cookie Compatibility**: Upon installation and startup, relevant OJ session cookies are updated to `SameSite=None; Secure` so you stay signed in inside embedded frames on `https://ac.yslsy.top` and can perform cross-site submissions. Relaxed cross-site cookies may also affect requests initiated by other websites; turning this off stops future sync without reverting attributes that were already modified.
+  > 3. **Default-On DeepSeek Cookie & Silent Background Tab Sync**: DeepSeek web chat requests automatically attach your `chat.deepseek.com` cookies and synced login state (`userToken` and device id from `localStorage`). When no cached login state is found locally (including on install/startup, chat request, or 401 refresh) and no official tab is open, the extension silently opens and immediately closes a temporary inactive background tab to `https://chat.deepseek.com/` to read your local login state.
+  > 4. **Local-Only & Reversible Controls**: All cookie and credential handling stays strictly inside your browser and is never uploaded to the developer's servers. Every automatic behavior can be toggled off at any time in the extension popup or options page.
+  >
+  > Official companion extension for AC Archive (https://ac.yslsy.top), built on a Manifest V3 thin-primitive architecture supporting AtCoder, Codeforces, Codeforces Gyms, NowCoder, and Luogu:
+  >
+  > - **Full Official Problem Embedding**: Removes anti-framing headers and adds cross-origin isolation headers strictly for `sub_frame` requests initiated by `https://ac.yslsy.top`. Direct visits to official OJ sites are untouched.
+  > - **DeepSeek Web Chat Proxy**: DeepSeek web is the default AI chat source on AC Archive. The extension proxies allowlisted `https://chat.deepseek.com/api/v0/` requests (PoW challenge, session creation, streamed responses, and stop) initiated by `https://ac.yslsy.top` using your existing DeepSeek cookies and login state—no API key needed. It injects no UI into `chat.deepseek.com`, does not store conversation text, and never alters response headers on direct visits to DeepSeek.
+  > - **Editor Auto-Fill & One-Click Submit**: Writes code from AC Archive into embedded OJ editors (Monaco / Ace / CodeMirror / textarea) and tracks verdicts back in your local browser history.
+  > - **Visible Human Verification**: CAPTCHAs such as Cloudflare Turnstile are surfaced visibly for manual completion and are never bypassed.
+
+---
+
+## Store Listing（日本語）
+
+- **拡張機能名**: AC 题库 · 原站内嵌与一键提交（AC Archive 連携ブリッジ）
+- **短い説明（Short description）**: ac.yslsy.top 問題ページで各 OJ 公式サイトの埋め込み表示・自動入力・ワンクリック提出と DeepSeek Web 連携を実現します。インストールにより対象サイトの Cookie 自動読み取りとクロスサイトアクセスに同意したものとみなされます。
+- **カテゴリ（Category）**: 開発者ツール（Developer Tools）
+- **プライバシーポリシー URL（Privacy policy URL）**: `https://ac.yslsy.top/privacy/extension`
+- **Web サイト URL（Website URL）**: `https://ac.yslsy.top/guide`
+- **詳細説明（Description）**：
+  > **【インストールによる重要なお知らせ（自動 Cookie 読み取りおよびクロスサイトアクセスの同意事項）】**
+  > 本拡張機能をインストールすることにより、以下の**既定で有効**な動作を事前に把握し同意したものとみなされます：
+  > 1. **対象サイトの Cookie・ログイン状態の自動読み取り**: **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**NowCoder**（`ac.nowcoder.com`、`www.nowcoder.com`）、**Luogu**（`www.luogu.com.cn`）、および **DeepSeek**（`chat.deepseek.com`）のローカル Cookie およびログイン状態を自動的に読み取ります。
+  > 2. **既定で有効なクロスサイト Cookie 互換（クロスサイトアクセス）**: インストールおよび起動時、対象 OJ サイトのセッション Cookie を自動的に `SameSite=None; Secure` に更新し、`https://ac.yslsy.top` 内の埋め込みフレームでログイン状態を維持したままクロスサイトアクセス・提出を行えるようにします（他サイトからのクロスサイトリクエストにも影響する場合があります。無効化しても変更済みの Cookie 属性は自動的には元に戻りません）。
+  > 3. **既定で有効な DeepSeek Cookie 連携とバックグラウンドサイレントタブ読み取り**: DeepSeek Web チャットの代理送信時、`chat.deepseek.com` の Cookie とログイン状態（`localStorage` 内の `userToken` およびデバイス ID）を自動的に読み取り付与します。ローカルにキャッシュがない場合（インストール・起動時、送信時、401 再認証時）で公式タブが開かれていないときは、バックグラウンドで非アクティブな `https://chat.deepseek.com/` 一時タブを静かに開いてログイン状態を読み取り、直ちに閉じます。
+  > 4. **ローカル処理のみ・いつでも無効化可能**: Cookie・認証情報・ソースコード・会話本文を開発者サーバーへ送信・保存することは一切ありません。上記の各機能は拡張機能のポップアップまたは設定ページからいつでも個別にオフにできます。
+  >
+  > 本拡張機能は AC 题库（https://ac.yslsy.top）の公式コンパニオンツール（Manifest V3 薄型プリミティブ設計）であり、AtCoder・Codeforces・Codeforces Gyms・NowCoder・Luogu の 5 大公開競技プログラミングプラットフォームに対応しています：
+  >
+  > - **サイト内での公式問題ページ埋め込み表示**: `https://ac.yslsy.top` が開始した対象 OJ の `sub_frame` リクエストに対してのみ埋め込み制限ヘッダーを解除し、クロスオリジン分離ヘッダーを補完します。公式サイトへの直接アクセス時の動作は変更しません。
+  > - **DeepSeek Web チャットプロキシ**: `https://ac.yslsy.top` から送信された許可リスト内の `https://chat.deepseek.com/api/v0/` リクエストのみをブラウザ上の既存セッションと Cookie で中継します。公式サイトへの UI 注入や直接アクセス時のヘッダー改変、会話本文の保存は行いません。
+  > - **エディタ自動入力＆ワンクリック提出**: IDE のコードを埋め込み先エディタ（Monaco / Ace / CodeMirror / textarea）へ入力し、ジャッジ結果をローカル履歴へ記録します。
+  > - **CAPTCHA の明示表示（自動突破なし）**: Cloudflare Turnstile 等の認証が検出された場合は状態を表示し、ユーザーが手動で完了する設計です（自動回避は一切行いません）。
 
 ---
 
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.5.0).
+Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.6.0).
+
+Changes in 2.6.0
+- Enabled all core companion behaviors by default upon install, with full user disclosure (Chinese, English, and Japanese) on the Store Listing, Options page, and public Privacy Policy (https://ac.yslsy.top/privacy/extension):
+  1. `cookieCompat` defaults to `true` (all 5 OJ platforms enabled by default), so session cookie SameSite=None; Secure compatibility runs automatically on install/startup and cookie updates.
+  2. `deepseekCookieSync` defaults to `true`, reading and attaching `chat.deepseek.com` cookies for proxied DeepSeek web chat requests and cookie-based auth fallback.
+  3. `deepseekBgTab` defaults to `true`, allowing automatic silent background-tab auth reading (`active: false`, closed immediately upon reading or error/timeout) on install/startup as well as during `DEEPSEEK_API`, 401 refresh, and manual Sync.
+- Added two dedicated toggles (`#deepseekCookieSync` and `#deepseekBgTab`) in options.html (both checked by default) and updated popup.html/options.html status copy so users can turn off OJ cookie compatibility, DeepSeek cookie reading, or DeepSeek silent background-tab opening independently at any time.
+- Disabling any toggle is respected immediately (`chrome.declarativeNetRequest` session rules cleared when `deepseekCookieSync` is disabled; background tab never opened when `deepseekBgTab` is disabled; cookie sync halted when `cookieCompat` is disabled).
 
 Changes in 2.5.0
 - Added automatic background-tab login sync for DeepSeek web chat when no cached `userToken` is stored locally and no `chat.deepseek.com` tab is currently open (and on manual Sync / 401 refresh): the extension opens a single inactive temporary tab (`active: false`) to `https://chat.deepseek.com/`, reads `userToken` and `deepseek-device-id:chat` from `localStorage`, and immediately closes the temporary tab. Concurrent calls share one probe and failed probes observe a cooldown (bypassed only by explicit user Sync clicks). No new permissions were added.
@@ -57,18 +106,12 @@ Changes in 2.3.0
 - DeepSeek web chat is now the default AI chat source on the companion site. After the user sends a message, the extension background proxies allowlisted requests (GET/POST only, paths under https://chat.deepseek.com/api/v0/) initiated by https://ac.yslsy.top, so the site can use DeepSeek’s web chat (proof-of-work challenge, session creation, streamed responses and stop) without an API key. The proof-of-work solver runs inside the webpage (bundled WASM), not as remotely hosted code.
 - Proxied requests use the user’s existing official login state (userToken and device id read from chat.deepseek.com’s localStorage by a content script) and browser cookies (credentials: include); the extension does not accept arbitrary Authorization or Cookie headers from the page.
 - The extension caches the synced DeepSeek login state in chrome.storage.local only to proxy these requests and clears it on 401. It does not inject UI into the DeepSeek site, does not read or store conversation text, and does not modify response headers on direct DeepSeek visits. Added host permission: https://chat.deepseek.com/*.
-- Removed the 2.2.0 DeepSeek native split view and TXT attach-and-send flow. Existing bookmarks simply open the original conversation in a new tab.
-
-Changes in 2.1.1
-- Editor filling waits for the requested judge frame and checks the current page, problem and available language controls before writing code. It never falls back to an unrelated frame or retries a submit click. No permissions have been added. Submission history is maintained by the companion website in local browser storage.
 
 Existing protections
-- A dedicated content script matches only https://chat.deepseek.com/*. It reads only the site’s userToken and device id from localStorage and sends them to the extension background for proxying chat requests initiated by the companion site; it injects no UI, reads no conversation text and does not modify response headers on direct visits. The background proxies only https://chat.deepseek.com/api/v0/ paths with GET/POST and browser credentials, never accepts Cookie/Authorization headers from the page, and does not store message content. Sent context (statements, code, samples, run results) goes directly to DeepSeek under its privacy policy. Conversations are stored only in the companion site’s local browser storage.
-- Cookie compatibility is off by default for fresh installs. Existing preferences are preserved. Users can opt in or out in the extension popup or options.
-- On first use of an embed control, a bundled content script requests the browser-managed extension popup. The worker checks the top-level ac.yslsy.top sender and active tab. The embed remains available if the user declines. The prompt does not initiate or repeat a submission.
-- The popup explains affected sites, possible impact on other cross-site requests, local-only handling, and non-reversal of prior cookie changes. It offers Agree and enable, Not now, and an optional persistent prompt preference. The preference cannot turn on cookie compatibility.
-- Settings writes are accepted only from the extension's own popup/options pages, never from webpage messages. A browser-session setting avoids repeated prompts; users can reopen the consent popup using the page's login-compatibility control or toolbar icon.
-- The consent popup uses the existing storage permission; consent state is stored in chrome.storage.local/session.
+- The Store Listing (in Chinese, English, and Japanese) and public Privacy Policy prominently disclose that installing the extension constitutes informed consent to automatically read cookies for the 5 supported OJ domains and `chat.deepseek.com`, update OJ session cookies to `SameSite=None; Secure` for cross-site embedded access from `https://ac.yslsy.top`, and silently open & immediately close a temporary background tab to `https://chat.deepseek.com/` to read local login state.
+- A dedicated content script matches only https://chat.deepseek.com/*. It reads only the site’s userToken and device id from localStorage and sends them to the extension background for proxying chat requests initiated by the companion site; it injects no UI, reads no conversation text and does not modify response headers on direct visits. The background proxies only https://chat.deepseek.com/api/v0/ paths with GET/POST and browser credentials (when enabled), never accepts Cookie/Authorization headers from the page, and does not store message content.
+- All automated behaviors (OJ cookie compat, per-platform toggles, DeepSeek cookie reading, and DeepSeek silent background-tab opening) can be disabled at any time by the user inside the extension popup and options page.
+- Settings writes are accepted only from the extension's own popup/options pages, never from webpage messages.
 
 Companion website (ac.yslsy.top) — install and update entry
 The site always shows the Microsoft Edge Add-ons listing link and, next to it, a manual download of the exact same store-built package (public/downloads/ac-bridge-extension.zip, generated by the same packing script that builds the package uploaded here). If the connected extension version is older than the current release, the site lists the release notes and points to those two entries. The extension package itself contains no update_url, no custom updater, no remote executable code, no development documentation and no installation prompts; the store package has no localhost permissions.
@@ -78,20 +121,20 @@ The Edge edition is distributed and updated through Partner Center and Microsoft
 
 1. Architecture & MV3 Compliance (No Remotely Hosted Code):
 - All executable JavaScript is bundled inside this extension package. There is NO eval(), NO new Function(), and NO remotely hosted code execution.
-- The extension implements a minimal, fixed set of allowlisted primitives (FETCH to allowlisted OJ domains only, DeepSeek web chat proxy limited to https://chat.deepseek.com/api/v0/ GET/POST, built-in editor filling, DOM state snapshot reporting, optional SameSite cookie sync, and sub_frame header rules) exclusively for requests originating from https://ac.yslsy.top.
+- The extension implements a minimal, fixed set of allowlisted primitives (FETCH to allowlisted OJ domains only, DeepSeek web chat proxy limited to https://chat.deepseek.com/api/v0/ GET/POST, built-in editor filling, DOM state snapshot reporting, SameSite cookie sync, and sub_frame header rules) exclusively for requests originating from https://ac.yslsy.top.
 - All OJ HTML parsing and UI rendering happen strictly inside the https://ac.yslsy.top webpage itself as regular web code; the extension only transfers plain text/JSON data.
 
 2. Permission Justifications:
 - declarativeNetRequest: Strips X-Frame-Options/CSP and sets COEP/CORP strictly for sub_frame requests initiated by https://ac.yslsy.top to the 5 supported OJ domains so official problem pages can be embedded inside ac.yslsy.top (which enables cross-origin isolation for its WebAssembly compiler). Direct visits to OJ sites are completely unaffected. Also sets Origin/Referer on extension-originated API requests (including chat.deepseek.com) to the corresponding official origin; direct visits to those sites are unaffected and their response headers are never modified.
-- cookies: Disabled by default in all builds. Only when the user explicitly confirms in the extension popup/options page does it set SameSite=None; Secure on selected OJ session cookies so users remain signed in within embedded frames. This can affect other cross-site requests. Disabling stops future sync but does not reverse cookie attributes already changed. Cookies are never sent to any external server.
+- cookies: Enabled by default (disclosed prominently in Store Listing and Options) to set SameSite=None; Secure on selected OJ session cookies so users remain signed in within embedded frames, and to attach/check `chat.deepseek.com` cookies for proxied DeepSeek web chat requests. Users can disable OJ cookie sync or DeepSeek cookie reading anytime in popup/options. Disabling stops future sync without reversing cookie attributes already changed. Cookies are never sent to the developer's server.
 - scripting: Runs a fixed, bundled editor-filling function in the embedded OJ frame only when triggered by the user clicking "填码进原站" or "一键提交". Human verification (e.g. Cloudflare Turnstile / reCAPTCHA) is NEVER bypassed; unverified forms are never auto-submitted.
-- storage: Saves preferences and cached DeepSeek login state (userToken and device id used solely to proxy chat.deepseek.com requests) in chrome.storage.local. chrome.storage.session keeps a prompt flag. Conversation text is not stored by the extension.
+- storage: Saves preferences (defaults all on: `cookieCompat`, `deepseekCookieSync`, `deepseekBgTab`, platforms, reminder flag, custom domains) and cached DeepSeek login state (userToken and device id used solely to proxy chat.deepseek.com requests) in chrome.storage.local. chrome.storage.session keeps a prompt flag. Conversation text is not stored by the extension.
 - optional_host_permissions (https://*/*): Grants zero extra permissions at install time. Used only if the user manually adds a new OJ domain in Options and approves the native browser permission prompt.
 
 3. How to Test:
-- Install the extension and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
-- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.5.0". You can also check https://ac.yslsy.top/settings#origin without signing in.
-- Sign in at https://chat.deepseek.com in the same browser (even if you later close that tab), then open the AI panel on the companion site (DeepSeek is the default source; the extension status shows connected v2.5.0). With a test account and non-sensitive example data, send a question; if not cached yet, the extension silently reads the local login state via a temporary background tab that closes immediately, then proxies the PoW challenge, session creation and streamed reply to DeepSeek. Clicking Stop aborts the upstream request. Without a DeepSeek login, the panel reports that login is required instead of sending. You can also check, sync, or clear the DeepSeek sync state in the extension popup or options page.
-- Click "打开原题网页". On supported browsers the extension popup explains the optional feature. Click "暂不开启" to leave sync off. Reopen via "登录兼容设置". Click "同意并开启" to opt in. The panel updates to "同步登录态". You may turn it off in the extension popup. No judge account or code submission is required.
-- Visit https://ac.yslsy.top/privacy/extension for the public privacy policy.
+- Install the extension (on install, cookie compatibility and DeepSeek background sync start enabled by default) and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
+- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.6.0" and the "同步登录态" button (enabled immediately by default). You can also check https://ac.yslsy.top/settings#origin without signing in.
+- Open the extension popup or options page (`options.html`): verify OJ cookie compatibility, DeepSeek cookie reading, and DeepSeek silent background-tab sync are all enabled by default and can each be turned off individually. Turning off OJ cookie compatibility updates the problem panel button to "登录兼容设置".
+- Sign in at https://chat.deepseek.com in the same browser (even if you later close that tab), then open the AI panel on the companion site (DeepSeek is the default source; the extension status shows connected v2.6.0). Send a question; the extension uses the cached or silently-read login state from a temporary background tab that closes immediately, then proxies the PoW challenge, session creation and streamed reply to DeepSeek. Without a DeepSeek login, the panel reports that login is required instead of sending.
+- Visit https://ac.yslsy.top/privacy/extension for the trilingual (Chinese/English/Japanese) public privacy policy and informed-consent notice.
 ```

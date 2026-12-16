@@ -56,7 +56,7 @@ test('DeepSeek 登录态解析：支持 JSON 包装、裸 token 与 Cookie 值',
 
 function installChromeMock(
   context,
-  { stored = null, tabAuth = null, cookies = [], bgTabAuth = null, bgTabDelayMs = 0, bgTabStatus } = {},
+  { stored = null, settings = null, tabAuth = null, cookies = [], bgTabAuth = null, bgTabDelayMs = 0, bgTabStatus, bgTabUrl = null } = {},
 ) {
   resetDeepSeekAuthProbeState();
   const before = globalThis.chrome;
@@ -65,9 +65,12 @@ function installChromeMock(
     if (before) globalThis.chrome = before;
     else delete globalThis.chrome;
   });
-  const local = stored ? { acDeepSeekAuth: stored } : {};
+  const local = {};
+  if (stored) local.acDeepSeekAuth = stored;
+  if (settings) local.acBridgeSettings = settings;
   const sent = [];
   const sessionRules = [];
+  const ruleUpdates = [];
   const tabs = tabAuth ? [{ id: 7, url: `${origin}/` }] : [];
   const bgTabs = new Map();
   const createdTabs = [];
@@ -98,6 +101,7 @@ function installChromeMock(
     },
     declarativeNetRequest: {
       async updateSessionRules({ removeRuleIds, addRules }) {
+        ruleUpdates.push({ removeRuleIds: [...removeRuleIds], addRules: [...addRules] });
         for (const id of removeRuleIds) {
           const index = sessionRules.findIndex((rule) => rule.id === id);
           if (index >= 0) sessionRules.splice(index, 1);
@@ -115,18 +119,21 @@ function installChromeMock(
           id,
           url: opts?.url || `${origin}/`,
           active: Boolean(opts?.active),
-          status: bgTabStatus ?? (bgTabDelayMs > 0 ? 'loading' : 'complete'),
-          ready: bgTabDelayMs <= 0,
+          status: bgTabStatus ?? (bgTabDelayMs > 0 || bgTabUrl ? 'loading' : 'complete'),
+          ready: bgTabDelayMs <= 0 && !bgTabUrl,
         };
         createdTabs.push({ ...state });
         bgTabs.set(id, state);
-        if (bgTabDelayMs > 0) {
+        if (bgTabDelayMs > 0 || bgTabUrl) {
           setTimeout(() => {
             if (!bgTabs.has(id)) return;
-            state.ready = true;
+            state.ready = !bgTabUrl;
             state.status = 'complete';
-            for (const fn of updatedListeners) fn(id, { status: 'complete' }, { ...state });
-          }, bgTabDelayMs);
+            if (bgTabUrl) state.url = bgTabUrl;
+            for (const fn of updatedListeners) {
+              fn(id, { status: 'complete', ...(bgTabUrl ? { url: bgTabUrl } : {}) }, { ...state });
+            }
+          }, bgTabDelayMs > 0 ? bgTabDelayMs : 10);
         }
         return { ...state };
       },
@@ -165,7 +172,7 @@ function installChromeMock(
       },
     },
   };
-  return { local, sent, sessionRules, createdTabs, removedTabs };
+  return { local, sent, sessionRules, ruleUpdates, createdTabs, removedTabs };
 }
 
 test('DeepSeek 登录态：缓存优先，其次打开的官网标签页与 Cookie；来自官网的上报才接受', async (context) => {
@@ -300,7 +307,7 @@ test('Cookie 兜底仅匹配白名单登录 Cookie，不误把 aws-waf-token 或
       { name: 'ds_session_id', value: 'session-only' },
     ],
   });
-  assert.equal(await getDeepSeekAuth({ force: true }), null);
+  assert.equal(await getDeepSeekAuth({ force: true, allowBackgroundTab: false }), null);
 
   installChromeMock(context, {
     cookies: [
@@ -308,7 +315,7 @@ test('Cookie 兜底仅匹配白名单登录 Cookie，不误把 aws-waf-token 或
       { name: 'ds_user_token', value: 'real-cookie-token' },
     ],
   });
-  assert.deepEqual(await getDeepSeekAuth({ force: true }), { token: 'real-cookie-token', deviceId: '' });
+  assert.deepEqual(await getDeepSeekAuth({ force: true, allowBackgroundTab: false }), { token: 'real-cookie-token', deviceId: '' });
 });
 
 test('readDeepSeekCookieHeader 按整条 Cookie 边界截断且不切断键值', async (context) => {
@@ -434,4 +441,78 @@ test('后台静默标签页并发探测共用同一标签页，signal 中止时�
   assert.equal(abortedResult, null);
   assert.equal(abortMock.createdTabs.length, 1);
   assert.deepEqual(abortMock.removedTabs, [abortMock.createdTabs[0].id]);
+});
+
+test('DeepSeek 同步开关默认全部开启，并受设置项控制', async (context) => {
+  // 默认设置下不传 allowBackgroundTab 也会自动开启后台静默标签页读取
+  const defaultMock = installChromeMock(context, {
+    bgTabAuth: { token: 'default-bg-token', deviceId: 'dev-def' },
+    bgTabDelayMs: 15,
+  });
+  const defAuth = await getDeepSeekAuth({ force: true });
+  assert.deepEqual(defAuth, { token: 'default-bg-token', deviceId: 'dev-def' });
+  assert.equal(defaultMock.createdTabs.length, 1);
+  assert.equal(defaultMock.removedTabs.length, 1);
+
+  // 关闭 deepseekBgTab 后不再打开后台标签页（无论直接调用或代理请求）
+  const noBgMock = installChromeMock(context, {
+    settings: { cookieCompat: true, deepseekCookieSync: true, deepseekBgTab: false },
+    bgTabAuth: { token: 'should-not-read', deviceId: '' },
+    bgTabDelayMs: 10,
+  });
+  assert.equal(await getDeepSeekAuth({ force: true }), null);
+  assert.equal(noBgMock.createdTabs.length, 0);
+  const reqNoBg = await performDeepSeekRequest({ path: '/api/v0/chat/completion', method: 'POST', body: '{}' });
+  assert.equal(reqNoBg.ok, false);
+  assert.equal(reqNoBg.needLogin, true);
+  assert.equal(noBgMock.createdTabs.length, 0);
+
+  // 关闭 deepseekCookieSync 后跳过 Cookie 兜底，清空会话规则并使用 credentials: omit
+  const seen = [];
+  const noCookieMock = installChromeMock(context, {
+    stored: { token: 'tok-only', deviceId: 'dev-1' },
+    settings: { cookieCompat: true, deepseekCookieSync: false, deepseekBgTab: false },
+    cookies: [
+      { name: 'ds_user_token', value: 'cookie-tok', domain: 'chat.deepseek.com', path: '/' },
+      { name: 'ds_session_id', value: 'sess-1', domain: 'chat.deepseek.com', path: '/' },
+    ],
+  });
+  assert.equal(await getDeepSeekAuth({ force: true }), null);
+  context.mock.method(globalThis, 'fetch', async (url, init) => {
+    seen.push({ url, init });
+    return new Response('{"code":0,"data":{"biz_code":0,"biz_data":{}}}', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  });
+  const okRes = await performDeepSeekRequest({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
+  assert.equal(okRes.ok, true);
+  assert.equal(seen[0].init.credentials, 'omit');
+  assert.equal(noCookieMock.sessionRules.length, 0);
+  assert.ok(noCookieMock.ruleUpdates.some((u) => u.addRules.length === 0));
+});
+
+test('后台静默标签页遇 chrome-error 立即关闭，且并发写入登录态不会误触发冷却', async (context) => {
+  const errMock = installChromeMock(context, {
+    bgTabUrl: 'chrome-error://chromewebdata/',
+    bgTabDelayMs: 15,
+  });
+  const started = Date.now();
+  const errAuth = await getDeepSeekAuth({ force: true, allowBackgroundTab: true });
+  assert.equal(errAuth, null);
+  assert.ok(Date.now() - started < 400, '遇到 chrome-error:// 应立即结束并关闭标签页');
+  assert.deepEqual(errMock.removedTabs, [errMock.createdTabs[0].id]);
+
+  // 并发探测尚未结束时其他途径写入了登录态，不应误记冷却时间
+  const raceMock = installChromeMock(context, {
+    bgTabAuth: null,
+    bgTabDelayMs: 60,
+  });
+  const probe = getDeepSeekAuth({ force: true, allowBackgroundTab: true });
+  await new Promise((r) => setTimeout(r, 15));
+  await writeStoredDeepSeekAuth({ token: 'race-token', deviceId: 'dev-r' });
+  await probe;
+  const second = await getDeepSeekAuth({ force: true, allowBackgroundTab: true });
+  assert.equal(second, null);
+  assert.equal(raceMock.createdTabs.length, 2, '并发期间已有成功写入时不应被冷却拦截');
 });

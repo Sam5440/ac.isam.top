@@ -18,6 +18,7 @@ import {
   DEEPSEEK_CLIENT_VERSION,
   DEEPSEEK_ORIGIN,
   isAllowedDeepSeekPath,
+  loadExtSettings,
 } from './config.js';
 
 const AUTH_KEY = 'acDeepSeekAuth';
@@ -33,6 +34,7 @@ const DEEPSEEK_AUTH_COOKIE_RE = /^(?:user[_-]?token|ds[_-]?user[_-]?token|deepse
 let lastCookieRuleValue = null;
 let pendingBgAuthPromise = null;
 let lastBgEmptyAt = 0;
+let lastAuthSavedAt = 0;
 
 /** 从 userToken 原始存储值（JSON 包装或裸字符串）提取 token。 */
 export function parseDeepSeekToken(raw) {
@@ -88,8 +90,12 @@ export async function writeStoredDeepSeekAuth(auth) {
   lastBgEmptyAt = 0;
   try {
     const previous = await readStoredDeepSeekAuth();
-    if (previous && previous.token === clean.token && previous.deviceId === clean.deviceId) return true;
+    if (previous && previous.token === clean.token && previous.deviceId === clean.deviceId) {
+      lastAuthSavedAt = Date.now();
+      return true;
+    }
     await chrome.storage.local.set({ [AUTH_KEY]: { token: clean.token, deviceId: clean.deviceId, savedAt: Date.now() } });
+    lastAuthSavedAt = Date.now();
     return true;
   } catch {
     return false;
@@ -98,6 +104,8 @@ export async function writeStoredDeepSeekAuth(auth) {
 
 export function resetDeepSeekAuthProbeState() {
   lastBgEmptyAt = 0;
+  lastAuthSavedAt = 0;
+  lastCookieRuleValue = null;
   pendingBgAuthPromise = null;
 }
 
@@ -127,6 +135,10 @@ export async function getDeepSeekAuthSummary() {
   } catch {
     return { loggedIn: false, hasDeviceId: false, savedAt: null };
   }
+}
+
+export async function clearDeepSeekCookieRule() {
+  await syncDeepSeekCookieRule('');
 }
 
 export async function clearDeepSeekAuthState() {
@@ -198,6 +210,7 @@ async function readAuthFromBackgroundTab({ signal, ignoreCooldown = false } = {}
     const probeController = new AbortController();
     let waiters = 0;
     const runProbe = async () => {
+      const probeStartedAt = Date.now();
       let tab = null;
       let tabRemoved = false;
       try {
@@ -265,8 +278,13 @@ async function readAuthFromBackgroundTab({ signal, ignoreCooldown = false } = {}
             return currentRead;
           };
 
-          const onUpdated = (updatedTabId, changeInfo) => {
+          const onUpdated = (updatedTabId, changeInfo, updatedTab) => {
             if (updatedTabId !== tabId || settled) return;
+            const tabUrl = String(changeInfo?.url || updatedTab?.url || '');
+            if (tabUrl.startsWith('chrome-error://')) {
+              finish(null);
+              return;
+            }
             if (changeInfo?.status === 'complete') completeSeen = true;
             void tryRead();
           };
@@ -295,7 +313,7 @@ async function readAuthFromBackgroundTab({ signal, ignoreCooldown = false } = {}
         if (!tabRemoved) {
           await chrome.tabs.remove(tabId).catch(() => {});
         }
-        if (!result && !probeController.signal.aborted) {
+        if (!result && !probeController.signal.aborted && lastAuthSavedAt < probeStartedAt) {
           lastBgEmptyAt = Date.now();
         }
       }
@@ -361,10 +379,11 @@ async function readAuthFromCookies() {
   return null;
 }
 
-/** 获取 DeepSeek 登录态：已缓存 → 已打开官网标签页 → 官网 Cookie → 后台静默标签页（可选）。 */
+/** 获取 DeepSeek 登录态：已缓存 → 已打开官网标签页 → 官网 Cookie（受配置控制） → 后台静默标签页（默认开启）。 */
 export async function getDeepSeekAuth({
   force = false,
-  allowBackgroundTab = false,
+  allowBackgroundTab,
+  allowCookies,
   ignoreCooldown = false,
   signal,
 } = {}) {
@@ -372,23 +391,29 @@ export async function getDeepSeekAuth({
     const cached = await readStoredDeepSeekAuth();
     if (cached) return cached;
   }
+  const settings = await loadExtSettings();
+  const useCookies = typeof allowCookies === 'boolean' ? allowCookies : Boolean(settings.deepseekCookieSync);
+  const useBgTab = typeof allowBackgroundTab === 'boolean' ? allowBackgroundTab : Boolean(settings.deepseekBgTab);
+
   const fromTab = await readAuthFromOpenTabs();
   if (fromTab) {
     lastBgEmptyAt = 0;
     await writeStoredDeepSeekAuth(fromTab);
     return fromTab;
   }
-  const fromCookie = await readAuthFromCookies();
-  if (fromCookie) {
-    const cached = await readStoredDeepSeekAuth();
-    const merged = normalizeAuth(fromCookie.token, cached?.deviceId || '');
-    if (merged) {
-      lastBgEmptyAt = 0;
-      await writeStoredDeepSeekAuth(merged);
-      return merged;
+  if (useCookies) {
+    const fromCookie = await readAuthFromCookies();
+    if (fromCookie) {
+      const cached = await readStoredDeepSeekAuth();
+      const merged = normalizeAuth(fromCookie.token, cached?.deviceId || '');
+      if (merged) {
+        lastBgEmptyAt = 0;
+        await writeStoredDeepSeekAuth(merged);
+        return merged;
+      }
     }
   }
-  if (allowBackgroundTab) {
+  if (useBgTab) {
     const fromBg = await readAuthFromBackgroundTab({ signal, ignoreCooldown });
     if (fromBg) {
       lastBgEmptyAt = 0;
@@ -533,8 +558,13 @@ export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}
     return { ok: false, error: 'DeepSeek 请求体过大' };
   }
 
+  const settings = await loadExtSettings();
+  const useCookies = Boolean(settings.deepseekCookieSync);
+  const useBgTab = Boolean(settings.deepseekBgTab);
+
   const cached = await readStoredDeepSeekAuth();
-  let auth = cached || (await getDeepSeekAuth({ force: true, allowBackgroundTab: true, signal }));
+  let auth =
+    cached || (await getDeepSeekAuth({ force: true, allowCookies: useCookies, allowBackgroundTab: useBgTab, signal }));
   const fromCache = Boolean(cached);
   if (!auth?.token) {
     return {
@@ -547,13 +577,17 @@ export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}
   const url = new URL(path, DEEPSEEK_ORIGIN).href;
   const executeFetch = async (activeAuth) => {
     const headers = buildHeaders(activeAuth, payload?.headers);
-    await syncDeepSeekCookieRule(await readDeepSeekCookieHeader(url));
+    if (useCookies) {
+      await syncDeepSeekCookieRule(await readDeepSeekCookieHeader(url));
+    } else {
+      await syncDeepSeekCookieRule('');
+    }
     try {
       const response = await fetch(url, {
         method,
         headers,
         body: method === 'POST' && body !== undefined ? body : undefined,
-        credentials: 'include',
+        credentials: useCookies ? 'include' : 'omit',
         redirect: 'follow',
         signal,
       });
@@ -569,7 +603,12 @@ export async function performDeepSeekRequest(payload, { signal, sendChunk } = {}
   let { res } = attempt;
 
   if (res.status === 401 && fromCache && !signal?.aborted) {
-    const refreshed = await getDeepSeekAuth({ force: true, allowBackgroundTab: true, signal });
+    const refreshed = await getDeepSeekAuth({
+      force: true,
+      allowCookies: useCookies,
+      allowBackgroundTab: useBgTab,
+      signal,
+    });
     if (refreshed?.token && refreshed.token !== auth.token) {
       try {
         await res.body?.cancel?.();

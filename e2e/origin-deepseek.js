@@ -97,6 +97,9 @@ try {
     setTimeout(() => resolve(null), 3000);
   }));
   assert.ok(ready, '扩展应回报 READY');
+  assert.equal(ready.cookieCompat, true, '新扩展应默认开启 OJ Cookie 兼容');
+  assert.equal(ready.deepseekCookieSync, true, '新扩展应默认开启 DeepSeek Cookie 读取');
+  assert.equal(ready.deepseekBgTab, true, '新扩展应默认开启 DeepSeek 后台静默读取');
   assert.ok(ready.caps.includes('DEEPSEEK_API'), '新扩展应声明 DEEPSEEK_API 能力');
   assert.equal(ready.caps.includes('DEEPSEEK_TXT'), false);
   assert.equal(ready.caps.includes('DEEPSEEK_SPLIT'), false);
@@ -221,14 +224,20 @@ try {
   const optionsPage = await context.newPage();
   await optionsPage.goto(new URL('/options.html', worker.url()).href);
   await optionsPage.locator('#dsStatusBadge').filter({ hasText: '已同步' }).waitFor();
+  assert.equal(await optionsPage.locator('#deepseekCookieSync').isChecked(), true);
+  assert.equal(await optionsPage.locator('#deepseekBgTab').isChecked(), true);
   await optionsPage.locator('#dsClearBtn').click();
   await optionsPage.locator('#dsStatusBadge').filter({ hasText: '未同步' }).waitFor();
   await optionsPage.locator('#dsSyncBtn').click();
   await optionsPage.locator('#dsStatusBadge').filter({ hasText: '已同步' }).waitFor();
   await optionsPage.close();
 
-  // 关闭官网标签页后（无任何 DeepSeek 标签页打开，但浏览器仍保持官网登录态）：
+  // 关闭官网标签页后（等待可能仍在收尾的安装期后台探查关闭）：
   await deepseekPage.close();
+  for (let i = 0; i < 30; i += 1) {
+    if (context.pages().filter((p) => p.url().startsWith(origin)).length === 0) break;
+    await page.waitForTimeout(100);
+  }
   assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0);
 
   // 1) 无官网标签页时，弹窗清除缓存后点「同步 DeepSeek 登录态」应在后台静默读取并关闭临时标签页
@@ -247,6 +256,29 @@ try {
   const silentApi = await call({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
   assert.equal(silentApi.response?.ok, true, '无缓存且无官网标签页时应自动后台静默读取登录态并请求成功');
   assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, '自动后台读取后不应残留官网标签页');
+
+  // 2b) 在选项页关闭「自动后台静默打开 DeepSeek 读取登录态」后，无缓存且无官网标签页时不打开后台标签并返回 needLogin
+  const toggleOffOptions = await context.newPage();
+  await toggleOffOptions.goto(new URL('/options.html', worker.url()).href);
+  await toggleOffOptions.locator('#deepseekBgTab').uncheck();
+  await toggleOffOptions.locator('#dsMsg').filter({ hasText: '已保存' }).waitFor();
+  await toggleOffOptions.close();
+
+  await worker.evaluate(() => chrome.storage.local.remove('acDeepSeekAuth'));
+  const bgDisabledRes = await call({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
+  assert.equal(bgDisabledRes.response?.ok, false);
+  assert.equal(bgDisabledRes.response?.needLogin, true);
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, '关闭后台静默同步后不应打开临时标签页');
+
+  const toggleOnOptions = await context.newPage();
+  await toggleOnOptions.goto(new URL('/options.html', worker.url()).href);
+  await toggleOnOptions.locator('#deepseekBgTab').check();
+  await toggleOnOptions.locator('#dsMsg').filter({ hasText: '已保存' }).waitFor();
+  await toggleOnOptions.close();
+
+  const bgReenabledRes = await call({ path: '/api/v0/chat_session/create', method: 'POST', body: '{}' });
+  assert.equal(bgReenabledRes.response?.ok, true, '重新开启后台静默同步后应自动读取成功');
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0);
 
   // 3) 模拟官网已退出登录：401 后后台探查确认未登录、清理缓存并关闭临时标签页，后续请求提示需要登录且不误认 aws-waf-token
   deepseekLoggedIn = false;

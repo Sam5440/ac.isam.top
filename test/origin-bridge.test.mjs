@@ -174,29 +174,41 @@ test('网站手动下载的扩展包与最新版本一致且符合商店规范',
   const manifest = JSON.parse(manifestRaw);
   assert.equal(manifest.version, LATEST_EXTENSION_VERSION, '手动下载包版本必须与 LATEST_EXTENSION_VERSION 一致');
   assert.equal(manifest.update_url, undefined, '手动下载包不得包含 update_url');
-  assert.match(configRaw, /export const STORE_BUILD = true;/, '手动下载包必须使用商店构建（Cookie 兼容默认关闭）');
+  assert.match(configRaw, /export const STORE_BUILD = true;/, '手动下载包必须使用商店构建');
+  assert.match(configRaw, /cookieCompat:\s*true/, '手动下载包默认开启 Cookie 兼容');
+  assert.match(configRaw, /deepseekCookieSync:\s*true/, '手动下载包默认开启 DeepSeek Cookie 读取');
+  assert.match(configRaw, /deepseekBgTab:\s*true/, '手动下载包默认开启 DeepSeek 后台静默同步');
   assert.doesNotMatch(manifestRaw, /localhost|127\.0\.0\.1/, '手动下载包不得包含本地开发地址');
 });
 
-test('Cookie SameSite 兼容在开发版和商店版都默认关闭', () => {
-  assert.equal(DEFAULT_EXT_SETTINGS.cookieCompat, false);
+test('Cookie 兼容与 DeepSeek 同步在开发版和商店版均默认开启', () => {
+  assert.equal(DEFAULT_EXT_SETTINGS.cookieCompat, true);
+  assert.equal(DEFAULT_EXT_SETTINGS.deepseekCookieSync, true);
+  assert.equal(DEFAULT_EXT_SETTINGS.deepseekBgTab, true);
+  for (const id of Object.keys(PLATFORM_SPECS)) {
+    assert.equal(DEFAULT_EXT_SETTINGS.cookiePlatforms[id], true);
+  }
 });
 
-test('Edge 商店审核拦截外部更新地址、开发文档和安装入口', (context) => {
+test('Edge 商店审核拦截外部更新地址、开发文档、安装入口及非默认开启配置', (context) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-store-'));
   context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.mkdirSync(path.join(dir, 'src'));
   fs.mkdirSync(path.join(dir, 'rules'));
-  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: false };');
+  const validConfig = 'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: true, deepseekCookieSync: true, deepseekBgTab: true };';
+  fs.writeFileSync(path.join(dir, 'src/config.js'), validConfig);
   fs.writeFileSync(path.join(dir, 'rules/frame-headers.json'), '[]');
   const manifestPath = path.join(dir, 'manifest.json');
   fs.writeFileSync(manifestPath, JSON.stringify({ manifest_version: 3, update_url: 'https://example.org/update' }));
   assert.throws(() => auditStoreDirectory(dir), /update_url/);
   fs.writeFileSync(manifestPath, JSON.stringify({ manifest_version: 3 }));
   assert.doesNotThrow(() => auditStoreDirectory(dir));
-  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: true };');
-  assert.throws(() => auditStoreDirectory(dir), /Cookie SameSite 兼容必须默认关闭/);
-  fs.writeFileSync(path.join(dir, 'src/config.js'), 'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: false };');
+  fs.writeFileSync(
+    path.join(dir, 'src/config.js'),
+    'export const STORE_BUILD = true; export const DEFAULT_EXT_SETTINGS = { cookieCompat: false, deepseekCookieSync: true, deepseekBgTab: true };',
+  );
+  assert.throws(() => auditStoreDirectory(dir), /商店包默认配置必须开启/);
+  fs.writeFileSync(path.join(dir, 'src/config.js'), validConfig);
   for (const [name, content] of [['README.md', ''], ['old.zip', ''], ['popup.html', '/downloads/ac-bridge-extension.zip'], ['options.js', 'edge://extensions']]) {
     const file = path.join(dir, name);
     fs.writeFileSync(file, content);

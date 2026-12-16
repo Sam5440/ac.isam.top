@@ -5,10 +5,10 @@
  * 合规说明：
  * - 扩展自身不执行任何远程代码，仅提供固定、有限的能力原语（FETCH / FILL_FRAME / SNAPSHOT / COOKIES）；
  * - 生产商店包（`npm run ext:pack:store`）会自动将 STORE_BUILD 置为 true 并移除 localhost 权限；
- *   所有构建的 Cookie SameSite 兼容均默认关闭，需用户在扩展弹窗确认后开启。
+ *   所有构建默认开启 OJ Cookie SameSite 兼容、DeepSeek Cookie 读取及后台静默同步，用户可在扩展弹窗或选项页随时关闭。
  */
 
-export const EXTENSION_VERSION = '2.5.0';
+export const EXTENSION_VERSION = '2.6.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;
@@ -73,7 +73,7 @@ export const PLATFORM_SPECS = {
 };
 
 export const DEFAULT_EXT_SETTINGS = {
-  cookieCompat: false,
+  cookieCompat: true,
   cookiePlatforms: {
     atcoder: true,
     codeforces: true,
@@ -81,6 +81,8 @@ export const DEFAULT_EXT_SETTINGS = {
     nowcoder: true,
     luogu: true,
   },
+  deepseekCookieSync: true,
+  deepseekBgTab: true,
   customDomains: [],
 };
 
@@ -183,6 +185,10 @@ export async function loadExtSettings() {
         ...DEFAULT_EXT_SETTINGS.cookiePlatforms,
         ...(raw.cookiePlatforms || {}),
       },
+      deepseekCookieSync:
+        typeof raw.deepseekCookieSync === 'boolean' ? raw.deepseekCookieSync : DEFAULT_EXT_SETTINGS.deepseekCookieSync,
+      deepseekBgTab:
+        typeof raw.deepseekBgTab === 'boolean' ? raw.deepseekBgTab : DEFAULT_EXT_SETTINGS.deepseekBgTab,
       customDomains: customJudgeDomains(raw.customDomains),
     };
   } catch {
@@ -199,11 +205,15 @@ export async function saveExtSettings(patch) {
   const next = {
     ...prev,
     ...patch,
+    cookieCompat: typeof patch?.cookieCompat === 'boolean' ? patch.cookieCompat : prev.cookieCompat,
+    deepseekCookieSync:
+      typeof patch?.deepseekCookieSync === 'boolean' ? patch.deepseekCookieSync : prev.deepseekCookieSync,
+    deepseekBgTab: typeof patch?.deepseekBgTab === 'boolean' ? patch.deepseekBgTab : prev.deepseekBgTab,
     cookiePlatforms: {
       ...prev.cookiePlatforms,
-      ...(patch.cookiePlatforms || {}),
+      ...(patch?.cookiePlatforms || {}),
     },
-    customDomains: Array.isArray(patch.customDomains)
+    customDomains: Array.isArray(patch?.customDomains)
       ? customJudgeDomains(patch.customDomains)
       : prev.customDomains,
   };
