@@ -32,7 +32,9 @@ try {
     requests.push(route.request().postDataJSON().body.messages);
     return route.fulfill({ json: { choices: [{ message: { content: answer } }] } });
   });
-  await context.route('https://chat.deepseek.com/**', (route) => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `
+  await context.route('https://chat.deepseek.com/**', (route) => route.fulfill({
+    headers: { 'Content-Security-Policy': "frame-ancestors 'none'" },
+    contentType: 'text/html; charset=utf-8', body: `
     <div><textarea id="chat-input"></textarea><input type="file" accept=".txt"><button aria-label="发送">发送</button></div>
     <script>
       const upload = document.querySelector('input');
@@ -74,23 +76,55 @@ try {
   await panel.getByText('上一道题', { exact: true }).waitFor();
   await button('返回当前题').click();
   assert.equal(await input.inputValue(), '保留草稿');
+  const opened = [];
+  context.on('page', (tab) => opened.push(tab));
   await button('DeepSeek').click();
-  await panel.getByText(/已连接 ·/).waitFor({ timeout: 10000 });
-  const frame = page.frameLocator('iframe[title="DeepSeek 网页"]');
-  await frame.locator('textarea').fill('检查附件');
-  await frame.getByRole('button', { name: '发送' }).click();
-  await frame.getByRole('button', { name: '附加并发送' }).click();
-  await panel.getByText('已记录本题的 DeepSeek 书签。').waitFor();
-  const text = await frame.locator('body').evaluate(() => window.uploaded);
+  const connected = panel.getByRole('status').filter({ hasText: '已关联 DeepSeek 分屏' });
+  await connected.waitFor({ timeout: 10000 });
+  assert.equal(await panel.locator('iframe').count(), 0);
+  assert.equal(opened.length, 1);
+  const [split] = opened;
+  assert.match(split.url(), /^https:\/\/chat\.deepseek\.com\/#ac-bridge=[\da-f-]{36}$/i);
+  await button('运行结果').click();
+  await split.bringToFront();
+  await split.locator('textarea').fill('检查附件');
+  await split.getByRole('button', { name: '附加并发送' }).click();
+  await panel.getByText('已记录本题的 DeepSeek 书签').waitFor();
+  const text = await split.evaluate(() => window.uploaded);
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('stmt-chat-group-v1-abc007_1')).links.map((link) => link.path)), [linked]);
   assert.match(text, /当前题目/);
   assert.match(text, /样例 1/);
   const providerKey = await page.evaluate(() => JSON.parse(localStorage.getItem('stmt-settings-v1')).aiProviders.list[0].apiKey);
   assert.ok(providerKey && !text.includes(providerKey));
   assert.doesNotMatch(text, /保留草稿|上一道题/);
+  await page.bringToFront();
   await button('会话历史').click();
-  await panel.getByText(/DeepSeek 书签 ·/).waitFor();
+  const bookmark = panel.getByText(/DeepSeek 书签 ·/);
+  await bookmark.waitFor();
+  assert.equal(opened.length, 1);
+  const reopen = async (trigger, path) => {
+    const before = new URL(split.url()).hash;
+    await trigger.click();
+    await split.waitForURL((url) => url.origin === 'https://chat.deepseek.com' && url.pathname === path && url.hash.startsWith('#ac-bridge=') && url.hash !== before, { timeout: 6000 });
+    await connected.waitFor({ timeout: 6000 });
+    await split.locator('[data-ac-deepseek-bar]').waitFor();
+    await page.bringToFront();
+    return new URL(split.url()).hash.slice('#ac-bridge='.length);
+  };
+  const oldSession = await reopen(bookmark, linked);
+  const reconnected = await reopen(button('重新关联'), linked);
+  assert.notEqual(reconnected, oldSession);
+  await page.evaluate((session) => {
+    window.postMessage({ ns: 'ac-bridge', v: 1, type: 'DEEPSEEK_STATUS', payload: { session, mode: 'split', state: 'error' } }, location.origin);
+  }, oldSession);
+  assert.match(await panel.getByRole('status').innerText(), /已关联 DeepSeek 分屏/);
+  await reopen(button('新建对话'), '/');
+  assert.equal(opened.length, 1);
+  await button('站内 AI').click();
+  await split.locator('[data-ac-deepseek-bar]').waitFor({ state: 'detached' });
+  assert.equal(await input.inputValue(), '保留草稿');
   assert.deepEqual(errors, []);
-  console.log('移动浮窗、重试、C++ 实跑、跨题续聊、草稿隔离和扩展 TXT 附件通过');
+  console.log('移动浮窗、重试、C++ 实跑、跨题续聊、草稿隔离、自动 TXT、分屏书签重开、新对话与解绑通过');
 } catch (error) {
   console.error(errors, (await panel.innerText({ timeout: 800 }).catch(() => '')).slice(-500));
   throw error;

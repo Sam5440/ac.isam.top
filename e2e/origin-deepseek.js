@@ -40,7 +40,7 @@ try {
     if (url.origin === site) return route.fulfill({
       contentType: 'text/html; charset=utf-8',
       headers: { 'Cross-Origin-Opener-Policy': 'same-origin' },
-      body: `<button data-ac-deepseek-popup="${session}">打开</button><script>
+      body: `<button data-ac-deepseek-split="${session}">打开</button><script>
       window.log = [];
       window.listener = ({ data }) => {
         if (data.ns !== 'ac-bridge') return;
@@ -52,51 +52,63 @@ try {
       window.addEventListener('message', listener);
       </script>`,
     });
-    if (url.origin === deepseek) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: sample });
+    if (url.origin === deepseek) return route.fulfill({ headers: { 'Content-Security-Policy': "frame-ancestors 'none'" }, contentType: 'text/html; charset=utf-8', body: sample });
     return route.abort();
   });
   const parent = context.pages()[0];
   await parent.goto(site);
-  await parent.waitForFunction(() => log.some(({ payload }) => payload.caps?.includes('DEEPSEEK_TXT')));
-  for (const mode of ['popup', 'iframe']) {
-    let target;
-    const key = mode === 'popup' ? session : crypto.randomUUID();
-    if (mode === 'popup') {
-      const opened = context.waitForEvent('page');
-      await parent.locator('button').click();
-      target = await opened;
-      await target.waitForURL(`${deepseek}/#ac-bridge=${key}`);
-      await target.bringToFront();
-    } else {
+  await parent.waitForFunction(() => log.some(({ payload }) => payload.caps?.includes('DEEPSEEK_TXT') && payload.caps.includes('DEEPSEEK_SPLIT')));
+  const worker = context.serviceWorkers()[0];
+  await parent.evaluate(() => document.querySelector('button').click());
+  assert.equal(context.pages().length, 1);
+  const opened = context.waitForEvent('page');
+  await parent.locator('button').click();
+  const target = await opened;
+  for (const mode of ['cancel', 'switch', 'close']) {
+    const key = mode === 'cancel' ? session : crypto.randomUUID();
+    if (key !== session) {
       await parent.bringToFront();
-      await parent.evaluate((url) => {
-        const frame = document.createElement('iframe');
-        frame.src = url;
-        document.body.append(frame);
-      }, `${deepseek}/#ac-bridge=${key}`);
+      await parent.locator('button').evaluate((button, key) => button.dataset.acDeepseekSplit = key, key);
+      await parent.locator('button').click();
     }
-    await parent.waitForFunction((key) => log.some(({payload}) => payload.session === key && payload.state === 'ready'), key);
-    if (mode === 'iframe') target = parent.frames().find((frame) => frame.url().includes(key));
+    await target.waitForURL(`${deepseek}/#ac-bridge=${key}`);
+    await parent.waitForFunction((key) => log.some(({payload}) => payload.session === key && payload.mode === 'split' && payload.state === 'ready'), key);
+    const tabs = await worker.evaluate(async () => (await chrome.tabs.query({})).map(({ windowId, splitViewId }) => ({ windowId, splitViewId })));
+    assert.equal(tabs.length, 2);
+    assert.ok(tabs[0].splitViewId >= 0);
+    assert.deepEqual(tabs[0], tabs[1]);
+    await target.bringToFront();
     const input = target.locator('textarea');
+    const bar = target.locator('[data-ac-deepseek-bar]');
+    const confirm = target.locator('[data-ac-deepseek-bar][data-state="confirm"]');
+    await bar.waitFor();
     await input.fill('我的问题');
     await target.evaluate(() => document.querySelector('textarea').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    await target.locator('[data-ac-deepseek-send]').evaluate((button) => button.click());
+    assert.equal(await bar.getAttribute('data-state'), 'idle');
     assert.equal(await target.locator('dialog').count(), 0);
+    if (mode === 'close') {
+      await target.close();
+      await parent.waitForFunction((key) => log.some(({payload}) => payload.session === key && payload.state === 'closed'), key);
+      break;
+    }
     await target.getByText('发送', { exact: true }).click();
-    await target.getByText('取消', { exact: true }).click();
-    await target.locator('dialog').waitFor({ state: 'detached' });
+    await confirm.waitFor();
+    await target.locator('[data-ac-deepseek-cancel]').click();
+    await target.locator('[data-ac-deepseek-bar][data-state="idle"]').waitFor();
     assert.equal(await target.evaluate(() => sends), 0);
     assert.deepEqual(await target.evaluate(() => uploads), []);
     await input.press('Enter');
-    await target.getByText('附加并发送').click();
+    await confirm.getByText('附加并发送').click();
     await parent.waitForFunction(([key, chat]) => log.some(({payload}) => payload.session === key && payload.state === 'linked' && payload.path === chat), [key, chat]);
     assert.deepEqual(await target.evaluate(() => uploads), ['样例上下文']);
     assert.equal(await target.evaluate(() => sends), 1);
     await input.fill('切换对话测试');
     await input.press('Enter');
-    await target.getByText('附加并发送').waitFor();
-    if (mode === 'popup') {
+    await confirm.waitFor();
+    if (mode === 'cancel') {
       await parent.evaluate((session) => window.postMessage({ ns: 'ac-bridge', v:1, type:'DEEPSEEK_CLOSE', payload:{session} }, location.origin), key);
-      await target.locator('dialog').waitFor({ state: 'detached' });
+      await bar.waitFor({ state: 'detached' });
     } else {
       await target.evaluate(() => history.pushState(null, '', '/'));
       await target.getByText('附加并发送').click();
@@ -109,9 +121,8 @@ try {
     await target.getByText('发送', { exact: true }).click();
     assert.equal(await target.evaluate(() => sends), 2);
     assert.deepEqual(await target.evaluate(() => uploads), ['样例上下文']);
-    if (mode === 'popup') await target.close();
-    console.log(`DeepSeek ${mode}：真实点击、取消、回车确认、TXT 上传、发送、书签、解绑或切换通过`);
   }
+  console.log('DeepSeek 同窗分屏、真实点击、行内确认、取消、自动 TXT、发送、书签、解绑、切换和关闭通过');
 } finally {
   await context.close();
 }

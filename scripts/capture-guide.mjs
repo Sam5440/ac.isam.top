@@ -80,7 +80,7 @@ async function shot(page, name, opts = {}) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ channel: 'chromium', headless: true, args: ['--no-sandbox'] });
   try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
@@ -96,6 +96,11 @@ async function main() {
   };
 
   if (process.env.GUIDE_ORIGIN_ONLY) return await captureOrigin(page, goto);
+  if (process.env.GUIDE_DEEPSEEK_ONLY) {
+    await goto('/problems/atcoder/arc234_b');
+    await page.getByRole('button', { name: 'AI 对话', exact: true }).click();
+    return await captureDeepSeek(page);
+  }
 
   // 1. 首页
   await goto('/', 1100);
@@ -157,6 +162,7 @@ async function main() {
     await shot(page, '20-settings-ai.png');
     return;
   }
+  await captureDeepSeek(page);
 
   // 9. 比赛日历
   await goto('/calendar', 1000);
@@ -325,6 +331,13 @@ async function main() {
   } finally {
     await browser.close();
   }
+}
+
+async function captureDeepSeek(page) {
+  const panel = page.getByRole('dialog', { name: 'AI 对话' });
+  await panel.getByRole('button', { name: 'DeepSeek', exact: true }).click();
+  await panel.getByRole('status').filter({ hasText: '请先安装浏览器扩展' }).waitFor();
+  await shot(page, '28-deepseek-install.png');
 }
 
 async function captureOrigin(page, goto) {

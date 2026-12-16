@@ -16,7 +16,7 @@ import ChatWindow, { IconButton } from './ChatWindow';
 import { ContextMenu, ModelMenu, HistoryMenu, EffortMenu, efforts } from './ChatMenus';
 import ChatMessages from './ChatMessages';
 import CodeRunner from './CodeRunner';
-import DeepSeekPane from './DeepSeekPane';
+import DeepSeekPane, { useDeepSeekSplit } from './DeepSeekPane';
 
 const prompts = [
   [Lightbulb, '给点提示', '请只给我一个关键提示，先不要透露完整题解。'],
@@ -41,7 +41,8 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const [popup, setPopup] = useState('');
   const [runner, setRunner] = useState(null);
   const [notice, setNotice] = useState('');
-  const [web, setWeb] = useState(null);
+  const deepSeek = useDeepSeekSplit(scope, problem, chat);
+  const { web } = deepSeek;
   const inputRef = useRef(null);
   const request = useRef(null);
 
@@ -93,10 +94,10 @@ function Workspace({ pageProblem, drafts, onClose }) {
     if (!retry) changeInput('');
     setNotice('');
   }
-  function newSession() {
+  function newSession(event) {
     dismiss();
     setNotice('');
-    if (web) { setWeb({ key: Date.now() }); return; }
+    if (web) { deepSeek.open('/', event); return; }
     chatClient.session(scope, 'create', { reuseEmpty: !input.trim() });
     requestAnimationFrame(() => inputRef.current?.focus());
   }
@@ -104,17 +105,25 @@ function Workspace({ pageProblem, drafts, onClose }) {
   function returnToPage() {
     request.current?.abort();
     setOther(null);
-    setWeb(null);
+    deepSeek.close();
     setNotice('');
   }
-  async function select(group, item) {
+  async function select(group, item, event) {
     dismiss();
     request.current?.abort();
     setNotice('');
     if (!item.path) chatClient.session(group.scope, 'switch', { id: item.id });
-    const target = item.path ? { path: item.path, key: Date.now() } : null;
-    if (group.scope === pageScope) { setOther(null); setWeb(target); return; }
-    setWeb(null);
+    if (group.scope === scope && !other?.pending) {
+      if (item.path) deepSeek.open(item.path, event);
+      else deepSeek.close();
+      return;
+    }
+    deepSeek.close();
+    if (group.scope === pageScope) {
+      setOther(null);
+      if (item.path) deepSeek.open(item.path);
+      return;
+    }
     const pending = { scope: group.scope, pending: true };
     setOther(pending);
     if (!PLATFORMS.some((platform) => platform.id === group.platform)) {
@@ -130,27 +139,30 @@ function Workspace({ pageProblem, drafts, onClose }) {
       if (String(record.id) !== group.scope || record.platform !== group.platform) throw new Error();
       if (!controller.signal.aborted) {
         setOther({ scope: group.scope, problem: record });
-        setWeb(target);
+        if (item.path) deepSeek.open(item.path);
       }
     } catch {
       if (!controller.signal.aborted) setNotice('无法载入这道题，仅供查看。请在原题继续。');
     }
   }
 
+  const launch = !web && !other?.pending ? deepSeek.attributes('/') : {};
+  const createAttributes = web ? deepSeek.attributes('/') : {};
   const header = <>
     <div role="group" aria-label="对话来源" className="bg-muted inline-flex shrink-0 rounded-xl p-1">
-      {['站内 AI', 'DeepSeek'].map((label, index) => <button key={label} type="button" aria-pressed={!!web === !!index} disabled={!!index && !!other?.pending} onClick={() => {
-        if (!!web !== !!index) setWeb(index ? { key: Date.now() } : null);
+      {['站内 AI', 'DeepSeek'].map((label, index) => <button key={label} type="button" {...(index ? launch : {})} aria-pressed={!!web === !!index} disabled={!!index && !!other?.pending} onClick={(event) => {
+        if (index && !web) deepSeek.open('/', event);
+        if (!index && web) deepSeek.close();
       }} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
     </div>
     <span className="min-w-0 flex-1" />
     <IconButton label="会话历史" icon={History} onClick={() => setPopup('会话历史')} />
-    <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} onClick={newSession} />
+    <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} {...createAttributes} onClick={newSession} />
     {!web && <IconButton label="更多操作" icon={Ellipsis} onClick={() => setPopup('更多操作')} />}
   </>;
 
   const menus = {
-    '会话历史': <HistoryMenu scope={scope} activeId={web?.path || (!web && activeId)} select={select} create={newSession} forgetDraft={(key, id) => drafts.delete(`${key}/${id}`)} />,
+    '会话历史': <HistoryMenu scope={scope} activeId={web?.path || (!web && activeId)} select={select} create={newSession} createAttributes={createAttributes} bookmarkAttributes={other?.pending ? null : deepSeek.attributes} forgetDraft={(key, id) => drafts.delete(`${key}/${id}`)} />,
     '选择模型': <ModelMenu providers={providers.list} providerId={providerId} current={cfg.model} pick={pick} />,
     '思考强度': <EffortMenu current={cfg.thinking || 'off'} pick={pick} />,
     '附带上下文': <ContextMenu problem={problem} chat={chat} patch={patch} />,
@@ -169,7 +181,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
       {other && <button className="text-primary shrink-0 font-medium" onClick={returnToPage}>返回当前题</button>}
       {!web && messages.length > 0 && <button className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => setPopup('会话历史')}>{session.title}</button>}
     </div>
-    {web ? <DeepSeekPane key={web.key} path={web.path} scope={scope} problem={problem} chat={chat} context={() => setPopup('附带上下文')} restart={() => setWeb({ ...web, key: Date.now() })} /> : <>
+    {web ? <DeepSeekPane connection={deepSeek} problem={problem} chat={chat} patch={patch} /> : <>
       <ChatMessages key={draftKey} messages={messages} running={running} run={run} retry={() => send(messages.findLast((item) => item.role === 'user' && !item.hidden && !item.agentReport)?.content, true)}>
         <div className="m-auto flex w-full max-w-md flex-col items-center gap-3 py-5 text-center">
           <div className="bg-primary/10 text-primary grid size-12 place-items-center rounded-2xl"><Bot className="size-6" /></div>
@@ -177,7 +189,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
             <p className="text-muted-foreground mt-1 text-xs leading-5">{mode === 'agent' ? `Agent 可在浏览器运行代码，最多自动验证 ${AGENT_MAX_ROUNDS} 轮。` : '选择一个方向，或直接输入问题。'}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text]) => <Button key={label} disabled={!activeId || !!other?.pending} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
-          {!ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => setWeb({ key: Date.now() })}>DeepSeek 网页</button></div>}
+          {!ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} {...launch} onClick={(event) => deepSeek.open('/', event)}>DeepSeek 网页</button></div>}
         </div>
       </ChatMessages>
       {running && <div role="status" className="text-muted-foreground shrink-0 px-4 pb-2 text-xs">{current.stage || '正在生成…'}{current.round > 0 ? ` · 第 ${current.round}/${AGENT_MAX_ROUNDS} 轮` : ''}</div>}

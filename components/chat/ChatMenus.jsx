@@ -23,7 +23,7 @@ export function downloadContext(problem, chat) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export function ContextMenu({ problem, chat, patch }) {
+export function ContextMenu({ problem, chat, patch, automatic = false }) {
   return <div className="min-h-0 overflow-auto p-3 text-xs">
     <div className="grid grid-cols-2 gap-2">
       {contextOptions.map(([key, label]) => {
@@ -35,7 +35,7 @@ export function ContextMenu({ problem, chat, patch }) {
       })}
     </div>
     <p className="text-muted-foreground mt-3 leading-relaxed">发送时读取最新内容。样例随题面附带，最多 3 组；没有代码或运行记录时自动略过。</p>
-    <div className="mt-3 flex items-center justify-between"><strong>本次上下文预览</strong><Button variant="ghost" size="sm" onClick={() => downloadContext(problem, chat)}><Download />下载 TXT</Button></div>
+    <div className="mt-3 flex items-center justify-between"><strong>本次上下文预览</strong>{!automatic && <Button variant="ghost" size="sm" onClick={() => downloadContext(problem, chat)}><Download />下载 TXT</Button>}</div>
     <pre className="bg-muted/60 mt-1 max-h-52 overflow-auto rounded-lg p-2 font-mono leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{readChatContext(problem, chat)}</pre>
   </div>;
 }
@@ -68,7 +68,7 @@ export function EffortMenu({ current, pick }) {
   </div>;
 }
 
-export function HistoryMenu({ scope, activeId, select, create, forgetDraft }) {
+export function HistoryMenu({ scope, activeId, select, create, createAttributes, bookmarkAttributes, forgetDraft }) {
   const [groups, setGroups] = useState(() => chatGroups(scope));
   const [query, setQuery] = useState('');
   const [edit, setEdit] = useState(null);
@@ -98,7 +98,7 @@ export function HistoryMenu({ scope, activeId, select, create, forgetDraft }) {
   return <>
     <div className="flex items-center gap-2 p-3">
       <Input data-initial-focus aria-label="搜索会话" className="min-w-0" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索题号、题名或对话" />
-      <Button size="sm" onClick={create}><Plus />新对话</Button>
+      <Button size="sm" {...createAttributes} onClick={create}><Plus />新对话</Button>
     </div>
     <div className="min-h-0 overflow-auto px-2 pb-3">
       {filtered.map((group) => <section key={group.scope}>
@@ -113,7 +113,7 @@ export function HistoryMenu({ scope, activeId, select, create, forgetDraft }) {
               {edit.action === 'rename' ? <Input autoFocus maxLength={80} aria-label="会话名称" className="min-w-0" value={title} onChange={(event) => setTitle(event.target.value)} /> : <span className="flex-1 text-xs">{item.path ? '仅移除本地书签？' : '永久删除这条对话？'}</span>}
               <Button size="sm" type="submit" disabled={edit.action === 'rename' && !title.trim()}>确认</Button><IconButton icon={X} label="取消" onClick={() => setEdit(null)} />
             </form> : <>
-              <button type="button" className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left" onClick={() => select(group, item)}>
+              <button type="button" className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left" {...(item.path && scope === group.scope ? bookmarkAttributes?.(item.path) : {})} onClick={(event) => select(group, item, event)}>
                 <Icon className="text-muted-foreground size-4 shrink-0" /><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{item.title}</span>
                 <span className="text-muted-foreground block truncate text-[11px]">{item.path ? 'DeepSeek 书签' : `${item.messages.filter((message) => !message.hidden).length} 条消息`} · {new Date(item.updatedAt).toLocaleDateString('zh-CN')}</span></span>
               </button>

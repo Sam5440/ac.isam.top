@@ -26,7 +26,7 @@ import {
 } from './config.js';
 import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
 import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-response.js';
-import { handleDeepSeek, removeDeepSeekTab } from './deepseek.js';
+import { handleDeepSeek, removeDeepSeekTab, supportsDeepSeekSplit } from './deepseek.js';
 
 const CUSTOM_CS_ID = 'ac-bridge-custom-origin';
 
@@ -66,6 +66,12 @@ chrome.tabs?.onRemoved?.addListener((tabId) => {
   cancelTabFetches(tabId);
   tabFrames.delete(tabId);
   tabCompactPref.delete(tabId);
+});
+
+chrome.tabs?.onUpdated?.addListener((tabId, change) => {
+  if (change.splitViewId === chrome.tabs.SPLIT_VIEW_ID_NONE && change.splitViewId != null) {
+    removeDeepSeekTab(tabId).catch(() => {});
+  }
 });
 
 /**
@@ -514,7 +520,8 @@ async function handleSiteBridgeRequest(msg, sender) {
         impl: 'extension',
         architecture: 'thin-primitives',
         version: EXTENSION_VERSION,
-        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt', 'DEEPSEEK_TXT'],
+        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt', 'DEEPSEEK_TXT',
+          supportsDeepSeekSplit() ? 'DEEPSEEK_SPLIT' : 'DEEPSEEK_SPLIT_UNAVAILABLE'],
         platforms: Object.keys(PLATFORM_SPECS),
         customDomains: settings.customDomains,
         cookieCompat: settings.cookieCompat,

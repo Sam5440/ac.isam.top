@@ -431,8 +431,8 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 - `ChatMenus` 的模型菜单跨已配置服务商搜索，选中同步 `aiAssign.chat.providerId` 与 `model`；思考强度写 `aiAssign.chat.thinking`（`off` 显示「自动」，不传额外参数）。不要另存密钥或端点，也不要联动翻译、补全的指派。切换模式同时写 `session.agent.mode` 和新会话默认值 `chat.mode`。
 - `chatGroups` 汇总本机各题会话与书签，当前题优先，按题号、题名或会话名称搜索。站内会话通过 `chatClient.session` 新建、切换、重命名和删除，导出 Markdown 用 `lib/chat-export.js`。书签只用 `updateChatGroup` 操作，不改 DeepSeek 远端记录。
 - 跨题选择历史时按原平台、题号请求公开题目，校验返回值后使用所选题目的上下文续聊。旧记录缺少来源或加载失败时只读，不能回退到页面当前题的代码。「返回当前题」或再次切换须取消未完成的题目请求，防止迟到响应覆盖新选择。私有题禁用浮窗。
-- `DeepSeekPane` 只连接 `https://chat.deepseek.com` 的网页，不通过私有接口或站内代理。扩展能力看 `READY.caps` 的 `DEEPSEEK_TXT`，不按版本号推断。内嵌受限时可切独立弹窗；无扩展时仍可手动打开、下载 TXT。不得把 DeepSeek 加入 OJ 请求、Cookie 兼容或响应头改写范围。
-- 扩展仅在关联窗口中用户真实点击发送或按 Enter 时请求最新上下文，用户确认「附加并发送」后才上传 TXT。附件可能先于消息上传，无法确认时暂停，不自动重发。关浮窗或切换会话时解除关联。确认发送并取得合法 `/a/chat/s/<UUID>` 路径后才记本地书签，不抓取正文或同步账号历史。回归：`node --test test/origin-deepseek.test.mjs`、`node e2e/origin-deepseek.js`。
+- `DeepSeekPane` 只连接 `https://chat.deepseek.com` 的网页，不通过私有接口或站内代理。官网设置了 `frame-ancestors 'none'`。仅当 `READY.caps` 同时包含 `DEEPSEEK_TXT` 和 `DEEPSEEK_SPLIT` 时，在用户点击后以 `splitWithTabId` 在同一窗口并排打开官网。不能按版本号推断能力，不能回退到 iframe、独立窗口或普通标签页。无扩展提示安装，旧扩展提示更新，`DEEPSEEK_SPLIT_UNAVAILABLE` 提示浏览器不兼容。不得把 DeepSeek 加入 OJ 请求、Cookie 兼容或响应头改写范围。
+- 扩展只在关联分屏的顶层文档中处理真实发送手势。点行内「附加并发送」即确认本次自动上传 TXT，原发送键和 Enter 需在行内确认。仅识别到输入框并挂载操作条才显示已关联。附件可能先于消息上传，无法确认时暂停，不自动重发。关浮窗或切换会话时解除关联，重新关联只复用同一分屏的 DeepSeek 标签。确认发送并取得合法 `/a/chat/s/<UUID>` 路径后才记本地书签，不抓取正文或同步账号历史。回归：`node --test test/origin-deepseek.test.mjs`、`node e2e/origin-deepseek.js`、`node e2e/chat-workspace.js`、`node e2e/chat-deepseek-fallback.js`。
 
 **站内 AI 引擎跑在 Web Worker 里**：`lib/chat-worker.js`（入口）+
 `lib/chat-worker-core.mjs`（编排，纯逻辑、可单测）+ `lib/chat-worker-client.js`

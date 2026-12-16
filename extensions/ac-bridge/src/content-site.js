@@ -9,18 +9,14 @@
   const NS = 'ac-bridge';
   const VERSION = 1;
   const pending = new Map();
-  const popups = new Set();
+  const splits = new Set();
 
   function linked(session, mode) {
-    if (mode === 'popup') return popups.has(session);
-    return [...document.querySelectorAll('iframe[src]')].some((frame) => {
-      const url = new URL(frame.src);
-      return url.origin === 'https://chat.deepseek.com' && url.hash === `#ac-bridge=${session}`;
-    });
+    return mode === 'split' && splits.has(session);
   }
 
   function closeSession(session) {
-    popups.delete(session);
+    splits.delete(session);
     for (const request of pending.values()) {
       if (session === request.session) request.finish({ ok: false });
     }
@@ -36,6 +32,7 @@
     }
     if (type !== 'request') {
       if (type === 'status') postToPage('DEEPSEEK_STATUS', { session, mode, state, message, path });
+      if (state === 'closed' || state === 'manual') splits.delete(session);
       respond({ ok: true });
       return false;
     }
@@ -53,17 +50,20 @@
 
   document.addEventListener('click', async (event) => {
     if (!event.isTrusted || window !== window.top || !document.hasFocus()) return;
-    const popup = event.target.closest?.('button[data-ac-deepseek-popup]');
-    if (popup && !popup.disabled) {
-      const { acDeepseekPopup: session, acDeepseekPath: path = '/' } = popup.dataset;
-      popups.add(session);
+    const split = event.target.closest?.('button[data-ac-deepseek-split]');
+    if (split && !split.disabled) {
+      const { acDeepseekSplit: session, acDeepseekPath: path = '/' } = split.dataset;
+      if (splits.has(session)) return;
+      splits.add(session);
+      let state = 'error';
       try {
         const result = await chrome.runtime.sendMessage({ channel: 'ac-deepseek', type: 'open', session, path });
-        if (!popups.has(session)) closeSession(session);
+        if (!splits.has(session)) return closeSession(session);
         if (result?.ok) return;
+        if (['incompatible', 'conflict'].includes(result?.state)) state = result.state;
       } catch {}
-      popups.delete(session);
-      postToPage('DEEPSEEK_STATUS', { session, mode: 'popup', state: 'error', message: '无法打开 DeepSeek 弹窗，请手动上传 TXT。' });
+      splits.delete(session);
+      postToPage('DEEPSEEK_STATUS', { session, mode: 'split', state });
       return;
     }
     const button = event.target.closest?.('#origin-embed-panel button[data-login-prompt]');
@@ -78,6 +78,10 @@
     } catch {}
     if (manual) postToPage('PROMPT_UNAVAILABLE', {});
   }, true);
+
+  window.addEventListener('pagehide', () => {
+    for (const session of splits) closeSession(session);
+  });
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.acBridgeSettings) announceReady();

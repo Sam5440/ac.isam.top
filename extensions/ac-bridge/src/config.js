@@ -8,7 +8,7 @@
  *   所有构建的 Cookie SameSite 兼容均默认关闭，需用户在扩展弹窗确认后开启。
  */
 
-export const EXTENSION_VERSION = '2.1.1';
+export const EXTENSION_VERSION = '2.2.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;
