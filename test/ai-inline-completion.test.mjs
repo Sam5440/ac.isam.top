@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 
 import {
   hasCompleteLine,
@@ -144,61 +145,62 @@ function deepSeekAi(overrides = {}) {
   };
 }
 
-function delayedSseResponse(steps, signal) {
-  let timer = null;
-  let closed = false;
-  const body = new ReadableStream({
-    start(controller) {
-      let i = 0;
-      const pushNext = () => {
-        if (closed || signal?.aborted) return;
-        if (i >= steps.length) {
-          closed = true;
-          controller.close();
-          return;
-        }
-        const step = steps[i++];
-        if (step.delayMs > 0) {
-          timer = setTimeout(() => {
-            timer = null;
-            if (closed || signal?.aborted) return;
-            controller.enqueue(encoder.encode(step.chunk));
-            pushNext();
-          }, step.delayMs);
-        } else {
-          controller.enqueue(encoder.encode(step.chunk));
-          pushNext();
-        }
-      };
-      signal?.addEventListener('abort', () => {
-        if (timer) {
-          clearTimeout(timer);
-          timer = null;
-        }
-        if (!closed) {
-          closed = true;
-          try {
-            controller.error(signal.reason ?? new DOMException('Aborted', 'AbortError'));
-          } catch {}
-        }
-      }, { once: true });
-      pushNext();
-    },
-    cancel() {
-      closed = true;
-      if (timer) {
-        clearTimeout(timer);
-        timer = null;
-      }
-    },
-  });
-  return new Response(body, {
-    status: 200,
-    headers: { 'content-type': 'text/event-stream; charset=utf-8' },
-  });
+function setupProvider(t, { settings, ...options } = {}) {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  installMockWindow(t);
+  const { monaco, getProvider } = createMockMonaco();
+  const ai = deepSeekAi(settings);
+  const statuses = [];
+  registerAiInlineCompletions(monaco, () => ai, (status) => statuses.push(status), options);
+  const complete = (model, column, { token = createMockToken(), triggerKind = 0 } = {}) =>
+    getProvider().provideInlineCompletions(model, { lineNumber: 2, column }, { triggerKind }, token);
+  return { ai, complete, statuses };
 }
 
-test('hasCompleteLine and trimToCompleteLines respect complete line boundaries', () => {
+async function advance(t, ms) {
+  t.mock.timers.tick(ms);
+  await nextTurn();
+}
+
+function mockStream(t) {
+  let stream;
+  const request = t.mock.method(globalThis, 'fetch', async (_url, { signal }) => {
+    const body = new ReadableStream({
+      start(controller) {
+        stream = controller;
+        signal.addEventListener('abort', () => controller.error(signal.reason), { once: true });
+      },
+    });
+    return new Response(body, { headers: { 'content-type': 'text/event-stream; charset=utf-8' } });
+  });
+  async function send(event) {
+    stream.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+    await nextTurn();
+  }
+  return {
+    request,
+    text: (text) => send({ choices: [{ text }] }),
+    async finish(usage) {
+      if (usage) await send({ choices: [{ text: '', finish_reason: 'stop' }], usage });
+      stream.enqueue(encoder.encode('data: [DONE]\n\n'));
+      stream.close();
+      await nextTurn();
+    },
+  };
+}
+
+function mockPendingFetch(t) {
+  const signals = [];
+  t.mock.method(globalThis, 'fetch', (_url, { signal }) => {
+    signals.push(signal);
+    return new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+    });
+  });
+  return signals;
+}
+
+test('行内补全：识别完整行时忽略空白行并截去未写完的末行', () => {
   assert.equal(hasCompleteLine('cin'), false);
   assert.equal(hasCompleteLine('   \ncin'), false);
   assert.equal(hasCompleteLine('cin >> a;\n'), true);
@@ -211,7 +213,7 @@ test('hasCompleteLine and trimToCompleteLines respect complete line boundaries',
   assert.equal(trimToCompleteLines('line1\nline2\npartial'), 'line1\nline2');
 });
 
-test('provider omits debounceDelayMs so Monaco adaptive debounce stays active', () => {
+test('行内补全：注册提供器时保留 Monaco 的自适应防抖', () => {
   const { monaco, getProvider } = createMockMonaco();
   registerAiInlineCompletions(monaco, () => deepSeekAi(), () => {});
   const provider = getProvider();
@@ -219,257 +221,163 @@ test('provider omits debounceDelayMs so Monaco adaptive debounce stays active', 
   assert.equal(provider.debounceDelayMs, undefined);
 });
 
-test('short multi-token streaming completion returns full text instead of first 3-char token', async (t) => {
-  installMockWindow(t);
-  t.mock.method(globalThis, 'fetch', async (_url, init) => delayedSseResponse([
-    { delayMs: 5, chunk: 'data: {"choices":[{"text":"cin"}]}\n\n' },
-    { delayMs: 10, chunk: 'data: {"choices":[{"text":" >> a >> b;\\n"}]}\n\n' },
-    { delayMs: 10, chunk: 'data: {"choices":[{"text":"    cout << a + b << endl;"}]}\n\n' },
-    { delayMs: 5, chunk: 'data: [DONE]\n\n' },
-  ], init.signal));
-
-  const { monaco, getProvider } = createMockMonaco();
-  const statuses = [];
-  registerAiInlineCompletions(monaco, () => deepSeekAi(), (s) => statuses.push(s), {
-    streamFirstLineGraceMs: 120,
-  });
-
+test('行内补全：首行等待期内收齐多个分块时返回全文并恢复空闲', async (t) => {
+  const { complete, statuses } = setupProvider(t, { streamFirstLineGraceMs: 120 });
+  const stream = mockStream(t);
   const model = createMockModel('int main() {\n    \n}');
-  const res = await getProvider().provideInlineCompletions(
-    model,
-    { lineNumber: 2, column: 5 },
-    { triggerKind: 0 },
-    createMockToken(),
-  );
+  const pending = complete(model, 5);
+  await stream.text('cin');
+  await stream.text(' >> a >> b;\n');
+  await advance(t, 119);
+  await stream.text('    cout << a + b << endl;');
+  await stream.finish();
 
+  const res = await pending;
   assert.equal(res.items.length, 1);
   assert.equal(res.items[0].insertText, 'cin >> a >> b;\n    cout << a + b << endl;');
   assert.equal(statuses.at(0), 'thinking');
   assert.equal(statuses.at(-1), 'idle');
 });
 
-test('single-line streaming completion without newline waits and returns full line', async (t) => {
-  installMockWindow(t);
-  t.mock.method(globalThis, 'fetch', async (_url, init) => delayedSseResponse([
-    { delayMs: 5, chunk: 'data: {"choices":[{"text":"return"}]}\n\n' },
-    { delayMs: 10, chunk: 'data: {"choices":[{"text":" 0;"}]}\n\n' },
-    { delayMs: 5, chunk: 'data: [DONE]\n\n' },
-  ], init.signal));
-
-  const { monaco, getProvider } = createMockMonaco();
-  registerAiInlineCompletions(monaco, () => deepSeekAi(), () => {}, {
-    streamFirstLineGraceMs: 40,
-  });
-
+test('行内补全：单行分块没有换行符时等到流结束再返回整行', async (t) => {
+  const { complete, statuses } = setupProvider(t, { streamFirstLineGraceMs: 40 });
+  const stream = mockStream(t);
   const model = createMockModel('int main() {\n    \n}');
-  const res = await getProvider().provideInlineCompletions(
-    model,
-    { lineNumber: 2, column: 5 },
-    { triggerKind: 0 },
-    createMockToken(),
-  );
+  const pending = complete(model, 5);
+  await stream.text('return');
+  await advance(t, 40);
+  assert.equal(statuses.at(-1), 'thinking');
+  await stream.text(' 0;');
+  await stream.finish();
 
+  const res = await pending;
   assert.equal(res.items.length, 1);
   assert.equal(res.items[0].insertText, 'return 0;');
 });
 
-test('long multi-line stream returns clean line-boundary preview after grace and caches full completion', async (t) => {
-  installMockWindow(t);
-  let fetchCalls = 0;
-  t.mock.method(globalThis, 'fetch', async (_url, init) => {
-    fetchCalls += 1;
-    return delayedSseResponse([
-      { delayMs: 5, chunk: 'data: {"choices":[{"text":"int a, b;\\n"}]}\n\n' },
-      { delayMs: 5, chunk: 'data: {"choices":[{"text":"    cin >>"}]}\n\n' },
-      { delayMs: 90, chunk: 'data: {"choices":[{"text":" a >> b;\\n    cout << a + b << endl;"}]}\n\n' },
-      { delayMs: 5, chunk: 'data: {"choices":[{"text":"","finish_reason":"stop"}],"usage":{"prompt_tokens":10,"completion_tokens":15}}\n\n' },
-      { delayMs: 5, chunk: 'data: [DONE]\n\n' },
-    ], init.signal);
-  });
-
-  const { monaco, getProvider } = createMockMonaco();
-  registerAiInlineCompletions(monaco, () => deepSeekAi(), () => {}, {
+test('行内补全：首行等待期结束时只预览完整行，流结束后复用全文缓存', async (t) => {
+  const { complete, statuses } = setupProvider(t, {
     streamFirstLineGraceMs: 40,
     streamTailCapMs: 2000,
   });
-
+  const stream = mockStream(t);
   const model = createMockModel('int main() {\n    \n}');
-  const previewRes = await getProvider().provideInlineCompletions(
-    model,
-    { lineNumber: 2, column: 5 },
-    { triggerKind: 0 },
-    createMockToken(),
-  );
-  // Must NOT include the half-written "    cin >>" line
+  const pending = complete(model, 5);
+  await stream.text('int a, b;\n');
+  await advance(t, 5);
+  await stream.text('    cin >>');
+  await advance(t, 34);
+  assert.equal(statuses.at(-1), 'thinking');
+  await advance(t, 1);
+  const previewRes = await pending;
   assert.equal(previewRes.items.length, 1);
   assert.equal(previewRes.items[0].insertText, 'int a, b;');
 
-  // Wait for background tail stream to finish and populate cache
-  await new Promise((r) => setTimeout(r, 150));
-
-  const cachedRes = await getProvider().provideInlineCompletions(
-    model,
-    { lineNumber: 2, column: 5 },
-    { triggerKind: 0 },
-    createMockToken(),
-  );
-  assert.equal(fetchCalls, 1);
+  await advance(t, 55);
+  await stream.text(' a >> b;\n    cout << a + b << endl;');
+  await stream.finish({ prompt_tokens: 10, completion_tokens: 15 });
+  const cached = complete(model, 5);
+  assert.equal(stream.request.mock.callCount(), 1);
+  const cachedRes = await cached;
   assert.equal(cachedRes.items.length, 1);
   assert.equal(cachedRes.items[0].insertText, 'int a, b;\n    cin >> a >> b;\n    cout << a + b << endl;');
 });
 
-test('token cancellation, pre-debounce new trigger, and model edit immediately abort stale requests', async (t) => {
-  installMockWindow(t);
-  const signals = [];
-  t.mock.method(globalThis, 'fetch', (_url, init) => {
-    signals.push(init.signal);
-    return new Promise((_resolve, reject) => {
-      init.signal.addEventListener('abort', () => {
-        reject(init.signal.reason ?? new DOMException('Aborted', 'AbortError'));
-      }, { once: true });
-    });
-  });
-
-  const { monaco, getProvider } = createMockMonaco();
-  let ai = deepSeekAi({ debounceMs: 0 });
-  registerAiInlineCompletions(monaco, () => ai, () => {}, { onlineTimeoutMs: 5000 });
-  const provider = getProvider();
-
-  // Case A: token.cancel() aborts in-flight fetch immediately
-  const modelA = createMockModel('int main() {\n    a\n}');
-  const tokA = createMockToken();
-  const pA = provider.provideInlineCompletions(modelA, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, tokA);
-  await new Promise((r) => setTimeout(r, 15));
+test('行内补全：取消令牌或编辑内容时立即中止自动和手动请求', async (t) => {
+  const { ai, complete } = setupProvider(t, { onlineTimeoutMs: 5000 });
+  const signals = mockPendingFetch(t);
+  const model = createMockModel('int main() {\n    a\n}');
+  const token = createMockToken();
+  const pending = complete(model, 6, { token });
+  await nextTurn();
   assert.equal(signals.length, 1);
   assert.equal(signals[0].aborted, false);
-  tokA.cancel();
-  const resA = await pA;
-  assert.deepEqual(resA, { items: [] });
+  token.cancel();
   assert.equal(signals[0].aborted, true);
+  assert.deepEqual(await pending, { items: [] });
 
-  // Case B: new trigger with debounceMs > 0 aborts previous operation BEFORE waiting debounce
-  const pB1 = provider.provideInlineCompletions(modelA, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, createMockToken());
-  await new Promise((r) => setTimeout(r, 15));
+  const automatic = complete(model, 6);
+  await nextTurn();
   assert.equal(signals.length, 2);
   assert.equal(signals[1].aborted, false);
-
-  ai = deepSeekAi({ debounceMs: 80 });
-  modelA.setText('int main() {\n    ab\n}'); // even before debounce, edit listener or next call aborts
+  ai.debounceMs = 80;
+  model.setText('int main() {\n    ab\n}');
   assert.equal(signals[1].aborted, true);
-  await pB1;
+  assert.deepEqual(await automatic, { items: [] });
 
-  // Case C: model.onDidChangeContent aborts active operation even without a subsequent trigger (e.g. manual mode)
-  ai = deepSeekAi({ trigger: 'manual', debounceMs: 0 });
-  const pC = provider.provideInlineCompletions(modelA, { lineNumber: 2, column: 7 }, { triggerKind: 1 }, createMockToken());
-  await new Promise((r) => setTimeout(r, 15));
+  ai.trigger = 'manual';
+  ai.debounceMs = 0;
+  const manual = complete(model, 7, { triggerKind: 1 });
+  await nextTurn();
   assert.equal(signals.length, 3);
   assert.equal(signals[2].aborted, false);
-  modelA.setText('int main() {\n    abc\n}');
+  model.setText('int main() {\n    abc\n}');
   assert.equal(signals[2].aborted, true);
-  await pC;
+  assert.deepEqual(await manual, { items: [] });
 });
 
-test('new trigger entering debounce aborts previous operation even without content event', async (t) => {
-  installMockWindow(t);
-  const signals = [];
-  t.mock.method(globalThis, 'fetch', (_url, init) => {
-    signals.push(init.signal);
-    return new Promise((_resolve, reject) => {
-      init.signal.addEventListener('abort', () => {
-        reject(init.signal.reason ?? new DOMException('Aborted', 'AbortError'));
-      }, { once: true });
-    });
-  });
-
-  const { monaco, getProvider } = createMockMonaco();
-  let ai = deepSeekAi({ debounceMs: 0 });
-  registerAiInlineCompletions(monaco, () => ai, () => {}, { onlineTimeoutMs: 5000 });
-  const provider = getProvider();
+test('行内补全：仅移动光标触发防抖时立即中止前一请求', async (t) => {
+  const { ai, complete } = setupProvider(t, { onlineTimeoutMs: 5000 });
+  const signals = mockPendingFetch(t);
   const model = createMockModel('int main() {\n    xy\n}');
-
-  const p1 = provider.provideInlineCompletions(model, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, createMockToken());
-  await new Promise((r) => setTimeout(r, 15));
+  const first = complete(model, 6);
+  await nextTurn();
   assert.equal(signals.length, 1);
   assert.equal(signals[0].aborted, false);
 
-  // Move cursor to different offset while setting debounceMs=100 (no onDidChangeContent fired)
-  ai = deepSeekAi({ debounceMs: 100 });
-  const tok2 = createMockToken();
-  const p2 = provider.provideInlineCompletions(model, { lineNumber: 2, column: 7 }, { triggerKind: 0 }, tok2);
-  // Immediately aborted BEFORE 100ms debounce elapses
-  await new Promise((r) => setTimeout(r, 10));
+  ai.debounceMs = 100;
+  const token = createMockToken();
+  const second = complete(model, 7, { token });
   assert.equal(signals[0].aborted, true);
-  tok2.cancel();
-  await Promise.all([p1, p2]);
+  token.cancel();
+  assert.deepEqual(await first, { items: [] });
+  assert.deepEqual(await second, { items: [] });
 });
 
-test('debounce duration does not reduce HTTP request timeout budget', async (t) => {
-  installMockWindow(t);
-  t.mock.method(globalThis, 'fetch', async (_url, init) => {
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(resolve, 45);
-      init.signal?.addEventListener('abort', () => {
-        clearTimeout(timer);
-        reject(init.signal.reason);
-      }, { once: true });
-    });
-    return new Response(JSON.stringify({ choices: [{ text: 'ok;' }] }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
-  });
-
-  const { monaco, getProvider } = createMockMonaco();
-  registerAiInlineCompletions(monaco, () => deepSeekAi({ debounceMs: 60, stream: false }), () => {}, {
+test('行内补全：防抖结束后才发出请求并获得完整的超时预算', async (t) => {
+  const { complete } = setupProvider(t, {
+    settings: { debounceMs: 60, stream: false },
     onlineTimeoutMs: 75,
   });
+  const response = Promise.withResolvers();
+  const request = t.mock.method(globalThis, 'fetch', () => response.promise);
 
   const model = createMockModel('int main() {\n    x\n}');
-  const res = await getProvider().provideInlineCompletions(
-    model,
-    { lineNumber: 2, column: 6 },
-    { triggerKind: 0 },
-    createMockToken(),
-  );
-  // Total wall time is ~105ms > 75ms, yet HTTP portion is 45ms < 75ms, so it succeeds
+  const pending = complete(model, 6);
+  await advance(t, 59);
+  assert.equal(request.mock.callCount(), 0);
+  await advance(t, 1);
+  assert.equal(request.mock.callCount(), 1);
+  await advance(t, 74);
+  assert.equal(request.mock.calls[0].arguments[1].signal.aborted, false);
+  response.resolve(Response.json({ choices: [{ text: 'ok;' }] }));
+  const res = await pending;
   assert.equal(res.items.length, 1);
   assert.equal(res.items[0].insertText, 'ok;');
 });
 
-test('TimeoutError and HTTP errors persist onStatus({error, timeout}) and increment tokenStats errors', async (t) => {
-  installMockWindow(t);
-  let mode = 'timeout';
-  t.mock.method(globalThis, 'fetch', (_url, init) => {
-    if (mode === 'timeout') {
-      return new Promise((_resolve, reject) => {
-        init.signal.addEventListener('abort', () => {
-          reject(init.signal.reason);
-        }, { once: true });
-      });
-    }
-    return Promise.resolve(new Response(JSON.stringify({ error: { message: 'Invalid API Key' } }), {
-      status: 401,
-      headers: { 'content-type': 'application/json' },
-    }));
-  });
-
-  const { monaco, getProvider } = createMockMonaco();
-  const statuses = [];
-  registerAiInlineCompletions(monaco, () => deepSeekAi({ stream: false }), (s) => statuses.push(s), {
+test('行内补全：请求超时和 HTTP 401 各自保留错误提示并累计错误次数', async (t) => {
+  const { complete, statuses } = setupProvider(t, {
+    settings: { stream: false },
     onlineTimeoutMs: 40,
   });
-  const provider = getProvider();
+  const signals = mockPendingFetch(t);
   const model = createMockModel('int main() {\n    a\n}');
 
-  const r1 = await provider.provideInlineCompletions(model, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, createMockToken());
-  assert.deepEqual(r1, { items: [] });
+  const pending = complete(model, 6);
+  await advance(t, 39);
+  assert.equal(signals[0].aborted, false);
+  assert.equal(statuses.at(-1), 'thinking');
+  await advance(t, 1);
+  assert.equal(signals[0].reason.name, 'TimeoutError');
+  assert.deepEqual(await pending, { items: [] });
   assert.equal(statuses.at(-1)?.timeout, true);
   assert.match(statuses.at(-1)?.error || '', /超时/);
 
-  mode = 'http401';
+  globalThis.fetch.mock.mockImplementationOnce(async () =>
+    Response.json({ error: { message: 'Invalid API Key' } }, { status: 401 }));
   model.setText('int main() {\n    ab\n}');
-  const r2 = await provider.provideInlineCompletions(model, { lineNumber: 2, column: 7 }, { triggerKind: 0 }, createMockToken());
-  assert.deepEqual(r2, { items: [] });
+  assert.deepEqual(await complete(model, 7), { items: [] });
   assert.equal(statuses.at(-1)?.timeout, false);
   assert.equal(statuses.at(-1)?.error, 'Invalid API Key');
 
@@ -477,68 +385,64 @@ test('TimeoutError and HTTP errors persist onStatus({error, timeout}) and increm
   assert.equal(stats.profiles.p_ds.errors, 2);
 });
 
-test('cancelling debounced trigger while previous request was thinking resets status to idle', async (t) => {
-  installMockWindow(t);
-  t.mock.method(globalThis, 'fetch', (_url, init) => new Promise((_resolve, reject) => {
-    init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
-  }));
-
-  const { monaco, getProvider } = createMockMonaco();
-  const statuses = [];
-  let ai = deepSeekAi({ debounceMs: 0 });
-  registerAiInlineCompletions(monaco, () => ai, (s) => statuses.push(s), { onlineTimeoutMs: 5000 });
-  const provider = getProvider();
+test('行内补全：防抖到期前取消时恢复空闲且到期后不发新请求', async (t) => {
+  const { ai, complete, statuses } = setupProvider(t, { onlineTimeoutMs: 5000 });
+  const signals = mockPendingFetch(t);
   const model = createMockModel('int main() {\n    a\n}');
 
-  const p1 = provider.provideInlineCompletions(model, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, createMockToken());
-  await new Promise((r) => setTimeout(r, 15));
+  const first = complete(model, 6);
+  await nextTurn();
   assert.equal(statuses.at(-1), 'thinking');
 
-  ai = deepSeekAi({ debounceMs: 80 });
+  ai.debounceMs = 80;
   model.setText('int main() {\n    ab\n}');
-  const tok2 = createMockToken();
-  const p2 = provider.provideInlineCompletions(model, { lineNumber: 2, column: 7 }, { triggerKind: 0 }, tok2);
-  await new Promise((r) => setTimeout(r, 15));
-  tok2.cancel();
-  await Promise.all([p1, p2]);
+  const token = createMockToken();
+  const second = complete(model, 7, { token });
+  await advance(t, 79);
+  assert.equal(signals.length, 1);
+  token.cancel();
+  assert.deepEqual(await first, { items: [] });
+  assert.deepEqual(await second, { items: [] });
   assert.equal(statuses.at(-1), 'idle');
+  await advance(t, 1);
+  assert.equal(signals.length, 1);
 });
 
-test('cache hit clears prior error status back to idle', async (t) => {
-  installMockWindow(t);
-  let fail = false;
-  t.mock.method(globalThis, 'fetch', async () => {
-    if (fail) {
-      return new Response(JSON.stringify({ error: { message: 'boom' } }), {
-        status: 500,
-        headers: { 'content-type': 'application/json' },
-      });
-    }
-    return new Response(JSON.stringify({ choices: [{ text: 'cached_val;' }] }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    });
-  });
-
-  const { monaco, getProvider } = createMockMonaco();
-  const statuses = [];
-  registerAiInlineCompletions(monaco, () => deepSeekAi({ stream: false }), (s) => statuses.push(s));
-  const provider = getProvider();
+test('行内补全：请求失败后命中缓存时清除错误并恢复空闲', async (t) => {
+  const { complete, statuses } = setupProvider(t, { settings: { stream: false } });
+  const request = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ error: { message: 'boom' } }, { status: 500 }));
+  request.mock.mockImplementationOnce(async () => Response.json({ choices: [{ text: 'cached_val;' }] }));
   const model = createMockModel('int main() {\n    a\n}');
 
-  // First call caches result for 'a'
-  const ok = await provider.provideInlineCompletions(model, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, createMockToken());
+  const ok = await complete(model, 6);
   assert.equal(ok.items[0].insertText, 'cached_val;');
 
-  // Second call on 'b' fails -> status has error
-  fail = true;
   model.setText('int main() {\n    b\n}');
-  await provider.provideInlineCompletions(model, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, createMockToken());
+  await complete(model, 6);
   assert.equal(statuses.at(-1)?.error, 'boom');
 
-  // Third call reverts to 'a' -> hits cache -> clears error to 'idle'
   model.setText('int main() {\n    a\n}');
-  const hit = await provider.provideInlineCompletions(model, { lineNumber: 2, column: 6 }, { triggerKind: 0 }, createMockToken());
+  const hit = await complete(model, 6);
   assert.equal(hit.items[0].insertText, 'cached_val;');
   assert.equal(statuses.at(-1), 'idle');
+  assert.equal(request.mock.callCount(), 2);
+});
+
+test('行内补全：写入缓存满 15 秒仍命中，超过 15 秒后重新请求', async (t) => {
+  const { complete } = setupProvider(t, { settings: { stream: false } });
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ choices: [{ text: 'fresh;' }] }));
+  request.mock.mockImplementationOnce(async () => Response.json({ choices: [{ text: 'original;' }] }));
+  const model = createMockModel('int main() {\n    a\n}');
+
+  const first = await complete(model, 6);
+  assert.equal(first.items[0].insertText, 'original;');
+  await advance(t, 15_000);
+  const hit = await complete(model, 6);
+  assert.equal(hit.items[0].insertText, 'original;');
+  assert.equal(request.mock.callCount(), 1);
+  await advance(t, 1);
+  const refreshed = await complete(model, 6);
+  assert.equal(refreshed.items[0].insertText, 'fresh;');
+  assert.equal(request.mock.callCount(), 2);
 });

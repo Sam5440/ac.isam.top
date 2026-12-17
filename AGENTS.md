@@ -748,15 +748,15 @@ CDN、PR diff 都只见到 PBKDF2 + AES-256-GCM 密文，明文只在访客浏�
 
 ## 4. 测试约定
 
-- 用 `node:test` 和 `node:assert/strict`。中文描述用例，按模块放在 `test/*.test.mjs`。先跑相关文件（如 `node --test test/recent-problems.test.mjs`），再跑 `npm test`。
-- 优先测纯逻辑。涉及存储、文件或网络时用注入或内存模拟，参见 `test/settings-io.test.mjs`、`test/recent-problems.test.mjs` 和 `test/ai-proxy.test.mjs`。
-- 保留 `package.json` 中的显式 glob。裸 `node --test` 会误收脚本，`e2e/` 下不要使用 `.test.*`、`.spec.*` 等测试后缀，详见 `test/guard-test-discovery.test.mjs`。
+- 使用 `node:test` 和 `node:assert/strict`。测试文件按模块命名为 `<模块>.test.mjs`，用例标题描述触发条件与可观察结果，按行为类别用 `describe()` 分组。
+- 优先测纯逻辑。用 Node 22 的 `context.mock.timers` 和 Promise 调度器验证时间边界，避免真实等待。文件、网络与浏览器状态用注入、临时目录或内存模拟，避免写入发布数据。
+- 用 `npm run test:ai`、`test:ide`、`test:compiler`、`test:settings`、`test:data`、`test:origin` 和 `test:calendar` 按模块分组；常规回归仍运行完整的 `npm test`。用 `npm run test:coverage` 检查覆盖趋势，不设单文件覆盖率门槛。
+- 保留 `package.json` 中的显式测试 glob。裸 `node --test` 会误收脚本，`e2e/` 下不要使用 `.test.*`、`.spec.*` 等测试后缀，详见 `test/guard-test-discovery.test.mjs`。
 - Playwright 单独运行。先启动本地服务，按改动选跑 `node e2e/problems-browser.js`（题库）或 `node e2e/mobile-layout.js`（移动端）。两者默认访问 `http://127.0.0.1:3000`，可用 `BASE_URL` 指定本地端口。
 - 比赛分页/查询改动运行 `node e2e/contests-browser.js`；浏览历史交互改动运行 `node e2e/history-browser.js`；二者也支持 `BASE_URL`。
 - `node e2e/compiler-motion.js` 覆盖题面 IDE 与模拟赛编译器的宽度恢复、横竖屏、键盘和减少动态效果。`node e2e/ide-ci.js` 用当前快照复核 IDE 底部 CI 面板。两者支持 `BASE_URL`。
 - `node e2e/problem-motion.js` 检查方向、慢请求、长题单和返回动效。`node e2e/problem-ide-switch.js` 与 `node e2e/sim-switch-motion.js` 检查编辑器实例、首帧宽度、请求和草稿。`node e2e/private-switch.js` 使用纯虚构密文验证切题与存储隔离。均用 `BASE_URL` 指向本地生产构建。
 - `node e2e/site-shell.js` 检查主题引导、IDE 配色联动、预取和导航进度。`node e2e/contest-mobile.js` 检查模拟赛管理、长别名和私有化说明键盘操作。用 `BASE_URL` 指向本地生产构建。
-
 ## 5. 提交与部署约定
 
 - 提交用中文说明和 conventional 前缀，如 `fix(pwa): 修复离线回退`。推送前运行 `npm test` 与 `npm run build:fast`。`ci.yml` 在 main 推送及 PR 时用 Node 22 执行 `npm ci`、`npm test` 和完整 `npm run build`。
