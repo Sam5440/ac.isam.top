@@ -87,6 +87,16 @@ try {
   const sendBtn = panel.getByRole('button', { name: '发送', exact: true });
   const rightSidebar = panel.locator('[data-chat-sidebar="right"]');
 
+  // 0) 预设问题里的「动画讲解」一键填入 shadcn/ui 网页动画要求
+  const animatePreset = panel.getByRole('button', { name: '动画讲解', exact: true });
+  await animatePreset.waitFor({ state: 'visible', timeout: 15_000 });
+  await animatePreset.click();
+  const presetText = await input.inputValue();
+  assert.match(presetText, /网页动画/);
+  assert.match(presetText, /shadcn\/ui/);
+  assert.match(presetText, /<!doctype html>/);
+  await input.fill('');
+
   // 1) 120 行 C++：默认折叠成前 5 行
   await input.fill('请给我长代码');
   await sendBtn.click();

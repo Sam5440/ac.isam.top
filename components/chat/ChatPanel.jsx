@@ -9,6 +9,7 @@ import {
   Bug,
   CheckCircle2,
   ChevronDown,
+  Clapperboard,
   CodeXml,
   Download,
   Ellipsis,
@@ -42,17 +43,21 @@ import { getCurrentCode, getCurrentEditorLang } from '@/lib/editor-bridge';
 import { PLATFORMS } from '@/lib/platforms';
 import { AGENT_MAX_ROUNDS } from '@/lib/ai-agent.mjs';
 import { extractChatArtifacts } from '@/lib/chat-artifacts.mjs';
+import { presetPrompts } from '@/lib/chat-presets.mjs';
 import ChatWindow, { IconButton } from './ChatWindow';
 import { ContextMenu, ModelMenu, DeepSeekModelMenu, HistoryMenu, EffortMenu, efforts } from './ChatMenus';
 import ChatMessages from './ChatMessages';
 import ChatArtifactSidebar from './ChatArtifactSidebar';
 import CodeRunner from './CodeRunner';
 
-const prompts = [
-  [Lightbulb, '给点提示', '请只给我一个关键提示，先不要透露完整题解。'],
-  [Bug, '排查错误', '请检查当前代码，结合样例和最近的运行结果，找出错误并给出最小修改。'],
-  [FlaskConical, '构造反例', '请针对我的算法构造边界数据或最小反例，并说明如何验证。'],
-];
+const prompts = presetPrompts(
+  [
+    [Lightbulb, '给点提示', '请只给我一个关键提示，先不要透露完整题解。'],
+    [Bug, '排查错误', '请检查当前代码，结合样例和最近的运行结果，找出错误并给出最小修改。'],
+    [FlaskConical, '构造反例', '请针对我的算法构造边界数据或最小反例，并说明如何验证。'],
+  ],
+  { icon: Clapperboard },
+);
 
 const SOURCES = [
   { id: 'deepseek', label: 'DeepSeek' },
@@ -524,7 +529,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
           <div><h3 className="text-lg font-semibold">{mode === 'agent' ? '一起验证你的思路' : '从哪里开始？'}</h3>
             <p className="text-muted-foreground mt-1 text-xs leading-5">{mode === 'agent' ? `Agent 可在浏览器运行代码，最多自动验证 ${AGENT_MAX_ROUNDS} 轮。` : '选择一个方向，或直接输入问题。'}</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text]) => <Button key={label} disabled={!activeId || !!other?.pending || !canSend} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
+          <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text, hint]) => <Button key={label} disabled={!activeId || !!other?.pending || !canSend} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" title={hint} onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
           {isDeepSeek ? (
             <p className="text-muted-foreground text-xs leading-5">
               请求经浏览器扩展代理发送；只要浏览器已登录过{' '}

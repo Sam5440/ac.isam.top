@@ -430,7 +430,9 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 
 **消息正文的长代码默认折叠**（`lib/chat-code-fold.mjs`，纯函数 + 单测 `test/chat-code-fold.test.mjs`）：超过 10 行的 HTML、超过 100 行的 C++ 代码块只显示前 5 行，下面给「展开全部 N 行（已折叠 M 行）」按钮，点击后用同一份 `renderRich` 输出重渲染完整代码。折叠在 `ChatMessages` 里对 `renderRich` 生成的 `<pre class="code-block" data-lang>` 做字符串包裹（`foldCodeBlocksInHtml`），折叠键是 `<消息下标>/<块序号>`，**不要**改成在消息里塞 React 子树（正文是 `dangerouslySetInnerHTML`）。其它语言不参与折叠，侧边栏始终显示完整代码。
 
-**HTML 产物可离开浮窗**：`ChatArtifactSidebar` 提供「在新窗口打开网页」（`window.open` + `blob:` 自包含文档、`noopener`）与「下载网页文件」（自包含 `.html`，文件名取 `<title>`），文档组装在 `lib/chat-html-window.mjs`（`buildStandaloneHtmlDoc` 给片段补骨架并注入亮暗主题基础样式、完整文档原样保留并插入同一份样式），端到端回归在 `e2e/chat-code-fold.js`。主界面区分「站内 AI」和「DeepSeek」网页，只有站内 AI 使用对话模型配置与「对话 / Agent」模式。
+**HTML 产物可离开浮窗**：`ChatArtifactSidebar` 提供「在新窗口打开网页」（`window.open` + `blob:` 自包含文档、`noopener`）与「下载网页文件」（自包含 `.html`，文件名取 `<title>`），文档组装在 `lib/chat-html-window.mjs`（`buildStandaloneHtmlDoc` 给片段补骨架并注入亮暗主题基础样式、完整文档原样保留并插入同一份样式），端到端回归在 `e2e/chat-code-fold.js`。
+
+**空状态预设提问**：`lib/chat-presets.mjs` 统一维护（`presetPrompts` 返回 `[Icon, label, prompt, hint?]` 四元组，图标由 `ChatPanel` 传入）。除三个通用问题外，`ANIMATION_PRESET`（「动画讲解」）固定要求模型用 shadcn/ui 风格的网页动画分步讲解本题、亮暗双主题、`prefers-color-scheme`、上一步/下一步/播放控制条与单文件 `<!doctype html>`；改预设文案后同步单测 `test/chat-presets.test.mjs` 与教程。主界面区分「站内 AI」和「DeepSeek」网页，只有站内 AI 使用对话模型配置与「对话 / Agent」模式。
 
 - `ChatMenus` 的模型菜单跨已配置服务商搜索，选中同步 `aiAssign.chat.providerId` 与 `model`；思考强度写 `aiAssign.chat.thinking`（`off` 显示「自动」，不传额外参数）。不要另存密钥或端点，也不要联动翻译、补全的指派。切换模式同时写 `session.agent.mode` 和新会话默认值 `chat.mode`。
 - `chatGroups` 汇总本机各题会话与书签，当前题优先，按题号、题名或会话名称搜索。站内会话通过 `chatClient.session` 新建、切换、重命名和删除，导出 Markdown 用 `lib/chat-export.js`。书签只用 `updateChatGroup` 操作，不改 DeepSeek 远端记录。
