@@ -98,6 +98,115 @@ export async function syncPlatformCookies(platformId) {
   return { updated, skipped: false };
 }
 
+/**
+ * 依据各 OJ 平台明确的已登录 Cookie 特征判断本机浏览器是否持有有效登录 Cookie。
+ * 避免把未登录访客 Cookie（如 AtCoder 空 UserName 的 REVEL_SESSION、洛谷 _uid=0、
+ * Codeforces 的 JSESSIONID/39ce7/RCPC、牛客的 acw_tc/NOWCODERCLINETID）误判为已登录。
+ */
+export function hasPlatformAuthCookie(platformId, cookies = []) {
+  const list = Array.isArray(cookies)
+    ? cookies.filter((cookie) => cookie && cookie.name && String(cookie.value ?? '').trim() !== '')
+    : [];
+  if (!list.length) return false;
+
+  if (platformId === 'atcoder') {
+    return list.some((cookie) => {
+      if (cookie.name !== 'REVEL_SESSION') return false;
+      const raw = String(cookie.value || '');
+      let decoded = raw;
+      try {
+        decoded = decodeURIComponent(raw);
+      } catch {}
+      return /User(?:Screen)?Name(?::|%3A)[^%\x00&\s]+/i.test(raw) || /User(?:Screen)?Name(?::|%3A)[^%\x00&\s]+/i.test(decoded);
+    });
+  }
+
+  if (platformId === 'codeforces' || platformId === 'cf-gyms') {
+    return list.some(
+      (cookie) =>
+        (cookie.name === 'X-User-Sha1' || cookie.name === 'X-User') && String(cookie.value || '').trim().length > 0,
+    );
+  }
+
+  if (platformId === 'nowcoder') {
+    return list.some((cookie) => cookie.name === 't' && String(cookie.value || '').trim().length >= 8);
+  }
+
+  if (platformId === 'luogu') {
+    return list.some((cookie) => cookie.name === '_uid' && /^[1-9]\d*$/.test(String(cookie.value || '').trim()));
+  }
+
+  return false;
+}
+
+async function readPlatformCookies(spec) {
+  if (!chrome.cookies?.getAll || !spec) return [];
+  const seen = new Set();
+  const cookies = [];
+  for (const domain of spec.cookieDomains || []) {
+    let batch = [];
+    try {
+      batch = await chrome.cookies.getAll({ domain });
+    } catch {
+      continue;
+    }
+    for (const cookie of batch || []) {
+      const id = `${cookie.storeId || '0'}|${cookie.domain}|${cookie.path}|${cookie.name}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      cookies.push(cookie);
+    }
+  }
+  return cookies;
+}
+
+/** 查询全部 5 个 OJ 平台的登录 Cookie 同步状态，并在启用兼容时自动放行未适配的会话 Cookie。 */
+export async function getAllPlatformsAuthStatus({ autoSync = true } = {}) {
+  const settings = await loadExtSettings();
+  const cachedByDomains = new Map();
+  const syncedDomains = new Set();
+  const results = [];
+
+  for (const [platformId, spec] of Object.entries(PLATFORM_SPECS)) {
+    const compatEnabled = Boolean(settings.cookieCompat) && settings.cookiePlatforms?.[platformId] !== false;
+    const domainKey = (spec.cookieDomains || []).join(',');
+    let cookies = cachedByDomains.get(domainKey);
+    if (!cookies) {
+      cookies = await readPlatformCookies(spec);
+      cachedByDomains.set(domainKey, cookies);
+    }
+
+    if (autoSync && compatEnabled && !syncedDomains.has(domainKey)) {
+      syncedDomains.add(domainKey);
+      let relaxedAny = false;
+      for (const cookie of cookies) {
+        if (shouldRelaxCookie(cookie, spec)) {
+          const ok = await relaxOneCookie(cookie);
+          if (ok) relaxedAny = true;
+        }
+      }
+      if (relaxedAny) {
+        cookies = await readPlatformCookies(spec);
+        cachedByDomains.set(domainKey, cookies);
+      }
+    }
+
+    const hasAuthCookie = hasPlatformAuthCookie(platformId, cookies);
+    const state = !compatEnabled ? 'compat_off' : hasAuthCookie ? 'synced' : 'need_login';
+    results.push({
+      id: platformId,
+      label: spec.label,
+      loginUrl: spec.loginUrl,
+      compatEnabled,
+      hasAuthCookie,
+      synced: state === 'synced',
+      state,
+    });
+  }
+
+  return results;
+}
+
 export async function syncAllPlatformCookies() {
   const settings = await loadExtSettings();
   if (!settings.cookieCompat) return { updated: 0, skipped: true };

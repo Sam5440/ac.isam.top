@@ -50,6 +50,7 @@ import { getOriginPlatform, resolveOriginUrls } from '@/lib/origin-platforms.mjs
 import { platformOf } from '@/lib/platforms';
 import { toast } from '@/lib/toast';
 import ExtensionActions from './ExtensionActions';
+import PlatformSyncBar from './PlatformSyncBar';
 import SubmissionTable from './SubmissionTable';
 import { sendRequest, useSubmissions } from './submission-client';
 
@@ -157,8 +158,13 @@ function ProblemOriginPanel({
   const [notice, setNotice] = useState(null);
   const [captcha, setCaptcha] = useState(null);
   const [framePlatform, setFramePlatform] = useState(null);
+  const [platformStatuses, setPlatformStatuses] = useState(null);
+  const [authStatusLoading, setAuthStatusLoading] = useState(false);
+  const [currentPlatformLive, setCurrentPlatformLive] = useState(null);
 
   const languageRequest = useRef(0);
+  const authStatusRequest = useRef(0);
+  const lastFocusRefresh = useRef(0);
   const iframeRef = useRef(null);
 
   // 切题或默认标签设置变更时重置状态
@@ -251,7 +257,37 @@ function ProblemOriginPanel({
     () => Boolean(Array.isArray(bridge?.caps) && bridge.caps.includes('fetch')),
     [bridge],
   );
+  const supportsAuthStatus = useMemo(
+    () => Boolean(Array.isArray(bridge?.caps) && bridge.caps.includes('AUTH_STATUS')),
+    [bridge],
+  );
   const submissions = useSubmissions(platform, problemId, urls, Boolean(bridge && cfg.enabled), isThinBridge);
+
+  const refreshPlatformAuthStatus = useCallback(
+    async ({ sync = true, resetLive = false } = {}) => {
+      if (!bridge || !cfg.enabled || !supportsAuthStatus) return;
+      if (resetLive) setCurrentPlatformLive(null);
+      const request = ++authStatusRequest.current;
+      setAuthStatusLoading(true);
+      try {
+        const res = await sendRequest(BRIDGE_TYPES.GET_AUTH_STATUS, { scope: 'platforms', sync });
+        if (request !== authStatusRequest.current) return;
+        if (res?.ok && Array.isArray(res.data?.platforms)) {
+          setPlatformStatuses(res.data.platforms);
+        }
+      } catch {
+        // 静默容错：网络或扩展暂不可用时保留上次状态
+      } finally {
+        if (request === authStatusRequest.current) setAuthStatusLoading(false);
+      }
+    },
+    [bridge, cfg.enabled, supportsAuthStatus],
+  );
+
+  useEffect(() => {
+    if (!bridge || !cfg.enabled || !supportsAuthStatus) return;
+    refreshPlatformAuthStatus({ sync: true });
+  }, [bridge, cfg.enabled, supportsAuthStatus, refreshPlatformAuthStatus]);
 
   const languageFor = (siteLang) => {
     if (choice && (useManualCode || choice.siteLang === siteLang)) {
@@ -285,19 +321,23 @@ function ProblemOriginPanel({
         const snap = readEditorSnapshot(platform, problemId, storageKey);
         setEditorLang(snap.siteLang);
         if (res.data?.loggedIn === false) {
+          setCurrentPlatformLive('need_login');
           setNotice({
             tone: 'warn',
-            text: `当前在 ${urls.label} 尚未登录，请直接在下方内嵌的原站网页中登录，然后点击「刷新语言」。`,
+            text: `当前在 ${urls.label} 尚未登录，请先打开 ${urls.label} 官网或直接在下方内嵌网页中登录，然后点击「刷新语言」。`,
           });
         } else {
+          if (res.data?.loggedIn === true) setCurrentPlatformLive('synced');
           setNotice((prev) => (prev?.tone === 'warn' ? null : prev));
         }
       } else if (res?.needUser === 'login') {
+        setCurrentPlatformLive('need_login');
         setNotice({
           tone: 'warn',
-          text: `尚未登录 ${urls.label}，请在下方内嵌网页中登录后再试。`,
+          text: `尚未登录 ${urls.label}，请先前往 ${urls.label} 登录或在下方内嵌网页中登录后再试。`,
         });
       } else if (res?.needUser === 'captcha') {
+        setCurrentPlatformLive('captcha');
         setNotice({
           tone: 'warn',
           text: `${urls.label} 需要人机验证，请先在下方内嵌网页中完成验证，再点刷新。`,
@@ -314,6 +354,24 @@ function ProblemOriginPanel({
     if (!bridge) return;
     fetchLanguages();
   }, [bridge, fetchLanguages]);
+
+  useEffect(() => {
+    if (!bridge || !cfg.enabled || !supportsAuthStatus || typeof window === 'undefined') return undefined;
+    const onReturn = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastFocusRefresh.current < 400) return;
+      lastFocusRefresh.current = now;
+      refreshPlatformAuthStatus({ sync: true, resetLive: true });
+      fetchLanguages();
+    };
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+    return () => {
+      window.removeEventListener('focus', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
+  }, [bridge, cfg.enabled, supportsAuthStatus, refreshPlatformAuthStatus, fetchLanguages]);
 
   useEffect(() => {
     if (!bridge) return;
@@ -419,8 +477,10 @@ function ProblemOriginPanel({
       if (row.state === 'unknown') {
         setNotice({ tone: 'warn', text: '未能确认本次提交编号，请先在「我的提交」核实，避免重复提交。' });
       } else if (row.submissionId) {
+        setCurrentPlatformLive('synced');
         toast.success(`已提交至 ${urls.label} · ${problemId} #${row.submissionId}`);
       } else if (res?.needUser === 'captcha' || res?.needUser === 'login') {
+        setCurrentPlatformLive(res.needUser === 'captcha' ? 'captcha' : 'need_login');
         setLoaded(true);
         setTab('submit');
         setNotice({
@@ -505,6 +565,7 @@ function ProblemOriginPanel({
         toast.success(`已同步 ${urls.label} 登录 Cookie（处理 ${res.data?.updated ?? 0} 项），正在刷新内嵌页`);
         setFrameKey((k) => k + 1);
         fetchLanguages();
+        refreshPlatformAuthStatus({ sync: false, resetLive: true });
       } else {
         setNotice({ tone: 'warn', text: res?.error || '同步 Cookie 失败，请确认已在扩展选项中开启 Cookie 兼容' });
       }
@@ -542,6 +603,28 @@ function ProblemOriginPanel({
     () => (bridge ? describeExtensionVersionDiff(bridge.version, LATEST_EXTENSION_VERSION) : null),
     [bridge],
   );
+  const mergedPlatformStatuses = useMemo(() => {
+    if (!Array.isArray(platformStatuses)) return null;
+    if (!currentPlatformLive) return platformStatuses;
+    return platformStatuses.map((item) => {
+      if (item.id !== platform || item.state === 'compat_off') return item;
+      // 仅允许 CF / CF Gym 在无 X-User Cookie 时凭实时页内会话态覆盖为已同步（支持未勾选记住登录的会话 Cookie）；
+      // AtCoder / 牛客 / 洛谷必须持有真实登录 Cookie 才认作已同步，但实时检测出的未登录/验证码状态一律生效。
+      if (
+        currentPlatformLive === 'synced' &&
+        !item.hasAuthCookie &&
+        platform !== 'codeforces' &&
+        platform !== 'cf-gyms'
+      ) {
+        return item;
+      }
+      return {
+        ...item,
+        state: currentPlatformLive,
+        synced: currentPlatformLive === 'synced',
+      };
+    });
+  }, [platformStatuses, currentPlatformLive, platform]);
 
   if (!cfg.enabled || !urls.statementUrl) return null;
 
@@ -792,6 +875,21 @@ function ProblemOriginPanel({
               ) : null}
             </div>
           </div>
+        ) : null}
+
+        {bridge ? (
+          <PlatformSyncBar
+            currentPlatform={platform}
+            currentLabel={urls.label}
+            currentLoginUrl={urls.loginUrl}
+            statuses={mergedPlatformStatuses}
+            loading={authStatusLoading}
+            supported={supportsAuthStatus}
+            onRefresh={() => {
+              refreshPlatformAuthStatus({ sync: true, resetLive: true });
+              fetchLanguages();
+            }}
+          />
         ) : null}
 
         {useManualCode && bridge ? (

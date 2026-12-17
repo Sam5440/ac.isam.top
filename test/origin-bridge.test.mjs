@@ -40,6 +40,7 @@ import {
   PLATFORM_SPECS,
   platformByHostname,
 } from '../extensions/ac-bridge/src/config.js';
+import { getAllPlatformsAuthStatus, hasPlatformAuthCookie } from '../extensions/ac-bridge/src/cookies.js';
 import { atcoderAdapter, parseAtCoderSubmissionsMe, parseAtCoderSubmitPage } from '../lib/origin-adapters/atcoder.mjs';
 import { codeforcesAdapter, parseCodeforcesStatusTable, parseCodeforcesSubmitPage } from '../lib/origin-adapters/codeforces.mjs';
 import { nowcoderAdapter, normalizeNowCoderJudgeStatus, parseNowCoderPageInfo } from '../lib/origin-adapters/nowcoder.mjs';
@@ -71,6 +72,12 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   for (const p of PLATFORMS) {
     assert.ok(ORIGIN_PLATFORMS[p.id], `lib/origin-platforms.mjs 缺少平台 ${p.id}`);
     assert.ok(PLATFORM_SPECS[p.id], `extensions/ac-bridge/src/config.js 缺少平台 ${p.id}`);
+    assert.ok(ORIGIN_PLATFORMS[p.id].loginUrl, `lib/origin-platforms.mjs 缺少平台 ${p.id} 的 loginUrl`);
+    assert.equal(
+      PLATFORM_SPECS[p.id].loginUrl,
+      ORIGIN_PLATFORMS[p.id].loginUrl,
+      `平台 ${p.id} 的 loginUrl 前后端配置不一致`,
+    );
     assert.ok(WEB_ADAPTERS[p.id], `lib/origin-adapters/index.mjs 缺少网页端平台 ${p.id} 的适配器`);
     assert.equal(typeof WEB_ADAPTERS[p.id].getLanguages, 'function', `${p.id} 网页端适配器缺少 getLanguages`);
     assert.equal(typeof WEB_ADAPTERS[p.id].submit, 'function', `${p.id} 网页端适配器缺少 submit`);
@@ -573,4 +580,81 @@ test('洛谷适配器：解析 CSRF/lentille 上下文、提交与记录状态',
   const rec = normalizeLuoguRecord({ id: 991122, status: 12, time: 25, memory: 800 });
   assert.equal(rec.status, 'Accepted');
   assert.equal(rec.final, true);
+});
+
+test('hasPlatformAuthCookie 准确识别各平台登录 Cookie，不误判访客 Cookie', () => {
+  // AtCoder：访客也有 REVEL_SESSION，但只有在解码后含 UserName/UserScreenName 时才是已登录
+  assert.equal(hasPlatformAuthCookie('atcoder', [{ name: 'REVEL_SESSION', value: 'csrf_token%3Aabc' }]), false);
+  assert.equal(
+    hasPlatformAuthCookie('atcoder', [
+      { name: 'REVEL_SESSION', value: encodeURIComponent('abc\x00UserName:tourist\x00SessionKey:xyz') },
+    ]),
+    true,
+  );
+
+  // Codeforces / CF Gym：访客有 JSESSIONID/39ce7/RCPC，登录态看 X-User-Sha1 或 X-User
+  const cfGuest = [
+    { name: 'JSESSIONID', value: 'sess-1' },
+    { name: '39ce7', value: 'guest' },
+    { name: 'RCPC', value: 'rcpc' },
+  ];
+  assert.equal(hasPlatformAuthCookie('codeforces', cfGuest), false);
+  assert.equal(hasPlatformAuthCookie('cf-gyms', cfGuest), false);
+  assert.equal(hasPlatformAuthCookie('codeforces', [...cfGuest, { name: 'X-User-Sha1', value: 'sha1val' }]), true);
+  assert.equal(hasPlatformAuthCookie('cf-gyms', [...cfGuest, { name: 'X-User', value: 'uval' }]), true);
+
+  // 牛客：访客有 NOWCODERCLINETID/acw_tc，登录态看 t Cookie
+  assert.equal(hasPlatformAuthCookie('nowcoder', [{ name: 'NOWCODERCLINETID', value: 'client-id' }]), false);
+  assert.equal(hasPlatformAuthCookie('nowcoder', [{ name: 't', value: 'short' }]), false);
+  assert.equal(hasPlatformAuthCookie('nowcoder', [{ name: 't', value: 'real-nowcoder-token-123' }]), true);
+
+  // 洛谷：访客可能有 _uid=0 和 __client_id，必须为正整数 _uid
+  assert.equal(hasPlatformAuthCookie('luogu', [{ name: '__client_id', value: 'cid' }, { name: '_uid', value: '0' }]), false);
+  assert.equal(hasPlatformAuthCookie('luogu', [{ name: '__client_id', value: 'cid' }, { name: '_uid', value: '123456' }]), true);
+});
+
+test('getAllPlatformsAuthStatus 返回五平台状态与 loginUrl 并按兼容开关区分状态', async (context) => {
+  const before = globalThis.chrome;
+  context.after(() => {
+    if (before) globalThis.chrome = before;
+    else delete globalThis.chrome;
+  });
+
+  const cookieMap = {
+    'atcoder.jp': [{ name: 'REVEL_SESSION', value: encodeURIComponent('UserName:alice') }],
+    'codeforces.com': [{ name: 'JSESSIONID', value: 'only-guest' }],
+    'nowcoder.com': [{ name: 't', value: 'nc-session-token-value' }],
+    'www.luogu.com.cn': [{ name: '_uid', value: '0' }],
+  };
+  let settings = {
+    cookieCompat: true,
+    cookiePlatforms: { atcoder: true, codeforces: true, 'cf-gyms': true, nowcoder: true, luogu: false },
+  };
+  globalThis.chrome = {
+    storage: {
+      local: {
+        async get() {
+          return { acBridgeSettings: settings };
+        },
+      },
+    },
+    cookies: {
+      async getAll({ domain }) {
+        return cookieMap[domain] || [];
+      },
+    },
+  };
+
+  const statuses = await getAllPlatformsAuthStatus({ autoSync: false });
+  assert.deepEqual(
+    statuses.map((item) => [item.id, item.state, item.synced]),
+    [
+      ['atcoder', 'synced', true],
+      ['codeforces', 'need_login', false],
+      ['cf-gyms', 'need_login', false],
+      ['nowcoder', 'synced', true],
+      ['luogu', 'compat_off', false],
+    ],
+  );
+  assert.equal(statuses.find((s) => s.id === 'codeforces')?.loginUrl, 'https://codeforces.com/enter');
 });

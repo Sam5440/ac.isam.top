@@ -25,9 +25,15 @@ import {
   saveExtSettings,
   STORE_BUILD,
 } from './config.js';
-import { installCookieListener, syncAllPlatformCookies, syncPlatformCookies } from './cookies.js';
+import {
+  getAllPlatformsAuthStatus,
+  installCookieListener,
+  syncAllPlatformCookies,
+  syncPlatformCookies,
+} from './cookies.js';
 import { cancelTabFetches, readResponseText, runFetchTask } from './fetch-response.js';
 import {
+  checkDeepSeekAuthStatus,
   clearDeepSeekAuthState,
   clearDeepSeekCookieRule,
   getDeepSeekAuth,
@@ -607,7 +613,7 @@ async function handleSiteBridgeRequest(msg, sender) {
         impl: 'extension',
         architecture: 'thin-primitives',
         version: EXTENSION_VERSION,
-        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt', 'DEEPSEEK_API'],
+        caps: ['frame', 'fetch', 'fill', 'cookies', 'snapshot', 'loginPrompt', 'DEEPSEEK_API', 'AUTH_STATUS'],
         platforms: Object.keys(PLATFORM_SPECS),
         customDomains: settings.customDomains,
         cookieCompat: settings.cookieCompat,
@@ -630,6 +636,24 @@ async function handleSiteBridgeRequest(msg, sender) {
   if (type === 'SYNC_COOKIES') {
     const res = payload.platform ? await syncPlatformCookies(payload.platform) : await syncAllPlatformCookies();
     return { ok: true, data: res };
+  }
+
+  if (type === 'GET_AUTH_STATUS') {
+    const scope = payload?.scope === 'platforms' || payload?.scope === 'deepseek' ? payload.scope : 'all';
+    const sync = payload?.sync !== false;
+    const verify = payload?.verify !== false;
+    const force = Boolean(payload?.force);
+    const ignoreCooldown = Boolean(payload?.ignoreCooldown);
+    const settings = await loadExtSettings();
+    const data = { cookieCompat: settings.cookieCompat };
+    if (scope === 'all' || scope === 'platforms') {
+      data.platforms = await getAllPlatformsAuthStatus({ autoSync: sync });
+    }
+    if (scope === 'all' || scope === 'deepseek') {
+      await rulesSyncQueue.catch(() => {});
+      data.deepseek = await checkDeepSeekAuthStatus({ sync, verify, force, ignoreCooldown });
+    }
+    return { ok: true, data };
   }
 
   if (type === 'CONFIGURE_FRAME') {
@@ -778,11 +802,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return false;
     }
     if (msg.type === 'GET_STATE') {
-      Promise.all([loadExtSettings(), getDeepSeekAuthSummary()]).then(([settings, deepseek]) =>
+      Promise.all([
+        loadExtSettings(),
+        getDeepSeekAuthSummary(),
+        getAllPlatformsAuthStatus({ autoSync: false }),
+      ]).then(([settings, deepseek, platformStatuses]) =>
         sendResponse({
           ok: true,
           version: EXTENSION_VERSION,
-          platforms: Object.values(PLATFORM_SPECS).map((p) => ({ id: p.id, label: p.label, domains: p.domains })),
+          platforms: Object.values(PLATFORM_SPECS).map((p) => ({ id: p.id, label: p.label, domains: p.domains, loginUrl: p.loginUrl })),
+          platformStatuses,
           settings,
           deepseek,
         }),

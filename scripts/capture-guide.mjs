@@ -93,11 +93,35 @@ async function main() {
     } catch {}
     // 截图用：模拟扩展已连接，展示默认的 DeepSeek 对话界面（真实缺失/更新提示由 28 图单独拍）
     window.addEventListener('message', (event) => {
-      if (event.source !== window || event.data?.ns !== 'ac-bridge' || event.data.type !== 'HELLO') return;
-      window.postMessage(
-        { ns: 'ac-bridge', v: 1, type: 'READY', payload: { version: '2.6.0', caps: ['frame', 'fetch', 'DEEPSEEK_API'], platforms: [] } },
-        location.origin,
-      );
+      if (event.source !== window || event.data?.ns !== 'ac-bridge') return;
+      if (event.data.type === 'HELLO') {
+        window.postMessage(
+          {
+            ns: 'ac-bridge',
+            v: 1,
+            type: 'READY',
+            payload: { version: '2.7.0', caps: ['frame', 'fetch', 'DEEPSEEK_API', 'AUTH_STATUS'], platforms: [] },
+          },
+          location.origin,
+        );
+      } else if (event.data.type === 'GET_AUTH_STATUS') {
+        window.postMessage(
+          {
+            ns: 'ac-bridge',
+            v: 1,
+            type: 'RESPONSE',
+            id: event.data.id,
+            payload: {
+              ok: true,
+              data: {
+                cookieCompat: true,
+                deepseek: { loggedIn: true, synced: true, verified: true, account: '', bgTabEnabled: true, cookieSyncEnabled: true },
+              },
+            },
+          },
+          location.origin,
+        );
+      }
     });
   });
   const page = await context.newPage();

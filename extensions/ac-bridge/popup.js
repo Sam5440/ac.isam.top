@@ -78,6 +78,17 @@
       allow.disabled = true;
       setStatus('请先在详细设置中选择平台。');
     }
+    // 弹窗打开时若未缓存且开启了后台静默读取，自动触发一次后台探测
+    if (!res.deepseek?.loggedIn && res.settings?.deepseekBgTab !== false) {
+      dsSyncBtn.disabled = true;
+      setStatus('正在后台自动读取 DeepSeek 登录态…');
+      chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'SYNC_DEEPSEEK_AUTH' }, (syncRes) => {
+        dsSyncBtn.disabled = false;
+        if (!syncRes?.ok) return;
+        renderDeepSeek(syncRes.deepseek);
+        setStatus(syncRes.synced ? 'DeepSeek 登录态已自动同步' : '未检测到 DeepSeek 登录态，请先打开官网登录');
+      });
+    }
   });
 
   function savePreference(enabled) {

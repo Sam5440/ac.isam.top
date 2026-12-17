@@ -1,8 +1,8 @@
-# Microsoft Edge Add-ons 商店上架资料清单（v2.6.0）
+# Microsoft Edge Add-ons 商店上架资料清单（v2.7.0）
 
 运行 `npm run ext:pack:store` 生成扩展包、图标和宣传图，另用已连接商店包的浏览器拍摄截图。
 
-- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.6.0.zip`
+- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.7.0.zip`
 - **商店图标（300×300 PNG，必填）**：`dist/edge-store/logo-300x300.png`
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
 - **功能截图（1280×800 PNG）**：重拍题目页和 `/settings#origin` 的已连接状态，核对版本号，勿复用包含站外更新入口的历史截图。
@@ -85,7 +85,12 @@
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.6.0).
+Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.7.0).
+
+Changes in 2.7.0
+- Fixed silent DeepSeek background-tab auth sync premature closure when `"tabs"` permission is not present (verified target origin `https://chat.deepseek.com` via content script / `executeScript` before arming the completion grace timer, and cleared the timer when a loading state occurs).
+- Changed the primary background probe URL from the heavy root SPA (`/`) to lightweight same-origin `https://chat.deepseek.com/robots.txt` (~180 ms load, zero JS/redirects, shares identical `localStorage`), falling back once to `/` only if the origin did not commit, and woke active background probes immediately when `content-deepseek.js` pushes auth.
+- Added controlled `GET_AUTH_STATUS` primitive (declared in `HELLO.caps` as `'AUTH_STATUS'`) returning only non-sensitive per-platform cookie sync booleans (`AtCoder`, `Codeforces`, `CF Gym`, `NowCoder`, `Luogu` — checking actual auth cookies rather than guest session cookies) and optional redacted DeepSeek auth verification status (no raw token/deviceId exposed) so the companion site can show login sync status badges and direct users to sign in when needed.
 
 Changes in 2.6.0
 - Enabled all core companion behaviors by default upon install, with full user disclosure (Chinese, English, and Japanese) on the Store Listing, Options page, and public Privacy Policy (https://ac.yslsy.top/privacy/extension):
@@ -133,8 +138,8 @@ The Edge edition is distributed and updated through Partner Center and Microsoft
 
 3. How to Test:
 - Install the extension (on install, cookie compatibility and DeepSeek background sync start enabled by default) and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
-- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.6.0" and the "同步登录态" button (enabled immediately by default). You can also check https://ac.yslsy.top/settings#origin without signing in.
+- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.7.0" and the "同步登录态" button (enabled immediately by default), plus the "各平台登录态同步" status strip showing all 5 platforms and login links when unauthenticated. You can also check https://ac.yslsy.top/settings#origin without signing in.
 - Open the extension popup or options page (`options.html`): verify OJ cookie compatibility, DeepSeek cookie reading, and DeepSeek silent background-tab sync are all enabled by default and can each be turned off individually. Turning off OJ cookie compatibility updates the problem panel button to "登录兼容设置".
-- Sign in at https://chat.deepseek.com in the same browser (even if you later close that tab), then open the AI panel on the companion site (DeepSeek is the default source; the extension status shows connected v2.6.0). Send a question; the extension uses the cached or silently-read login state from a temporary background tab that closes immediately, then proxies the PoW challenge, session creation and streamed reply to DeepSeek. Without a DeepSeek login, the panel reports that login is required instead of sending.
+- Sign in at https://chat.deepseek.com in the same browser (even if you later close that tab), then open the AI panel on the companion site (DeepSeek is the default source; the extension status shows connected v2.7.0 and the top strip reports synced status automatically). Send a question; the extension uses the cached or silently-read login state from a temporary background tab (`/robots.txt`) that closes immediately, then proxies the PoW challenge, session creation and streamed reply to DeepSeek. Without a DeepSeek login, the panel reports that login is required with a link to `https://chat.deepseek.com/`.
 - Visit https://ac.yslsy.top/privacy/extension for the trilingual (Chinese/English/Japanese) public privacy policy and informed-consent notice.
 ```

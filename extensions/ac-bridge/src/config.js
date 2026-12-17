@@ -8,7 +8,7 @@
  *   所有构建默认开启 OJ Cookie SameSite 兼容、DeepSeek Cookie 读取及后台静默同步，用户可在扩展弹窗或选项页随时关闭。
  */
 
-export const EXTENSION_VERSION = '2.6.0';
+export const EXTENSION_VERSION = '2.7.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;
@@ -25,6 +25,7 @@ export const EXPOSED_RESPONSE_HEADERS = ['content-type', 'cf-mitigated', 'locati
 
 /** DeepSeek 网页对话代理（独立于 OJ 白名单，不参与 OJ 请求 / Cookie 兼容 / 响应头修改）。 */
 export const DEEPSEEK_ORIGIN = 'https://chat.deepseek.com';
+export const DEEPSEEK_BG_PROBE_URL = `${DEEPSEEK_ORIGIN}/robots.txt`;
 export const DEEPSEEK_CLIENT_VERSION = '2.10.2';
 export const DEEPSEEK_ALLOWED_METHODS = new Set(['GET', 'POST']);
 export const DEEPSEEK_ALLOWED_HEADERS = new Set(['accept', 'content-type', 'x-ds-pow-response']);
@@ -37,6 +38,7 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['atcoder.jp'],
     sessionCookies: ['REVEL_SESSION'],
     origin: 'https://atcoder.jp',
+    loginUrl: 'https://atcoder.jp/login',
   },
   codeforces: {
     id: 'codeforces',
@@ -45,6 +47,7 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['codeforces.com', '.codeforces.com'],
     sessionCookies: ['JSESSIONID', 'X-User-Sha1', 'X-User', '39ce7', 'RCPC'],
     origin: 'https://codeforces.com',
+    loginUrl: 'https://codeforces.com/enter',
   },
   'cf-gyms': {
     id: 'cf-gyms',
@@ -53,6 +56,7 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['codeforces.com', '.codeforces.com'],
     sessionCookies: ['JSESSIONID', 'X-User-Sha1', 'X-User', '39ce7', 'RCPC'],
     origin: 'https://codeforces.com',
+    loginUrl: 'https://codeforces.com/enter',
   },
   nowcoder: {
     id: 'nowcoder',
@@ -61,6 +65,7 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['nowcoder.com', '.nowcoder.com', 'ac.nowcoder.com'],
     sessionCookies: ['NOWCODERUID', 'NOWCODERCLINETID', 't', 'acw_tc'],
     origin: 'https://ac.nowcoder.com',
+    loginUrl: 'https://ac.nowcoder.com/login',
   },
   luogu: {
     id: 'luogu',
@@ -69,6 +74,7 @@ export const PLATFORM_SPECS = {
     cookieDomains: ['luogu.com.cn', '.luogu.com.cn', 'www.luogu.com.cn'],
     sessionCookies: ['__client_id', '_uid', 'C3VK'],
     origin: 'https://www.luogu.com.cn',
+    loginUrl: 'https://www.luogu.com.cn/auth/login',
   },
 };
 

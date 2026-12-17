@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import {
+  DEEPSEEK_BG_PROBE_URL,
   DEEPSEEK_CLIENT_VERSION,
   isAllowedDeepSeekPath,
   isAllowedOriginRequestUrl,
   platformByHostname,
 } from '../extensions/ac-bridge/src/config.js';
 import {
+  checkDeepSeekAuthStatus,
   clearDeepSeekAuthState,
   getDeepSeekAuth,
   getDeepSeekAuthSummary,
@@ -389,7 +391,7 @@ test('后台静默标签页自动读取：无已开官网标签时静默创建�
   assert.deepEqual(auth, { token: 'bg-tab-token', deviceId: 'bg-dev-1' });
   assert.equal(mock.createdTabs.length, 1);
   assert.equal(mock.createdTabs[0].active, false);
-  assert.equal(mock.createdTabs[0].url, `${origin}/`);
+  assert.equal(mock.createdTabs[0].url, DEEPSEEK_BG_PROBE_URL);
   assert.deepEqual(mock.removedTabs, [mock.createdTabs[0].id]);
   assert.equal(mock.local.acDeepSeekAuth.token, 'bg-tab-token');
 });
@@ -511,8 +513,178 @@ test('后台静默标签页遇 chrome-error 立即关闭，且并发写入登录
   const probe = getDeepSeekAuth({ force: true, allowBackgroundTab: true });
   await new Promise((r) => setTimeout(r, 15));
   await writeStoredDeepSeekAuth({ token: 'race-token', deviceId: 'dev-r' });
-  await probe;
+  const raceResult = await probe;
+  assert.deepEqual(raceResult, { token: 'race-token', deviceId: 'dev-r' });
   const second = await getDeepSeekAuth({ force: true, allowBackgroundTab: true });
   assert.equal(second, null);
   assert.equal(raceMock.createdTabs.length, 2, '并发期间已有成功写入时不应被冷却拦截');
+});
+
+test('无 tabs 权限时 about:blank 提前 complete 不误关标签，executeScript 提交目标源后成功读出 token', async (context) => {
+  resetDeepSeekAuthProbeState();
+  const before = globalThis.chrome;
+  context.after(() => {
+    resetDeepSeekAuthProbeState();
+    if (before) globalThis.chrome = before;
+    else delete globalThis.chrome;
+  });
+
+  const local = {};
+  const created = [];
+  const removed = [];
+  const updatedListeners = new Set();
+  let committed = false;
+
+  globalThis.chrome = {
+    storage: {
+      local: {
+        async get(key) {
+          return key == null ? { ...local } : { [key]: local[key] };
+        },
+        async set(val) {
+          Object.assign(local, val);
+        },
+        async remove(key) {
+          delete local[key];
+        },
+      },
+    },
+    cookies: { async getAll() { return []; } },
+    tabs: {
+      async query() { return []; },
+      async create(opts) {
+        const tabId = 901;
+        created.push(opts);
+        // 模拟无 "tabs" 权限：tabs.create 返回的对象不含 url
+        setTimeout(() => {
+          for (const fn of updatedListeners) fn(tabId, { status: 'complete' }, { id: tabId, status: 'complete' });
+        }, 5);
+        setTimeout(() => {
+          for (const fn of updatedListeners) fn(tabId, { status: 'loading' }, { id: tabId, status: 'loading' });
+        }, 20);
+        // 超过 600ms 宽限期才真正到达 /robots.txt
+        setTimeout(() => {
+          committed = true;
+          for (const fn of updatedListeners) fn(tabId, { status: 'complete' }, { id: tabId, status: 'complete' });
+        }, 720);
+        return { id: tabId, status: 'loading' };
+      },
+      async remove(tabId) {
+        removed.push(tabId);
+      },
+      async sendMessage() {
+        throw new Error('no receiver on about:blank');
+      },
+      onUpdated: {
+        addListener(fn) { updatedListeners.add(fn); },
+        removeListener(fn) { updatedListeners.delete(fn); },
+      },
+      onRemoved: {
+        addListener() {},
+        removeListener() {},
+      },
+    },
+    scripting: {
+      async executeScript() {
+        if (!committed) throw new Error('Cannot access contents of url');
+        return [{ result: { origin, token: 'edge-late-token', deviceId: 'edge-dev-1' } }];
+      },
+    },
+  };
+
+  const auth = await getDeepSeekAuth({ force: true, allowBackgroundTab: true });
+  assert.deepEqual(auth, { token: 'edge-late-token', deviceId: 'edge-dev-1' });
+  assert.equal(created.length, 1);
+  assert.equal(created[0].url, DEEPSEEK_BG_PROBE_URL);
+  assert.deepEqual(removed, [901]);
+});
+
+test('主探测路径未到达目标源时降级一次首页 URL；checkDeepSeekAuthStatus 实测并脱敏回报状态', async (context) => {
+  resetDeepSeekAuthProbeState();
+  const before = globalThis.chrome;
+  context.after(() => {
+    resetDeepSeekAuthProbeState();
+    if (before) globalThis.chrome = before;
+    else delete globalThis.chrome;
+  });
+
+  const local = {};
+  const created = [];
+  const removed = [];
+  const updatedListeners = new Set();
+  let nextId = 500;
+
+  globalThis.chrome = {
+    storage: {
+      local: {
+        async get(key) { return key == null ? { ...local } : { [key]: local[key] }; },
+        async set(val) { Object.assign(local, val); },
+        async remove(key) { delete local[key]; },
+      },
+    },
+    runtime: { id: 'test-ext-id' },
+    cookies: { async getAll() { return []; } },
+    declarativeNetRequest: { async updateSessionRules() {} },
+    tabs: {
+      async query() { return []; },
+      async create(opts) {
+        const id = nextId++;
+        created.push(opts.url);
+        const isRoot = opts.url === `${origin}/`;
+        // 主探测被跳转到其他域导致未到达目标源；仅回退到官网首页时才进入 DEEPSEEK_ORIGIN
+        const nextUrl = isRoot ? `${origin}/` : 'https://other.example/redirect';
+        setTimeout(() => {
+          for (const fn of updatedListeners) {
+            fn(id, { status: 'complete', url: nextUrl }, { id, status: 'complete', url: nextUrl });
+          }
+        }, 10);
+        return { id, url: '', status: 'loading' };
+      },
+      async remove(id) { removed.push(id); },
+      async sendMessage(tabId) {
+        const idx = tabId - 500;
+        if (created[idx] === `${origin}/`) {
+          return { origin, token: 'fallback-token', deviceId: 'dev-fb' };
+        }
+        return {};
+      },
+      onUpdated: {
+        addListener(fn) { updatedListeners.add(fn); },
+        removeListener(fn) { updatedListeners.delete(fn); },
+      },
+      onRemoved: {
+        addListener() {},
+        removeListener() {},
+      },
+    },
+  };
+
+  context.mock.method(globalThis, 'fetch', async () =>
+    new Response(
+      JSON.stringify({ code: 0, data: { biz_code: 0, biz_data: { id: 'u1', id_profile: { name: 'Sam5440' } } } }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    ),
+  );
+
+  const okStatus = await checkDeepSeekAuthStatus({ sync: true, verify: true });
+  assert.deepEqual(created, [DEEPSEEK_BG_PROBE_URL, `${origin}/`]);
+  assert.equal(removed.length, 2);
+  assert.equal(okStatus.loggedIn, true);
+  assert.equal(okStatus.synced, true);
+  assert.equal(okStatus.verified, true);
+  assert.equal(okStatus.account, 'Sam5440');
+  assert.doesNotMatch(JSON.stringify(okStatus), /fallback-token|dev-fb/);
+
+  // 服务端返回 code: 40002（Missing Token）时应清理旧缓存并标记 needLogin: true
+  context.mock.method(globalThis, 'fetch', async () =>
+    new Response(
+      JSON.stringify({ code: 40002, msg: 'Missing Token', data: null }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    ),
+  );
+  const expiredStatus = await checkDeepSeekAuthStatus({ sync: false, verify: true, force: true });
+  assert.equal(expiredStatus.loggedIn, false);
+  assert.equal(expiredStatus.needLogin, true);
+  assert.equal(expiredStatus.verified, true);
+  assert.equal(local.acDeepSeekAuth, undefined);
 });

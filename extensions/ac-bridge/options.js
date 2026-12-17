@@ -58,7 +58,18 @@
   }
 
   chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'GET_STATE' }, (res) => {
-    if (res?.ok) render(res);
+    if (!res?.ok) return;
+    render(res);
+    if (!res.deepseek?.loggedIn && res.settings?.deepseekBgTab !== false) {
+      dsSyncBtn.disabled = true;
+      dsMsgEl.textContent = '正在后台自动读取 DeepSeek 登录态…';
+      chrome.runtime.sendMessage({ channel: 'ac-bridge-ui', type: 'SYNC_DEEPSEEK_AUTH' }, (syncRes) => {
+        dsSyncBtn.disabled = false;
+        if (!syncRes?.ok) return;
+        renderDeepSeek(syncRes.deepseek);
+        dsMsgEl.textContent = syncRes.synced ? 'DeepSeek 登录态已自动同步' : '未检测到 DeepSeek 登录态，请先打开官网登录';
+      });
+    }
   });
 
   saveBtn.addEventListener('click', async () => {

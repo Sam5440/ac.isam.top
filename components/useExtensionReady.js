@@ -20,6 +20,10 @@ export function useExtensionReady() {
     version: null,
     caps: [],
     diff: null,
+    cookieCompat: null,
+    deepseekCookieSync: null,
+    deepseekBgTab: null,
+    hasAuthStatus: false,
   });
 
   useEffect(() => {
@@ -35,6 +39,10 @@ export function useExtensionReady() {
         version,
         caps,
         diff,
+        cookieCompat: typeof payload.cookieCompat === 'boolean' ? payload.cookieCompat : null,
+        deepseekCookieSync: typeof payload.deepseekCookieSync === 'boolean' ? payload.deepseekCookieSync : null,
+        deepseekBgTab: typeof payload.deepseekBgTab === 'boolean' ? payload.deepseekBgTab : null,
+        hasAuthStatus: caps.includes('AUTH_STATUS'),
       });
     }
     window.addEventListener('message', receive);

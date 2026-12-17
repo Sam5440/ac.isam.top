@@ -221,6 +221,25 @@ async function testWithRealExtension() {
     await assertInstallActions(panel);
     assert.equal(await panel.locator('[data-ext-update-banner="true"]').count(), 0, '最新版扩展不应显示更新提示');
 
+    // 需求：在一键提交下方显示五平台登录态同步状态，未同步时提示打开对应官网登录
+    const syncBar = panel.locator('[data-platform-sync-bar="true"]');
+    await syncBar.waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(await syncBar.getAttribute('data-sync-supported'), 'true');
+    for (const pid of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder', 'luogu']) {
+      await syncBar.locator(`[data-sync-platform="${pid}"]`).waitFor({ state: 'visible', timeout: 5000 });
+    }
+    await syncBar
+      .locator('[data-sync-platform="nowcoder"][data-sync-state="need_login"]')
+      .waitFor({ state: 'visible', timeout: 5000 });
+    const loginPrompt = syncBar.locator('[data-platform-login-prompt="true"]');
+    await loginPrompt.waitFor({ state: 'visible', timeout: 5000 });
+    assert.equal(
+      await loginPrompt.locator('a[data-platform-login-link="nowcoder"]').getAttribute('href'),
+      'https://ac.nowcoder.com/login',
+    );
+    await syncBar.getByRole('button', { name: '刷新登录状态' }).click();
+    await syncBar.locator('[data-sync-platform="nowcoder"]').waitFor({ state: 'visible', timeout: 5000 });
+
     // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe
     await page.waitForTimeout(1200);
     assert.equal(await panel.locator('iframe').count(), 0, '默认不应加载原站网页');

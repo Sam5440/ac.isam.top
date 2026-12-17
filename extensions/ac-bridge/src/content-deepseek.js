@@ -61,7 +61,7 @@
     } else if (hadToken && document.readyState === 'complete') {
       pushCleared();
     }
-    respond(auth || {});
+    respond({ origin: location.origin, ...(auth || {}) });
     return false;
   });
 

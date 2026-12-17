@@ -74,6 +74,15 @@ try {
       return route.fulfill({ contentType: 'text/event-stream; charset=utf-8', body: sse });
     }
     if (url.pathname === '/api/v0/users/current') {
+      if (deepseekLoggedIn) {
+        return route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify({
+            code: 0,
+            data: { biz_code: 0, biz_data: { id: 'e2e-user', id_profile: { name: 'E2EUser' } } },
+          }),
+        });
+      }
       return route.fulfill({ status: 401, contentType: 'application/json', body: '{"code":401}' });
     }
     return route.fulfill({ contentType: 'application/json', body: '{"code":0,"data":{"biz_code":0,"biz_data":{}}}' });
@@ -101,6 +110,7 @@ try {
   assert.equal(ready.deepseekCookieSync, true, '新扩展应默认开启 DeepSeek Cookie 读取');
   assert.equal(ready.deepseekBgTab, true, '新扩展应默认开启 DeepSeek 后台静默读取');
   assert.ok(ready.caps.includes('DEEPSEEK_API'), '新扩展应声明 DEEPSEEK_API 能力');
+  assert.ok(ready.caps.includes('AUTH_STATUS'), '新扩展应声明 AUTH_STATUS 能力');
   assert.equal(ready.caps.includes('DEEPSEEK_TXT'), false);
   assert.equal(ready.caps.includes('DEEPSEEK_SPLIT'), false);
 
@@ -280,6 +290,22 @@ try {
   assert.equal(bgReenabledRes.response?.ok, true, '重新开启后台静默同步后应自动读取成功');
   assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0);
 
+  // 2c) 清缓存且无官网标签页时，直接打开右下角 AI 对话应自动后台静默同步并显示 DeepSeek 登录态已同步
+  await worker.evaluate(() => chrome.storage.local.remove('acDeepSeekAuth'));
+  const chatPage = await context.newPage();
+  await chatPage.goto(`${base}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
+  await chatPage.getByRole('button', { name: 'AI 对话', exact: true }).click();
+  const chatDialog = chatPage.getByRole('dialog', { name: 'AI 对话', exact: true });
+  const authBar = chatDialog.locator('[data-deepseek-auth-bar="true"]');
+  await authBar.filter({ hasText: 'DeepSeek 登录态已同步' }).waitFor({ timeout: 15000 });
+  assert.match(await authBar.innerText(), /E2EUser/);
+  for (let i = 0; i < 20; i += 1) {
+    if (context.pages().filter((p) => p.url().startsWith(origin)).length === 0) break;
+    await page.waitForTimeout(100);
+  }
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, 'AI 对话自动同步后不应残留 DeepSeek 标签页');
+  await chatPage.close();
+
   // 3) 模拟官网已退出登录：401 后后台探查确认未登录、清理缓存并关闭临时标签页，后续请求提示需要登录且不误认 aws-waf-token
   deepseekLoggedIn = false;
   const logoutTab = await context.newPage();
@@ -297,6 +323,18 @@ try {
   assert.equal(afterLogout.response?.needLogin, true);
   assert.match(afterLogout.response.error, /chat\.deepseek\.com/);
   assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0);
+
+  // 3b) 已退出登录时，打开右下角 AI 对话应提示未同步并给出前往官网登录入口
+  const chatPageLoggedOut = await context.newPage();
+  await chatPageLoggedOut.goto(`${base}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
+  await chatPageLoggedOut.getByRole('button', { name: 'AI 对话', exact: true }).click();
+  const loggedOutDialog = chatPageLoggedOut.getByRole('dialog', { name: 'AI 对话', exact: true });
+  const loggedOutBar = loggedOutDialog.locator('[data-deepseek-auth-bar="true"]');
+  await loggedOutBar.filter({ hasText: '未同步 DeepSeek 登录态' }).waitFor({ timeout: 15000 });
+  const loginLink = loggedOutBar.locator('a[data-deepseek-login-link="true"]');
+  await loginLink.waitFor({ state: 'visible', timeout: 5000 });
+  assert.equal(await loginLink.getAttribute('href'), `${origin}/`);
+  await chatPageLoggedOut.close();
 
   // 不应打开任何新窗口或 iframe；扩展代理完全不依赖 DeepSeek 原生分屏
   assert.equal(await page.locator('iframe').count(), 0);

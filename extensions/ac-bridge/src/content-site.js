@@ -28,7 +28,15 @@
   }, true);
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.acBridgeSettings) announceReady();
+    if (area !== 'local') return;
+    if (changes.acBridgeSettings) announceReady();
+    if (changes.acDeepSeekAuth) {
+      const next = changes.acDeepSeekAuth.newValue;
+      postToPage('DEEPSEEK_AUTH_CHANGED', {
+        loggedIn: Boolean(next?.token),
+        savedAt: typeof next?.savedAt === 'number' ? next.savedAt : null,
+      });
+    }
   });
 
   function postToPage(type, payload, id) {
@@ -68,8 +76,10 @@
     if (
       type === 'DEEPSEEK_ACK' ||
       type === 'DEEPSEEK_CHUNK' ||
+      type === 'DEEPSEEK_AUTH_CHANGED' ||
       type === 'DEEPSEEK_REQUEST' ||
-      type === 'DEEPSEEK_STATUS'
+      type === 'DEEPSEEK_STATUS' ||
+      type === 'PROMPT_UNAVAILABLE'
     ) {
       return;
     }

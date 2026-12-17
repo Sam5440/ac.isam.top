@@ -1,7 +1,30 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, Bot, Brain, Bug, ChevronDown, CodeXml, Download, Ellipsis, Eraser, FlaskConical, History, Lightbulb, Loader2, Paperclip, Plus, Puzzle, Sparkles, Square } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowUp,
+  Bot,
+  Brain,
+  Bug,
+  CheckCircle2,
+  ChevronDown,
+  CodeXml,
+  Download,
+  Ellipsis,
+  Eraser,
+  ExternalLink,
+  FlaskConical,
+  History,
+  Lightbulb,
+  Loader2,
+  Paperclip,
+  Plus,
+  Puzzle,
+  RefreshCw,
+  Sparkles,
+  Square,
+} from 'lucide-react';
 import { useSettings } from '@/components/settings';
 import { Button } from '@/components/ui/button';
 import ExtensionActions from '@/components/origin/ExtensionActions';
@@ -12,7 +35,8 @@ import { updateChatGroup } from '@/lib/chat-store';
 import { normalizeProviders } from '@/lib/ai-providers';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
 import { DEEPSEEK_MODELS, DEEPSEEK_ORIGIN } from '@/lib/deepseek-web.mjs';
-import { LATEST_EXTENSION_VERSION } from '@/lib/origin-bridge.mjs';
+import { BRIDGE_TYPES, isBridgeMessage, LATEST_EXTENSION_VERSION } from '@/lib/origin-bridge.mjs';
+import { sendBridgeRequest } from '@/lib/origin-bridge-client';
 import { getCurrentCode, getCurrentEditorLang } from '@/lib/editor-bridge';
 import { PLATFORMS } from '@/lib/platforms';
 import { AGENT_MAX_ROUNDS } from '@/lib/ai-agent.mjs';
@@ -60,6 +84,102 @@ function DeepSeekGate({ status, ext }) {
   </div>;
 }
 
+function DeepSeekAuthBar({ auth, onSync }) {
+  const { status, account, bgTabEnabled } = auth;
+  if (status === 'idle') return null;
+
+  if (status === 'legacy') {
+    return (
+      <div
+        data-deepseek-auth-bar="true"
+        data-deepseek-auth-status="legacy"
+        className="border-border/70 bg-muted/30 text-muted-foreground mx-3 mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] @sm:mx-5"
+      >
+        <CheckCircle2 className="text-emerald-600 dark:text-emerald-400 size-3.5 shrink-0" />
+        <span className="min-w-0 flex-1">扩展已就绪，发送消息时将自动同步官网登录态。</span>
+      </div>
+    );
+  }
+
+  if (status === 'checking') {
+    return (
+      <div
+        role="status"
+        data-deepseek-auth-bar="true"
+        data-deepseek-auth-status="checking"
+        className="border-border/70 bg-muted/30 text-muted-foreground mx-3 mt-1.5 flex min-w-0 flex-wrap items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] @sm:mx-5"
+      >
+        <Loader2 className="size-3.5 shrink-0 motion-safe:animate-spin" />
+        <span className="min-w-0 flex-1">正在同步并校验 DeepSeek 登录态…</span>
+      </div>
+    );
+  }
+
+  if (status === 'synced') {
+    return (
+      <div
+        data-deepseek-auth-bar="true"
+        data-deepseek-auth-status="synced"
+        className="mx-3 mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300 @sm:mx-5"
+      >
+        <CheckCircle2 className="size-3.5 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">
+          DeepSeek 登录态已同步{account ? ` · ${account}` : ''}
+        </span>
+        <button
+          type="button"
+          onClick={() => onSync({ force: true, ignoreCooldown: true })}
+          aria-label="重新同步 DeepSeek 登录态"
+          title="重新校验并同步 DeepSeek 登录态"
+          className="hover:bg-emerald-500/15 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors"
+        >
+          <RefreshCw className="size-3" />
+          <span>重新同步</span>
+        </button>
+      </div>
+    );
+  }
+
+  const promptText = bgTabEnabled === false
+    ? '未同步 DeepSeek 登录态（后台静默读取已关闭），请先打开官网登录。'
+    : '未同步 DeepSeek 登录态，请先打开官网登录后切回本页。';
+
+  return (
+    <div
+      role="status"
+      data-deepseek-auth-bar="true"
+      data-deepseek-auth-status={status}
+      className="mx-3 mt-1.5 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-800 dark:text-amber-300 @sm:mx-5"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        <AlertTriangle className="size-3.5 shrink-0" />
+        <span className="min-w-0 break-words leading-snug">{promptText}</span>
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+        <a
+          href={`${DEEPSEEK_ORIGIN}/`}
+          target="_blank"
+          rel="noreferrer"
+          data-deepseek-login-link="true"
+          className="bg-background/85 hover:bg-background inline-flex items-center gap-1 rounded-md border border-amber-500/40 px-2 py-0.5 font-medium text-amber-900 dark:text-amber-200"
+        >
+          <span>打开 DeepSeek 登录</span>
+          <ExternalLink className="size-3" />
+        </a>
+        <button
+          type="button"
+          onClick={() => onSync({ force: true, ignoreCooldown: true })}
+          aria-label="重新同步 DeepSeek 登录态"
+          className="hover:bg-amber-500/15 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium transition-colors"
+        >
+          <RefreshCw className="size-3" />
+          <span>重新同步</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Workspace({ pageProblem, drafts, onClose }) {
   const { settings, setSettings } = useSettings();
   const pageScope = String(pageProblem?.id || 'global');
@@ -71,11 +191,21 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const [popup, setPopup] = useState('');
   const [runner, setRunner] = useState(null);
   const [notice, setNotice] = useState('');
+  const [dsAuth, setDsAuth] = useState({
+    status: 'idle',
+    account: '',
+    verified: false,
+    bgTabEnabled: true,
+  });
   const ext = useExtensionReady();
   const source = chat.source === 'inline' ? 'inline' : 'deepseek';
   const isDeepSeek = source === 'deepseek';
   const inputRef = useRef(null);
   const request = useRef(null);
+  const dsAuthRequest = useRef(0);
+  const lastDsFocusSync = useRef(0);
+  const dsAuthStatusRef = useRef('idle');
+  dsAuthStatusRef.current = dsAuth.status;
 
   useEffect(() => {
     chatClient.attach(scope);
@@ -112,6 +242,102 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const deepseekReady = ext.status === 'ready';
   const ready = isDeepSeek ? deepseekReady : chatReady(cfg);
   const canSend = isDeepSeek ? deepseekReady : ready;
+
+  const checkDeepSeekAuth = useCallback(
+    async ({ force = false, ignoreCooldown = false } = {}) => {
+      if (!isDeepSeek || !deepseekReady) return;
+      if (!ext.hasAuthStatus) {
+        setDsAuth({
+          status: 'legacy',
+          account: '',
+          verified: false,
+          bgTabEnabled: ext.deepseekBgTab !== false,
+        });
+        return;
+      }
+      const seq = ++dsAuthRequest.current;
+      setDsAuth((prev) => ({ ...prev, status: 'checking' }));
+      try {
+        const res = await sendBridgeRequest(
+          BRIDGE_TYPES.GET_AUTH_STATUS,
+          { scope: 'deepseek', sync: true, verify: true, force, ignoreCooldown },
+          { timeoutMs: 20000 },
+        );
+        if (seq !== dsAuthRequest.current) return;
+        const info = res?.data?.deepseek;
+        if (res?.ok && info) {
+          setDsAuth({
+            status: info.loggedIn ? 'synced' : 'need_login',
+            account: info.account || '',
+            verified: Boolean(info.verified),
+            bgTabEnabled: info.bgTabEnabled !== false,
+          });
+        } else {
+          setDsAuth({
+            status: 'need_login',
+            account: '',
+            verified: false,
+            bgTabEnabled: ext.deepseekBgTab !== false,
+          });
+        }
+      } catch {
+        if (seq !== dsAuthRequest.current) return;
+        setDsAuth((prev) => ({
+          status: 'error',
+          account: '',
+          verified: false,
+          bgTabEnabled: prev.bgTabEnabled,
+        }));
+      }
+    },
+    [isDeepSeek, deepseekReady, ext.hasAuthStatus, ext.deepseekBgTab],
+  );
+
+  useEffect(() => {
+    if (!isDeepSeek || !deepseekReady) return;
+    checkDeepSeekAuth({ force: false, ignoreCooldown: false });
+  }, [isDeepSeek, deepseekReady, checkDeepSeekAuth]);
+
+  useEffect(() => {
+    if (!isDeepSeek || !deepseekReady || !ext.hasAuthStatus || typeof window === 'undefined') return undefined;
+    const onMessage = (event) => {
+      if (event.source !== window || event.origin !== location.origin || !isBridgeMessage(event.data)) return;
+      if (event.data.type !== BRIDGE_TYPES.DEEPSEEK_AUTH_CHANGED) return;
+      if (event.data.payload?.loggedIn) {
+        if (dsAuthStatusRef.current === 'need_login' || dsAuthStatusRef.current === 'error' || dsAuthStatusRef.current === 'idle') {
+          checkDeepSeekAuth({ force: false, ignoreCooldown: true });
+        }
+      } else {
+        setDsAuth((prev) => ({ ...prev, status: 'need_login', account: '', verified: true }));
+      }
+    };
+    const onFocusBack = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastDsFocusSync.current < 400) return;
+      if (dsAuth.status === 'need_login' || dsAuth.status === 'error') {
+        lastDsFocusSync.current = now;
+        checkDeepSeekAuth({ force: true, ignoreCooldown: true });
+      }
+    };
+    window.addEventListener('message', onMessage);
+    window.addEventListener('focus', onFocusBack);
+    document.addEventListener('visibilitychange', onFocusBack);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.removeEventListener('focus', onFocusBack);
+      document.removeEventListener('visibilitychange', onFocusBack);
+    };
+  }, [isDeepSeek, deepseekReady, ext.hasAuthStatus, dsAuth.status, checkDeepSeekAuth]);
+
+  useEffect(() => {
+    if (!isDeepSeek || running || !messages.length) return;
+    const last = messages[messages.length - 1];
+    const errText = last?.role === 'assistant' ? String(last?.error || '') : '';
+    if (/未获取到 DeepSeek 登录状态|DeepSeek 登录已失效|重新登录/.test(errText)) {
+      setDsAuth((prev) => (prev.status === 'need_login' ? prev : { ...prev, status: 'need_login', account: '' }));
+    }
+  }, [isDeepSeek, running, messages]);
   const deepseekLabel = DEEPSEEK_MODELS.find((item) => item.id === cfg.model)?.label || cfg.model;
   const patch = (values) => setSettings((prev) => ({ ...prev, chat: { ...prev.chat, ...values } }));
   const dismiss = () => { setPopup(''); setRunner(null); };
@@ -216,6 +442,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
       {messages.length > 0 && <button className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => setPopup('会话历史')}>{session.title}</button>}
     </div>
     {isDeepSeek && !deepseekReady ? <DeepSeekGate status={ext.status} ext={ext} /> : <>
+      {isDeepSeek && deepseekReady && <DeepSeekAuthBar auth={dsAuth} onSync={checkDeepSeekAuth} />}
       <ChatMessages key={draftKey} messages={messages} running={running} run={run} retry={() => send(messages.findLast((item) => item.role === 'user' && !item.hidden && !item.agentReport)?.content, true)}>
         <div className="m-auto flex w-full max-w-md flex-col items-center gap-3 py-5 text-center">
           <div className="bg-primary/10 text-primary grid size-12 place-items-center rounded-2xl"><Bot className="size-6" /></div>
@@ -223,7 +450,17 @@ function Workspace({ pageProblem, drafts, onClose }) {
             <p className="text-muted-foreground mt-1 text-xs leading-5">{mode === 'agent' ? `Agent 可在浏览器运行代码，最多自动验证 ${AGENT_MAX_ROUNDS} 轮。` : '选择一个方向，或直接输入问题。'}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-1.5">{prompts.map(([Icon, label, text]) => <Button key={label} disabled={!activeId || !!other?.pending || !canSend} size="sm" className="gap-1.5 rounded-full px-2.5" variant="outline" onClick={() => { changeInput(text); inputRef.current?.focus(); }}><Icon />{label}</Button>)}</div>
-          {isDeepSeek ? <p className="text-muted-foreground text-xs leading-5">请求经浏览器扩展代理发送；只要浏览器已登录过 <a className="text-primary hover:underline" href={`${DEEPSEEK_ORIGIN}/`} target="_blank" rel="noreferrer">chat.deepseek.com</a>，扩展会在后台自动读取登录态（未登录时请先前往官网登录）。</p>
+          {isDeepSeek ? (
+            <p className="text-muted-foreground text-xs leading-5">
+              请求经浏览器扩展代理发送；只要浏览器已登录过{' '}
+              {dsAuth.status === 'need_login' || dsAuth.status === 'error' ? (
+                <span className="font-medium">chat.deepseek.com</span>
+              ) : (
+                <a className="text-primary hover:underline" href={`${DEEPSEEK_ORIGIN}/`} target="_blank" rel="noreferrer">chat.deepseek.com</a>
+              )}
+              ，扩展会在后台自动读取登录态（未登录时请先前往官网登录）。
+            </p>
+          )
             : !ready && <div className="text-muted-foreground text-xs"><a className="text-primary hover:underline" href="/settings#ai">配置自己的 API</a>，或切换到 <button type="button" className="text-primary hover:underline" disabled={!!other?.pending} onClick={() => { dismiss(); patch({ source: 'deepseek' }); }}>DeepSeek 网页</button></div>}
         </div>
       </ChatMessages>

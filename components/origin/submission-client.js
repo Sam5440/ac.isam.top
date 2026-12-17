@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BRIDGE_TYPES, createBridgeMessage, isBridgeMessage } from '@/lib/origin-bridge.mjs';
+import { BRIDGE_TYPES } from '@/lib/origin-bridge.mjs';
+import { sendBridgeRequest } from '@/lib/origin-bridge-client';
 import { createBridgeFetch, getWebAdapter } from '@/lib/origin-adapters/index.mjs';
 import { createSubmissionTracker, submissionScope } from '@/lib/origin-submissions.mjs';
 import { recordJudge } from '@/lib/view-history';
 import { toast } from '@/lib/toast';
 
-let requestSequence = 0;
 const targets = new Map();
 const tracker = createSubmissionTracker({
   onJudge(scope, verdict) {
@@ -17,31 +17,8 @@ const tracker = createSubmissionTracker({
   },
 });
 
-export function sendRequest(type, payload) {
-  return new Promise((resolve, reject) => {
-    const id = `origin_${Date.now()}_${++requestSequence}`;
-    const cleanup = () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('message', receive);
-    };
-    const receive = (event) => {
-      if (event.source !== window || event.origin !== location.origin || !isBridgeMessage(event.data)) return;
-      if (event.data.type !== BRIDGE_TYPES.RESPONSE || event.data.id !== id) return;
-      cleanup();
-      resolve(event.data.payload || {});
-    };
-    const timer = window.setTimeout(() => {
-      cleanup();
-      reject(new Error('扩展响应超时，请确认扩展已启用。'));
-    }, 25000);
-    window.addEventListener('message', receive);
-    try {
-      window.postMessage(createBridgeMessage(type, payload, id), location.origin);
-    } catch (error) {
-      cleanup();
-      reject(error);
-    }
-  });
+export function sendRequest(type, payload, opts) {
+  return sendBridgeRequest(type, payload, opts);
 }
 
 export function useSubmissions(platform, problemId, urls, connected, thin) {
