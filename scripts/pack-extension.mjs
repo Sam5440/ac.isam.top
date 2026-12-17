@@ -195,11 +195,15 @@ function validateParity() {
     );
   }
   const rules = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'rules', 'frame-headers.json'), 'utf8'));
-  const { domains, hostPatterns } = collectAllOriginDomains();
+  const { domains, hostPatterns, cookieHostPatterns } = collectAllOriginDomains();
 
   const missingHosts = hostPatterns.filter((p) => !(manifest.host_permissions || []).includes(p));
   if (missingHosts.length) {
     throw new Error(`manifest.json host_permissions 缺少：${missingHosts.join(', ')}`);
+  }
+  const missingCookieHosts = (cookieHostPatterns || []).filter((p) => !(manifest.host_permissions || []).includes(p));
+  if (missingCookieHosts.length) {
+    throw new Error(`manifest.json host_permissions 缺少 Cookie 宿主权限：${missingCookieHosts.join(', ')}`);
   }
   const ruleDomains = rules[0]?.condition?.requestDomains || [];
   const missingRuleDomains = domains.filter((d) => !ruleDomains.includes(d));

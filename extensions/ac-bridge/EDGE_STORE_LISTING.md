@@ -1,8 +1,8 @@
-# Microsoft Edge Add-ons 商店上架资料清单（v2.7.0）
+# Microsoft Edge Add-ons 商店上架资料清单（v2.8.0）
 
 运行 `npm run ext:pack:store` 生成扩展包、图标和宣传图，另用已连接商店包的浏览器拍摄截图。
 
-- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.7.0.zip`
+- **扩展安装包（上传至 Partner Center → Packages）** `dist/edge-store/ac-bridge-edge-store-v2.8.0.zip`
 - **商店图标（300×300 PNG，必填）**：`dist/edge-store/logo-300x300.png`
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
 - **功能截图（1280×800 PNG）**：重拍题目页和 `/settings#origin` 的已连接状态，核对版本号，勿复用包含站外更新入口的历史截图。
@@ -19,7 +19,7 @@
 - **详细说明（Description）**：
   > **【安装即知情与自动跨站访问声明】**
   > 安装本扩展即表示您知情并同意以下默认开启的自动化行为：
-  > 1. **自动读取相关站点 Cookie**：扩展会自动读取您在 **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**牛客竞赛**（`ac.nowcoder.com`、`www.nowcoder.com`）、**洛谷**（`www.luogu.com.cn`）与 **DeepSeek**（`chat.deepseek.com`）的本机 Cookie 与登录态。
+  > 1. **自动读取相关站点 Cookie**：扩展会自动读取您在 **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**牛客竞赛**（`nowcoder.com`、`ac.nowcoder.com`、`www.nowcoder.com`）、**洛谷**（`luogu.com.cn`、`www.luogu.com.cn`）与 **DeepSeek**（`chat.deepseek.com`）的本机 Cookie 与登录态。
   > 2. **默认开启跨站点访问兼容**：安装或启动后，扩展会默认将所选 OJ 站点的会话 Cookie 调整为 `SameSite=None; Secure`，以便在 `https://ac.yslsy.top` 的内嵌网页中保持登录并完成跨站点请求（这也可能影响其他网站发起的跨站请求；关闭后续同步不会自动还原既有 Cookie 属性）。
   > 3. **默认开启 DeepSeek Cookie 读取与后台静默同步**：向 DeepSeek 发起网页对话请求时，扩展会自动读取并附带 `chat.deepseek.com` 的 Cookie 与本机登录态；当本机尚未缓存登录态、遇到 401 刷新或安装/启动浏览器时，扩展会在后台静默打开并立即关闭一次临时非活动 `chat.deepseek.com` 标签页以读取本机 `localStorage` 中的 `userToken` 与设备标识。
   > 4. **全部在本机处理且可随时关闭**：扩展不会向开发者服务器上传您的 Cookie、密码、对话正文或源代码；上述各项自动行为均可在扩展弹窗与扩展设置页随时独立关闭。
@@ -44,7 +44,7 @@
 - **Description**:
   > **Informed Consent Notice (Installation = Agreement to Automatic Cross-Site Access)**
   > By installing this extension, you acknowledge and consent to the following **default-enabled** behaviors:
-  > 1. **Automatic Cookie Reading**: The extension automatically reads cookies and login state on this device for **AtCoder** (`atcoder.jp`), **Codeforces / CF Gym** (`codeforces.com`), **NowCoder** (`ac.nowcoder.com`, `www.nowcoder.com`), **Luogu** (`www.luogu.com.cn`), and **DeepSeek** (`chat.deepseek.com`).
+  > 1. **Automatic Cookie Reading**: The extension automatically reads cookies and login state on this device for **AtCoder** (`atcoder.jp`), **Codeforces / CF Gym** (`codeforces.com`), **NowCoder** (`nowcoder.com`, `ac.nowcoder.com`, `www.nowcoder.com`), **Luogu** (`luogu.com.cn`, `www.luogu.com.cn`), and **DeepSeek** (`chat.deepseek.com`).
   > 2. **Default-On Cross-Site Cookie Compatibility**: Upon installation and startup, relevant OJ session cookies are updated to `SameSite=None; Secure` so you stay signed in inside embedded frames on `https://ac.yslsy.top` and can perform cross-site submissions. Relaxed cross-site cookies may also affect requests initiated by other websites; turning this off stops future sync without reverting attributes that were already modified.
   > 3. **Default-On DeepSeek Cookie & Silent Background Tab Sync**: DeepSeek web chat requests automatically attach your `chat.deepseek.com` cookies and synced login state (`userToken` and device id from `localStorage`). When no cached login state is found locally (including on install/startup, chat request, or 401 refresh) and no official tab is open, the extension silently opens and immediately closes a temporary inactive background tab to `https://chat.deepseek.com/` to read your local login state.
   > 4. **Local-Only & Reversible Controls**: All cookie and credential handling stays strictly inside your browser and is never uploaded to the developer's servers. Every automatic behavior can be toggled off at any time in the extension popup or options page.
@@ -68,7 +68,7 @@
 - **詳細説明（Description）**：
   > **【インストールによる重要なお知らせ（自動 Cookie 読み取りおよびクロスサイトアクセスの同意事項）】**
   > 本拡張機能をインストールすることにより、以下の**既定で有効**な動作を事前に把握し同意したものとみなされます：
-  > 1. **対象サイトの Cookie・ログイン状態の自動読み取り**: **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**NowCoder**（`ac.nowcoder.com`、`www.nowcoder.com`）、**Luogu**（`www.luogu.com.cn`）、および **DeepSeek**（`chat.deepseek.com`）のローカル Cookie およびログイン状態を自動的に読み取ります。
+  > 1. **対象サイトの Cookie・ログイン状態の自動読み取り**: **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**NowCoder**（`nowcoder.com`、`ac.nowcoder.com`、`www.nowcoder.com`）、**Luogu**（`luogu.com.cn`、`www.luogu.com.cn`）、および **DeepSeek**（`chat.deepseek.com`）のローカル Cookie およびログイン状態を自動的に読み取ります。
   > 2. **既定で有効なクロスサイト Cookie 互換（クロスサイトアクセス）**: インストールおよび起動時、対象 OJ サイトのセッション Cookie を自動的に `SameSite=None; Secure` に更新し、`https://ac.yslsy.top` 内の埋め込みフレームでログイン状態を維持したままクロスサイトアクセス・提出を行えるようにします（他サイトからのクロスサイトリクエストにも影響する場合があります。無効化しても変更済みの Cookie 属性は自動的には元に戻りません）。
   > 3. **既定で有効な DeepSeek Cookie 連携とバックグラウンドサイレントタブ読み取り**: DeepSeek Web チャットの代理送信時、`chat.deepseek.com` の Cookie とログイン状態（`localStorage` 内の `userToken` およびデバイス ID）を自動的に読み取り付与します。ローカルにキャッシュがない場合（インストール・起動時、送信時、401 再認証時）で公式タブが開かれていないときは、バックグラウンドで非アクティブな `https://chat.deepseek.com/` 一時タブを静かに開いてログイン状態を読み取り、直ちに閉じます。
   > 4. **ローカル処理のみ・いつでも無効化可能**: Cookie・認証情報・ソースコード・会話本文を開発者サーバーへ送信・保存することは一切ありません。上記の各機能は拡張機能のポップアップまたは設定ページからいつでも個別にオフにできます。
@@ -85,7 +85,11 @@
 ## Notes for Certification（给 Edge 审核团队的英文说明，直接复制粘贴）
 
 ```text
-Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.7.0).
+Thank you for reviewing AC Archive · Origin Embed & Submit Bridge (v2.8.0).
+
+Changes in 2.8.0
+- Fixed false "not synced" status for NowCoder and Luogu when users are signed in: both sites store auth cookies (`t`, `_uid`, `__client_id`) on their parent domains (`.nowcoder.com`, `.luogu.com.cn`), and some session cookies lack the `Secure` flag, so `chrome.cookies.getAll` returned empty without parent-domain and `http://` cookie host permissions. Added the exact cookie host patterns for all 5 supported OJ platforms (`atcoder.jp`, `codeforces.com`, `nowcoder.com` / `ac.nowcoder.com` / `www.nowcoder.com`, `luogu.com.cn` / `www.luogu.com.cn`) while keeping `content_scripts`, DNR rules, and `FETCH` allowlists restricted to HTTPS origins.
+- Enhanced silent background DeepSeek auth probing (`readAuthFromBackgroundTab` / `checkDeepSeekAuthStatus`): retries up to 3 times (first probing `/robots.txt`, then falling back to `https://chat.deepseek.com/`), honors a unified 10-second timeout budget, immediately closes temporary tabs on completion/timeout, and reports `attempts` and `timedOut` metadata so the companion site only shows a daily login prompt modal after silent sync fails or exceeds 10 seconds.
 
 Changes in 2.7.0
 - Fixed silent DeepSeek background-tab auth sync premature closure when `"tabs"` permission is not present (verified target origin `https://chat.deepseek.com` via content script / `executeScript` before arming the completion grace timer, and cleared the timer when a loading state occurs).
@@ -138,8 +142,8 @@ The Edge edition is distributed and updated through Partner Center and Microsoft
 
 3. How to Test:
 - Install the extension (on install, cookie compatibility and DeepSeek background sync start enabled by default) and visit https://ac.yslsy.top/problems/nowcoder/nc141882pa (or https://ac.yslsy.top/problems/atcoder/abc001_1).
-- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.7.0" and the "同步登录态" button (enabled immediately by default), plus the "各平台登录态同步" status strip showing all 5 platforms and login links when unauthenticated. You can also check https://ac.yslsy.top/settings#origin without signing in.
+- Scroll below the "题目信息" card to the "原站完整网页与站内提交" panel. Look for "扩展已连接 v2.8.0" and the "同步登录态" button (enabled immediately by default), plus the "各平台登录态同步" status strip showing all 5 platforms and login links when unauthenticated. You can also check https://ac.yslsy.top/settings#origin without signing in.
 - Open the extension popup or options page (`options.html`): verify OJ cookie compatibility, DeepSeek cookie reading, and DeepSeek silent background-tab sync are all enabled by default and can each be turned off individually. Turning off OJ cookie compatibility updates the problem panel button to "登录兼容设置".
-- Sign in at https://chat.deepseek.com in the same browser (even if you later close that tab), then open the AI panel on the companion site (DeepSeek is the default source; the extension status shows connected v2.7.0 and the top strip reports synced status automatically). Send a question; the extension uses the cached or silently-read login state from a temporary background tab (`/robots.txt`) that closes immediately, then proxies the PoW challenge, session creation and streamed reply to DeepSeek. Without a DeepSeek login, the panel reports that login is required with a link to `https://chat.deepseek.com/`.
+- Sign in at https://chat.deepseek.com in the same browser (even if you later close that tab), then open the AI panel on the companion site (DeepSeek is the default source; the extension status shows connected v2.8.0 and the top strip reports synced status automatically). Send a question; the extension uses the cached or silently-read login state from a temporary background tab (`/robots.txt` or `/`) that closes immediately, then proxies the PoW challenge, session creation and streamed reply to DeepSeek. Without a DeepSeek login, the panel reports that login is required with a link to `https://chat.deepseek.com/`.
 - Visit https://ac.yslsy.top/privacy/extension for the trilingual (Chinese/English/Japanese) public privacy policy and informed-consent notice.
 ```

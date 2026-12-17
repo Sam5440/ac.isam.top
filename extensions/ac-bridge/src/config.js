@@ -8,7 +8,7 @@
  *   所有构建默认开启 OJ Cookie SameSite 兼容、DeepSeek Cookie 读取及后台静默同步，用户可在扩展弹窗或选项页随时关闭。
  */
 
-export const EXTENSION_VERSION = '2.7.0';
+export const EXTENSION_VERSION = '2.8.0';
 export const BRIDGE_NS = 'ac-bridge';
 export const BRIDGE_VERSION = 1;
 export const STORE_BUILD = false;
@@ -62,7 +62,7 @@ export const PLATFORM_SPECS = {
     id: 'nowcoder',
     label: '牛客竞赛',
     domains: ['ac.nowcoder.com', 'www.nowcoder.com'],
-    cookieDomains: ['nowcoder.com', '.nowcoder.com', 'ac.nowcoder.com'],
+    cookieDomains: ['nowcoder.com', '.nowcoder.com', 'ac.nowcoder.com', 'www.nowcoder.com'],
     sessionCookies: ['NOWCODERUID', 'NOWCODERCLINETID', 't', 'acw_tc'],
     origin: 'https://ac.nowcoder.com',
     loginUrl: 'https://ac.nowcoder.com/login',

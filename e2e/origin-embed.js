@@ -240,6 +240,50 @@ async function testWithRealExtension() {
     await syncBar.getByRole('button', { name: '刷新登录状态' }).click();
     await syncBar.locator('[data-sync-platform="nowcoder"]').waitFor({ state: 'visible', timeout: 5000 });
 
+    // 需求：注入五平台真实父域/非 Secure 登录 Cookie（含 .nowcoder.com 的 t 与 .luogu.com.cn 的 _uid），刷新后全部变为已同步
+    await context.addCookies([
+      {
+        name: 'REVEL_SESSION',
+        value: encodeURIComponent('UserName:e2e_ac\x00SessionKey:ok'),
+        domain: 'atcoder.jp',
+        path: '/',
+        secure: true,
+        sameSite: 'None',
+      },
+      {
+        name: 'X-User',
+        value: 'e2e_cf_user',
+        domain: '.codeforces.com',
+        path: '/',
+        secure: false,
+      },
+      {
+        name: 't',
+        value: '1234567890abcdef1234567890abcdef',
+        domain: '.nowcoder.com',
+        path: '/',
+        secure: true,
+        sameSite: 'None',
+      },
+      {
+        name: '_uid',
+        value: '654321',
+        domain: '.luogu.com.cn',
+        path: '/',
+        secure: true,
+        httpOnly: true,
+        sameSite: 'None',
+      },
+    ]);
+    await syncBar.getByRole('button', { name: '刷新登录状态' }).click();
+    for (const pid of ['atcoder', 'codeforces', 'cf-gyms', 'nowcoder', 'luogu']) {
+      await syncBar
+        .locator(`[data-sync-platform="${pid}"][data-sync-state="synced"]`)
+        .waitFor({ state: 'visible', timeout: 8000 });
+    }
+    assert.match(await syncBar.innerText(), /已同步 5\/5/);
+    await context.clearCookies();
+
     // 需求：默认隐藏原题网页（autoLoad 默认关闭），进入题目页不应加载 iframe
     await page.waitForTimeout(1200);
     assert.equal(await panel.locator('iframe').count(), 0, '默认不应加载原站网页');

@@ -202,12 +202,12 @@ api.minimax.chat
 
 ---
 
-## 6. 原站内嵌与扩展（`ac-bridge` v2.7.0）触达的域名
+## 6. 原站内嵌与扩展（`ac-bridge` v2.8.0）触达的域名
 
 | 位置 | 域名 |
 | --- | --- |
-| `lib/origin-platforms.mjs`（网页端适配器） | `atcoder.jp`、`codeforces.com`（含 `/gym/`）、`ac.nowcoder.com`、`www.nowcoder.com`、`www.luogu.com.cn` |
-| `extensions/ac-bridge/manifest.json` `host_permissions` | 上述 5 个 + `ac.yslsy.top` + `localhost` / `127.0.0.1` + `chat.deepseek.com`（仅用于代理 DeepSeek 网页对话 `/api/v0/` 请求，独立于 OJ 白名单、Cookie 兼容与响应头规则） |
+| `lib/origin-platforms.mjs`（网页端适配器） | `atcoder.jp`、`codeforces.com`（含 `/gym/`）、`ac.nowcoder.com`、`www.nowcoder.com`、`www.luogu.com.cn`（Cookie 范围含父域 `nowcoder.com`、`luogu.com.cn`） |
+| `extensions/ac-bridge/manifest.json` `host_permissions` | 上述 5 平台页面域名及 Cookie 读写所需的父域/HTTP 权限（`atcoder.jp`、`codeforces.com`、`nowcoder.com` / `ac.nowcoder.com` / `www.nowcoder.com`、`luogu.com.cn` / `www.luogu.com.cn`） + `ac.yslsy.top` + `localhost` / `127.0.0.1` + `chat.deepseek.com`（仅用于代理 DeepSeek 网页对话 `/api/v0/` 请求，独立于 OJ 白名单、Cookie 兼容与响应头规则） |
 | `extensions/ac-bridge/manifest.json` `optional_host_permissions` | `https://*/*`（用户授权自定义域名后启用，见 `src/background.js:446`） |
 | `extensions/ac-bridge/rules/frame-headers.json` `requestDomains` | 上述 5 个 OJ 域名；`initiatorDomains` = `ac.yslsy.top` / `localhost` / `127.0.0.1` |
 | 商店包（`npm run ext:pack:store`） | 剥离 localhost、`STORE_BUILD=true`、`dist/edge-store/` 产物上传 Partner Center，并同步同一份构建到 `public/downloads/ac-bridge-extension.zip` |

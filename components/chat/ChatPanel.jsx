@@ -37,6 +37,13 @@ import { updateChatGroup } from '@/lib/chat-store';
 import { normalizeProviders } from '@/lib/ai-providers';
 import { chatReady, resolveChatCfg } from '@/lib/chat';
 import { DEEPSEEK_MODELS, DEEPSEEK_ORIGIN } from '@/lib/deepseek-web.mjs';
+import {
+  DEEPSEEK_AUTO_SYNC_ATTEMPTS,
+  DEEPSEEK_AUTO_SYNC_TIMEOUT_MS,
+  hasOpenedDeepSeekToday,
+  markDeepSeekOpenedToday,
+  shouldPromptDeepSeekLogin,
+} from '@/lib/deepseek-login-prompt.mjs';
 import { BRIDGE_TYPES, isBridgeMessage, LATEST_EXTENSION_VERSION } from '@/lib/origin-bridge.mjs';
 import { sendBridgeRequest } from '@/lib/origin-bridge-client';
 import { getCurrentCode, getCurrentEditorLang } from '@/lib/editor-bridge';
@@ -92,8 +99,8 @@ function DeepSeekGate({ status, ext }) {
   </div>;
 }
 
-function DeepSeekAuthBar({ auth, onSync }) {
-  const { status, account, bgTabEnabled } = auth;
+function DeepSeekAuthBar({ auth, onSync, onOpenDeepSeek }) {
+  const { status, account, bgTabEnabled, timedOut } = auth;
   if (status === 'idle') return null;
 
   if (status === 'legacy') {
@@ -118,7 +125,7 @@ function DeepSeekAuthBar({ auth, onSync }) {
         className="border-border/70 bg-muted/30 text-muted-foreground mx-3 mt-1.5 flex min-w-0 flex-wrap items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] @sm:mx-5"
       >
         <Loader2 className="size-3.5 shrink-0 motion-safe:animate-spin" />
-        <span className="min-w-0 flex-1">正在同步并校验 DeepSeek 登录态…</span>
+        <span className="min-w-0 flex-1">正在静默同步 DeepSeek 登录态（最多 {DEEPSEEK_AUTO_SYNC_ATTEMPTS} 次，10 秒超时）…</span>
       </div>
     );
   }
@@ -148,9 +155,11 @@ function DeepSeekAuthBar({ auth, onSync }) {
     );
   }
 
-  const promptText = bgTabEnabled === false
-    ? '未同步 DeepSeek 登录态（后台静默读取已关闭），请先打开官网登录。'
-    : '未同步 DeepSeek 登录态，请先打开官网登录后切回本页。';
+  const promptText = timedOut
+    ? '未同步 DeepSeek 登录态（同步超过 10 秒超时），请手动打开官网登录后切回本页。'
+    : bgTabEnabled === false
+      ? '未同步 DeepSeek 登录态（后台静默读取已关闭），请先打开官网登录。'
+      : '未同步 DeepSeek 登录态，请先打开官网登录后切回本页。';
 
   return (
     <div
@@ -169,6 +178,7 @@ function DeepSeekAuthBar({ auth, onSync }) {
           target="_blank"
           rel="noreferrer"
           data-deepseek-login-link="true"
+          onClick={() => onOpenDeepSeek?.()}
           className="bg-background/85 hover:bg-background inline-flex items-center gap-1 rounded-md border border-amber-500/40 px-2 py-0.5 font-medium text-amber-900 dark:text-amber-200"
         >
           <span>打开 DeepSeek 登录</span>
@@ -207,6 +217,8 @@ function Workspace({ pageProblem, drafts, onClose }) {
     account: '',
     verified: false,
     bgTabEnabled: true,
+    timedOut: false,
+    attempts: 0,
   });
   const ext = useExtensionReady();
   const source = chat.source === 'inline' ? 'inline' : 'deepseek';
@@ -217,6 +229,9 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const lastDsFocusSync = useRef(0);
   const dsAuthStatusRef = useRef('idle');
   dsAuthStatusRef.current = dsAuth.status;
+  const promptShownRef = useRef(false);
+  const popupRef = useRef(popup);
+  popupRef.current = popup;
 
   useEffect(() => {
     chatClient.attach(scope);
@@ -277,7 +292,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const canSend = isDeepSeek ? deepseekReady : ready;
 
   const checkDeepSeekAuth = useCallback(
-    async ({ force = false, ignoreCooldown = false } = {}) => {
+    async ({ force = false, ignoreCooldown = true, autoPrompt = false } = {}) => {
       if (!isDeepSeek || !deepseekReady) return;
       if (!ext.hasAuthStatus) {
         setDsAuth({
@@ -285,50 +300,148 @@ function Workspace({ pageProblem, drafts, onClose }) {
           account: '',
           verified: false,
           bgTabEnabled: ext.deepseekBgTab !== false,
+          timedOut: false,
+          attempts: 0,
         });
         return;
       }
       const seq = ++dsAuthRequest.current;
-      setDsAuth((prev) => ({ ...prev, status: 'checking' }));
+      const deadline = Date.now() + DEEPSEEK_AUTO_SYNC_TIMEOUT_MS;
+      setDsAuth((prev) => ({ ...prev, status: 'checking', timedOut: false }));
+
+      let nextState = null;
       try {
-        const res = await sendBridgeRequest(
-          BRIDGE_TYPES.GET_AUTH_STATUS,
-          { scope: 'deepseek', sync: true, verify: true, force, ignoreCooldown },
-          { timeoutMs: 20000 },
-        );
+        let info = null;
+        let lastOk = false;
+        let timedOut = false;
+        let attemptsUsed = 0;
+
+        for (let round = 0; round < DEEPSEEK_AUTO_SYNC_ATTEMPTS; round += 1) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) {
+            timedOut = true;
+            break;
+          }
+          try {
+            const res = await sendBridgeRequest(
+              BRIDGE_TYPES.GET_AUTH_STATUS,
+              {
+                scope: 'deepseek',
+                sync: true,
+                verify: true,
+                force: force || round > 0,
+                ignoreCooldown,
+                maxAttempts: DEEPSEEK_AUTO_SYNC_ATTEMPTS,
+                timeoutMs: remaining,
+              },
+              { timeoutMs: Math.max(200, remaining) },
+            );
+            if (seq !== dsAuthRequest.current) return;
+            lastOk = Boolean(res?.ok && res?.data?.deepseek);
+            info = res?.data?.deepseek || null;
+            if (info?.loggedIn) {
+              attemptsUsed = typeof info.attempts === 'number' ? info.attempts : round + 1;
+              break;
+            }
+            if (info?.timedOut || Date.now() >= deadline) {
+              timedOut = true;
+              attemptsUsed = typeof info?.attempts === 'number' ? info.attempts : round + 1;
+              break;
+            }
+            // v2.8.0+ 扩展自身已完成最多 3 次后台探测，直接采纳结果不重复开闭标签页
+            if (typeof info?.attempts === 'number' || info?.bgTabEnabled === false) {
+              attemptsUsed = typeof info?.attempts === 'number' ? info.attempts : 0;
+              break;
+            }
+            attemptsUsed = round + 1;
+          } catch (err) {
+            if (seq !== dsAuthRequest.current) return;
+            const isTimeoutErr = Boolean(err && typeof err.message === 'string' && /超时/.test(err.message));
+            timedOut = isTimeoutErr || Date.now() >= deadline - 50;
+            nextState = {
+              status: 'error',
+              account: '',
+              verified: false,
+              bgTabEnabled: ext.deepseekBgTab !== false,
+              timedOut,
+              attempts: attemptsUsed,
+            };
+            break;
+          }
+        }
+
         if (seq !== dsAuthRequest.current) return;
-        const info = res?.data?.deepseek;
-        if (res?.ok && info) {
-          setDsAuth({
-            status: info.loggedIn ? 'synced' : 'need_login',
-            account: info.account || '',
-            verified: Boolean(info.verified),
-            bgTabEnabled: info.bgTabEnabled !== false,
-          });
-        } else {
-          setDsAuth({
-            status: 'need_login',
-            account: '',
-            verified: false,
-            bgTabEnabled: ext.deepseekBgTab !== false,
-          });
+        if (!nextState) {
+          if (lastOk && info) {
+            const isTimedOut = Boolean(timedOut || info.timedOut);
+            nextState = {
+              status: info.loggedIn ? 'synced' : 'need_login',
+              account: info.account || '',
+              verified: Boolean(info.verified),
+              bgTabEnabled: info.bgTabEnabled !== false,
+              timedOut: info.loggedIn ? false : isTimedOut,
+              attempts: attemptsUsed || (typeof info.attempts === 'number' ? info.attempts : 0),
+            };
+          } else {
+            nextState = {
+              status: 'need_login',
+              account: '',
+              verified: false,
+              bgTabEnabled: info?.bgTabEnabled !== undefined ? info.bgTabEnabled !== false : ext.deepseekBgTab !== false,
+              timedOut: Boolean(timedOut || Date.now() >= deadline),
+              attempts: attemptsUsed,
+            };
+          }
         }
       } catch {
         if (seq !== dsAuthRequest.current) return;
-        setDsAuth((prev) => ({
+        nextState = {
           status: 'error',
           account: '',
           verified: false,
-          bgTabEnabled: prev.bgTabEnabled,
-        }));
+          bgTabEnabled: ext.deepseekBgTab !== false,
+          timedOut: Date.now() >= deadline,
+          attempts: 0,
+        };
+      }
+
+      if (seq !== dsAuthRequest.current || !nextState) return;
+      setDsAuth(nextState);
+
+      if (nextState.status === 'synced') {
+        if (popupRef.current === 'DeepSeek 未登录') {
+          setPopup('');
+        }
+        return;
+      }
+
+      if (
+        autoPrompt &&
+        !popupRef.current &&
+        shouldPromptDeepSeekLogin({
+          isDeepSeek: true,
+          extensionReady: true,
+          hasAuthStatus: ext.hasAuthStatus,
+          status: nextState.timedOut ? 'timeout' : nextState.status,
+          openedToday: hasOpenedDeepSeekToday(),
+          alreadyPrompted: promptShownRef.current,
+        })
+      ) {
+        promptShownRef.current = true;
+        setPopup('DeepSeek 未登录');
       }
     },
     [isDeepSeek, deepseekReady, ext.hasAuthStatus, ext.deepseekBgTab],
   );
 
   useEffect(() => {
-    if (!isDeepSeek || !deepseekReady) return;
-    checkDeepSeekAuth({ force: false, ignoreCooldown: false });
+    if (!isDeepSeek) {
+      dsAuthRequest.current += 1;
+      if (popupRef.current === 'DeepSeek 未登录') setPopup('');
+      return;
+    }
+    if (!deepseekReady) return;
+    checkDeepSeekAuth({ force: false, ignoreCooldown: true, autoPrompt: true });
   }, [isDeepSeek, deepseekReady, checkDeepSeekAuth]);
 
   useEffect(() => {
@@ -414,6 +527,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
     setNotice('');
     if (item.path) {
       // 旧版 DeepSeek 书签：不再使用分屏，直接在新标签打开原会话
+      markDeepSeekOpenedToday();
       window.open(`${DEEPSEEK_ORIGIN}${item.path}`, '_blank', 'noopener,noreferrer');
       return;
     }
@@ -494,6 +608,56 @@ function Workspace({ pageProblem, drafts, onClose }) {
       <Button variant="ghost" disabled={running || !messages.length} onClick={() => setPopup('清空当前会话')}><Eraser />清空当前会话</Button>
     </div>,
     '清空当前会话': <div className="space-y-4 p-4 text-sm"><p>将删除「{session?.title}」的所有消息，无法撤销。</p><div className="flex justify-end gap-2"><Button variant="outline" onClick={dismiss}>取消</Button><Button onClick={() => { chatClient.session(scope, 'clear', { id: activeId }); dismiss(); }}>确认清空</Button></div></div>,
+    'DeepSeek 未登录': (
+      <div
+        data-deepseek-login-modal="true"
+        data-deepseek-login-reason={dsAuth.timedOut ? 'timeout' : dsAuth.bgTabEnabled === false ? 'bg_disabled' : 'failed'}
+        className="space-y-4 p-4 text-sm"
+      >
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl border border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+            <AlertTriangle className="size-4" />
+          </span>
+          <div className="min-w-0 space-y-1.5">
+            <p className="font-medium leading-snug">
+              {dsAuth.timedOut
+                ? '静默同步 DeepSeek 登录态已超时（超过 10 秒）'
+                : dsAuth.bgTabEnabled === false
+                  ? '尚未同步 DeepSeek 登录态'
+                  : `已静默尝试同步 DeepSeek 登录态 ${DEEPSEEK_AUTO_SYNC_ATTEMPTS} 次仍未成功`}
+            </p>
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              {dsAuth.timedOut
+                ? '扩展已在后台尝试同步登录态但超过 10 秒未响应，可能尚未登录官网或当前网络较慢。是否立即打开 DeepSeek 官网进行登录？'
+                : dsAuth.bgTabEnabled === false
+                  ? '扩展的后台静默读取开关当前处于关闭状态，未检测到本机登录态。是否打开 DeepSeek 官网进行登录？'
+                  : '可能尚未登录 DeepSeek 官网或登录态已过期。点击下方按钮跳转到 DeepSeek 官网登录，完成后切回本页即可自动同步。'}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={dismiss}>
+            暂不登录
+          </Button>
+          <Button asChild size="sm">
+            <a
+              href={`${DEEPSEEK_ORIGIN}/`}
+              target="_blank"
+              rel="noreferrer"
+              data-initial-focus=""
+              data-deepseek-login-confirm="true"
+              onClick={() => {
+                markDeepSeekOpenedToday();
+                dismiss();
+              }}
+            >
+              <span>打开 DeepSeek 官网登录</span>
+              <ExternalLink className="size-3.5" />
+            </a>
+          </Button>
+        </div>
+      </div>
+    ),
   };
   return <ChatWindow
     header={header}
@@ -522,7 +686,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
       }}>{session.title}</button>}
     </div>
     {isDeepSeek && !deepseekReady ? <DeepSeekGate status={ext.status} ext={ext} /> : <>
-      {isDeepSeek && deepseekReady && <DeepSeekAuthBar auth={dsAuth} onSync={checkDeepSeekAuth} />}
+      {isDeepSeek && deepseekReady && <DeepSeekAuthBar auth={dsAuth} onSync={checkDeepSeekAuth} onOpenDeepSeek={() => markDeepSeekOpenedToday()} />}
       <ChatMessages key={draftKey} messages={messages} running={running} run={run} retry={() => send(messages.findLast((item) => item.role === 'user' && !item.hidden && !item.agentReport)?.content, true)}>
         <div className="m-auto flex w-full max-w-md flex-col items-center gap-3 py-5 text-center">
           <div className="bg-primary/10 text-primary grid size-12 place-items-center rounded-2xl"><Bot className="size-6" /></div>
@@ -536,7 +700,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
               {dsAuth.status === 'need_login' || dsAuth.status === 'error' ? (
                 <span className="font-medium">chat.deepseek.com</span>
               ) : (
-                <a className="text-primary hover:underline" href={`${DEEPSEEK_ORIGIN}/`} target="_blank" rel="noreferrer">chat.deepseek.com</a>
+                <a className="text-primary hover:underline" href={`${DEEPSEEK_ORIGIN}/`} target="_blank" rel="noreferrer" onClick={() => markDeepSeekOpenedToday()}>chat.deepseek.com</a>
               )}
               ，扩展会在后台自动读取登录态（未登录时请先前往官网登录）。
             </p>

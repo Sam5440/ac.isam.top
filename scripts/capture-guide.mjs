@@ -100,7 +100,7 @@ async function main() {
             ns: 'ac-bridge',
             v: 1,
             type: 'READY',
-            payload: { version: '2.7.0', caps: ['frame', 'fetch', 'DEEPSEEK_API', 'AUTH_STATUS'], platforms: [] },
+            payload: { version: '2.8.0', caps: ['frame', 'fetch', 'DEEPSEEK_API', 'AUTH_STATUS'], platforms: [] },
           },
           location.origin,
         );

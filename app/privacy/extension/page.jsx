@@ -14,15 +14,15 @@ export const metadata = {
 const CONSENT_NOTICES = [
   {
     lang: '中文 · 安装即知情声明',
-    body: '安装「AC 题库 · 原站内嵌与一键提交」扩展即表示您知情并同意：扩展默认开启读取 AtCoder（atcoder.jp）、Codeforces / CF Gym（codeforces.com）、牛客竞赛（ac.nowcoder.com、www.nowcoder.com）、洛谷（www.luogu.com.cn）与 DeepSeek（chat.deepseek.com）的本机 Cookie 及登录态；默认放宽所选 OJ 会话 Cookie 的跨站属性（SameSite=None; Secure）以便在 ac.yslsy.top 进行跨站内嵌访问与提交（也可能影响其他网站发起的跨站请求）；并在需要读取或刷新 DeepSeek 登录态时（含安装/启动或未缓存时），默认在后台静默打开并立即关闭一次非活动临时 chat.deepseek.com 标签页。全部处理仅在本机浏览器完成，不向开发者服务器上传任何凭据，且每项自动行为均可随时在扩展弹窗与扩展设置页关闭。',
+    body: '安装「AC 题库 · 原站内嵌与一键提交」扩展即表示您知情并同意：扩展默认开启读取 AtCoder（atcoder.jp）、Codeforces / CF Gym（codeforces.com）、牛客竞赛（nowcoder.com、ac.nowcoder.com、www.nowcoder.com）、洛谷（luogu.com.cn、www.luogu.com.cn）与 DeepSeek（chat.deepseek.com）的本机 Cookie 及登录态；默认放宽所选 OJ 会话 Cookie 的跨站属性（SameSite=None; Secure）以便在 ac.yslsy.top 进行跨站内嵌访问与提交（也可能影响其他网站发起的跨站请求）；并在需要读取或刷新 DeepSeek 登录态时（含安装/启动或未缓存时），默认在后台静默打开并立即关闭一次非活动临时 chat.deepseek.com 标签页。全部处理仅在本机浏览器完成，不向开发者服务器上传任何凭据，且每项自动行为均可随时在扩展弹窗与扩展设置页关闭。',
   },
   {
     lang: 'English · Informed Consent Notice',
-    body: 'By installing "AC Archive · Origin Embed & Submit Bridge", you acknowledge and consent that all automation features are enabled by default: reading local cookies and login state for AtCoder (atcoder.jp), Codeforces / CF Gym (codeforces.com), NowCoder (ac.nowcoder.com, www.nowcoder.com), Luogu (www.luogu.com.cn), and DeepSeek (chat.deepseek.com); setting selected OJ session cookies to SameSite=None; Secure for cross-site embedded access on ac.yslsy.top (which may also affect cross-site requests from other websites); and silently opening and immediately closing a temporary inactive chat.deepseek.com background tab to read localStorage login state when not cached (including on install/startup, request, or 401 refresh). All data stays local in your browser and can be toggled off anytime in the extension popup or options page.',
+    body: 'By installing "AC Archive · Origin Embed & Submit Bridge", you acknowledge and consent that all automation features are enabled by default: reading local cookies and login state for AtCoder (atcoder.jp), Codeforces / CF Gym (codeforces.com), NowCoder (nowcoder.com, ac.nowcoder.com, www.nowcoder.com), Luogu (luogu.com.cn, www.luogu.com.cn), and DeepSeek (chat.deepseek.com); setting selected OJ session cookies to SameSite=None; Secure for cross-site embedded access on ac.yslsy.top (which may also affect cross-site requests from other websites); and silently opening and immediately closing a temporary inactive chat.deepseek.com background tab to read localStorage login state when not cached (including on install/startup, request, or 401 refresh). All data stays local in your browser and can be toggled off anytime in the extension popup or options page.',
   },
   {
     lang: '日本語 · インストールによる同意事項',
-    body: '本拡張機能をインストールすることにより、以下の既定で有効な動作に同意したものとみなされます：AtCoder（atcoder.jp）、Codeforces / CF Gym（codeforces.com）、NowCoder（ac.nowcoder.com、www.nowcoder.com）、Luogu（www.luogu.com.cn）、および DeepSeek（chat.deepseek.com）のローカル Cookie・ログイン状態の自動読み取り、ac.yslsy.top でのクロスサイト埋め込みアクセスのための OJ セッション Cookie（SameSite=None; Secure）の自動調整（他サイトからのクロスサイトリクエストにも影響する場合があります）、ならびに未キャッシュ時（インストール・起動時や 401 更新時を含む）にバックグラウンドで非アクティブな chat.deepseek.com 一時タブを静かに開いて直ちに閉じるログイン状態取得。すべての処理はローカルで完結し、拡張機能のポップアップおよび設定ページからいつでも個別に無効化できます。',
+    body: '本拡張機能をインストールすることにより、以下の既定で有効な動作に同意したものとみなされます：AtCoder（atcoder.jp）、Codeforces / CF Gym（codeforces.com）、NowCoder（nowcoder.com、ac.nowcoder.com、www.nowcoder.com）、Luogu（luogu.com.cn、www.luogu.com.cn）、および DeepSeek（chat.deepseek.com）のローカル Cookie・ログイン状態の自動読み取り、ac.yslsy.top でのクロスサイト埋め込みアクセスのための OJ セッション Cookie（SameSite=None; Secure）の自動調整（他サイトからのクロスサイトリクエストにも影響する場合があります）、ならびに未キャッシュ時（インストール・起動時や 401 更新時を含む）にバックグラウンドで非アクティブな chat.deepseek.com 一時タブを静かに開いて直ちに閉じるログイン状態取得。すべての処理はローカルで完結し、拡張機能のポップアップおよび設定ページからいつでも個別に無効化できます。',
   },
 ];
 
@@ -59,9 +59,9 @@ const PERMISSIONS = [
   },
   {
     name: 'host_permissions / optional_host_permissions',
-    zh: '默认仅申请 ac.yslsy.top、5 个公开 OJ 域名（atcoder.jp、codeforces.com、ac.nowcoder.com、www.nowcoder.com、www.luogu.com.cn）与 chat.deepseek.com（仅用于同步登录态并代理 DeepSeek 网页对话请求）；如需添加未来新 OJ 域名，由你在选项页手动输入并通过浏览器原生权限弹窗授权。',
-    en: 'Requests only ac.yslsy.top, the five supported OJ domains, and chat.deepseek.com (solely to sync auth and proxy DeepSeek web chat requests) at install time. Any additional OJ domain is strictly opt-in via chrome.permissions.request.',
-    ja: 'インストール時に要求するホスト権限は ac.yslsy.top、5 つの対応 OJ ドメイン、および chat.deepseek.com（DeepSeek 連携専用）のみに限定されます。追加の OJ ドメインは設定ページでユーザーが明示的に承認した場合のみ付与されます。',
+    zh: '默认仅申请 ac.yslsy.top、5 个公开 OJ 平台及其父域与非 Secure Cookie 读写所需的宿主权限（atcoder.jp、codeforces.com、nowcoder.com / ac.nowcoder.com / www.nowcoder.com、luogu.com.cn / www.luogu.com.cn）与 chat.deepseek.com（仅用于同步登录态并代理 DeepSeek 网页对话请求）；内容脚本与 FETCH 仍严格限定于 HTTPS 原站页面；如需添加未来新 OJ 域名，由你在选项页手动输入并通过浏览器原生权限弹窗授权。',
+    en: 'Requests only ac.yslsy.top, the five supported OJ domains (including parent-domain and http cookie access for reading/relaxing NowCoder, Luogu, Codeforces, and AtCoder cookies), and chat.deepseek.com (solely to sync auth and proxy DeepSeek web chat requests) at install time; content scripts and FETCH remain restricted to HTTPS origins. Any additional OJ domain is strictly opt-in via chrome.permissions.request.',
+    ja: 'インストール時に要求するホスト権限は ac.yslsy.top、5 つの対応 OJ ドメイン（親ドメインおよび非 Secure Cookie の読み取り・調整に必要な範囲を含む）、および chat.deepseek.com（DeepSeek 連携専用）のみに限定されます（コンテンツスクリプトと FETCH は HTTPS ページに限定）。追加の OJ ドメインは設定ページでユーザーが明示的に承認した場合のみ付与されます。',
   },
 ];
 
@@ -87,7 +87,7 @@ export default function ExtensionPrivacyPage() {
             <CardTitle className="text-xl">隐私政策与知情声明 / Privacy Policy / プライバシーポリシー</CardTitle>
           </div>
           <CardDescription>
-            AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-16
+            AC 题库 · 原站内嵌与一键提交浏览器扩展（AC Bridge Extension） · 最后更新：2026-12-17
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 text-sm leading-relaxed">

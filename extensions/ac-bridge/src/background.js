@@ -651,7 +651,14 @@ async function handleSiteBridgeRequest(msg, sender) {
     }
     if (scope === 'all' || scope === 'deepseek') {
       await rulesSyncQueue.catch(() => {});
-      data.deepseek = await checkDeepSeekAuthStatus({ sync, verify, force, ignoreCooldown });
+      data.deepseek = await checkDeepSeekAuthStatus({
+        sync,
+        verify,
+        force,
+        ignoreCooldown,
+        maxAttempts: payload?.maxAttempts,
+        timeoutMs: payload?.timeoutMs,
+      });
     }
     return { ok: true, data };
   }
@@ -875,13 +882,13 @@ function refreshSettings() {
 chrome.runtime.onInstalled.addListener(() => {
   refreshSettings();
   syncAllPlatformCookies();
-  getDeepSeekAuth().catch(() => {});
+  getDeepSeekAuth({ maxAttempts: 1 }).catch(() => {});
 });
 
 chrome.runtime.onStartup?.addListener(() => {
   refreshSettings();
   syncAllPlatformCookies();
-  getDeepSeekAuth().catch(() => {});
+  getDeepSeekAuth({ maxAttempts: 1 }).catch(() => {});
 });
 
 installCookieListener();

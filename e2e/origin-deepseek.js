@@ -324,17 +324,90 @@ try {
   assert.match(afterLogout.response.error, /chat\.deepseek\.com/);
   assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0);
 
-  // 3b) 已退出登录时，打开右下角 AI 对话应提示未同步并给出前往官网登录入口
+  // 3b) 已退出登录时，打开右下角 AI 对话：先静默尝试 3 次（/robots.txt 与 /），失败后在当天未打开过官网时自动弹出登录引导弹窗
+  await worker.evaluate(() => {
+    self.__e2eOrigTabsCreate = self.__e2eOrigTabsCreate || chrome.tabs.create.bind(chrome.tabs);
+    self.__e2eBgUrls = [];
+    self.__e2eHangBgTabs = false;
+    chrome.tabs.create = async (opts, ...rest) => {
+      self.__e2eBgUrls.push(opts?.url || '');
+      const nextOpts = self.__e2eHangBgTabs ? { ...opts, url: 'about:blank' } : opts;
+      return self.__e2eOrigTabsCreate(nextOpts, ...rest);
+    };
+  });
   const chatPageLoggedOut = await context.newPage();
   await chatPageLoggedOut.goto(`${base}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
   await chatPageLoggedOut.getByRole('button', { name: 'AI 对话', exact: true }).click();
   const loggedOutDialog = chatPageLoggedOut.getByRole('dialog', { name: 'AI 对话', exact: true });
   const loggedOutBar = loggedOutDialog.locator('[data-deepseek-auth-bar="true"]');
   await loggedOutBar.filter({ hasText: '未同步 DeepSeek 登录态' }).waitFor({ timeout: 15000 });
+  const attemptedPaths = await worker.evaluate(() =>
+    (self.__e2eBgUrls || []).map((u) => {
+      try {
+        return new URL(u).pathname;
+      } catch {
+        return u;
+      }
+    }),
+  );
+  assert.deepEqual(attemptedPaths, ['/robots.txt', '/', '/'], '未登录时打开 AI 对话应静默尝试 3 次');
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin)).length, 0, '3 次重试后不应残留官网标签页');
+
+  const loginModal = loggedOutDialog.locator('[data-deepseek-login-modal="true"]');
+  await loginModal.waitFor({ state: 'visible', timeout: 5000 });
+  assert.equal(await loginModal.getAttribute('data-deepseek-login-reason'), 'failed');
+  const confirmLink = loginModal.locator('a[data-deepseek-login-confirm="true"]');
+  assert.equal(await confirmLink.getAttribute('href'), `${origin}/`);
+
+  const [openedOfficialPage] = await Promise.all([
+    context.waitForEvent('page', { timeout: 5000 }),
+    confirmLink.click(),
+  ]);
+  await openedOfficialPage.waitForLoadState('domcontentloaded').catch(() => {});
+  assert.equal(openedOfficialPage.url(), `${origin}/`);
+  await openedOfficialPage.close();
+  await loginModal.waitFor({ state: 'hidden', timeout: 5000 });
+
+  const openedDay = await chatPageLoggedOut.evaluate(() => localStorage.getItem('ac-deepseek-opened-day-v1'));
+  assert.match(openedDay || '', /^\d{4}-\d{2}-\d{2}$/, '点击登录跳转后应记录当天日期');
+
   const loginLink = loggedOutBar.locator('a[data-deepseek-login-link="true"]');
   await loginLink.waitFor({ state: 'visible', timeout: 5000 });
   assert.equal(await loginLink.getAttribute('href'), `${origin}/`);
+
+  // 当天再次打开 AI 对话时，仍显示未同步状态栏，但不再自动弹出登录引导弹窗
+  await loggedOutDialog.getByRole('button', { name: '关闭', exact: true }).click();
+  await chatPageLoggedOut.getByRole('button', { name: 'AI 对话', exact: true }).click();
+  await loggedOutDialog.locator('[data-deepseek-auth-bar="true"]').filter({ hasText: '未同步 DeepSeek 登录态' }).waitFor({ timeout: 15000 });
+  assert.equal(await loggedOutDialog.locator('[data-deepseek-login-modal="true"]').count(), 0, '当天已主动打开过 DeepSeek 后不应重复弹窗');
   await chatPageLoggedOut.close();
+
+  // 3c) 超过 10 秒超时：挂起后台标签页使其无法到达目标源，应在 10 秒左右结束探测、关闭临时标签页并弹出超时引导弹窗
+  await worker.evaluate(() => {
+    self.__e2eBgUrls = [];
+    self.__e2eHangBgTabs = true;
+  });
+  context.setDefaultTimeout(18000);
+  const chatPageTimeout = await context.newPage();
+  await chatPageTimeout.goto(`${base}/problems/atcoder/arc234_b`, { waitUntil: 'domcontentloaded' });
+  await chatPageTimeout.evaluate(() => localStorage.removeItem('ac-deepseek-opened-day-v1'));
+  const timeoutStarted = Date.now();
+  await chatPageTimeout.getByRole('button', { name: 'AI 对话', exact: true }).click();
+  const timeoutDialog = chatPageTimeout.getByRole('dialog', { name: 'AI 对话', exact: true });
+  const timeoutModal = timeoutDialog.locator('[data-deepseek-login-modal="true"][data-deepseek-login-reason="timeout"]');
+  await timeoutModal.waitFor({ state: 'visible', timeout: 15000 });
+  const timeoutElapsed = Date.now() - timeoutStarted;
+  assert.ok(timeoutElapsed >= 9000 && timeoutElapsed < 14500, `应在约 10 秒超时后弹出提示（实际 ${timeoutElapsed}ms）`);
+  await timeoutDialog.locator('[data-deepseek-auth-bar="true"]').filter({ hasText: '同步超过 10 秒超时' }).waitFor({ timeout: 5000 });
+  for (let i = 0; i < 20; i += 1) {
+    if (context.pages().filter((p) => p.url().startsWith(origin) || p.url() === 'about:blank').length === 0) break;
+    await page.waitForTimeout(100);
+  }
+  assert.equal(context.pages().filter((p) => p.url().startsWith(origin) || p.url() === 'about:blank').length, 0, '超时中止后不应残留临时标签页');
+  await worker.evaluate(() => {
+    if (self.__e2eOrigTabsCreate) chrome.tabs.create = self.__e2eOrigTabsCreate;
+  });
+  await chatPageTimeout.close();
 
   // 不应打开任何新窗口或 iframe；扩展代理完全不依赖 DeepSeek 原生分屏
   assert.equal(await page.locator('iframe').count(), 0);

@@ -28,8 +28,11 @@ const MAX_COOKIE_BYTES = 8192;
 const STREAM_FLUSH_MS = 80;
 const COOKIE_RULE_ID = 9001;
 const BG_TAB_TIMEOUT_MS = 10000;
+const BG_TAB_MAX_ATTEMPTS = 3;
 const BG_TAB_POLL_MS = 250;
 const BG_TAB_COMPLETE_GRACE_MS = 600;
+const BG_TAB_SPA_GRACE_MS = 1200;
+const BG_TAB_RETRY_DELAY_MS = 150;
 const BG_EMPTY_COOLDOWN_MS = 15000;
 const DEEPSEEK_AUTH_COOKIE_RE = /^(?:user[_-]?token|ds[_-]?user[_-]?token|deepseek[_-]?token)$/i;
 let lastCookieRuleValue = null;
@@ -178,7 +181,7 @@ function readAuthInPage() {
   }
 }
 
-async function probeAuthFromTabId(tabId) {
+async function probeAuthFromTabId(tabId, { excludeToken = '' } = {}) {
   if (tabId == null) return { auth: null, reachedOrigin: false };
   let found = null;
   if (chrome.tabs?.sendMessage) {
@@ -199,12 +202,13 @@ async function probeAuthFromTabId(tabId) {
       }
     } catch {}
   }
-  const auth = normalizeAuth(found?.token, found?.deviceId);
-  const reachedOrigin = Boolean(auth) || found?.origin === DEEPSEEK_ORIGIN;
+  const parsed = normalizeAuth(found?.token, found?.deviceId);
+  const reachedOrigin = Boolean(parsed) || found?.origin === DEEPSEEK_ORIGIN;
+  const auth = parsed && excludeToken && parsed.token === excludeToken ? null : parsed;
   return { auth, reachedOrigin };
 }
 
-async function readAuthFromOpenTabs() {
+async function readAuthFromOpenTabs({ excludeToken = '' } = {}) {
   if (!chrome.tabs?.query) return null;
   let tabs = [];
   try {
@@ -214,7 +218,7 @@ async function readAuthFromOpenTabs() {
   }
   for (const tab of tabs.slice(0, 8)) {
     if (!tab?.id || tab.discarded) continue;
-    const { auth } = await probeAuthFromTabId(tab.id);
+    const { auth } = await probeAuthFromTabId(tab.id, { excludeToken });
     if (auth) return auth;
   }
   return null;
@@ -234,13 +238,20 @@ async function pickNormalWindowId() {
   }
 }
 
-async function probeSingleUrl(targetUrl, probeController) {
+async function probeSingleUrl(
+  targetUrl,
+  probeController,
+  { timeoutMs = BG_TAB_TIMEOUT_MS, graceMs = BG_TAB_COMPLETE_GRACE_MS, excludeToken = '' } = {},
+) {
   let tab = null;
   let tabRemoved = false;
   let reachedOrigin = false;
   let committedOtherUrl = false;
   let networkError = false;
   let timedOut = false;
+
+  const budgetMs = Math.max(50, Math.min(BG_TAB_TIMEOUT_MS * 2, Number(timeoutMs) || BG_TAB_TIMEOUT_MS));
+  const completeGraceMs = Math.max(20, Number(graceMs) || BG_TAB_COMPLETE_GRACE_MS);
 
   try {
     const windowId = await pickNormalWindowId();
@@ -271,7 +282,9 @@ async function probeSingleUrl(targetUrl, probeController) {
       let timeoutTimer = null;
 
       const onAuthWritten = (written) => {
-        if (!settled && written?.token) finish(written);
+        if (!settled && written?.token && (!excludeToken || written.token !== excludeToken)) {
+          finish(written);
+        }
       };
 
       const cleanup = () => {
@@ -299,7 +312,7 @@ async function probeSingleUrl(targetUrl, probeController) {
         if (currentRead) return currentRead;
         currentRead = (async () => {
           try {
-            const { auth, reachedOrigin: originHit } = await probeAuthFromTabId(tabId);
+            const { auth, reachedOrigin: originHit } = await probeAuthFromTabId(tabId, { excludeToken });
             if (originHit) {
               reachedOrigin = true;
               committedOtherUrl = false;
@@ -325,7 +338,7 @@ async function probeSingleUrl(targetUrl, probeController) {
                   await tryRead();
                   if (!settled) finish(null);
                 })();
-              }, BG_TAB_COMPLETE_GRACE_MS);
+              }, completeGraceMs);
             }
           }
         })();
@@ -376,7 +389,7 @@ async function probeSingleUrl(targetUrl, probeController) {
       timeoutTimer = setTimeout(() => {
         timedOut = true;
         finish(null);
-      }, BG_TAB_TIMEOUT_MS);
+      }, budgetMs);
       void tryRead();
     });
     return { auth: authResult, reachedOrigin, networkError, timedOut };
@@ -387,39 +400,109 @@ async function probeSingleUrl(targetUrl, probeController) {
   }
 }
 
+function abortableSleep(ms, signal) {
+  if (ms <= 0 || signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener?.('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+  });
+}
+
+function clampAttempts(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return BG_TAB_MAX_ATTEMPTS;
+  return Math.max(1, Math.min(3, Math.trunc(n)));
+}
+
+function clampTimeoutBudget(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return BG_TAB_TIMEOUT_MS;
+  return Math.max(200, Math.min(15000, Math.trunc(n)));
+}
+
 /**
- * 在后台静默创建非活动标签页加载轻量同源资源（robots.txt，失败时降级一次官网首页），
- * 读取 localStorage 登录态后立即关闭。
- * 并发调用共用同一探测任务；失败后在冷却时间内不再重复开闭标签页（手动同步可跳过冷却）。
+ * 在后台静默创建非活动标签页加载同源资源（首次 /robots.txt，后续及刷新降级官网首页），
+ * 最多尝试 3 次且严格受总超时（默认 10s）控制；读取 localStorage 登录态后立即关闭。
+ * 并发调用共用同一探测任务；失败后在冷却时间内不再重复开闭标签页（手动或面板同步可跳过冷却）。
  */
-async function readAuthFromBackgroundTab({ signal, ignoreCooldown = false } = {}) {
-  if (!chrome.tabs?.create || !chrome.tabs?.remove || signal?.aborted) return null;
+async function readAuthFromBackgroundTab({
+  signal,
+  ignoreCooldown = false,
+  maxAttempts = BG_TAB_MAX_ATTEMPTS,
+  timeoutMs = BG_TAB_TIMEOUT_MS,
+  excludeToken = '',
+} = {}) {
+  if (!chrome.tabs?.create || !chrome.tabs?.remove || signal?.aborted) {
+    return { auth: null, attempts: 0, timedOut: false };
+  }
   if (!ignoreCooldown && lastBgEmptyAt && Date.now() - lastBgEmptyAt < BG_EMPTY_COOLDOWN_MS) {
-    return null;
+    return { auth: null, attempts: 0, timedOut: false };
   }
 
-  if (!pendingBgAuthPromise) {
+  const attemptsLimit = clampAttempts(maxAttempts);
+  const totalBudgetMs = clampTimeoutBudget(timeoutMs);
+  const overallDeadline = Date.now() + totalBudgetMs;
+
+  const startSharedProbe = (limit, budgetMs, excluded) => {
     const probeController = new AbortController();
     let waiters = 0;
     const runProbe = async () => {
       const probeStartedAt = Date.now();
-      let result = null;
+      const deadline = probeStartedAt + budgetMs;
+      let result = { auth: null, attempts: 0, timedOut: false };
       try {
-        const primary = await probeSingleUrl(DEEPSEEK_BG_PROBE_URL, probeController);
-        if (primary.auth) {
-          result = primary.auth;
-          return result;
-        }
-        if (!primary.reachedOrigin && !primary.networkError && !primary.timedOut && !probeController.signal.aborted) {
-          const fallback = await probeSingleUrl(`${DEEPSEEK_ORIGIN}/`, probeController);
-          if (fallback.auth) {
-            result = fallback.auth;
+        for (let attempt = 1; attempt <= limit; attempt += 1) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) {
+            result = { ...result, timedOut: true };
+            break;
+          }
+          if (probeController.signal.aborted) break;
+
+          const useLightweight = attempt === 1 && !excluded;
+          const targetUrl = useLightweight ? DEEPSEEK_BG_PROBE_URL : `${DEEPSEEK_ORIGIN}/`;
+          const baseGrace = useLightweight ? BG_TAB_COMPLETE_GRACE_MS : BG_TAB_SPA_GRACE_MS;
+          const attemptBudget = Math.min(remaining, Math.ceil(remaining / (limit - attempt + 1)));
+          const graceMs = Math.min(baseGrace, Math.max(50, Math.floor(attemptBudget / 2)));
+
+          result.attempts = attempt;
+          const outcome = await probeSingleUrl(targetUrl, probeController, {
+            timeoutMs: attemptBudget,
+            graceMs,
+            excludeToken: excluded,
+          });
+          if (outcome.auth) {
+            result = { auth: outcome.auth, attempts: attempt, timedOut: false };
             return result;
           }
+          if (probeController.signal.aborted) break;
+          if (Date.now() >= deadline) {
+            result.timedOut = true;
+            break;
+          }
+          if (outcome.timedOut && remaining - attemptBudget <= 0) {
+            result.timedOut = true;
+            break;
+          }
+          if (attempt < limit) {
+            const delay = Math.min(BG_TAB_RETRY_DELAY_MS, Math.max(0, deadline - Date.now()));
+            if (delay > 0) await abortableSleep(delay, probeController.signal);
+            if (Date.now() >= deadline) {
+              result.timedOut = true;
+              break;
+            }
+          }
         }
-        return null;
+        return result;
       } finally {
-        if (!result && !probeController.signal.aborted && lastAuthSavedAt < probeStartedAt) {
+        if (!result.auth && !probeController.signal.aborted && lastAuthSavedAt < probeStartedAt) {
           lastBgEmptyAt = Date.now();
         }
       }
@@ -428,8 +511,10 @@ async function readAuthFromBackgroundTab({ signal, ignoreCooldown = false } = {}
     const promise = runProbe().finally(() => {
       if (pendingBgAuthPromise?.promise === promise) pendingBgAuthPromise = null;
     });
-    pendingBgAuthPromise = {
+    const entry = {
       promise,
+      maxAttempts: limit,
+      excludeToken: excluded,
       addWaiter() {
         waiters += 1;
       },
@@ -438,38 +523,61 @@ async function readAuthFromBackgroundTab({ signal, ignoreCooldown = false } = {}
         if (waiters <= 0) probeController.abort();
       },
     };
+    pendingBgAuthPromise = entry;
+    return entry;
+  };
+
+  const runWithEntry = async (entry) => {
+    entry.addWaiter();
+    let aborted = false;
+    let onCallerAbort = null;
+    const abortRace = signal
+      ? new Promise((resolve) => {
+          if (signal.aborted) {
+            aborted = true;
+            resolve({ auth: null, attempts: 0, timedOut: false });
+            return;
+          }
+          onCallerAbort = () => {
+            aborted = true;
+            resolve({ auth: null, attempts: 0, timedOut: false });
+          };
+          signal.addEventListener('abort', onCallerAbort, { once: true });
+        })
+      : null;
+
+    try {
+      if (!abortRace) return await entry.promise;
+      const outcome = await Promise.race([entry.promise, abortRace]);
+      return aborted ? { auth: null, attempts: 0, timedOut: false } : outcome;
+    } finally {
+      if (onCallerAbort) signal?.removeEventListener?.('abort', onCallerAbort);
+      if (aborted) entry.releaseWaiter();
+    }
+  };
+
+  if (pendingBgAuthPromise) {
+    const existing = pendingBgAuthPromise;
+    const first = await runWithEntry(existing);
+    if (first?.auth || signal?.aborted) return first;
+    const canUpgrade = existing.maxAttempts < attemptsLimit || (existing.excludeToken || '') !== excludeToken;
+    const remainingBudget = overallDeadline - Date.now();
+    if (!canUpgrade || remainingBudget < 200) return first;
+    const extraAttempts = existing.excludeToken === excludeToken ? Math.max(1, attemptsLimit - existing.maxAttempts) : attemptsLimit;
+    const upgraded = startSharedProbe(extraAttempts, remainingBudget, excludeToken);
+    const second = await runWithEntry(upgraded);
+    return {
+      auth: second.auth || null,
+      attempts: (first.attempts || 0) + (second.attempts || 0),
+      timedOut: Boolean(second.timedOut),
+    };
   }
 
-  const shared = pendingBgAuthPromise;
-  shared.addWaiter();
-  let aborted = false;
-  let onCallerAbort = null;
-  const abortRace = signal
-    ? new Promise((resolve) => {
-        if (signal.aborted) {
-          aborted = true;
-          resolve(null);
-          return;
-        }
-        onCallerAbort = () => {
-          aborted = true;
-          resolve(null);
-        };
-        signal.addEventListener('abort', onCallerAbort, { once: true });
-      })
-    : null;
-
-  try {
-    if (!abortRace) return await shared.promise;
-    const outcome = await Promise.race([shared.promise, abortRace]);
-    return aborted ? null : outcome;
-  } finally {
-    if (onCallerAbort) signal?.removeEventListener?.('abort', onCallerAbort);
-    if (aborted) shared.releaseWaiter();
-  }
+  const shared = startSharedProbe(attemptsLimit, totalBudgetMs, excludeToken);
+  return runWithEntry(shared);
 }
 
-async function readAuthFromCookies() {
+async function readAuthFromCookies({ excludeToken = '' } = {}) {
   if (!chrome.cookies?.getAll) return null;
   let cookies = [];
   try {
@@ -480,7 +588,7 @@ async function readAuthFromCookies() {
   for (const cookie of cookies || []) {
     if (!DEEPSEEK_AUTH_COOKIE_RE.test(String(cookie?.name || ''))) continue;
     const auth = normalizeAuth(cookie.value, '');
-    if (auth) return auth;
+    if (auth && (!excludeToken || auth.token !== excludeToken)) return auth;
   }
   return null;
 }
@@ -491,9 +599,13 @@ export async function getDeepSeekAuth({
   allowBackgroundTab,
   allowCookies,
   ignoreCooldown = false,
+  maxAttempts = BG_TAB_MAX_ATTEMPTS,
+  timeoutMs = BG_TAB_TIMEOUT_MS,
+  excludeToken = '',
   signal,
+  _metaOut = null,
 } = {}) {
-  if (!force) {
+  if (!force && !excludeToken) {
     const cached = await readStoredDeepSeekAuth();
     if (cached) return cached;
   }
@@ -501,18 +613,18 @@ export async function getDeepSeekAuth({
   const useCookies = typeof allowCookies === 'boolean' ? allowCookies : Boolean(settings.deepseekCookieSync);
   const useBgTab = typeof allowBackgroundTab === 'boolean' ? allowBackgroundTab : Boolean(settings.deepseekBgTab);
 
-  const fromTab = await readAuthFromOpenTabs();
+  const fromTab = await readAuthFromOpenTabs({ excludeToken });
   if (fromTab) {
     lastBgEmptyAt = 0;
     await writeStoredDeepSeekAuth(fromTab);
     return fromTab;
   }
   if (useCookies) {
-    const fromCookie = await readAuthFromCookies();
+    const fromCookie = await readAuthFromCookies({ excludeToken });
     if (fromCookie) {
       const cached = await readStoredDeepSeekAuth();
       const merged = normalizeAuth(fromCookie.token, cached?.deviceId || '');
-      if (merged) {
+      if (merged && (!excludeToken || merged.token !== excludeToken)) {
         lastBgEmptyAt = 0;
         await writeStoredDeepSeekAuth(merged);
         return merged;
@@ -520,11 +632,21 @@ export async function getDeepSeekAuth({
     }
   }
   if (useBgTab) {
-    const fromBg = await readAuthFromBackgroundTab({ signal, ignoreCooldown });
-    if (fromBg) {
+    const bg = await readAuthFromBackgroundTab({
+      signal,
+      ignoreCooldown,
+      maxAttempts,
+      timeoutMs,
+      excludeToken,
+    });
+    if (_metaOut && typeof _metaOut === 'object') {
+      _metaOut.attempts = (_metaOut.attempts || 0) + (bg?.attempts || 0);
+      _metaOut.timedOut = Boolean(_metaOut.timedOut || bg?.timedOut);
+    }
+    if (bg?.auth) {
       lastBgEmptyAt = 0;
-      await writeStoredDeepSeekAuth(fromBg);
-      return fromBg;
+      await writeStoredDeepSeekAuth(bg.auth);
+      return bg.auth;
     }
   }
   return null;
@@ -801,6 +923,8 @@ export async function checkDeepSeekAuthStatus({
   verify = true,
   force = false,
   ignoreCooldown = false,
+  maxAttempts = BG_TAB_MAX_ATTEMPTS,
+  timeoutMs = BG_TAB_TIMEOUT_MS,
   signal,
 } = {}) {
   const settings = await loadExtSettings();
@@ -810,25 +934,129 @@ export async function checkDeepSeekAuthStatus({
     loginUrl: `${DEEPSEEK_ORIGIN}/`,
   };
 
-  let auth = sync
-    ? await getDeepSeekAuth({ force, ignoreCooldown, signal })
-    : await readStoredDeepSeekAuth();
-
-  if (!auth?.token) {
-    return {
-      loggedIn: false,
-      synced: false,
-      verified: false,
-      needLogin: true,
-      account: '',
-      hasDeviceId: false,
-      savedAt: null,
-      ...base,
-    };
+  const totalBudgetMs = clampTimeoutBudget(timeoutMs);
+  const deadline = Date.now() + totalBudgetMs;
+  const deadlineController = new AbortController();
+  let timedOut = false;
+  const onExternalAbort = () => deadlineController.abort();
+  if (signal) {
+    if (signal.aborted) deadlineController.abort();
+    else signal.addEventListener('abort', onExternalAbort, { once: true });
   }
+  const budgetTimer = setTimeout(() => {
+    timedOut = true;
+    deadlineController.abort();
+  }, totalBudgetMs);
 
-  if (!verify) {
+  const metaOut = { attempts: 0, timedOut: false };
+  const remaining = () => Math.max(0, deadline - Date.now());
+
+  try {
+    let auth = sync
+      ? await getDeepSeekAuth({
+          force,
+          ignoreCooldown,
+          maxAttempts,
+          timeoutMs: remaining(),
+          signal: deadlineController.signal,
+          _metaOut: metaOut,
+        })
+      : await readStoredDeepSeekAuth();
+
+    if (!auth?.token) {
+      return {
+        loggedIn: false,
+        synced: false,
+        verified: false,
+        needLogin: true,
+        account: '',
+        hasDeviceId: false,
+        savedAt: null,
+        attempts: metaOut.attempts,
+        timedOut: Boolean(timedOut || metaOut.timedOut),
+        ...base,
+      };
+    }
+
+    if (!verify) {
+      const summary = await getDeepSeekAuthSummary();
+      return {
+        loggedIn: summary.loggedIn,
+        synced: summary.loggedIn,
+        verified: false,
+        needLogin: !summary.loggedIn,
+        account: '',
+        hasDeviceId: summary.hasDeviceId,
+        savedAt: summary.savedAt,
+        attempts: metaOut.attempts,
+        timedOut: Boolean(timedOut || metaOut.timedOut),
+        ...base,
+      };
+    }
+
+    let res = await performDeepSeekRequest(
+      { path: '/api/v0/users/current', method: 'GET' },
+      { signal: deadlineController.signal },
+    );
+    let json = parseJsonSafe(res?.data?.text);
+    let unauth = res?.needLogin || isDeepSeekUnauthPayload(res?.data?.status, json);
+
+    // DeepSeek 有时返回 HTTP 200 + { code: 40002 } 表示旧 token 失效：若最初走缓存，强制后台/标签页重刷一次再验
+    if (unauth && !force && !res?.needLogin && !deadlineController.signal.aborted && remaining() >= 200) {
+      const refreshed = await getDeepSeekAuth({
+        force: true,
+        ignoreCooldown: true,
+        maxAttempts,
+        timeoutMs: remaining(),
+        excludeToken: auth.token,
+        signal: deadlineController.signal,
+        _metaOut: metaOut,
+      });
+      if (refreshed?.token && refreshed.token !== auth.token && !deadlineController.signal.aborted) {
+        auth = refreshed;
+        res = await performDeepSeekRequest(
+          { path: '/api/v0/users/current', method: 'GET' },
+          { signal: deadlineController.signal },
+        );
+        json = parseJsonSafe(res?.data?.text);
+        unauth = res?.needLogin || isDeepSeekUnauthPayload(res?.data?.status, json);
+      }
+    }
+
+    if (unauth) {
+      await clearDeepSeekAuthState();
+      return {
+        loggedIn: false,
+        synced: false,
+        verified: true,
+        needLogin: true,
+        account: '',
+        hasDeviceId: false,
+        savedAt: null,
+        attempts: metaOut.attempts,
+        timedOut: Boolean(timedOut || metaOut.timedOut),
+        ...base,
+      };
+    }
+
     const summary = await getDeepSeekAuthSummary();
+    if (res?.ok && res.data?.status === 200 && json?.code === 0 && (json?.data?.biz_code === 0 || json?.data?.biz_code == null)) {
+      const rawAccount = json?.data?.biz_data?.id_profile?.name || json?.data?.biz_data?.email || '';
+      const account = typeof rawAccount === 'string' ? rawAccount.trim().slice(0, 64) : '';
+      return {
+        loggedIn: true,
+        synced: true,
+        verified: true,
+        needLogin: false,
+        account,
+        hasDeviceId: summary.hasDeviceId,
+        savedAt: summary.savedAt,
+        attempts: metaOut.attempts,
+        timedOut: false,
+        ...base,
+      };
+    }
+
     return {
       loggedIn: summary.loggedIn,
       synced: summary.loggedIn,
@@ -837,63 +1065,12 @@ export async function checkDeepSeekAuthStatus({
       account: '',
       hasDeviceId: summary.hasDeviceId,
       savedAt: summary.savedAt,
+      attempts: metaOut.attempts,
+      timedOut: Boolean(timedOut || metaOut.timedOut),
       ...base,
     };
+  } finally {
+    clearTimeout(budgetTimer);
+    if (signal) signal.removeEventListener('abort', onExternalAbort);
   }
-
-  let res = await performDeepSeekRequest({ path: '/api/v0/users/current', method: 'GET' }, { signal });
-  let json = parseJsonSafe(res?.data?.text);
-  let unauth = res?.needLogin || isDeepSeekUnauthPayload(res?.data?.status, json);
-
-  // DeepSeek 有时返回 HTTP 200 + { code: 40002 } 表示旧 token 失效：若最初走缓存，强制后台/标签页重刷一次再验
-  if (unauth && !force && !res?.needLogin && !signal?.aborted) {
-    const refreshed = await getDeepSeekAuth({ force: true, ignoreCooldown: true, signal });
-    if (refreshed?.token && refreshed.token !== auth.token) {
-      auth = refreshed;
-      res = await performDeepSeekRequest({ path: '/api/v0/users/current', method: 'GET' }, { signal });
-      json = parseJsonSafe(res?.data?.text);
-      unauth = res?.needLogin || isDeepSeekUnauthPayload(res?.data?.status, json);
-    }
-  }
-
-  if (unauth) {
-    await clearDeepSeekAuthState();
-    return {
-      loggedIn: false,
-      synced: false,
-      verified: true,
-      needLogin: true,
-      account: '',
-      hasDeviceId: false,
-      savedAt: null,
-      ...base,
-    };
-  }
-
-  const summary = await getDeepSeekAuthSummary();
-  if (res?.ok && res.data?.status === 200 && json?.code === 0 && (json?.data?.biz_code === 0 || json?.data?.biz_code == null)) {
-    const rawAccount = json?.data?.biz_data?.id_profile?.name || json?.data?.biz_data?.email || '';
-    const account = typeof rawAccount === 'string' ? rawAccount.trim().slice(0, 64) : '';
-    return {
-      loggedIn: true,
-      synced: true,
-      verified: true,
-      needLogin: false,
-      account,
-      hasDeviceId: summary.hasDeviceId,
-      savedAt: summary.savedAt,
-      ...base,
-    };
-  }
-
-  return {
-    loggedIn: summary.loggedIn,
-    synced: summary.loggedIn,
-    verified: false,
-    needLogin: !summary.loggedIn,
-    account: '',
-    hasDeviceId: summary.hasDeviceId,
-    savedAt: summary.savedAt,
-    ...base,
-  };
 }

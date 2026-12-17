@@ -67,7 +67,7 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   const rules = JSON.parse(fs.readFileSync(path.join(EXT_DIR, 'rules', 'frame-headers.json'), 'utf8'));
   const ruleDomains = rules[0]?.condition?.requestDomains || [];
   const originContentMatches = manifest.content_scripts.find((c) => c.all_frames)?.matches || [];
-  const { domains, hostPatterns } = collectAllOriginDomains();
+  const { domains, hostPatterns, cookieHostPatterns } = collectAllOriginDomains();
 
   for (const p of PLATFORMS) {
     assert.ok(ORIGIN_PLATFORMS[p.id], `lib/origin-platforms.mjs 缺少平台 ${p.id}`);
@@ -87,6 +87,18 @@ test('平台对齐守卫：lib/platforms.js 中每个公开平台都在原站注
   for (const pattern of hostPatterns) {
     assert.ok(manifest.host_permissions.includes(pattern), `manifest.json host_permissions 缺少 ${pattern}`);
     assert.ok(originContentMatches.includes(pattern), `manifest.json origin content_script 缺少 ${pattern}`);
+  }
+  for (const pattern of cookieHostPatterns) {
+    assert.ok(manifest.host_permissions.includes(pattern), `manifest.json host_permissions 缺少 Cookie 宿主权限 ${pattern}`);
+  }
+  for (const required of [
+    'https://nowcoder.com/*',
+    'http://nowcoder.com/*',
+    'https://luogu.com.cn/*',
+    'http://luogu.com.cn/*',
+    'http://codeforces.com/*',
+  ]) {
+    assert.ok(manifest.host_permissions.includes(required), `manifest.json host_permissions 必须包含 ${required}`);
   }
   for (const domain of domains) {
     assert.ok(ruleDomains.includes(domain), `rules/frame-headers.json requestDomains 缺少 ${domain}`);
