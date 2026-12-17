@@ -2,11 +2,13 @@
 
 import hljs from 'highlight.js/lib/common';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CodeXml, Copy, PanelRightClose, Play, RotateCw } from 'lucide-react';
+import { CodeXml, Copy, Download, ExternalLink, PanelRightClose, Play, RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buildHtmlPreviewDoc } from '@/lib/chat-artifacts.mjs';
 import { toast } from '@/lib/toast';
 import { IconButton } from './ChatWindow';
+import { downloadArtifact, openArtifactWindow } from './artifact-actions';
+import useDocumentDark from './useDocumentDark';
 
 async function copyCode(text) {
   try {
@@ -15,22 +17,6 @@ async function copyCode(text) {
   } catch {
     toast.error('复制失败，请选择文字手动复制');
   }
-}
-
-function useDocumentDark() {
-  const [dark, setDark] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false,
-  );
-  useEffect(() => {
-    if (typeof document === 'undefined') return undefined;
-    const root = document.documentElement;
-    const sync = () => setDark(root.classList.contains('dark'));
-    sync();
-    const observer = new MutationObserver(sync);
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-  return dark;
 }
 
 export default function ChatArtifactSidebar({ artifacts, streaming, onRun, onClose }) {
@@ -116,6 +102,22 @@ export default function ChatArtifactSidebar({ artifacts, streaming, onRun, onClo
             icon={RotateCw}
             className="size-7"
             onClick={() => setRefreshKey((key) => key + 1)}
+          />
+        )}
+        {activeItem?.isHtml && (
+          <IconButton
+            label="在新窗口打开网页"
+            icon={ExternalLink}
+            className="size-7"
+            onClick={() => openArtifactWindow(activeItem.code, { dark: isDark })}
+          />
+        )}
+        {activeItem?.isHtml && (
+          <IconButton
+            label="下载网页文件"
+            icon={Download}
+            className="size-7"
+            onClick={() => downloadArtifact(activeItem.code, { dark: isDark })}
           />
         )}
         {activeItem && (

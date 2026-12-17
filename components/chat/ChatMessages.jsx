@@ -1,14 +1,30 @@
 'use client';
 
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Play, RefreshCw } from 'lucide-react';
 import { marked } from 'marked';
+import { foldCodeBlocksInHtml } from '@/lib/chat-code-fold.mjs';
 import { renderRich } from '@/lib/render';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/toast';
 
-const Answer = memo(function Answer({ content }) {
-  return <div className="md-body max-w-full overflow-x-auto text-sm" dangerouslySetInnerHTML={{ __html: renderRich(content) }} />;
+const Answer = memo(function Answer({ content, foldPrefix, expanded, onToggleFold }) {
+  const html = useMemo(
+    () => foldCodeBlocksInHtml(renderRich(content), { expanded, keyPrefix: foldPrefix }),
+    [content, expanded, foldPrefix],
+  );
+  return (
+    <div
+      className="md-body max-w-full overflow-x-auto text-sm"
+      onClick={(event) => {
+        const toggle = event.target.closest?.('button[data-fold-key]');
+        if (!toggle) return;
+        event.preventDefault();
+        onToggleFold(toggle.dataset.foldKey);
+      }}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 });
 
 function sources(text) {
@@ -30,6 +46,15 @@ async function copy(text) {
 export default function ChatMessages({ messages, running, run, retry, children }) {
   const scroll = useRef(null);
   const pinned = useRef(true);
+  const [expandedFolds, setExpandedFolds] = useState(() => new Set());
+  const toggleFold = (key) => {
+    setExpandedFolds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
   useEffect(() => {
     if (pinned.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [messages]);
@@ -43,7 +68,14 @@ export default function ChatMessages({ messages, running, run, retry, children }
       const streaming = running && message.streaming;
       return <div className="min-w-0 shrink-0 space-y-2" key={index}>
         {message.reasoning && <details className="text-muted-foreground text-xs"><summary className="cursor-pointer">思考过程{streaming ? ' · 生成中' : ''}</summary><p className="bg-muted/50 mt-2 max-h-48 overflow-auto rounded-lg p-3 leading-relaxed whitespace-pre-wrap">{message.reasoning}</p></details>}
-        {message.content && <Answer content={message.content} />}
+        {message.content && (
+          <Answer
+            content={message.content}
+            foldPrefix={`${index}/`}
+            expanded={expandedFolds}
+            onToggleFold={toggleFold}
+          />
+        )}
         {message.error && <p role="alert" className="text-destructive text-xs">{message.error}</p>}
         {!streaming && <div className="text-muted-foreground flex flex-wrap gap-1">
           {message.content && <Button variant="ghost" size="sm" aria-label="复制回复" onClick={() => copy(message.content)}><Copy />复制</Button>}
