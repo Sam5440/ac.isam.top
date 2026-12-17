@@ -2,35 +2,42 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Grip, Maximize2, Minimize2, X } from 'lucide-react';
+import { Maximize2, Minimize2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  CHAT_RESIZE_CORNERS,
+  CHAT_WINDOW_DEFAULT,
+  CHAT_WINDOW_STORAGE_KEY,
+  fitChatFrame,
+  moveChatFrame,
+  parseChatFrame,
+  resizeChatFrame,
+} from '@/lib/chat-window.mjs';
 
-const geometryKey = 'stmt-chat-float-v1';
+const CORNER_BOX_CLASS = {
+  nw: 'top-0 left-0',
+  ne: 'top-0 right-0',
+  sw: 'bottom-0 left-0',
+  se: 'bottom-0 right-0',
+};
+
+const CORNER_ARC_CLASS = {
+  nw: 'top-1 left-1 rounded-tl-[11px] border-t-2 border-l-2',
+  ne: 'top-1 right-1 rounded-tr-[11px] border-t-2 border-r-2',
+  sw: 'bottom-1 left-1 rounded-bl-[11px] border-b-2 border-l-2',
+  se: 'bottom-1 right-1 rounded-br-[11px] border-b-2 border-r-2',
+};
 
 function initialFrame() {
   try {
-    const frame = JSON.parse(localStorage.getItem(geometryKey));
-    if ([frame.x, frame.y, frame.w, frame.h].every(Number.isFinite)) return frame;
+    return parseChatFrame(localStorage.getItem(CHAT_WINDOW_STORAGE_KEY));
   } catch {}
-  return { w: 620, h: 696 };
+  return { ...CHAT_WINDOW_DEFAULT };
 }
 
 function viewport() {
   const view = window.visualViewport;
   return { width: view?.width || innerWidth, height: view?.height || innerHeight, x: view?.offsetLeft || 0, y: view?.offsetTop || 0 };
-}
-
-function fit(frame, screen, expanded) {
-  const compact = screen.width < 768 || screen.height < 420;
-  const margin = compact ? 7 : 16;
-  const maxWidth = screen.width - 2 * margin;
-  const maxHeight = screen.height - 2 * margin;
-  const fill = expanded || compact;
-  const w = fill ? maxWidth : Math.min(maxWidth, Math.max(400, frame.w));
-  const h = fill ? maxHeight : Math.min(maxHeight, Math.max(400, frame.h));
-  const x = fill ? margin : Math.max(margin, Math.min(frame.x ?? (screen.width - w) / 2, screen.width - w - margin));
-  const y = fill ? margin : Math.max(margin, Math.min(frame.y ?? (screen.height - h) / 2, screen.height - h - margin));
-  return { w, h, x, y, compact };
 }
 
 export function IconButton({ label, icon: Icon, className = '', ...props }) {
@@ -57,10 +64,12 @@ function Popup({ children, onClose, label }) {
 export default function ChatWindow({ children, header, popup, label, dismiss, onClose }) {
   const dialog = useRef(null);
   const drag = useRef(null);
+  const backdropDown = useRef(false);
   const [frame, setFrame] = useState(initialFrame);
   const [screen, setScreen] = useState(viewport);
   const [expanded, setExpanded] = useState(false);
-  const { w, h, x, y, compact } = fit(frame, screen, expanded);
+  const [dragging, setDragging] = useState(null);
+  const { w, h, x, y, compact } = fitChatFrame(frame, screen, expanded);
   const movable = !compact && !expanded;
 
   useLayoutEffect(() => {
@@ -79,44 +88,109 @@ export default function ChatWindow({ children, header, popup, label, dismiss, on
     };
   }, []);
 
-  function pointerHandlers(resize) {
+  useLayoutEffect(() => {
+    if (!movable) {
+      drag.current = null;
+      setDragging(null);
+    }
+  }, [movable]);
+
+  function pointerHandlers(kind) {
     if (!movable) return {};
+    const isMove = kind === 'move';
     return {
       onPointerDown(event) {
-        if (!event.isPrimary || event.button !== 0 || event.target.closest('button,a')) return;
-        drag.current = { x, y, w, h, startX: event.clientX, startY: event.clientY };
-        event.currentTarget.setPointerCapture(event.pointerId);
+        if (!event.isPrimary || event.button !== 0) return;
+        if (isMove && event.target.closest('button,a')) return;
+        if (!isMove) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+          return;
+        }
+        drag.current = {
+          kind,
+          x,
+          y,
+          w,
+          h,
+          startX: event.clientX,
+          startY: event.clientY,
+          latest: { x, y, w, h },
+          moved: false,
+        };
+        setDragging(kind);
       },
       onPointerMove(event) {
         const start = drag.current;
-        if (!start || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+        if (!start || start.kind !== kind || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
         const dx = event.clientX - start.startX;
         const dy = event.clientY - start.startY;
-        const next = resize
-          ? { x, y, w: Math.min(screen.width - x - 16, start.w + dx), h: Math.min(screen.height - y - 16, start.h + dy) }
-          : { w, h, x: start.x + dx, y: start.y + dy };
-        setFrame(fit(next, screen, false));
+        const next = isMove
+          ? moveChatFrame(start, dx, dy, screen)
+          : resizeChatFrame(start, kind, dx, dy, screen);
+        start.latest = next;
+        start.moved = true;
+        setFrame(next);
       },
       onLostPointerCapture() {
+        const current = drag.current;
+        if (current?.kind !== kind) return;
         drag.current = null;
-        try { localStorage.setItem(geometryKey, JSON.stringify({ w, h, x, y })); } catch {}
+        setDragging(null);
+        if (current.moved && current.latest) {
+          try {
+            const { w: nextW, h: nextH, x: nextX, y: nextY } = current.latest;
+            localStorage.setItem(CHAT_WINDOW_STORAGE_KEY, JSON.stringify({ w: nextW, h: nextH, x: nextX, y: nextY }));
+          } catch {}
+        }
       },
     };
   }
 
   return createPortal(
     <dialog ref={dialog} role="dialog" aria-label="AI 对话" onCancel={(event) => { event.preventDefault(); popup ? dismiss() : onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) popup ? dismiss() : onClose(); }}
+      onPointerDown={(event) => { backdropDown.current = event.target === event.currentTarget; }}
+      onClick={(event) => {
+        const fromBackdrop = backdropDown.current;
+        backdropDown.current = false;
+        if (fromBackdrop && event.target === event.currentTarget) {
+          popup ? dismiss() : onClose();
+        }
+      }}
       className="chat-panel-anim bg-card text-card-foreground fixed m-0 max-h-none max-w-none overflow-hidden rounded-2xl border p-0 shadow-2xl backdrop:bg-black/30"
       style={{ left: x + screen.x, top: y + screen.y, width: w, height: h }}>
-      <div className="@container flex h-full min-h-0 flex-col" inert={!!popup}>
-        <div {...pointerHandlers(false)} className={`flex shrink-0 items-center gap-0.5 border-b p-2 select-none @sm:gap-1 @sm:px-3 ${movable ? 'cursor-move touch-none' : ''}`}>
+      <div className={`@container relative flex h-full min-h-0 flex-col ${dragging ? 'select-none' : ''}`} inert={!!popup}>
+        <div {...pointerHandlers('move')} className={`flex shrink-0 items-center gap-0.5 border-b p-2 select-none @sm:gap-1 @sm:px-3 ${movable ? 'cursor-move touch-none' : ''}`}>
           {header}
           {!compact && <IconButton label={expanded ? '还原窗口' : '放大窗口'} icon={expanded ? Minimize2 : Maximize2} onClick={() => setExpanded(!expanded)} />}
           <IconButton label="关闭" icon={X} onClick={onClose} />
         </div>
         {children}
-        {movable && <div {...pointerHandlers(true)} title="拖拽调整大小" className="text-muted-foreground/50 absolute right-0 bottom-0 cursor-nwse-resize touch-none p-0.5"><Grip className="size-3" /></div>}
+        {movable && CHAT_RESIZE_CORNERS.map(({ id, label: cornerLabel, cursor }) => {
+          const active = dragging === id;
+          return (
+            <div
+              key={id}
+              data-resize-corner={id}
+              data-dragging={active ? 'true' : undefined}
+              aria-label={cornerLabel}
+              title={cornerLabel}
+              {...pointerHandlers(id)}
+              className={`group absolute z-10 size-4 touch-none select-none ${CORNER_BOX_CLASS[id]} ${cursor}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute size-2.5 transition-colors ${CORNER_ARC_CLASS[id]} ${
+                  active ? 'border-primary' : 'border-muted-foreground/40 group-hover:border-primary'
+                }`}
+              />
+            </div>
+          );
+        })}
       </div>
       {popup && <Popup label={label} onClose={dismiss} key={label}>{popup}</Popup>}
     </dialog>, document.fullscreenElement || document.body,

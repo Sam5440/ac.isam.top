@@ -1,0 +1,210 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import {
+  CHAT_RESIZE_CORNERS,
+  CHAT_WINDOW_DEFAULT,
+  CHAT_WINDOW_MIN,
+  fitChatFrame,
+  moveChatFrame,
+  parseChatFrame,
+  resizeChatFrame,
+} from '../lib/chat-window.mjs';
+
+const DESKTOP = { width: 1440, height: 900 };
+const START_FRAME = { x: 400, y: 120, w: 620, h: 660 };
+
+test('parseChatFrame 解析合法配置并在异常或非正尺寸时回退默认值', () => {
+  assert.deepEqual(parseChatFrame(JSON.stringify({ x: 100, y: 80, w: 500, h: 520 })), {
+    x: 100,
+    y: 80,
+    w: 500,
+    h: 520,
+  });
+  assert.deepEqual(parseChatFrame({ x: 20, y: 30, w: 480, h: 500 }), {
+    x: 20,
+    y: 30,
+    w: 480,
+    h: 500,
+  });
+  assert.deepEqual(parseChatFrame('not-json'), CHAT_WINDOW_DEFAULT);
+  assert.deepEqual(parseChatFrame(null), CHAT_WINDOW_DEFAULT);
+  assert.deepEqual(parseChatFrame({ x: 10, y: 20, w: 0, h: 500 }), CHAT_WINDOW_DEFAULT);
+  assert.deepEqual(parseChatFrame({ x: 10, y: 20, w: 500, h: -1 }), CHAT_WINDOW_DEFAULT);
+  assert.deepEqual(parseChatFrame({ x: 10, w: 500, h: 500 }), CHAT_WINDOW_DEFAULT);
+});
+
+test('fitChatFrame 居中、窄屏/矮屏 compact、放大铺满与越界钳制', () => {
+  const centered = fitChatFrame(CHAT_WINDOW_DEFAULT, DESKTOP, false);
+  assert.equal(centered.compact, false);
+  assert.equal(centered.w, 620);
+  assert.equal(centered.h, 696);
+  assert.equal(centered.x, (1440 - 620) / 2);
+  assert.equal(centered.y, (900 - 696) / 2);
+
+  const narrow = fitChatFrame(START_FRAME, { width: 390, height: 780 }, false);
+  assert.deepEqual(narrow, { w: 376, h: 766, x: 7, y: 7, compact: true });
+
+  const short = fitChatFrame(START_FRAME, { width: 1000, height: 400 }, false);
+  assert.deepEqual(short, { w: 986, h: 386, x: 7, y: 7, compact: true });
+
+  const expanded = fitChatFrame(START_FRAME, DESKTOP, true);
+  assert.deepEqual(expanded, { w: 1408, h: 868, x: 16, y: 16, compact: false });
+
+  const clamped = fitChatFrame({ x: -100, y: 1000, w: 300, h: 2000 }, DESKTOP, false);
+  assert.deepEqual(clamped, { w: 400, h: 868, x: 16, y: 16, compact: false });
+});
+
+test('moveChatFrame 正常平移、贴边钳制且在 compact 下保持不变', () => {
+  const moved = moveChatFrame(START_FRAME, 60, -40, DESKTOP);
+  assert.deepEqual(moved, { x: 460, y: 80, w: 620, h: 660, compact: false });
+
+  const clamped = moveChatFrame(START_FRAME, -900, 900, DESKTOP);
+  assert.deepEqual(clamped, { x: 16, y: 900 - 660 - 16, w: 620, h: 660, compact: false });
+
+  const mobile = moveChatFrame(START_FRAME, 50, 50, { width: 390, height: 780 });
+  assert.deepEqual(mobile, { w: 376, h: 766, x: 7, y: 7, compact: true });
+});
+
+test('resizeChatFrame 配置包含四个角且光标方向正确', () => {
+  assert.deepEqual(
+    CHAT_RESIZE_CORNERS.map((c) => [c.id, c.cursor]),
+    [
+      ['nw', 'cursor-nwse-resize'],
+      ['ne', 'cursor-nesw-resize'],
+      ['sw', 'cursor-nesw-resize'],
+      ['se', 'cursor-nwse-resize'],
+    ],
+  );
+});
+
+test('resizeChatFrame 四角向外放大时尺寸增加且对角锚点严格不变', () => {
+  const right0 = START_FRAME.x + START_FRAME.w;
+  const bottom0 = START_FRAME.y + START_FRAME.h;
+
+  const nw = resizeChatFrame(START_FRAME, 'nw', -80, -50, DESKTOP);
+  assert.deepEqual(nw, { x: 320, y: 70, w: 700, h: 710, compact: false });
+  assert.equal(nw.x + nw.w, right0);
+  assert.equal(nw.y + nw.h, bottom0);
+
+  const ne = resizeChatFrame(START_FRAME, 'ne', 90, -50, DESKTOP);
+  assert.deepEqual(ne, { x: 400, y: 70, w: 710, h: 710, compact: false });
+  assert.equal(ne.x, START_FRAME.x);
+  assert.equal(ne.y + ne.h, bottom0);
+
+  const sw = resizeChatFrame(START_FRAME, 'sw', -80, 70, DESKTOP);
+  assert.deepEqual(sw, { x: 320, y: 120, w: 700, h: 730, compact: false });
+  assert.equal(sw.x + sw.w, right0);
+  assert.equal(sw.y, START_FRAME.y);
+
+  const se = resizeChatFrame(START_FRAME, 'se', 90, 70, DESKTOP);
+  assert.deepEqual(se, { x: 400, y: 120, w: 710, h: 730, compact: false });
+  assert.equal(se.x, START_FRAME.x);
+  assert.equal(se.y, START_FRAME.y);
+});
+
+test('resizeChatFrame 四角向内缩小时尺寸减小且对角锚点严格不变', () => {
+  const right0 = START_FRAME.x + START_FRAME.w;
+  const bottom0 = START_FRAME.y + START_FRAME.h;
+
+  const nw = resizeChatFrame(START_FRAME, 'nw', 100, 120, DESKTOP);
+  assert.deepEqual(nw, { x: 500, y: 240, w: 520, h: 540, compact: false });
+  assert.equal(nw.x + nw.w, right0);
+  assert.equal(nw.y + nw.h, bottom0);
+
+  const ne = resizeChatFrame(START_FRAME, 'ne', -100, 120, DESKTOP);
+  assert.deepEqual(ne, { x: 400, y: 240, w: 520, h: 540, compact: false });
+  assert.equal(ne.x, START_FRAME.x);
+  assert.equal(ne.y + ne.h, bottom0);
+
+  const sw = resizeChatFrame(START_FRAME, 'sw', 100, -120, DESKTOP);
+  assert.deepEqual(sw, { x: 500, y: 120, w: 520, h: 540, compact: false });
+  assert.equal(sw.x + sw.w, right0);
+  assert.equal(sw.y, START_FRAME.y);
+
+  const se = resizeChatFrame(START_FRAME, 'se', -100, -120, DESKTOP);
+  assert.deepEqual(se, { x: 400, y: 120, w: 520, h: 540, compact: false });
+  assert.equal(se.x, START_FRAME.x);
+  assert.equal(se.y, START_FRAME.y);
+});
+
+test('resizeChatFrame 缩小超限停在最小 400x400 且对角绝不滑动', () => {
+  const right0 = START_FRAME.x + START_FRAME.w;
+  const bottom0 = START_FRAME.y + START_FRAME.h;
+
+  const nw = resizeChatFrame(START_FRAME, 'nw', 900, 900, DESKTOP);
+  assert.deepEqual(nw, {
+    x: right0 - CHAT_WINDOW_MIN.w,
+    y: bottom0 - CHAT_WINDOW_MIN.h,
+    w: CHAT_WINDOW_MIN.w,
+    h: CHAT_WINDOW_MIN.h,
+    compact: false,
+  });
+
+  const ne = resizeChatFrame(START_FRAME, 'ne', -900, 900, DESKTOP);
+  assert.deepEqual(ne, {
+    x: START_FRAME.x,
+    y: bottom0 - CHAT_WINDOW_MIN.h,
+    w: CHAT_WINDOW_MIN.w,
+    h: CHAT_WINDOW_MIN.h,
+    compact: false,
+  });
+
+  const sw = resizeChatFrame(START_FRAME, 'sw', 900, -900, DESKTOP);
+  assert.deepEqual(sw, {
+    x: right0 - CHAT_WINDOW_MIN.w,
+    y: START_FRAME.y,
+    w: CHAT_WINDOW_MIN.w,
+    h: CHAT_WINDOW_MIN.h,
+    compact: false,
+  });
+
+  const se = resizeChatFrame(START_FRAME, 'se', -900, -900, DESKTOP);
+  assert.deepEqual(se, {
+    x: START_FRAME.x,
+    y: START_FRAME.y,
+    w: CHAT_WINDOW_MIN.w,
+    h: CHAT_WINDOW_MIN.h,
+    compact: false,
+  });
+});
+
+test('resizeChatFrame 放大超出视口 16px 留白时贴边停住且对角不移动', () => {
+  const right0 = START_FRAME.x + START_FRAME.w;
+  const bottom0 = START_FRAME.y + START_FRAME.h;
+
+  const nw = resizeChatFrame(START_FRAME, 'nw', -1000, -1000, DESKTOP);
+  assert.deepEqual(nw, { x: 16, y: 16, w: right0 - 16, h: bottom0 - 16, compact: false });
+
+  const ne = resizeChatFrame(START_FRAME, 'ne', 1000, -1000, DESKTOP);
+  assert.deepEqual(ne, { x: START_FRAME.x, y: 16, w: 1440 - 16 - START_FRAME.x, h: bottom0 - 16, compact: false });
+
+  const sw = resizeChatFrame(START_FRAME, 'sw', -1000, 1000, DESKTOP);
+  assert.deepEqual(sw, { x: 16, y: START_FRAME.y, w: right0 - 16, h: 900 - 16 - START_FRAME.y, compact: false });
+
+  const se = resizeChatFrame(START_FRAME, 'se', 1000, 1000, DESKTOP);
+  assert.deepEqual(se, {
+    x: START_FRAME.x,
+    y: START_FRAME.y,
+    w: 1440 - 16 - START_FRAME.x,
+    h: 900 - 16 - START_FRAME.y,
+    compact: false,
+  });
+});
+
+test('resizeChatFrame 在临界视口 768x420、NaN 位移与非法角标时保持安全', () => {
+  const edgeScreen = { width: 768, height: 420 };
+  const edgeStart = { x: 50, y: 16, w: 500, h: 388 };
+  const shrunk = resizeChatFrame(edgeStart, 'nw', 999, 999, edgeScreen);
+  assert.equal(shrunk.compact, false);
+  assert.equal(shrunk.w, 400);
+  assert.equal(shrunk.h, 388);
+  assert.equal(shrunk.x + shrunk.w, 550);
+  assert.equal(shrunk.y + shrunk.h, 404);
+
+  const nanMove = resizeChatFrame(START_FRAME, 'nw', Number.NaN, undefined, DESKTOP);
+  assert.deepEqual(nanMove, { ...START_FRAME, compact: false });
+
+  const badCorner = resizeChatFrame(START_FRAME, 'invalid', 40, 40, DESKTOP);
+  assert.deepEqual(badCorner, { ...START_FRAME, compact: false });
+});
