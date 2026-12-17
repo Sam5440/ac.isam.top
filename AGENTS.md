@@ -426,7 +426,7 @@ AI 整理生成的静态 `<svg>` 配图在 `renderRich` 中先行隔离再包裹
 
 ### 3.6c AI 浮窗、Agent 与 DeepSeek 网页
 
-题目页 `AiFab` 与 IDE 的「AI 对话」入口在手机和电脑上都打开 `ChatPanel` 浮窗，不能把聊天正文塞回 IDE 侧栏。`ChatWindow` 用原生 dialog，挂到全屏元素或 body；小屏跟随可视视口，桌面拖动标题栏移动和四个角拖拽缩放（纯几何计算在 `lib/chat-window.mjs`，回归在 `e2e/chat-window-resize.js`）后记住位置与大小。主界面区分「站内 AI」和「DeepSeek」网页，只有站内 AI 使用对话模型配置与「对话 / Agent」模式。
+题目页 `AiFab` 与 IDE 的「AI 对话」入口在手机和电脑上都打开 `ChatPanel` 浮窗，不能把聊天正文塞回 IDE 侧栏。`ChatWindow` 用原生 dialog，挂到全屏元素或 body；小屏跟随可视视口，桌面拖动标题栏移动和四个角拖拽缩放（纯几何计算在 `lib/chat-window.mjs`，回归在 `e2e/chat-window-resize.js`）后记住位置与大小。电脑端浮窗两侧分别提供默认折叠的「历史对话」侧边栏（复用 `HistoryMenu`）与「代码与 HTML 预览」侧边栏（`ChatArtifactSidebar` + `lib/chat-artifacts.mjs`）：仅提取最后一次对话中的代码或 HTML，有 HTML 出现时自动展开并在 `sandbox="allow-scripts"`（禁止 `allow-same-origin`）与 `referrerPolicy="no-referrer"` 的 `iframe srcDoc` 中实时渲染，回归在 `e2e/chat-sidebars.js`。主界面区分「站内 AI」和「DeepSeek」网页，只有站内 AI 使用对话模型配置与「对话 / Agent」模式。
 
 - `ChatMenus` 的模型菜单跨已配置服务商搜索，选中同步 `aiAssign.chat.providerId` 与 `model`；思考强度写 `aiAssign.chat.thinking`（`off` 显示「自动」，不传额外参数）。不要另存密钥或端点，也不要联动翻译、补全的指派。切换模式同时写 `session.agent.mode` 和新会话默认值 `chat.mode`。
 - `chatGroups` 汇总本机各题会话与书签，当前题优先，按题号、题名或会话名称搜索。站内会话通过 `chatClient.session` 新建、切换、重命名和删除，导出 Markdown 用 `lib/chat-export.js`。书签只用 `updateChatGroup` 操作，不改 DeepSeek 远端记录。

@@ -2,12 +2,13 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Maximize2, Minimize2, X } from 'lucide-react';
+import { Maximize2, Minimize2, PanelLeft, PanelLeftClose, PanelRight, PanelRightClose, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   CHAT_RESIZE_CORNERS,
   CHAT_WINDOW_DEFAULT,
   CHAT_WINDOW_STORAGE_KEY,
+  adjustFrameForSidebar,
   fitChatFrame,
   moveChatFrame,
   parseChatFrame,
@@ -61,16 +62,37 @@ function Popup({ children, onClose, label }) {
   );
 }
 
-export default function ChatWindow({ children, header, popup, label, dismiss, onClose }) {
+export default function ChatWindow({
+  children,
+  header,
+  popup,
+  label,
+  dismiss,
+  onClose,
+  leftSidebar = null,
+  rightSidebar = null,
+  leftOpen = false,
+  rightOpen = false,
+  onToggleLeft,
+  onToggleRight,
+  mobileHistoryButton = null,
+  hasArtifact = false,
+  hasHtmlArtifact = false,
+}) {
   const dialog = useRef(null);
   const drag = useRef(null);
   const backdropDown = useRef(false);
+  const sidebarAdjust = useRef({ left: null, right: null });
+  const prevSidebars = useRef({ left: false, right: false });
   const [frame, setFrame] = useState(initialFrame);
   const [screen, setScreen] = useState(viewport);
   const [expanded, setExpanded] = useState(false);
   const [dragging, setDragging] = useState(null);
-  const { w, h, x, y, compact } = fitChatFrame(frame, screen, expanded);
+  const fitted = fitChatFrame(frame, screen, expanded);
+  const { w, h, x, y, compact } = fitted;
   const movable = !compact && !expanded;
+  const currentFrameRef = useRef(fitted);
+  currentFrameRef.current = fitted;
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -94,6 +116,26 @@ export default function ChatWindow({ children, header, popup, label, dismiss, on
       setDragging(null);
     }
   }, [movable]);
+
+  useLayoutEffect(() => {
+    const wasLeft = prevSidebars.current.left;
+    const wasRight = prevSidebars.current.right;
+    prevSidebars.current = { left: leftOpen, right: rightOpen };
+    if (compact || expanded) return;
+    if (wasLeft === leftOpen && wasRight === rightOpen) return;
+
+    let next = currentFrameRef.current;
+    for (const [side, wasOpen, isOpen] of [
+      ['left', wasLeft, leftOpen],
+      ['right', wasRight, rightOpen],
+    ]) {
+      if (wasOpen === isOpen) continue;
+      const res = adjustFrameForSidebar(next, screen, side, isOpen, sidebarAdjust.current[side]);
+      next = res.frame;
+      sidebarAdjust.current[side] = res.adjust;
+    }
+    setFrame(next);
+  }, [leftOpen, rightOpen, compact, expanded, screen]);
 
   function pointerHandlers(kind) {
     if (!movable) return {};
@@ -134,6 +176,7 @@ export default function ChatWindow({ children, header, popup, label, dismiss, on
           : resizeChatFrame(start, kind, dx, dy, screen);
         start.latest = next;
         start.moved = true;
+        sidebarAdjust.current = { left: null, right: null };
         setFrame(next);
       },
       onLostPointerCapture() {
@@ -163,13 +206,67 @@ export default function ChatWindow({ children, header, popup, label, dismiss, on
       }}
       className="chat-panel-anim bg-card text-card-foreground fixed m-0 max-h-none max-w-none overflow-hidden rounded-2xl border p-0 shadow-2xl backdrop:bg-black/30"
       style={{ left: x + screen.x, top: y + screen.y, width: w, height: h }}>
-      <div className={`@container relative flex h-full min-h-0 flex-col ${dragging ? 'select-none' : ''}`} inert={!!popup}>
-        <div {...pointerHandlers('move')} className={`flex shrink-0 items-center gap-0.5 border-b p-2 select-none @sm:gap-1 @sm:px-3 ${movable ? 'cursor-move touch-none' : ''}`}>
+      <div className={`relative flex h-full min-h-0 flex-col ${dragging ? 'select-none' : ''}`} inert={!!popup}>
+        <div {...pointerHandlers('move')} className={`flex shrink-0 items-center gap-0.5 border-b px-3 py-2 select-none sm:gap-1 ${movable ? 'cursor-move touch-none' : ''}`}>
+          {!compact && leftSidebar && (
+            <IconButton
+              data-sidebar-toggle="left"
+              aria-pressed={leftOpen}
+              label={leftOpen ? '折叠历史侧边栏' : '展开历史侧边栏'}
+              icon={leftOpen ? PanelLeftClose : PanelLeft}
+              className={leftOpen ? 'bg-accent text-foreground' : ''}
+              onClick={() => onToggleLeft?.()}
+            />
+          )}
           {header}
+          {compact && mobileHistoryButton}
+          {!compact && rightSidebar && (
+            <IconButton
+              data-sidebar-toggle="right"
+              aria-pressed={rightOpen}
+              label={rightOpen ? '折叠代码与预览侧边栏' : '展开代码与预览侧边栏'}
+              icon={rightOpen ? PanelRightClose : PanelRight}
+              className={`relative ${rightOpen ? 'bg-accent text-foreground' : ''}`}
+              onClick={() => onToggleRight?.()}
+            >
+              {!rightOpen && hasArtifact && (
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-1.5 right-1.5 size-1.5 rounded-full ${
+                    hasHtmlArtifact ? 'bg-primary' : 'bg-muted-foreground/70'
+                  }`}
+                />
+              )}
+            </IconButton>
+          )}
           {!compact && <IconButton label={expanded ? '还原窗口' : '放大窗口'} icon={expanded ? Minimize2 : Maximize2} onClick={() => setExpanded(!expanded)} />}
           <IconButton label="关闭" icon={X} onClick={onClose} />
         </div>
-        {children}
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          {!compact && leftOpen && leftSidebar && (
+            <aside
+              data-chat-sidebar="left"
+              aria-label="历史对话"
+              className="bg-muted/20 flex min-h-0 w-64 shrink-0 flex-col overflow-hidden border-r"
+              style={{ maxWidth: rightOpen ? '30%' : '42%' }}
+            >
+              {leftSidebar}
+            </aside>
+          )}
+          <div className="@container flex min-h-0 min-w-0 flex-1 flex-col">
+            {children}
+          </div>
+          {!compact && rightOpen && rightSidebar && (
+            <aside
+              data-chat-sidebar="right"
+              aria-label="代码与 HTML 预览"
+              className="bg-muted/10 flex min-h-0 w-[440px] shrink-0 flex-col overflow-hidden border-l"
+              style={{ maxWidth: leftOpen ? '46%' : '56%' }}
+            >
+              {rightSidebar}
+            </aside>
+          )}
+        </div>
         {movable && CHAT_RESIZE_CORNERS.map(({ id, label: cornerLabel, cursor }) => {
           const active = dragging === id;
           return (

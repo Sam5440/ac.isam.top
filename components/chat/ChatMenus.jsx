@@ -83,7 +83,7 @@ export function EffortMenu({ current, pick }) {
   </div>;
 }
 
-export function HistoryMenu({ scope, activeId, select, create, createAttributes, bookmarkAttributes, forgetDraft }) {
+export function HistoryMenu({ scope, activeId, select, create, createAttributes, bookmarkAttributes, forgetDraft, sidebar = false }) {
   const [groups, setGroups] = useState(() => chatGroups(scope));
   const [query, setQuery] = useState('');
   const [edit, setEdit] = useState(null);
@@ -111,11 +111,11 @@ export function HistoryMenu({ scope, activeId, select, create, createAttributes,
     setEdit(null);
   }
   return <>
-    <div className="flex items-center gap-2 p-3">
-      <Input data-initial-focus aria-label="搜索会话" className="min-w-0" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索题号、题名或对话" />
-      <Button size="sm" {...createAttributes} onClick={create}><Plus />新对话</Button>
+    <div className={sidebar ? 'flex items-center gap-1.5 p-2' : 'flex items-center gap-2 p-3'}>
+      <Input data-initial-focus={sidebar ? undefined : true} aria-label="搜索会话" className="min-w-0" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索题号、题名或对话" />
+      <Button size="sm" className={sidebar ? 'shrink-0 px-2' : undefined} {...createAttributes} onClick={create}><Plus />新对话</Button>
     </div>
-    <div className="min-h-0 overflow-auto px-2 pb-3">
+    <div className={sidebar ? 'min-h-0 flex-1 overflow-auto px-1.5 pb-2' : 'min-h-0 overflow-auto px-2 pb-3'}>
       {filtered.map((group) => <section key={group.scope}>
         <h4 className="text-muted-foreground flex items-center gap-2 px-2 pt-2 pb-1 text-xs"><span className="truncate">{group.scope === 'global' ? '未绑定题目' : `${group.scope} ${group.title || ''}`}</span>{scope === group.scope && <span className="text-primary shrink-0">当前</span>}</h4>
         {group.items.map((item) => {
@@ -123,17 +123,17 @@ export function HistoryMenu({ scope, activeId, select, create, createAttributes,
           const editing = edit?.key === key;
           const active = scope === group.scope && activeId === item.id;
           const Icon = item.path ? Globe : MessageSquare;
-          return <div key={key} className={`flex min-h-12 items-center gap-1 rounded-lg pr-1 pl-2 ${active ? 'bg-primary/10' : 'hover:bg-accent/60'}`}>
+          return <div key={key} className={`flex items-center gap-1 rounded-lg pr-1 pl-2 ${sidebar ? 'min-h-11' : 'min-h-12'} ${active ? 'bg-primary/10' : 'hover:bg-accent/60'}`}>
             {editing ? <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={(event) => { event.preventDefault(); confirm(group, item); }}>
               {edit.action === 'rename' ? <Input autoFocus maxLength={80} aria-label="会话名称" className="min-w-0" value={title} onChange={(event) => setTitle(event.target.value)} /> : <span className="flex-1 text-xs">{item.path ? '仅移除本地书签？' : '永久删除这条对话？'}</span>}
-              <Button size="sm" type="submit" disabled={edit.action === 'rename' && !title.trim()}>确认</Button><IconButton icon={X} label="取消" onClick={() => setEdit(null)} />
+              <Button size="sm" type="submit" disabled={edit.action === 'rename' && !title.trim()}>确认</Button><IconButton icon={X} label="取消" className={sidebar ? 'size-7' : ''} onClick={() => setEdit(null)} />
             </form> : <>
               <button type="button" className="flex min-w-0 flex-1 items-center gap-2 py-1 text-left" {...(item.path && scope === group.scope ? bookmarkAttributes?.(item.path) : {})} onClick={(event) => select(group, item, event)}>
                 <Icon className="text-muted-foreground size-4 shrink-0" /><span className="min-w-0"><span className="block truncate text-[13px] font-medium">{item.title}</span>
                 <span className="text-muted-foreground block truncate text-[11px]">{item.path ? 'DeepSeek 旧书签' : `${item.messages.filter((message) => !message.hidden).length} 条消息`} · {new Date(item.updatedAt).toLocaleDateString('zh-CN')}</span></span>
               </button>
-              <IconButton icon={Pencil} label="重命名会话" onClick={() => { setTitle(item.title); setEdit({ key, action: 'rename' }); }} />
-              <IconButton icon={Trash2} label="删除会话" disabled={!!item.messages?.at(-1)?.streaming && chatClient.viewOf(group.scope).running} onClick={() => setEdit({ key, action: 'delete' })} />
+              <IconButton icon={Pencil} label="重命名会话" className={sidebar ? 'size-7' : ''} onClick={() => { setTitle(item.title); setEdit({ key, action: 'rename' }); }} />
+              <IconButton icon={Trash2} label="删除会话" className={sidebar ? 'size-7' : ''} disabled={!!item.messages?.at(-1)?.streaming && chatClient.viewOf(group.scope).running} onClick={() => setEdit({ key, action: 'delete' })} />
             </>}
           </div>;
         })}

@@ -3,8 +3,10 @@ import test from 'node:test';
 
 import {
   CHAT_RESIZE_CORNERS,
+  CHAT_SIDEBAR_WIDTH,
   CHAT_WINDOW_DEFAULT,
   CHAT_WINDOW_MIN,
+  adjustFrameForSidebar,
   fitChatFrame,
   moveChatFrame,
   parseChatFrame,
@@ -207,4 +209,35 @@ test('resizeChatFrame 在临界视口 768x420、NaN 位移与非法角标时保�
 
   const badCorner = resizeChatFrame(START_FRAME, 'invalid', 40, 40, DESKTOP);
   assert.deepEqual(badCorner, { ...START_FRAME, compact: false });
+});
+
+test('adjustFrameForSidebar 展开左右侧栏扩宽、按净增量对称还原与视口钳制', () => {
+  const center = { x: 410, y: 102, w: 620, h: 696 };
+
+  // 展开左侧栏 (+256)：优先向左扩展
+  const leftOpen = adjustFrameForSidebar(center, DESKTOP, 'left', true);
+  assert.equal(leftOpen.frame.w, 620 + CHAT_SIDEBAR_WIDTH.left);
+  assert.equal(leftOpen.frame.x, 410 - CHAT_SIDEBAR_WIDTH.left);
+  assert.deepEqual(leftOpen.adjust, { deltaW: CHAT_SIDEBAR_WIDTH.left, shiftX: -CHAT_SIDEBAR_WIDTH.left });
+
+  // 接着展开右侧栏 (+440)：超出右边界时向左平移保持在 16px 留白内
+  const rightOpen = adjustFrameForSidebar(leftOpen.frame, DESKTOP, 'right', true);
+  assert.equal(rightOpen.frame.w, 620 + CHAT_SIDEBAR_WIDTH.left + CHAT_SIDEBAR_WIDTH.right);
+  assert.equal(rightOpen.frame.x + rightOpen.frame.w, DESKTOP.width - 16);
+  assert.ok(rightOpen.adjust.deltaW === CHAT_SIDEBAR_WIDTH.right);
+
+  // 先收起左侧栏、再收起右侧栏，精准恢复到初始中心窗口
+  const closeLeft = adjustFrameForSidebar(rightOpen.frame, DESKTOP, 'left', false, leftOpen.adjust);
+  const closeRight = adjustFrameForSidebar(closeLeft.frame, DESKTOP, 'right', false, rightOpen.adjust);
+  assert.deepEqual(closeRight.frame, { ...center, compact: false });
+  assert.equal(closeRight.adjust, null);
+
+  // 无 adjust 记录（例如用户期间手动缩放后清空）时关闭侧栏不回弹覆盖用户尺寸
+  const manualFrame = { x: 200, y: 80, w: 950, h: 720 };
+  const noSnapBack = adjustFrameForSidebar(manualFrame, DESKTOP, 'right', false, null);
+  assert.deepEqual(noSnapBack.frame, { ...manualFrame, compact: false });
+
+  // compact 视口下不修改尺寸
+  const mobile = adjustFrameForSidebar(center, { width: 390, height: 780 }, 'right', true);
+  assert.deepEqual(mobile, { frame: { w: 376, h: 766, x: 7, y: 7, compact: true }, adjust: null });
 });

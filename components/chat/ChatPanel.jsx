@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUp,
@@ -18,6 +18,7 @@ import {
   History,
   Lightbulb,
   Loader2,
+  PanelLeftClose,
   Paperclip,
   Plus,
   Puzzle,
@@ -40,9 +41,11 @@ import { sendBridgeRequest } from '@/lib/origin-bridge-client';
 import { getCurrentCode, getCurrentEditorLang } from '@/lib/editor-bridge';
 import { PLATFORMS } from '@/lib/platforms';
 import { AGENT_MAX_ROUNDS } from '@/lib/ai-agent.mjs';
+import { extractChatArtifacts } from '@/lib/chat-artifacts.mjs';
 import ChatWindow, { IconButton } from './ChatWindow';
 import { ContextMenu, ModelMenu, DeepSeekModelMenu, HistoryMenu, EffortMenu, efforts } from './ChatMenus';
 import ChatMessages from './ChatMessages';
+import ChatArtifactSidebar from './ChatArtifactSidebar';
 import CodeRunner from './CodeRunner';
 
 const prompts = [
@@ -191,6 +194,9 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const [popup, setPopup] = useState('');
   const [runner, setRunner] = useState(null);
   const [notice, setNotice] = useState('');
+  const [leftOpen, setLeftOpen] = useState(false);
+  const [rightOpen, setRightOpen] = useState(false);
+  const dismissedHtmlKeys = useRef(new Set());
   const [dsAuth, setDsAuth] = useState({
     status: 'idle',
     account: '',
@@ -227,6 +233,28 @@ function Workspace({ pageProblem, drafts, onClose }) {
   const messages = session?.messages || [];
   const running = current.running;
   const mode = session?.agent?.mode || chat.mode || 'chat';
+  const artifacts = useMemo(
+    () => extractChatArtifacts(messages, { streaming: running }),
+    [messages, running],
+  );
+  const htmlKey = artifacts.htmlTriggerKey ? `${scope}/${activeId}/${artifacts.htmlTriggerKey}` : null;
+  useEffect(() => {
+    if (!htmlKey) return;
+    if (!dismissedHtmlKeys.current.has(htmlKey)) {
+      setRightOpen(true);
+    }
+  }, [htmlKey]);
+  const toggleRight = useCallback(
+    (nextValue) => {
+      const next = typeof nextValue === 'boolean' ? nextValue : !rightOpen;
+      if (htmlKey) {
+        if (next) dismissedHtmlKeys.current.delete(htmlKey);
+        else dismissedHtmlKeys.current.add(htmlKey);
+      }
+      setRightOpen(next);
+    },
+    [htmlKey, rightOpen],
+  );
   const draftKey = `${scope}/${activeId}`;
   const [draft, setDraft] = useState(null);
   const input = draft?.key === draftKey ? draft.value : drafts.get(draftKey) || '';
@@ -414,10 +442,37 @@ function Workspace({ pageProblem, drafts, onClose }) {
       {SOURCES.map(({ id, label }) => <button key={id} type="button" aria-pressed={source === id} disabled={id === 'deepseek' && !!other?.pending} onClick={() => { if (source !== id) { dismiss(); setNotice(''); patch({ source: id }); } }} className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground rounded-lg px-2 py-1.5 text-xs font-medium transition-colors aria-pressed:shadow-sm @sm:px-3">{label}</button>)}
     </div>
     <span className="min-w-0 flex-1" />
-    <IconButton label="会话历史" icon={History} onClick={() => setPopup('会话历史')} />
     <IconButton label="新建对话" icon={Plus} disabled={!!other?.pending} onClick={newSession} />
     <IconButton label="更多操作" icon={Ellipsis} onClick={() => setPopup('更多操作')} />
   </>;
+
+  const mobileHistoryButton = <IconButton label="会话历史" icon={History} onClick={() => setPopup('会话历史')} />;
+
+  const leftSidebar = (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center justify-between border-b px-3 py-2">
+        <span className="truncate text-xs font-semibold">历史对话</span>
+        <IconButton label="折叠左侧栏" icon={PanelLeftClose} className="size-7" onClick={() => setLeftOpen(false)} />
+      </div>
+      <HistoryMenu
+        sidebar
+        scope={scope}
+        activeId={activeId}
+        select={select}
+        create={newSession}
+        forgetDraft={(key, id) => drafts.delete(`${key}/${id}`)}
+      />
+    </div>
+  );
+
+  const rightSidebar = (
+    <ChatArtifactSidebar
+      artifacts={artifacts}
+      streaming={running}
+      onRun={run}
+      onClose={() => toggleRight(false)}
+    />
+  );
 
   const menus = {
     '会话历史': <HistoryMenu scope={scope} activeId={activeId} select={select} create={newSession} forgetDraft={(key, id) => drafts.delete(`${key}/${id}`)} />,
@@ -435,11 +490,31 @@ function Workspace({ pageProblem, drafts, onClose }) {
     </div>,
     '清空当前会话': <div className="space-y-4 p-4 text-sm"><p>将删除「{session?.title}」的所有消息，无法撤销。</p><div className="flex justify-end gap-2"><Button variant="outline" onClick={dismiss}>取消</Button><Button onClick={() => { chatClient.session(scope, 'clear', { id: activeId }); dismiss(); }}>确认清空</Button></div></div>,
   };
-  return <ChatWindow header={header} onClose={onClose} popup={menus[popup]} label={popup} dismiss={dismiss}>
+  return <ChatWindow
+    header={header}
+    onClose={onClose}
+    popup={menus[popup]}
+    label={popup}
+    dismiss={dismiss}
+    leftSidebar={leftSidebar}
+    rightSidebar={rightSidebar}
+    leftOpen={leftOpen}
+    rightOpen={rightOpen}
+    onToggleLeft={() => setLeftOpen((prev) => !prev)}
+    onToggleRight={() => toggleRight()}
+    mobileHistoryButton={mobileHistoryButton}
+    hasArtifact={artifacts.items.length > 0}
+    hasHtmlArtifact={artifacts.hasHtml}
+  >
     <div className="text-muted-foreground flex shrink-0 items-center gap-2 px-3 pt-2 text-xs @sm:px-5">
       <span className="truncate">{scope === 'global' ? '未绑定题目' : `${scope} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>
       {other && <button className="text-primary shrink-0 font-medium" onClick={returnToPage}>返回当前题</button>}
-      {messages.length > 0 && <button className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => setPopup('会话历史')}>{session.title}</button>}
+      {messages.length > 0 && <button type="button" className="ml-auto max-w-[40%] shrink-0 truncate" onClick={() => {
+        const v = window.visualViewport;
+        const isCompact = (v?.width || window.innerWidth) < 768 || (v?.height || window.innerHeight) < 420;
+        if (isCompact) setPopup('会话历史');
+        else setLeftOpen(true);
+      }}>{session.title}</button>}
     </div>
     {isDeepSeek && !deepseekReady ? <DeepSeekGate status={ext.status} ext={ext} /> : <>
       {isDeepSeek && deepseekReady && <DeepSeekAuthBar auth={dsAuth} onSync={checkDeepSeekAuth} />}
