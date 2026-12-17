@@ -7,6 +7,13 @@
 - **小宣传图（440×280 PNG，推荐）**：`dist/edge-store/promo-440x280.png`
 - **功能截图（1280×800 PNG）**：重拍题目页和 `/settings#origin` 的已连接状态，核对版本号，勿复用包含站外更新入口的历史截图。
 
+## 送审记录
+
+| 版本 | 送审时间 | 结果 | 备注 |
+| --- | --- | --- | --- |
+| 2.8.0 | 2026-12-17 | In review | 补全牛客/洛谷父域与非 Secure `http://` Cookie 宿主权限（修复登录态显示未同步）；DeepSeek 静默同步改为 3 次重试 + 10 秒总超时 + 每日首次未登录提示；商店描述同步补充该行为（中/英/日三语）。商店截图仍为 v2.7.0 版本，下次送审时一并重拍。 |
+| 2.7.0 | 2026-12-17 | Live | — |
+
 ---
 
 ## Store Listing（中文）
@@ -21,7 +28,7 @@
   > 安装本扩展即表示您知情并同意以下默认开启的自动化行为：
   > 1. **自动读取相关站点 Cookie**：扩展会自动读取您在 **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**牛客竞赛**（`nowcoder.com`、`ac.nowcoder.com`、`www.nowcoder.com`）、**洛谷**（`luogu.com.cn`、`www.luogu.com.cn`）与 **DeepSeek**（`chat.deepseek.com`）的本机 Cookie 与登录态。
   > 2. **默认开启跨站点访问兼容**：安装或启动后，扩展会默认将所选 OJ 站点的会话 Cookie 调整为 `SameSite=None; Secure`，以便在 `https://ac.yslsy.top` 的内嵌网页中保持登录并完成跨站点请求（这也可能影响其他网站发起的跨站请求；关闭后续同步不会自动还原既有 Cookie 属性）。
-  > 3. **默认开启 DeepSeek Cookie 读取与后台静默同步**：向 DeepSeek 发起网页对话请求时，扩展会自动读取并附带 `chat.deepseek.com` 的 Cookie 与本机登录态；当本机尚未缓存登录态、遇到 401 刷新或安装/启动浏览器时，扩展会在后台静默打开并立即关闭一次临时非活动 `chat.deepseek.com` 标签页以读取本机 `localStorage` 中的 `userToken` 与设备标识。
+  > 3. **默认开启 DeepSeek Cookie 读取与后台静默同步**：向 DeepSeek 发起网页对话请求时，扩展会自动读取并附带 `chat.deepseek.com` 的 Cookie 与本机登录态；当本机尚未缓存登录态、遇到 401 刷新或安装/启动浏览器时，扩展会在后台静默打开并立即关闭一次临时非活动 `chat.deepseek.com` 标签页以读取本机 `localStorage` 中的 `userToken` 与设备标识。打开站内 AI 对话时会在 10 秒总预算内最多静默重试 3 次（首次探测 `chat.deepseek.com/robots.txt`，未命中时回退官网首页），每次探测结束立即关闭临时标签页；仅当静默同步失败或超过 10 秒时，站内才按本机自然日最多提示一次，询问是否打开 `chat.deepseek.com` 手动登录，当天已访问过官网后不再重复提示。
   > 4. **全部在本机处理且可随时关闭**：扩展不会向开发者服务器上传您的 Cookie、密码、对话正文或源代码；上述各项自动行为均可在扩展弹窗与扩展设置页随时独立关闭。
   >
   > 本扩展是 AC 题库（https://ac.yslsy.top）的官方配套工具，采用 Manifest V3 薄原语架构，支持 AtCoder、Codeforces、Codeforces Gyms、牛客竞赛与洛谷五大公开编程竞赛平台：
@@ -46,7 +53,7 @@
   > By installing this extension, you acknowledge and consent to the following **default-enabled** behaviors:
   > 1. **Automatic Cookie Reading**: The extension automatically reads cookies and login state on this device for **AtCoder** (`atcoder.jp`), **Codeforces / CF Gym** (`codeforces.com`), **NowCoder** (`nowcoder.com`, `ac.nowcoder.com`, `www.nowcoder.com`), **Luogu** (`luogu.com.cn`, `www.luogu.com.cn`), and **DeepSeek** (`chat.deepseek.com`).
   > 2. **Default-On Cross-Site Cookie Compatibility**: Upon installation and startup, relevant OJ session cookies are updated to `SameSite=None; Secure` so you stay signed in inside embedded frames on `https://ac.yslsy.top` and can perform cross-site submissions. Relaxed cross-site cookies may also affect requests initiated by other websites; turning this off stops future sync without reverting attributes that were already modified.
-  > 3. **Default-On DeepSeek Cookie & Silent Background Tab Sync**: DeepSeek web chat requests automatically attach your `chat.deepseek.com` cookies and synced login state (`userToken` and device id from `localStorage`). When no cached login state is found locally (including on install/startup, chat request, or 401 refresh) and no official tab is open, the extension silently opens and immediately closes a temporary inactive background tab to `https://chat.deepseek.com/` to read your local login state.
+  > 3. **Default-On DeepSeek Cookie & Silent Background Tab Sync**: DeepSeek web chat requests automatically attach your `chat.deepseek.com` cookies and synced login state (`userToken` and device id from `localStorage`). When no cached login state is found locally (including on install/startup, chat request, or 401 refresh) and no official tab is open, the extension silently opens and immediately closes a temporary inactive background tab to `https://chat.deepseek.com/` to read your local login state. When the site opens its AI chat panel, it first retries this silent sync up to 3 times within a single 10-second budget (probing `https://chat.deepseek.com/robots.txt` first, then falling back to the site home page) and closes each temporary tab immediately. Only if that silent sync fails or exceeds 10 seconds does the site show a prompt, at most once per local calendar day, inviting you to open `https://chat.deepseek.com/` and sign in manually; after you have visited the site that day, no further prompt appears.
   > 4. **Local-Only & Reversible Controls**: All cookie and credential handling stays strictly inside your browser and is never uploaded to the developer's servers. Every automatic behavior can be toggled off at any time in the extension popup or options page.
   >
   > Official companion extension for AC Archive (https://ac.yslsy.top), built on a Manifest V3 thin-primitive architecture supporting AtCoder, Codeforces, Codeforces Gyms, NowCoder, and Luogu:
@@ -70,7 +77,7 @@
   > 本拡張機能をインストールすることにより、以下の**既定で有効**な動作を事前に把握し同意したものとみなされます：
   > 1. **対象サイトの Cookie・ログイン状態の自動読み取り**: **AtCoder**（`atcoder.jp`）、**Codeforces / CF Gym**（`codeforces.com`）、**NowCoder**（`nowcoder.com`、`ac.nowcoder.com`、`www.nowcoder.com`）、**Luogu**（`luogu.com.cn`、`www.luogu.com.cn`）、および **DeepSeek**（`chat.deepseek.com`）のローカル Cookie およびログイン状態を自動的に読み取ります。
   > 2. **既定で有効なクロスサイト Cookie 互換（クロスサイトアクセス）**: インストールおよび起動時、対象 OJ サイトのセッション Cookie を自動的に `SameSite=None; Secure` に更新し、`https://ac.yslsy.top` 内の埋め込みフレームでログイン状態を維持したままクロスサイトアクセス・提出を行えるようにします（他サイトからのクロスサイトリクエストにも影響する場合があります。無効化しても変更済みの Cookie 属性は自動的には元に戻りません）。
-  > 3. **既定で有効な DeepSeek Cookie 連携とバックグラウンドサイレントタブ読み取り**: DeepSeek Web チャットの代理送信時、`chat.deepseek.com` の Cookie とログイン状態（`localStorage` 内の `userToken` およびデバイス ID）を自動的に読み取り付与します。ローカルにキャッシュがない場合（インストール・起動時、送信時、401 再認証時）で公式タブが開かれていないときは、バックグラウンドで非アクティブな `https://chat.deepseek.com/` 一時タブを静かに開いてログイン状態を読み取り、直ちに閉じます。
+  > 3. **既定で有効な DeepSeek Cookie 連携とバックグラウンドサイレントタブ読み取り**: DeepSeek Web チャットの代理送信時、`chat.deepseek.com` の Cookie とログイン状態（`localStorage` 内の `userToken` およびデバイス ID）を自動的に読み取り付与します。ローカルにキャッシュがない場合（インストール・起動時、送信時、401 再認証時）で公式タブが開かれていないときは、バックグラウンドで非アクティブな `https://chat.deepseek.com/` 一時タブを静かに開いてログイン状態を読み取り、直ちに閉じます。サイト内の AI チャットを開くと、10 秒の総予算内で最大 3 回までサイレント同期を再試行し（最初に `https://chat.deepseek.com/robots.txt` を確認し、取得できない場合はサイトのホームページへフォールバック）、各試行後は一時タブを直ちに閉じます。サイレント同期が失敗した場合、または 10 秒を超えた場合に限り、サイトはローカル日付で 1 日 1 回だけ手動ログインを促すプロンプトを表示します。
   > 4. **ローカル処理のみ・いつでも無効化可能**: Cookie・認証情報・ソースコード・会話本文を開発者サーバーへ送信・保存することは一切ありません。上記の各機能は拡張機能のポップアップまたは設定ページからいつでも個別にオフにできます。
   >
   > 本拡張機能は AC 题库（https://ac.yslsy.top）の公式コンパニオンツール（Manifest V3 薄型プリミティブ設計）であり、AtCoder・Codeforces・Codeforces Gyms・NowCoder・Luogu の 5 大公開競技プログラミングプラットフォームに対応しています：
