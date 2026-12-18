@@ -1,0 +1,30 @@
+{
+  "id": "nc145170pc",
+  "platform": "nowcoder",
+  "contestId": "145170",
+  "index": "C",
+  "title": "逐字触发",
+  "titleZh": "逐字触发",
+  "url": "https://ac.nowcoder.com/acm/contest/145170/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n给定一个长度为 $n$ 的指令串 $s=s_1s_2\\dots s_n$ 和一个正整数 $k$。结果串 $t$ 仅包含字符 $\\texttt{0},\\texttt{1}$，初始 $t = \\texttt{0}$。\\\n第 $i$ 步根据 $s_i$ 在 $t$ 的末尾追加一个字符，规则如下：\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{0}$ 或 $\\texttt{1}$，则追加 $s_i$；\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{C}$，则追加 $t$ 当前的最后一个字符；\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{F}$，则追加与 $t$ 当前最后一个字符不同的字符；\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{?}$，则任选 $\\texttt{0}$ 或 $\\texttt{1}$ 追加。\n\n请你判断是否存在一种选法，使得在**某一步**执行后，$t$ 的末尾有至少 $k$ 个连续的 $\\texttt{1}$。\n\n## 输入格式\n\n每个测试文件均包含多组测试数据。第一行输入一个整数 $T\\left(1\\leq T\\leq 10^4\\right)$ 代表数据组数，每组测试数据描述如下：\n\n第一行输入两个整数 $n,k\\left(1\\leq k\\leq n\\leq 2\\times 10^5\\right)$，表示指令串的长度、所需的连续 $\\texttt{1}$ 的最少个数。\\\n第二行输入一个长度为 $n$ 的指令串 $s$，仅包含字符 $\\texttt{0},\\texttt{1},\\texttt{C},\\texttt{F},\\texttt{?}$。\n\n除此之外，保证单个测试文件的 $n$ 之和不超过 $2\\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据，新起一行。\n\n若存在符合要求的选法，输出 $\\texttt{Yes}$，否则输出 $\\texttt{No}$。\n\n您可以以任何大小写形式输出答案。例如，字符串 $\\texttt{yEs}$、$\\texttt{yes}$ 和 $\\texttt{Yes}$ 都将被视为肯定的回答。",
+  "statementZhMd": "## 题目描述\n\n给定一个长度为 $n$ 的指令串 $s=s_1s_2\\dots s_n$ 和一个正整数 $k$。结果串 $t$ 仅包含字符 $\\texttt{0},\\texttt{1}$，初始 $t = \\texttt{0}$。\\\n第 $i$ 步根据 $s_i$ 在 $t$ 的末尾追加一个字符，规则如下：\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{0}$ 或 $\\texttt{1}$，则追加 $s_i$；\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{C}$，则追加 $t$ 当前的最后一个字符；\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{F}$，则追加与 $t$ 当前最后一个字符不同的字符；\\\n$\\hspace{23pt}\\bullet\\,$若 $s_i$ 为 $\\texttt{?}$，则任选 $\\texttt{0}$ 或 $\\texttt{1}$ 追加。\n\n请你判断是否存在一种选法，使得在**某一步**执行后，$t$ 的末尾有至少 $k$ 个连续的 $\\texttt{1}$。\n\n## 输入格式\n\n每个测试文件均包含多组测试数据。第一行输入一个整数 $T\\left(1\\leq T\\leq 10^4\\right)$ 代表数据组数，每组测试数据描述如下：\n\n第一行输入两个整数 $n,k\\left(1\\leq k\\leq n\\leq 2\\times 10^5\\right)$，表示指令串的长度、所需的连续 $\\texttt{1}$ 的最少个数。\\\n第二行输入一个长度为 $n$ 的指令串 $s$，仅包含字符 $\\texttt{0},\\texttt{1},\\texttt{C},\\texttt{F},\\texttt{?}$。\n\n除此之外，保证单个测试文件的 $n$ 之和不超过 $2\\times 10^5$。\n\n## 输出格式\n\n对于每组测试数据，新起一行。\n\n若存在符合要求的选法，输出 $\\texttt{Yes}$，否则输出 $\\texttt{No}$。\n\n您可以以任何大小写形式输出答案。例如，字符串 $\\texttt{yEs}$、$\\texttt{yes}$ 和 $\\texttt{Yes}$ 都将被视为肯定的回答。",
+  "samples": [
+    {
+      "input": "2\n5 3\n?FCC0\n5 3\n?F1F1",
+      "output": "Yes\nNo",
+      "note": "第一组中，第一步选择追加 $\\texttt{0}$。第 $4$ 步执行后，$t=\\texttt{00111}$，末尾已有 $3$ 个连续的 $\\texttt{1}$。即使下一步追加 $\\texttt{0}$，答案仍为 $\\texttt{Yes}$。\\\n第二组中，若第一步选择追加 $\\texttt{0}$，最终得到 $\\texttt{001101}$，最多有 $2$ 个连续的 $\\texttt{1}$。若选择追加 $\\texttt{1}$，最终得到 $\\texttt{010101}$，最多有 $1$ 个连续的 $\\texttt{1}$。两种选法均不满足要求。"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-18T14:01:51.086Z",
+  "judge": {
+    "type": "special",
+    "fingerprint": "e15d61b32e53a5eeffc0ff4f",
+    "source": "function check(input, expected, actual) {\n  // 判定原理：答案允许任意大小写，因此逐组解析 Yes/No，并根据指令独立计算是否能出现目标连续段。\n  // 状态记录是否存在末位为 0 的方案，以及所有末位为 1 的方案中的最大连续 1 长度。\n  // 对同为末位 1 的方案，更大的连续长度始终不劣，故只保留最大值即可。\n  const data = input.trim().split(/\\s+/);\n  let pos = 0;\n  function readInteger() {\n    if (pos >= data.length) return null;\n    const token = data[pos++];\n    if (!/^\\d+$/.test(token)) return null;\n    const value = Number(token);\n    return Number.isSafeInteger(value) ? value : null;\n  }\n  const count = readInteger();\n  if (count === null || count < 1 || count > 10000) return '输入第1个位置非法：测试组数应为1至10000的整数。';\n\n  // 数据解析：严格检查每组输出只有一个答案，空白和换行不影响答案含义。\n  const text = actual.trim();\n  const answers = text === '' ? [] : text.split(/\\s+/);\n  if (answers.length < count) return '第' + (answers.length + 1) + '组缺少答案：每组应输出一个Yes或No，实际输出共' + answers.length + '项。';\n  if (answers.length > count) return '第' + (count + 1) + '个输出位置存在额外内容：期望共' + count + '项，实际共' + answers.length + '项。';\n\n  let total = 0;\n  for (let group = 1; group <= count; group++) {\n    const n = readInteger();\n    const k = readInteger();\n    const s = pos < data.length ? data[pos++] : '';\n    if (n === null || k === null || n < 1 || n > 200000 || k < 1 || k > n) return '第' + group + '组输入参数非法：应满足1≤k≤n≤200000。';\n    if (s.length !== n || !/^[01CF?]+$/.test(s)) return '第' + group + '组指令串非法：长度应等于n，且只能包含0、1、C、F、?。';\n    total += n;\n    if (total > 200000) return '第' + group + '组使输入总长度超过200000的限制。';\n    const answer = answers[group - 1];\n    if (!/^(yes|no)$/i.test(answer)) return '第' + group + '组输出格式非法：期望Yes或No（忽略大小写），实际该项不是合法答案。';\n\n    // 关键步骤：初始串为0。逐步枚举当前指令允许的追加结果，并更新两类状态。\n    let zero = true;\n    let ones = -1;\n    let possible = false;\n    for (let i = 0; i < n; i++) {\n      const c = s[i];\n      let nextZero = false;\n      let nextOnes = -1;\n      if (zero) {\n        if (c === '0' || c === 'C' || c === '?') nextZero = true;\n        if (c === '1' || c === 'F' || c === '?') nextOnes = 1;\n      }\n      if (ones >= 1) {\n        if (c === '0' || c === 'F' || c === '?') nextZero = true;\n        if (c === '1' || c === 'C' || c === '?') nextOnes = Math.max(nextOnes, ones + 1);\n      }\n      zero = nextZero;\n      ones = nextOnes;\n      if (ones >= k) possible = true;\n    }\n\n    // 边界与限制：曾经达到k即永久满足题意，后续追加0也不撤销；k=1同样适用。\n    // 连续长度至多n，使用普通整数精确计算；总时间线性，状态额外空间为常数。\n    const wanted = possible ? 'Yes' : 'No';\n    if ((answer.toLowerCase() === 'yes') !== possible) return '第' + group + '组判断不符：根据指令' + (possible ? '存在' : '不存在') + '某一步末尾至少有' + k + '个连续1的选法，期望' + wanted + '，实际为' + answer + '。';\n  }\n  if (pos !== data.length) return '输入在第' + count + '组之后存在额外内容，不符合输入格式。';\n  return true;\n}"
+  }
+}
