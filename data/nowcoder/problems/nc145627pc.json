@@ -1,0 +1,33 @@
+{
+  "id": "nc145627pc",
+  "platform": "nowcoder",
+  "contestId": "145627",
+  "index": "C",
+  "title": "小红的平方数构造",
+  "titleZh": "小红的平方数构造",
+  "url": "https://ac.nowcoder.com/acm/contest/145627/C",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "## 题目描述\n\n给定两个正整数 $l,r$。请在 $[l,r]$ 内找出两个偶数 $p,q$，使得 $p\\times q+1$ 是完全平方数。若无解，请输出 $-1$。\n\n【名词解释】\\\n完全平方数：一个数如果可以表示为某个整数的平方，那么这个数就是完全平方数。前十个完全平方数是 $0,1,4,9,16,25,36,49,64,81$。\n\n## 输入格式\n\n第一行输入两个正整数 $l,r\\left(1\\leq l\\leq r\\leq10^{18}\\right)$，表示区间的左右端点。\n\n## 输出格式\n\n若无解，请输出 $-1$；否则输出两个符合要求的偶数 $p,q$。\n\n如果存在多个解决方案，您可以输出任意一个，系统会自动判定是否正确。注意，自测运行功能可能因此返回错误结果，请自行检查答案正确性。",
+  "statementZhMd": "## 题目描述\n\n给定两个正整数 $l,r$。请在 $[l,r]$ 内找出两个偶数 $p,q$，使得 $p\\times q+1$ 是完全平方数。若无解，请输出 $-1$。\n\n【名词解释】\\\n完全平方数：一个数如果可以表示为某个整数的平方，那么这个数就是完全平方数。前十个完全平方数是 $0,1,4,9,16,25,36,49,64,81$。\n\n## 输入格式\n\n第一行输入两个正整数 $l,r\\left(1\\leq l\\leq r\\leq10^{18}\\right)$，表示区间的左右端点。\n\n## 输出格式\n\n若无解，请输出 $-1$；否则输出两个符合要求的偶数 $p,q$。\n\n如果存在多个解决方案，您可以输出任意一个，系统会自动判定是否正确。注意，自测运行功能可能因此返回错误结果，请自行检查答案正确性。",
+  "samples": [
+    {
+      "input": "2 12",
+      "output": "2 12"
+    },
+    {
+      "input": "3 5",
+      "output": "-1"
+    }
+  ],
+  "language": "zh",
+  "translateModel": "官方原文",
+  "fetchedAt": "2026-12-20T13:32:54.452Z",
+  "judge": {
+    "type": "program",
+    "fingerprint": "ff268e5c25fadfb12b2fa9b2",
+    "source": "function check(input, expected, actual) {\n  // 一、解析单组输入。全部整数使用 BigInt，避免端点及乘积超出安全整数范围。\n  const it = input.trim().split(/\\s+/);\n  if (it.length !== 2 || !it.every(s => /^\\d+$/.test(s))) return '第1组：输入应包含两个正整数端点。';\n  const l = BigInt(it[0]), r = BigInt(it[1]);\n  if (l < 1n || l > r || r > 1000000000000000000n) return '第1组：输入端点不满足 1≤l≤r≤10^18。';\n\n  // 二、解析用户输出，禁止空输出、多余字段及非整数。\n  const text = actual.trim();\n  if (!text) return '第1组：输出为空，期望 -1 或两个偶数。';\n  const a = text.split(/\\s+/);\n  if (a.length !== 1 && a.length !== 2) return '第1组：期望输出 -1 或两个偶数，实际字段数量不符合要求。';\n  for (let i = 0; i < a.length; i++) {\n    if (!/^[+-]?\\d+$/.test(a[i])) return '第1组：第' + (i + 1) + '个字段不是合法整数。';\n  }\n\n  // 三、独立判断无解声明。区间内若有两个偶数，就一定含有相邻偶数 e、e+2，\n  // 且 e(e+2)+1=(e+1)^2；若仅有一个偶数，只能取 p=q，而 p²+1 严格介于相邻平方之间。\n  const firstEven = l % 2n === 0n ? l : l + 1n;\n  const exists = firstEven + 2n <= r;\n  if (a.length === 1) {\n    if (BigInt(a[0]) !== -1n) return '第1组：单字段输出只能为 -1。';\n    if (exists) return '第1组：实际输出 -1，但区间内存在两个相邻偶数，可以构造合法解。';\n    return true;\n  }\n\n  // 四、验证构造的范围和奇偶性，不依赖标准输出，也不要求所给两个偶数相邻。\n  const p = BigInt(a[0]), q = BigInt(a[1]);\n  if (p < l || p > r) return '第1组：第1个数不在要求的闭区间 [l,r] 内。';\n  if (q < l || q > r) return '第1组：第2个数不在要求的闭区间 [l,r] 内。';\n  if (p % 2n !== 0n) return '第1组：第1个数应为偶数，实际为奇数。';\n  if (q % 2n !== 0n) return '第1组：第2个数应为偶数，实际为奇数。';\n\n  // 五、用整数牛顿迭代求平方根下取整，再精确验证平方，避免浮点误差。\n  // 输入范围内乘积至多为 10^36，全程 BigInt 运算，不使用近似容差。\n  const n = p * q + 1n;\n  let x = n, y = (x + 1n) / 2n;\n  while (y < x) {\n    x = y;\n    y = (x + n / x) / 2n;\n  }\n  if (x * x !== n) return '第1组：所给两个偶数的乘积加一不是完全平方数。';\n  return true;\n}"
+  }
+}
