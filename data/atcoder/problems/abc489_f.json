@@ -1,0 +1,44 @@
+{
+  "id": "abc489_f",
+  "platform": "atcoder",
+  "contestId": "abc489",
+  "index": "F",
+  "title": "Koch Curve",
+  "titleZh": "科赫曲线",
+  "url": "https://atcoder.jp/contests/abc489/tasks/abc489_f",
+  "difficulty": null,
+  "tags": [],
+  "points": 525,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nYou are given a string $S$ consisting of `F`, `L`, and `R`, a non-negative integer $K$, and a positive integer $W$.\n\nDefine $K+1$ strings $T_0,T_1,\\ldots,T_K$ as follows.\n\n- $T _ 0={}$`F`\n- For each $i=0,1,\\ldots,K-1$, obtain $T_{i+1}$ by simultaneously replacing every occurrence of `F` in $T_i$ with $S$.\n\nLet $T$ be the first $W$ characters of $T_K$.\n\nInitially, Takahashi is at the point $(0,0)$ on the coordinate plane, facing the point $(1,0)$. He reads the characters of $T$ from left to right and performs the following action for each character.\n\n- For `F`, he moves forward by $1$ unit.\n- For `L`, he turns left by $60^\\circ$.\n- For `R`, he turns right by $60^\\circ$.\n\nBefore he starts, Takahashi may delete any number of occurrences of `F` from $T$. Find the minimum number of occurrences of `F` he must delete so that he ends up at the origin after performing all the remaining actions.\n\n## Constraints\n\n- $S$ is a string consisting of `F`, `L`, and `R`.\n- $1\\le |S|\\le 100$, where $|S|$ is the length of $S$.\n- $0\\le K\\le100$\n- $1\\le W\\le10 ^ {18}$\n- The length of $T_K$ as defined in the problem statement is at least $W$.\n- $K$ and $W$ are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$S$\\\n$K$ $W$\n\n## Output\n\nPrint the minimum number of occurrences of `F` that Takahashi must delete from $T$ to end up at the origin.",
+  "statementZhMd": "## 题目描述\n\n给定一个由 `F`、`L` 和 `R` 组成的字符串 $S$、一个非负整数 $K$ 和一个正整数 $W$。\n\n按如下方式定义 $K+1$ 个字符串 $T_0,T_1,\\ldots,T_K$。\n\n- $T _ 0={}$`F`\n- 对于每个 $i=0,1,\\ldots,K-1$，将 $T_i$ 中的所有 `F` 同时替换为 $S$，得到 $T_{i+1}$。\n\n令 $T$ 为 $T_K$ 的前 $W$ 个字符组成的字符串。\n\n最初，Takahashi 位于坐标平面上的点 $(0,0)$，面朝点 $(1,0)$。他从左到右读取 $T$ 中的字符，并根据每个字符执行以下操作。\n\n- 若为 `F`，则向前移动 $1$ 个单位。\n- 若为 `L`，则向左转 $60^\\circ$。\n- 若为 `R`，则向右转 $60^\\circ$。\n\n开始前，Takahashi 可以从 $T$ 中删除任意多个 `F`。求他至少需要删除多少个 `F`，才能在执行完所有剩余操作后回到原点。\n\n## 约束条件\n\n- $S$ 是一个由 `F`、`L` 和 `R` 组成的字符串。\n- $1\\le |S|\\le 100$，其中 $|S|$ 表示 $S$ 的长度。\n- $0\\le K\\le100$\n- $1\\le W\\le10 ^ {18}$\n- 按题目描述定义的 $T_K$ 的长度至少为 $W$。\n- $K$ 和 $W$ 均为整数。\n\n## 输入格式\n\n输入通过标准输入以如下格式给出：\n\n$S$\\\n$K$ $W$\n\n## 输出格式\n\n输出 Takahashi 为了最终回到原点，至少需要从 $T$ 中删除的 `F` 的个数。",
+  "samples": [
+    {
+      "input": "FLFRRFLF\n3 148\n",
+      "output": "34\n",
+      "note": "If Takahashi deletes no occurrences of `F` from $T$, he follows the path shown below.\n\n![image](https://img.atcoder.jp/abc489/8ce13e11620172426b57429b15e076a9.png)\n\nFor example, he can end up at the origin by deleting the occurrences of `F` corresponding to the $34$ moves shown as dashed red lines below.\n\n![image](https://img.atcoder.jp/abc489/a6d044f83188aba2cf924a4e32fb080d.png)\n\nHis path then looks like this.\n\n![image](https://img.atcoder.jp/abc489/8ceebadd542913d47b08620034c70641.png)\n\nHe cannot end up at the origin by deleting $33$ or fewer occurrences of `F`, so print `34`.",
+      "noteZh": "如果 Takahashi 不删除 $T$ 中的任何一个 `F`，他会沿着下图所示的路径移动。\n\n![image](https://img.atcoder.jp/abc489/8ce13e11620172426b57429b15e076a9.png)\n\n例如，他可以删除下图中红色虚线所示的 $34$ 次移动对应的 `F`，从而最终到达原点。\n\n![image](https://img.atcoder.jp/abc489/a6d044f83188aba2cf924a4e32fb080d.png)\n\n此时，他的路径如下图所示。\n\n![image](https://img.atcoder.jp/abc489/8ceebadd542913d47b08620034c70641.png)\n\n他无法通过删除 $33$ 个或更少的 `F` 最终到达原点，因此输出 `34`。"
+    },
+    {
+      "input": "FF\n100 10000000000\n",
+      "output": "10000000000\n",
+      "note": "He must delete all $10000000000$ occurrences of `F` from $T$.\n\nNote that the answer may not fit in a $32$-bit integer.",
+      "noteZh": "他必须删除 $T$ 中全部 $10000000000$ 个 `F`。\n\n注意，答案可能无法用 $32$ 位整数表示。"
+    },
+    {
+      "input": "FFFLLLFRFFFLFFFFFRFFFFFFFFFFLFFRRFLFFFFFFFFFRFFFFF\n74 998244353998244353\n",
+      "output": "138971\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-20T18:36:30.412Z",
+  "translatedAt": "2026-12-20T18:45:13.512Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-20T18:45:36.019Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "8d0491dceea68efbfac7fa7f"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "abc489_g",
+  "platform": "atcoder",
+  "contestId": "abc489",
+  "index": "G",
+  "title": "LCA Hash",
+  "titleZh": "LCA 哈希",
+  "url": "https://atcoder.jp/contests/abc489/tasks/abc489_g",
+  "difficulty": null,
+  "tags": [],
+  "points": 625,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 1024,
+  "statementMd": "## Problem Statement\n\nYou are given a rooted tree with $N$ vertices numbered $1$ through $N$. The root is vertex $1$, and the parent of vertex $i$ $(2 \\leq i \\leq N)$ is vertex $p_i$. Note that $p_i$ is not necessarily less than $i$. You are also given a sequence $(v_1, v_2, \\dots, v_N)$.\n\nYou obtained a sequence $u = (u_1, u_2, \\dots, u_N)$ by the following procedure.\n\n- Initialize $u$ to a sequence of $N$ zeros.\n- For $i=1,2,\\dots,N$ in this order, do the following.\n- Let $a=(a_1,a_2,\\dots,a_k)$ be the list of all descendants of vertex $i$ (including vertex $i$ itself) in increasing order of vertex number.\n  - For each $j = 1, 2, \\dots, k-1$, add $2^j \\times v_i$ to $u_{\\mathrm{LCA}(a_j, a_{j+1})}$, where $\\mathrm{LCA}(x,y)$ denotes the lowest common ancestor of vertices $x$ and $y$.\n\nFind $u_i \\bmod 998244353$ for each $i = 1, 2, \\dots, N$.\n\n## Constraints\n\n- $2 \\leq N \\leq 2 \\times 10^5$\n- $1 \\leq p_i \\leq N$\n- The given graph is a tree rooted at vertex $1$.\n- $1 \\leq v_i \\lt 998244353$\n- All input values are integers.\n\n## Input\n\nThe input is given from Standard Input in the following format:\n\n$N$\\\n$p_2$ $p_3$ $\\dots$ $p_N$\\\n$v_1$ $v_2$ $\\dots$ $v_N$\n\n## Output\n\nPrint $N$ lines. The $i$-th line should contain $u_i \\bmod 998244353$.",
+  "statementZhMd": "## 题目描述\n\n给定一棵有 $N$ 个顶点的有根树，顶点编号为 $1$ 到 $N$。根为顶点 $1$，顶点 $i$ $(2 \\leq i \\leq N)$ 的父节点为顶点 $p_i$。注意，$p_i$ 不一定小于 $i$。另外，给定一个序列 $(v_1, v_2, \\dots, v_N)$。\n\n通过以下过程得到序列 $u = (u_1, u_2, \\dots, u_N)$。\n\n- 将 $u$ 初始化为一个由 $N$ 个零组成的序列。\n- 按 $i=1,2,\\dots,N$ 的顺序执行以下操作。\n- 将顶点 $i$ 的所有后代（包括顶点 $i$ 自身）按顶点编号递增的顺序排列，记为 $a=(a_1,a_2,\\dots,a_k)$。\n  - 对于每个 $j = 1, 2, \\dots, k-1$，将 $u_{\\mathrm{LCA}(a_j, a_{j+1})}$ 增加 $2^j \\times v_i$，其中 $\\mathrm{LCA}(x,y)$ 表示顶点 $x$ 与 $y$ 的最近公共祖先。\n\n对于每个 $i = 1, 2, \\dots, N$，求 $u_i \\bmod 998244353$。\n\n## 约束条件\n\n- $2 \\leq N \\leq 2 \\times 10^5$\n- $1 \\leq p_i \\leq N$\n- 给定的图是一棵以顶点 $1$ 为根的树。\n- $1 \\leq v_i \\lt 998244353$\n- 所有输入值均为整数。\n\n## 输入格式\n\n输入通过标准输入给出，格式如下：\n\n$N$\\\n$p_2$ $p_3$ $\\dots$ $p_N$\\\n$v_1$ $v_2$ $\\dots$ $v_N$\n\n## 输出格式\n\n输出 $N$ 行。第 $i$ 行应包含 $u_i \\bmod 998244353$。",
+  "samples": [
+    {
+      "input": "4\n4 1 1\n1 2 3 4\n",
+      "output": "14\n0\n0\n8\n",
+      "note": "- For $i=1$, we have $a=(1,2,3,4)$. The lowest common ancestor of every pair of consecutive vertices in $a$ is vertex $1$, so we add $(2^1+2^2+2^3) \\times v_1 = 14$ to $u_1$.\n- For $i=2$ and $i=3$, we have $a=(2)$ and $a=(3)$, respectively, so we add nothing.\n- For $i=4$, the only child of vertex $4$ is vertex $2$, so $a=(2,4)$. Since $\\mathrm{LCA}(2,4)=4$, we add $2^1 \\times v_4 = 8$ to $u_4$.\n\nThus, the final sequence is $u=(14,0,0,8)$.",
+      "noteZh": "- 当 $i=1$ 时，有 $a=(1,2,3,4)$。$a$ 中每对相邻顶点的最近公共祖先都是顶点 $1$，因此向 $u_1$ 加上 $(2^1+2^2+2^3) \\times v_1 = 14$。\n- 当 $i=2$ 和 $i=3$ 时，分别有 $a=(2)$ 和 $a=(3)$，因此不加上任何值。\n- 当 $i=4$ 时，顶点 $4$ 唯一的子节点是顶点 $2$，因此 $a=(2,4)$。由于 $\\mathrm{LCA}(2,4)=4$，向 $u_4$ 加上 $2^1 \\times v_4 = 8$。\n\n因此，最终序列为 $u=(14,0,0,8)$。"
+    },
+    {
+      "input": "6\n1 1 1 2 1\n1 7 9 4 6 4\n",
+      "output": "62\n14\n0\n0\n0\n0\n"
+    },
+    {
+      "input": "10\n5 1 6 1 5 5 9 3 6\n207478896 668996181 769551740 881130663 806405364 855399219 945169499 2367096 607830970 365433553\n",
+      "output": "928210329\n0\n540859127\n0\n362931151\n141173549\n0\n0\n508538155\n0\n"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-20T18:36:32.101Z",
+  "translatedAt": "2026-12-20T18:45:13.499Z",
+  "translateModel": "gpt-6.1-sol",
+  "noteTranslatedAt": "2026-12-20T18:45:29.672Z",
+  "noteTranslateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "33425338c52e35b4897ab436"
+  }
+}
