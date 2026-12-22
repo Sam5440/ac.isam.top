@@ -1,0 +1,33 @@
+{
+  "id": "2303D1",
+  "platform": "codeforces",
+  "contestId": 2303,
+  "index": "D1",
+  "title": "Monkey on Trees (Easy Version)",
+  "url": "https://codeforces.com/contest/2303/problem/D1",
+  "difficulty": null,
+  "tags": [
+    "greedy"
+  ],
+  "points": 1250,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "**This is the easy version of the problem. In this version, no trees fall. In the hard version, the wind blows down exactly $k$ trees before the monkey chooses its route. You can make hacks only if both versions of the problem are solved.**\n\nThere are $n$ trees growing on a straight line. They are numbered from left to right from $1$ to $n$. The $i$-th tree is described by two positive integers $x_i$ and $h_i$ — its coordinate and its height. It is guaranteed that the coordinates are strictly increasing.\n\nA monkey starts on the top of tree $1$. From tree $i$, it can jump only to a tree $j$ to the right, i.e., $i \\lt j$.\n\nBefore jumping from tree $i$, the monkey may rest on that tree. Its *jump power* is $h_i$ without resting and $h_i+1$ after resting. The monkey can rest on each tree **at most once**, so its jump power on tree $i$ is either $h_i$ (the monkey does not rest on tree $i$) or $h_i+1$ (the monkey rests on tree $i$).\n\nThe monkey can jump from tree $i$ to tree $j$ if and only if $i \\lt j$ and $(x_j-x_i)+h_j$ is not greater than its *jump power*. After the jump, the monkey lands on top of tree $j$ and has not yet rested there.\n\n![image](https://espresso.codeforces.com/e4eb726a587e9b66401c7a378364b290240a7d3e.png)The jumps in the second test case. $+1$ is the extra jump power gained by resting.\n\nFind the minimum number of trees on which the monkey has to rest in order to reach tree $n$, or print $-1$ if it is impossible.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($2 \\le n \\le 5\\cdot 10^5$) — the number of trees.\n\nThen $n$ lines follow, the $i$-th line containing two integers $x_i$ and $h_i$ ($1 \\le x_i,h_i \\le 10^9$) — the coordinate and the height of the $i$-th tree. It is guaranteed that $x_1 \\lt x_2 \\lt \\cdots \\lt x_n$.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $5\\cdot 10^5$.\n\n## Output\n\nFor each test case, print a single integer — the minimum number of trees on which the monkey has to rest, or $-1$ if it cannot reach tree $n$.\n\n## Note\n\nIn the first test case, the monkey can jump directly from tree $1$ to tree $2$ without resting.\n\nIn the second test case, the monkey can jump from tree $1$ to tree $2$ after resting on tree $1$, and then from tree $2$ to tree $3$ after resting on tree $2$.\n\nIn the third test case, jumping from tree $1$ to tree $2$ requires a jump power of at least $4$. The monkey can rest on tree $1$ at most once, so its jump power is at most $3$, and the answer is $-1$.",
+  "samples": [
+    {
+      "input": "7\n2\n1 10\n2 1\n3\n1 2\n3 1\n4 1\n2\n1 2\n3 2\n3\n1 5\n2 1\n4 1\n4\n1 5\n3 1\n5 2\n7 1\n5\n1 8\n2 2\n4 7\n5 2\n8 3\n5\n1 4\n2 5\n3 3\n4 3\n5 1\n",
+      "output": "0\n2\n-1\n0\n2\n-1\n1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T22:10:18.978Z",
+  "titleZh": "树上的猴子（简单版）",
+  "statementZhMd": "**这是本题的简单版。在此版本中，没有树会倒下。在困难版中，风会在猴子选择路线之前恰好吹倒 $k$ 棵树。只有两个版本都通过后，你才能进行 hack。**\n\n一条直线上生长着 $n$ 棵树，从左到右依次编号为 $1$ 到 $n$。第 $i$ 棵树由两个正整数 $x_i$ 和 $h_i$ 描述，分别表示它的坐标和高度。保证这些坐标严格递增。\n\n一只猴子最初位于第 $1$ 棵树的树顶。从第 $i$ 棵树出发，它只能跳到右侧的某棵树 $j$，即 $i \\lt j$。\n\n在从第 $i$ 棵树起跳之前，猴子可以在这棵树上休息。不休息时，它的*跳跃能力*为 $h_i$；休息后，它的跳跃能力为 $h_i+1$。猴子在每棵树上**至多休息一次**，因此它在第 $i$ 棵树上的跳跃能力只能是 $h_i$（不在第 $i$ 棵树上休息）或 $h_i+1$（在第 $i$ 棵树上休息）。\n\n猴子能够从第 $i$ 棵树跳到第 $j$ 棵树，当且仅当 $i \\lt j$ 且 $(x_j-x_i)+h_j$ 不大于它的*跳跃能力*。跳跃后，猴子落在第 $j$ 棵树的树顶，此时它尚未在这棵树上休息。\n\n![image](https://espresso.codeforces.com/e4eb726a587e9b66401c7a378364b290240a7d3e.png)第二个测试用例中的跳跃过程。$+1$ 表示休息后获得的额外跳跃能力。\n\n求猴子到达第 $n$ 棵树所需休息的最少树木数量；如果无法到达，则输出 $-1$。\n\n## 输入格式\n\n每个输入包含多组测试用例。第一行包含测试用例的数量 $t$（$1 \\le t \\le 10^4$）。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含一个整数 $n$（$2 \\le n \\le 5\\cdot 10^5$），表示树的数量。\n\n接下来有 $n$ 行，第 $i$ 行包含两个整数 $x_i$ 和 $h_i$（$1 \\le x_i,h_i \\le 10^9$），分别表示第 $i$ 棵树的坐标和高度。保证 $x_1 \\lt x_2 \\lt \\cdots \\lt x_n$。\n\n保证所有测试用例的 $n$ 之和不超过 $5\\cdot 10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出一个整数，表示猴子所需休息的最少树木数量；如果它无法到达第 $n$ 棵树，则输出 $-1$。\n\n## 说明\n\n在第一个测试用例中，猴子无需休息，就能直接从第 $1$ 棵树跳到第 $2$ 棵树。\n\n在第二个测试用例中，猴子可以先在第 $1$ 棵树上休息，然后跳到第 $2$ 棵树；再在第 $2$ 棵树上休息，然后跳到第 $3$ 棵树。\n\n在第三个测试用例中，从第 $1$ 棵树跳到第 $2$ 棵树至少需要 $4$ 的跳跃能力。猴子在第 $1$ 棵树上至多休息一次，因此它的跳跃能力最多为 $3$，答案为 $-1$。",
+  "translatedAt": "2026-12-22T22:12:58.789Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "4893b531f04f8672e42790b5"
+  }
+}

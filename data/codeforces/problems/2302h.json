@@ -1,0 +1,32 @@
+{
+  "id": "2302H",
+  "platform": "codeforces",
+  "contestId": 2302,
+  "index": "H",
+  "title": "Scales Game",
+  "url": "https://codeforces.com/contest/2302/problem/H",
+  "difficulty": null,
+  "tags": [
+    "data structures",
+    "dp",
+    "games",
+    "greedy"
+  ],
+  "points": 3500,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "Alice and Bob have a balance scale and $n$ weights arranged in a row. The mass of the $i$-th weight is $a_i$. Alice owns the left pan, and Bob owns the right pan. Initially, both pans are empty.\n\nBefore the game starts, Alice chooses an integer $k$ ($1 \\le k \\le n$) and puts the first $k$ weights of the row on Bob's pan. These weights are removed from the row. Alice wants to give Bob as much initial mass as possible while still being able to win.\n\nThen the players take turns, with Alice moving first. On each turn, the current player takes either the first or the last weight of the remaining row and puts it on their own pan. A move is allowed only if, after the move, the total mass on that player's pan is **strictly greater** than the total mass on the other pan. Weights placed on the pans cannot be removed or moved.\n\nA player who has no allowed move loses. In particular, a player loses if the row is empty at the start of their turn.\n\nFind the maximum possible total mass $a_1+a_2+\\cdots+a_k$ of the weights Alice can initially put on Bob's pan such that she can guarantee a win, regardless of Bob's moves. If no choice of $k$ allows her to guarantee a win, output $0$.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains one integer $n$ ($1 \\le n \\le 5 \\cdot 10^5$) — the number of weights.\n\nThe second line contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($1 \\le a_i \\le 10^9$) — their masses in the order in which they appear in the row.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $5 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output one integer — the maximum total mass Alice can initially put on Bob's pan while guaranteeing a win, or $0$ if there is no such choice.\n\n## Note\n\nIn the first test case, Alice must put the only weight on Bob's pan. The row becomes empty, so she loses immediately.\n\nIn the second test case, if Alice chooses $k=1$, her only possible placement would make the masses equal. Such a move is not allowed. Choosing $k=2$ also makes her lose immediately.\n\nIn the fourth test case, Alice can choose $k=2$, giving Bob mass $1+2=3$. She then takes the weight of mass $10$. Bob cannot make his pan heavier using the remaining weight of mass $3$. If Alice chooses $k=3$, her remaining weight of mass $3$ cannot outweigh Bob's mass $13$; choosing $k=4$ leaves the row empty. Thus, the answer is $3$.\n\nIn the fifth test case, Alice can choose $k=1$, giving Bob mass $1$. The weights of masses $2$, $3$, $6$, and $4$ remain in the row. Alice takes the weight of mass $2$, and then Bob has two options:\n\n- Bob takes the weight of mass $3$ and gets $1+3=4$. Alice takes the weight of mass $6$ and gets $2+6=8$. The remaining weight of mass $4$ would only make the masses equal, so Bob has no allowed move.\n- Bob takes the weight of mass $4$ and gets $1+4=5$. Alice takes the weight of mass $6$ and gets $2+6=8$. The remaining weight of mass $3$ would also only make the masses equal, so Bob has no allowed move.\n\nIf Alice chooses $k=2$, Bob's mass is $3$. Alice cannot take the weight of mass $3$ because the masses would become equal, so she has to take the weight of mass $4$. Bob takes the weight of mass $6$ and gets $3+6=9$, while the remaining weight would give Alice only $4+3=7$. If $k=3$, Bob's mass is $6$, and neither of the remaining weights of masses $6$ and $4$ outweighs it. If $k=4$, the remaining weight of mass $4$ cannot outweigh Bob's mass $12$, and choosing $k=5$ leaves the row empty. Thus, the answer is $1$.",
+  "samples": [
+    {
+      "input": "6\n1\n7\n2\n2 2\n2\n2 5\n4\n1 2 10 3\n5\n1 2 3 6 4\n3\n2 3 10\n",
+      "output": "0\n0\n2\n3\n1\n5\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T22:10:26.338Z",
+  "titleZh": "天平游戏",
+  "statementZhMd": "Alice 和 Bob 有一架天平，以及排成一行的 $n$ 个砝码。第 $i$ 个砝码的质量为 $a_i$。Alice 使用左盘，Bob 使用右盘。最初，两个托盘都是空的。\n\n游戏开始前，Alice 选择一个整数 $k$（$1 \\le k \\le n$），并将这一行中的前 $k$ 个砝码放到 Bob 的托盘上。这些砝码会从这一行中移除。Alice 希望在仍能获胜的前提下，让 Bob 获得尽可能大的初始质量。\n\n随后，双方轮流行动，Alice 先手。每个回合，当前玩家从剩余砝码中取走最左端或最右端的一个砝码，放到自己的托盘上。只有当操作后该玩家托盘上的总质量**严格大于**另一托盘上的总质量时，这次操作才是合法的。放到托盘上的砝码不能被取下或移动。\n\n无法进行合法操作的玩家输掉游戏。特别地，如果某位玩家的回合开始时，这一行已经为空，则该玩家输掉游戏。\n\n求 Alice 最初可以放到 Bob 托盘上的砝码总质量 $a_1+a_2+\\cdots+a_k$ 的最大值，使得无论 Bob 如何行动，她都能保证获胜。如果不存在任何一个 $k$ 能让她保证获胜，输出 $0$。\n\n## 输入格式\n\n每组输入包含多个测试用例。第一行包含测试用例的数量 $t$（$1 \\le t \\le 10^4$）。接下来是各个测试用例的描述。\n\n每个测试用例的第一行包含一个整数 $n$（$1 \\le n \\le 5 \\cdot 10^5$）——砝码的数量。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\ldots,a_n$（$1 \\le a_i \\le 10^9$）——按这一行中的排列顺序给出的各个砝码的质量。\n\n保证所有测试用例的 $n$ 之和不超过 $5 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一个整数——Alice 在保证获胜的前提下，最初可以放到 Bob 托盘上的最大总质量；如果不存在这样的选择，则输出 $0$。\n\n## 说明\n\n在第一个测试用例中，Alice 必须将唯一的砝码放到 Bob 的托盘上。此时这一行变为空，因此她立即输掉游戏。\n\n在第二个测试用例中，如果 Alice 选择 $k=1$，她唯一可能的放置操作会使两个托盘上的质量相等。这种操作是不合法的。选择 $k=2$ 也会让她立即输掉游戏。\n\n在第四个测试用例中，Alice 可以选择 $k=2$，使 Bob 获得质量 $1+2=3$。随后，她取走质量为 $10$ 的砝码。Bob 无法利用剩余的、质量为 $3$ 的砝码让自己的托盘更重。如果 Alice 选择 $k=3$，剩余的、质量为 $3$ 的砝码无法超过 Bob 的质量 $13$；选择 $k=4$ 则会使这一行变为空。因此，答案为 $3$。\n\n在第五个测试用例中，Alice 可以选择 $k=1$，使 Bob 获得质量 $1$。这一行中剩下质量分别为 $2$、$3$、$6$ 和 $4$ 的砝码。Alice 取走质量为 $2$ 的砝码，随后 Bob 有两种选择：\n\n- Bob 取走质量为 $3$ 的砝码，总质量变为 $1+3=4$。Alice 取走质量为 $6$ 的砝码，总质量变为 $2+6=8$。剩余的、质量为 $4$ 的砝码只会使两个托盘上的质量相等，因此 Bob 没有合法操作。\n- Bob 取走质量为 $4$ 的砝码，总质量变为 $1+4=5$。Alice 取走质量为 $6$ 的砝码，总质量变为 $2+6=8$。剩余的、质量为 $3$ 的砝码同样只会使两个托盘上的质量相等，因此 Bob 没有合法操作。\n\n如果 Alice 选择 $k=2$，Bob 的总质量为 $3$。Alice 不能取走质量为 $3$ 的砝码，因为这会使两个托盘上的质量相等，所以她只能取走质量为 $4$ 的砝码。Bob 取走质量为 $6$ 的砝码，总质量变为 $3+6=9$，而剩下的砝码只能让 Alice 的总质量达到 $4+3=7$。如果 $k=3$，Bob 的总质量为 $6$，剩余的两个砝码质量分别为 $6$ 和 $4$，都无法超过它。如果 $k=4$，剩余的、质量为 $4$ 的砝码无法超过 Bob 的质量 $12$；选择 $k=5$ 则会使这一行变为空。因此，答案为 $1$。",
+  "translatedAt": "2026-12-22T22:15:29.693Z",
+  "translateModel": "gpt-6.1-sol"
+}

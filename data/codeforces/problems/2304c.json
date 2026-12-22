@@ -1,0 +1,35 @@
+{
+  "id": "2304C",
+  "platform": "codeforces",
+  "contestId": 2304,
+  "index": "C",
+  "title": "Minimum Difference",
+  "url": "https://codeforces.com/contest/2304/problem/C",
+  "difficulty": null,
+  "tags": [
+    "constructive algorithms",
+    "math"
+  ],
+  "points": 1000,
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "You are given two integers $n$ and $s$.\n\nConstruct $n$ pairwise distinct positive integers whose sum is $s$, such that the difference between the maximum and the minimum is as small as possible, or determine that this is impossible.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 1000$). The description of the test cases follows.\n\nThe only line of each test case contains two integers $n$ and $s$ ($1\\le n\\le 100$, $1\\le s\\le 10^9$) — the number of integers to construct and their required sum.\n\nThere is no additional restriction on the sum of $n$ over all test cases.\n\n## Output\n\nFor each test case, print $-1$ if no such set of positive integers exists.\n\nOtherwise, print $n$ pairwise distinct positive integers $a_1,a_2,\\ldots,a_n$ whose sum is $s$ and for which the difference between the maximum and the minimum is as small as possible. The integers may be printed in any order.\n\nIf there are several optimal answers, you may print any of them.\n\n## Note\n\nIn the first test case, the only integer is $7$, so the difference is $0$.\n\nIn the second test case, there are three distinct integers, so the difference between the maximum and the minimum is at least $2$. The integers $1$, $2$, and $3$ reach this exact value.\n\nIn the third test case, the sum is $4+1+5+2=12$, and the difference between the maximum and the minimum is $5-1=4$.\n\nIn the fourth test case, even the four smallest distinct positive integers have sum $1+2+3+4=10$, which exceeds $9$, so the answer is $-1$.",
+  "samples": [
+    {
+      "input": "7\n1 7\n3 6\n4 12\n4 9\n2 4\n5 20\n1 1\n",
+      "output": "7\n1 2 3\n4 1 5 2\n-1\n1 3\n2 3 4 5 6\n1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T22:10:11.598Z",
+  "titleZh": "最小差值",
+  "statementZhMd": "给定两个整数 $n$ 和 $s$。\n\n构造 $n$ 个两两不同的正整数，使它们的和为 $s$，且最大值与最小值之差尽可能小；或者判断无法构造。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例数 $t$（$1 \\le t \\le 1000$）。接下来是各组测试用例的描述。\n\n每组测试用例仅包含一行，其中有两个整数 $n$ 和 $s$（$1\\le n\\le 100$，$1\\le s\\le 10^9$）——分别表示要构造的整数个数及它们的目标和。\n\n所有测试用例的 $n$ 之和没有额外限制。\n\n## 输出格式\n\n对于每组测试用例，如果不存在满足条件的正整数集合，输出 $-1$。\n\n否则，输出 $n$ 个两两不同的正整数 $a_1,a_2,\\ldots,a_n$，使它们的和为 $s$，且最大值与最小值之差尽可能小。这些整数可以按任意顺序输出。\n\n如果存在多个最优答案，可以输出其中任意一个。\n\n## 说明\n\n在第一组测试用例中，唯一的整数是 $7$，因此差值为 $0$。\n\n在第二组测试用例中，有三个不同的整数，因此最大值与最小值之差至少为 $2$。整数 $1$、$2$ 和 $3$ 恰好达到了这一差值。\n\n在第三组测试用例中，和为 $4+1+5+2=12$，最大值与最小值之差为 $5-1=4$。\n\n在第四组测试用例中，即使是最小的四个不同正整数，它们的和也为 $1+2+3+4=10$，超过了 $9$，因此答案为 $-1$。",
+  "translatedAt": "2026-12-22T22:12:21.860Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "4cb826b028ada62e667ea9ab",
+    "source": "function check(input, expected, actual) {\n  // 一、解析输入：按空白切分，读取测试组数以及每组的 n、s；标准输出不参与构造答案判定。\n  const split = x => x.trim() === '' ? [] : x.trim().split(/\\s+/);\n  const ins = split(input);\n  let ip = 0;\n  function readInput() {\n    if (ip >= ins.length) return null;\n    const token = ins[ip++];\n    if (!/^\\d+$/.test(token)) return null;\n    const value = Number(token);\n    return Number.isSafeInteger(value) ? value : null;\n  }\n  const t = readInput();\n  if (t === null || t < 1 || t > 1000) return '输入第1项无效：测试组数应为1至1000的整数';\n  const cases = [];\n  for (let g = 1; g <= t; g++) {\n    const n = readInput(), s = readInput();\n    if (n === null || s === null || n < 1 || n > 100 || s < 1 || s > 1000000000) {\n      return '输入第' + g + '组无效：期望1≤n≤100且1≤s≤10^9的整数';\n    }\n    cases.push([n, s]);\n  }\n  if (ip !== ins.length) return '输入末尾存在额外内容：期望恰好给出所有测试组';\n\n  // 二、最优性原理：最小可行和为 B=n(n+1)/2。和不足 B 时无解。\n  // n个不同整数的极差至少为n-1；达到此界时只能是连续整数，其和与B模n同余。\n  // 若余数r不为零，从起点为1+floor((s-B)/n)的连续序列中，将最大的r项各加1，\n  // 即可得到极差n的合法解。因此最优极差为余数零时n-1，否则n；n=1时自然为0。\n  const out = split(actual);\n  let p = 0;\n  for (let g = 1; g <= t; g++) {\n    const [n, s] = cases[g - 1];\n    const base = n * (n + 1) / 2;\n    if (s < base) {\n      if (p >= out.length) return '第' + g + '组缺少输出：最小可能和为' + base + '，超过s=' + s + '，应输出-1';\n      const token = out[p++];\n      if (!/^[+-]?\\d+$/.test(token) || Number(token) !== -1) {\n        return '第' + g + '组无解：最小可能和为' + base + '，超过s=' + s + '，实际未输出-1';\n      }\n      continue;\n    }\n\n    // 三、逐项验证构造：只接受十进制整数，要求正数、不超过s、两两不同且总和恰为s。\n    // 所有合法数不超过10^9，总和不超过10^11，均处于JavaScript安全整数范围内。\n    const seen = new Set();\n    let sum = 0, lo = Infinity, hi = -Infinity;\n    for (let j = 1; j <= n; j++) {\n      if (p >= out.length) return '第' + g + '组第' + j + '个整数缺失：期望本组输出' + n + '个正整数';\n      const token = out[p++];\n      if (!/^[+-]?\\d+$/.test(token)) return '第' + g + '组第' + j + '项格式无效：期望十进制整数，实际为非整数标记';\n      const value = Number(token);\n      if (!Number.isSafeInteger(value)) return '第' + g + '组第' + j + '项超出范围：期望1至' + s + '的整数，实际不是有限安全整数';\n      if (value === -1) return '第' + g + '组存在可行解：期望' + n + '个正整数，实际第' + j + '项为-1';\n      if (value < 1 || value > s) return '第' + g + '组第' + j + '项越界：期望1至' + s + '，实际为' + value;\n      if (seen.has(value)) return '第' + g + '组第' + j + '项重复：要求两两不同，实际再次出现' + value;\n      seen.add(value);\n      sum += value;\n      lo = Math.min(lo, value);\n      hi = Math.max(hi, value);\n    }\n    if (sum !== s) return '第' + g + '组总和不符：期望' + s + '，实际为' + sum;\n    const best = (s - base) % n === 0 ? n - 1 : n;\n    if (hi - lo !== best) return '第' + g + '组极差不是最小值：期望' + best + '，实际为' + (hi - lo);\n  }\n\n  // 四、边界及完整性：忽略纯空白差异，但不允许所有测试组结束后还有额外标记。\n  if (p !== out.length) return '全部' + t + '组之后存在额外输出：期望输出结束，实际仍有' + (out.length - p) + '个标记';\n  return true;\n}"
+  }
+}

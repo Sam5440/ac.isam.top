@@ -1,0 +1,31 @@
+{
+  "id": "2302C",
+  "platform": "codeforces",
+  "contestId": 2302,
+  "index": "C",
+  "title": "Respected Bosses",
+  "url": "https://codeforces.com/contest/2302/problem/C",
+  "difficulty": null,
+  "tags": [
+    "constructive algorithms",
+    "dfs and similar",
+    "trees"
+  ],
+  "points": 1750,
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "A company has $n$ employees numbered from $1$ to $n$. Their working relationships form an undirected tree$^{\\text{∗}}$. Each employee must be assigned a rank. Let $a_i$ be the rank of employee $i$. Each integer from $1$ to $n$ must be used exactly once.\n\nWhen employee $r$ is appointed as the director, the tree is rooted at $r$. The *subordinates* of employee $v$ are all other employees in the subtree of vertex $v$.\n\nAn employee is *respected* if their rank is greater than the rank of each of their subordinates. An employee with no subordinates is always respected. The same rule applies to the director.\n\nYou are given $n$ integers $c_1,c_2,\\ldots,c_n$. If employee $r$ is appointed as the director, there must be exactly $c_r$ respected employees in the company.\n\nFind a permutation of ranks $a_1,a_2,\\ldots,a_n$ that satisfies all $n$ requirements **simultaneously**, or determine that it is impossible.\n\n$^{\\text{∗}}$A tree is a connected graph without cycles.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains a single integer $n$ ($1 \\le n \\le 2\\cdot 10^5$) — the number of employees.\n\nThe second line contains $n$ integers $c_1,c_2,\\ldots,c_n$ ($1 \\le c_i \\le n$) — the required number of respected employees for each possible director.\n\nEach of the next $n-1$ lines contains two integers $u_i$ and $v_i$ ($1 \\le u_i,v_i \\le n$, $u_i \\ne v_i$), describing an undirected edge between employees $u_i$ and $v_i$. It is guaranteed that these edges form a tree.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2\\cdot 10^5$.\n\n## Output\n\nFor each test case, print one line.\n\nIf no suitable permutation exists, print $-1$.\n\nOtherwise, print $n$ distinct integers $a_1,a_2,\\ldots,a_n$ from $1$ to $n$ — the ranks of the employees in order of their indices. If there are multiple suitable permutations, print any of them.\n\n## Note\n\nIn the first test case, assign the ranks $[2,3,1]$ to the employees.\n\n![image](https://espresso.codeforces.com/45ec624b2d55030cca49c229f2d9969c3871e499.png)Each circle shows an employee's number, with their rank to the right. Respected employees are shown in green.\n\n- If employee $1$ is the director, employees $2$ and $3$ are respected.\n- If employee $2$ is the director, they are respected because their rank is greater than the ranks of both of their subordinates. Employees $1$ and $3$ are also respected because they have no subordinates.\n- If employee $3$ is the director, employees $1$ and $2$ are respected.\n\nIn the second test case, if the employee with the lower rank is appointed as the director, only their subordinate is respected. Therefore, it is impossible for both employees to be respected for both choices of director.",
+  "samples": [
+    {
+      "input": "6\n3\n2 3 2\n1 2\n2 3\n2\n2 2\n1 2\n5\n3 4 3 4 3\n1 2\n2 3\n2 4\n4 5\n1\n1\n4\n2 2 2 1\n4 3\n2 1\n2 3\n3\n2 1 1\n1 2\n1 3\n",
+      "output": "2 3 1\n-1\n4 5 3 1 2\n1\n4 1 2 3\n-1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T22:10:26.337Z",
+  "titleZh": "受尊敬的上司",
+  "statementZhMd": "一家公司有 $n$ 名员工，编号从 $1$ 到 $n$。他们之间的工作关系构成一棵无向树$^{\\text{∗}}$。需要为每名员工分配一个等级。设 $a_i$ 为员工 $i$ 的等级。从 $1$ 到 $n$ 的每个整数都必须恰好使用一次。\n\n当员工 $r$ 被任命为主管时，将这棵树以 $r$ 为根。员工 $v$ 的*下属*是顶点 $v$ 的子树中除其自身以外的所有员工。\n\n如果一名员工的等级高于其每一名下属的等级，那么这名员工就是*受尊敬的*。没有下属的员工总是受尊敬的。主管也适用同样的规则。\n\n给定 $n$ 个整数 $c_1,c_2,\\ldots,c_n$。如果员工 $r$ 被任命为主管，公司中必须恰好有 $c_r$ 名受尊敬的员工。\n\n请找出一个等级排列 $a_1,a_2,\\ldots,a_n$，使其**同时**满足全部 $n$ 项要求，或判断不存在这样的排列。\n\n$^{\\text{∗}}$树是一个不含环的连通图。\n\n## 输入格式\n\n每个测试包含多组测试用例。第一行包含测试用例的数量 $t$（$1 \\le t \\le 10^4$）。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含一个整数 $n$（$1 \\le n \\le 2\\cdot 10^5$）——员工的数量。\n\n第二行包含 $n$ 个整数 $c_1,c_2,\\ldots,c_n$（$1 \\le c_i \\le n$）——每名员工担任主管时，要求的受尊敬员工数量。\n\n接下来的 $n-1$ 行，每行包含两个整数 $u_i$ 和 $v_i$（$1 \\le u_i,v_i \\le n$，$u_i \\ne v_i$），表示员工 $u_i$ 和 $v_i$ 之间有一条无向边。保证这些边构成一棵树。\n\n保证所有测试用例的 $n$ 之和不超过 $2\\cdot 10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出一行。\n\n如果不存在满足要求的排列，输出 $-1$。\n\n否则，输出 $n$ 个互不相同的、从 $1$ 到 $n$ 的整数 $a_1,a_2,\\ldots,a_n$——按员工编号顺序给出各员工的等级。如果有多个满足要求的排列，输出任意一个即可。\n\n## 说明\n\n在第一组测试用例中，为员工分配的等级为 $[2,3,1]$。\n\n![image](https://espresso.codeforces.com/45ec624b2d55030cca49c229f2d9969c3871e499.png)每个圆圈内标有员工的编号，右侧标有其等级。受尊敬的员工用绿色表示。\n\n- 如果员工 $1$ 担任主管，那么员工 $2$ 和 $3$ 是受尊敬的。\n- 如果员工 $2$ 担任主管，那么该员工是受尊敬的，因为其等级高于两名下属的等级。员工 $1$ 和 $3$ 也都是受尊敬的，因为他们没有下属。\n- 如果员工 $3$ 担任主管，那么员工 $1$ 和 $2$ 是受尊敬的。\n\n在第二组测试用例中，如果等级较低的员工被任命为主管，那么只有其下属是受尊敬的。因此，不可能在两种主管人选下，两名员工都受尊敬。",
+  "translatedAt": "2026-12-22T22:14:34.802Z",
+  "translateModel": "gpt-6.1-sol"
+}
