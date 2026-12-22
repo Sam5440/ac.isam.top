@@ -1,0 +1,34 @@
+{
+  "id": "2299J",
+  "platform": "codeforces",
+  "contestId": 2299,
+  "index": "J",
+  "title": "Ranking LLMs",
+  "url": "https://codeforces.com/contest/2299/problem/J",
+  "difficulty": null,
+  "tags": [
+    "binary search",
+    "brute force",
+    "sortings"
+  ],
+  "timeLimitMs": 5000,
+  "memoryLimitMb": 512,
+  "statementMd": "![image](https://espresso.codeforces.com/aeae42b49c2d7546db96c97a42143da99dafe0d7.png)\n\nThe space of large language models (LLMs) is incredibly competitive. Several benchmarks and rankings exist, and they are rarely consistent with each other.\n\nInstead of assigning a hard score to each model, a popular aggregator assigns each model a score interval. For instance, an interval of the form $[1450\\pm 3]$ indicates that the model could have any integer score between $1450-3$ and $1450+3$, both included. The center of the interval is the score estimate, and half the width of the interval is the score error.\n\nGiven a list of models, with a score interval for each, one wonders what the ranking of each model in the list is. The ranking of a model is one more than the number of models with a strictly higher score. But given the uncertainty in the scoring system, we ask only for the ranking interval: the minimum and the maximum ranking each model could have, each taken over all possible choices of scores.\n\n## Input\n\nThe input consists of:\n\n- One line with an integer $t$ ($1 \\le t \\le 3 \\cdot 10^5$), the number of test cases.\n- For each test case, the input consists of:\n- One line with an integer $n$ ($1 \\le n \\le 3 \\cdot 10^5$), the number of models in the list.\n  - $n$ lines, each containing a string $s_i$ and two integers $r_i$ and $e_i$ ($1 \\le |s_i| \\le 50$, $0 \\le e_i \\le r_i$, $r_i + e_i \\le 10^9$). These correspond to the name of the $i$th model, its score estimate, and its score error.\n\nEach name $s_i$ consists only of uppercase and lowercase English letters, digits, underscores (`_`), hyphens (`-`) and dots (`.`). Names are case-sensitive, and within a test case no two models have the same name.\n\nThe sum of $n$ over all test cases is at most $3 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output $n$ lines, one per model. Each line contains the name of the model, its minimum (best) possible ranking, and its maximum (worst) possible ranking.\n\nWithin each test case, the models must be listed in lexicographical order of their names, comparing characters by their ASCII codes (so, for instance, all uppercase letters come before all lowercase letters).\n\n## Note\n\nIn the first test case, `Le_Gros_Chaton` is so far ahead that its ranking is $1$ no matter what.\n\n`Pico_Banana` can score anywhere in $[1452, 1468]$. At least three models (`Le_Gros_Chaton`, `Geppetto_Galaxy_Brain` and `Clod_Rhyme`) always score strictly more than $1468$, so its ranking is at least $4$. No other model can score strictly more than $1452$: `Qwhy_Flash_Next` can reach $1452$, but a tie does not count as strictly better. So its ranking is exactly $4$.\n\n`Libra_Xenon` and `Memotron` have identical score intervals. Both always score below the six models above them and above `Stochastic_Parrot`, and either one may or may not score strictly more than the other, so each one's ranking can be $7$ or $8$.\n\nIn the second test case, both models have exactly the same score, so both share ranking $1$.\n\nImage credits: Trophy photo from the SWERC 2024 homepage.",
+  "samples": [
+    {
+      "input": "2\n9\nStochastic_Parrot 100 100\nGeppetto_Galaxy_Brain 1480 10\nClod_Rhyme 1475 4\nLibra_Xenon 1300 20\nMemotron 1300 20\nPico_Banana 1460 8\nQwhy_Flash_Next 1440 12\nLe_Gros_Chaton 9001 1\nShallowSeek_Pro 1440 3\n2\nShallowSeek_Pro 1000 0\nStochastic_Parrot 1000 0\n",
+      "output": "Clod_Rhyme 2 3\nGeppetto_Galaxy_Brain 2 3\nLe_Gros_Chaton 1 1\nLibra_Xenon 7 8\nMemotron 7 8\nPico_Banana 4 4\nQwhy_Flash_Next 4 6\nShallowSeek_Pro 5 6\nStochastic_Parrot 9 9\nShallowSeek_Pro 1 1\nStochastic_Parrot 1 1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T01:36:57.478Z",
+  "titleZh": "大语言模型排名",
+  "statementZhMd": "![image](https://espresso.codeforces.com/aeae42b49c2d7546db96c97a42143da99dafe0d7.png)\n\n大语言模型（LLM）领域的竞争异常激烈。目前已有多种基准测试和排名，但它们的结果往往并不一致。\n\n一个颇受欢迎的汇总平台并不为每个模型给出一个确定的分数，而是给出一个分数区间。例如，形如 $[1450\\pm 3]$ 的区间表示，该模型的分数可以是 $1450-3$ 到 $1450+3$ 之间的任意整数，包含两端。区间的中心是分数估计值，区间宽度的一半是分数误差。\n\n给定一份模型列表，以及每个模型的分数区间，我们想知道列表中每个模型的排名。一个模型的排名等于分数严格高于它的模型数量加一。不过，考虑到评分系统中的不确定性，我们只要求求出排名区间：即在所有可能的分数选择方案中，每个模型可能取得的最小排名和最大排名。\n\n## 输入格式\n\n输入包含：\n\n- 一行，包含一个整数 $t$（$1 \\le t \\le 3 \\cdot 10^5$），表示测试用例的数量。\n- 对于每个测试用例，输入包含：\n- 一行，包含一个整数 $n$（$1 \\le n \\le 3 \\cdot 10^5$），表示列表中的模型数量。\n  - $n$ 行，每行包含一个字符串 $s_i$ 和两个整数 $r_i$、$e_i$（$1 \\le |s_i| \\le 50$，$0 \\le e_i \\le r_i$，$r_i + e_i \\le 10^9$）。它们分别表示第 $i$ 个模型的名称、分数估计值和分数误差。\n\n每个名称 $s_i$ 仅由大小写英文字母、数字、下划线（`_`）、连字符（`-`）和点号（`.`）组成。名称区分大小写，且同一个测试用例中不会有两个模型的名称相同。\n\n所有测试用例的 $n$ 之和不超过 $3 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出 $n$ 行，每个模型一行。每行包含该模型的名称、它可能取得的最小（最好）排名，以及它可能取得的最大（最差）排名。\n\n在每个测试用例中，必须按模型名称的字典序输出，字符按其 ASCII 码进行比较（因此，例如，所有大写字母都排在所有小写字母之前）。\n\n## 说明\n\n在第一个测试用例中，`Le_Gros_Chaton` 遥遥领先，因此无论如何，它的排名都是 $1$。\n\n`Pico_Banana` 的分数可以是 $[1452, 1468]$ 中的任意整数。至少有三个模型（`Le_Gros_Chaton`、`Geppetto_Galaxy_Brain` 和 `Clod_Rhyme`）的分数始终严格高于 $1468$，因此它的排名至少为 $4$。除此之外，没有其他模型的分数能够严格高于 $1452$：`Qwhy_Flash_Next` 的分数可以达到 $1452$，但平分并不算严格更高。因此，它的排名恰好为 $4$。\n\n`Libra_Xenon` 和 `Memotron` 的分数区间完全相同。两者的分数始终低于排在它们前面的六个模型，且高于 `Stochastic_Parrot`；而两者中的任意一个，其分数都可能严格高于另一个，也可能不严格高于另一个，因此它们各自的排名都可能是 $7$ 或 $8$。\n\n在第二个测试用例中，两个模型的分数完全相同，因此它们并列排名 $1$。\n\n图片来源：奖杯照片来自 SWERC 2024 主页。",
+  "translatedAt": "2026-12-22T01:39:34.764Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "ab8d5e7b4403fc15240ef58e"
+  }
+}

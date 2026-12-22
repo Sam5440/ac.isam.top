@@ -1,0 +1,33 @@
+{
+  "id": "2299C",
+  "platform": "codeforces",
+  "contestId": 2299,
+  "index": "C",
+  "title": "Railway Modernization",
+  "url": "https://codeforces.com/contest/2299/problem/C",
+  "difficulty": null,
+  "tags": [
+    "dp",
+    "graphs"
+  ],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/cd1b52043414b8c28147933affb171ada981d9d7.png)\n\nSWERC (South-Western European Railway Company) has been bringing us together for $32$ years! However, while taking your train to reach the contest site this year, you noticed some inefficiencies in the railway network and decided it was time for an upgrade.\n\nThe railway network is represented by a tree with $n$ vertices, where vertices represent cities and edges represent railway lines. The cities are numbered from $1$ to $n$. Initially, every railway line has grade $0$.\n\nYou may perform the following upgrade operation any number of times, including zero:\n\n1. Choose three distinct cities $u$, $v$, and $w$ such that the railway lines connecting $u$ to $v$ and $v$ to $w$ both exist and have the same grade $k$.\n2. Remove these two railway lines and replace them with a railway line connecting $u$ to $w$ of grade $k+1$.\n\nNote that after every upgrade, the railway network remains a forest.\n\nFind the largest grade that any railway line can attain. Among all ways to attain this grade, find the maximum number of railway lines that can have this grade at the same time.\n\n## Input\n\nThe input consists of:\n\n- One line with an integer $t$ ($1 \\le t \\le 10\\,000$), the number of test cases.\n- For each test case, the input consists of:\n- One line with an integer $n$ ($2 \\le n \\le 10^5$), the number of cities in the railway network.\n  - $n-1$ lines, each with two integers $u$ and $v$ ($1 \\le u,v \\le n$), the cities connected by a railway line.\n\nIt is guaranteed that the given railway lines form a tree.\n\nThe sum of $n$ over all test cases does not exceed $10^5$.\n\n## Output\n\nFor each test case, output two integers: the largest grade that any railway line can attain and the maximum number of railway lines that can have this grade at the same time.\n\n## Note\n\nIn the first test case, you can perform the following upgrades:\n\n- Replace the railway lines $(1, 2)$ and $(2, 3)$ with the railway line $(1, 3)$ of grade $1$;\n- Replace the railway lines $(4, 5)$ and $(5, 6)$ with the railway line $(4, 6)$ of grade $1$.\n\nThere are $2$ railway lines of grade $1$, and it is impossible to obtain a larger grade.\n\nIn the second test case, you can perform the following upgrades:\n\n- Replace the railway lines $(1, 2)$ and $(2, 3)$ with the railway line $(1, 3)$ of grade $1$;\n- Replace the railway lines $(3, 4)$ and $(4, 5)$ with the railway line $(3, 5)$ of grade $1$;\n- Replace the railway lines $(1, 3)$ and $(3, 5)$ with the railway line $(1, 5)$ of grade $2$.\n\nThere is $1$ railway line of grade $2$.\n\n| ![image](https://espresso.codeforces.com/aae1145979ee3ab13e6cb7c4151ff4891f5f0e48.png) |\n| --- |\n| $\\text{first test case}\\hspace{4.55cm}\\text{second test case}$ |\n\nImage credits: Own work. Based on *High Speed Railroad Map of Europe* by Bernese media, BIL, Akwa and contributors, via Wikimedia Commons. CC BY-SA 3.0.",
+  "samples": [
+    {
+      "input": "2\n6\n1 2\n2 3\n4 5\n5 6\n2 5\n5\n1 2\n2 3\n3 4\n4 5\n",
+      "output": "1 2\n2 1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T01:36:57.476Z",
+  "titleZh": "铁路现代化",
+  "statementZhMd": "![image](https://espresso.codeforces.com/cd1b52043414b8c28147933affb171ada981d9d7.png)\n\nSWERC（西南欧铁路公司）已经将我们紧密相连 $32$ 年了！然而，今年乘坐火车前往比赛场地时，你发现铁路网络中存在一些效率低下的地方，于是决定是时候对其进行升级了。\n\n铁路网络用一棵有 $n$ 个顶点的树表示，其中顶点表示城市，边表示铁路线。城市编号为 $1$ 到 $n$。最初，每条铁路线的等级均为 $0$。\n\n你可以执行任意次以下升级操作，也可以不执行：\n\n1. 选择三个互不相同的城市 $u$、$v$ 和 $w$，使得连接 $u$ 与 $v$ 以及连接 $v$ 与 $w$ 的铁路线均存在，且等级均为 $k$。\n2. 移除这两条铁路线，并用一条连接 $u$ 与 $w$、等级为 $k+1$ 的铁路线替代它们。\n\n注意，每次升级后，铁路网络仍然是一片森林。\n\n求任意一条铁路线所能达到的最高等级。在所有能够达到这一等级的方案中，求同时具有这一等级的铁路线数量的最大值。\n\n## 输入格式\n\n输入包括：\n\n- 第一行包含一个整数 $t$（$1 \\le t \\le 10\\,000$），表示测试用例的数量。\n- 对于每个测试用例，输入包括：\n- 一行，包含一个整数 $n$（$2 \\le n \\le 10^5$），表示铁路网络中的城市数量。\n  - 接下来 $n-1$ 行，每行包含两个整数 $u$ 和 $v$（$1 \\le u,v \\le n$），表示一条铁路线连接的两个城市。\n\n保证给出的铁路线构成一棵树。\n\n所有测试用例的 $n$ 之和不超过 $10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出两个整数：任意一条铁路线所能达到的最高等级，以及同时具有这一等级的铁路线数量的最大值。\n\n## 说明\n\n在第一个测试用例中，你可以执行以下升级操作：\n\n- 将铁路线 $(1, 2)$ 和 $(2, 3)$ 替换为一条等级为 $1$ 的铁路线 $(1, 3)$；\n- 将铁路线 $(4, 5)$ 和 $(5, 6)$ 替换为一条等级为 $1$ 的铁路线 $(4, 6)$。\n\n此时有 $2$ 条等级为 $1$ 的铁路线，且不可能获得更高的等级。\n\n在第二个测试用例中，你可以执行以下升级操作：\n\n- 将铁路线 $(1, 2)$ 和 $(2, 3)$ 替换为一条等级为 $1$ 的铁路线 $(1, 3)$；\n- 将铁路线 $(3, 4)$ 和 $(4, 5)$ 替换为一条等级为 $1$ 的铁路线 $(3, 5)$；\n- 将铁路线 $(1, 3)$ 和 $(3, 5)$ 替换为一条等级为 $2$ 的铁路线 $(1, 5)$。\n\n此时有 $1$ 条等级为 $2$ 的铁路线。\n\n| ![image](https://espresso.codeforces.com/aae1145979ee3ab13e6cb7c4151ff4891f5f0e48.png) |\n| --- |\n| $\\text{first test case}\\hspace{4.55cm}\\text{second test case}$ |\n\n图片来源：自行制作。基于 Bernese media、BIL、Akwa 及其他贡献者创作的《欧洲高速铁路地图》，来自维基共享资源。采用 CC BY-SA 3.0 许可协议。",
+  "translatedAt": "2026-12-22T01:38:46.208Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "90507cdd3b7fd0b0d08c1cb1"
+  }
+}

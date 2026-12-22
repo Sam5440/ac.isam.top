@@ -1,0 +1,31 @@
+{
+  "id": "2299E",
+  "platform": "codeforces",
+  "contestId": 2299,
+  "index": "E",
+  "title": "Good Order",
+  "url": "https://codeforces.com/contest/2299/problem/E",
+  "difficulty": null,
+  "tags": [],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "![image](https://espresso.codeforces.com/18f8537c7f3b19b3c3645eb3ec151699c3dc1476.png)\n\nYou want to perform a magic trick to impress your friends. In front of you are $n \\ge 3$ cards, numbered from $1$ to $n$, each with a distinct colour. The cards have been shuffled face down, so you can see the colour of each card, but not their numbers. The trick consists of choosing one card, say the card of colour $a$, then another card, say the card with colour $b$, with the promise that the number on the first card is smaller than the number on the second card.\n\nOf course, the first time you do it, you have a probability $1/2$ of success. But if the trick works at least once, say, in your first three tries, your friends will be very impressed!\n\nTherefore, you announce in advance which ordered pairs of colours you will choose in your three tries, hoping very much that one of the tries will be a success. Yet, your friends are no fools, so each pair of colours can be chosen at most once: if you choose a pair $(a,b)$ in some try, you are not allowed to choose the pairs $(a,b)$ or $(b,a)$ in any later try.\n\nFind three ordered pairs of colours such that at least one of them is guaranteed to be successful.\n\n## Input\n\nThe input consists of:\n\n- One line with an integer $n$ ($3 \\le n \\le 199$), the number of cards.\n- One line with $n$ colour names $c_1, \\ldots, c_n$, each consisting of between $3$ and $10$ uppercase English letters (`A`–`Z`). All colour names are distinct.\n\n## Output\n\nOutput three lines, each with two colour names: the colours of the first and second cards you will choose in that try, respectively.\n\nIf there are multiple valid choices, you may output any of them.\n\n## Note\n\nFor every assignment of the numbers $1, \\ldots, n$ to the cards, one can verify that at least one of the three pairs (`PINK`, `BLUE`), (`BLACK`, `PINK`), (`BLUE`, `BLACK`), lists the colours in an order such that the number on the first card is smaller than the number on the second card.\n\nImage credits: *Hanabi* card artwork by Gérald Guerlais, via Cocktail Games.",
+  "samples": [
+    {
+      "input": "5\nPINK BLUE RED GREEN BLACK\n",
+      "output": "PINK BLUE\nBLACK PINK\nBLUE BLACK\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T01:36:57.477Z",
+  "titleZh": "正确的顺序",
+  "statementZhMd": "![image](https://espresso.codeforces.com/18f8537c7f3b19b3c3645eb3ec151699c3dc1476.png)\n\n你想表演一个魔术，让朋友们大开眼界。你面前有 $n \\ge 3$ 张卡牌，编号从 $1$ 到 $n$，每张卡牌的颜色都不相同。卡牌已经洗乱并背面朝上放好，因此你能看到每张卡牌的颜色，却看不到它们的编号。这个魔术是：先选一张卡牌，比如颜色为 $a$ 的卡牌，再选另一张卡牌，比如颜色为 $b$ 的卡牌，并保证第一张卡牌的编号小于第二张卡牌的编号。\n\n当然，第一次尝试时，你成功的概率是 $1/2$。但只要这个魔术能成功至少一次，比如在前三次尝试中成功一次，你的朋友们就会对你刮目相看！\n\n因此，你提前宣布三次尝试各自会选择哪一对有序的颜色，并满心希望其中至少有一次能够成功。不过，你的朋友们也不傻，所以每对颜色最多只能选一次：如果你在某次尝试中选择了 $(a,b)$，那么之后的任何一次尝试都不能再选择 $(a,b)$ 或 $(b,a)$。\n\n请找出三个有序颜色对，使得其中至少有一个保证能够成功。\n\n## 输入格式\n\n输入包含：\n\n- 一行，一个整数 $n$（$3 \\le n \\le 199$），表示卡牌的数量。\n- 一行，包含 $n$ 个颜色名称 $c_1, \\ldots, c_n$，每个名称由 $3$ 到 $10$ 个大写英文字母（`A`–`Z`）组成。所有颜色名称互不相同。\n\n## 输出格式\n\n输出三行，每行包含两个颜色名称，分别表示你在该次尝试中选择的第一张和第二张卡牌的颜色。\n\n如果有多种合法的选择，你可以输出其中任意一种。\n\n## 说明\n\n可以验证，无论如何将编号 $1, \\ldots, n$ 分配给这些卡牌，三个颜色对（`PINK`，`BLUE`）、（`BLACK`，`PINK`）、（`BLUE`，`BLACK`）中，都至少有一个颜色对满足：按照该颜色对的顺序，第一张卡牌的编号小于第二张卡牌的编号。\n\n图片来源：Gérald Guerlais 为 *Hanabi* 绘制的卡牌插画，由 Cocktail Games 提供。",
+  "translatedAt": "2026-12-22T01:38:57.929Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "5123b541ef5d79f2fd480668",
+    "source": "function check(input, expected, actual) {\n  // 判定原理：三次有向选牌必须形成一个有向环。\n  // 若不存在有向环，就能把所有边都安排为从大编号指向小编号，使三次均失败；\n  // 三条边且每个无向牌对至多出现一次时，有向环恰好是三个颜色组成的有向三环。\n\n  // 解析输入中的颜色列表，并建立颜色到编号的映射。\n  const inputTokens = String(input).trim().split(/\\s+/);\n  if (inputTokens.length < 1 || !/^\\d+$/.test(inputTokens[0])) {\n    return \"输入缺少合法的颜色数量\";\n  }\n  const n = Number(inputTokens[0]);\n  if (!Number.isSafeInteger(n) || n < 3) {\n    return \"输入中的颜色数量不合法：应为不小于3的整数\";\n  }\n  if (inputTokens.length !== n + 1) {\n    return \"输入颜色数量与声明的数量不一致\";\n  }\n  const colors = inputTokens.slice(1);\n  const colorSet = new Set();\n  for (let i = 0; i < colors.length; i++) {\n    if (!/^[A-Z]{3,10}$/.test(colors[i])) {\n      return \"输入第\" + (i + 1) + \"个颜色名格式非法\";\n    }\n    if (colorSet.has(colors[i])) {\n      return \"输入中颜色名重复：\" + colors[i];\n    }\n    colorSet.add(colors[i]);\n  }\n\n  // 输出必须恰好包含三行，每行两个颜色名；允许末尾空白，但不允许额外内容。\n  const text = String(actual);\n  const trimmed = text.trim();\n  if (trimmed.length === 0) {\n    return \"输出为空，应包含三行颜色对\";\n  }\n  const lines = trimmed.split(/\\r?\\n/);\n  if (lines.length !== 3) {\n    return \"输出应恰好包含3行，实际为\" + lines.length + \"行\";\n  }\n  const edges = [];\n  const usedPairs = new Set();\n  for (let i = 0; i < 3; i++) {\n    const parts = lines[i].trim().split(/\\s+/);\n    if (parts.length !== 2) {\n      return \"第\" + (i + 1) + \"行应恰好包含两个颜色名\";\n    }\n    const a = parts[0];\n    const b = parts[1];\n    if (!colorSet.has(a)) {\n      return \"第\" + (i + 1) + \"行的第一个颜色不存在：\" + a;\n    }\n    if (!colorSet.has(b)) {\n      return \"第\" + (i + 1) + \"行的第二个颜色不存在：\" + b;\n    }\n    if (a === b) {\n      return \"第\" + (i + 1) + \"行不能选择同一张颜色的卡片两次：\" + a;\n    }\n    const pair = [a, b].sort().join(\"\\u0000\");\n    if (usedPairs.has(pair)) {\n      return \"第\" + (i + 1) + \"行重复使用了此前的无序颜色对：\" + a + \"和\" + b;\n    }\n    usedPairs.add(pair);\n    edges.push([a, b]);\n  }\n\n  // 检查三条有向边是否能依次首尾相接形成有向三环，方向相反的三环同样有效。\n  let hasCycle = false;\n  for (let i = 0; i < 3; i++) {\n    for (let j = 0; j < 3; j++) {\n      if (j === i) continue;\n      for (let k = 0; k < 3; k++) {\n        if (k === i || k === j) continue;\n        if (edges[i][1] === edges[j][0] &&\n            edges[j][1] === edges[k][0] &&\n            edges[k][1] === edges[i][0]) {\n          hasCycle = true;\n        }\n      }\n    }\n  }\n  if (!hasCycle) {\n    return \"三次选择未形成有向三环，存在一种编号排列使三次尝试全部失败\";\n  }\n  return true;\n}"
+  }
+}

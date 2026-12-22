@@ -1,0 +1,32 @@
+{
+  "id": "2299H",
+  "platform": "codeforces",
+  "contestId": 2299,
+  "index": "H",
+  "title": "Harry Doing Pottery",
+  "url": "https://codeforces.com/contest/2299/problem/H",
+  "difficulty": null,
+  "tags": [
+    "data structures"
+  ],
+  "timeLimitMs": 3000,
+  "memoryLimitMb": 512,
+  "statementMd": "![image](https://espresso.codeforces.com/6dafb8a40e1e62e66e5183313b8cd3829fc80f56.png)\n\nFor the $32$nd birthday of SWERC, Harry decided to gift the judges a vase of his own craft, which he will create during his Pottery Arts and Crafts classes.\n\nHarry is using a potter's wheel, which means the crafted vase is going to be rotationally symmetric with a height of $n$ centimeters. At each integer height $h$ ($1 \\le h \\le n$), the radius of the vase is $a_h$.\n\nIt is hard to control the initial shape of the clay, but Harry has mastered a special smoothing operation. Given an interval of heights $[l,r]$, he can reshape the vase with the following *smoothing* procedure:\n\n1. Set $i=l$.\n2. Find the smallest index $j$ such that $i \\lt j \\le r$ and $a_i \\ge a_j$.\n3. If no such index exists, the smoothing ends.\n4. Otherwise, for every $k$ with $i \\lt k \\lt j$, replace $$a_k \\gets \\left\\lfloor\\frac{(j-k)a_i+(k-i)a_j}{j-i}\\right\\rfloor.$$ Then set $i=j$ and continue from step 2.\n\nHarry will perform a sequence of $q$ smoothing operations. Determine the final shape of the vase after all operations have been completed.\n\n## Input\n\nThe input consists of:\n\n- One line with an integer $t$ ($1 \\le t \\le 10\\,000$), the number of test cases.\n- For each test case, the input consists of:\n- One line with two integers $n$ and $q$ ($2 \\le n \\le 3 \\cdot 10^5$, $1 \\le q \\le 3 \\cdot 10^5$), the height of the vase in centimeters and the number of smoothing operations.\n  - One line with $n$ integers $a_1, a_2, \\ldots, a_n$ ($0 \\le a_i \\le 10^9$), where $a_i$ is the radius of the vase at height $i$.\n  - $q$ lines, each with two integers $l$ and $r$ ($1 \\le l \\lt r \\le n$), describing a smoothing operation on the interval of heights $[l,r]$.\n\nThe sum of $n$ over all test cases does not exceed $3 \\cdot 10^5$.\n\nThe sum of $q$ over all test cases does not exceed $3 \\cdot 10^5$.\n\n## Output\n\nFor each test case, output the final values of $a_1, a_2, \\ldots, a_n$ after all smoothing operations have been completed.\n\n## Note\n\nThe following figures illustrate the sample test cases.\n\n| **Test case 1:** |\n| --- |\n| ![image](https://espresso.codeforces.com/191d4ef4dd0d1201c040d66964242867600b3ccb.png) |\n\n| **Test case 2:** |\n| --- |\n| ![image](https://espresso.codeforces.com/3e8f57677e4885566cda6820f560a6102753bb0d.png) |",
+  "samples": [
+    {
+      "input": "2\n6 1\n12 17 19 11 16 1\n1 6\n6 2\n30 98 99 99 99 1\n2 6\n1 5\n",
+      "output": "12 11 11 11 6 1\n30 28 27 26 25 1\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-22T01:36:57.478Z",
+  "titleZh": "Harry 做陶艺",
+  "statementZhMd": "![image](https://espresso.codeforces.com/6dafb8a40e1e62e66e5183313b8cd3829fc80f56.png)\n\n为庆祝 SWERC 的第 $32$ 个生日，Harry 决定亲手制作一个花瓶送给评委。他将在陶艺手工课上完成这个花瓶。\n\nHarry 使用陶轮制作花瓶，因此制成的花瓶将是旋转对称的，高度为 $n$ 厘米。在每个整数高度 $h$（$1 \\le h \\le n$）处，花瓶的半径为 $a_h$。\n\n黏土的初始形状很难控制，但 Harry 已经掌握了一种特殊的平滑操作。给定高度区间 $[l,r]$，他可以通过以下*平滑*过程重塑花瓶：\n\n1. 令 $i=l$。\n2. 找到满足 $i \\lt j \\le r$ 且 $a_i \\ge a_j$ 的最小下标 $j$。\n3. 如果不存在这样的下标，则平滑过程结束。\n4. 否则，对于每个满足 $i \\lt k \\lt j$ 的 $k$，进行替换 $$a_k \\gets \\left\\lfloor\\frac{(j-k)a_i+(k-i)a_j}{j-i}\\right\\rfloor.$$ 然后令 $i=j$，并返回步骤 2 继续执行。\n\nHarry 将依次执行 $q$ 次平滑操作。请确定所有操作完成后花瓶的最终形状。\n\n## 输入格式\n\n输入包含：\n\n- 第一行包含一个整数 $t$（$1 \\le t \\le 10\\,000$），表示测试用例的数量。\n- 对于每个测试用例，输入包含：\n- 一行包含两个整数 $n$ 和 $q$（$2 \\le n \\le 3 \\cdot 10^5$，$1 \\le q \\le 3 \\cdot 10^5$），分别表示花瓶的高度（单位：厘米）和平滑操作的次数。\n  - 一行包含 $n$ 个整数 $a_1, a_2, \\ldots, a_n$（$0 \\le a_i \\le 10^9$），其中 $a_i$ 表示花瓶在高度 $i$ 处的半径。\n  - 接下来 $q$ 行，每行包含两个整数 $l$ 和 $r$（$1 \\le l \\lt r \\le n$），描述一次作用于高度区间 $[l,r]$ 的平滑操作。\n\n所有测试用例的 $n$ 之和不超过 $3 \\cdot 10^5$。\n\n所有测试用例的 $q$ 之和不超过 $3 \\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出所有平滑操作完成后 $a_1, a_2, \\ldots, a_n$ 的最终值。\n\n## 说明\n\n下图展示了样例测试用例。\n\n| **测试用例 1：** |\n| --- |\n| ![image](https://espresso.codeforces.com/191d4ef4dd0d1201c040d66964242867600b3ccb.png) |\n\n| **测试用例 2：** |\n| --- |\n| ![image](https://espresso.codeforces.com/3e8f57677e4885566cda6820f560a6102753bb0d.png) |",
+  "translatedAt": "2026-12-22T01:39:24.073Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "3176d84521ff44eb604a0d1a"
+  }
+}
