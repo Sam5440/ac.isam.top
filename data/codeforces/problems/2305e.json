@@ -1,0 +1,34 @@
+{
+  "id": "2305E",
+  "platform": "codeforces",
+  "contestId": 2305,
+  "index": "E",
+  "title": "No Trace",
+  "url": "https://codeforces.com/contest/2305/problem/E",
+  "difficulty": null,
+  "tags": [
+    "combinatorics",
+    "data structures",
+    "sortings"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "The scoreboard for a New Year's quiz has two counters, $A$ and $B$. They hold integers, possibly negative. There are two types of commands:\n\n- `T x`: add $x$ to $A$ and subtract $x$ from $B$;\n- `S`: swap the values of $A$ and $B$.\n\n![image](https://espresso.codeforces.com/2905a801500e84cefba62c5bd42c65aca95c7723.png)\n\nA sequence of commands is called traceless if it returns both counters to their initial values **whatever these initial values are**. For example, the single command `S` is not traceless: it keeps the pair $(0,0)$, but turns $(1,0)$ into $(0,1)$. The sequence `SS` is traceless.\n\nYou are given a log of $n$ commands. Count the pairs of indices $(l,r)$ with $1 \\le l \\le r \\le n$ such that the commands with indices from $l$ to $r$, executed in their original order, form a traceless sequence.\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains one integer $n$ ($1 \\le n \\le 2\\cdot 10^5$) — the number of commands.\n\nEach of the next $n$ lines contains either `S` or `T x`, where $x$ is an integer ($-10^9 \\le x \\le 10^9$). In particular, $x=0$ is allowed. Commands use uppercase Latin letters.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2\\cdot 10^5$.\n\n## Output\n\nFor each test case, print one integer — the number of such pairs $(l,r)$.\n\n## Note\n\nIn the first test case, only the whole log is traceless: the counters change as $(A,B) \\to (A+1,B-1) \\to (B-1,A+1) \\to (B,A) \\to (A,B)$.\n\nIn the second test case, the traceless segments are $(1,2)$, $(1,6)$, $(2,5)$, and $(3,6)$.\n\nIn the third test case, the only segment is the single command `S`, which is not traceless.\n\nIn the fourth test case, adding and subtracting $0$ changes neither counter.",
+  "samples": [
+    {
+      "input": "8\n4\nT 1\nS\nT 1\nS\n6\nS\nS\nT 2\nS\nT 2\nS\n1\nS\n1\nT 0\n3\nT -2\nT 2\nS\n3\nS\nT 1\nS\n5\nT 1000000000\nT 1000000000\nT 1000000000\nT 1000000000\nT 294967296\n5\nT 1000000000\nT 1000000000\nT 1000000000\nT 485689255\nS\n",
+      "output": "1\n4\n0\n1\n1\n0\n0\n0\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-24T18:56:47.689Z",
+  "titleZh": "不留痕迹",
+  "statementZhMd": "新年知识竞赛的记分板上有两个计数器 $A$ 和 $B$。它们保存整数，且可能为负数。有两种类型的命令：\n\n- `T x`：给 $A$ 加上 $x$，并从 $B$ 中减去 $x$；\n- `S`：交换 $A$ 和 $B$ 的值。\n\n![image](https://espresso.codeforces.com/2905a801500e84cefba62c5bd42c65aca95c7723.png)\n\n如果一个命令序列在**无论两个计数器的初始值是什么**的情况下，都能使两个计数器恢复到各自的初始值，那么称这个命令序列是无痕的。例如，单个命令 `S` 不是无痕的：它会使数对 $(0,0)$ 保持不变，但会把 $(1,0)$ 变成 $(0,1)$。命令序列 `SS` 是无痕的。\n\n给定一份包含 $n$ 条命令的日志。请统计满足 $1 \\le l \\le r \\le n$ 的下标对 $(l,r)$ 的数量，使得下标从 $l$ 到 $r$ 的命令按原顺序执行时，构成一个无痕命令序列。\n\n## 输入格式\n\n每个输入包含多组测试用例。第一行包含测试用例的数量 $t$ ($1 \\le t \\le 10^4$)。接下来是各测试用例的描述。\n\n每个测试用例的第一行包含一个整数 $n$ ($1 \\le n \\le 2\\cdot 10^5$) —— 命令的数量。\n\n接下来的 $n$ 行中，每行包含 `S` 或 `T x`，其中 $x$ 是一个整数 ($-10^9 \\le x \\le 10^9$)。特别地，允许 $x=0$。命令使用大写拉丁字母。\n\n保证所有测试用例的 $n$ 之和不超过 $2\\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，输出一个整数 —— 满足条件的下标对 $(l,r)$ 的数量。\n\n## 说明\n\n在第一个测试用例中，只有整份日志是无痕的：计数器的变化过程为 $(A,B) \\to (A+1,B-1) \\to (B-1,A+1) \\to (B,A) \\to (A,B)$。\n\n在第二个测试用例中，无痕区间为 $(1,2)$、$(1,6)$、$(2,5)$ 和 $(3,6)$。\n\n在第三个测试用例中，唯一的区间是单个命令 `S`，它不是无痕的。\n\n在第四个测试用例中，加上和减去 $0$ 都不会改变任一计数器。",
+  "translatedAt": "2026-12-24T18:59:14.923Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "184c4b27e7562cb66d968714"
+  }
+}

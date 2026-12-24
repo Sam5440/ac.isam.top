@@ -1,0 +1,34 @@
+{
+  "id": "2305G1",
+  "platform": "codeforces",
+  "contestId": 2305,
+  "index": "G1",
+  "title": "Leaf Fall and a Bird (Easy Version)",
+  "url": "https://codeforces.com/contest/2305/problem/G1",
+  "difficulty": null,
+  "tags": [
+    "dfs and similar",
+    "greedy",
+    "trees"
+  ],
+  "timeLimitMs": 2000,
+  "memoryLimitMb": 256,
+  "statementMd": "**This is the easy version of the problem. In the easy version, you need to count the optimal starting vertices for the bird. In the hard version, you need to find the minimum number of remaining vertices for each starting vertex. You can make hacks only if both versions of the problem are solved.**\n\nA bird wants to spend New Year's Eve in a fir tree, modeled as an undirected tree with $n$ vertices numbered from $1$ to $n$. A tree is a connected graph without cycles.\n\n![image](https://espresso.codeforces.com/fe9910e76e031874f0fa5c61c4fcf1f79657b6ff.png)\n\nVertex $i$ has an integer $a_i$ written on it. The values $a_1,a_2,\\ldots,a_n$ are not necessarily distinct.\n\nIf a vertex $v$ has exactly one neighbor $u$ in the current tree and $a_v \\lt a_u$, you may delete $v$ and the edge between $v$ and $u$. You may perform this operation any number of times, including zero. The values on the remaining vertices do not change. A vertex with no neighbors cannot be deleted.\n\nBefore any operations, a bird chooses a vertex $r$ and stays there until the end. You cannot delete this vertex.\n\nLet $f(r)$ be the minimum number of vertices that can remain if the bird sits at vertex $r$. Each choice of $r$ starts with the original tree.\n\nThe bird wants to choose a vertex $r$ that minimizes $f(r)$. How many optimal choices of the starting vertex are there?\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains an integer $n$ ($2\\le n\\le2\\cdot10^5$) — the number of vertices.\n\nThe second line contains $n$ integers $a_1,a_2,\\ldots,a_n$ ($1\\le a_i\\le10^9$) — the values written on the vertices. Equal values are allowed.\n\nEach of the next $n-1$ lines contains two integers $u$ and $v$ ($1\\le u,v\\le n$, $u\\ne v$), describing an undirected edge. The edges form a tree: the graph is connected and has no cycles or multiple edges.\n\nIt is guaranteed that the sum of $n$ over all test cases does not exceed $2\\cdot10^5$.\n\n## Output\n\nFor each test case, print one integer — the number of vertices $r$ for which $f(r)$ is minimal.\n\n## Note\n\nIn the first test case, the values are equal, so neither vertex can be deleted. Both choices are optimal.\n\nIn the second test case, only $r=5$ allows just one vertex to remain. Delete vertices $1$, $2$, $3$, and $4$ in that order.\n\nIn the third test case, the optimal choices are vertices $1$, $3$, $4$, and $6$. For example, if $r=4$, you can delete vertices $2$ and $5$.",
+  "samples": [
+    {
+      "input": "5\n2\n4 4\n1 2\n5\n1 2 3 4 5\n1 2\n2 3\n3 4\n4 5\n6\n5 2 7 3 1 4\n1 2\n1 3\n1 4\n4 5\n4 6\n3\n1 1 2\n1 2\n2 3\n7\n1 1 3 2 1 1 1\n1 2\n2 3\n3 4\n4 5\n5 6\n4 7\n",
+      "output": "2\n1\n4\n3\n6\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-24T18:56:47.690Z",
+  "titleZh": "落叶与小鸟（简单版）",
+  "statementZhMd": "**这是本题的简单版本。在简单版本中，你需要统计小鸟最优起始顶点的数量。在困难版本中，你需要求出每个起始顶点对应的最少剩余顶点数。只有当两个版本都通过后，你才能进行 hack。**\n\n一只小鸟想在一棵冷杉树上度过新年前夜。这棵冷杉树被建模为一棵无向树，共有 $n$ 个顶点，编号为 $1$ 到 $n$。树是一个连通且无环的图。\n\n![image](https://espresso.codeforces.com/fe9910e76e031874f0fa5c61c4fcf1f79657b6ff.png)\n\n顶点 $i$ 上写有一个整数 $a_i$。$a_1,a_2,\\ldots,a_n$ 的值不一定互不相同。\n\n如果当前树中的某个顶点 $v$ 恰好只有一个相邻顶点 $u$，并且 $a_v \\lt a_u$，那么你可以删除 $v$ 以及连接 $v$ 和 $u$ 的边。你可以进行任意多次这样的操作，也可以一次都不进行。剩余顶点上的数值不会发生变化。没有任何相邻顶点的顶点不能被删除。\n\n在进行任何操作之前，小鸟会选择一个顶点 $r$，并一直停留在那里直到最后。你不能删除这个顶点。\n\n设 $f(r)$ 表示当小鸟停在顶点 $r$ 时，经过操作后能够剩下的最少顶点数。每次选择 $r$ 时，都从原始的树开始。\n\n小鸟希望选择一个使 $f(r)$ 最小的顶点 $r$。有多少个起始顶点是最优选择？\n\n## 输入格式\n\n每个输入包含多组测试用例。第一行包含测试用例数量 $t$ ($1 \\le t \\le 10^4$)。接下来是各组测试用例的描述。\n\n每组测试用例的第一行包含一个整数 $n$ ($2\\le n\\le2\\cdot10^5$) —— 顶点数量。\n\n第二行包含 $n$ 个整数 $a_1,a_2,\\ldots,a_n$ ($1\\le a_i\\le10^9$) —— 写在各个顶点上的数值。允许存在相等的值。\n\n接下来的 $n-1$ 行中，每行包含两个整数 $u$ 和 $v$ ($1\\le u,v\\le n$, $u\\ne v$)，表示一条无向边。所有边构成一棵树：该图连通，且不存在环或重边。\n\n保证所有测试用例中 $n$ 的总和不超过 $2\\cdot10^5$。\n\n## 输出格式\n\n对于每组测试用例，输出一个整数 —— 满足 $f(r)$ 取最小值的顶点 $r$ 的数量。\n\n## 说明\n\n在第一组测试用例中，两个顶点上的值相等，因此两个顶点都无法被删除。这两个选择都是最优的。\n\n在第二组测试用例中，只有 $r=5$ 能够使最终只剩下一个顶点。依次删除顶点 $1$、$2$、$3$ 和 $4$ 即可。\n\n在第三组测试用例中，最优选择为顶点 $1$、$3$、$4$ 和 $6$。例如，当 $r=4$ 时，可以删除顶点 $2$ 和 $5$。",
+  "translatedAt": "2026-12-24T18:58:23.779Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "traditional",
+    "fingerprint": "0738a12fd07e0939f91d98d1"
+  }
+}

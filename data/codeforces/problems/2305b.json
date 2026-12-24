@@ -1,0 +1,35 @@
+{
+  "id": "2305B",
+  "platform": "codeforces",
+  "contestId": 2305,
+  "index": "B",
+  "title": "Stable Wall",
+  "url": "https://codeforces.com/contest/2305/problem/B",
+  "difficulty": null,
+  "tags": [
+    "greedy",
+    "implementation",
+    "sortings"
+  ],
+  "timeLimitMs": 1000,
+  "memoryLimitMb": 256,
+  "statementMd": "Rudolph the reindeer is building a wall of width $m$ using $n$ layers of ice bricks. Each layer is a string of $m$ characters: '`#`' is a brick, and '`.`' is an empty cell.\n\n![image](https://espresso.codeforces.com/7c5a0080ed130edbe2483c8d48d6715b725e9fde.png)\n\nYou may stack the layers in any order, using each layer exactly once. A layer cannot be shifted, rotated, or flipped: its cell $j$ always stays in column $j$. Empty layers and equal layers are allowed.\n\nThe wall is stable if every brick outside the bottom layer has a brick directly below it. Can you build a stable wall?\n\n## Input\n\nEach test contains multiple test cases. The first line contains the number of test cases $t$ ($1 \\le t \\le 10^4$). The description of the test cases follows.\n\nThe first line of each test case contains two integers $n$ and $m$ ($1 \\le n,m \\le 100$) — the number of layers and the width of the wall.\n\nThe next $n$ lines contain strings $s_1,s_2,\\ldots,s_n$, each of length $m$ and consisting only of '`#`' and '`.`'. These strings describe the layers. Empty layers and equal layers are allowed.\n\nIt is guaranteed that the sum of $n\\cdot m$ over all test cases does not exceed $2\\cdot 10^5$.\n\n## Output\n\nFor each test case, print \"`YES`\" if a stable wall can be built, and \"`NO`\" otherwise.\n\nYou can output the answer in any case (upper or lower). For example, the strings \"`yEs`\", \"`yes`\", \"`Yes`\", and \"`YES`\" will be recognized as positive responses.\n\n## Note\n\nIn the first test case, one possible order from top to bottom is \"`...#`\", \"`#..#`\", \"`#..#`\", \"`####`\".\n\nIn the second test case, either order leaves the brick in the top layer without a brick directly below it.\n\nIn the third test case, the single empty layer forms a stable wall.",
+  "samples": [
+    {
+      "input": "7\n4 4\n#..#\n####\n...#\n#..#\n2 2\n#.\n.#\n1 3\n...\n4 1\n#\n.\n#\n.\n3 3\n##.\n#..\n.##\n3 2\n#.\n##\n..\n2 3\n##.\n..#\n",
+      "output": "YES\nNO\nYES\nYES\nNO\nYES\nNO\n",
+      "note": "Input\n\nCopy\n\nOutput\n\nCopy"
+    }
+  ],
+  "language": "en",
+  "fetchedAt": "2026-12-24T18:56:47.688Z",
+  "titleZh": "稳定的墙",
+  "statementZhMd": "Rudolph the reindeer 正在用 $n$ 层冰砖搭建一面宽度为 $m$ 的墙。每一层都是一个长度为 $m$ 的字符串：'`#`' 表示砖块，'`.`' 表示空单元格。\n\n![image](https://espresso.codeforces.com/7c5a0080ed130edbe2483c8d48d6715b725e9fde.png)\n\n你可以以任意顺序堆叠这些层，但每层必须恰好使用一次。一层不能平移、旋转或翻转：它的第 $j$ 个单元格始终位于第 $j$ 列。允许存在空层和相同的层。\n\n如果除最底层之外的每块砖正下方都有一块砖，则称这面墙是稳定的。你能否搭建出一面稳定的墙？\n\n## 输入格式\n\n每个测试包含多个测试用例。第一行包含测试用例数量 $t$（$1 \\le t \\le 10^4$）。接下来给出各个测试用例的描述。\n\n每个测试用例的第一行包含两个整数 $n$ 和 $m$（$1 \\le n,m \\le 100$）——层数和墙的宽度。\n\n接下来的 $n$ 行包含字符串 $s_1,s_2,\\ldots,s_n$，每个字符串的长度均为 $m$，且只由 '`#`' 和 '`.`' 组成。这些字符串描述了各层。允许存在空层和相同的层。\n\n保证所有测试用例的 $n\\cdot m$ 之和不超过 $2\\cdot 10^5$。\n\n## 输出格式\n\n对于每个测试用例，如果可以搭建出稳定的墙，输出 \"`YES`\"；否则输出 \"`NO`\"。\n\n答案可以使用任意大小写形式输出（大写或小写均可）。例如，字符串 \"`yEs`\"、\"`yes`\"、\"`Yes`\" 和 \"`YES`\" 都会被识别为肯定回答。\n\n## 说明\n\n在第一个测试用例中，从上到下的一种可能排列顺序是 \"`...#`\"、\"`#..#`\"、\"`#..#`\"、\"`####`\"。\n\n在第二个测试用例中，无论采用哪种排列顺序，顶层的砖块正下方都没有砖块。\n\n在第三个测试用例中，唯一的空层可以组成一面稳定的墙。",
+  "translatedAt": "2026-12-24T18:58:05.751Z",
+  "translateModel": "gpt-6.1-sol",
+  "judge": {
+    "type": "program",
+    "fingerprint": "c43330b4535d609d11e62d26",
+    "source": "function check(input, expected, actual) {\n  // 判定原理：稳定墙要求从上到下每一层的砖块集合都是下一层集合的子集。\n  // 因此所有层必须能够按砖块集合的包含关系排列；这等价于任意两层的砖块集合可比较（一个是另一个的子集）。\n\n  // 解析输入数据。\n  const tokens = String(input).trim().split(/\\s+/);\n  let p = 0;\n  if (tokens.length === 1 && tokens[0] === '') return '输入为空，无法解析测试组数';\n  const t = Number(tokens[p++]);\n  if (!Number.isInteger(t) || t < 0) return '输入中的测试组数非法';\n  const answers = [];\n\n  for (let tc = 1; tc <= t; tc++) {\n    if (p + 1 >= tokens.length) return `第${tc}组输入缺少 n 或 m`;\n    const n = Number(tokens[p++]);\n    const m = Number(tokens[p++]);\n    if (!Number.isInteger(n) || !Number.isInteger(m) || n < 1 || m < 1) {\n      return `第${tc}组的 n 或 m 非法`;\n    }\n    const rows = [];\n    for (let i = 0; i < n; i++) {\n      if (p >= tokens.length) return `第${tc}组缺少第${i + 1}层`;\n      const s = tokens[p++];\n      if (s.length !== m || !/^[#.]+$/.test(s)) {\n        return `第${tc}组第${i + 1}层格式非法，期望长度为${m}且只含 # 或 .`;\n      }\n      rows.push(s);\n    }\n\n    // 检查任意两层是否存在互相冲突的砖块列。\n    let possible = true;\n    let badA = 0, badB = 0, badCol = 0;\n    for (let i = 0; i < n && possible; i++) {\n      for (let j = i + 1; j < n && possible; j++) {\n        let iOnly = -1;\n        let jOnly = -1;\n        for (let c = 0; c < m; c++) {\n          if (rows[i][c] === '#' && rows[j][c] === '.') iOnly = c;\n          if (rows[i][c] === '.' && rows[j][c] === '#') jOnly = c;\n        }\n        if (iOnly !== -1 && jOnly !== -1) {\n          possible = false;\n          badA = i + 1;\n          badB = j + 1;\n          badCol = Math.min(iOnly, jOnly) + 1;\n        }\n      }\n    }\n    answers.push(possible ? 'YES' : 'NO');\n    if (!possible) {\n      // 保存冲突信息供最终错误消息使用；不影响后续测试组解析。\n      answers[answers.length - 1] = `NO|${badA}|${badB}|${badCol}`;\n    }\n  }\n\n  // 解析用户输出，要求恰好有一个 YES/NO 答案对应每个测试组。\n  const outText = String(actual);\n  const outTokens = outText.trim() === '' ? [] : outText.trim().split(/\\s+/);\n  if (outTokens.length !== t) {\n    return `输出答案数量错误，期望${t}个，实际${outTokens.length}个`;\n  }\n  for (let i = 0; i < t; i++) {\n    const got = outTokens[i].toUpperCase();\n    if (got !== 'YES' && got !== 'NO') {\n      return `第${i + 1}组输出非法，期望 YES 或 NO，实际为 ${outTokens[i]}`;\n    }\n    const item = answers[i];\n    const want = item.startsWith('YES') ? 'YES' : 'NO';\n    if (got !== want) {\n      if (want === 'NO') {\n        const parts = item.split('|');\n        return `第${i + 1}组应为 NO：第${parts[1]}层和第${parts[2]}层的砖块集合互不包含，冲突列至少为第${parts[3]}列；实际为 ${got}`;\n      }\n      return `第${i + 1}组应为 YES：所有层可按砖块集合包含关系排列；实际为 ${got}`;\n    }\n  }\n  return true;\n}"
+  }
+}
