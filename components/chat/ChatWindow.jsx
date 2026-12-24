@@ -9,6 +9,7 @@ import {
   CHAT_WINDOW_DEFAULT,
   CHAT_WINDOW_STORAGE_KEY,
   adjustFrameForSidebar,
+  chatWindowZIndex,
   fitChatFrame,
   moveChatFrame,
   parseChatFrame,
@@ -78,10 +79,10 @@ export default function ChatWindow({
   mobileHistoryButton = null,
   hasArtifact = false,
   hasHtmlArtifact = false,
+  floatOnTop = false,
 }) {
   const dialog = useRef(null);
   const drag = useRef(null);
-  const backdropDown = useRef(false);
   const sidebarAdjust = useRef({ left: null, right: null });
   const prevSidebars = useRef({ left: false, right: false });
   const [frame, setFrame] = useState(initialFrame);
@@ -96,7 +97,10 @@ export default function ChatWindow({
 
   useLayoutEffect(() => {
     const element = dialog.current;
-    element.showModal();
+    // 非模态打开：不接管浏览器 top layer，也不让页面其余部分 inert，
+    // 因此窗口外的滚动、点击与代码编辑都保持可用。
+    if (!element.open) element.show();
+    element.focus({ preventScroll: true });
     const sync = () => setScreen(viewport());
     const visual = window.visualViewport;
     window.addEventListener('resize', sync);
@@ -195,17 +199,20 @@ export default function ChatWindow({
   }
 
   return createPortal(
-    <dialog ref={dialog} role="dialog" aria-label="AI 对话" onCancel={(event) => { event.preventDefault(); popup ? dismiss() : onClose(); }}
-      onPointerDown={(event) => { backdropDown.current = event.target === event.currentTarget; }}
-      onClick={(event) => {
-        const fromBackdrop = backdropDown.current;
-        backdropDown.current = false;
-        if (fromBackdrop && event.target === event.currentTarget) {
-          popup ? dismiss() : onClose();
-        }
+    <dialog
+      ref={dialog}
+      role="dialog"
+      aria-label="AI 对话"
+      tabIndex={-1}
+      data-chat-float-on-top={floatOnTop ? 'true' : 'false'}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        popup ? dismiss() : onClose();
       }}
-      className="chat-panel-anim bg-card text-card-foreground fixed m-0 max-h-none max-w-none overflow-hidden rounded-2xl border p-0 shadow-2xl backdrop:bg-black/30"
-      style={{ left: x + screen.x, top: y + screen.y, width: w, height: h }}>
+      onCancel={(event) => { event.preventDefault(); popup ? dismiss() : onClose(); }}
+      className="chat-panel-anim bg-card text-card-foreground fixed m-0 max-h-none max-w-none overflow-hidden rounded-2xl border p-0 shadow-2xl outline-none"
+      style={{ left: x + screen.x, top: y + screen.y, width: w, height: h, zIndex: chatWindowZIndex(floatOnTop) }}>
       <div className={`relative flex h-full min-h-0 flex-col ${dragging ? 'select-none' : ''}`} inert={!!popup}>
         <div {...pointerHandlers('move')} className={`flex shrink-0 items-center gap-0.5 border-b px-3 py-2 select-none sm:gap-1 ${movable ? 'cursor-move touch-none' : ''}`}>
           {!compact && leftSidebar && (

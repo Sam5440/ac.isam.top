@@ -72,6 +72,8 @@ export const DEFAULT_CHAT = {
   includeStatement: true,
   includeCode: true,
   floatingButton: true,
+  // AI 对话窗口默认与页面同级（不抢占上层、不挡窗口外操作）；开启后浮于页面浮层之上
+  floatOnTop: false,
   includeSamples: true,
   includeRunErrors: true,
   // 默认对话模式（'chat' 普通问答 | 'agent' 可调用浏览器沙盒运行验证）；会话内可随时切换

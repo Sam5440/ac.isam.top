@@ -6,7 +6,9 @@ import {
   CHAT_SIDEBAR_WIDTH,
   CHAT_WINDOW_DEFAULT,
   CHAT_WINDOW_MIN,
+  CHAT_WINDOW_Z_INDEX,
   adjustFrameForSidebar,
+  chatWindowZIndex,
   fitChatFrame,
   moveChatFrame,
   parseChatFrame,
@@ -15,6 +17,13 @@ import {
 
 const DESKTOP = { width: 1440, height: 900 };
 const START_FRAME = { x: 400, y: 120, w: 620, h: 660 };
+
+test('chatWindowZIndex 默认与页面同级，开启浮于上层后抬高图层', () => {
+  assert.equal(chatWindowZIndex(false), CHAT_WINDOW_Z_INDEX.peer);
+  assert.equal(chatWindowZIndex(undefined), CHAT_WINDOW_Z_INDEX.peer);
+  assert.equal(chatWindowZIndex(true), CHAT_WINDOW_Z_INDEX.top);
+  assert.ok(CHAT_WINDOW_Z_INDEX.top > CHAT_WINDOW_Z_INDEX.peer);
+});
 
 test('parseChatFrame 解析合法配置并在异常或非正尺寸时回退默认值', () => {
   assert.deepEqual(parseChatFrame(JSON.stringify({ x: 100, y: 80, w: 500, h: 520 })), {

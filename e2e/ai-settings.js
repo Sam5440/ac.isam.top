@@ -238,6 +238,17 @@ try {
   await chatSection.getByText(/未检测到浏览器扩展/).waitFor();
   const dsModelGroup = chatSection.getByRole('radiogroup', { name: 'DeepSeek 模型' });
   assert.equal(await dsModelGroup.getByRole('radio', { name: '快速', exact: true }).getAttribute('aria-checked'), 'true');
+  const floatTopSwitch = chatSection.getByRole('switch', { name: 'AI 对话窗口浮于上层' });
+  assert.equal(await floatTopSwitch.getAttribute('aria-checked'), 'false');
+  await floatTopSwitch.click();
+  assert.equal(await floatTopSwitch.getAttribute('aria-checked'), 'true');
+  await page.waitForFunction(() => {
+    try {
+      return JSON.parse(localStorage.getItem('stmt-settings-v1') || '{}')?.chat?.floatOnTop === true;
+    } catch {
+      return false;
+    }
+  });
   await sourceGroup.getByRole('radio', { name: '站内 AI', exact: true }).click();
   await chatSection.getByText(/站内 AI 就绪/).waitFor();
   page.once('dialog', async (d) => {

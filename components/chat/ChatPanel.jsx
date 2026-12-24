@@ -674,6 +674,7 @@ function Workspace({ pageProblem, drafts, onClose }) {
     mobileHistoryButton={mobileHistoryButton}
     hasArtifact={artifacts.items.length > 0}
     hasHtmlArtifact={artifacts.hasHtml}
+    floatOnTop={chat.floatOnTop === true}
   >
     <div className="text-muted-foreground flex shrink-0 items-center gap-2 px-3 pt-2 text-xs @sm:px-5">
       <span className="truncate">{scope === 'global' ? '未绑定题目' : `${scope} · ${problem?.titleZh || problem?.title || '历史记录'}`}</span>

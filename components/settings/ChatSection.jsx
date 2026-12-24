@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * 设置页「AI 助手 → AI 对话」组：连接状态条、悬浮窗开关、
+ * 设置页「AI 助手 → AI 对话」组：连接状态条、悬浮按钮与窗口层级开关、
  * 上下文注入开关、清空全部对话记录（带二次确认）。
  */
 
@@ -60,7 +60,7 @@ export default function ChatSection() {
     <Group
       id="ai-chat"
       title="AI 对话"
-      desc="手机和电脑均以浮窗打开。默认使用 DeepSeek 网页版（经浏览器扩展代理，无需 API Key），也可在下方改为站内 AI 使用自己的 API。"
+      desc="手机和电脑均以浮窗打开，默认与页面同级且不阻挡窗口外的滚动与代码编辑。默认使用 DeepSeek 网页版（经浏览器扩展代理，无需 API Key），也可在下方改为站内 AI 使用自己的 API。"
     >
       <Pad>
         <div
@@ -130,6 +130,12 @@ export default function ChatSection() {
         hint="在题目页右下角显示 AI 对话入口。"
         checked={chat.floatingButton !== false}
         onChange={(v) => patchChat({ floatingButton: v })}
+      />
+      <SwitchRow
+        label="AI 对话窗口浮于上层"
+        hint="关闭时窗口与页面操作同级（不抢占 Toast、菜单等上层浮层），打开窗口后仍可滚动页面、点击下层按钮和编辑代码；开启后窗口固定显示在其他页面元素和提示上方。两种模式都不遮挡窗口外的操作，窗口可拖动、四角缩放（最小 400×400），任何一条边都不会被拖出浏览器视口。"
+        checked={chat.floatOnTop === true}
+        onChange={(v) => patchChat({ floatOnTop: v })}
       />
       <Row
         label="默认对话模式"

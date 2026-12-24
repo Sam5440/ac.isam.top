@@ -66,6 +66,38 @@ try {
   await panel.waitFor({ state: 'visible', timeout: 30_000 });
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark')), false);
 
+  // 默认非模态、与页面同级：不锁页面滚动，不抢占顶栏层级，窗口外仍可滚动页面
+  assert.equal(await panel.evaluate((el) => el.matches(':modal')), false, '默认不应以模态 top layer 打开');
+  assert.equal(await panel.getAttribute('data-chat-float-on-top'), 'false');
+  const layers = await page.evaluate(() => ({
+    panel: Number.parseInt(getComputedStyle(document.querySelector('dialog[aria-label="AI 对话"]')).zIndex, 10),
+    header: Number.parseInt(getComputedStyle(document.querySelector('header')).zIndex, 10),
+    bodyOverflow: getComputedStyle(document.body).overflow,
+  }));
+  const defaultPanelZ = layers.panel;
+  assert.ok(layers.panel > layers.header, `默认层级 ${layers.panel} 应高于页面顶栏 ${layers.header}，避免手柄与标题栏被挡住`);
+  assert.ok(layers.panel < 90, `默认层级 ${layers.panel} 应低于 Toast/菜单等上层浮层，不抢占最顶层`);
+  assert.notEqual(layers.bodyOverflow, 'hidden', '打开对话后页面不应被锁滚动');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const scrollBefore = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(120, 320);
+  await page.mouse.wheel(0, 360);
+  await page.waitForTimeout(250);
+  const scrollAfter = await page.evaluate(() => window.scrollY);
+  assert.ok(scrollAfter > scrollBefore, `打开 AI 对话时窗口外应可滚动页面（${scrollBefore} → ${scrollAfter}）`);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // 点击下层页面空白区域只应命中原页面，不关闭也不阻塞对话窗口
+  await page.locator('main').click({ position: { x: 4, y: 4 } });
+  assert.equal(await panel.isVisible(), true, '点击窗口外页面元素不应关闭对话窗口');
+  // 题目页嵌入 IDE 自动建工作区时会弹出右侧 toast（高于默认平级窗口），先关闭避免遮住右下角缩放手柄
+  for (let i = 0; i < 20; i += 1) {
+    const toastButton = page.locator('.toast-in button').first();
+    if (await toastButton.isVisible().catch(() => false)) {
+      await toastButton.click({ timeout: 2_000 }).catch(() => {});
+    }
+    await page.waitForTimeout(100);
+  }
+
   // 确认四个角手柄存在且计算光标样式正确
   const corners = panel.locator('[data-resize-corner]');
   assert.equal(await corners.count(), 4);
@@ -177,8 +209,10 @@ try {
   await panel.getByRole('button', { name: '还原窗口', exact: true }).click();
   assert.equal(await corners.count(), 4);
 
-  // 直接点击遮罩空白处仍应正常关闭浮窗
+  // 窗口本身不再有遮罩：点窗口外空白处不关闭，点「关闭」按钮才关闭
   await page.mouse.click(6, 6);
+  assert.equal(await panel.isVisible(), true, '点击窗口外空白处不应关闭非模态对话窗口');
+  await panel.getByRole('button', { name: '关闭', exact: true }).click();
   await panel.waitFor({ state: 'hidden', timeout: 5_000 });
 
   // 重新打开并点右上角「关闭」按钮（验证 ne 手柄不遮挡关闭按钮）
@@ -208,6 +242,28 @@ try {
     assert.ok(borderColor && borderColor !== 'rgba(0, 0, 0, 0)', `${id} dark border visible`);
   }
 
+  // ---------- 2b. 设置开启「浮于上层」后抬高窗口层级，但仍保持非模态可交互 ----------
+  await page.evaluate((k) => {
+    const raw = JSON.parse(localStorage.getItem(k) || '{}');
+    raw.chat = { ...(raw.chat || {}), floatOnTop: true };
+    localStorage.setItem(k, JSON.stringify(raw));
+  }, SETTINGS_KEY);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await fab.waitFor({ state: 'visible', timeout: 60_000 });
+  await fab.click();
+  await panel.waitFor({ state: 'visible', timeout: 30_000 });
+  assert.equal(await panel.getAttribute('data-chat-float-on-top'), 'true');
+  const topLayers = await page.evaluate(() => ({
+    panel: Number.parseInt(getComputedStyle(document.querySelector('dialog[aria-label="AI 对话"]')).zIndex, 10),
+    header: Number.parseInt(getComputedStyle(document.querySelector('header')).zIndex, 10),
+    modal: document.querySelector('dialog[aria-label="AI 对话"]')?.matches(':modal'),
+  }));
+  assert.ok(topLayers.panel > topLayers.header, `浮于上层时层级 ${topLayers.panel} 应高于顶栏 ${topLayers.header}`);
+  assert.ok(topLayers.panel > defaultPanelZ, `开启浮于上层后层级 ${topLayers.panel} 应高于默认 ${defaultPanelZ}`);
+  assert.equal(topLayers.modal, false, '浮于上层也不应使用模态 top layer 锁定页面');
+  await panel.getByRole('button', { name: '关闭', exact: true }).click();
+  await panel.waitFor({ state: 'hidden', timeout: 5_000 });
+
   assert.deepEqual(pageErrors, []);
   await context.close();
 
@@ -229,7 +285,7 @@ try {
   assert.deepEqual(mobileErrors, []);
   await mobileCtx.close();
 
-  console.log('✅ AI 对话浮窗四角拖拽缩放、锚点稳定、遮罩防误关、持久化、亮暗主题与移动端隔离验证通过');
+  console.log('✅ AI 对话浮窗非模态平级/上层切换、页面可滚动交互、四角拖拽缩放、边界钳制、锚点稳定、持久化、亮暗主题与移动端隔离验证通过');
 } finally {
   await browser.close();
 }
