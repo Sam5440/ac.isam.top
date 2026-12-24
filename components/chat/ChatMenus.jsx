@@ -17,11 +17,14 @@ export const contextOptions = [
 export function downloadContext(problem, chat) {
   const text = readChatContext(problem, chat);
   const file = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(file);
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(file);
+  link.href = url;
   link.download = `AC-${problem?.id || 'context'}.txt`;
+  document.body.appendChild(link);
   link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function ContextMenu({ problem, chat, patch, automatic = false }) {

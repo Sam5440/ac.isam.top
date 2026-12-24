@@ -358,9 +358,18 @@ export default function MarkdownEditor({
   const askFormula = useCallback(() => {
     const tex = window.prompt("LaTeX 公式（可省略两侧 $）", "a_i");
     if (!tex) return;
-    const body = tex.replace(/^\$+|\$+$/g, "");
+    const body = tex.replace(/^\$+|\$+$/g, "").trim();
+    if (!body) return;
+    if (mode === "wysiwyg") {
+      restoreSelection();
+      exec(
+        "insertHTML",
+        ` <span class="md-math" contenteditable="false" data-display="0">$${escapeHtml(body)}$</span> `,
+      );
+      return;
+    }
     insertAtCursor(` $${body}$ `);
-  }, [insertAtCursor]);
+  }, [insertAtCursor, mode, exec, restoreSelection]);
 
   const insertTable = useCallback(() => {
     if (mode === "wysiwyg") {

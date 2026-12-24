@@ -39,3 +39,51 @@ test('译文双重转义 $\\\\mathrm{case}_i$ 还原为单反斜杠，\\begin �
   assert.deepEqual(tokens(renderRich('$1\\\\le N \\\\le 10$')), ['1\\le N \\le 10']);
   assert.match(renderRich('$\\begin{cases}1\\\\x\\end{cases}$'), /1\\\\x/);
 });
+
+test('围栏代码块支持 ~~~ 与多反引号定界符，语言只取首个词且不残留闭合反引号', () => {
+  const tilde = renderRich('~~~cpp\nint a_1 = 1;\n~~~');
+  assert.match(tilde, /<pre class="code-block" data-lang="cpp"><code>int a_1 = 1;<\/code><\/pre>/);
+  assert.doesNotMatch(tilde, /zs-math/);
+
+  const tildeFormat = renderRich('~~~\nQuery_1\n~~~');
+  assert.match(tildeFormat, /tex-format/);
+  assert.deepEqual(tokens(tildeFormat), ['\\mathrm{Query}_1']);
+
+  const four = renderRich('````md\n# a_1 $x$\n````');
+  assert.match(four, /<pre class="code-block" data-lang="md"><code># a_1 \$x\$<\/code><\/pre>/);
+  assert.doesNotMatch(four, /zs-math/);
+});
+
+test('缩进代码块与原始 <pre>/<code> 不被数学/下标抢救改写', () => {
+  const indented = renderRich('    for (int a_1 = 0; a_1 < n; a_1++) {}\n    $a$');
+  assert.match(indented, /<pre><code>for \(int a_1 = 0; a_1 &lt; n; a_1\+\+\) \{\}\n\$a\$\n<\/code><\/pre>/);
+  assert.doesNotMatch(indented, /zs-math/);
+
+  const rawPre = renderRich('<pre>x_1 $a$ b_2</pre>');
+  assert.equal(rawPre.trim(), '<pre>x_1 $a$ b_2</pre>');
+
+  const rawCode = renderRich('<code>a_1 $x$ *em*</code>');
+  assert.equal(rawCode.trim(), '<p><code>a_1 $x$ *em*</code></p>');
+});
+
+test('行内代码用任意长度反引号定界，不产生嵌套 code，内部不抢救下标', () => {
+  const nested = renderRich('code: ``x_1 $a$ b_2``.');
+  assert.equal(nested.trim(), '<p>code: <code class="inline-code">x_1 $a$ b_2</code>.</p>');
+  assert.doesNotMatch(nested, /<code><code|<code class="zs-math"/);
+
+  const latex = renderRich('`\\texttt{x_1}`');
+  assert.match(latex, /<code class="inline-code">\\texttt\{x_1\}<\/code>/);
+  assert.doesNotMatch(latex, /zs-math|<code><code/);
+});
+
+test('代码块不再被空段落包裹，空行与前后文本保持正常', () => {
+  const html = renderRich('text\n\n```cpp\nint x_1 = 1;\n```\n\nafter');
+  assert.doesNotMatch(html, /<p><\/p>/);
+  assert.match(html, /<p>text<\/p>\n<pre class="code-block" data-lang="cpp"><code>int x_1 = 1;<\/code><\/pre>\n<p>after<\/p>/);
+});
+
+test('blockquote 内的围栏代码块保持引用层级且隔离公式', () => {
+  const html = renderRich('> ```cpp\n> int a_1 = 1;\n> ```');
+  assert.match(html, /<blockquote>[\s\S]*<pre class="code-block" data-lang="cpp"><code>int a_1 = 1;<\/code><\/pre>[\s\S]*<\/blockquote>/);
+  assert.doesNotMatch(html, /zs-math/);
+});
