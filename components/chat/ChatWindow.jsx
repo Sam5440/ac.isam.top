@@ -6,6 +6,7 @@ import { Maximize2, Minimize2, PanelLeft, PanelLeftClose, PanelRight, PanelRight
 import { Button } from '@/components/ui/button';
 import {
   CHAT_RESIZE_CORNERS,
+  CHAT_RESIZE_EDGES,
   CHAT_WINDOW_DEFAULT,
   CHAT_WINDOW_STORAGE_KEY,
   adjustFrameForSidebar,
@@ -28,6 +29,20 @@ const CORNER_ARC_CLASS = {
   ne: 'top-1 right-1 rounded-tr-[11px] border-t-2 border-r-2',
   sw: 'bottom-1 left-1 rounded-bl-[11px] border-b-2 border-l-2',
   se: 'bottom-1 right-1 rounded-br-[11px] border-b-2 border-r-2',
+};
+
+const EDGE_BOX_CLASS = {
+  n: 'top-0 right-4 left-4 h-1.5',
+  e: 'top-4 right-0 bottom-4 w-1.5',
+  s: 'right-4 bottom-0 left-4 h-1.5',
+  w: 'top-4 bottom-4 left-0 w-1.5',
+};
+
+const EDGE_LINE_CLASS = {
+  n: 'top-0 left-1/2 h-0.5 w-10 -translate-x-1/2 rounded-full',
+  e: 'top-1/2 right-0 h-10 w-0.5 -translate-y-1/2 rounded-full',
+  s: 'bottom-0 left-1/2 h-0.5 w-10 -translate-x-1/2 rounded-full',
+  w: 'top-1/2 left-0 h-10 w-0.5 -translate-y-1/2 rounded-full',
 };
 
 function initialFrame() {
@@ -274,6 +289,27 @@ export default function ChatWindow({
             </aside>
           )}
         </div>
+        {movable && CHAT_RESIZE_EDGES.map(({ id, label: edgeLabel, cursor }) => {
+          const active = dragging === id;
+          return (
+            <div
+              key={id}
+              data-resize-edge={id}
+              data-dragging={active ? 'true' : undefined}
+              aria-label={edgeLabel}
+              title={edgeLabel}
+              {...pointerHandlers(id)}
+              className={`group absolute z-10 touch-none select-none ${EDGE_BOX_CLASS[id]} ${cursor}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute transition-opacity ${EDGE_LINE_CLASS[id]} ${
+                  active ? 'bg-primary opacity-100' : 'bg-primary/70 opacity-0 group-hover:opacity-100'
+                }`}
+              />
+            </div>
+          );
+        })}
         {movable && CHAT_RESIZE_CORNERS.map(({ id, label: cornerLabel, cursor }) => {
           const active = dragging === id;
           return (

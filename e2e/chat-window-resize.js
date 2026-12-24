@@ -36,10 +36,34 @@ async function dragCornerBy(page, panel, cornerId, dx, dy) {
   await page.mouse.up();
 }
 
+async function dragEdgeTo(page, panel, edgeId, targetX, targetY) {
+  const edge = panel.locator(`[data-resize-edge="${edgeId}"]`);
+  const box = await edge.boundingBox();
+  assert.ok(box, `Edge handle ${edgeId} should have boundingBox`);
+  const sx = box.x + box.width / 2;
+  const sy = box.y + box.height / 2;
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  await page.mouse.move(targetX, targetY, { steps: 6 });
+  await page.mouse.up();
+}
+
+async function dragEdgeBy(page, panel, edgeId, dx, dy) {
+  const edge = panel.locator(`[data-resize-edge="${edgeId}"]`);
+  const box = await edge.boundingBox();
+  assert.ok(box, `Edge handle ${edgeId} should have boundingBox`);
+  const sx = box.x + box.width / 2;
+  const sy = box.y + box.height / 2;
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  await page.mouse.move(sx + dx, sy + dy, { steps: 6 });
+  await page.mouse.up();
+}
+
 const browser = await chromium.launch({ channel: 'chromium', headless: true });
 
 try {
-  // ---------- 1. 桌面端亮色主题：四角缩放、对角锚定、遮罩防误关、持久化、顶栏交互 ----------
+  // ---------- 1. 桌面端亮色主题：四边与四角缩放、锚点稳定、持久化、顶栏交互 ----------
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
   await context.addInitScript(
     ([settingsKey]) => {
@@ -98,9 +122,11 @@ try {
     await page.waitForTimeout(100);
   }
 
-  // 确认四个角手柄存在且计算光标样式正确
+  // 确认四个角与四条边手柄存在且计算光标样式正确
   const corners = panel.locator('[data-resize-corner]');
+  const edges = panel.locator('[data-resize-edge]');
   assert.equal(await corners.count(), 4);
+  assert.equal(await edges.count(), 4);
   const expectedCursors = {
     nw: 'nwse-resize',
     ne: 'nesw-resize',
@@ -112,6 +138,13 @@ try {
     await handle.waitFor({ state: 'visible' });
     const cursor = await handle.evaluate((el) => getComputedStyle(el).cursor);
     assert.equal(cursor, expectedCursor, `${id} cursor mismatch`);
+  }
+  const expectedEdgeCursors = { n: 'ns-resize', e: 'ew-resize', s: 'ns-resize', w: 'ew-resize' };
+  for (const [id, expectedCursor] of Object.entries(expectedEdgeCursors)) {
+    const handle = panel.locator(`[data-resize-edge="${id}"]`);
+    await handle.waitFor({ state: 'visible' });
+    const cursor = await handle.evaluate((el) => getComputedStyle(el).cursor);
+    assert.equal(cursor, expectedCursor, `${id} edge cursor mismatch`);
   }
 
   // 依次验证四个角：向外放大 -> 向内缩小超限停在 400x400 -> 恢复适中尺寸
@@ -152,6 +185,61 @@ try {
     await dragCornerBy(page, panel, c.id, c.restore[0], c.restore[1]);
     assert.equal(await panel.isVisible(), true);
   }
+
+  // 依次验证四条边：向外放大 -> 向内缩小停在 400 -> 恢复，且只改变对应边
+  const edgeResizeCases = [
+    { id: 'w', grow: [-60, 0], shrink: [600, 0], restore: [-150, 0], anchor: 'r', axis: 'x' },
+    { id: 'e', grow: [60, 0], shrink: [-600, 0], restore: [150, 0], anchor: 'l', axis: 'x' },
+    { id: 'n', grow: [0, -40], shrink: [0, 600], restore: [0, -150], anchor: 'b', axis: 'y' },
+    { id: 's', grow: [0, 40], shrink: [0, -600], restore: [0, 150], anchor: 't', axis: 'y' },
+  ];
+  for (const c of edgeResizeCases) {
+    const beforeGrow = await panel.boundingBox();
+    const a0 = anchorPoint(beforeGrow, c.anchor);
+    await dragEdgeBy(page, panel, c.id, c.grow[0], c.grow[1]);
+    const afterGrow = await panel.boundingBox();
+    const a1 = anchorPoint(afterGrow, c.anchor);
+    if (c.axis === 'x') {
+      assert.ok(afterGrow.width >= beforeGrow.width + 45, `${c.id} edge should grow width`);
+      approx(afterGrow.height, beforeGrow.height, `${c.id} edge keeps height`);
+      approx(a1.ax, a0.ax, `${c.id} grow anchor X`);
+    } else {
+      assert.ok(afterGrow.height >= beforeGrow.height + 25, `${c.id} edge should grow height`);
+      approx(afterGrow.width, beforeGrow.width, `${c.id} edge keeps width`);
+      approx(a1.ay, a0.ay, `${c.id} grow anchor Y`);
+    }
+
+    await dragEdgeBy(page, panel, c.id, c.shrink[0], c.shrink[1]);
+    const afterShrink = await panel.boundingBox();
+    const a2 = anchorPoint(afterShrink, c.anchor);
+    if (c.axis === 'x') {
+      approx(afterShrink.width, 400, `${c.id} edge min width`);
+      approx(afterShrink.height, beforeGrow.height, `${c.id} edge keeps height on shrink`);
+      approx(a2.ax, a0.ax, `${c.id} shrink anchor X`);
+    } else {
+      approx(afterShrink.height, 400, `${c.id} edge min height`);
+      approx(afterShrink.width, beforeGrow.width, `${c.id} edge keeps width on shrink`);
+      approx(a2.ay, a0.ay, `${c.id} shrink anchor Y`);
+    }
+
+    await dragEdgeBy(page, panel, c.id, c.restore[0], c.restore[1]);
+    const restored = await panel.boundingBox();
+    approx(restored.width, beforeGrow.width, `${c.id} edge restore width`);
+    approx(restored.height, beforeGrow.height, `${c.id} edge restore height`);
+  }
+
+  // 拖拽上边与左边到视口外时，边仍被钳制在 16px 留白内且对边不动
+  const beforeEdgeClamp = await panel.boundingBox();
+  await dragEdgeTo(page, panel, 'n', beforeEdgeClamp.x + beforeEdgeClamp.width / 2, 8);
+  const clampedTop = await panel.boundingBox();
+  approx(clampedTop.y, 16, 'top edge clamp');
+  approx(clampedTop.y + clampedTop.height, beforeEdgeClamp.y + beforeEdgeClamp.height, 'top edge anchor bottom');
+  await dragEdgeBy(page, panel, 'n', 0, beforeEdgeClamp.y - clampedTop.y);
+  await dragEdgeTo(page, panel, 'w', 8, beforeEdgeClamp.y + beforeEdgeClamp.height / 2);
+  const clampedLeft = await panel.boundingBox();
+  approx(clampedLeft.x, 16, 'left edge clamp');
+  approx(clampedLeft.x + clampedLeft.width, beforeEdgeClamp.x + beforeEdgeClamp.width, 'left edge anchor right');
+  await dragEdgeBy(page, panel, 'w', beforeEdgeClamp.x - clampedLeft.x, 0);
 
   // 依次从四角拖出视口 16px 留白并在遮罩区域松手：窗口贴边且绝不误关
   const edgeCases = [
@@ -206,8 +294,10 @@ try {
 
   await panel.getByRole('button', { name: '放大窗口', exact: true }).click();
   assert.equal(await corners.count(), 0);
+  assert.equal(await edges.count(), 0);
   await panel.getByRole('button', { name: '还原窗口', exact: true }).click();
   assert.equal(await corners.count(), 4);
+  assert.equal(await edges.count(), 4);
 
   // 窗口本身不再有遮罩：点窗口外空白处不关闭，点「关闭」按钮才关闭
   await page.mouse.click(6, 6);
@@ -233,6 +323,7 @@ try {
   await fab.click();
   await panel.waitFor({ state: 'visible', timeout: 30_000 });
   assert.equal(await corners.count(), 4);
+  assert.equal(await panel.locator('[data-resize-edge]').count(), 4);
   for (const id of ['nw', 'ne', 'sw', 'se']) {
     const arc = panel.locator(`[data-resize-corner="${id}"] > span`);
     const borderColor = await arc.evaluate((el) => {
@@ -282,10 +373,11 @@ try {
   const mobilePanel = mobilePage.getByRole('dialog', { name: 'AI 对话', exact: true });
   await mobilePanel.waitFor({ state: 'visible', timeout: 30_000 });
   assert.equal(await mobilePanel.locator('[data-resize-corner]').count(), 0);
+  assert.equal(await mobilePanel.locator('[data-resize-edge]').count(), 0);
   assert.deepEqual(mobileErrors, []);
   await mobileCtx.close();
 
-  console.log('✅ AI 对话浮窗非模态平级/上层切换、页面可滚动交互、四角拖拽缩放、边界钳制、锚点稳定、持久化、亮暗主题与移动端隔离验证通过');
+  console.log('✅ AI 对话浮窗非模态平级/上层切换、页面可滚动交互、四边与四角拖拽缩放、边界钳制、锚点稳定、持久化、亮暗主题与移动端隔离验证通过');
 } finally {
   await browser.close();
 }

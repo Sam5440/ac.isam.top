@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import {
   CHAT_RESIZE_CORNERS,
+  CHAT_RESIZE_EDGES,
   CHAT_SIDEBAR_WIDTH,
   CHAT_WINDOW_DEFAULT,
   CHAT_WINDOW_MIN,
@@ -77,7 +78,7 @@ test('moveChatFrame 正常平移、贴边钳制且在 compact 下保持不变', 
   assert.deepEqual(mobile, { w: 376, h: 766, x: 7, y: 7, compact: true });
 });
 
-test('resizeChatFrame 配置包含四个角且光标方向正确', () => {
+test('resizeChatFrame 配置包含四个角与四条边且光标方向正确', () => {
   assert.deepEqual(
     CHAT_RESIZE_CORNERS.map((c) => [c.id, c.cursor]),
     [
@@ -87,6 +88,99 @@ test('resizeChatFrame 配置包含四个角且光标方向正确', () => {
       ['se', 'cursor-nwse-resize'],
     ],
   );
+  assert.deepEqual(
+    CHAT_RESIZE_EDGES.map((c) => [c.id, c.cursor]),
+    [
+      ['n', 'cursor-ns-resize'],
+      ['e', 'cursor-ew-resize'],
+      ['s', 'cursor-ns-resize'],
+      ['w', 'cursor-ew-resize'],
+    ],
+  );
+});
+
+test('resizeChatFrame 四条边只改变对应边并忽略无关轴位移', () => {
+  const right0 = START_FRAME.x + START_FRAME.w;
+  const bottom0 = START_FRAME.y + START_FRAME.h;
+
+  const west = resizeChatFrame(START_FRAME, 'w', -80, 999, DESKTOP);
+  assert.deepEqual(west, { x: 320, y: 120, w: 700, h: 660, compact: false });
+  assert.equal(west.x + west.w, right0);
+
+  const east = resizeChatFrame(START_FRAME, 'e', 90, -999, DESKTOP);
+  assert.deepEqual(east, { x: 400, y: 120, w: 710, h: 660, compact: false });
+  assert.equal(east.x, START_FRAME.x);
+
+  const north = resizeChatFrame(START_FRAME, 'n', 999, -50, DESKTOP);
+  assert.deepEqual(north, { x: 400, y: 70, w: 620, h: 710, compact: false });
+  assert.equal(north.y + north.h, bottom0);
+
+  const south = resizeChatFrame(START_FRAME, 's', -999, 70, DESKTOP);
+  assert.deepEqual(south, { x: 400, y: 120, w: 620, h: 730, compact: false });
+  assert.equal(south.y, START_FRAME.y);
+});
+
+test('resizeChatFrame 四条边缩到最小尺寸与放大到视口边距时停住', () => {
+  const right0 = START_FRAME.x + START_FRAME.w;
+  const bottom0 = START_FRAME.y + START_FRAME.h;
+
+  assert.deepEqual(resizeChatFrame(START_FRAME, 'w', 900, 0, DESKTOP), {
+    x: right0 - CHAT_WINDOW_MIN.w,
+    y: START_FRAME.y,
+    w: CHAT_WINDOW_MIN.w,
+    h: START_FRAME.h,
+    compact: false,
+  });
+  assert.deepEqual(resizeChatFrame(START_FRAME, 'e', -900, 0, DESKTOP), {
+    x: START_FRAME.x,
+    y: START_FRAME.y,
+    w: CHAT_WINDOW_MIN.w,
+    h: START_FRAME.h,
+    compact: false,
+  });
+  assert.deepEqual(resizeChatFrame(START_FRAME, 'n', 0, 900, DESKTOP), {
+    x: START_FRAME.x,
+    y: bottom0 - CHAT_WINDOW_MIN.h,
+    w: START_FRAME.w,
+    h: CHAT_WINDOW_MIN.h,
+    compact: false,
+  });
+  assert.deepEqual(resizeChatFrame(START_FRAME, 's', 0, -900, DESKTOP), {
+    x: START_FRAME.x,
+    y: START_FRAME.y,
+    w: START_FRAME.w,
+    h: CHAT_WINDOW_MIN.h,
+    compact: false,
+  });
+
+  assert.deepEqual(resizeChatFrame(START_FRAME, 'w', -1000, 0, DESKTOP), {
+    x: 16,
+    y: START_FRAME.y,
+    w: right0 - 16,
+    h: START_FRAME.h,
+    compact: false,
+  });
+  assert.deepEqual(resizeChatFrame(START_FRAME, 'e', 1000, 0, DESKTOP), {
+    x: START_FRAME.x,
+    y: START_FRAME.y,
+    w: DESKTOP.width - 16 - START_FRAME.x,
+    h: START_FRAME.h,
+    compact: false,
+  });
+  assert.deepEqual(resizeChatFrame(START_FRAME, 'n', 0, -1000, DESKTOP), {
+    x: START_FRAME.x,
+    y: 16,
+    w: START_FRAME.w,
+    h: bottom0 - 16,
+    compact: false,
+  });
+  assert.deepEqual(resizeChatFrame(START_FRAME, 's', 0, 1000, DESKTOP), {
+    x: START_FRAME.x,
+    y: START_FRAME.y,
+    w: START_FRAME.w,
+    h: DESKTOP.height - 16 - START_FRAME.y,
+    compact: false,
+  });
 });
 
 test('resizeChatFrame 四角向外放大时尺寸增加且对角锚点严格不变', () => {
