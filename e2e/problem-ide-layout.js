@@ -4,7 +4,8 @@ import { chromium } from 'playwright';
 /**
  * 题目页 IDE 布局回归：
  *  1. 中间分栏手柄可拖动（题目 / IDE 宽度互换），双击恢复 50vw；
- *  2. 文件管理在左、样例测试在右；题目页默认右侧样例栏以最小宽度展开；
+ *  2. 文件管理在左、样例测试在右；题目页默认右侧样例栏以最小宽度展开，
+ *     重新打开题目/IDE 时也会自动切回样例，顶部三色柱状图按钮可直接打开样例；
  *  3. 打开题目时自动创建的代码文件带默认模板（不再空白）。
  */
 
@@ -45,6 +46,37 @@ try {
   const rightW = await right.evaluate((el) => Math.round(el.getBoundingClientRect().width));
   assert.ok(rightW >= 200 && rightW <= 224, `右侧栏应以最小宽度展开，实际 ${rightW}px`);
   assert.equal(await page.locator('aside[aria-label="左侧栏"]').count(), 0, '左侧栏默认收起');
+
+  // 顶栏测试样例图标：保留三色柱状条 SVG，中间柱最高，点击可切回样例面板
+  const sampleButton = page.locator('#compiler-panel button[title="打开测试样例"]');
+  assert.equal(await sampleButton.count(), 1, '编辑器顶部应提供测试样例图标按钮');
+  const bars = await sampleButton.locator('svg rect').evaluateAll((els) => els.map((el) => ({
+    fill: el.getAttribute('fill'), height: Number(el.getAttribute('height')),
+  })));
+  assert.equal(bars.length, 3, '测试样例图标应为三条柱状条');
+  assert.ok(bars[1].height > bars[0].height && bars[1].height > bars[2].height, `中间柱状条应最高：${JSON.stringify(bars)}`);
+  assert.deepEqual(new Set(bars.map((bar) => bar.fill)).size, 3, `三色柱状条应保留三种颜色：${JSON.stringify(bars)}`);
+  const activeRightTab = () => right.locator('> [role="tablist"] [role="tab"][aria-selected="true"]');
+  await right.locator('> [role="tablist"] [role="tab"]', { hasText: '设置' }).click();
+  await page.waitForTimeout(200);
+  assert.ok((await activeRightTab().textContent())?.trim().startsWith('设置'));
+  await sampleButton.click();
+  await page.waitForTimeout(200);
+  assert.ok((await activeRightTab().textContent())?.trim().startsWith('样例'), '点击图标应打开样例界面');
+  await right.locator('[aria-label="样例"]').waitFor();
+
+  // 关闭并重新打开题目 IDE：有样例时默认回到样例窗口
+  await right.locator('> [role="tablist"] [role="tab"]', { hasText: '设置' }).click();
+  await page.waitForTimeout(200);
+  await page.locator('#compiler-panel button[aria-label="关闭 IDE"]').click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: '展开 IDE' }).click();
+  await page.waitForSelector('#compiler-panel .monaco-editor', { timeout: 90_000 });
+  await page.waitForFunction(() => {
+    const aside = document.querySelector('#compiler-panel aside[aria-label="右侧栏"]');
+    return !!aside && aside.querySelector(':scope > [role="tablist"] [role="tab"][aria-selected="true"]')?.textContent?.trim().startsWith('样例');
+  }, null, { timeout: 10_000 });
+  await page.locator('#compiler-panel [aria-label="样例"]').waitFor();
 
   await page.locator('button[title="切换左侧栏 (⌘B)"]').click();
   await page.waitForTimeout(400);

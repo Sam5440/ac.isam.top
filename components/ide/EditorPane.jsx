@@ -12,7 +12,7 @@
 
 import dynamic from "next/dynamic";
 import { Braces, ChevronRight, Expand, ListTree, Maximize, Minimize, Play, Save, Shrink, Square, X } from "lucide-react";
-import { ActionButton, FileIcon } from "@/components/ide/vsc";
+import { ActionButton, FileIcon, SampleBarsIcon } from "@/components/ide/vsc";
 import TabList from "@/components/ide/TabList";
 import EditorLagNotice from "@/components/compiler/EditorLagNotice";
 
@@ -97,6 +97,8 @@ export default function EditorPane({
   running,
   onRun,
   onStop,
+  onShowSamples,
+  samplesPanelOpen = false,
   onNewFile,
   onClose,
   wordWrap = true,
@@ -140,6 +142,14 @@ export default function EditorPane({
           )}
           {showRun && (
             <ActionButton icon={Play} title={running ? "重新运行当前文件 (F5)" : "运行当前文件 (F5)"} onClick={onRun} disabled={!activePath} className="text-[color:var(--vsc-success)]" />
+          )}
+          {onShowSamples && (
+            <ActionButton
+              icon={SampleBarsIcon}
+              title="打开测试样例"
+              onClick={onShowSamples}
+              active={samplesPanelOpen}
+            />
           )}
           {running && <ActionButton icon={Square} title="停止运行" onClick={onStop} className="text-[color:var(--vsc-error)]" />}
           <ActionButton icon={Save} title={`保存 (${MOD}S)`} onClick={onSave} disabled={!activePath} />

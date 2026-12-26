@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
  * IDE 界面状态持久化回归（与 e2e/ide-tabs.js 互补）：
  *  1. 题目页 IDE 关掉后刷新不再自动弹出；重新打开后保持；
  *  2. 题目 / IDE 分栏宽度刷新后保持；
- *  3. 嵌入 IDE 的侧栏开合刷新后保持（右侧样例栏关掉不会自己回来）；
+ *  3. 嵌入 IDE 的左侧栏开合刷新后保持；重新打开题目/IDE 且当前题有样例时，右侧自动回到样例窗口；
  *  4. Markdown 模式与分屏比例刷新后保持；
  *  5. 文件管理里展开的文件夹刷新后保持；
  *  6. 快速打开的「最近文件」刷新后保持排序。
@@ -56,12 +56,16 @@ try {
   );
   assert.equal(await page.getByRole('button', { name: '展开 IDE' }).getAttribute('aria-expanded'), 'false');
 
-  // 重新打开：侧栏开合状态也应保持
+  // 重新打开：左侧栏开合保持；当前题有样例时右侧栏应自动回到样例窗口
   await page.getByRole('button', { name: '展开 IDE' }).click();
   await page.waitForSelector('#compiler-panel .monaco-editor', { timeout: 90_000 });
   await page.waitForTimeout(1000);
   assert.equal(await page.locator('aside[aria-label="左侧栏"]').count(), 1, '左侧栏打开状态应保持');
-  assert.equal(await page.locator('aside[aria-label="右侧栏"]').count(), 0, '右侧栏关闭状态应保持');
+  assert.equal(await page.locator('aside[aria-label="右侧栏"]').count(), 1, '当前题有样例时重新打开 IDE 应默认展开样例栏');
+  assert.ok(
+    (await page.locator('aside[aria-label="右侧栏"] > [role="tablist"] [role="tab"][aria-selected="true"]').textContent())?.trim().startsWith('样例'),
+    '重新打开 IDE 应默认选中样例标签',
+  );
 
   // ---------- 2. 分栏宽度 → 刷新保持 ----------
   const before = await panelWidth();

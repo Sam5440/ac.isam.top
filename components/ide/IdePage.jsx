@@ -287,6 +287,7 @@ export default function IdePage({
   const activeRef = useRef(null);
   const pinnedRef = useRef(null);
   const seededRef = useRef(new Set()); // 已自动铺开过标签栏的题目键（持久化在 lib/ide-tabs.js）
+  const sampleAutoRef = useRef(null); // 当前题目/IDE 打开周期是否已自动展示过样例
 
   const workspaceFiles = useMemo(() => new Map(files.map((file) => [file.path, file])), [files]);
   const activeFile = workspaceFiles.get(activePath) ?? null;
@@ -545,6 +546,27 @@ export default function IdePage({
   const seedKey = problemSeed
     ? `${problemSeed.platform}:${problemSeed.id}:${problemSeed.contest?.id ?? ""}`
     : null;
+  const seedHasSamples = Boolean(
+    embedded && problemSeed && sampleSet.problem &&
+      ideProblemKey(sampleSet.problem) === ideProblemKey(problemSeed) &&
+      sampleSet.cases.length > 0,
+  );
+  const wbLayout = wb.layout;
+  const wbShowModule = wb.showModule;
+  useEffect(() => {
+    if (!embedded || !seedKey) return;
+    if (!visible) {
+      sampleAutoRef.current = null;
+      return;
+    }
+    if (!wbLayout) return;
+    if (sampleAutoRef.current?.key !== seedKey) {
+      sampleAutoRef.current = { key: seedKey, shown: false };
+    }
+    if (!seedHasSamples || sampleAutoRef.current.shown) return;
+    sampleAutoRef.current.shown = true;
+    wbShowModule("samples");
+  }, [embedded, visible, seedKey, seedHasSamples, wbLayout, wbShowModule]);
   const hasPreferences = Boolean(cp);
   useEffect(() => {
     if (!mounted || !hasPreferences || !seedKey) return;
@@ -1845,6 +1867,12 @@ export default function IdePage({
                 onNewFile={() => wb.showModule("files")}
                 onClose={embedded ? onClose : undefined}
                 showRun={L.showRun && runnable}
+                onShowSamples={() => wb.showModule("samples")}
+                samplesPanelOpen={
+                  L.assign.samples === "left"
+                    ? L.leftOpen && L.leftTab === "samples"
+                    : L.rightOpen && L.rightTab === "samples"
+                }
                 fullscreen={fullscreen}
                 pageFullscreen={pseudoFs}
                 onToggleFullscreen={toggleFullscreen}

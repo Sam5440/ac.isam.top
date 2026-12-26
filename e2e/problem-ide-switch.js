@@ -28,9 +28,20 @@ async function checkSwitch(browser, reducedMotion) {
   });
 
   const select = (file) => page.locator(`${tabs}[title$="/${file}"]`).click();
-  const checkFile = async (file, problemUrl) => {
+  const checkFile = async (file, problemUrl, expectSamples = false) => {
     const tab = page.locator(`${tabs}[title$="/${file}"][aria-selected="true"]`);
     await tab.waitFor();
+    if (expectSamples) {
+      // 切换到的题目有样例时默认展示样例窗口；再手动切到「题面」验证题面跟随文件。
+      await page.waitForFunction(() => {
+        const aside = document.querySelector('#compiler-panel aside[aria-label="右侧栏"]');
+        return !!aside && aside.querySelector(':scope > [role="tablist"] [role="tab"][aria-selected="true"]')?.textContent?.trim().startsWith('样例');
+      }, null, { timeout: 10_000 });
+    }
+    const activeTab = page.locator('#compiler-panel aside[aria-label="右侧栏"] > [role="tablist"] [role="tab"][aria-selected="true"]');
+    if (!(await activeTab.textContent())?.trim().startsWith('题面')) {
+      await page.locator('#compiler-panel aside[aria-label="右侧栏"] > [role="tablist"] [role="tab"]', { hasText: '题面' }).click();
+    }
     await page.locator(`#compiler-panel section[aria-label="题面"] a[href="${problemUrl}"]`).waitFor();
     return tab.getAttribute('title');
   };
@@ -67,7 +78,7 @@ async function checkSwitch(browser, reducedMotion) {
     await edit('// draft A');
     await page.locator(`nav[aria-label="本比赛题目"] a[href="${second}"]`).click();
     await page.waitForURL(second);
-    const secondPath = await checkFile('B.cpp', second);
+    const secondPath = await checkFile('B.cpp', second, true);
     await page.waitForFunction(() => window.__ysMonaco.editor.getValue().includes('bits/stdc++'));
     await select('A.cpp');
     await checkFile('A.cpp', first);

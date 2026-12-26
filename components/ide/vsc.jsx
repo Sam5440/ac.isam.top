@@ -37,6 +37,17 @@ export function FileIcon({ lang, name = "", className = "" }) {
   );
 }
 
+/** 测试样例如栅图标：三色柱状条，中间最高、左右更低，平滑圆角。 */
+export function SampleBarsIcon({ className = "size-4" }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden="true" focusable="false">
+      <rect x="1.5" y="6.8" width="3.8" height="7.2" rx="1.35" fill="#f5e600" />
+      <rect x="6.1" y="2" width="3.8" height="12" rx="1.35" fill="#16168f" />
+      <rect x="10.7" y="6.8" width="3.8" height="7.2" rx="1.35" fill="#ff1744" />
+    </svg>
+  );
+}
+
 /** 工具栏图标按钮（22×22，悬停浅底，codicon 尺寸 16）。 */
 export function ActionButton({ icon: Icon, title, onClick, disabled, active, className = "", children, ...rest }) {
   return (

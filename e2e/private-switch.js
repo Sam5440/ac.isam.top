@@ -70,6 +70,12 @@ try {
     assert.ok(issue.searchParams.get('body').includes(problemPath(index)));
     assert.doesNotMatch(issue.search, /FixtureVault|fixture-vault-|#p=|2024-06-30/);
     await page.locator(`#compiler-panel [role="tab"][aria-selected="true"][title$="/${index}.cpp"]`).waitFor();
+    // 私有题有样例时每次切题也默认打开右侧样例窗口；再切题面验证题面跟随。
+    await page.waitForFunction(() => {
+      const aside = document.querySelector('#compiler-panel aside[aria-label="右侧栏"]');
+      return !!aside && aside.querySelector(':scope > [role="tablist"] [role="tab"][aria-selected="true"]')?.textContent?.trim().startsWith('样例');
+    }, null, { timeout: 10_000 });
+    await page.locator('#compiler-panel aside[aria-label="右侧栏"] > [role="tablist"] [role="tab"]', { hasText: '题面' }).click();
     await page.locator('#compiler-panel section[aria-label="题面"]').getByText(`FixtureVaultStatement${index}`, { exact: true }).waitFor();
     await page.waitForFunction((text) => window.__ysMonaco?.editor.getValue().includes(text), content);
   };
